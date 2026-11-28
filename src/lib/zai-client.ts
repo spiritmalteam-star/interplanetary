@@ -32,7 +32,8 @@
 /* ================================================================== */
 
 import { isModelRungRefusal, steadyRungFor, isResting, RUNG_REST_MS } from "@/lib/server/model-ladder";
-import { noteServedModel } from "@/lib/server/ai-trace";
+import { noteServedModel, noteProviderUsage } from "@/lib/server/ai-trace";
+import { parseProviderUsage, usageFromSseLine } from "@/lib/server/usage-parse";
 
 interface ChatParams {
   messages: any[];
@@ -46,6 +47,8 @@ interface ChatCompletion {
   /** the rung that actually served this completion — the OpenAI-shaped
       skies name themselves in the body; the witness carries it onward */
   model?: string;
+  /** the provider-reported token usage, when it sends one */
+  usage?: unknown;
   choices: {
     message?: { content?: string | null; role?: string };
     finish_reason?: string;
@@ -758,6 +761,7 @@ class CloudBackend implements ZAIClient {
        own word when it speaks it, the requested rung otherwise) so the
        meter can record which approved model served this request */
     noteServedModel(completion.model ?? model);
+    noteProviderUsage(parseProviderUsage(completion.usage));
     return completion;
   }
 
@@ -788,6 +792,11 @@ class CloudBackend implements ZAIClient {
             messages: params.messages,
             stream: true,
           };
+          /* opt-in (default OFF, the Mirror's request is untouched): ask the
+             provider to append its own usage record to the stream */
+          if (process.env.ZAI_STREAM_USAGE === "1") {
+            body.stream_options = { include_usage: true };
+          }
           if (typeof params.max_tokens === "number") {
             body.max_tokens = params.max_tokens;
           }
@@ -838,7 +847,7 @@ class CloudBackend implements ZAIClient {
           );
         }
         noteServedModel(servedRung);
-        return res;
+        return tapResponseUsage(res);
       },
     },
   };
@@ -877,33 +886,43 @@ class CloudBackend implements ZAIClient {
    (OpenAI-shaped chunks carry `model`) while every byte passes
    through untouched. The witness then knows which approved rung the
    shared sky lent this door — measured, never assumed. */
-function tapStreamModel(
-  stream: ReadableStream<Uint8Array>
+/** Passive observer over a streamed answer: bytes pass through untouched,
+    each SSE line is scanned (bounded, errors swallowed) for a final
+    provider-reported usage object. Never alters, delays or fails the stream. */
+function usageTap(
+  stream: ReadableStream<Uint8Array>,
+  onModel?: (m: string) => void
 ): ReadableStream<Uint8Array> {
   const decoder = new TextDecoder();
-  let scannedBytes = 0;
-  let noted = false;
+  let carry = "";
+  let modelNoted = !onModel;
+  let usageNoted = false;
   const tap = new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, controller) {
       controller.enqueue(chunk);
-      if (noted || scannedBytes > 8_192) return;
-      scannedBytes += chunk.byteLength;
+      if (modelNoted && usageNoted) return;
       try {
-        const text = decoder.decode(chunk, { stream: true });
-        for (const line of text.split("\n")) {
-          const t = line.trim();
-          if (!t.startsWith("data:")) continue;
-          const payload = t.slice(5).trim();
-          if (!payload || payload === "[DONE]") continue;
-          try {
-            const j = JSON.parse(payload) as { model?: string };
-            if (typeof j.model === "string" && j.model) {
-              noteServedModel(j.model);
-              noted = true;
-              break;
+        const text = carry + decoder.decode(chunk, { stream: true });
+        const lines = text.split("\n");
+        carry = (lines.pop() ?? "").slice(-4_096);
+        for (const line of lines) {
+          if (!usageNoted) {
+            const u = usageFromSseLine(line);
+            if (u) {
+              noteProviderUsage(u);
+              usageNoted = true;
             }
-          } catch {
-            /* a partial line rides on — the next chunk completes it */
+          }
+          if (!modelNoted && line.trim().startsWith("data:")) {
+            try {
+              const j = JSON.parse(line.trim().slice(5).trim()) as { model?: string };
+              if (typeof j.model === "string" && j.model) {
+                onModel?.(j.model);
+                modelNoted = true;
+              }
+            } catch {
+              /* a partial or non-JSON line — the next one speaks */
+            }
           }
         }
       } catch {
@@ -912,6 +931,22 @@ function tapStreamModel(
     },
   });
   return stream.pipeThrough(tap);
+}
+
+function tapStreamModel(
+  stream: ReadableStream<Uint8Array>
+): ReadableStream<Uint8Array> {
+  return usageTap(stream, noteServedModel);
+}
+
+/** the cloud's streamed Response: same status, same headers, same bytes */
+function tapResponseUsage(res: Response): Response {
+  if (!res.body) return res;
+  return new Response(usageTap(res.body), {
+    status: res.status,
+    statusText: res.statusText,
+    headers: res.headers,
+  });
 }
 
 async function atelierBackend(): Promise<ZAIClient> {
@@ -938,6 +973,7 @@ async function atelierBackend(): Promise<ZAIClient> {
       ) {
         return tapStreamModel(completion) as unknown as ChatCompletion;
       }
+      noteProviderUsage(parseProviderUsage((completion as ChatCompletion | undefined)?.usage));
       /* the atelier's own word about itself, when it speaks one */
       noteServedModel(
         typeof completion?.model === "string" && completion.model

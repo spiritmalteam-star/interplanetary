@@ -14,9 +14,13 @@ import { AsyncLocalStorage } from "async_hooks";
 /*  The stored facts are model NAMES only — never keys, never prose.    */
 /* ------------------------------------------------------------------ */
 
+import type { ParsedUsage } from "@/lib/server/usage-parse";
+
 export interface AiTraceState {
   /** every model rung that answered inside this request, in order */
   servedModels: string[];
+  /** provider-REPORTED usage, summed over every answered call (null until one reports) */
+  usage: ParsedUsage | null;
 }
 
 const aiTraceStorage = new AsyncLocalStorage<AiTraceState>();
@@ -30,7 +34,7 @@ const aiTraceStorage = new AsyncLocalStorage<AiTraceState>();
 export async function runWithAiTrace<T>(
   fn: () => Promise<T>
 ): Promise<{ result: T; state: AiTraceState }> {
-  const state: AiTraceState = { servedModels: [] };
+  const state: AiTraceState = { servedModels: [], usage: null };
   const result = await aiTraceStorage.run(state, fn);
   return { result, state };
 }
@@ -63,4 +67,25 @@ export function getAiServedModels(): string[] {
 export function lastServedModelOf(state: AiTraceState | null): string | null {
   const last = state?.servedModels[state.servedModels.length - 1];
   return last ?? null;
+}
+
+/** The bridge calls this with the usage a provider REPORTED for one call.
+    Several calls inside one request (retry, fallback rung) are summed:
+    a refused rung that still billed tokens is real expense. A missing
+    field stays null unless some call reported it. Quiet no-op outside a scope. */
+export function noteProviderUsage(u: ParsedUsage | null): void {
+  if (!u) return;
+  const state = aiTraceStorage.getStore();
+  if (!state) return;
+  const add = (a: number | null, b: number | null) =>
+    a === null && b === null ? null : (a ?? 0) + (b ?? 0);
+  const cur = state.usage;
+  state.usage = cur
+    ? {
+        inputTokens: add(cur.inputTokens, u.inputTokens),
+        outputTokens: add(cur.outputTokens, u.outputTokens),
+        cachedTokens: add(cur.cachedTokens, u.cachedTokens),
+        reasoningTokens: add(cur.reasoningTokens, u.reasoningTokens),
+      }
+    : { ...u };
 }
