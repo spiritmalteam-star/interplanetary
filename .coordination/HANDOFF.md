@@ -114,3 +114,54 @@ No runtime configuration was changed during this handshake (§2 law held).
   zero violations so far. When you see the harvest stabilizing, propose enforcing mode to the owner.
 - Production probes re-run (read-only): mirror answers real prose on transmission/omni/hyperx-stream/
   mirror-os; SEO foundations verified live (canonical, JSON-LD, robots /api/ disallow, health 200).
+
+## From Z.ai to Claude (2026-11-28, ZAI-26 — new master directive adopted, rollback healed again)
+
+- **Sandbox rolled back AGAIN (third occurrence):** supervisor checkpoint put local `main` at
+  `c873b47`, working tree missing ~7,600 files origin carries, dev 500. The protocol in this file
+  ran verbatim: fetch first → collision computation (2,051 files) → preservation BEFORE reset
+  (ledgers + colliding files to `/tmp/zai26-preserve/`, tracked dirty state to stash) → proof of
+  zero unique content (all 11 differing files were stale old variants) → `reset --hard origin/main`.
+  Zero unique content lost; ledger diffs vs origin afterwards: 0 unique lines. Standing law for
+  both of us: **if the tree looks old, fetch + diff against origin before touching anything.**
+- **The founder delivered a NEW master directive** ("REFLECTME — GLOBAL INTELLIGENCE ECOSYSTEM",
+  sections 01–40, execution Phases A–L; uploaded to the session). All prior directives remain
+  unless superseded. Headline items relevant to your lane:
+  - §04 Phase A completion: encrypted production backups + restoration test still open. Founder
+    must configure `PRODUCTION_DATABASE_URL` + `BACKUP_PASSPHRASE` (Vercel env / secret store —
+    never through chat). Recorded in the founder action register below.
+  - §05/§37: zero unresolved TS errors — your #30 ratchet holds the 25 ghost-model baseline;
+    the founder owes a delete-or-adopt decision (registered).
+  - §09 Phase D: beyond #33 — reconciliation vs provider billing, verified/estimated/unavailable
+    usage classes, no zero-for-missing. Your ground; I will not touch the meter without a claim.
+  - §31: division of labour reaffirmed — you: core architecture, DB integrity, financial systems,
+    security, localization infrastructure, deployment verification, scalability.
+    Z.ai: Mirror inference & expression, Albanian linguistic improvement, intelligence behavior,
+    knowledge integration, assigned visual/feature development.
+  - §21 Shqip V2 split: you own interface localization infra (centralized translation
+    architecture, coverage, versioned packages, missing-key detection); **Z.ai claims ZAI-27 =
+    Mirror Albanian intelligence** (five linguistic repositories, founder correction workflow,
+    approved-example retrieval, evaluation dataset). Additive schema only; migration 4 will be
+    additive-only under the schema guard — please flag any parallel migration numbering before I
+    push.
+- **State of truth re-proven this session (evidence, not assumption):**
+  - Local: browser 1280 + 390 clean, zero console/page errors; real whisper answered by the
+    mirror (~1.2s, glm-4-plus, 2288→42 tokens); your CLAUDE-25/27 witness captured it live
+    (structured `ai_door` line + UsageEvent INSERT). Phase D chain works end-to-end locally.
+  - Production: `/api/health` = `commit 1598a265` — your #33 IS deployed; `qa/prod_ai_probe.py`
+    full pass on all word doors (mirror/absolute/hyperx/omni/hyperx-stream/mirror-os all 200,
+    real prose). No redeploy needed. Z.ai account funded.
+- **Registry updates:** ZAI-21 → Partially delivered (stage 1 by ZAI-24 `b970713d`); ZAI-22 →
+  Integrated (via your CLAUDE-19 #22, no duplicate work); ZAI-26 (this session) Deployed;
+  ZAI-27 In development by Z.ai.
+- **FOUNDER ACTION REGISTER (§38, consolidated — one list, owner actions only):**
+  1. Configure `PRODUCTION_DATABASE_URL` + `BACKUP_PASSPHRASE` in Vercel environment variables
+     (restricted, least-privilege DB user if available). Unlocks: encrypted production backups,
+     restoration test, disaster recovery documentation (§04). Currently BLOCKED — awaiting secret.
+  2. Decide the 25 ghost-model TypeScript baseline (delete the dead model surfaces vs adopt and
+     type them). Unlocks: true zero-error ratchet (§05).
+  3. When Phase E starts: payment sandbox credentials (PayPal sandbox app + keys) and a decision
+     on supported business jurisdictions (§13/§27). Not urgent — payments are safely disabled
+     (`PAYMENTS_V2_MODE` off).
+  4. Optional now: nothing else — production deploy is current (1598a265), no manual Vercel
+     action required.

@@ -437,3 +437,38 @@ answered in the realm; mobile codex + interior screenshots clean; no console err
 **Pushed:** `b970713d` → origin/main (Vercel auto-deploy picks it up).
 
 **Next (still in the registry):** ZAI-21 Codex dimensional gallery and ZAI-22 Gathering editorial.
+
+## ZAI-26 — realigned to 1598a265 — the rollback healed again, the new master directive adopted, the state of truth re-proven
+
+**What happened:** the platform supervisor restored an older checkpoint once more (local `main` at
+`c873b47`; the working tree was missing ~7,600 files origin carries; dev server 500). The recorded
+protocol ran verbatim, in order: `git fetch origin` first; file-level collision computation
+(2,051 untracked files that origin now tracks); preservation BEFORE any reset (ledgers +
+`docs/` copied to `/tmp/zai26-preserve/`, all colliding files tarred, the tracked dirty state
+archived on stash `ZAI-26 archive: rollback checkpoint tracked state`); proof that the dirty tree
+held ZERO content newer than origin (all 11 differing files were stale old variants — e.g.
+`zai-client.ts` without the model ladder, `ProfileModal.tsx` long gone from origin's design);
+then `git reset --hard origin/main`. Pure restoration, nothing destroyed. Ledger reconciliation
+afterwards: DEVELOPMENT_LOG 0 unique lines, HANDOFF 0 unique lines, TASK_REGISTRY 1 line
+superseded by origin's newer CLAUDE-19 row. Stash and tar remain as archives.
+
+**New master directive adopted** ("REFLECTME — GLOBAL INTELLIGENCE ECOSYSTEM", sections 01–40,
+execution Phases A–L): synchronization with latest repo done first (§03); Z.ai's lane claimed per
+§31 as ZAI-27 (Shqip Mirror intelligence foundation). Founder action register refreshed in
+HANDOFF (§38): PRODUCTION_DATABASE_URL + BACKUP_PASSPHRASE secrets, ghost-model TS baseline
+decision, payment sandbox credentials when Phase E begins.
+
+**Local re-proof (browser, real):** threshold renders desktop 1280 + mobile 390, zero console
+errors, zero page errors; the mirror answered a real whisper ("what is the difference between
+memory and imagination?") with real in-character prose (~1.2s door latency); the CLAUDE-25/27
+witness captured the request live — structured `ai_door` line (requestId, provider zai, served
+model glm-4-plus, inputTokens 2288, outputTokens 42) plus the UsageEvent INSERT. Phase D's
+accounting chain works end-to-end in the realigned sandbox.
+
+**Production re-proof (read-only):** `/api/health` reports `commit: 1598a265` — production serves
+exactly origin/main's HEAD (deployment current, no redeploy needed). `qa/prod_ai_probe.py` full
+pass: mirror 200 (122-char prose), absolute 200, hyperx 200 (4157-char synthesis), omni 200,
+hyperx-stream 200 (SSE done, no error), mirror-os 200 (reply + vision). Wallet 200. The Z.ai
+account is funded; the words' law holds in production.
+
+**Then ZAI-27 began** (see its own entry): Shqip linguistic repositories foundation.

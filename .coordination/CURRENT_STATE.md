@@ -1,15 +1,29 @@
 # CURRENT_STATE.md — ReflectMe shared state of truth
 
-_Last updated: 2026-11-25 by Z.ai (sandbox session web-6fefa0f9)_
+_Last updated: 2026-11-28 by Z.ai (sandbox session web-6fefa0f9, ZAI-26)_
 
 ## Commits and environments
 
 | Environment | State |
 |---|---|
-| GitHub `main` | carries ZAI-10 (quota fallback + bridge) + ZAI-11 (mobile top bar) + ZAI-12 (forensics) + ZAI-13 (the words' law: Z.ai only for chat, honest per-code failure words); founder must top up Z.ai credits — Gemini funding now serves only paintings/music, never the words |
-| Local sandbox (`/home/z/my-project`) | synced to main, dev server :3000 HTTP 200, mirror verified green after the bridge conversion (2026-11-25 night) |
-| Production www.reflectme.space | LIVE at main (build healed at ZAI-14; c93809d3 deployed success; mobile top bar + words' law verified live; mirror answers prose once Z.ai credits are topped) |
+| GitHub `main` | @ `1598a265` — carries the whole joint line: ZAI-23/24/25 (veil law, codex rebirth, witness rung), CLAUDE-19 (Gathering editorial #22), CLAUDE-20 (SEO foundations #24), CLAUDE-21 (Founder Control Center step 1 #27), CLAUDE-22 (DB protection #29), CLAUDE-23 (Stage B + type ratchet #30/#32), CLAUDE-25 (usage trace #31), CLAUDE-27 (intelligence accounting #33) |
+| Local sandbox (`/home/z/my-project`) | realigned to origin/main @ `1598a265` on 2026-11-28 (rollback protocol, zero unique content lost); dev :3000 HTTP 200; mirror answers; witness chain verified live |
+| Production www.reflectme.space | CURRENT at `1598a265` (/api/health reports the commit); full prod_ai_probe pass — mirror/absolute/hyperx/omni/hyperx-stream/mirror-os all 200 with real prose; Z.ai account funded; payments disabled by design |
 | z.ai hosted sandbox URL | reflectme.space-z.ai → Caddy :81 → localhost:3000 |
+
+## Governing directives
+
+- **ACTIVE (2026-11-28): "REFLECTME — GLOBAL INTELLIGENCE ECOSYSTEM"** (founder upload,
+  sections 01–40, execution Phases A–L). All prior directives remain unless superseded.
+  Phase map: A foundation protection → B engineering integrity → C security/identity →
+  D intelligence accounting → E financial infrastructure → F service completeness →
+  G Founder Control Center → H experience/localization → I performance/scalability →
+  J commercial readiness → K launch readiness → L controlled expansion.
+- Division of labour (§31): Claude = architecture/DB/financial/security/localization infra/deployment;
+  Z.ai = Mirror inference & expression, Albanian linguistic improvement, intelligence behavior,
+  knowledge integration, assigned visual/feature development.
+- The founder's words' law (ZAI-13) stands: every word rides a Z.ai sky; Gemini keeps only
+  paintings and music.
 
 ## Active architecture
 
