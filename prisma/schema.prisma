@@ -43,6 +43,7 @@ model User {
   ownedWorkspaces Workspace[] @relation("OwnedWorkspaces")
   wallet          UserWallet?
   ledger          CreditLedger[]
+  creditReservations CreditReservation[]
   generationJobs  GenerationJob[] @relation("GenerationJobs")
   musicTracks     MusicTrack[]    @relation("MusicTracks")
   loopWeaves      LoopWeave[]
@@ -368,6 +369,29 @@ model CreditLedger {
 
   @@index([userId])
   @@index([userId, createdAt])
+}
+
+// A hold on credits for an operation whose final cost is not yet known (reserve -> settle | release).
+// The wallet is debited at reserve time (atomic, never negative); settle returns the unused part; release returns all.
+// idempotencyKey is unique: the same operation can never hold twice.
+model CreditReservation {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  idempotencyKey String    @unique
+  operation      String
+  requestId      String?
+  amount         Int // credits held
+  freePart       Int // how much of the hold came from free credits
+  paidPart       Int // ...and from purchased credits
+  status         String    @default("held") // held | settled | released | expired
+  settledAmount  Int? // credits actually consumed (<= amount)
+  createdAt      DateTime  @default(now())
+  expiresAt      DateTime
+  closedAt       DateTime?
+
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
 }
 
 model GenerationJob {
