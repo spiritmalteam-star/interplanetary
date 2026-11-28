@@ -612,6 +612,8 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
             provider: providerName,
             model: finalModel,
             charged: charged + walletSpent,
+            inputTokens: traceState?.usage?.inputTokens ?? null,
+            outputTokens: traceState?.usage?.outputTokens ?? null,
           })
         );
         return recordUsage({
@@ -631,6 +633,7 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
             ? new Set(traceState.servedModels).size > 1
             : null,
           requestedModel: traceState?.servedModels[0] ?? null,
+          usage: traceState?.usage ?? null,
         }).catch(() => undefined);
       });
 

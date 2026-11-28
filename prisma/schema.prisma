@@ -257,6 +257,12 @@ model UsageEvent {
   fallbackUsed   Boolean? // true when more than one distinct model was tried
   requestedModel String?  // the first rung asked
   deployment     String?  // short git sha of the serving deployment
+  // intelligence accounting (provider-REPORTED counts only; null = not reported)
+  cachedTokens     Int?
+  reasoningTokens  Int?
+  tokensSource     String?  // provider (reported by the provider) | null
+  pricingVersionId String?  // the ProviderPriceVersion used for the estimate
+  estCostMicro     Int?     // estimated provider cost, micro-USD; null = no price entered or no usage reported
 
   @@index([userId, createdAt])
   @@index([workspaceId, createdAt])
@@ -1476,4 +1482,27 @@ model PaymentLedger {
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
+}
+
+// ------------------- versioned provider prices (CLAUDE-27) -------------------
+// Founder-entered, INSERT-ONLY (a price change is a new version, never an edit),
+// integer micro-USD per 1,000,000 tokens. No default prices ship: until the
+// founder enters one, cost is honestly "unavailable". model "*" = provider-wide.
+model ProviderPriceVersion {
+  id                      String   @id @default(cuid())
+  provider                String
+  model                   String
+  version                 Int
+  inputPerMtokMicro       Int
+  outputPerMtokMicro      Int
+  cachedInputPerMtokMicro Int?
+  reasoningPerMtokMicro   Int?
+  effectiveFrom           DateTime
+  source                  String // founder_entered | provider_docs
+  note                    String?
+  enteredBy               String
+  createdAt               DateTime @default(now())
+
+  @@unique([provider, model, version])
+  @@index([provider, model, effectiveFrom])
 }

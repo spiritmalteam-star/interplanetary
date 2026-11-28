@@ -1,4 +1,6 @@
 import { db } from "@/lib/db";
+import { costMicro, type ParsedUsage } from "@/lib/server/usage-parse";
+import { activePrice } from "@/lib/server/provider-prices";
 
 /* ------------------------------------------------------------------ */
 /*  THE WITNESS — every AI operation is recorded server-side.          */
@@ -26,6 +28,8 @@ export interface UsageInput {
   attempts?: number | null;
   fallbackUsed?: boolean | null;
   requestedModel?: string | null;
+  /** provider-REPORTED usage for this request (null/undefined = not reported) */
+  usage?: ParsedUsage | null;
 }
 
 function briefError(message: string | undefined | null): string | null {
@@ -37,6 +41,18 @@ function briefError(message: string | undefined | null): string | null {
 export async function recordUsage(input: UsageInput): Promise<void> {
   if (input.userId.startsWith("stateless:")) return; // no database, no witness
   try {
+    const usage = input.usage ?? null;
+    /* the cost is an ESTIMATE from reported tokens and a founder-entered
+       price version — absent either, it stays null (unavailable) */
+    let estCostMicro: number | null = null;
+    let pricingVersionId: string | null = null;
+    if (usage && input.provider && input.provider !== "none") {
+      const price = await activePrice(input.provider, input.model ?? null);
+      if (price) {
+        estCostMicro = costMicro(usage, price);
+        pricingVersionId = price.id;
+      }
+    }
     await db.usageEvent.create({
       data: {
         userId: input.userId,
@@ -44,8 +60,13 @@ export async function recordUsage(input: UsageInput): Promise<void> {
         operation: input.operation.slice(0, 60),
         provider: (input.provider ?? "none").slice(0, 40),
         model: input.model?.slice(0, 80) ?? null,
-        inputTokens: input.inputTokens ?? null,
-        outputTokens: input.outputTokens ?? null,
+        inputTokens: usage?.inputTokens ?? input.inputTokens ?? null,
+        outputTokens: usage?.outputTokens ?? input.outputTokens ?? null,
+        cachedTokens: usage?.cachedTokens ?? null,
+        reasoningTokens: usage?.reasoningTokens ?? null,
+        tokensSource: usage ? "provider" : null,
+        pricingVersionId,
+        estCostMicro,
         creditsCharged: Math.max(0, Math.round(input.creditsCharged ?? 0)),
         latencyMs: input.latencyMs ?? null,
         success: input.success,
