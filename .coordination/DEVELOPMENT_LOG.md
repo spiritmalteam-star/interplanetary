@@ -472,3 +472,59 @@ hyperx-stream 200 (SSE done, no error), mirror-os 200 (reply + vision). Wallet 2
 account is funded; the words' law holds in production.
 
 **Then ZAI-27 began** (see its own entry): Shqip linguistic repositories foundation.
+
+## ZAI-27 — 2ad57073 — the shqip treasury (directive §21: the Mirror's Albanian grows its own memory)
+
+**Claimed per §31:** Mirror Albanian intelligence is Z.ai's lane. Migration 5 (additive only —
+Claude's `4_credit_reservations` took 4 mid-session; renumbered, flagged in HANDOFF before push).
+
+**Schema (additive):** `ShqipEntry` — five permanent repositories told apart by `repository`
+(LEXICON · GRAMMAR · SCIENTIFIC · PHILOSOPHY · MIRROR_EXPRESSION), `status` lifecycle
+PROPOSED→APPROVED→RETIRED (never hard-deleted — the correction trail survives), `source`
+(curated_seed | correction | founder_entered), keywords column for retrieval. `ShqipEvalCase` —
+the evaluation garden. Indexes on (repository,status) and (status,updatedAt).
+
+**Server lib** (`src/lib/server/shqip.ts`): tokenizer keeping ë/ç; retrieval scores APPROVED
+entries by keyword overlap (keys ×3, body ×1, cap 6, 60s in-memory cache with founder-write
+invalidation); `renderShqipBlock` groups by repository into a compact system block; the
+treasury's law: silent in every other tongue, silent when nothing matches, silent on failure —
+the door never breaks because of the treasury.
+
+**Founder doors** (all 404 to strangers, admin guard reused): `/api/admin/founder/shqip`
+(GET list+counts / POST create — a correction of a weak answer arrives as source="correction"),
+`/api/admin/founder/shqip/[id]` (PATCH approve/retire/edit, stamps approvedAt/By),
+`/api/admin/founder/shqip/retrieve-preview?q=` (the exact block the doors would ride).
+
+**Wired:** `src/app/api/transmission/route.ts` — when `language=sq`, `shqipGuidanceBlock(query)`
+rides the system law in ALL THREE branches (absolute / mirror / shared) right after
+systemLanguageLaw, before the live-call block.
+
+**Seed** (`scripts/seed-shqip.mjs`, force-added per repo convention): 23 curated entries (6
+lexicon incl. vetëdija/ndërgjegjësimi and dija/njohuritë distinctions; 5 grammar laws incl. the
+ë/ç law and clitic order; 4 science terms incl. materia e errët ≠ energjia e errët and the
+"English in parentheses on first use" rule; 4 philosophy words; 4 approved Mirror expressions)
++ 5 eval cases. Idempotent by natural key; seeds enter APPROVED as source="curated_seed" — the
+founder may retire any of them.
+
+**Verification (real, not assumed):**
+- Seed idempotent: re-run sown=0 kept=28. Lint: 0 errors (one pre-existing warning elsewhere).
+- Founder guard: all three routes 404 without a session (verified by curl).
+- RETRIEVAL WITNESSED: sq ask about dark matter → `ai_door` inputTokens **3037**; the same door
+  in English → **1950**. The +~1087 tokens IS the treasury block riding the prompt, and the
+  gate held (English got nothing).
+- The Albanian answer carried the treasury's term ("materia e errët") and wove its example
+  imagery ("yjet … nga orbitat e tyre") without quoting it.
+- Eval garden (`qa/shqip_eval.mjs`): 5 real cases through the real door, all 200, all Albanian.
+  Two honest findings recorded for the correction workflow: the mirror INVERTED the dija/
+  njohuritë distinction against the treasury's guidance (its prior won), and wrote "Fleja"
+  (standard: "Fjetja"). These are the founder's first correction targets — the mechanism exists
+  precisely so such weaknesses can be repaired by approved examples, not silently forgotten.
+- The memory reaper killed next-server during the first big-route compile (known trap); dev
+  restarted via the known-good command and everything re-verified.
+
+**Not done (honest):** no founder UI yet — the correction desk belongs near Claude's Founder
+Control Center and AdminConsole is Claude's ground; next session needs a registry coordination
+(ZAI-28 proposal: a small founder-only Shqip desk surface). mirror-os/omni/akashic doors do not
+read the treasury yet (transmission carries mirror/absolute/hyperx/omni modes — the four probed
+doors). No claim of production verification: this commit is local-verified; production picks it
+up on deploy.
