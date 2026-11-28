@@ -1401,3 +1401,79 @@ model GatheringTrack {
 
   @@index([intent])
 }
+
+// ------------------- durable music generation (CLAUDE-26) -------------------
+// One job = one ask for a set of songs; one track per song. Per-track charge
+// references and a status flip are the double-charge locks (job.ts claims a
+// track with updateMany WHERE status='pending'). Kept apart from GenerationJob,
+// which is the generic one-shot maker record: this one needs per-track
+// settlement. visitorId is the owner key (a User.id, anonymous keepers included).
+model MusicGenerationJob {
+  id           String   @id @default(cuid())
+  visitorId    String
+  userId       String?
+  status       String   @default("rendering") // rendering | partial | ready | failed
+  mode         String
+  intention    String
+  civilization String?
+  language     String   @default("en")
+  style        String?
+  lyrics       String?
+  notes        String?
+  trackCount   Int
+  chargedCount Int      @default(0)
+  chargedIndexes Json   @default("[]") // indexes whose light was drawn, once each
+  error        String?
+  hiddenAt     DateTime? // the keeper hid it from the shelf; the row is kept
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  tracks       MusicGenerationTrack[]
+
+  @@index([visitorId, hiddenAt, createdAt])
+  @@index([status, updatedAt])
+}
+
+model MusicGenerationTrack {
+  id         String   @id @default(cuid())
+  jobId      String
+  job        MusicGenerationJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  index      Int
+  title      String?
+  taskId     String? // the provider task handle, or a settle-<stamp> claim marker
+  status     String   @default("pending") // pending | rendering | ready | failed
+  audioUrl   String?
+  durationMs Int?
+  chargeRef  String? // the wallet ledger row that paid for this track — refunded once
+  error      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([jobId, index])
+  @@index([jobId, status])
+}
+
+// ------------------- checkout records for PayPal / card (CLAUDE-26) -------------------
+// One row per purchase attempt, whichever provider carries it. Amounts are integer
+// minor units (cents). The row's status is the capture lock; the wallet grant is
+// idempotent on referenceId "ledger:<id>". Inert until PAYMENTS_V2_MODE is set
+// (see src/lib/server/payments/mode.ts).
+model PaymentLedger {
+  id           String   @id @default(cuid())
+  visitorId    String
+  userId       String?
+  provider     String // paypal | card
+  providerRef  String   @unique // the provider's order / session id
+  kind         String // membership | coins
+  sku          String
+  amountCents  Int
+  currency     String   @default("USD")
+  coinsCredited Int     @default(0)
+  planId       String?
+  status       String   @default("created") // created | approved | captured | failed | refunded
+  metadata     Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}

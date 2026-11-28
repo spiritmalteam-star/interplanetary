@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/server/access";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { captureEntry, markApproved } from "@/lib/server/payments/ledger";
+import { paymentsMode } from "@/lib/server/payments/mode";
 
 export const maxDuration = 30;
 
@@ -28,6 +29,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: "Sign in first — a passage is needed before coins change hands." },
         { status: 401 }
+      );
+    }
+
+    if (paymentsMode() === "off") {
+      return NextResponse.json(
+        { error: "Checkout through the purse is not open yet.", code: "payments_not_active" },
+        { status: 503 }
       );
     }
 

@@ -1,19 +1,21 @@
+import { paypalAllowance } from "@/lib/server/payments/mode";
 /* ------------------------------------------------------------------ */
 /*  THE PAYPAL PROVIDER — the vault's PayPal door, wrapped honestly.   */
 /*  The keys live only in the env vault; the browser never sees one.   */
 /*  Three honest verbs: configured, order, capture. Nothing else.      */
 /* ------------------------------------------------------------------ */
 
+/** true only when the founder's payment switch AND the credentials agree
+    (see payments/mode.ts) — keys alone never open a charging path */
 export function paypalConfigured(): boolean {
-  return Boolean(
-    process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET
-  );
+  return paypalAllowance().ok;
 }
 
 function apiBase(): string {
-  return process.env.PAYPAL_ENV === "sandbox"
-    ? "https://api-m.sandbox.paypal.com"
-    : "https://api-m.paypal.com";
+  /* sandbox unless the environment is explicitly "live" */
+  return process.env.PAYPAL_ENV === "live"
+    ? "https://api-m.paypal.com"
+    : "https://api-m.sandbox.paypal.com";
 }
 
 interface TokenVerdict {

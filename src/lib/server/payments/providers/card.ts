@@ -1,3 +1,4 @@
+import { cardAllowance } from "@/lib/server/payments/mode";
 /* ------------------------------------------------------------------ */
 /*  THE CARD PROVIDER — the vault's Stripe door, wrapped honestly.     */
 /*  Cards travel through Stripe Checkout's own hosted page: the house  */
@@ -5,8 +6,9 @@
 /*  a redirect URL. The keys live only in the env vault.               */
 /* ------------------------------------------------------------------ */
 
+/** true only when the payment switch AND the key's mode agree (payments/mode.ts) */
 export function cardConfigured(): boolean {
-  return Boolean(process.env.STRIPE_SECRET_KEY);
+  return cardAllowance().ok;
 }
 
 async function stripeClient() {
