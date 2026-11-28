@@ -1,0 +1,14 @@
+# Founder action register
+
+Only actions that cannot be done safely by engineering. Never send credentials in chat; set them only in the dashboards named below.
+
+| # | Action | Where | Why | Unlocks |
+|---|--------|-------|-----|---------|
+| 1 | Add repository secret `PRODUCTION_DATABASE_URL` (a **read-only** Postgres role is enough for backups) | GitHub → repo → Settings → Secrets and variables → Actions | Lets `db-backup.yml` take an encrypted `pg_dump` of production. Today **no production backup exists**. | Phase A: backups, restore drill, RPO ≤ 24 h |
+| 2 | Add repository secret `BACKUP_PASSPHRASE` (long random string; store a copy in your password manager — without it backups cannot be restored) | same | Encrypts the dump before it is stored | Phase A |
+| 3 | Approve the production migration baseline (`prisma migrate resolve --applied 0_baseline`, then `migrate deploy`) after the first verified backup | decision, then Claude runs it | Moves production from additive guard to versioned migrations. Non-destructive, but marks history in the live DB. | Phase A completion |
+| 4 | Enter provider prices (per model, per 1M tokens, from the provider's own price page) via the founder price book | Founder Control Center (admin) | No prices ship with the code; estimated costs stay "unavailable" until you do. | Phase D cost, Phase E margins |
+| 5 | PayPal and card sandbox credentials (`PAYMENTS_V2_MODE=sandbox`) | Vercel → Project → Environment Variables (Preview only) | Sandbox end-to-end payment tests. Live charging stays off. | Phase E payments |
+| 6 | Confirm business jurisdiction and payment-provider eligibility | you / accountant | Needed before any live activation | Phase J |
+
+Nothing above authorises live charging or external spend; those need a separate explicit approval.
