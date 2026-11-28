@@ -307,6 +307,30 @@ model Payment {
   @@index([workspaceId])
 }
 
+// Immutable financial facts from verified payment-processor events (refunds, disputes, failed payments).
+// Insert-only. Recording a fact never moves a customer balance. feeCents null = unavailable (never zero).
+model PaymentEvent {
+  id              String   @id @default(cuid())
+  stripeEventId   String   @unique
+  kind            String // refund | dispute_opened | dispute_closed | payment_failed
+  stripeObjectId  String
+  chargeId        String?
+  paymentIntentId String?
+  customerId      String?
+  userId          String? // resolved from the wallet's customer id when known
+  amountCents     Int
+  currency        String   @default("usd")
+  status          String?
+  reason          String?
+  feeCents        Int?
+  occurredAt      DateTime
+  createdAt       DateTime @default(now())
+
+  @@index([kind, occurredAt])
+  @@index([userId, occurredAt])
+  @@index([chargeId])
+}
+
 // ------------------------------ developer --------------------------------
 
 model ApiKey {

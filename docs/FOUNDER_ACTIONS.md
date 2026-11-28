@@ -12,3 +12,10 @@ Only actions that cannot be done safely by engineering. Never send credentials i
 | 6 | Confirm business jurisdiction and payment-provider eligibility | you / accountant | Needed before any live activation | Phase J |
 
 Nothing above authorises live charging or external spend; those need a separate explicit approval.
+
+## Policy decisions needed (no code can decide these)
+
+| # | Decision | Why | Current behaviour |
+|---|----------|-----|-------------------|
+| 7 | When a purchase is **refunded** or **disputed**, should the credits it granted be clawed back (fully, only the unspent part, or never)? | It changes what customers keep; it is a financial commitment. | Facts are recorded in `PaymentEvent` (refund / dispute / failed payment). **No balance is moved.** |
+| 8 | Processing-fee accounting: allow the webhook to call Stripe once per charge to read the real fee? | One extra API read per payment; no spend. | Fees show as **unavailable**, never zero. |
