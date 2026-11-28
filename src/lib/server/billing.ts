@@ -13,6 +13,7 @@
 
 import Stripe from "stripe";
 import { db } from "@/lib/db";
+import { financialFactFromEvent } from "@/lib/server/stripe-financial-events";
 import { grantCredits } from "@/lib/server/credits";
 import { packFor, planFor } from "@/lib/server/plans";
 import {
@@ -206,6 +207,15 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
   }
 
   try {
+    /* THE FACT LEDGER — refunds, disputes and failed payments are recorded
+       as immutable facts (no balance moves; clawback is a founder policy). */
+    const fact = financialFactFromEvent(event);
+    if (fact) {
+      const owner = fact.customerId
+        ? await db.userWallet.findUnique({ where: { stripeCustomerId: fact.customerId }, select: { userId: true } })
+        : null;
+      await db.paymentEvent.create({ data: { ...fact, userId: owner?.userId ?? null } });
+    }
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
