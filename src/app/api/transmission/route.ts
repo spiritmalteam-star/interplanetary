@@ -17,6 +17,7 @@ import { db } from "@/lib/db";
 import { classifyAiError, aiFailureMessage } from "@/lib/server/ai-errors";
 
 import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
+import { shqipGuidanceBlock } from "@/lib/server/shqip";
 import { runOmniTurn, approveOmniTask } from "@/lib/omni/engine";
 const CLASSIFICATIONS = [
   "DOCUMENTED_SCIENCE",
@@ -575,6 +576,15 @@ Nine deep movements pass 1000 words naturally. Do not skip a movement, do not co
         ? ""
         : `\n\nTHE TONGUE LAW (never broken): whatever tongue the conversation history above is written in, THIS reply is written ENTIRELY in ${languageName} — the visitor's chosen tongue. History in another tongue never pulls the reply back to it.`;
 
+    /* THE SHQIP TREASURY (ZAI-27 — directive §21): when the visitor reads
+       in Albanian, the founder's approved linguistic material rides with
+       the mirror — terms, tongue laws and approved expressions retrieved
+       by the ask's own words. Empty when the tongue is not Albanian, when
+       nothing matches, or when the treasury itself stumbles (the door
+       never breaks because of the treasury). */
+    const shqipTreasury =
+      requestedLanguage === "sq" ? await shqipGuidanceBlock(query) : "";
+
     /* THE FUSION LAW — HyperX's own crossing. When the floor arms two
        to four science lenses, the revelation is ONE braided seeing:
        never one answer per lens, never a survey — every movement of
@@ -670,12 +680,12 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
           mode === "absolute"
             ? ABSOLUTE_MIRROR_PROMPT +
               RELEVANCE_LAW +
-              systemLanguageLaw +
+              systemLanguageLaw + shqipTreasury +
               (body?.live === true ? LIVE_CALL_BLOCK : "")
             : mode === "mirror"
               ? MIRROR_PRESENCE_PROMPT +
                 RELEVANCE_LAW +
-                systemLanguageLaw +
+                systemLanguageLaw + shqipTreasury +
                 (body?.live === true ? LIVE_CALL_BLOCK : "")
               : /* HYPERX — the discovery voice replaces the house's
                    standing brevity (160–280 words) with its own deep
@@ -690,7 +700,7 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
                 REMEMBRANCE_LAW +
                 walkerDepthLine(body?.depth) +
                 walkLine(body?.walk) +
-                systemLanguageLaw +
+                systemLanguageLaw + shqipTreasury +
                 (body?.live === true ? LIVE_CALL_BLOCK : ""),
       },
       ...historyMessages(body?.history),

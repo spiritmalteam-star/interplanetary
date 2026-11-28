@@ -1530,3 +1530,47 @@ model ProviderPriceVersion {
   @@unique([provider, model, version])
   @@index([provider, model, effectiveFrom])
 }
+
+// ------------------- Shqip linguistic repositories (ZAI-27, directive §21) -------------------
+// Five permanent repositories in one table, told apart by `repository`:
+// LEXICON (word treasure), GRAMMAR (the tongue's laws), SCIENTIFIC (science terms),
+// PHILOSOPHY (philosophical vocabulary), MIRROR_EXPRESSION (approved Mirror expressions).
+// The founder curates and approves; nothing is ever hard-deleted — entries are RETIRED,
+// so the correction trail survives. Retrieval (the mirror's Albanian guidance) reads
+// APPROVED entries only. `keywords` is lowercase space-separated retrieval keys.
+model ShqipEntry {
+  id         String    @id @default(cuid())
+  repository String // LEXICON | GRAMMAR | SCIENTIFIC | PHILOSOPHY | MIRROR_EXPRESSION
+  term       String? // headword / pattern name (null for free expressions)
+  content    String // the definition, rule, terminology guidance or the expression itself
+  guidance   String? // how the Mirror should carry it (register, cautions, alternatives)
+  exampleSq  String? // a natural Albanian example sentence
+  exampleEn  String? // its faithful English rendering (never shown to visitors)
+  source     String // curated_seed | correction | founder_entered
+  status     String // PROPOSED | APPROVED | RETIRED
+  enteredBy  String // founder email or seed marker
+  keywords   String? // lowercase space-separated retrieval keys (term + aliases)
+  approvedAt DateTime?
+  approvedBy String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([repository, status])
+  @@index([status, updatedAt])
+}
+
+// The evaluation garden (ZAI-27, directive §21): founder/QA cases that measure the
+// Mirror's Albanian — grammar, comprehension, terminology, naturalness, semantic
+// accuracy — measured through the real doors, never fabricated.
+model ShqipEvalCase {
+  id        String  @id @default(cuid())
+  title     String
+  prompt    String // the Albanian question asked of the Mirror
+  focus     String // GRAMMAR | TERMINOLOGY | NATURALNESS | SEMANTIC | MIXED
+  rubric    String // what a good answer must honor, in plain words
+  mode      String  @default("mirror")
+  active    Boolean @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([active, createdAt])
+}
