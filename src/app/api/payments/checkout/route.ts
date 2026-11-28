@@ -3,8 +3,7 @@ import { getSessionUser } from "@/lib/server/access";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { resolveSku } from "@/lib/server/payments/catalog";
 import { createCheckoutEntry } from "@/lib/server/payments/ledger";
-import { paypalConfigured } from "@/lib/server/payments/providers/paypal";
-import { cardConfigured } from "@/lib/server/payments/providers/card";
+import { paypalAllowance, cardAllowance } from "@/lib/server/payments/mode";
 
 export const maxDuration = 30;
 
@@ -49,16 +48,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    /* honest gates: an unconfigured provider is named, never pretended */
-    if (provider === "paypal" && !paypalConfigured()) {
+    /* honest gates: the founder's switch and the credentials must agree
+       (payments/mode.ts) — an unavailable provider is named, never pretended */
+    const allowance = provider === "paypal" ? paypalAllowance() : cardAllowance();
+    if (!allowance.ok) {
+      const off = allowance.reason === "mode_off";
       return NextResponse.json(
-        { error: "PayPal rests — PAYPAL_CLIENT_ID / PAYPAL_CLIENT_SECRET are not yet in the vault.", code: "provider_not_configured" },
-        { status: 503 }
-      );
-    }
-    if (provider === "card" && !cardConfigured()) {
-      return NextResponse.json(
-        { error: "Card payments rest — STRIPE_SECRET_KEY is not yet in the vault.", code: "provider_not_configured" },
+        {
+          error: off
+            ? "Checkout through the purse is not open yet — it awaits the founder's activation."
+            : allowance.reason === "credential_mode_mismatch"
+              ? "This provider's credentials do not match the payment mode — checkout stays closed."
+              : "This provider is not yet configured.",
+          code: off ? "payments_not_active" : "provider_not_configured",
+        },
         { status: 503 }
       );
     }
@@ -76,6 +79,7 @@ export async function POST(req: NextRequest) {
       kind,
       sku,
       amountCents: resolved.amountCents,
+      currency: resolved.currency,
       coinsCredited: resolved.coinsCredited,
       planId: resolved.planId,
       label: resolved.label,

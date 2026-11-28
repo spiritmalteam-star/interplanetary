@@ -94,10 +94,11 @@ export async function GET(
     else if (post.visibility === "unlisted") visible = true; // the quiet link — anyone who holds it
     else if (postUserId === visitor.user.id) visible = true; // the maker's own house, always
     else if (post.visibility === "circle" && post.circleId) {
+      const circleId: string = post.circleId;
       const membership = await graceful(
         () =>
           db.networkCircleMember.findUnique({
-            where: { circleId_userId: { circleId: post.circleId, userId: visitor.user.id } },
+            where: { circleId_userId: { circleId, userId: visitor.user.id } },
             select: { id: true },
           }),
         null

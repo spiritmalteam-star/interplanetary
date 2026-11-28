@@ -30,6 +30,7 @@ export interface CheckoutEntryInput {
   kind: "membership" | "coins";
   sku: string;
   amountCents: number;
+  currency: string;
   coinsCredited: number;
   planId: string | null;
   label: string;

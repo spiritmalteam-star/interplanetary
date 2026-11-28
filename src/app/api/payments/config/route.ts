@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { paypalConfigured } from "@/lib/server/payments/providers/paypal";
+import { paymentsMode } from "@/lib/server/payments/mode";
 import { cardConfigured } from "@/lib/server/payments/providers/card";
 
 /* ------------------------------------------------------------------ */
@@ -12,6 +13,7 @@ import { cardConfigured } from "@/lib/server/payments/providers/card";
 
 export function GET() {
   return NextResponse.json({
+    mode: paymentsMode(),
     paypal: paypalConfigured(),
     card: cardConfigured(),
     stripePublishable: Boolean(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY),
