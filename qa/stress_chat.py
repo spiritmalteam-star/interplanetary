@@ -1,0 +1,121 @@
+"""Real-browser stress of the Mirror chat (AI stubbed IN THE PAGE so tokens arrive incrementally, like a real stream).
+Usage: stress_chat.py BASE OUT [turns] [words] [cpu_rate]   Read-only; no provider is called; nothing is written to any server.
+Measures, per turn and overall: main-thread blockage during streaming (latency of a queued evaluate, event-loop lag,
+long tasks, worst frame gap), heap, DOM nodes, listeners, layouts; then lifecycle (hide/show x5), keyboard resize, reload restore."""
+import json, sys, os, time
+from playwright.sync_api import sync_playwright
+base = sys.argv[1].rstrip('/'); out = sys.argv[2]
+turns = int(sys.argv[3]) if len(sys.argv) > 3 else 50
+words = int(sys.argv[4]) if len(sys.argv) > 4 else 900
+rate = float(sys.argv[5]) if len(sys.argv) > 5 else 4
+os.makedirs(out, exist_ok=True)
+INIT = '''
+window.__lt=0;window.__ltn=0;window.__ltmax=0;window.__lag=0;window.__gap=0;window.__calls=0;window.__streams=0;
+try{new PerformanceObserver(l=>{for(const e of l.getEntries()){window.__lt+=e.duration;window.__ltn++;window.__ltmax=Math.max(window.__ltmax,e.duration)}}).observe({entryTypes:["longtask"]})}catch(e){}
+(()=>{let last=performance.now();setInterval(()=>{const n=performance.now();window.__lag=Math.max(window.__lag,n-last-50);last=n},50);
+ let lf=performance.now();const f=()=>{const n=performance.now();window.__gap=Math.max(window.__gap,n-lf);lf=n;requestAnimationFrame(f)};requestAnimationFrame(f)})();
+const WORDS=("a mirror keeps no image of its own it holds the dark so that whatever stands before it can be seen more plainly in the quiet the reflection is less a copy than a conversation").split(" ");
+const nativeFetch=window.fetch.bind(window);
+window.fetch=function(input,init){
+  const url=typeof input==="string"?input:(input&&input.url)||"";
+  if(url.indexOf("/api/transmission")!==-1&&init&&typeof init.body==="string"){
+    window.__calls++;
+    const n=window.__calls;const N=%d;
+    const text=Array.from({length:N},(_,i)=>WORDS[(i+n)%%WORDS.length]).join(" ")+".";
+    if(init.body.replace(/\\s/g,"").indexOf('"stream":true')!==-1){
+      window.__streams++;
+      const toks=text.split(" ");let i=0;const enc=new TextEncoder();
+      const signal=init.signal;
+      const body=new ReadableStream({
+        pull(c){return new Promise(res=>{setTimeout(()=>{
+          if(signal&&signal.aborted){try{c.close()}catch(e){}return res()}
+          if(i>=toks.length){c.enqueue(enc.encode("data: "+JSON.stringify({done:{transmission:text}})+"\\n\\n"));c.close();return res()}
+          let chunk="";for(let k=0;k<3&&i<toks.length;k++,i++)chunk+="data: "+JSON.stringify({t:toks[i]+" "})+"\\n\\n";
+          c.enqueue(enc.encode(chunk));res()},35)})}});
+      return Promise.resolve(new Response(body,{status:200,headers:{"content-type":"text/event-stream"}}));
+    }
+    return Promise.resolve(new Response(JSON.stringify({transmission:text}),{status:200,headers:{"content-type":"application/json"}}));
+  }
+  return nativeFetch(input,init);
+};
+''' % words
+SAMPLE = '''()=>({heapMB:Math.round((performance.memory?performance.memory.usedJSHeapSize/1048576:0)*10)/10,
+ nodes:document.getElementsByTagName("*").length,
+ overflowX:document.documentElement.scrollWidth>document.documentElement.clientWidth,
+ lt:window.__ltn,ltMs:Math.round(window.__lt),ltMax:Math.round(window.__ltmax),lagMax:Math.round(window.__lag),frameGapMax:Math.round(window.__gap),
+ calls:window.__calls,streams:window.__streams})'''
+res = {'config': {'turns': turns, 'words': words, 'cpuRate': rate}, 'turns': []}
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--enable-precise-memory-info'])
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, has_touch=True, is_mobile=True)
+    pg = ctx.new_page(); pg.add_init_script(INIT)
+    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:120])); pg.on('crash', lambda: errs.append('PAGE CRASH'))
+    cdp = ctx.new_cdp_session(pg); cdp.send('Performance.enable'); cdp.send('Emulation.setCPUThrottlingRate', {'rate': rate})
+    def metrics():
+        m = {x['name']: x['value'] for x in cdp.send('Performance.getMetrics')['metrics']}
+        return {'layouts': int(m.get('LayoutCount', 0)), 'recalcs': int(m.get('RecalcStyleCount', 0)), 'listeners': int(m.get('JSEventListeners', 0)), 'domNodes': int(m.get('Nodes', 0))}
+    def reset(): pg.evaluate('()=>{window.__lag=0;window.__gap=0;window.__ltmax=0}')
+    pg.goto(base + '/', wait_until='networkidle', timeout=60000)
+    pg.wait_for_timeout(1500); pg.keyboard.press('Escape'); pg.wait_for_timeout(600)
+    res['start'] = {**pg.evaluate(SAMPLE), **metrics()}
+    inp = pg.locator('[data-testid="realm-tree-ask-input"]').first
+    res['composer_found'] = inp.count() > 0
+    if inp.count():
+        inp.scroll_into_view_if_needed(timeout=10000); inp.click()
+        inp.fill('What is the quiet meaning of a mirror at night?'); inp.press('Enter')
+        try: pg.wait_for_selector('[data-testid="realm-tree-zoom"]', timeout=30000)
+        except Exception as e: res['zoom_wait'] = str(e)[:80]
+        def settle():
+            # wait for the stream to finish: calls stop growing for 1.5 s and no pending stream
+            last = -1; same = 0; t0 = time.time()
+            while time.time() - t0 < 120:
+                pg.wait_for_timeout(500); w = pg.evaluate('()=>document.body.innerText.length')
+                same = same + 1 if w == last else 0; last = w
+                if same >= 3: return
+        for i in range(1, turns + 1):
+            if i > 1:
+                rep = pg.locator('[data-testid="realm-tree-zoom-reply"]').first
+                if not rep.count(): res['no_reply_at'] = i; break
+                rep.click(); rep.fill(f'Follow-up number {i}: and then?'); reset(); rep.press('Enter')
+            else: reset()
+            # while streaming: queue evaluates; their latency == how long the main thread was blocked
+            lat = []
+            for _ in range(6):
+                pg.wait_for_timeout(300)
+                t0 = time.time(); pg.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>r(1)))'); lat.append(round((time.time() - t0) * 1000))
+            settle()
+            d = {**pg.evaluate(SAMPLE), **metrics()}; d['turn'] = i; d['inStreamEvalMs'] = lat; d['inStreamEvalMax'] = max(lat)
+            res['turns'].append(d)
+        res['after_turns'] = {**pg.evaluate(SAMPLE), **metrics()}
+        # lifecycle: background / foreground x5
+        lc = []
+        for _ in range(5):
+            pg.evaluate('()=>{Object.defineProperty(document,"visibilityState",{configurable:true,get:()=>"hidden"});Object.defineProperty(document,"hidden",{configurable:true,get:()=>true});document.dispatchEvent(new Event("visibilitychange"))}')
+            pg.wait_for_timeout(400)
+            pg.evaluate('()=>{Object.defineProperty(document,"visibilityState",{configurable:true,get:()=>"visible"});Object.defineProperty(document,"hidden",{configurable:true,get:()=>false});document.dispatchEvent(new Event("visibilitychange"))}')
+            t0 = time.time(); pg.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>r(1)))'); lc.append(round((time.time() - t0) * 1000))
+        res['resume_responsive_ms'] = lc
+        # mobile keyboard: viewport shrink/grow x5
+        for _ in range(5):
+            pg.set_viewport_size({'width': 390, 'height': 420}); pg.wait_for_timeout(250); pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(250)
+        res['after_keyboard'] = {**pg.evaluate(SAMPLE), **metrics()}
+        # session restoration: reload and confirm the page is alive and the composer returns
+        t0 = time.time(); pg.reload(wait_until='networkidle', timeout=60000); pg.wait_for_timeout(1500)
+        res['reload_ms'] = round((time.time() - t0) * 1000)
+        res['after_reload'] = {**pg.evaluate(SAMPLE), **metrics()}
+    res['page_errors'] = errs[:10]
+    b.close()
+T = res['turns']
+if T:
+    res['summary'] = {
+        'turnsCompleted': len(T), 'heapFirstMB': T[0]['heapMB'], 'heapLastMB': T[-1]['heapMB'], 'heapMaxMB': max(t['heapMB'] for t in T),
+        'domFirst': T[0]['nodes'], 'domLast': T[-1]['nodes'], 'listenersFirst': T[0]['listeners'], 'listenersLast': T[-1]['listeners'],
+        'worstInStreamEvalMs': max(t['inStreamEvalMax'] for t in T), 'worstLongTaskMs': max(t['ltMax'] for t in T), 'worstEventLoopLagMs': max(t['lagMax'] for t in T),
+        'worstFrameGapMs': max(t['frameGapMax'] for t in T), 'longTasksTotal': T[-1]['lt'], 'layoutsPerTurn': round((T[-1]['layouts'] - T[0]['layouts']) / max(1, len(T) - 1)),
+        'streamsServed': T[-1]['streams'], 'overflowX': any(t['overflowX'] for t in T), 'pageErrors': len(res['page_errors']),
+        'worstResumeMs': max(res.get('resume_responsive_ms', [0])), 'reloadMs': res.get('reload_ms')}
+json.dump(res, open(f'{out}/stress-chat.json', 'w'), indent=1)
+print(json.dumps(res.get('summary', res), indent=1))
+print('::notice title=stress summary::' + json.dumps(res.get('summary', {})))
+for k in (1, 10, 25, 50):
+    if len(T) >= k: print(f'::notice title=turn {k}::' + json.dumps({x: T[k-1][x] for x in ('heapMB','nodes','listeners','inStreamEvalMax','ltMax','lagMax','frameGapMax','layouts')}))
