@@ -8,6 +8,7 @@ base = sys.argv[1].rstrip('/'); out = sys.argv[2]
 turns = int(sys.argv[3]) if len(sys.argv) > 3 else 50
 words = int(sys.argv[4]) if len(sys.argv) > 4 else 900
 rate = float(sys.argv[5]) if len(sys.argv) > 5 else 4
+scope = sys.argv[6] if len(sys.argv) > 6 else 'mirror'
 os.makedirs(out, exist_ok=True)
 INIT = '''
 window.__lt=0;window.__ltn=0;window.__ltmax=0;window.__lag=0;window.__gap=0;window.__calls=0;window.__streams=0;
@@ -44,7 +45,7 @@ SAMPLE = '''()=>({heapMB:Math.round((performance.memory?performance.memory.usedJ
  overflowX:document.documentElement.scrollWidth>document.documentElement.clientWidth,
  lt:window.__ltn,ltMs:Math.round(window.__lt),ltMax:Math.round(window.__ltmax),lagMax:Math.round(window.__lag),frameGapMax:Math.round(window.__gap),
  calls:window.__calls,streams:window.__streams})'''
-res = {'config': {'turns': turns, 'words': words, 'cpuRate': rate}, 'turns': []}
+res = {'config': {'turns': turns, 'words': words, 'cpuRate': rate, 'scope': scope}, 'turns': []}
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--enable-precise-memory-info'])
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, has_touch=True, is_mobile=True)
@@ -57,6 +58,10 @@ with sync_playwright() as p:
     def reset(): pg.evaluate('()=>{window.__lag=0;window.__gap=0;window.__ltmax=0}')
     pg.goto(base + '/', wait_until='networkidle', timeout=60000)
     pg.wait_for_timeout(1500); pg.keyboard.press('Escape'); pg.wait_for_timeout(600)
+    if scope == 'hyperx':
+        nav = pg.locator('[data-testid="landing-nav-hyperx"]').first
+        res['hyperx_nav_found'] = nav.count() > 0
+        if nav.count(): nav.click(); pg.wait_for_timeout(800)
     res['start'] = {**pg.evaluate(SAMPLE), **metrics()}
     inp = pg.locator('[data-testid="realm-tree-ask-input"]').first
     res['composer_found'] = inp.count() > 0
@@ -114,8 +119,11 @@ if T:
         'worstFrameGapMs': max(t['frameGapMax'] for t in T), 'longTasksTotal': T[-1]['lt'], 'layoutsPerTurn': round((T[-1]['layouts'] - T[0]['layouts']) / max(1, len(T) - 1)),
         'streamsServed': T[-1]['streams'], 'overflowX': any(t['overflowX'] for t in T), 'pageErrors': len(res['page_errors']),
         'worstResumeMs': max(res.get('resume_responsive_ms', [0])), 'reloadMs': res.get('reload_ms')}
-json.dump(res, open(f'{out}/stress-chat.json', 'w'), indent=1)
+name = f'stress-chat-{scope}.json'
+json.dump(res, open(f'{out}/{name}', 'w'), indent=1)
 print(json.dumps(res.get('summary', res), indent=1))
-print('::notice title=stress summary::' + json.dumps(res.get('summary', {})))
+print(f'::notice title=stress summary {scope}::' + json.dumps(res.get('summary', {})))
+if scope == 'hyperx' and T and T[-1]['streams'] == 0:
+    print('::error title=harness::the incremental-stream path was NOT exercised (streams=0); this run proves nothing about streaming'); sys.exit(2)
 for k in (1, 10, 25, 50):
-    if len(T) >= k: print(f'::notice title=turn {k}::' + json.dumps({x: T[k-1][x] for x in ('heapMB','nodes','listeners','inStreamEvalMax','ltMax','lagMax','frameGapMax','layouts')}))
+    if len(T) >= k: print(f'::notice title=turn {k} {scope}::' + json.dumps({x: T[k-1][x] for x in ('heapMB','nodes','listeners','inStreamEvalMax','ltMax','lagMax','frameGapMax','layouts')}))
