@@ -19,7 +19,7 @@ interface Overview {
   providerBalances: Metric;
 }
 
-const MONEY = new Set(["grossRevenue", "lifetimeRevenue", "aiCost", "grossRevenueMinusAiCost"]);
+const MONEY = new Set(["grossRevenue", "lifetimeRevenue", "aiCost", "grossRevenueMinusAiCost", "refunds", "processingFees"]);
 const LABELS: Record<string, string> = {
   registeredUsers: "Registered users", guests: "Guest passages", newRegistrations: "New registrations",
   activeNow: "Active now (5 min)", dau: "Active 24 h", wau: "Active 7 d", mau: "Active 30 d", returningUsers: "Returning users",
@@ -30,7 +30,7 @@ const LABELS: Record<string, string> = {
   grossRevenueMinusAiCost: "Revenue − recorded AI cost", operatingProfit: "Operating profit", creditLiability: "Credits owed to customers",
   conversion: "Conversion rate",
 };
-const HEADLINE = ["registeredUsers", "dau", "grossRevenue", "aiCost", "grossRevenueMinusAiCost", "uniqueBuyers", "activeSubscriptions", "creditLiability"];
+const HEADLINE = ["registeredUsers", "dau", "grossRevenue", "refunds", "processingFees", "aiCost", "grossRevenueMinusAiCost", "creditLiability"];
 const ORDER = Object.keys(LABELS);
 
 function show(key: string, m: Metric): string {

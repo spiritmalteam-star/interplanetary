@@ -14,6 +14,7 @@ const probes: Probe[] = [
   ["4_credit_reservations", () => db.creditReservation.findFirst({ select: { id: true } })],
   ["5_shqip_linguistic_repositories", () => Promise.all([db.shqipEntry.findFirst({ select: { id: true } }), db.shqipEvalCase.findFirst({ select: { id: true } })])],
   ["6_payment_events", () => db.paymentEvent.findFirst({ select: { id: true } })],
+  ["7_reconciliation", () => Promise.all([db.paymentFee.findFirst({ select: { id: true } }), db.refundReconciliation.findFirst({ select: { id: true } })])],
 ];
 
 let cache: { at: number; body: unknown } | null = null;
