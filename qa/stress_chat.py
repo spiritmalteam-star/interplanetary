@@ -9,6 +9,7 @@ turns = int(sys.argv[3]) if len(sys.argv) > 3 else 50
 words = int(sys.argv[4]) if len(sys.argv) > 4 else 900
 rate = float(sys.argv[5]) if len(sys.argv) > 5 else 4
 scope = sys.argv[6] if len(sys.argv) > 6 else 'mirror'
+variant = sys.argv[7] if len(sys.argv) > 7 else 'base'
 import threading, os
 T0 = time.time()
 STAGE = _S = type('S', (dict,), {'__setitem__': lambda self, k, v: (dict.__setitem__(self, k, v), dict.__setitem__(self, 't', time.time()))[0] if k == 's' else dict.__setitem__(self, k, v)})({'s': 'boot', 't': time.time()})
@@ -22,9 +23,9 @@ def _dump_stack():
         def call(m, **pr):
             mid[0] += 1; ws.send(_j.dumps({'id': mid[0], 'method': m, 'params': pr})); return mid[0]
         call('Debugger.enable')
-        for n in range(4):
+        for n in range(2):
             call('Debugger.pause'); got = None
-            for _ in range(40):
+            for _ in range(16):
                 try: msg = _j.loads(ws.recv())
                 except Exception: break
                 if msg.get('method') == 'Debugger.paused': got = msg; break
@@ -77,10 +78,17 @@ SAMPLE = '''()=>({heapMB:Math.round((performance.memory?performance.memory.usedJ
  overflowX:document.documentElement.scrollWidth>document.documentElement.clientWidth,
  lt:window.__ltn,ltMs:Math.round(window.__lt),ltMax:Math.round(window.__ltmax),lagMax:Math.round(window.__lag),frameGapMax:Math.round(window.__gap),
  calls:window.__calls,streams:window.__streams})'''
-res = {'config': {'turns': turns, 'words': words, 'cpuRate': rate, 'scope': scope}, 'turns': []}
+res = {'config': {'turns': turns, 'words': words, 'cpuRate': rate, 'scope': scope, 'variant': variant}, 'turns': []}
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--enable-precise-memory-info', '--remote-debugging-port=9333'])
+    FX = {
+        'noblur': '*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
+        'noanim': '*,*::before,*::after{animation:none!important;transition:none!important}',
+        'nofx': '*,*::before,*::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:none!important;text-shadow:none!important;mix-blend-mode:normal!important}',
+    }
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, has_touch=True, is_mobile=True)
+    if variant in FX:
+        ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=" + json.dumps(FX[variant]) + ";document.head.appendChild(s)})")
     pg = ctx.new_page(); pg.add_init_script(INIT)
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:120])); pg.on('crash', lambda: errs.append('PAGE CRASH'))
     cdp = ctx.new_cdp_session(pg); cdp.send('Performance.enable'); cdp.send('Emulation.setCPUThrottlingRate', {'rate': rate})
@@ -157,10 +165,10 @@ if T:
         'worstFrameGapMs': max(t['frameGapMax'] for t in T), 'longTasksTotal': T[-1]['lt'], 'layoutsPerTurn': round((T[-1]['layouts'] - T[0]['layouts']) / max(1, len(T) - 1)),
         'streamsServed': T[-1]['streams'], 'overflowX': any(t['overflowX'] for t in T), 'pageErrors': len(res['page_errors']),
         'worstResumeMs': max(res.get('resume_responsive_ms', [0])), 'reloadMs': res.get('reload_ms')}
-name = f'stress-chat-{scope}.json'
+name = f'stress-chat-{scope}-{variant}.json'
 json.dump(res, open(f'{out}/{name}', 'w'), indent=1)
 print(json.dumps(res.get('summary', res), indent=1))
-print(f'::notice title=stress summary {scope}::' + json.dumps(res.get('summary', {})))
+print(f'::notice title=stress summary {scope} {variant}::' + json.dumps(res.get('summary', {})))
 if scope == 'hyperx' and T and T[-1]['streams'] == 0:
     print('::error title=harness::the incremental-stream path was NOT exercised (streams=0); this run proves nothing about streaming'); sys.exit(2)
 for k in (1, 10, 25, 50):

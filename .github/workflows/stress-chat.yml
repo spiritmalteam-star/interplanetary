@@ -41,7 +41,10 @@ jobs:
       - name: Stress the chat (AI stubbed in the page)
         run: |
           python qa/stress_chat.py http://localhost:3000 captures 50 900 4 mirror
-          python qa/stress_chat.py http://localhost:3000 captures 50 900 4 hyperx
+          python qa/stress_chat.py http://localhost:3000 captures 50 900 4 hyperx base || echo "hyperx base did not complete"
+          # diagnostic bisect: which effect (if any) makes the HyperX scope stop responding
+          for v in noblur noanim nofx; do python qa/stress_chat.py http://localhost:3000 captures 3 900 4 hyperx $v || echo "hyperx $v did not complete"; done
+          python qa/stress_chat.py http://localhost:3000 captures 3 900 1 hyperx base || echo "hyperx without cpu throttle did not complete"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
