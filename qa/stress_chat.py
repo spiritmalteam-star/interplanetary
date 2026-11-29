@@ -9,6 +9,12 @@ turns = int(sys.argv[3]) if len(sys.argv) > 3 else 50
 words = int(sys.argv[4]) if len(sys.argv) > 4 else 900
 rate = float(sys.argv[5]) if len(sys.argv) > 5 else 4
 scope = sys.argv[6] if len(sys.argv) > 6 else 'mirror'
+import threading, os
+STAGE = {'s': 'boot'}
+def _wd():
+    print(f"::error title=WATCHDOG {scope}::no completion in 9 min; last stage = {STAGE['s']}. A page.evaluate that never returns means the page main thread was blocked: treat as a reproduced freeze candidate", flush=True)
+    os._exit(3)
+_t = threading.Timer(540, _wd); _t.daemon = True; _t.start()
 os.makedirs(out, exist_ok=True)
 INIT = '''
 window.__lt=0;window.__ltn=0;window.__ltmax=0;window.__lag=0;window.__gap=0;window.__calls=0;window.__streams=0;
@@ -78,9 +84,11 @@ with sync_playwright() as p:
                 same = same + 1 if w == last else 0; last = w
                 if same >= 3: return
         deadline = time.time() + 420
+        STAGE['s'] = 'turns'
         for i in range(1, turns + 1):
             if time.time() > deadline:
                 res['deadline_hit_at_turn'] = i; print(f'::warning title=deadline {scope}::stopped after {i-1} turns: 7-minute budget exhausted (a turn was not settling)'); break
+            STAGE['s'] = f'turn {i} start'
             if i > 1:
                 rep = pg.locator('[data-testid="realm-tree-zoom-reply"]').first
                 if not rep.count(): res['no_reply_at'] = i; break
@@ -91,6 +99,7 @@ with sync_playwright() as p:
             for _ in range(6):
                 pg.wait_for_timeout(300)
                 t0 = time.time(); pg.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>r(1)))'); lat.append(round((time.time() - t0) * 1000))
+            STAGE['s'] = f'turn {i} settle'
             settle()
             d = {**pg.evaluate(SAMPLE), **metrics()}; d['turn'] = i; d['inStreamEvalMs'] = lat; d['inStreamEvalMax'] = max(lat)
             res['turns'].append(d)
