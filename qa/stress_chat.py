@@ -10,11 +10,37 @@ words = int(sys.argv[4]) if len(sys.argv) > 4 else 900
 rate = float(sys.argv[5]) if len(sys.argv) > 5 else 4
 scope = sys.argv[6] if len(sys.argv) > 6 else 'mirror'
 import threading, os
-STAGE = {'s': 'boot'}
+T0 = time.time()
+STAGE = _S = type('S', (dict,), {'__setitem__': lambda self, k, v: (dict.__setitem__(self, k, v), dict.__setitem__(self, 't', time.time()))[0] if k == 's' else dict.__setitem__(self, k, v)})({'s': 'boot', 't': time.time()})
+def _dump_stack():
+    # the page main thread is blocked: ask V8 where it is (CDP Debugger.pause over the remote-debugging port)
+    try:
+        import json as _j, urllib.request, websocket
+        tabs = _j.load(urllib.request.urlopen('http://127.0.0.1:9333/json', timeout=5))
+        ws = websocket.create_connection([t for t in tabs if t.get('type') == 'page'][0]['webSocketDebuggerUrl'], timeout=15)
+        mid = [0]
+        def call(m, **pr):
+            mid[0] += 1; ws.send(_j.dumps({'id': mid[0], 'method': m, 'params': pr})); return mid[0]
+        call('Debugger.enable')
+        for n in range(4):
+            call('Debugger.pause'); got = None
+            for _ in range(40):
+                try: msg = _j.loads(ws.recv())
+                except Exception: break
+                if msg.get('method') == 'Debugger.paused': got = msg; break
+            if not got: print(f'::warning title=stack {scope}::sample {n}: V8 did not pause within 15 s (blocked in native code, e.g. layout/paint)', flush=True); continue
+            fr = got['params']['callFrames'][:8]
+            print(f'::error title=STACK {scope} sample {n}::' + ' <- '.join(f"{f['functionName'] or '(anon)'}@{f['url'].split('/')[-1][:40]}:{f['location']['lineNumber']}" for f in fr), flush=True)
+            call('Debugger.resume'); time.sleep(1)
+    except Exception as e:
+        print(f'::warning title=stack {scope}::could not sample the stack: {e!r}'[:400], flush=True)
 def _wd():
-    print(f"::error title=WATCHDOG {scope}::no completion in 9 min; last stage = {STAGE['s']}. A page.evaluate that never returns means the page main thread was blocked: treat as a reproduced freeze candidate", flush=True)
+    while time.time() - STAGE.get('t', time.time()) < 90 and time.time() - T0 < 540:
+        time.sleep(5)
+    print(f"::error title=WATCHDOG {scope}::no progress; last stage = {STAGE['s']}. A page call that never returns means the page main thread was blocked: treat as a reproduced freeze candidate", flush=True)
+    _dump_stack()
     os._exit(3)
-_t = threading.Timer(540, _wd); _t.daemon = True; _t.start()
+_t = threading.Thread(target=_wd, daemon=True); _t.start()
 os.makedirs(out, exist_ok=True)
 INIT = '''
 window.__lt=0;window.__ltn=0;window.__ltmax=0;window.__lag=0;window.__gap=0;window.__calls=0;window.__streams=0;
@@ -53,7 +79,7 @@ SAMPLE = '''()=>({heapMB:Math.round((performance.memory?performance.memory.usedJ
  calls:window.__calls,streams:window.__streams})'''
 res = {'config': {'turns': turns, 'words': words, 'cpuRate': rate, 'scope': scope}, 'turns': []}
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--enable-precise-memory-info'])
+    b = p.chromium.launch(args=['--enable-precise-memory-info', '--remote-debugging-port=9333'])
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, has_touch=True, is_mobile=True)
     pg = ctx.new_page(); pg.add_init_script(INIT)
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:120])); pg.on('crash', lambda: errs.append('PAGE CRASH'))

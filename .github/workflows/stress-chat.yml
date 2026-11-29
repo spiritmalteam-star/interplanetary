@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: pip install playwright websocket-client && python -m playwright install --with-deps chromium
       - name: Stress the chat (AI stubbed in the page)
         run: |
           python qa/stress_chat.py http://localhost:3000 captures 50 900 4 mirror
