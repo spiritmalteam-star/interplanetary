@@ -143,6 +143,34 @@ export async function buildFounderOverview(rangeDays: number, now = new Date()) 
     console.error("[founder] providers unavailable:", err instanceof Error ? err.message : err);
   }
 
+  /* MONEY FACTS — from the immutable PaymentEvent ledger and the read-only Stripe fee sync */
+  const failedPayments = await guard(async () => {
+    const [n, first] = await Promise.all([
+      db.paymentEvent.count({ where: { kind: "payment_failed", occurredAt: { gte: since } } }),
+      db.paymentEvent.findFirst({ orderBy: { createdAt: "asc" }, select: { createdAt: true } }),
+    ]);
+    return ok(n, "PaymentEvent (signature-verified Stripe webhook)", `Failed invoice payments in the last ${days} days.`,
+      first ? `Recorded since ${first.createdAt.toISOString().slice(0, 10)}; failures before that were not captured.` : "No payment events recorded yet (recording began with migration 6).");
+  }, "PaymentEvent", "Failed payments");
+  const refunds = await guard(async () => {
+    const g = await db.paymentEvent.groupBy({ by: ["chargeId", "currency"], where: { kind: "refund", occurredAt: { gte: since } }, _max: { amountCents: true } });
+    const usd = g.filter((r) => r.currency === "usd").reduce((a, r) => a + (r._max.amountCents ?? 0), 0);
+    const other = g.filter((r) => r.currency !== "usd").length;
+    return ok(usd / 100, "PaymentEvent (signature-verified Stripe webhook)", `Refunded amount (USD) on charges refunded in the last ${days} days; cumulative per charge, so repeated notices count once.`,
+      `${g.length - other} USD charge refund(s)${other ? `; ${other} in other currencies are not summed here` : ""}. Recording began with migration 6.`);
+  }, "PaymentEvent", "Refunds");
+  const processingFees = await guard(async () => {
+    const pays = await db.payment.findMany({ where: { ...REAL_PAYMENT, createdAt: { gte: since } }, select: { stripeId: true }, take: 2000 });
+    const fees = await db.paymentFee.findMany({ where: { kind: "charge", checkoutSessionId: { in: pays.map((p) => p.stripeId) } }, select: { status: true, feeCents: true, settlementCurrency: true } });
+    if (fees.length === 0) return notConnected("Stripe processing fees.", "No fees read yet. Add STRIPE_READONLY_KEY (see docs/FOUNDER_ACTIONS.md) and run the reconciliation sync.");
+    const usd = fees.filter((f) => f.status === "verified" && f.settlementCurrency === "usd");
+    const sum = usd.reduce((a, f) => a + (f.feeCents ?? 0), 0) / 100;
+    const covered = usd.length === pays.length;
+    const note = `Actual Stripe fees for ${usd.length} of ${pays.length} payments in range (USD settlement only); the rest are pending, unavailable or settled in another currency.`;
+    return covered ? ok(sum, "PaymentFee (read from Stripe balance transactions)", `Actual processing fees on the payments in the last ${days} days.`, note)
+      : est(sum, "PaymentFee (read from Stripe balance transactions)", `Actual processing fees on the payments in the last ${days} days.`, `Lower bound. ${note}`);
+  }, "PaymentFee", "Processing fees");
+
   const delta = (cur: Metric, prev: Metric) =>
     cur.value !== null && prev.value !== null ? Math.round((cur.value - prev.value) * 100) / 100 : null;
 
@@ -163,9 +191,9 @@ export async function buildFounderOverview(rangeDays: number, now = new Date()) 
       activeSubscriptions: subsActive,
       passHolders: walletSubs,
       cancelledSubscriptions: notConnected("Subscriptions cancelled.", "Cancellations overwrite the subscription row, so history is not kept."),
-      failedPayments: notConnected("Failed card payments.", "The Stripe webhook records completed checkouts only."),
-      refunds: notConnected("Refunded payments.", "No refund webhook handler exists yet (charge.refunded)."),
-      processingFees: notConnected("Stripe fees.", "Fees are not stored; Stripe balance transactions are not connected."),
+      failedPayments,
+      refunds,
+      processingFees,
       hostingCosts: notConnected("Hosting and database cost.", "Vercel billing is not connected."),
       aiCost,
       grossRevenueMinusAiCost: grossAfterAi,

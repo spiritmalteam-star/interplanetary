@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { FounderOverview } from "./admin/FounderOverview";
+import { FounderReconciliation } from "./admin/FounderReconciliation";
 import { LoaderCircle, Search, ShieldCheck } from "lucide-react";
 import { useMirror } from "@/lib/mirror-store";
 import { useT } from "@/lib/i18n";
@@ -230,6 +231,7 @@ export function AdminConsole() {
   return (
     <div className="space-y-4" data-testid="admin-console">
       <FounderOverview />
+      <FounderReconciliation />
       {flash && (
         <p role="status" className="rounded-lg border hairline bg-[var(--glass-bg-soft)] px-3 py-2 text-[12.5px] text-muted-foreground">
           {flash}

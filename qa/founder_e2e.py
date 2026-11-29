@@ -17,7 +17,9 @@ with sync_playwright() as p:
     r = founder.get('/api/admin/founder/overview?days=30'); check('founder -> 200', r.status == 200, r.status)
     d0 = r.json()['metrics']
     check('zero revenue is zero (verified)', d0['grossRevenue']['value'] == 0 and d0['grossRevenue']['status'] == 'verified')
-    check('refunds not connected', d0['refunds']['status'] == 'not_connected' and d0['refunds']['value'] is None)
+    check('refunds are a verified fact (zero recorded), not a placeholder', d0['refunds']['status'] == 'verified' and d0['refunds']['value'] == 0)
+    check('failed payments are a verified fact (zero recorded)', d0['failedPayments']['status'] == 'verified' and d0['failedPayments']['value'] == 0)
+    check('processing fees not invented: no fee rows read yet', d0['processingFees']['status'] == 'not_connected' and d0['processingFees']['value'] is None)
     check('operating profit not connected', d0['operatingProfit']['status'] == 'not_connected')
     n0 = d0['registeredUsers']['value']; guests0 = d0['guests']['value']
     other = pw.new_context(base_url=base); other.post('/api/auth/register', data={'email': f'extra.{int(time.time())}@example.test', 'password': PW})
