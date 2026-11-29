@@ -39,4 +39,7 @@ for path in ['/robots.txt', '/sitemap.xml', '/api/health', '/manifest.webmanifes
     if path == '/robots.txt' and r.get('body'): e['text'] = r['body'][:600]
     if path == '/sitemap.xml' and r.get('body'): e['urls'] = len(re.findall(r'<loc>', r['body']))
     out[path] = e
+r = get(b0 + '/api/health/schema')
+try: out['schema_witness'] = {'status': r.get('status'), **json.loads(r['body'])}
+except Exception: out['schema_witness'] = {'status': r.get('status'), 'note': 'endpoint not deployed yet or non-JSON'}
 print(json.dumps(out, indent=1))
