@@ -528,3 +528,92 @@ Control Center and AdminConsole is Claude's ground; next session needs a registr
 read the treasury yet (transmission carries mirror/absolute/hyperx/omni modes — the four probed
 doors). No claim of production verification: this commit is local-verified; production picks it
 up on deploy.
+
+## ZAI-29 — 15677508 — the frontier workspace: the profile speaks plainly, the codex sheds its bridge, the reader never rests blank
+
+**Owner's words:** remove the bridge from the codex · make the codex section taller so the image
+slideshow stands taller and better displayed · the text inside must be readable (contrast too low,
+brief description invisible on the landing codex) · plus the FRONTIER PROFILE & PERSONAL WORKSPACE
+REDESIGN directive (§1–17), full reconstruction, not a restyle.
+
+**Session opened with the healing protocol (fourth platform rollback):** local `main` at `c873b47`
+(339 commits behind origin), working tree a stale mixture of 7,620 differing files. Ran the recorded
+protocol: fetch first, proven zero unique content, `git reset --hard origin/main` → `b2965f1b`
+(carries Claude's CLAUDE-27..32: intelligence accounting, credit reservations, refunds/fees, schema
+witness, founder desk), bun install, db:push (sqlite twin), dev restarted. Migration numbering note:
+Claude took 4–7; Z.ai's next additive migration is 8+. ZAI-28 stays reserved for the Shqip desk
+proposal — this session took ZAI-29.
+
+### 1. THE CODEX TRIO (landing, section 02)
+1. **The bridge retired** — `codex-bridge-open` button, `bridgeOpen` state, `bridgeStations`,
+   `firstArtOf`, the `InterplanetaryBridge` overlay render and its import all lifted from
+   `Chronoscope.tsx`; the header now carries only the instrument's name and the archive's honest
+   counts. (The component file `InterplanetaryBridge.tsx` rests untouched and unimported — nothing
+   shipped depends on it.)
+2. **The stage taller** — aspect law 4/3·16/9·21/9 → **4/5 phone · 16/10 small desk · 16/9 grand
+   desk**: desktop plate 515px → **675px** tall at 1198w, phone 445px at 356w.
+3. **The words readable** — the old veil wore theme tokens (light-sky `--lp-deep` ivory over dark
+   starfields, accent-colored counter invisible over bright plates). Now a true cinema scrim
+   (rgba(9,6,16) 0.94→0 by steps) pinned to the plate's lower breath with FIXED ivory words:
+   counter `rgba(242,233,216,.88)`, name `#f6f1e4`, epithet `#f3dfae` (line-clamp-2 now, was
+   truncate), chips `#f0e9d9` on rgba(9,6,16,.68). Theme tokens never ride the image — readable on
+   bright and dark artwork in both skies. Browser-verified: title computed rgb(246,241,228), no
+   overflow, desktop + mobile screenshots clean. (Turbopack dev once served stale CSS after a
+   restart; a clean `.next` regen proved the classes — noted as a dev-only trap, not a bug.)
+
+### 2. THE FRONTIER WORKSPACE (ProfilePage.tsx rebuilt, 2,621 → 3,180 lines)
+- **One responsive architecture (§4):** desktop compact sidebar (Workspace / Account / ReflectMe
+  groups, Sign out separated at the bottom, discreet Administration for admins); mobile = the
+  Profile section IS the menu, each destination a dedicated full-screen view with ONE back action;
+  the horizontal chip strip is gone (`overflow-x-auto` strip verified absent). Content column is
+  the only scroll container. Kit primitives (`src/components/mirror/profile/kit.tsx`): PageBody,
+  SectionTitle, GroupLabel, Hairline, NavRow, SettingsRow, StatusPill, EmptyState, SummaryTile,
+  ActivityRow, CreditStrip — all on --mg-* tokens, 4–8px rhythm, ≈44px targets.
+- **Terminology (§2):** every mandated string replaced in ProfilePage + TransactionsPanel ("The
+  newest fifty movements…" → "Recent transactions"); sweeps also caught "the purse's own book of
+  movements", "The soil rests empty — plant the first field", "Let the walk decide",
+  "Retire this field", the experience-level options ("First light/The deepening/The canopy/The deep
+  roots" → New to the Mirror / Exploring / Experienced / Very experienced / Expert). Product
+  identities (Mirror Entity, Forge, Dream Books, Codex, HyperX) kept.
+- **History (§5):** search + whole-row interaction, discreet tool marks, empty state honest.
+- **Ongoing work (§6):** real statuses via StatusPill (running→processing, done→completed,
+  failed→failed), indeterminate where no real progress exists, 3s poll only while work runs; empty
+  state exactly "No ongoing work / Your active creations and research will appear here."
+- **Credits & billing (§8):** tiles Available/Free/Purchased/Plan from /api/account/summary, ONE
+  Add credits action revealing packages on request, plan rows, ledger as compact rows
+  (TransactionsPanel). No new prices, no simulated data.
+- **Usage (§9):** Credits consumed + Operations tiles, by-operation rows with human labels
+  (CHAT→Mirror conversation, ACCOUNT_SETTINGS→Account settings, …), credits vs operations
+  distinguished (singular/plural fixed), honest "Last 30 days" window only, light bars.
+- **Settings (§10):** General / Personalization / Voice and narration groups, label-left
+  control-right rows, Narration speed now a shadcn Slider (browser-default blue gone, keyboard
+  witnessed: 0.95→1.1 via arrow keys). Persistence witnessed: voice aurora→sage survived full
+  reload (localStorage + pushSettings PUT).
+- **Security & Developer API (§11):** password form (POST /api/account/password), email status
+  row; keys: create → secret shown ONCE ("…never be shown again") → password-confirmed revoke —
+  witnessed server-side via /api/account/keys (revoked: true).
+- **Library (§7):** compact rows + sector chips with counts, "Open the full Library" hand,
+  Kept volumes subsection. **THE BLANK READER CURED:** LibraryView's reader now speaks
+  `kind:"conversation"` records (the store's autosave shape — `exchanges[{q,a}]`) and a generic
+  body for any unknown record (string fields as labeled prose, last resort the record's own JSON).
+  PROVEN with a real saved conversation: reader rendered both exchanges fully.
+- **Identity preserved:** portal z-[92], exitTo Layering Law, Escape-close, testids
+  (profile-page/back/close/identity-card, banner-profile-mark), admin gating, sign-in for guests.
+
+**Verification (real, browser, not assumed):** lint 0 errors (3 pre-existing warnings elsewhere);
+1440/1280/390/320 no horizontal overflow; every section opened on desktop AND mobile with
+screenshots; a throwaway account (frontier-verify@example.com, local dev DB only) exercised the
+signed-in panels end-to-end; **mirror answered** POST /api/mirror-os 200 in 833ms with real
+in-character prose (the words' law holds). A library probe entry ("A conversation kept whole")
+remains on the test account as evidence.
+
+**Honest gaps (recorded, not hidden):** History context-menu Rename/Delete omitted — the tool
+shelf carries no such verbs (nothing faked); no session list (no API); server-side idempotent
+saving for non-conversation library records deferred (client conversations already deduped by
+surface; legacy duplicate rows preserved — nothing auto-deleted); SettingsModal (legacy lab
+settings) left untouched; full Library-room visual rebuild (banner/artwork removal) deferred to
+its own session under this directive's §7.
+
+**Not done (honest):** production probe of www.reflectme.space after Vercel picks the commit —
+the push below triggers it; /api/health will report the commit once deployed.
+**Pushed:** `15677508` → origin/main (Vercel auto-deploy picks it up).

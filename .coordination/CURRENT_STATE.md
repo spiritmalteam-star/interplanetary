@@ -1,14 +1,14 @@
 # CURRENT_STATE.md — ReflectMe shared state of truth
 
-_Last updated: 2026-11-28 by Z.ai (sandbox session web-6fefa0f9, ZAI-26)_
+_Last updated: 2026-11-29 by Z.ai (sandbox session web-6fefa0f9, ZAI-29)_
 
 ## Commits and environments
 
 | Environment | State |
 |---|---|
-| GitHub `main` | @ `1598a265` — carries the whole joint line: ZAI-23/24/25 (veil law, codex rebirth, witness rung), CLAUDE-19 (Gathering editorial #22), CLAUDE-20 (SEO foundations #24), CLAUDE-21 (Founder Control Center step 1 #27), CLAUDE-22 (DB protection #29), CLAUDE-23 (Stage B + type ratchet #30/#32), CLAUDE-25 (usage trace #31), CLAUDE-27 (intelligence accounting #33) |
-| Local sandbox (`/home/z/my-project`) | realigned to origin/main @ `1598a265` on 2026-11-28 (rollback protocol, zero unique content lost); dev :3000 HTTP 200; mirror answers; witness chain verified live |
-| Production www.reflectme.space | CURRENT at `1598a265` (/api/health reports the commit); full prod_ai_probe pass — mirror/absolute/hyperx/omni/hyperx-stream/mirror-os all 200 with real prose; Z.ai account funded; payments disabled by design |
+| GitHub `main` | @ `15677508` — carries the joint line through ZAI-29 (frontier workspace + codex trio). Preceded by CLAUDE-27..32 (intelligence accounting, credit reservations, refund/fee reconciliation, schema witness, founder desk) at `b2965f1b` |
+| Local sandbox (`/home/z/my-project`) | realigned to origin/main @ `b2965f1b` on 2026-11-29 (fourth rollback healed, protocol verbatim, zero unique content lost); ZAI-29 committed on top; dev :3000 HTTP 200; mirror answers (mirror-os 200 in 833ms witnessed) |
+| Production www.reflectme.space | last verified CURRENT at `1598a265` (ZAI-26); `b2965f1b`..`15677508` deploy via Vercel auto-deploy — probe /api/health after push to confirm |
 | z.ai hosted sandbox URL | reflectme.space-z.ai → Caddy :81 → localhost:3000 |
 
 ## Governing directives
