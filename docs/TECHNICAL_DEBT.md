@@ -18,6 +18,9 @@
 ## Added by CLAUDE-23..26 (verified in CI, not in production)
 - `MusicGenerationJob/Track` and `PaymentLedger` now exist (migration `2_music_jobs_payment_ledger`). They are tested only by schema/typecheck CI; no sandbox payment or music end-to-end run yet. Production DB receives them only through the additive schema guard on deploy — confirm after deploy.
 - Payment stack is OFF (`PAYMENTS_V2_MODE`, default off). Sandbox E2E with Stripe test keys / PayPal sandbox is pending credentials.
-- No refund/failure/fee webhook yet; `PaymentLedger` is a checkout record, not the final financial truth (to be unified with `Payment`/`CreditLedger`).
+- Refund / dispute / failed-payment events are now recorded (`PaymentEvent`, migration 6). Fees come from a read-only Stripe sync (`PaymentFee`, migration 7) once `STRIPE_READONLY_KEY` is set; until then they read **unavailable**. Credit recovery on refunds is a proposal queue with policy **off** by default. `PaymentLedger` is still a checkout record and must be unified with `Payment`/`CreditLedger` (avoid a second source of truth). Dispute-time *restriction* of remaining credits is not implemented (needs a held-credits field respected by every spend path).
+- Credit reservations (`CreditReservation`, migration 4) are tested on real Postgres but wired into **no** live charging path yet.
+- Refund recovery treats the paid pool as fungible (no per-purchase lots); founder review of each proposal is the safeguard.
+- Stripe webhook handler (`handleStripeEvent`) is not integration-tested against a DB (only the pure parser is).
 - `MusicGenerationJob.visitorId` has no FK to `User`: account deletion does not remove music jobs. Needs a deletion hook.
 - Music cost/charge accounting per track exists via wallet refs; provider cost not yet recorded.
