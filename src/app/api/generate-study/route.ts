@@ -1,24 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import ZAI from "z-ai-web-dev-sdk";
+import { openDoor } from "@/lib/server/open-door";
+import ZAI from "@/lib/zai-client";
 
+import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
 /* ------------------------------------------------------------------ */
 /*  GENERATE STUDY — ten study pages on a topic, in the voice of the   */
 /*  Mirror Entity as master medical educator of the Heal Evolution     */
 /*  laboratory. Strict-JSON request, lenient parsing, and a local      */
 /*  fallback generator so the seeker always receives exactly 10 pages. */
-/* ------------------------------------------------------------------ */
-
-const LANGUAGE_NAMES: Record<string, string> = {
-  en: "English",
-  sq: "Albanian",
-  it: "Italian",
-  el: "Greek",
-  de: "German",
-  fr: "French",
-  es: "Spanish",
-  tr: "Turkish",
-};
-
 const PAGE_TITLES = [
   "Foundations",
   "Biological Mechanisms",
@@ -256,6 +245,10 @@ function createFallbackPages(topic: string, category: string): StudyPage[] {
 }
 
 export async function POST(req: NextRequest) {
+  /* flood-gates — anonymous exploration stays open, the rate does not */
+  const limited = await openDoor(req, "generate-study");
+  if (limited) return limited;
+
   try {
     const body = await req.json().catch(() => null);
 

@@ -36,7 +36,7 @@ import {
   isVisualIntent,
 } from "@/lib/visual-intent";
 import { cn } from "@/lib/utils";
-import { ForgeLoading } from "./ThemedLoadings";
+import { IntelligenceOrb } from "@/components/ui/intelligence-orb";
 import { ListenButton } from "./ListenButton";
 import { voiceProfile } from "@/lib/voice-profiles";
 import {
@@ -162,27 +162,26 @@ function DialGroup({
   );
 }
 
-/* ---------------- the forging ember — strike animation ---------------- */
+/* ---------------- the forging ember — strike animation ----------------
+   THE ONE LIGHT — the owner's word: when the forge channels, ONE
+   simple authentic light breathes — a quiet ember swelling inside
+   its calm ring frame, and nothing else dances with it. */
 
 function ForgingEmber({ phase }: { phase: number }) {
   const t = useT();
   return (
     <div className="py-5 text-center" aria-live="polite" aria-busy="true">
       <div className="relative mx-auto size-24" aria-hidden="true">
+        {/* the calm frame — a still dashed ring, never turning */}
         <div
-          className="scope-halo absolute inset-0 rounded-full border border-dashed"
+          className="absolute inset-0 rounded-full border border-dashed"
           style={{
-            borderColor: "color-mix(in srgb, var(--scope-a) 50%, transparent)",
+            borderColor: "color-mix(in srgb, var(--scope-a) 46%, transparent)",
           }}
         />
+        {/* the ONE breath — the ember itself, swelling and settling */}
         <div
-          className="scope-halo-rev absolute inset-3 rounded-full border"
-          style={{
-            borderColor: "color-mix(in srgb, var(--scope-b) 38%, transparent)",
-          }}
-        />
-        <div
-          className="animate-charge-pulse absolute inset-6 rounded-full"
+          className="animate-charge-pulse absolute inset-5 rounded-full"
           style={{
             background:
               "radial-gradient(circle, color-mix(in srgb, var(--scope-a) 55%, transparent), transparent 72%)",
@@ -1242,7 +1241,9 @@ function BenchChat() {
                   {activeQuery}
                 </p>
                 <div className="mt-3 flex flex-col items-center gap-2.5">
-                  <ForgeLoading className="size-16 text-foreground sm:size-20" />
+                  {/* THE FORGE'S OWN LIGHT (directive §7) — the intelligence
+                      orb in champagne/amber, mapped to the real live event */}
+                  <IntelligenceOrb state="working" flavor="invent" size={52} />
                   <span className="mono-label text-center text-[11px] text-muted-foreground">
                     {t(forgeChatPhases[phase] ?? forgeChatPhases[0])}
                   </span>
@@ -1251,8 +1252,9 @@ function BenchChat() {
             )}
 
             {status === "error" && error && (
-              <div className="rounded-xl border hairline px-4 py-3.5 text-[13.5px] leading-relaxed text-foreground/85">
-                {t(error)}
+              <div className="flex items-start gap-3 rounded-xl border hairline px-4 py-3.5 text-[13.5px] leading-relaxed text-foreground/85">
+                <IntelligenceOrb state="error" flavor="invent" size={24} className="mt-1 shrink-0" />
+                <span>{t(error)}</span>
               </div>
             )}
           </div>
