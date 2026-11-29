@@ -22,6 +22,14 @@ def _dump_stack():
         mid = [0]
         def call(m, **pr):
             mid[0] += 1; ws.send(_j.dumps({'id': mid[0], 'method': m, 'params': pr})); return mid[0]
+        print('::notice title=tabs ' + scope + '::' + _j.dumps([(t.get('type'), t.get('url', '')[:80], t.get('title', '')[:40]) for t in tabs]), flush=True)
+        rid = call('Runtime.evaluate', expression='JSON.stringify({u:location.href,rs:document.readyState,len:document.body&&document.body.innerText.length,dlg:!!document.querySelector("dialog[open],[role=dialog]")})', returnByValue=True)
+        ans = None
+        for _ in range(8):
+            try: m = _j.loads(ws.recv())
+            except Exception: break
+            if m.get('id') == rid: ans = m; break
+        print('::notice title=probe ' + scope + '::' + (_j.dumps(ans)[:300] if ans else 'Runtime.evaluate did not answer in 15 s: main thread truly blocked'), flush=True)
         call('Debugger.enable')
         for n in range(2):
             call('Debugger.pause'); got = None
