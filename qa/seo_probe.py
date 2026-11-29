@@ -43,3 +43,7 @@ r = get(b0 + '/api/health/schema')
 try: out['schema_witness'] = {'status': r.get('status'), **json.loads(r['body'])}
 except Exception: out['schema_witness'] = {'status': r.get('status'), 'note': 'endpoint not deployed yet or non-JSON'}
 print(json.dumps(out, indent=1))
+w = out['schema_witness']
+print('::notice title=schema witness::' + json.dumps({k: w.get(k) for k in ('status', 'ok', 'commit', 'migrations')}))
+if w.get('status') == 200 and w.get('ok') is not True:
+    print('::error title=schema witness::a migration is missing from the live database'); sys.exit(1)
