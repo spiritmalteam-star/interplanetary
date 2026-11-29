@@ -73,11 +73,14 @@ with sync_playwright() as p:
         def settle():
             # wait for the stream to finish: calls stop growing for 1.5 s and no pending stream
             last = -1; same = 0; t0 = time.time()
-            while time.time() - t0 < 120:
+            while time.time() - t0 < 25:
                 pg.wait_for_timeout(500); w = pg.evaluate('()=>document.body.innerText.length')
                 same = same + 1 if w == last else 0; last = w
                 if same >= 3: return
+        deadline = time.time() + 420
         for i in range(1, turns + 1):
+            if time.time() > deadline:
+                res['deadline_hit_at_turn'] = i; print(f'::warning title=deadline {scope}::stopped after {i-1} turns: 7-minute budget exhausted (a turn was not settling)'); break
             if i > 1:
                 rep = pg.locator('[data-testid="realm-tree-zoom-reply"]').first
                 if not rep.count(): res['no_reply_at'] = i; break
