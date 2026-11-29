@@ -380,6 +380,38 @@ model RefundReconciliation {
   @@index([userId])
 }
 
+// Privacy-preserving real-device performance sessions (no user id, no content, no IP stored).
+// kind: end = a session that closed normally; abnormal = a session whose heartbeat stopped without a clean exit
+// (visibleAtEnd true = it was in the foreground: the signature of a freeze/crash).
+model PerfSession {
+  id             String   @id @default(cuid())
+  kind           String
+  visibleAtEnd   Boolean?
+  deviceClass    String // e.g. "mobile-chrome", "mobile-safari", "desktop-firefox", "unknown"
+  cores          Int?
+  deviceMemoryGb Float?
+  viewportW      Int?
+  route          String?
+  durationMs     Int?
+  lcpMs          Int?
+  cls            Float?
+  inpMs          Int?
+  longTaskCount  Int?
+  longTaskWorstMs Int?
+  lagMaxMs       Int?
+  jsErrors       Int?
+  memoryMb       Int?
+  streamsStarted Int?
+  streamsInterrupted Int?
+  hiddenCount    Int?
+  deployment     String?
+  receivedAt     DateTime @default(now())
+
+  @@index([receivedAt])
+  @@index([kind, visibleAtEnd, receivedAt])
+  @@index([deviceClass, receivedAt])
+}
+
 // ------------------------------ developer --------------------------------
 
 model ApiKey {
