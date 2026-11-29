@@ -12,6 +12,7 @@ scope = sys.argv[6] if len(sys.argv) > 6 else 'mirror'
 variant = sys.argv[7] if len(sys.argv) > 7 else 'base'
 import threading, os
 T0 = time.time()
+LOGS = []
 STAGE = _S = type('S', (dict,), {'__setitem__': lambda self, k, v: (dict.__setitem__(self, k, v), dict.__setitem__(self, 't', time.time()))[0] if k == 's' else dict.__setitem__(self, k, v)})({'s': 'boot', 't': time.time()})
 def _dump_stack(probe_only=False):
     # the page main thread is blocked: ask V8 where it is (CDP Debugger.pause over the remote-debugging port)
@@ -48,6 +49,7 @@ def _wd():
     while time.time() - STAGE.get('t', time.time()) < 90 and time.time() - T0 < 540:
         time.sleep(5)
     print(f"::error title=WATCHDOG {scope}::no progress; last stage = {STAGE['s']}. A page call that never returns means the page main thread was blocked: treat as a reproduced freeze candidate", flush=True)
+    print('::error title=LAST PAGE CONSOLE ' + scope + '::' + ' | '.join(LOGS[-14:]), flush=True)
     _dump_stack()
     os._exit(3)
 _t = threading.Thread(target=_wd, daemon=True); _t.start()
@@ -57,6 +59,7 @@ window.__lt=0;window.__ltn=0;window.__ltmax=0;window.__lag=0;window.__gap=0;wind
 try{new PerformanceObserver(l=>{for(const e of l.getEntries()){window.__lt+=e.duration;window.__ltn++;window.__ltmax=Math.max(window.__ltmax,e.duration)}}).observe({entryTypes:["longtask"]})}catch(e){}
 (()=>{let last=performance.now();setInterval(()=>{const n=performance.now();window.__lag=Math.max(window.__lag,n-last-50);last=n},50);
  let lf=performance.now();const f=()=>{const n=performance.now();window.__gap=Math.max(window.__gap,n-lf);lf=n;requestAnimationFrame(f)};requestAnimationFrame(f)})();
+let __tk=0;setInterval(()=>console.log('[tick] '+(++__tk)),1000);
 const WORDS=("a mirror keeps no image of its own it holds the dark so that whatever stands before it can be seen more plainly in the quiet the reflection is less a copy than a conversation").split(" ");
 const nativeFetch=window.fetch.bind(window);
 window.fetch=function(input,init){
@@ -66,13 +69,14 @@ window.fetch=function(input,init){
     const n=window.__calls;const N=%d;
     const text=Array.from({length:N},(_,i)=>WORDS[(i+n)%%WORDS.length]).join(" ")+".";
     if(init.body.replace(/\\s/g,"").indexOf('"stream":true')!==-1){
-      window.__streams++;
+      window.__streams++;console.log('[stub] stream '+window.__streams+' open');
       const toks=text.split(" ");let i=0;const enc=new TextEncoder();
       const signal=init.signal;
       const body=new ReadableStream({
         pull(c){return new Promise(res=>{setTimeout(()=>{
           if(signal&&signal.aborted){try{c.close()}catch(e){}return res()}
-          if(i>=toks.length){c.enqueue(enc.encode("data: "+JSON.stringify({done:{transmission:text}})+"\\n\\n"));c.close();return res()}
+          if(i%%150===0)console.log('[stub] token '+i+'/'+toks.length);
+          if(i>=toks.length){console.log('[stub] done sent');c.enqueue(enc.encode("data: "+JSON.stringify({done:{transmission:text}})+"\\n\\n"));c.close();return res()}
           let chunk="";for(let k=0;k<3&&i<toks.length;k++,i++)chunk+="data: "+JSON.stringify({t:toks[i]+" "})+"\\n\\n";
           c.enqueue(enc.encode(chunk));res()},35)})}});
       return Promise.resolve(new Response(body,{status:200,headers:{"content-type":"text/event-stream"}}));
@@ -99,7 +103,7 @@ with sync_playwright() as p:
     if variant in FX:
         ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=" + json.dumps(FX[variant]) + ";document.head.appendChild(s)})")
     pg = ctx.new_page(); pg.add_init_script(INIT)
-    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:120])); pg.on('crash', lambda: errs.append('PAGE CRASH'))
+    LOGS.clear(); pg.on('console', lambda m: (LOGS.append(f'{round(time.time()-T0)}s {m.text[:90]}'), LOGS.__delitem__(slice(0, -14)) if len(LOGS) > 14 else None)); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:120])); pg.on('crash', lambda: errs.append('PAGE CRASH'))
     cdp = ctx.new_cdp_session(pg); cdp.send('Performance.enable'); cdp.send('Emulation.setCPUThrottlingRate', {'rate': rate})
     def metrics():
         m = {x['name']: x['value'] for x in cdp.send('Performance.getMetrics')['metrics']}
