@@ -198,7 +198,7 @@ export function TransactionsPanel() {
         })}
       </ul>
       <p className="mono-label mt-2 px-1 text-[9px] uppercase tracking-[0.14em] text-muted-foreground/60">
-        {t("The newest fifty movements — the book's freshest pages")}
+        {t("Recent transactions")}
       </p>
     </div>
   );

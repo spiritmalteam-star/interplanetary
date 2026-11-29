@@ -86,11 +86,116 @@ interface LibraryEntry {
     pdf?: string;
     filename?: string;
     words?: number;
+    /* THE KEPT CONVERSATIONS — threads the mirror saves whole (the
+       store's autosave and the landing canopy both speak this shape:
+       a count of turns plus the q/a exchanges themselves) */
+    surface?: string;
+    scope?: string;
+    turns?: number;
+    exchanges?: { q?: string; a?: string }[];
+    /** any honest record the reader does not know by name — the
+        generic body renders these instead of ever showing a blank page */
+    [key: string]: unknown;
   } | null;
   /** the volume's own face — the Gemini-painted plate (the book's
       album cover), read by the shelf and the market alike */
   cover?: string | null;
   createdAt: string;
+}
+
+/* THE READER'S OWN EYES — does this kept record carry anything the
+   named branches above can speak? The generic body only rides when
+   every named branch stays silent, so a known shape is never double-
+   rendered and an unknown shape is never a blank page. */
+function libraryReaderHasBody(c: NonNullable<LibraryEntry["content"]>): boolean {
+  return Boolean(
+    (c.kind === "hyperx-pdf" && (c.question || c.pdf)) ||
+      c.query ||
+      c.axiom ||
+      c.reply ||
+      (c.kind === "conversation" && c.exchanges?.length) ||
+      c.firstPage?.paragraphs?.length ||
+      c.pages?.[0]?.paragraphs?.length ||
+      c.formulas?.length ||
+      c.seal,
+  );
+}
+
+const GENERIC_SKIP_KEYS = new Set([
+  "kind",
+  "surface",
+  "scope",
+  "turns",
+  "config",
+  "art",
+  "artPlan",
+  "bible",
+  "editorial",
+  "gate",
+  "pdf",
+  "stage",
+  "sigil",
+  "filename",
+]);
+
+function humanizeKey(k: string): string {
+  return k
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .replace(/^./, (ch) => ch.toUpperCase());
+}
+
+/** THE GENERIC BODY — an unknown record's string fields become prose
+    under small labels; the very last resort is the record's own JSON,
+    honestly shown rather than a blank page. */
+function GenericContentBody({ content }: { content: unknown }) {
+  const rec = (content ?? {}) as Record<string, unknown>;
+  const blocks: { label?: string; text: string }[] = [];
+  for (const [k, v] of Object.entries(rec)) {
+    if (GENERIC_SKIP_KEYS.has(k)) continue;
+    if (typeof v === "string" && v.trim()) {
+      blocks.push({ label: humanizeKey(k), text: v });
+    } else if (
+      Array.isArray(v) &&
+      v.length > 0 &&
+      v.every((x) => typeof x === "string")
+    ) {
+      blocks.push({ label: humanizeKey(k), text: (v as string[]).join("\n\n") });
+    }
+  }
+  if (blocks.length) {
+    return (
+      <div className="mt-4 space-y-4" data-testid="library-reader-generic">
+        {blocks.map((b, i) => (
+          <div key={i}>
+            {b.label ? (
+              <p className="mono-label text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground/70">
+                {b.label}
+              </p>
+            ) : null}
+            {b.text
+              .split(/\n{2,}/)
+              .map((p, j) => (
+                <p
+                  key={j}
+                  className="mt-1.5 whitespace-pre-wrap text-[15px] leading-[1.8] text-foreground/88"
+                >
+                  {p}
+                </p>
+              ))}
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <pre
+      className="mt-4 max-h-[46vh] overflow-auto whitespace-pre-wrap rounded-xl border hairline bg-[color-mix(in_srgb,var(--foreground)_3%,transparent)] px-4 py-3 text-[12.5px] leading-relaxed text-foreground/75"
+      data-testid="library-reader-raw"
+    >
+      {JSON.stringify(rec, null, 2)}
+    </pre>
+  );
 }
 
 /** THE PDF'S OWN HAND — a kept treatise is carried back to the
@@ -723,6 +828,46 @@ export function LibraryView() {
             )}
             {reading.content?.seal && (
               <p className="ink-soft mt-4 text-center font-serif text-[14.5px] italic">{reading.content.seal}</p>
+            )}
+            {/* THE KEPT CONVERSATIONS — threads saved whole by the mirror's
+                autosave once rode a blank page: the reader knew nothing of
+                their shape. Now every kept exchange speaks — the visitor's
+                word in its quiet panel, the mirror's answer in serif prose. */}
+            {reading.content?.kind === "conversation" && reading.content.exchanges?.length ? (
+              <div className="mt-4 space-y-5" data-testid="library-reader-conversation">
+                {reading.content.exchanges.map((x, i) => (
+                  <div key={i} className="space-y-2.5">
+                    {x?.q ? (
+                      <div className="rounded-xl border hairline bg-[color-mix(in_srgb,var(--foreground)_4%,transparent)] px-4 py-3">
+                        <p className="mono-label text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground/70">
+                          {t("You asked")}
+                        </p>
+                        <p className="mt-1.5 whitespace-pre-wrap text-[14.5px] leading-relaxed text-foreground/90">
+                          {x.q}
+                        </p>
+                      </div>
+                    ) : null}
+                    {x?.a ? (
+                      <div className="space-y-3">
+                        {String(x.a)
+                          .split(/\n{2,}/)
+                          .map((p, j) => (
+                            <p key={j} className="whitespace-pre-wrap font-serif text-[15.5px] leading-[1.85] text-foreground/88">
+                              {p}
+                            </p>
+                          ))}
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            {/* THE HONEST BODY — when a record speaks a shape the reader
+                does not know by name, its own fields still speak: string
+                fields become prose under small labels, and the very last
+                resort is the record's own JSON — never a blank page. */}
+            {reading.content && !libraryReaderHasBody(reading.content) && (
+              <GenericContentBody content={reading.content} />
             )}
           </div>
         )}

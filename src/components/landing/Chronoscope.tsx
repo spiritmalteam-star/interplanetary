@@ -13,7 +13,6 @@ import {
   Bookmark,
   ChevronLeft,
   ChevronRight,
-  Orbit,
   Search,
   Sparkles,
   Telescope,
@@ -22,7 +21,6 @@ import {
 } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import InterplanetaryBridge from "./InterplanetaryBridge";
 
 /* ------------------------------------------------------------------ */
 /*  THE CHRONOSCOPE — a time machine for discovery.                    */
@@ -212,7 +210,6 @@ export default function Chronoscope() {
   const [searchPage, setSearchPage] = useState(0);
   const [savedOpen, setSavedOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const [bridgeOpen, setBridgeOpen] = useState(false);
   const detailsScroll = useRef(0);
   const [zoomOpen, setZoomOpen] = useState(false);
 
@@ -526,28 +523,6 @@ export default function Chronoscope() {
     []
   );
 
-  /* the station's own artwork — the first role the record keeps */
-  const firstArtOf = useCallback(
-    (id: string) => {
-      for (const k of ROLE_KEYS) {
-        const f = readyMap.get(`${id}/${k}`);
-        if (f) return f;
-      }
-      return undefined;
-    },
-    [readyMap]
-  );
-
-  /* the bridge's stations — every charted world with its own art */
-  const bridgeStations = useMemo(
-    () =>
-      readyIds.map((id) => {
-        const row = rows.find((r) => r.i === id);
-        return { id, name: row?.n ?? id, hue: row?.hue ?? null };
-      }),
-    [readyIds, rows]
-  );
-
   /* ------------------------------ search ------------------------------ */
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -679,33 +654,13 @@ export default function Chronoscope() {
         className="overflow-hidden rounded-2xl border border-[var(--lp-edge)] bg-[var(--lp-veil)]"
       >
         <div className="flex items-center justify-between gap-3 border-b border-[var(--lp-edge)] px-4 py-2.5">
-          {/* THE INTERPLANETARY BRIDGE — the module's own top-left corner
-              keeps the crossing hand: one touch opens the lane above
-              the archive (the scopes' interplanetary field crossed
-              into the codex at the owner's word) */}
-          <div className="flex min-w-0 items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setBridgeOpen(true)}
-              data-testid="codex-bridge-open"
-              aria-haspopup="dialog"
-              aria-expanded={bridgeOpen}
-              className="focus-glow inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold tracking-wide transition-all duration-200"
-              style={{
-                borderColor: "color-mix(in srgb, #22d3ee 46%, transparent)",
-                color: "#67e8f9",
-                background: "color-mix(in srgb, #22d3ee 9%, transparent)",
-              }}
-            >
-              <Orbit className="size-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">{t("The Interplanetary Bridge")}</span>
-              <span className="sm:hidden">{t("The bridge")}</span>
-            </button>
-            <p className="mono-label hidden min-w-0 truncate text-[9px] uppercase tracking-[0.26em] text-[var(--lp-faint)] lg:block">
-              {t("The Chronoscope · a time machine for discovery")}
-            </p>
-          </div>
-          <p className="mono-label hidden text-[9px] tracking-[0.16em] text-[var(--lp-faint)] sm:block">
+          {/* the crossing hand retired at the owner's word — the bridge
+              no longer rides the codex; the header carries only the
+              instrument's own name and the archive's honest counts */}
+          <p className="mono-label min-w-0 truncate text-[9px] uppercase tracking-[0.26em] text-[var(--lp-faint)]">
+            {t("The Chronoscope · a time machine for discovery")}
+          </p>
+          <p className="mono-label hidden shrink-0 text-[9px] tracking-[0.16em] text-[var(--lp-faint)] sm:block">
             {fmt(index.manifest.civilian)} {t("civilisations")} · {index.manifest.idm}{" "}
             {t("hyperspace")} · {index.manifest.readyProfiles} {t("fully illustrated")}
           </p>
@@ -752,10 +707,11 @@ export default function Chronoscope() {
             }}
             data-testid="chronoscope-card-stage"
           >
-            {/* THE STAGE — the image at full breadth: 4/3 on the phone,
-                16/9 on the small desk, a true 21/9 cinema plate on the
-                grand desk — the artwork grown to the owner's wish */}
-            <div className="relative aspect-[4/3] w-full sm:aspect-[16/9] lg:aspect-[21/9]">
+            {/* THE STAGE — the image at full breadth and full height:
+                4/5 on the phone, 16/10 on the small desk, a true 16/9
+                cinema plate on the grand desk — the artwork grown taller
+                at the owner's word, standing taller on every gear */}
+            <div className="relative aspect-[4/5] w-full sm:aspect-[16/10] lg:aspect-[16/9]">
               {readyFile ? (
                 <Image
                   key={`${currentId}/${roleKey}`}
@@ -775,44 +731,46 @@ export default function Chronoscope() {
                 </div>
               )}
 
-              {/* THE RECORD'S OWN LIGHT — the words ride the image's
-                  lower breath: counter, name, epithet, the fact chips —
-                  one veil, one truth, no buttons anywhere */}
+              {/* THE RECORD'S OWN LIGHT — cinema words over a true scrim:
+                  a deep veil pinned to the plate's lower breath, dark on
+                  every artwork (bright or starfield), with fixed ivory
+                  words — theme tokens never ride the image, so the name,
+                  the epithet and the facts stay readable in both skies */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(to top, color-mix(in srgb, var(--lp-deep) 92%, #0d0a16) 0%, color-mix(in srgb, var(--lp-deep) 55%, transparent) 22%, transparent 52%), linear-gradient(to right, color-mix(in srgb, var(--lp-deep) 40%, transparent) 0%, transparent 30%)",
+                    "linear-gradient(to top, rgba(9,6,16,0.94) 0%, rgba(9,6,16,0.78) 26%, rgba(9,6,16,0.44) 52%, rgba(9,6,16,0.12) 76%, rgba(9,6,16,0) 92%), linear-gradient(to right, rgba(9,6,16,0.44) 0%, rgba(9,6,16,0) 34%)",
                 }}
               />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4 sm:p-6 lg:p-8">
                 <p
                   className="mono-label text-[9px] tracking-[0.22em]"
-                  style={{ color: accent }}
+                  style={{ color: "rgba(242,233,216,0.88)" }}
                 >
                   {counter}
                 </p>
                 <h3
                   id="chrono-card-title"
                   tabIndex={-1}
-                  className="mt-1 line-clamp-2 break-words font-[family-name:var(--font-cinzel)] text-[24px] font-semibold leading-tight tracking-wide text-[var(--lp-head)] outline-none drop-shadow-[0_2px_14px_rgba(10,7,18,0.8)] sm:text-[32px] lg:text-[40px]"
+                  className="mt-1 line-clamp-2 break-words font-[family-name:var(--font-cinzel)] text-[24px] font-semibold leading-tight tracking-wide text-[#f6f1e4] outline-none drop-shadow-[0_2px_18px_rgba(9,6,16,0.9)] sm:text-[32px] lg:text-[40px]"
                 >
                   {displayName}
                 </h3>
                 {displayEpithet && (
                   <p
-                    className="mt-1 max-w-[640px] truncate text-[13px] italic text-[var(--lp-gold)] drop-shadow-[0_1px_10px_rgba(10,7,18,0.8)] sm:text-[14.5px]"
+                    className="mt-1.5 max-w-[720px] line-clamp-2 text-[13px] italic leading-snug text-[#f3dfae] drop-shadow-[0_1px_12px_rgba(9,6,16,0.9)] sm:text-[15px]"
                   >
                     {displayEpithet}
                   </p>
                 )}
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex flex-wrap gap-1.5">
                   {factChips.map((chip) => (
                     <span
                       key={chip}
-                      className="max-w-[220px] truncate rounded-full border bg-[color-mix(in_srgb,var(--lp-deep)_55%,transparent)] px-2.5 py-0.5 text-[11px] text-[var(--lp-body-soft)] backdrop-blur-sm"
-                      style={{ borderColor: `color-mix(in srgb, ${accent} 30%, transparent)` }}
+                      className="max-w-[220px] truncate rounded-full border bg-[rgba(9,6,16,0.68)] px-2.5 py-1 text-[11px] text-[#f0e9d9] backdrop-blur-sm"
+                      style={{ borderColor: `color-mix(in srgb, ${accent} 38%, transparent)` }}
                     >
                       {chip}
                     </span>
@@ -1539,21 +1497,6 @@ export default function Chronoscope() {
         </div>,
           document.body
         )}
-
-      {/* ------------- the interplanetary bridge ------------- */}
-      {/* the scopes' interplanetary field, crossed into the codex: the
-          lane hangs above the archive, bound to the same profiles the
-          chronoscope walks — closed it is nothing (it is not even
-          mounted), open it never moves the featured card one hair */}
-      {bridgeOpen && !expanded && (
-        <InterplanetaryBridge
-          onClose={() => setBridgeOpen(false)}
-          t={t}
-          stations={bridgeStations}
-          getRecord={fetchRecordById}
-          getArt={firstArtOf}
-        />
-      )}
 
       {/* ------------- the zoom plate — the artwork at full size ------------- */}
       <ZoomOverlay
