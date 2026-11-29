@@ -13,7 +13,7 @@ variant = sys.argv[7] if len(sys.argv) > 7 else 'base'
 import threading, os
 T0 = time.time()
 STAGE = _S = type('S', (dict,), {'__setitem__': lambda self, k, v: (dict.__setitem__(self, k, v), dict.__setitem__(self, 't', time.time()))[0] if k == 's' else dict.__setitem__(self, k, v)})({'s': 'boot', 't': time.time()})
-def _dump_stack():
+def _dump_stack(probe_only=False):
     # the page main thread is blocked: ask V8 where it is (CDP Debugger.pause over the remote-debugging port)
     try:
         import json as _j, urllib.request, websocket
@@ -30,6 +30,7 @@ def _dump_stack():
             except Exception: break
             if m.get('id') == rid: ans = m; break
         print('::notice title=probe ' + scope + '::' + (_j.dumps(ans)[:300] if ans else 'Runtime.evaluate did not answer in 15 s: main thread truly blocked'), flush=True)
+        if probe_only: return
         call('Debugger.enable')
         for n in range(2):
             call('Debugger.pause'); got = None
@@ -163,6 +164,7 @@ with sync_playwright() as p:
         res['reload_ms'] = round((time.time() - t0) * 1000)
         res['after_reload'] = {**pg.evaluate(SAMPLE), **metrics()}
     res['page_errors'] = errs[:10]
+    _dump_stack(probe_only=True)  # self-test: on a healthy page the probe MUST answer, otherwise a 'blocked' verdict above proves nothing
     b.close()
 T = res['turns']
 if T:
