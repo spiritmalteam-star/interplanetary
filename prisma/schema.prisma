@@ -331,6 +331,55 @@ model PaymentEvent {
   @@index([chargeId])
 }
 
+// Actual processor fees, read from Stripe (read-only). One row per charge or dispute. null fee = unavailable, never zero.
+model PaymentFee {
+  id             String   @id @default(cuid())
+  objectId       String   @unique // ch_… or dp_…
+  kind           String // charge | dispute
+  checkoutSessionId String?
+  paymentIntentId String?
+  userId         String?
+  grossCents     Int?
+  feeCents       Int?
+  netCents       Int?
+  currency       String? // currency of the charge
+  settlementCurrency String? // currency the balance transaction settled in
+  exchangeRate   String? // decimal string as Stripe reports it
+  feeBreakdown   Json? // Stripe fee_details, verbatim
+  status         String // verified | pending | unavailable
+  syncedAt       DateTime @default(now())
+
+  @@index([kind, syncedAt])
+  @@index([checkoutSessionId])
+}
+
+// A proposed (never automatic) recovery of credits after a refund. One row per refund notification.
+// proposed -> approved -> applied | dismissed. Applying moves only the PAID pool, never below zero.
+model RefundReconciliation {
+  id                    String    @id @default(cuid())
+  stripeEventId         String    @unique
+  chargeId              String
+  checkoutSessionId     String?
+  userId                String?
+  grantedCredits        Int
+  purchaseCents         Int
+  refundedCumulativeCents Int
+  targetCredits         Int
+  owedCredits           Int
+  recoverableCredits    Int
+  exceptionCredits      Int // owed but already consumed: a reconciliation exception, not forced
+  status                String    @default("proposed") // proposed | approved | applied | dismissed | unresolved
+  note                  String?
+  appliedCredits        Int?
+  decidedBy             String?
+  decidedAt             DateTime?
+  createdAt             DateTime  @default(now())
+
+  @@index([status, createdAt])
+  @@index([chargeId])
+  @@index([userId])
+}
+
 // ------------------------------ developer --------------------------------
 
 model ApiKey {

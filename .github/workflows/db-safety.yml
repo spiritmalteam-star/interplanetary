@@ -7,6 +7,8 @@ on:
       - 'scripts/postinstall.mjs'
       - 'qa/db_safety.sh'
       - 'qa/financial_integration.mjs'
+      - 'src/lib/server/reconciliation.ts'
+      - 'src/lib/server/refund-recovery.ts'
       - 'src/lib/server/reservations.ts'
       - '.github/workflows/db-safety.yml'
   workflow_dispatch:

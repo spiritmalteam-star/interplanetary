@@ -19,3 +19,8 @@ Nothing above authorises live charging or external spend; those need a separate 
 |---|----------|-----|-------------------|
 | 7 | When a purchase is **refunded** or **disputed**, should the credits it granted be clawed back (fully, only the unspent part, or never)? | It changes what customers keep; it is a financial commitment. | Facts are recorded in `PaymentEvent` (refund / dispute / failed payment). **No balance is moved.** |
 | 8 | Processing-fee accounting: allow the webhook to call Stripe once per charge to read the real fee? | One extra API read per payment; no spend. | Fees show as **unavailable**, never zero. |
+
+## Authorised implementations (decisions #7 and #8)
+
+- **#8 Stripe fees (read-only):** create a **restricted** Stripe key with *read* permission only on Charges, Checkout Sessions, Disputes and Balance transactions (Stripe Dashboard → Developers → API keys → *Create restricted key*), then add it as `STRIPE_READONLY_KEY` in Vercel → Project → Settings → Environment Variables (Production). Never paste it in chat. Unlocks: the `sync` action in `/api/admin/founder/reconciliation`; until then fees read **unavailable**.
+- **#7 Refund recovery:** policy defaults to **off**. Proposals are computed and recorded; nothing is applied. Before setting `review`, have counsel/accountant confirm the recovery rules against customer rights and Stripe terms (the policy is *not* customer-facing until then).
