@@ -26,7 +26,7 @@ jobs:
           mkdir -p db
           npx prisma generate --schema "$(node scripts/select-schema.mjs)" || true
           DB_PUSH_ACCEPT_DATA_LOSS=true node scripts/postinstall.mjs || true
-          npx next build
+          npx next build --no-mangling
       - name: Serve
         env:
           DATABASE_URL: file:./db/custom.db

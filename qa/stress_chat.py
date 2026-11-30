@@ -106,6 +106,20 @@ def _trace_report():
                 cur = childof.get((pid, prof, cur))
         print(f'::error title=CPU SELF {scope}::samples={total} | ' + ' | '.join(f'{k} {100*v/total:.0f}%' for k, v in selfc.most_common(10)), flush=True)
         try:
+            par = {}
+            for (pid, prof, nid), n in nodes.items():
+                for c in n.get('children', []): par[(pid, prof, c)] = nid
+            leaf = collections.Counter()
+            for (pid, prof, sid), c in samples.items():
+                if (pid, prof) == busiest and nodes.get((pid, prof, sid)): leaf[(pid, prof, sid)] += c
+            for (pid, prof, sid), c in leaf.most_common(4):
+                chain = []; cur = sid
+                while cur is not None and len(chain) < 14:
+                    nn = nodes.get((pid, prof, cur)); chain.append(nm(nn) if nn else '?'); cur = par.get((pid, prof, cur))
+                print(f'::error title=HOT STACK {scope} {100*c/total:.0f}%::' + ' <- '.join(chain), flush=True)
+        except Exception as e:
+            print(f'::warning title=stack::{e!r}'[:300], flush=True)
+        try:
             import urllib.request as _u
             seen_f = set()
             for k, v in selfc.most_common(4):
