@@ -1,0 +1,199 @@
+{
+  "layout_checks": [
+    {
+      "screen": "Mirror",
+      "width": 390,
+      "scroll_width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "Explore",
+      "width": 390,
+      "scroll_width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "Create",
+      "width": 390,
+      "scroll_width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "Gather",
+      "width": 390,
+      "scroll_width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "My Space",
+      "width": 390,
+      "scroll_width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "Reader",
+      "width": 390,
+      "scroll_width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "Editor",
+      "width": 390,
+      "scroll_width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "Settings",
+      "width": 390,
+      "scroll_width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "Mirror",
+      "width": 1440,
+      "scroll_width": 1440,
+      "overflow": 0
+    },
+    {
+      "screen": "Explore",
+      "width": 1440,
+      "scroll_width": 1440,
+      "overflow": 0
+    },
+    {
+      "screen": "Create",
+      "width": 1440,
+      "scroll_width": 1440,
+      "overflow": 0
+    },
+    {
+      "screen": "Gather",
+      "width": 1440,
+      "scroll_width": 1440,
+      "overflow": 0
+    },
+    {
+      "screen": "My Space",
+      "width": 1440,
+      "scroll_width": 1440,
+      "overflow": 0
+    },
+    {
+      "screen": "Reader",
+      "width": 1440,
+      "scroll_width": 1440,
+      "overflow": 0
+    },
+    {
+      "screen": "Editor",
+      "width": 1440,
+      "scroll_width": 1440,
+      "overflow": 0
+    },
+    {
+      "screen": "Settings",
+      "width": 1440,
+      "scroll_width": 1440,
+      "overflow": 0
+    },
+    {
+      "screen": "Mirror",
+      "width": 320,
+      "scroll_width": 320,
+      "overflow": 0
+    },
+    {
+      "screen": "Explore",
+      "width": 320,
+      "scroll_width": 320,
+      "overflow": 0
+    },
+    {
+      "screen": "Create",
+      "width": 320,
+      "scroll_width": 320,
+      "overflow": 0
+    },
+    {
+      "screen": "Gather",
+      "width": 320,
+      "scroll_width": 320,
+      "overflow": 0
+    },
+    {
+      "screen": "My Space",
+      "width": 320,
+      "scroll_width": 320,
+      "overflow": 0
+    },
+    {
+      "screen": "Reader",
+      "width": 320,
+      "scroll_width": 320,
+      "overflow": 0
+    },
+    {
+      "screen": "Editor",
+      "width": 320,
+      "scroll_width": 320,
+      "overflow": 0
+    },
+    {
+      "screen": "Settings",
+      "width": 320,
+      "scroll_width": 320,
+      "overflow": 0
+    },
+    {
+      "screen": "Mirror",
+      "width": 768,
+      "scroll_width": 768,
+      "overflow": 0
+    },
+    {
+      "screen": "Explore",
+      "width": 768,
+      "scroll_width": 768,
+      "overflow": 0
+    },
+    {
+      "screen": "Create",
+      "width": 768,
+      "scroll_width": 768,
+      "overflow": 0
+    },
+    {
+      "screen": "Gather",
+      "width": 768,
+      "scroll_width": 768,
+      "overflow": 0
+    },
+    {
+      "screen": "My Space",
+      "width": 768,
+      "scroll_width": 768,
+      "overflow": 0
+    },
+    {
+      "screen": "Reader",
+      "width": 768,
+      "scroll_width": 768,
+      "overflow": 0
+    },
+    {
+      "screen": "Editor",
+      "width": 768,
+      "scroll_width": 768,
+      "overflow": 0
+    },
+    {
+      "screen": "Settings",
+      "width": 768,
+      "scroll_width": 768,
+      "overflow": 0
+    }
+  ],
+  "page_errors": [],
+  "interaction_smoke": "sample chat, navigation, search and scope change passed",
+  "note": "Chromium embedded preview only; browser local navigation blocked by environment; source CSS and images inlined for test. Not production tests"
+}
