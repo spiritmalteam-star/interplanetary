@@ -16,6 +16,7 @@ import { useT } from "@/lib/i18n";
 import { gateInterval, isPageHidden } from "@/lib/page-lifecycle";
 import { flowAnswerText } from "@/lib/text-flow";
 import { cn } from "@/lib/utils";
+import { pickFollowUps } from "@/lib/hyperx-follow-ups";
 
 /* ------------------------------------------------------------------ */
 /*  THE HYPERX ANSWER — the discovery transmission's own body.         */
@@ -293,27 +294,6 @@ function useTransmissionReveal(
   }, [active, total]);
   /* null — the whole truth stands; a number — the front's position */
   return !active || revealed >= total ? null : revealed;
-}
-
-function pickFollowUps(
-  crystals: HyperxCrystal[],
-  seedText: string
-): string[] {
-  const out: string[] = [];
-  if (crystals[0]?.label) {
-    out.push(`Unfold "${crystals[0].label}" — what stands beneath it?`);
-  }
-  let seed = 0;
-  for (let i = 0; i < seedText.length; i++) {
-    seed = (seed * 31 + seedText.charCodeAt(i)) >>> 0;
-  }
-  let cursor = seed % FOLLOW_UP_WELL.length;
-  while (out.length < 3) {
-    const pick = FOLLOW_UP_WELL[cursor % FOLLOW_UP_WELL.length];
-    if (!out.includes(pick)) out.push(pick);
-    cursor += 1 + (seed % 3);
-  }
-  return out.slice(0, 3);
 }
 
 interface VisionState {
@@ -714,7 +694,10 @@ export function HyperXAnswer({
     copiedTimer.current = window.setTimeout(() => setCopied(false), 2400);
   }, [answer]);
 
-  const followUps = pickFollowUps(crystals, answer);
+  const followUps = useMemo(
+    () => pickFollowUps(crystals, answer, FOLLOW_UP_WELL),
+    [crystals, answer]
+  );
 
   return (
     <div
