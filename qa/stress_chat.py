@@ -46,10 +46,16 @@ def _dump_stack(probe_only=False):
     except Exception as e:
         print(f'::warning title=stack {scope}::could not sample the stack: {e!r}'[:400], flush=True)
 def _wd():
-    while time.time() - STAGE.get('t', time.time()) < 90 and time.time() - T0 < 540:
+    while time.time() - STAGE.get('t', time.time()) < 60 and time.time() - T0 < 540:
         time.sleep(5)
     print(f"::error title=WATCHDOG {scope}::no progress; last stage = {STAGE['s']}. A page call that never returns means the page main thread was blocked: treat as a reproduced freeze candidate", flush=True)
     print('::error title=LAST PAGE CONSOLE ' + scope + '::' + ' | '.join(LOGS[-14:]), flush=True)
+    try:
+        import subprocess
+        for k in range(2):
+            o = subprocess.run('ps -eLo pid,tid,pcpu,stat,wchan:18,comm --sort=-pcpu | head -6', shell=True, capture_output=True, text=True, timeout=10).stdout
+            print('::notice title=OS threads ' + scope + f' sample {k}::' + ' || '.join(l.strip() for l in o.splitlines()), flush=True); time.sleep(3)
+    except Exception as e: print('::warning title=ps::' + repr(e)[:200], flush=True)
     _dump_stack()
     os._exit(3)
 _t = threading.Thread(target=_wd, daemon=True); _t.start()
@@ -67,7 +73,8 @@ window.fetch=function(input,init){
   if(url.indexOf("/api/transmission")!==-1&&init&&typeof init.body==="string"){
     window.__calls++;
     const n=window.__calls;const N=%d;
-    const text=Array.from({length:N},(_,i)=>WORDS[(i+n)%%WORDS.length]).join(" ")+".";
+    const text0=Array.from({length:N},(_,i)=>WORDS[(i+n)%%WORDS.length]).join(" ")+".";
+    const text=window.__paras?text0.replace(/((?:\\S+ ){59}\\S+) /g,"$1\\n\\n"):text0;
     if(init.body.replace(/\\s/g,"").indexOf('"stream":true')!==-1){
       window.__streams++;console.log('[stub] stream '+window.__streams+' open');
       const toks=text.split(" ");let i=0;const enc=new TextEncoder();
@@ -99,7 +106,8 @@ with sync_playwright() as p:
         'noanim': '*,*::before,*::after{animation:none!important;transition:none!important}',
         'nofx': '*,*::before,*::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:none!important;text-shadow:none!important;mix-blend-mode:normal!important}',
     }
-    ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, has_touch=True, is_mobile=True)
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, has_touch=True, is_mobile=True, reduced_motion='reduce' if variant == 'reduced' else 'no-preference')
+    if variant == 'paras': ctx.add_init_script('window.__paras=true')
     if variant in FX:
         ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=" + json.dumps(FX[variant]) + ";document.head.appendChild(s)})")
     pg = ctx.new_page(); pg.add_init_script(INIT)
