@@ -1,0 +1,8 @@
+Area,Existing concepts to map,Proposed presentation,Required proof
+Mirror,"Scopes; InDream; HyperX; history; voice; M.E. Prime; Quantum; HealX; existing provider routes",Compact selector and full conversation,Existing API and history verified
+Explore,"Codex; Chronoscope; Shifting Earth; House guides; Open Contact; Knowledge; People; Circles; Projects",Search and editorial detail pages,Record counts IDs and links unchanged
+Gather,"Feed; wall; offers; works; circles; workshops; connections; Meet; Entangle; inbox; reactions; repost; save",Compact feed and contextual menus,Permission and action parity tests
+Create,"Books; music; research; ongoing works; publishing; existing types",Unified project list with dedicated editors,Content generation resume and export tests
+My Space,"Profile; stats; library; works; saved; activity; frequency radio; notifications; settings; language; about; credits",Compact profile and grouped settings,Visibility and session tests
+Reader,"Guide chapters; images; typography; progress; bookmarks",Distraction-free reflow,Text image and reading-position checks
+System,"Auth; anonymous access; roles; founder admin; billing; credits; pricing; provider secrets; localization; SEO",No business logic change,Regression tests and deployment probe

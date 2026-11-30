@@ -1,0 +1,36 @@
+:root {
+  --me-color-canvas: #F8F6F0;
+  --me-color-surface: #FFFCF6;
+  --me-color-pearl: #F0E9DC;
+  --me-color-line: #D9D1C2;
+  --me-color-ink: #2D332F;
+  --me-color-muted: #63665D;
+  --me-color-gold: #8A612C;
+  --me-color-jade: #315D51;
+  --me-color-jade-soft: #E3EFE9;
+  --me-color-amethyst: #67517F;
+  --me-color-amethyst-soft: #EEE8F4;
+  --me-color-danger: #A23D39;
+  --me-color-white: #FFFFFF;
+  --me-radius-small: 8px;
+  --me-radius-medium: 14px;
+  --me-radius-large: 22px;
+  --me-radius-pill: 999px;
+  --me-space-1: 4px;
+  --me-space-2: 8px;
+  --me-space-3: 12px;
+  --me-space-4: 16px;
+  --me-space-5: 20px;
+  --me-space-6: 24px;
+  --me-space-8: 32px;
+  --me-space-12: 48px;
+  --me-font-ui: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --me-font-editorial: Georgia, Times New Roman, serif;
+  --me-motion-fast: 120ms;
+  --me-motion-normal: 200ms;
+  --me-layout-mobile-nav: 68px;
+  --me-layout-rail: 216px;
+  --me-layout-content-max: 1180px;
+  --me-layout-reading-max: 720px;
+  --me-layout-breakpoint: 900px;
+}
