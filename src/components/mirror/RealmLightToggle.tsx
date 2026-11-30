@@ -48,16 +48,16 @@ export function RealmLightToggle({
       aria-label={word}
       title={word}
       data-testid={testId}
-      className="focus-glow relative flex size-7 shrink-0 items-center justify-center rounded-full border text-[var(--scope-a,var(--gd))] transition-all duration-300 after:absolute after:-inset-1 after:rounded-full after:content-[''] hover:border-[color-mix(in_srgb,var(--scope-a,var(--gd))_55%,transparent)]"
+      className="focus-glow relative flex size-9 shrink-0 border-2 items-center justify-center rounded-full border text-[var(--foreground)] transition-all duration-300 after:absolute after:-inset-1 after:rounded-full after:content-[''] hover:border-[color-mix(in_srgb,var(--scope-a,var(--gd))_55%,transparent)]"
       style={{
         borderColor:
-          "color-mix(in srgb, var(--scope-a,var(--gd)) 34%, transparent)",
+          "color-mix(in srgb, var(--scope-a,var(--gd)) 85%, var(--foreground))",
         backgroundColor:
-          "color-mix(in srgb, var(--scope-a,var(--gd)) 8%, var(--background))",
+          "color-mix(in srgb, var(--scope-a,var(--gd)) 22%, var(--background))",
       }}
     >
-      <Sun className="hidden size-3 dark:block" aria-hidden="true" />
-      <Moon className="block size-3 dark:hidden" aria-hidden="true" />
+      <Sun className="hidden size-4 dark:block" aria-hidden="true" />
+      <Moon className="block size-4 dark:hidden" aria-hidden="true" />
     </button>
   );
 }

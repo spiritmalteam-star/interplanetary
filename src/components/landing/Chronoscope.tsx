@@ -23,7 +23,7 @@ import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
-/*  THE CHRONOSCOPE — a time machine for discovery.                    */
+/*  THE CHRONOSCOPE — an exobiological instrument of discovery.                    */
 /*                                                                     */
 /*  Codex Exobiologica's own instrument. Not a feed: ONE active        */
 /*  profile card floats inside a sparse, broken chrono dial; the       */
@@ -658,7 +658,7 @@ export default function Chronoscope() {
               no longer rides the codex; the header carries only the
               instrument's own name and the archive's honest counts */}
           <p className="mono-label min-w-0 truncate text-[9px] uppercase tracking-[0.26em] text-[var(--lp-faint)]">
-            {t("The Chronoscope · a time machine for discovery")}
+            {t("The Chronoscope · an exobiological instrument of discovery")}
           </p>
           <p className="mono-label hidden shrink-0 text-[9px] tracking-[0.16em] text-[var(--lp-faint)] sm:block">
             {fmt(index.manifest.civilian)} {t("civilisations")} · {index.manifest.idm}{" "}
