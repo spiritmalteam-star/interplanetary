@@ -45,6 +45,69 @@ def _dump_stack(probe_only=False):
             call('Debugger.resume'); time.sleep(1)
     except Exception as e:
         print(f'::warning title=stack {scope}::could not sample the stack: {e!r}'[:400], flush=True)
+
+TWS = {'ws': None}
+def _trace_start():
+    # browser-level tracing with the V8 CPU sampler: samples are collected off the renderer's busy main thread,
+    # so they can still be read after a stall that no in-page call can interrupt
+    try:
+        import json as _j, urllib.request, websocket
+        u = _j.load(urllib.request.urlopen('http://127.0.0.1:9333/json/version', timeout=5))['webSocketDebuggerUrl']
+        ws = websocket.create_connection(u, timeout=120); TWS['ws'] = ws
+        ws.send(_j.dumps({'id': 1, 'method': 'Tracing.start', 'params': {'transferMode': 'ReturnAsStream', 'traceConfig': {'recordMode': 'recordAsMuchAsPossible', 'includedCategories': ['disabled-by-default-v8.cpu_profiler', 'v8']}}}))
+    except Exception as e:
+        print(f'::warning title=trace::could not start tracing: {e!r}'[:300], flush=True)
+def _trace_report():
+    ws = TWS['ws']
+    if not ws: return
+    try:
+        import json as _j, collections
+        ws.send(_j.dumps({'id': 2, 'method': 'Tracing.end'})); stream = None
+        for _ in range(400):
+            m = _j.loads(ws.recv())
+            if m.get('method') == 'Tracing.tracingComplete': stream = m['params'].get('stream'); break
+        if not stream: print('::warning title=trace::no trace stream returned', flush=True); return
+        buf = ''; rid = 10
+        while True:
+            rid += 1; ws.send(_j.dumps({'id': rid, 'method': 'IO.read', 'params': {'handle': stream, 'size': 1 << 20}}))
+            while True:
+                m = _j.loads(ws.recv())
+                if m.get('id') == rid: break
+            r = m['result']; buf += r.get('data', '')
+            if r.get('eof'): break
+        ev = _j.loads(buf); ev = ev['traceEvents'] if isinstance(ev, dict) else ev
+        nodes = {}; parent = {}; samples = collections.Counter(); per_thread = collections.Counter()
+        for e in ev:
+            if e.get('name') in ('ProfileChunk', 'Profile'):
+                d = (e.get('args') or {}).get('data') or {}; cp = d.get('cpuProfile') or {}
+                for n in cp.get('nodes', []):
+                    nodes[(e.get('pid'), e.get('id'), n['id'])] = n
+                for sid in cp.get('samples', []):
+                    samples[(e.get('pid'), e.get('id'), sid)] += 1; per_thread[(e.get('pid'), e.get('id'))] += 1
+        if not samples: print('::warning title=trace::trace carried no CPU samples (events=%d)' % len(ev), flush=True); return
+        busiest = per_thread.most_common(1)[0][0]
+        selfc = collections.Counter(); incl = collections.Counter()
+        def nm(n): cf = n['callFrame']; return f"{cf['functionName'] or '(anon)'}@{cf['url'].split('/')[-1][:48]}:{cf['lineNumber']}"
+        childof = {}
+        for (pid, prof, nid), n in nodes.items():
+            for c in n.get('children', []): childof[(pid, prof, c)] = nid
+        total = 0
+        for (pid, prof, sid), c in samples.items():
+            if (pid, prof) != busiest: continue
+            total += c; n = nodes.get((pid, prof, sid))
+            if not n: continue
+            selfc[nm(n)] += c
+            seen = set(); cur = sid
+            while cur is not None:
+                nn = nodes.get((pid, prof, cur))
+                if nn: 
+                    k = nm(nn)
+                    if k not in seen: incl[k] += c; seen.add(k)
+                cur = childof.get((pid, prof, cur))
+        print(f'::error title=CPU SELF {scope}::samples={total} | ' + ' | '.join(f'{k} {100*v/total:.0f}%' for k, v in selfc.most_common(10)), flush=True)
+        print(f'::error title=CPU INCLUSIVE {scope}::' + ' | '.join(f'{k} {100*v/total:.0f}%' for k, v in incl.most_common(16)), flush=True)
+    except Exception as e:
+        print(f'::warning title=trace::report failed: {e!r}'[:300], flush=True)
 def _wd():
     while time.time() - STAGE.get('t', time.time()) < 60 and time.time() - T0 < 540:
         time.sleep(5)
@@ -56,6 +119,7 @@ def _wd():
             o = subprocess.run('ps -eLo pid,tid,pcpu,stat,wchan:18,comm --sort=-pcpu | head -6', shell=True, capture_output=True, text=True, timeout=10).stdout
             print('::notice title=OS threads ' + scope + f' sample {k}::' + ' || '.join(l.strip() for l in o.splitlines()), flush=True); time.sleep(3)
     except Exception as e: print('::warning title=ps::' + repr(e)[:200], flush=True)
+    _trace_report()
     _dump_stack()
     os._exit(3)
 _t = threading.Thread(target=_wd, daemon=True); _t.start()
@@ -101,6 +165,7 @@ SAMPLE = '''()=>({heapMB:Math.round((performance.memory?performance.memory.usedJ
 res = {'config': {'turns': turns, 'words': words, 'cpuRate': rate, 'scope': scope, 'variant': variant}, 'turns': []}
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--enable-precise-memory-info', '--remote-debugging-port=9333'])
+    if scope == 'hyperx': _trace_start()
     FX = {
         'noblur': '*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}',
         'noanim': '*,*::before,*::after{animation:none!important;transition:none!important}',
