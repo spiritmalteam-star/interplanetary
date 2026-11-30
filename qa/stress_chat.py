@@ -87,7 +87,7 @@ def _trace_report():
         if not samples: print('::warning title=trace::trace carried no CPU samples (events=%d)' % len(ev), flush=True); return
         busiest = per_thread.most_common(1)[0][0]
         selfc = collections.Counter(); incl = collections.Counter()
-        def nm(n): cf = n['callFrame']; return f"{cf['functionName'] or '(anon)'}@{cf['url'].split('/')[-1][:48]}:{cf['lineNumber']}"
+        def nm(n): cf = n.get('callFrame') or {}; return f"{cf.get('functionName') or '(anon)'}@{(cf.get('url') or '').split('/')[-1][:48]}:{cf.get('lineNumber')}"
         childof = {}
         for (pid, prof, nid), n in nodes.items():
             for c in n.get('children', []): childof[(pid, prof, c)] = nid
