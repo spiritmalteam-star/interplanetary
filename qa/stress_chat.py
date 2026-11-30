@@ -105,6 +105,24 @@ def _trace_report():
                     if k not in seen: incl[k] += c; seen.add(k)
                 cur = childof.get((pid, prof, cur))
         print(f'::error title=CPU SELF {scope}::samples={total} | ' + ' | '.join(f'{k} {100*v/total:.0f}%' for k, v in selfc.most_common(10)), flush=True)
+        try:
+            import urllib.request as _u
+            seen_f = set()
+            for k, v in selfc.most_common(4):
+                for (pid, prof, nid), n in nodes.items():
+                    cf = n.get('callFrame') or {}
+                    if nm(n) != k or not (cf.get('url') or '').endswith('.js'): continue
+                    key = (cf['url'], cf.get('lineNumber'), cf.get('columnNumber'))
+                    if key in seen_f: break
+                    seen_f.add(key)
+                    path = cf['url'].replace('http://localhost:3000', '')
+                    src = _u.urlopen('http://localhost:3000' + path if path.startswith('/') else cf['url'], timeout=20).read().decode('utf-8', 'replace')
+                    ln = src.split('\n'); line = ln[cf['lineNumber']] if cf['lineNumber'] < len(ln) else ''
+                    c = cf.get('columnNumber') or 0
+                    print(f"::error title=CODE {scope} {k[:40]} col={c}::" + line[max(0, c - 60): c + 700].replace('\n', ' '), flush=True)
+                    break
+        except Exception as e:
+            print(f'::warning title=code::could not extract the hot code: {e!r}'[:300], flush=True)
         print(f'::error title=CPU INCLUSIVE {scope}::' + ' | '.join(f'{k} {100*v/total:.0f}%' for k, v in incl.most_common(16)), flush=True)
     except Exception as e:
         print(f'::warning title=trace::report failed: {e!r}'[:300], flush=True)
