@@ -381,17 +381,28 @@ export function extractVessel(text: string): { text: string; specs: VesselSpec[]
 
 /* ---------- streaming display (owner directive §4: never expose raw protocol text) ---------- */
 
-/* While M.E.'s answer is still arriving, a vessel fence may be forming
-   at the tail. The visitor must never watch the machinery — only the
-   words are shown until the fence closes and the instrument stands. */
-const FORMING_TAIL_RE = /`{3}v(essel)?[ \t]*$/;
+/* While M.E.'s answer is still arriving, a vessel or constellation
+   fence may be forming at the tail. The visitor must never watch the
+   machinery — only the words are shown until the fence closes and the
+   instrument stands. (ZAI-40: the constellation's fence hides the same
+   way while it forms.) */
+const FORMING_TAIL_RE = /(`{3}v(essel)?|`{3}c(onstellation)?)[ \t]*$/;
+
+const FENCE_OPENERS = ["```vessel", "```constellation"] as const;
 
 export function elideFormingFence(text: string): string {
-  const i = text.lastIndexOf("```vessel");
-  if (i !== -1) {
-    const after = text[i + 9];
+  /* the fence that matters is the one that opens LAST */
+  let found: { opener: string; at: number } | null = null;
+  for (const opener of FENCE_OPENERS) {
+    const i = text.lastIndexOf(opener);
+    if (i !== -1 && (!found || i > found.at)) found = { opener, at: i };
+  }
+  if (found) {
+    const after = text[found.at + found.opener.length];
     if (after === undefined || /[\s]/.test(after)) {
-      if (text.indexOf("```", i + 9) === -1) return text.slice(0, i).trimEnd();
+      if (text.indexOf("```", found.at + found.opener.length) === -1) {
+        return text.slice(0, found.at).trimEnd();
+      }
       return text;
     }
   }

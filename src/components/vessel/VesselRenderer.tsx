@@ -524,16 +524,18 @@ function VesselOne({ spec, h, scope, specId }: { spec: VesselSpec; h: VesselHand
 export const VesselRenderer = memo(function VesselRenderer({
   specs,
   storageScope,
+  idPrefix,
   onAct,
   onChange,
   onEvent,
-}: { specs: VesselSpec[]; storageScope?: string } & VesselHandlers) {
+}: { specs: VesselSpec[]; storageScope?: string; /** the constellation's own ids: workspaces carry "cx0-", "cx1-" … so every window's instruments keep their own honest identity */ idPrefix?: string } & VesselHandlers) {
   const h = useMemo(() => ({ onAct, onChange, onEvent }), [onAct, onChange, onEvent]);
   if (!specs.length) return null;
+  const prefix = typeof idPrefix === "string" ? idPrefix.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16) : "";
   return (
     <div className="w-full min-w-0">
       {specs.map((s, i) => (
-        <VesselOne key={i} spec={s} h={h} scope={storageScope} specId={`vs${i}`} />
+        <VesselOne key={i} spec={s} h={h} scope={storageScope} specId={`${prefix}vs${i}`} />
       ))}
     </div>
   );

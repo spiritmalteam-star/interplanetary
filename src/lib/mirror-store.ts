@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { raiseEnergy, speakDoor } from "@/lib/speak-client";
+import { readMirrorMode } from "@/lib/vessel/mirror-mode";
 import type {
   Mode,
   SidebarTab,
@@ -3920,6 +3921,11 @@ export const useMirror = create<MirrorState>()((set, get) => ({
           language: get().language,
           history,
           depth: get().sendDepth(),
+          /* THE CONSTELLATION'S OWN FLAG (ZAI-40) — the chat's store
+             channel speaks constellation too; the visitor's mirror mode
+             decides whether the windows' law rides. */
+          cx: true,
+          mirror: readMirrorMode(),
           ...(payload ?? {}),
           /* the miniature's own law — a small ask is met by a small,
              warm presence (the route's live-call voice) */

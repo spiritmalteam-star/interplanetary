@@ -179,6 +179,13 @@ import {
   type VesselEvent,
   type VesselSpec,
 } from "@/lib/vessel/spec";
+import { extractConstellation } from "@/lib/vessel/constellation";
+import { readMirrorMode } from "@/lib/vessel/mirror-mode";
+import {
+  ConstellationStage,
+  ConstellationToggle,
+  CxAnswerHost,
+} from "@/components/vessel/ConstellationLayer";
 import {
   queueVesselTouch,
   drainVesselTouches,
@@ -464,14 +471,16 @@ interface OmniTurnMeta {
   steps: { tool: string; status: string; name: string }[];
 }
 
-/* ------------- THE VESSEL'S DISPLAY LAW (ZAI-38) ---------------------
+/* ------------- THE VESSEL'S DISPLAY LAW (ZAI-38, ZAI-40) ------------
    The words stand clean on every surface: a fence still forming hides
    while it grows (the visitor never watches machinery), a closed fence
    lifts into its instrument, and raw protocol text never meets the
    visitor's eye — not while streaming, not after landing, not on a
-   restored room. One law, applied where the words are shown. */
+   restored room. One law, applied where the words are shown. THE
+   CONSTELLATION's fence lifts the same way: its windows stand in the
+   margins, never in the reading line. */
 const vesselDisplayText = (raw: string): string =>
-  extractVessel(elideFormingFence(raw)).text;
+  extractVessel(extractConstellation(elideFormingFence(raw)).text).text;
 
 /* THE INSTRUMENT BENEATH THE WORDS — one mount point per surface: it
    lifts whatever instruments the answer carries and hands them to the
@@ -1563,6 +1572,11 @@ async function speakWithTransmission(
     language,
     walk,
     ...carried,
+    /* THE CONSTELLATION'S OWN FLAG (ZAI-40) — this chat speaks
+       constellation; the visitor's mirror mode decides whether the
+       windows' law rides and whether the margins open at all. */
+    cx: true,
+    mirror: readMirrorMode(),
     ...(fusion && fusion.length > 0 ? { fusion } : {}),
     history: [{ q: branchQuestion, a: transmission }, ...thread]
       .slice(-6)
@@ -4383,6 +4397,18 @@ export function BranchCanopy({
     async (text: string, attachments?: ChatAttachment[], fusion?: string[]) => {
       const q = text.trim();
       if (!q) return;
+      /* THE TOUCHES COME HOME (ZAI-38, ZAI-40) — the floor's own ask
+         carries the windows' and instruments' adjustments too: drained
+         from the quiet queue and dressed as honest bracketed lines
+         inside the ask (the room's follow-ups already spoke this law;
+         the floor was the one door where a touch could wait forever).
+         The turn itself keeps the visitor's own words alone. */
+      const landingTouchLines = renderTouchLines(
+        drainVesselTouches(`landing:${landingScope}`)
+      );
+      const qWithTouches = landingTouchLines
+        ? `${q}\n${landingTouchLines}`
+        : q;
       /* THE ASK'S OWN STOP — every ask lays the previous crossing down
          mid-breath: one channel, one voice, the newest words win. */
       askAbortRef.current?.abort();
@@ -4478,7 +4504,7 @@ export function BranchCanopy({
         };
         const { text: reply, vision, omni: turnOmni } = await speakWithTransmission(
           scopeCategory,
-          q,
+          qWithTouches,
           q,
           "",
           prior,
@@ -6964,6 +6990,12 @@ export function BranchCanopy({
                       "pointer-events-none translate-y-1 opacity-0"
                   )}
                 >
+                  {/* THE MIRROR'S OWN MODE (ZAI-40, §5) — one discreet
+                      constellation switch: the Expanded Mirror opens the
+                      windows in the margins, the Pure Mirror keeps the
+                      words alone; the choice persists across the sessions
+                      and hides without ever deleting what was made. */}
+                  <ConstellationToggle className="mr-0.5" />
                   {/* THE CHAT'S OWN RELOAD — the reload hand lives in the
                       chat and it truly clears: one touch ends the whole
                       conversation (the room folds, the thread empties,
@@ -7213,7 +7245,20 @@ export function BranchCanopy({
                           {turn.a && (
                             <div className="flex items-start gap-1">
                               {realm && landingScope === "hyperx" ? (
-                                <div className="min-w-0 flex-1">
+                                /* THE CONSTELLATION'S OWN HOST (ZAI-40) —
+                                   the answer's windows hang from these
+                                   paragraphs and stand in the margins */
+                                <CxAnswerHost
+                                  msgKey={`t${i}`}
+                                  conversationId={`landing:${landingScope}`}
+                                  raw={turn.a}
+                                  display=""
+                                  paraMode="hx"
+                                  busy={turn.loading === true}
+                                  onAsk={(p) => sendFromPanel(p, null)}
+                                  testId={`${testIdPrefix}-landing`}
+                                  className="min-w-0 flex-1"
+                                >
                                   <HyperXAnswer
                                     question={turn.q}
                                     answer={vesselDisplayText(turn.a)}
@@ -7223,11 +7268,22 @@ export function BranchCanopy({
                                     testId={`${testIdPrefix}-landing-hyperx-${i}`}
                                     variant="compact"
                                   />
-                                </div>
+                                </CxAnswerHost>
                               ) : (
-                                <p className="sv-answer min-w-0 flex-1 break-words text-[14.5px] leading-[1.7] text-foreground/85">
-                                  {flowAnswerText(skyWord(t, vesselDisplayText(turn.a)))}
-                                </p>
+                                <CxAnswerHost
+                                  msgKey={`t${i}`}
+                                  conversationId={`landing:${landingScope}`}
+                                  raw={turn.a}
+                                  display={flowAnswerText(skyWord(t, vesselDisplayText(turn.a)))}
+                                  busy={turn.loading === true}
+                                  onAsk={(p) => sendFromPanel(p, null)}
+                                  testId={`${testIdPrefix}-landing`}
+                                  className="min-w-0 flex-1"
+                                >
+                                  <p className="sv-answer break-words text-[14.5px] leading-[1.7] text-foreground/85">
+                                    {flowAnswerText(skyWord(t, vesselDisplayText(turn.a)))}
+                                  </p>
+                                </CxAnswerHost>
                               )}
                               {!(realm && landingScope === "hyperx") && (
                                 <>
@@ -7298,29 +7354,56 @@ export function BranchCanopy({
                              and the deep research press.
                              THE LIVING ANSWER — behind the live gate: the
                              streamed breaths repaint only this answer,
-                             never the whole room (the freeze's end). */
-                          <HyperXLiveAnswer
-                            fallbackAnswer={vesselDisplayText(roomAnswer)}
-                            question={zoomQ ?? ""}
-                            onZoom={(src, caption) =>
-                              setLandingViewing({ src, caption })
-                            }
-                            onAsk={(q) => sendFromPanel(q, null)}
-                            testId={`${testIdPrefix}-zoom-hyperx`}
-                            loading={roomLoading}
-                            reveal={lastLandingTurn?.justLanded === true}
-                          />
+                             never the whole room (the freeze's end).
+                             THE CONSTELLATION'S OWN HOST (ZAI-40) — the
+                             windows hang from these very paragraphs. */
+                          <CxAnswerHost
+                            msgKey="standing"
+                            conversationId={vesselRoomKey}
+                            raw={roomAnswer}
+                            display=""
+                            paraMode="hx"
+                            busy={roomLoading}
+                            onAsk={(p) => sendFromPanel(p, null)}
+                            testId={`${testIdPrefix}-zoom`}
+                          >
+                            <HyperXLiveAnswer
+                              fallbackAnswer={vesselDisplayText(roomAnswer)}
+                              question={zoomQ ?? ""}
+                              onZoom={(src, caption) =>
+                                setLandingViewing({ src, caption })
+                              }
+                              onAsk={(q) => sendFromPanel(q, null)}
+                              testId={`${testIdPrefix}-zoom-hyperx`}
+                              loading={roomLoading}
+                              reveal={lastLandingTurn?.justLanded === true}
+                            />
+                          </CxAnswerHost>
                         ) : (
                           <div className="relative">
-                            <div className="canopy-answer whitespace-pre-wrap break-words text-[15.5px] leading-[1.75] text-foreground/90 sm:text-[16px]">
-                              {flowAnswerText(vesselDisplayText(roomAnswer))}
-                              {roomLoading && (
-                                <span
-                                  aria-hidden="true"
-                                  className="ml-1 inline-block h-[13px] w-[7px] translate-y-[1px] animate-pulse rounded-[2px] bg-[var(--scope-a,var(--gd))] align-baseline opacity-70"
-                                />
-                              )}
-                            </div>
+                            {/* THE CONSTELLATION'S OWN HOST (ZAI-40) — the
+                               window lines leave the paragraphs they name */}
+                            <CxAnswerHost
+                              msgKey="standing"
+                              conversationId={vesselRoomKey}
+                              raw={roomAnswer}
+                              display={flowAnswerText(vesselDisplayText(roomAnswer))}
+                              busy={roomLoading}
+                              onAsk={(p) =>
+                                realm ? sendFromPanel(p, null) : speakFromRoom(p)
+                              }
+                              testId={`${testIdPrefix}-zoom`}
+                            >
+                              <div className="canopy-answer whitespace-pre-wrap break-words text-[15.5px] leading-[1.75] text-foreground/90 sm:text-[16px]">
+                                {flowAnswerText(vesselDisplayText(roomAnswer))}
+                                {roomLoading && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="ml-1 inline-block h-[13px] w-[7px] translate-y-[1px] animate-pulse rounded-[2px] bg-[var(--scope-a,var(--gd))] align-baseline opacity-70"
+                                  />
+                                )}
+                              </div>
+                            </CxAnswerHost>
                             {/* THE VISION IN THE MIXING — the mirror chose to
                                 paint: the plate appears beneath the words */}
                             {lastLandingTurn?.painting && (
@@ -7606,8 +7689,19 @@ export function BranchCanopy({
                               {realm && landingScope === "hyperx" ? (
                                 /* THE HYPERX THREAD ANSWER — paragraph by
                                    paragraph with its side diamonds; the
-                                   last turn carries the following doors */
-                                <div className="min-w-0 flex-1">
+                                   last turn carries the following doors.
+                                   THE CONSTELLATION'S OWN HOST (ZAI-40). */
+                                <CxAnswerHost
+                                  msgKey={`t${i}`}
+                                  conversationId={vesselRoomKey}
+                                  raw={turn.a}
+                                  display=""
+                                  paraMode="hx"
+                                  busy={turn.loading === true}
+                                  onAsk={(p) => sendFromPanel(p, null)}
+                                  testId={`${testIdPrefix}-room`}
+                                  className="min-w-0 flex-1"
+                                >
                                   <HyperXAnswer
                                     question={turn.q}
                                     answer={vesselDisplayText(turn.a)}
@@ -7626,11 +7720,22 @@ export function BranchCanopy({
                                     loading={turn.loading === true}
                                     reveal={turn.justLanded === true}
                                   />
-                                </div>
+                                </CxAnswerHost>
                               ) : (
-                                <p className="sv-answer min-w-0 flex-1 whitespace-pre-wrap break-words text-[15.5px] leading-[1.7] text-foreground/90">
-                                  {flowAnswerText(skyWord(t, vesselDisplayText(turn.a)))}
-                                </p>
+                                <CxAnswerHost
+                                  msgKey={`t${i}`}
+                                  conversationId={vesselRoomKey}
+                                  raw={turn.a}
+                                  display={flowAnswerText(skyWord(t, vesselDisplayText(turn.a)))}
+                                  busy={turn.loading === true}
+                                  onAsk={(p) => speakFromRoom(p)}
+                                  testId={`${testIdPrefix}-room`}
+                                  className="min-w-0 flex-1"
+                                >
+                                  <p className="sv-answer whitespace-pre-wrap break-words text-[15.5px] leading-[1.7] text-foreground/90">
+                                    {flowAnswerText(skyWord(t, vesselDisplayText(turn.a)))}
+                                  </p>
+                                </CxAnswerHost>
                               )}
                               {!(realm && landingScope === "hyperx") && (
                                 <>
@@ -7939,6 +8044,13 @@ export function BranchCanopy({
                 />
               </footer>
             </section>
+            {/* THE CONSTELLATION'S OWN STAGE (ZAI-40) — the one overlay
+                that carries the windows: the luminous paths from the
+                paragraphs, the crystal nodes in the margins, the expanded
+                panels and the immersive sheet. It may leave the chat
+                frame; it never leaves the website's own borders (the
+                wrapper is the house's own ground). */}
+            <ConstellationStage panelRef={zoomSectionRef} />
           </div>
         )}
 

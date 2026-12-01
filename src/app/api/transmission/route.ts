@@ -14,6 +14,10 @@ import { walkerDepthLine } from "@/lib/walker-depth";
 import { walkLine } from "@/lib/walk-context";
 import { RELEVANCE_LAW } from "@/lib/relevance-law";
 import { VESSEL_LAW } from "@/lib/vessel/prompt";
+import {
+  buildConstellationLaw,
+  stripConstellationFences,
+} from "@/lib/vessel/constellation";
 import { db } from "@/lib/db";
 import { classifyAiError, aiFailureMessage } from "@/lib/server/ai-errors";
 
@@ -422,6 +426,19 @@ async function postImpl(
       typeof body?.language === "string" ? body.language : "en";
     const languageName = LANGUAGE_NAMES[requestedLanguage] ?? "English";
 
+    /* THE CONSTELLATION'S OWN GATE (ZAI-40, owner directive §5, §7) —
+       the multidimensional voice rides only when the caller speaks
+       constellation (the cx flag) AND the visitor's mirror wears the
+       Expanded mode; the live miniature call never carries it. Callers
+       that cannot read the block (cx absent) receive clean prose — the
+       fences are lifted before the reply, the words stand alone. */
+    const cxSupported = body?.cx === true;
+    const wantsConstellation =
+      cxSupported && body?.mirror !== "pure" && body?.live !== true;
+    const cxLaw = wantsConstellation ? buildConstellationLaw() : "";
+    const cxSweep = (value: string): string =>
+      cxSupported ? value : stripConstellationFences(value);
+
     if (typeof query !== "string" || !query.trim()) {
       return NextResponse.json(
         { error: "The mirror needs a question to reflect." },
@@ -692,12 +709,12 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
                  (ZAI-39, creation-first): the landing's chat builds and
                  paints like every other room. The live miniature call
                  alone keeps its spoken presence, no apparatus. */
-              (body?.live === true ? LIVE_CALL_BLOCK : VESSEL_LAW)
+              (body?.live === true ? LIVE_CALL_BLOCK : VESSEL_LAW + cxLaw)
             : mode === "mirror"
               ? MIRROR_PRESENCE_PROMPT +
                 RELEVANCE_LAW +
                 systemLanguageLaw + shqipTreasury +
-                (body?.live === true ? LIVE_CALL_BLOCK : VESSEL_LAW)
+                (body?.live === true ? LIVE_CALL_BLOCK : VESSEL_LAW + cxLaw)
               : /* HYPERX — the discovery voice replaces the house's
                    standing brevity (160–280 words) with its own deep
                    length: 900–1200 words of unfolding. */
@@ -716,8 +733,11 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
                    laboratory voice, and never the live miniature call:
                    the miniature keeps its own standing law (no apparatus,
                    by design). Additive, at the end — it can never reshape
-                   what came before it. */
-                (body?.live === true ? LIVE_CALL_BLOCK : VESSEL_LAW),
+                   what came before it. THE CONSTELLATION rides beside it
+                   (ZAI-40) only for the Expanded Mirror. */
+                (body?.live === true
+                  ? LIVE_CALL_BLOCK
+                  : VESSEL_LAW + cxLaw),
       },
       ...historyMessages(body?.history),
       {
@@ -915,6 +935,9 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
                 }
                 if (transmission) {
                   transmission = consentSweep(transmission);
+                  /* the constellation's own courtesy — a caller that
+                     cannot read the block receives the words alone */
+                  transmission = cxSweep(transmission);
                   await saveLibrary(
                     visitor.user.id,
                     "observatory",
@@ -1006,6 +1029,9 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
        eyes; nothing is painted from it. The atelier wakes only at the
        visitor's own hand (Crystallize) or their own typed ask. */
     transmission = consentSweep(transmission);
+    /* THE CONSTELLATION'S OWN COURTESY — a caller that cannot read the
+       block receives the words alone; the windows live with cx callers. */
+    transmission = cxSweep(transmission);
 
     /* the transmission passed — lay it in the visitor's own library
        (the Forge keeps the Invent sector, the main scopes the Observatory).
