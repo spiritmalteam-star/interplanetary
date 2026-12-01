@@ -1,0 +1,546 @@
+[
+  {
+    "file": "01-guidance/FEATURE-PRESERVATION.csv",
+    "bytes": 1275
+  },
+  {
+    "file": "01-guidance/MASTER-PROMPT.md",
+    "bytes": 13083
+  },
+  {
+    "file": "01-guidance/preview-test-results.json",
+    "bytes": 3713
+  },
+  {
+    "file": "02-design-tokens/tokens.css",
+    "bytes": 1031
+  },
+  {
+    "file": "02-design-tokens/tokens.json",
+    "bytes": 948
+  },
+  {
+    "file": "03-assets/artwork/brand-mark.svg",
+    "bytes": 223
+  },
+  {
+    "file": "03-assets/artwork/mirror-crystal.svg",
+    "bytes": 1212
+  },
+  {
+    "file": "03-assets/artwork/sanctuary-banner.webp",
+    "bytes": 91594
+  },
+  {
+    "file": "03-assets/artwork/sanctuary-mobile.webp",
+    "bytes": 103734
+  },
+  {
+    "file": "03-assets/buttons/danger-default.svg",
+    "bytes": 271
+  },
+  {
+    "file": "03-assets/buttons/danger-focus.svg",
+    "bytes": 368
+  },
+  {
+    "file": "03-assets/buttons/danger-hover.svg",
+    "bytes": 349
+  },
+  {
+    "file": "03-assets/buttons/danger-pressed.svg",
+    "bytes": 349
+  },
+  {
+    "file": "03-assets/buttons/disabled-default.svg",
+    "bytes": 276
+  },
+  {
+    "file": "03-assets/buttons/ghost-default.svg",
+    "bytes": 266
+  },
+  {
+    "file": "03-assets/buttons/ghost-focus.svg",
+    "bytes": 363
+  },
+  {
+    "file": "03-assets/buttons/ghost-hover.svg",
+    "bytes": 344
+  },
+  {
+    "file": "03-assets/buttons/ghost-pressed.svg",
+    "bytes": 344
+  },
+  {
+    "file": "03-assets/buttons/glass-default.svg",
+    "bytes": 276
+  },
+  {
+    "file": "03-assets/buttons/glass-focus.svg",
+    "bytes": 373
+  },
+  {
+    "file": "03-assets/buttons/glass-hover.svg",
+    "bytes": 354
+  },
+  {
+    "file": "03-assets/buttons/glass-pressed.svg",
+    "bytes": 354
+  },
+  {
+    "file": "03-assets/buttons/gold-default.svg",
+    "bytes": 272
+  },
+  {
+    "file": "03-assets/buttons/gold-focus.svg",
+    "bytes": 369
+  },
+  {
+    "file": "03-assets/buttons/gold-hover.svg",
+    "bytes": 350
+  },
+  {
+    "file": "03-assets/buttons/gold-pressed.svg",
+    "bytes": 350
+  },
+  {
+    "file": "03-assets/buttons/primary-default.svg",
+    "bytes": 283
+  },
+  {
+    "file": "03-assets/buttons/primary-focus.svg",
+    "bytes": 380
+  },
+  {
+    "file": "03-assets/buttons/primary-hover.svg",
+    "bytes": 361
+  },
+  {
+    "file": "03-assets/buttons/primary-pressed.svg",
+    "bytes": 361
+  },
+  {
+    "file": "03-assets/buttons/secondary-default.svg",
+    "bytes": 272
+  },
+  {
+    "file": "03-assets/buttons/secondary-focus.svg",
+    "bytes": 369
+  },
+  {
+    "file": "03-assets/buttons/secondary-hover.svg",
+    "bytes": 350
+  },
+  {
+    "file": "03-assets/buttons/secondary-pressed.svg",
+    "bytes": 350
+  },
+  {
+    "file": "03-assets/buttons/selected-default.svg",
+    "bytes": 273
+  },
+  {
+    "file": "03-assets/buttons/selected-focus.svg",
+    "bytes": 370
+  },
+  {
+    "file": "03-assets/buttons/selected-hover.svg",
+    "bytes": 351
+  },
+  {
+    "file": "03-assets/buttons/selected-pressed.svg",
+    "bytes": 351
+  },
+  {
+    "file": "03-assets/fields/composer-default.svg",
+    "bytes": 279
+  },
+  {
+    "file": "03-assets/fields/composer-error.svg",
+    "bytes": 279
+  },
+  {
+    "file": "03-assets/fields/composer-focus.svg",
+    "bytes": 279
+  },
+  {
+    "file": "03-assets/fields/password-default.svg",
+    "bytes": 283
+  },
+  {
+    "file": "03-assets/fields/password-error.svg",
+    "bytes": 283
+  },
+  {
+    "file": "03-assets/fields/password-focus.svg",
+    "bytes": 283
+  },
+  {
+    "file": "03-assets/fields/search-default.svg",
+    "bytes": 275
+  },
+  {
+    "file": "03-assets/fields/search-error.svg",
+    "bytes": 275
+  },
+  {
+    "file": "03-assets/fields/search-focus.svg",
+    "bytes": 275
+  },
+  {
+    "file": "03-assets/fields/select-default.svg",
+    "bytes": 346
+  },
+  {
+    "file": "03-assets/fields/select-error.svg",
+    "bytes": 346
+  },
+  {
+    "file": "03-assets/fields/select-focus.svg",
+    "bytes": 346
+  },
+  {
+    "file": "03-assets/fields/text-default.svg",
+    "bytes": 269
+  },
+  {
+    "file": "03-assets/fields/text-error.svg",
+    "bytes": 269
+  },
+  {
+    "file": "03-assets/fields/text-focus.svg",
+    "bytes": 269
+  },
+  {
+    "file": "03-assets/fields/textarea-default.svg",
+    "bytes": 282
+  },
+  {
+    "file": "03-assets/fields/textarea-error.svg",
+    "bytes": 282
+  },
+  {
+    "file": "03-assets/fields/textarea-focus.svg",
+    "bytes": 282
+  },
+  {
+    "file": "03-assets/icons/activity.svg",
+    "bytes": 201
+  },
+  {
+    "file": "03-assets/icons/alert.svg",
+    "bytes": 220
+  },
+  {
+    "file": "03-assets/icons/attach.svg",
+    "bytes": 226
+  },
+  {
+    "file": "03-assets/icons/back.svg",
+    "bytes": 200
+  },
+  {
+    "file": "03-assets/icons/book.svg",
+    "bytes": 246
+  },
+  {
+    "file": "03-assets/icons/check.svg",
+    "bytes": 193
+  },
+  {
+    "file": "03-assets/icons/chevron.svg",
+    "bytes": 191
+  },
+  {
+    "file": "03-assets/icons/circle.svg",
+    "bytes": 229
+  },
+  {
+    "file": "03-assets/icons/close.svg",
+    "bytes": 199
+  },
+  {
+    "file": "03-assets/icons/codex.svg",
+    "bytes": 220
+  },
+  {
+    "file": "03-assets/icons/comment.svg",
+    "bytes": 244
+  },
+  {
+    "file": "03-assets/icons/connections.svg",
+    "bytes": 284
+  },
+  {
+    "file": "03-assets/icons/create.svg",
+    "bytes": 246
+  },
+  {
+    "file": "03-assets/icons/credits.svg",
+    "bytes": 233
+  },
+  {
+    "file": "03-assets/icons/edit.svg",
+    "bytes": 210
+  },
+  {
+    "file": "03-assets/icons/expand.svg",
+    "bytes": 215
+  },
+  {
+    "file": "03-assets/icons/explore.svg",
+    "bytes": 237
+  },
+  {
+    "file": "03-assets/icons/filter.svg",
+    "bytes": 287
+  },
+  {
+    "file": "03-assets/icons/gather.svg",
+    "bytes": 304
+  },
+  {
+    "file": "03-assets/icons/heart.svg",
+    "bytes": 218
+  },
+  {
+    "file": "03-assets/icons/history.svg",
+    "bytes": 216
+  },
+  {
+    "file": "03-assets/icons/hyperx.svg",
+    "bytes": 245
+  },
+  {
+    "file": "03-assets/icons/image.svg",
+    "bytes": 278
+  },
+  {
+    "file": "03-assets/icons/inbox.svg",
+    "bytes": 230
+  },
+  {
+    "file": "03-assets/icons/indream.svg",
+    "bytes": 252
+  },
+  {
+    "file": "03-assets/icons/language.svg",
+    "bytes": 258
+  },
+  {
+    "file": "03-assets/icons/library.svg",
+    "bytes": 222
+  },
+  {
+    "file": "03-assets/icons/lock.svg",
+    "bytes": 259
+  },
+  {
+    "file": "03-assets/icons/menu.svg",
+    "bytes": 202
+  },
+  {
+    "file": "03-assets/icons/mic.svg",
+    "bytes": 261
+  },
+  {
+    "file": "03-assets/icons/mirror.svg",
+    "bytes": 259
+  },
+  {
+    "file": "03-assets/icons/more.svg",
+    "bytes": 259
+  },
+  {
+    "file": "03-assets/icons/music.svg",
+    "bytes": 286
+  },
+  {
+    "file": "03-assets/icons/notification.svg",
+    "bytes": 229
+  },
+  {
+    "file": "03-assets/icons/pause.svg",
+    "bytes": 194
+  },
+  {
+    "file": "03-assets/icons/play.svg",
+    "bytes": 194
+  },
+  {
+    "file": "03-assets/icons/plus.svg",
+    "bytes": 195
+  },
+  {
+    "file": "03-assets/icons/privacy.svg",
+    "bytes": 244
+  },
+  {
+    "file": "03-assets/icons/profile.svg",
+    "bytes": 242
+  },
+  {
+    "file": "03-assets/icons/project.svg",
+    "bytes": 259
+  },
+  {
+    "file": "03-assets/icons/publish.svg",
+    "bytes": 213
+  },
+  {
+    "file": "03-assets/icons/question.svg",
+    "bytes": 250
+  },
+  {
+    "file": "03-assets/icons/radio.svg",
+    "bytes": 216
+  },
+  {
+    "file": "03-assets/icons/research.svg",
+    "bytes": 216
+  },
+  {
+    "file": "03-assets/icons/save.svg",
+    "bytes": 199
+  },
+  {
+    "file": "03-assets/icons/scopes.svg",
+    "bytes": 221
+  },
+  {
+    "file": "03-assets/icons/search.svg",
+    "bytes": 226
+  },
+  {
+    "file": "03-assets/icons/send.svg",
+    "bytes": 205
+  },
+  {
+    "file": "03-assets/icons/settings.svg",
+    "bytes": 350
+  },
+  {
+    "file": "03-assets/icons/share.svg",
+    "bytes": 296
+  },
+  {
+    "file": "04-frontend/README.md",
+    "bytes": 1037
+  },
+  {
+    "file": "04-frontend/components.css",
+    "bytes": 9253
+  },
+  {
+    "file": "04-frontend/components.tsx",
+    "bytes": 5100
+  },
+  {
+    "file": "05-preview/gallery-data.js",
+    "bytes": 2493
+  },
+  {
+    "file": "05-preview/gallery.html",
+    "bytes": 2541
+  },
+  {
+    "file": "05-preview/index.html",
+    "bytes": 16768
+  },
+  {
+    "file": "05-preview/screens/desktop-component-gallery.png",
+    "bytes": 247753
+  },
+  {
+    "file": "05-preview/screens/desktop-create.png",
+    "bytes": 217780
+  },
+  {
+    "file": "05-preview/screens/desktop-editor.png",
+    "bytes": 54103
+  },
+  {
+    "file": "05-preview/screens/desktop-explore.png",
+    "bytes": 841869
+  },
+  {
+    "file": "05-preview/screens/desktop-gather.png",
+    "bytes": 318291
+  },
+  {
+    "file": "05-preview/screens/desktop-mirror.png",
+    "bytes": 98972
+  },
+  {
+    "file": "05-preview/screens/desktop-my-space.png",
+    "bytes": 83721
+  },
+  {
+    "file": "05-preview/screens/desktop-reader.png",
+    "bytes": 525689
+  },
+  {
+    "file": "05-preview/screens/desktop-settings.png",
+    "bytes": 50382
+  },
+  {
+    "file": "05-preview/screens/mobile-create.png",
+    "bytes": 131641
+  },
+  {
+    "file": "05-preview/screens/mobile-editor.png",
+    "bytes": 35496
+  },
+  {
+    "file": "05-preview/screens/mobile-explore.png",
+    "bytes": 661583
+  },
+  {
+    "file": "05-preview/screens/mobile-gather.png",
+    "bytes": 150529
+  },
+  {
+    "file": "05-preview/screens/mobile-mirror.png",
+    "bytes": 56363
+  },
+  {
+    "file": "05-preview/screens/mobile-my-space.png",
+    "bytes": 65096
+  },
+  {
+    "file": "05-preview/screens/mobile-reader.png",
+    "bytes": 173941
+  },
+  {
+    "file": "05-preview/screens/mobile-settings.png",
+    "bytes": 32966
+  },
+  {
+    "file": "06-reference/codex-concept.webp",
+    "bytes": 260638
+  },
+  {
+    "file": "06-reference/design-board-reference.webp",
+    "bytes": 201180
+  },
+  {
+    "file": "06-reference/gather-concept.webp",
+    "bytes": 191980
+  },
+  {
+    "file": "06-reference/mirror-concept.webp",
+    "bytes": 89822
+  },
+  {
+    "file": "06-reference/sanctuary-concept.webp",
+    "bytes": 180338
+  },
+  {
+    "file": "06-reference/studio-concept.webp",
+    "bytes": 155564
+  },
+  {
+    "file": "README.md",
+    "bytes": 1758
+  }
+]

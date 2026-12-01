@@ -25,7 +25,8 @@ import {
   VisualizationPending,
 } from "./VisualizationCard";
 import { AttachmentChips, ChatInputExtras } from "./ChatInputExtras";
-import { ManifestLoading } from "./ThemedLoadings";
+import { SCOPE_META } from "@/lib/mirror/workspaces";
+import { IntelligenceOrb } from "@/components/ui/intelligence-orb";
 import {
   hasPendingAttachments,
   type ChatAttachment,
@@ -44,15 +45,22 @@ function visitorBefore(
   return "";
 }
 
+/* THE ONE THINKING LIGHT (directive §7) — the house's intelligence orb
+   stands where the loader stood: a dotted sphere wearing the active
+   field's own light, turning briskly while the sky computes. It maps
+   to a REAL event only — it mounts while the request is live, and the
+   moment words stream, the answer itself is the indicator. */
 function OsThinking() {
   const t = useT();
+  const scope = useMirror((s) => s.landingScope);
+  const accent = SCOPE_META[scope]?.dot;
   return (
     <div
       className="flex flex-col items-center gap-2 py-1"
       aria-live="polite"
       aria-busy="true"
     >
-      <ManifestLoading className="size-16 text-foreground sm:size-20" />
+      <IntelligenceOrb state="working" accent={accent} size={52} />
       <span className="mono-label text-[11px] text-muted-foreground">
         {t("the OS is refining its answer")}
       </span>
@@ -210,7 +218,7 @@ function OsExchange({
           )}
         <p
           className={cn(
-            "max-w-[78%] rounded-2xl rounded-br-md border border-[color-mix(in_srgb,var(--scope-a)_24%,transparent)] bg-[color-mix(in_srgb,var(--scope-a)_9%,transparent)] px-4 py-2.5 text-[15px] leading-relaxed text-foreground/90",
+            "max-w-[78%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md border border-[color-mix(in_srgb,var(--scope-a)_24%,transparent)] bg-[color-mix(in_srgb,var(--scope-a)_9%,transparent)] px-4 py-2.5 text-[15px] leading-relaxed text-foreground/90",
             failed && "opacity-70"
           )}
         >
@@ -268,7 +276,7 @@ function OsExchange({
                 {text.split(/\n{2,}/).map((p, i) => (
                   <p
                     key={i}
-                    className="text-[15px] leading-[1.8] text-foreground/88"
+                    className="break-words text-[15px] leading-[1.8] text-foreground/88"
                   >
                     {p}
                   </p>
@@ -287,7 +295,7 @@ function OsExchange({
               {text.split(/\n{2,}/).map((p, i) => (
                 <p
                   key={i}
-                  className="text-[15px] leading-[1.8] text-foreground/88"
+                  className="break-words text-[15px] leading-[1.8] text-foreground/88"
                 >
                   {p}
                 </p>
@@ -465,7 +473,7 @@ export function MirrorOSChat() {
           clear of the back · tools · new-chat row */}
       <div
         ref={scrollRef}
-        className="nice-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5 pt-16 sm:px-5 sm:pt-[72px]"
+        className="nice-scroll min-h-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto overscroll-contain px-3 pb-5 pt-16 sm:px-5 sm:pt-[72px]"
       >
         {osMessages.length === 0 && osStatus === "idle" && !osError ? (
           /* the room belongs to the tree — the canopy stands over it */
@@ -539,12 +547,21 @@ export function MirrorOSChat() {
             )}
             {osStatus === "error" && osError && (
               <div className="ml-11 rounded-xl border border-[var(--destructive)]/25 bg-[color-mix(in_srgb,var(--destructive)_6%,transparent)] px-4 py-3">
-                <p className="text-[14.5px] leading-relaxed text-foreground/85">
-                  {t("The OS could not complete the refinement.")}
-                </p>
-                <p className="mt-1 text-[14px] italic text-muted-foreground">
-                  {osError}
-                </p>
+                <div className="flex items-start gap-3">
+                  <IntelligenceOrb
+                    state="error"
+                    size={24}
+                    className="mt-1"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[14.5px] leading-relaxed text-foreground/85">
+                      {t("The OS could not complete the refinement.")}
+                    </p>
+                    <p className="mt-1 text-[14px] italic text-muted-foreground">
+                      {osError}
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
           </>
