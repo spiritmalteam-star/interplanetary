@@ -170,35 +170,70 @@ interface CogViewResponse {
   data?: { url?: string; b64_json?: string }[];
 }
 
-/* the painter's model ladder — the configured model leads; if the sky
-   refuses it (retired code, unlocked plan), the current flagship is
-   knocked on once before the brush gives the canvas away */
-async function cogViewCall(
+/* the painter's door — one sky + one model code to knock on */
+interface PaintDoor {
+  label: string;
+  baseUrl: string;
+  apiKey: string;
+  models: string[];
+}
+
+/* THE PAINTER'S DOORS — every Z.ai-family key the chamber carries gets
+   its own knock: the standing cloud key (api.z.ai) leads, the BigModel
+   key (open.bigmodel.cn — CogView's original home) follows, and a
+   configured ZAI_IMAGE_MODEL name rides first on whichever door owns
+   it. An honest ladder: each refusal is recorded, the founder can see
+   exactly which door needs what (a model code, funding, a key). */
+function paintDoors(): PaintDoor[] {
+  const doors: PaintDoor[] = [];
+  const configured = process.env.ZAI_IMAGE_MODEL?.trim();
+  const zaiKey = process.env.ZAI_API_KEY?.trim();
+  if (zaiKey) {
+    doors.push({
+      label: "zai",
+      baseUrl: (
+        process.env.ZAI_BASE_URL ?? "https://api.z.ai/api/paas/v4"
+      ).replace(/\/$/, ""),
+      apiKey: zaiKey,
+      models: [
+        ...(configured ? [configured] : []),
+        "cogview-3-flash",
+        "glm-image",
+        "cogview-4",
+      ].filter((m, i, a) => a.indexOf(m) === i),
+    });
+  }
+  const bmKey = process.env.BIGMODEL_API_KEY?.trim();
+  if (bmKey && bmKey !== zaiKey) {
+    doors.push({
+      label: "bigmodel",
+      baseUrl: (
+        process.env.BIGMODEL_BASE_URL ?? "https://open.bigmodel.cn/api/paas/v4"
+      ).replace(/\/$/, ""),
+      apiKey: bmKey,
+      models: [
+        ...(configured ? [configured] : []),
+        "cogview-3-flash",
+        "cogview-4",
+        "glm-image",
+      ].filter((m, i, a) => a.indexOf(m) === i),
+    });
+  }
+  return doors;
+}
+
+async function knockPaintDoor(
+  door: PaintDoor,
   prompt: string,
   size: string
 ): Promise<{ remoteUrl?: string; b64?: string }> {
-  const apiKey = process.env.ZAI_API_KEY;
-  if (!apiKey) throw new Error("ZAI_API_KEY is not configured");
-
-  const base = (
-    process.env.ZAI_BASE_URL ?? "https://api.z.ai/api/paas/v4"
-  ).replace(/\/$/, "");
-  const models = [
-    process.env.ZAI_IMAGE_MODEL?.trim() || "cogview-3-flash",
-    /* a second knock — a different name on the same sky */
-    ...(process.env.ZAI_IMAGE_MODEL?.trim() ?
-      [process.env.ZAI_IMAGE_MODEL.trim()] : []),
-    "cogview-4",
-    "cogview-3-flash",
-  ].filter((m, i, a) => a.indexOf(m) === i);
-
   let lastError: unknown = null;
-  for (const model of models) {
+  for (const model of door.models) {
     try {
-      const res = await fetch(`${base}/images/generations`, {
+      const res = await fetch(`${door.baseUrl}/images/generations`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${apiKey}`,
+          Authorization: `Bearer ${door.apiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ model, prompt, size }),
@@ -206,7 +241,10 @@ async function cogViewCall(
       });
       if (!res.ok) {
         const detail = (await res.text()).slice(0, 300);
-        throw new Error(`Z.ai CogView ${model} ${res.status}: ${detail}`);
+        lastError = new Error(
+          `Z.ai CogView ${model} ${res.status}: ${detail}`
+        );
+        continue;
       }
       const json = (await res.json()) as CogViewResponse;
       const item = json.data?.[0];
@@ -214,6 +252,27 @@ async function cogViewCall(
         return { remoteUrl: item?.url, b64: item?.b64_json };
       }
       lastError = new Error(`Z.ai CogView ${model} returned no image`);
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError ?? new Error("the door answered without a painting");
+}
+
+async function cogViewCall(
+  prompt: string,
+  size: string
+): Promise<{ remoteUrl?: string; b64?: string }> {
+  const doors = paintDoors();
+  if (!doors.length) {
+    throw new Error(
+      "no painter's key stands: set ZAI_API_KEY (api.z.ai) or BIGMODEL_API_KEY (open.bigmodel.cn)"
+    );
+  }
+  let lastError: unknown = null;
+  for (const door of doors) {
+    try {
+      return await knockPaintDoor(door, prompt, size);
     } catch (err) {
       lastError = err;
     }

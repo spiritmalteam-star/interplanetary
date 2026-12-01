@@ -2403,3 +2403,24 @@ handoff :3000, gateway :81 via XTransformPort). Environmental records: sandbox d
 node_modules between shell commands (watchdog) and OOMs the first full landing compile —
 Next dev unbootable here; the handoff receipt stands in at :3000 and Claude's CI owns the
 §17 gates. GitHub write auth: absent (dry-run probe failed, no credentials exposed).
+
+## ZAI-39 — Interactive Intelligence Activation (2026-12-01, directive executed)
+
+Investigation (production-probed, not assumed): the founder's exact ecosystem request
+returned three clarification questions on www.reflectme.space. Two root causes found:
+(1) THE CREATION PROTOCOL (authoritative, "QUESTIONS ONLY") in all three system prompts
+overrode the vessel law everywhere; (2) the threshold's own voice (mode "absolute") and
+the mirror floor ("mirror") never carried VESSEL_LAW at all. Image generation diagnosed
+from production's own paintErrors: api.z.ai refuses cogview-4/cogview-3-flash (1211),
+Gemini key present but 402 prepayment depleted, atelier SDK has no .z-ai-config on Vercel.
+
+Fixes: CREATION PROTOCOL rewritten to creation-first in all three prompts (build the
+meaningful first version in the same breath; questions become instruments; one question
+only when no first version could exist). VESSEL_LAW v2: CREATION-FIRST LAW + COMPOSITION
+LAW (composed environments of 2-5 instruments sharing one vocabulary — not disconnected
+widgets), RETURN LAW strengthened (evolve the creation, keep labels). VESSEL_LAW now
+rides absolute/mirror voices (non-live) and M.E. PRIME's omni engine. LIMITS.perMessage
+4→5. Image engine: painter's doors ladder (ZAI_API_KEY then BIGMODEL_API_KEY) with wider
+model codes (glm-image added) and honest per-door errors. Verified: lint 0 errors, 90/90
+unit tests, SDK paints real images in the laboratory (181KB PNG fetched). Live probes:
+both root causes reproduced before fix; re-test after deploy.

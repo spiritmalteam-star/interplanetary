@@ -74,7 +74,7 @@ export const LIMITS = {
   depth: 4,
   nodes: 48,
   specBytes: 16_000,
-  perMessage: 4,
+  perMessage: 5,
   diagramNodes: 24,
   diagramEdges: 32,
   fieldFields: 6,

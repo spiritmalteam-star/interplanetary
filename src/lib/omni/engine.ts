@@ -7,6 +7,7 @@ import { authorizeTool } from "@/lib/agents/authz";
 import { getManifest, ensureAgentRegistrySeeded } from "@/lib/agents/registry";
 import { createTask, runTask } from "@/lib/agents/orchestrator";
 import { recall } from "@/lib/me/memory";
+import { VESSEL_LAW } from "@/lib/vessel/prompt";
 import type { TaskStep } from "@/lib/agents/types";
 
 /* ------------------------------------------------------------------ */
@@ -262,7 +263,7 @@ async function weaveFinal(
   try {
     const second = await callModel(
       [
-        { role: "system", content: SYSTEM + "\n\n" + CATALOG + memory + attention },
+        { role: "system", content: SYSTEM + "\n\n" + CATALOG + memory + attention + VESSEL_LAW },
         ...historyMessages(history),
         { role: "user", content: query },
         { role: "assistant", content: firstReply || "(tools called)" },
@@ -288,7 +289,7 @@ export async function runOmniTurn(input: OmniTurnInput): Promise<OmniTurnResult>
   const scopeLine = input.scope ? `\n\nThe visitor stands in the "${input.scope}" field of the house.` : "";
   /* THE FULL CATALOG RIDES ALWAYS — the model plans with the whole
      honest tool surface before it, never from memory of a paragraph. */
-  const systemBlock = SYSTEM + "\n\n" + CATALOG + scopeLine + memory + attention;
+  const systemBlock = SYSTEM + "\n\n" + CATALOG + scopeLine + memory + attention + VESSEL_LAW;
 
   const first = await callModel(
     [
