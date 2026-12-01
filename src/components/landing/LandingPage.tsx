@@ -612,7 +612,7 @@ export default function LandingPage({
             <SectionHead
               index="02"
               accent="violet"
-              kicker={t("A time machine for discovery")}
+              kicker={t("An exobiological field guide to discovery")}
               title={t("Codex Exobiologica")}
             />
             {/* THE CODEX STANDS WIDER than the magazine's columns —

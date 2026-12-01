@@ -97,7 +97,7 @@ export default function GuideShowcase({
         aria-label={t("The house's guides")}
         tabIndex={0}
         onKeyDown={onKeyDown}
-        className="relative mx-auto w-full max-w-[900px] rounded-[26px] outline-none focus-visible:ring-1 focus-visible:ring-[var(--hairline-active)]"
+        className="relative mx-auto w-full codex-stage rounded-[26px] outline-none focus-visible:ring-1 focus-visible:ring-[var(--hairline-active)]"
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
@@ -105,7 +105,7 @@ export default function GuideShowcase({
       >
         <div
           data-testid="guide-showcase-stage"
-          className="guide-stage relative aspect-[4/5] w-full overflow-hidden bg-[var(--lp-deep)] ring-1 ring-[var(--lp-edge)] sm:aspect-[4/3] sm:rounded-[26px] lg:aspect-[3/2]"
+          className="guide-stage relative aspect-[4/5] w-full overflow-hidden bg-[var(--lp-deep)] ring-1 ring-[var(--lp-edge)] sm:aspect-[4/3] sm:rounded-[26px] lg:aspect-[16/9]"
         >
           {GUIDE_METAS.map((g, i) =>
             near.has(i) ? (
@@ -129,7 +129,7 @@ export default function GuideShowcase({
                   src={g.image}
                   alt={i === active ? g.title : ""}
                   fill
-                  sizes="(min-width: 1024px) 900px, 100vw"
+                  sizes="(min-width: 1280px) 1200px, 100vw"
                   loading={i === 0 ? "eager" : "lazy"}
                   draggable={false}
                   className="object-cover"
@@ -188,7 +188,7 @@ export default function GuideShowcase({
       <p
         data-testid="guide-showcase-title"
         aria-live="polite"
-        className="mx-auto mt-4 max-w-[900px] px-4 text-center font-[family-name:var(--font-literata)] text-[16px] italic leading-relaxed text-[var(--lp-gold)]"
+        className="mx-auto mt-4 codex-stage px-4 text-center font-[family-name:var(--font-literata)] text-[16px] italic leading-relaxed text-[var(--lp-gold)]"
       >
         {t(current.tagline)}
       </p>
@@ -202,7 +202,7 @@ export default function GuideShowcase({
       <div
         role="group"
         aria-label={t("Choose a slide by its number")}
-        className="mx-auto mt-3.5 flex w-full max-w-[900px] flex-wrap items-center justify-center gap-1.5 px-4"
+        className="mx-auto mt-3.5 flex w-full codex-stage flex-wrap items-center justify-center gap-1.5 px-4"
       >
         <button
           type="button"
