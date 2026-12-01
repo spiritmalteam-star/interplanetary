@@ -1,0 +1,1075 @@
+{
+  "schema": "codex-artwork-handoff-v1",
+  "batch": "001",
+  "status": "canonical_text_ready_artwork_pending",
+  "source": {
+    "path": "public/chronoscope/details/chunk-000.json",
+    "blobSha": "c7b8d865feab898d8bf64f6dd02900fa595e098c"
+  },
+  "count": 10,
+  "requiredImages": 40,
+  "styleReference": [
+    "public/chronoscope/art/CIV-0001-being-v001.webp",
+    "public/chronoscope/art/CIV-0001-world-v001.webp",
+    "public/chronoscope/art/CIV-0001-technology-v001.webp",
+    "public/chronoscope/art/CIV-0001-life-v001.webp"
+  ],
+  "notes": [
+    "Canonical records copied as-is; do not use the earlier ChatGPT rewritten drafts.",
+    "Artwork generation failed in ChatGPT; no images are included; do not import this as finished content.",
+    "Z.ai: check for existing assets and claimed IDs before any generation. Generate only missing original artwork, with founder approval for new paid provider costs.",
+    "Use existing per-profile PDF four-role layout and asset-manifest hash binding, tools/codex/ingest_unique_profiles.py, then existing slide/Chronoscope mapping. Preserve existing writing and interface. Mark generated artwork speculative. Validate, PR, deploy and verify via established coordination rules."
+  ],
+  "profiles": [
+    {
+      "entityId": "CIV-0005",
+      "status": "artwork_pending",
+      "canonicalRecord": {
+        "i": "CIV-0005",
+        "idx": 5,
+        "n": "Lyran-Vegan Ancestral Seeders",
+        "e": "Progenitors of the Galactic Hominid Lineage",
+        "kinship": "98.1% Ancestral Genetic Root · Cradle of the Humanoid Form (25.04 LY)",
+        "star": "Vega (Alpha Lyrae)",
+        "sector": "Lyra Sector · 25.04 LY",
+        "coords": "RA 02h 09m · DEC -63.0°",
+        "d": 25.04,
+        "kard": "Type III (Galactic)",
+        "kn": 3.08,
+        "bio": "Carbon-Water (Human-Kin)",
+        "morph": "Regal Tall Humanoids & Feline-Ocular Guardians (Avyon & Lyra Lineages)",
+        "home": "Avyon-Vega (Circumstellar Ring World)",
+        "g": 1.14,
+        "atm": "78% Nitrogen, 21% Oxygen, 1% Krypton",
+        "gov": "Temporal Conclave of the Elder Seeders",
+        "comm": "Retrocausal Quantum Telemetry & Lyrical Tonal Speech",
+        "pop": "165 Billion Sentient Nodes",
+        "year": 2019,
+        "hue": 30,
+        "thesis": "Orbiting the brilliant blue-white star Vega just 25 light-years from Earth, the Lyran-Vegan civilization represents the ancient genetic cradle from which humanoid populations diverged toward the Pleiades, Sirius, Alpha Centauri, and Terra.",
+        "anat": "Every Vegan scholar is accompanied by an autonomous \"Chrono-Sphere\" robotic familiar—a hovering levitating orb of brushed iridium that records ancestral memory and projects 3D historical reconstructions.",
+        "society": "Following ancient interstellar migrations, the Vegans sculpted their home star’s circumstellar dust disk into a cloaked ring-chain of museum-arcologies preserving the biological and artistic heritage of 4,000 worlds.",
+        "chron": "During the 890th Orbital Millennia, Lyran-Vegan Ancestral Seeders transitioned to full Type III (Galactic) stewardship, deploying Chrono-Sphere Retrocausal Memory & Metric Drive networks across Lyra Sector · 25.04 LY.",
+        "q": {
+          "t": "When you look into a mirror on Earth, you are looking at the ancient face of Lyra adapted to a younger yellow sun.",
+          "s": "Elder Orin-Val of the Vega Archival Ring"
+        },
+        "tech": {
+          "id": "TECH-0005",
+          "name": "Chrono-Sphere Retrocausal Memory & Metric Drive",
+          "domain": "Quantum & Tachyon Telemetry",
+          "energy": "83.90 × 10²⁶ W",
+          "freq": "15.10 THz",
+          "mat": "Birefringent Metamaterial Crystal & Zero-Resistance Superconductors",
+          "schem": "lattice",
+          "sum": "A spherical quantum-gravity drive and temporal observatory that reads non-local entanglement imprints left in planetary magnetospheres.",
+          "mech": "Spins a Bose-Einstein condensate ring at relativistic velocities inside a diamond-oid shell, allowing distortionless telemetry across light-decades.",
+          "notes": "Verified in long-baseline telemetry run #1005. Operates in full harmonic resonance with biological nervous systems.",
+          "metrics": {
+            "efficiency": 90,
+            "quantumCoherence": 94,
+            "spatialCurvature": 90,
+            "autonomyIndex": 93,
+            "durability": 95,
+            "dimensionalBleed": 90
+          }
+        },
+        "biota": {
+          "id": "BIO-0005",
+          "name": "Luminous Lyran Guardian Lion-Lynx",
+          "sci": "Felis-sapiens avyoni",
+          "kingdom": "Xeno-Fauna",
+          "trophic": "Biophotonic & Piezoelectric Harmonic Synthesis",
+          "bio": "Carbon-Water (Human-Kin)",
+          "scale": "131.4 meters",
+          "lum": "512 nm Coherent Bioluminescence",
+          "anat": "leviathan",
+          "sum": "A sentient, telepathic feline-like companion species with iridescent silver-gold fur and refractive nocturnal eyes capable of perceiving electromagnetic auras.",
+          "eco": "Co-evolved alongside Lyran humanoids as revered guardians, navigators, and empathic sentinels.",
+          "sym": "Serves as the foundational ecological partner of Avyon-Vega (Circumstellar Ring World), providing living architectural scaffolding and atmospheric ionization for Lyran-Vegan Ancestral Seeders."
+        },
+        "vista": {
+          "id": "VIS-0005",
+          "title": "The Sapphire Dust-Ring Citadels of Alpha Lyrae",
+          "loc": "Avyon-Vega (Circumstellar Ring World) · Sanctuary Meridian",
+          "style": "Crystalline Fractal Spire",
+          "tint": "78% Nitrogen, 21% Oxygen, 1% Krypton",
+          "starSpec": "Vega (Alpha Lyrae)",
+          "elev": "397 km Span",
+          "dens": "290 Nodes / km²",
+          "type": "spires",
+          "cap": "Fig. 5.1 — High-resolution observational rendering of The Sapphire Dust-Ring Citadels of Alpha Lyrae on Avyon-Vega (Circumstellar Ring World).",
+          "analysis": "Soaring white-stone and sapphire spires rise from terraced ring-habitats bathed in the intense diamond-blue radiance of Vega.",
+          "sensory": "Characterized by soothing harmonic overtones at 441 Hz and luminous auroral reflections across the horizon."
+        }
+      },
+      "roles": [
+        {
+          "role": "being",
+          "filename": "CIV-0005-being-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. BEING — Lyran-Vegan Ancestral Seeders. Morphology verbatim: Regal Tall Humanoids & Feline-Ocular Guardians (Avyon & Lyra Lineages). Biochemistry: Carbon-Water (Human-Kin). Anatomy and robotics: Every Vegan scholar is accompanied by an autonomous \"Chrono-Sphere\" robotic familiar—a hovering levitating orb of brushed iridium that records ancestral memory and projects 3D historical reconstructions.. Show a clear representative being or distributed organism in its native context, accurate to this description. Never default a non-humanoid to humanoid."
+        },
+        {
+          "role": "world",
+          "filename": "CIV-0005-world-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. WORLD — The Sapphire Dust-Ring Citadels of Alpha Lyrae. Soaring white-stone and sapphire spires rise from terraced ring-habitats bathed in the intense diamond-blue radiance of Vega. Characterized by soothing harmonic overtones at 441 Hz and luminous auroral reflections across the horizon. Homeworld: Avyon-Vega (Circumstellar Ring World). Atmosphere: 78% Nitrogen, 21% Oxygen, 1% Krypton. Wide environmental vista; architecture and star lighting faithfully reflect the record."
+        },
+        {
+          "role": "technology",
+          "filename": "CIV-0005-technology-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. TECHNOLOGY — Chrono-Sphere Retrocausal Memory & Metric Drive. A spherical quantum-gravity drive and temporal observatory that reads non-local entanglement imprints left in planetary magnetospheres. Spins a Bose-Einstein condensate ring at relativistic velocities inside a diamond-oid shell, allowing distortionless telemetry across light-decades. Materials: Birefringent Metamaterial Crystal & Zero-Resistance Superconductors. Show the named device as a clear hero subject in an appropriate environment, as fictional concept art."
+        },
+        {
+          "role": "life",
+          "filename": "CIV-0005-life-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. LIFE — Luminous Lyran Guardian Lion-Lynx (Felis-sapiens avyoni). A sentient, telepathic feline-like companion species with iridescent silver-gold fur and refractive nocturnal eyes capable of perceiving electromagnetic auras. Co-evolved alongside Lyran humanoids as revered guardians, navigators, and empathic sentinels. Serves as the foundational ecological partner of Avyon-Vega (Circumstellar Ring World), providing living architectural scaffolding and atmospheric ionization for Lyran-Vegan Ancestral Seeders. Anatomy: leviathan; typical scale: 131.4 meters. Render the named organism in habitat; preserve its distinctive anatomy and scale."
+        }
+      ]
+    },
+    {
+      "entityId": "CIV-0006",
+      "status": "artwork_pending",
+      "canonicalRecord": {
+        "i": "CIV-0006",
+        "idx": 6,
+        "n": "Zeta Reticuli Cyber-Biologists (The Solari Greys)",
+        "e": "Genetic Archivists of the Binary Void",
+        "kinship": "78.4% Hybridized DNA Kinship · Most Frequent Close-Encounter Researchers (39.3 LY)",
+        "star": "Zeta¹ & Zeta² Reticuli",
+        "sector": "Reticulum Sector · 39.3 LY",
+        "coords": "RA 16h 56m · DEC -49.0°",
+        "d": 39.3,
+        "kard": "Type II (Stellar)",
+        "kn": 2.61,
+        "bio": "Carbon-Crystalline",
+        "morph": "Neotenic Macro-Cephalic Bipeds (1.2m–1.5m), Obsidian Wrap-Around Ocular Lenses, Grey Bio-Synthetic Cuticle",
+        "home": "Reticuli-III (Hollowed Planetesimal Arcology)",
+        "g": 1.31,
+        "atm": "68% Nitrogen, 29% Oxygen, 3% Xenon (Controlled Interior)",
+        "gov": "Telepathic Eusocial Hive-Synthetica",
+        "comm": "Quantum-Entangled Microtubule Telepathy",
+        "pop": "861 Billion Sentient Nodes",
+        "year": 1983,
+        "hue": 73,
+        "thesis": "The most widely documented visitors in modern terrestrial UFO/UAP phenomenology, the Zeta Reticulans are an ancient civilization that survived a sterilizing stellar flare by converting their biology into durable, clone-replicated cybernetic avatars.",
+        "anat": "Their bodies function as biomechanical space-suits: double-lidded obsidian ocular membranes amplify low light 10,000-fold, while their nervous system plugs directly into the living metamaterial hulls of their craft via palm-print wave-guides.",
+        "society": "Seeking to recover the emotional vitality and genetic diversity lost during their ancient cloning bottleneck, the Solari faction studies human neurobiology and emotional resilience with intense scientific fascination.",
+        "chron": "During the 148th Orbital Millennia, Zeta Reticuli Cyber-Biologists (The Solari Greys) transitioned to full Type II (Stellar) stewardship, deploying Element-115 Gravitomagnetic Toroid & Biomorphic Hull networks across Reticulum Sector · 39.3 LY.",
+        "q": {
+          "t": "We mastered immortality of the intellect at the cost of the tear and the song; in your turbulent human hearts lies the genetic spark we lost.",
+          "s": "Recovered Zeta-Sol Telemetry Log · Dossier #08"
+        },
+        "tech": {
+          "id": "TECH-0006",
+          "name": "Element-115 Gravitomagnetic Toroid & Biomorphic Hull",
+          "domain": "Metric & Alcubierre Propulsion",
+          "energy": "146.60 × 10²⁶ W",
+          "freq": "65.20 THz",
+          "mat": "Birefringent Metamaterial Crystal & Zero-Resistance Superconductors",
+          "schem": "toroid",
+          "sum": "A seamless tri-mode gravitic propulsion reactor that warps local spacetime metrics, enabling instantaneous 90-degree hypersonic turns with zero inertial G-load.",
+          "mech": "Proton bombardment of metastable Muscovium-299 generates a phase-locked gravitomagnetic wave-guide amplified through mercury-plasma toroidal coils.",
+          "notes": "Verified in long-baseline telemetry run #1006. Operates in full harmonic resonance with biological nervous systems.",
+          "metrics": {
+            "efficiency": 92,
+            "quantumCoherence": 96,
+            "spatialCurvature": 84,
+            "autonomyIndex": 99,
+            "durability": 92,
+            "dimensionalBleed": 98
+          }
+        },
+        "biota": {
+          "id": "BIO-0006",
+          "name": "Synaptic Bio-Hull Mycelium",
+          "sci": "Mycelium neurotropica-zeta",
+          "kingdom": "Myco-Neural",
+          "trophic": "Biophotonic & Piezoelectric Harmonic Synthesis",
+          "bio": "Carbon-Crystalline",
+          "scale": "58.4 meters",
+          "lum": "636 nm Coherent Bioluminescence",
+          "anat": "mycelial",
+          "sum": "A silver-grey conductive fungal lattice grown inside starship walls that recycles atmosphere, self-heals hull breaches, and acts as a living shipboard brain.",
+          "eco": "Preserves the genetic memory of 14,000 extinct planetary plants and organisms within a single polymorphic symbiote.",
+          "sym": "Serves as the foundational ecological partner of Reticuli-III (Hollowed Planetesimal Arcology), providing living architectural scaffolding and atmospheric ionization for Zeta Reticuli Cyber-Biologists (The Solari Greys)."
+        },
+        "vista": {
+          "id": "VIS-0006",
+          "title": "The Subterranean Titanium Ziggurats of Reticuli-III",
+          "loc": "Reticuli-III (Hollowed Planetesimal Arcology) · Sanctuary Meridian",
+          "style": "Terminator Twilight Terraces",
+          "tint": "68% Nitrogen, 29% Oxygen, 3% Xenon (Controlled Interior)",
+          "starSpec": "Zeta¹ & Zeta² Reticuli",
+          "elev": "53 km Span",
+          "dens": "488 Nodes / km²",
+          "type": "monolith",
+          "cap": "Fig. 6.1 — High-resolution observational rendering of The Subterranean Titanium Ziggurats of Reticuli-III on Reticuli-III (Hollowed Planetesimal Arcology).",
+          "analysis": "Inside a hollowed nickel-iron planetoid, concentric tiers of seamless matte-silver ziggurats surround a suspended artificial plasma sun.",
+          "sensory": "Characterized by soothing harmonic overtones at 512 Hz and luminous auroral reflections across the horizon."
+        }
+      },
+      "roles": [
+        {
+          "role": "being",
+          "filename": "CIV-0006-being-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. BEING — Zeta Reticuli Cyber-Biologists (The Solari Greys). Morphology verbatim: Neotenic Macro-Cephalic Bipeds (1.2m–1.5m), Obsidian Wrap-Around Ocular Lenses, Grey Bio-Synthetic Cuticle. Biochemistry: Carbon-Crystalline. Anatomy and robotics: Their bodies function as biomechanical space-suits: double-lidded obsidian ocular membranes amplify low light 10,000-fold, while their nervous system plugs directly into the living metamaterial hulls of their craft via palm-print wave-guides.. Show a clear representative being or distributed organism in its native context, accurate to this description. Never default a non-humanoid to humanoid."
+        },
+        {
+          "role": "world",
+          "filename": "CIV-0006-world-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. WORLD — The Subterranean Titanium Ziggurats of Reticuli-III. Inside a hollowed nickel-iron planetoid, concentric tiers of seamless matte-silver ziggurats surround a suspended artificial plasma sun. Characterized by soothing harmonic overtones at 512 Hz and luminous auroral reflections across the horizon. Homeworld: Reticuli-III (Hollowed Planetesimal Arcology). Atmosphere: 68% Nitrogen, 29% Oxygen, 3% Xenon (Controlled Interior). Wide environmental vista; architecture and star lighting faithfully reflect the record."
+        },
+        {
+          "role": "technology",
+          "filename": "CIV-0006-technology-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. TECHNOLOGY — Element-115 Gravitomagnetic Toroid & Biomorphic Hull. A seamless tri-mode gravitic propulsion reactor that warps local spacetime metrics, enabling instantaneous 90-degree hypersonic turns with zero inertial G-load. Proton bombardment of metastable Muscovium-299 generates a phase-locked gravitomagnetic wave-guide amplified through mercury-plasma toroidal coils. Materials: Birefringent Metamaterial Crystal & Zero-Resistance Superconductors. Show the named device as a clear hero subject in an appropriate environment, as fictional concept art."
+        },
+        {
+          "role": "life",
+          "filename": "CIV-0006-life-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. LIFE — Synaptic Bio-Hull Mycelium (Mycelium neurotropica-zeta). A silver-grey conductive fungal lattice grown inside starship walls that recycles atmosphere, self-heals hull breaches, and acts as a living shipboard brain. Preserves the genetic memory of 14,000 extinct planetary plants and organisms within a single polymorphic symbiote. Serves as the foundational ecological partner of Reticuli-III (Hollowed Planetesimal Arcology), providing living architectural scaffolding and atmospheric ionization for Zeta Reticuli Cyber-Biologists (The Solari Greys). Anatomy: mycelial; typical scale: 58.4 meters. Render the named organism in habitat; preserve its distinctive anatomy and scale."
+        }
+      ]
+    },
+    {
+      "entityId": "CIV-0007",
+      "status": "artwork_pending",
+      "canonicalRecord": {
+        "i": "CIV-0007",
+        "idx": 7,
+        "n": "Tau Ceti Bio-Agrarians",
+        "e": "Master Botanists of the Temperate Super-Earths",
+        "kinship": "96.5% Human-Kinship · Close Solar-Twin Neighbors (11.91 LY)",
+        "star": "Tau Ceti (Planets e & f)",
+        "sector": "Cetus Sector · 11.91 LY",
+        "coords": "RA 01h 03m · DEC +35.0°",
+        "d": 11.91,
+        "kard": "Type I (Planetary)",
+        "kn": 1.78,
+        "bio": "Carbon-Water (Human-Kin)",
+        "morph": "Robust Stocky Humanoids (1.75m), Olive-Copper Complexion, Adapted to 1.35g Gravity",
+        "home": "Ceti-Verdant (Tau Ceti e)",
+        "g": 0.78,
+        "atm": "74% Nitrogen, 24% Oxygen, 2% Carbon Dioxide (1.4 bar)",
+        "gov": "Bioregional Watershed Syndicates",
+        "comm": "Melodic Spoken Language & Bio-Electric Plant-Sensor Networks",
+        "pop": "344 Billion Sentient Nodes",
+        "year": 1977,
+        "hue": 116,
+        "thesis": "Inhabiting a warm, high-gravity super-Earth orbiting the nearby sun-like G8V star Tau Ceti just 11.91 light-years away, the Tau Cetians are master planetary ecologists who terraformed two worlds in their system using engineered flora and autonomous soil-robotics.",
+        "anat": "Their agricultural and construction robots mimic giant iridescent beetles and dragonflies, working in symbiosis with living trees to weave bridges, aqueducts, and solar-leaf roofs.",
+        "society": "A deeply grounded, joyful agrarian-scientific society that views planetary biospheres as sacred artworks.",
+        "chron": "During the 505th Orbital Millennia, Tau Ceti Bio-Agrarians transitioned to full Type I (Planetary) stewardship, deploying Entomomorphic Swarm-Pollinator & Terraforming Drone networks across Cetus Sector · 11.91 LY.",
+        "q": {
+          "t": "A civilization is only as advanced as the richness of its soil and the clarity of its rivers.",
+          "s": "Syndic Maro-Vael · Tau Ceti Botanical Codex"
+        },
+        "tech": {
+          "id": "TECH-0007",
+          "name": "Entomomorphic Swarm-Pollinator & Terraforming Drone",
+          "domain": "Autonomous Robotic Automata",
+          "energy": "47.15 × 10²⁶ W",
+          "freq": "175.30 THz",
+          "mat": "Birefringent Metamaterial Crystal & Zero-Resistance Superconductors",
+          "schem": "automaton",
+          "sum": "Millimeter-to-meter scale bio-robotic insectoid automata that detoxify soils, balance atmospheric greenhouse gases, and weave carbon-fiber architectural trusses.",
+          "mech": "Powered by ambient atmospheric humidity gradients and solar-wing films, coordinating via decentralized pheromone-optical mesh networks.",
+          "notes": "Verified in long-baseline telemetry run #1007. Operates in full harmonic resonance with biological nervous systems.",
+          "metrics": {
+            "efficiency": 89,
+            "quantumCoherence": 88,
+            "spatialCurvature": 80,
+            "autonomyIndex": 92,
+            "durability": 98,
+            "dimensionalBleed": 86
+          }
+        },
+        "biota": {
+          "id": "BIO-0007",
+          "name": "Continental Banyan-Arcology Tree",
+          "sci": "Ficus-colossus cetiana",
+          "kingdom": "Xeno-Flora",
+          "trophic": "Biophotonic & Piezoelectric Harmonic Synthesis",
+          "bio": "Carbon-Water (Human-Kin)",
+          "scale": "5.4 meters",
+          "lum": "580 nm Coherent Bioluminescence",
+          "anat": "arboreal",
+          "sum": "A single clonal banyan tree whose aerial prop-roots span forty square kilometers, naturally forming vaulted living cathedrals and apartments.",
+          "eco": "Pumps mineral-rich thermal water from deep aquifers to cool the surrounding microclimate.",
+          "sym": "Serves as the foundational ecological partner of Ceti-Verdant (Tau Ceti e), providing living architectural scaffolding and atmospheric ionization for Tau Ceti Bio-Agrarians."
+        },
+        "vista": {
+          "id": "VIS-0007",
+          "title": "The Living Banyan-Domes of Tau Ceti e",
+          "loc": "Ceti-Verdant (Tau Ceti e) · Sanctuary Meridian",
+          "style": "Botanical Glass Arcology",
+          "tint": "74% Nitrogen, 24% Oxygen, 2% Carbon Dioxide (1.4 bar)",
+          "starSpec": "Tau Ceti (Planets e & f)",
+          "elev": "316 km Span",
+          "dens": "465 Nodes / km²",
+          "type": "spires",
+          "cap": "Fig. 7.1 — High-resolution observational rendering of The Living Banyan-Domes of Tau Ceti e on Ceti-Verdant (Tau Ceti e).",
+          "analysis": "Sunlit golden-green canopy cities rise above terraced canyon rivers under a warm amber-yellow G-dwarf sun.",
+          "sensory": "Characterized by soothing harmonic overtones at 447 Hz and luminous auroral reflections across the horizon."
+        }
+      },
+      "roles": [
+        {
+          "role": "being",
+          "filename": "CIV-0007-being-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. BEING — Tau Ceti Bio-Agrarians. Morphology verbatim: Robust Stocky Humanoids (1.75m), Olive-Copper Complexion, Adapted to 1.35g Gravity. Biochemistry: Carbon-Water (Human-Kin). Anatomy and robotics: Their agricultural and construction robots mimic giant iridescent beetles and dragonflies, working in symbiosis with living trees to weave bridges, aqueducts, and solar-leaf roofs.. Show a clear representative being or distributed organism in its native context, accurate to this description. Never default a non-humanoid to humanoid."
+        },
+        {
+          "role": "world",
+          "filename": "CIV-0007-world-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. WORLD — The Living Banyan-Domes of Tau Ceti e. Sunlit golden-green canopy cities rise above terraced canyon rivers under a warm amber-yellow G-dwarf sun. Characterized by soothing harmonic overtones at 447 Hz and luminous auroral reflections across the horizon. Homeworld: Ceti-Verdant (Tau Ceti e). Atmosphere: 74% Nitrogen, 24% Oxygen, 2% Carbon Dioxide (1.4 bar). Wide environmental vista; architecture and star lighting faithfully reflect the record."
+        },
+        {
+          "role": "technology",
+          "filename": "CIV-0007-technology-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. TECHNOLOGY — Entomomorphic Swarm-Pollinator & Terraforming Drone. Millimeter-to-meter scale bio-robotic insectoid automata that detoxify soils, balance atmospheric greenhouse gases, and weave carbon-fiber architectural trusses. Powered by ambient atmospheric humidity gradients and solar-wing films, coordinating via decentralized pheromone-optical mesh networks. Materials: Birefringent Metamaterial Crystal & Zero-Resistance Superconductors. Show the named device as a clear hero subject in an appropriate environment, as fictional concept art."
+        },
+        {
+          "role": "life",
+          "filename": "CIV-0007-life-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. LIFE — Continental Banyan-Arcology Tree (Ficus-colossus cetiana). A single clonal banyan tree whose aerial prop-roots span forty square kilometers, naturally forming vaulted living cathedrals and apartments. Pumps mineral-rich thermal water from deep aquifers to cool the surrounding microclimate. Serves as the foundational ecological partner of Ceti-Verdant (Tau Ceti e), providing living architectural scaffolding and atmospheric ionization for Tau Ceti Bio-Agrarians. Anatomy: arboreal; typical scale: 5.4 meters. Render the named organism in habitat; preserve its distinctive anatomy and scale."
+        }
+      ]
+    },
+    {
+      "entityId": "CIV-0008",
+      "status": "artwork_pending",
+      "canonicalRecord": {
+        "i": "CIV-0008",
+        "idx": 8,
+        "n": "Andromedan Zenetae Council",
+        "e": "Holographic Librarians of the Galactic Synod",
+        "kinship": "91.0% Kinship · Mentors of Democratic Star-Governance",
+        "star": "Mirach (Beta Andromedae Relay) & M31 Bridge",
+        "sector": "Andromeda Relay Sector · 197 LY",
+        "coords": "RA 01h 16m · DEC +24.0°",
+        "d": 197,
+        "kard": "Type III (Galactic)",
+        "kn": 3.42,
+        "bio": "Photonic-Lattice",
+        "morph": "Tall Slender Humanoids (2.4m), Pale Cerulean-White Skin, Hairless Cranium, High-Heart Resonance",
+        "home": "Zenetae Biosphere Worldship #01",
+        "g": 1.21,
+        "atm": "77% Nitrogen, 22% Oxygen, 1% Neon",
+        "gov": "Free-Will Holographic Consensus Council",
+        "comm": "Full-Sensory Holographic Thought-Packet Transfer",
+        "pop": "563 Billion Sentient Nodes",
+        "year": 2026,
+        "hue": 159,
+        "thesis": "Operating from twenty-mile-wide spherical biosphere worldships stationed along the Mirach relay corridor, the Andromedan Zenetae Council champions sovereign self-determination, educational liberation, and holo-deck experiential learning across our galactic sector.",
+        "anat": "Their worldships are self-aware robotic-biological ecosystems containing internal parks, oceans, and holographic classrooms where students walk inside living 3D simulations of any star system.",
+        "society": "Having abolished hierarchical authority eons ago, their society revolves around lifelong scientific exploration, artistic synthesis, and diplomatic mediation.",
+        "chron": "During the 349th Orbital Millennia, Andromedan Zenetae Council transitioned to full Type III (Galactic) stewardship, deploying Spherical Twelve-Deck Biosphere Worldship & Holo-Matrix networks across Andromeda Relay Sector · 197 LY.",
+        "q": {
+          "t": "No teacher in the cosmos has the right to demand your worship; true elders only hold up a lamp so you can see your own sovereignty.",
+          "s": "Zenetae Envoy Vissaeus · Council Monograph XII"
+        },
+        "tech": {
+          "id": "TECH-0008",
+          "name": "Spherical Twelve-Deck Biosphere Worldship & Holo-Matrix",
+          "domain": "Megastructural Engineering",
+          "energy": "47.75 × 10²⁶ W",
+          "freq": "59.20 THz",
+          "mat": "Birefringent Metamaterial Crystal & Zero-Resistance Superconductors",
+          "schem": "dyson",
+          "sum": "A 60-kilometer hollow icosahedral starship housing three internal ecological biosphere decks, a central quantum-singularity sun, and omnidirectional Alcubierre rings.",
+          "mech": "Internal gravity is sculpted deck-by-deck via metamaterial floor plating, while the outer hull shifts phase slightly out of baryonic space during transit.",
+          "notes": "Verified in long-baseline telemetry run #1008. Operates in full harmonic resonance with biological nervous systems.",
+          "metrics": {
+            "efficiency": 89,
+            "quantumCoherence": 86,
+            "spatialCurvature": 89,
+            "autonomyIndex": 91,
+            "durability": 95,
+            "dimensionalBleed": 91
+          }
+        },
+        "biota": {
+          "id": "BIO-0008",
+          "name": "Floating Park-Lantern Jelly",
+          "sci": "medusa-lumina zenetae",
+          "kingdom": "Aero-Planktonic",
+          "trophic": "Biophotonic & Piezoelectric Harmonic Synthesis",
+          "bio": "Photonic-Lattice",
+          "scale": "138.4 meters",
+          "lum": "549 nm Coherent Bioluminescence",
+          "anat": "medusa",
+          "sum": "Gentle, buoyant aero-gel organisms that drift through the park decks of Andromedan worldships, glowing in soft pastel hues that mirror the emotional calm of passersby.",
+          "eco": "Absorbs stray electrostatic charges and releases oxygen-rich negative ions.",
+          "sym": "Serves as the foundational ecological partner of Zenetae Biosphere Worldship #01, providing living architectural scaffolding and atmospheric ionization for Andromedan Zenetae Council."
+        },
+        "vista": {
+          "id": "VIS-0008",
+          "title": "Interior Park-Decks of the Zenetae Biosphere Worldship",
+          "loc": "Zenetae Biosphere Worldship #01 · Sanctuary Meridian",
+          "style": "Orbital Matrioshka Ring",
+          "tint": "77% Nitrogen, 22% Oxygen, 1% Neon",
+          "starSpec": "Mirach (Beta Andromedae Relay) & M31 Bridge",
+          "elev": "115 km Span",
+          "dens": "329 Nodes / km²",
+          "type": "orbital_ring",
+          "cap": "Fig. 8.1 — High-resolution observational rendering of Interior Park-Decks of the Zenetae Biosphere Worldship on Zenetae Biosphere Worldship #01.",
+          "analysis": "Curving upward for thirty kilometers in every direction, lush turquoise lakes and white-crystal amphitheaters wrap around a miniature suspended golden star.",
+          "sensory": "Characterized by soothing harmonic overtones at 508 Hz and luminous auroral reflections across the horizon."
+        }
+      },
+      "roles": [
+        {
+          "role": "being",
+          "filename": "CIV-0008-being-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. BEING — Andromedan Zenetae Council. Morphology verbatim: Tall Slender Humanoids (2.4m), Pale Cerulean-White Skin, Hairless Cranium, High-Heart Resonance. Biochemistry: Photonic-Lattice. Anatomy and robotics: Their worldships are self-aware robotic-biological ecosystems containing internal parks, oceans, and holographic classrooms where students walk inside living 3D simulations of any star system.. Show a clear representative being or distributed organism in its native context, accurate to this description. Never default a non-humanoid to humanoid."
+        },
+        {
+          "role": "world",
+          "filename": "CIV-0008-world-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. WORLD — Interior Park-Decks of the Zenetae Biosphere Worldship. Curving upward for thirty kilometers in every direction, lush turquoise lakes and white-crystal amphitheaters wrap around a miniature suspended golden star. Characterized by soothing harmonic overtones at 508 Hz and luminous auroral reflections across the horizon. Homeworld: Zenetae Biosphere Worldship #01. Atmosphere: 77% Nitrogen, 22% Oxygen, 1% Neon. Wide environmental vista; architecture and star lighting faithfully reflect the record."
+        },
+        {
+          "role": "technology",
+          "filename": "CIV-0008-technology-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. TECHNOLOGY — Spherical Twelve-Deck Biosphere Worldship & Holo-Matrix. A 60-kilometer hollow icosahedral starship housing three internal ecological biosphere decks, a central quantum-singularity sun, and omnidirectional Alcubierre rings. Internal gravity is sculpted deck-by-deck via metamaterial floor plating, while the outer hull shifts phase slightly out of baryonic space during transit. Materials: Birefringent Metamaterial Crystal & Zero-Resistance Superconductors. Show the named device as a clear hero subject in an appropriate environment, as fictional concept art."
+        },
+        {
+          "role": "life",
+          "filename": "CIV-0008-life-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. LIFE — Floating Park-Lantern Jelly (medusa-lumina zenetae). Gentle, buoyant aero-gel organisms that drift through the park decks of Andromedan worldships, glowing in soft pastel hues that mirror the emotional calm of passersby. Absorbs stray electrostatic charges and releases oxygen-rich negative ions. Serves as the foundational ecological partner of Zenetae Biosphere Worldship #01, providing living architectural scaffolding and atmospheric ionization for Andromedan Zenetae Council. Anatomy: medusa; typical scale: 138.4 meters. Render the named organism in habitat; preserve its distinctive anatomy and scale."
+        }
+      ]
+    },
+    {
+      "entityId": "CIV-0010",
+      "status": "artwork_pending",
+      "canonicalRecord": {
+        "i": "CIV-0010",
+        "idx": 10,
+        "n": "Epsilon Eridani Tall Whites (Aghartan-Eridani)",
+        "e": "Deep-Space Scout Navigators & Desert Liaison Corps",
+        "kinship": "95.2% Human-Kinship · Long-Term Terrestrial Observation Outposts (10.5 LY)",
+        "star": "Epsilon Eridani (Ran)",
+        "sector": "Eridanus Sector · 10.50 LY",
+        "coords": "RA 16h 38m · DEC +40.0°",
+        "d": 10.5,
+        "kard": "Type II (Stellar)",
+        "kn": 2.21,
+        "bio": "Carbon-Water (Human-Kin)",
+        "morph": "Gracile Tall Humanoids (2.0m–2.5m), Chalk-White Complexion, Large Luminous Blue Eyes",
+        "home": "Eridani-B Borealis",
+        "g": 1.13,
+        "atm": "79% Nitrogen, 19% Oxygen, 2% Argon (0.88 bar)",
+        "gov": "Astrogation & Deep-Reconnaissance Directorate",
+        "comm": "High-Frequency tonal vocalization & Microwave Cortical Transceivers",
+        "pop": "80 Billion Sentient Nodes",
+        "year": 1992,
+        "hue": 245,
+        "thesis": "Originating from the young K2V star system Epsilon Eridani just 10.5 light-years from Sol, the Tall Whites maintain long-range scout vessels and subterranean desert waystations between their home system and neighboring stars.",
+        "anat": "Equipped with form-fitting anti-gravity flight suits woven from aluminized boron-silicate fibers and personal hovering scout-pods controlled via fiber-optic cranial bands.",
+        "society": "Pragmatic, disciplined astro-engineers who prioritize family protection, precise orbital logistics, and quiet observational neutrality.",
+        "chron": "During the 436th Orbital Millennia, Epsilon Eridani Tall Whites (Aghartan-Eridani) transitioned to full Type II (Stellar) stewardship, deploying Sub-Photon Fiber-Optic Antigravity Scout Tic-Tac networks across Eridanus Sector · 10.50 LY.",
+        "q": {
+          "t": "Space between the stars is not empty; it is a highway of magnetic rivers for those who know how to trim their sails.",
+          "s": "Navigator Teacher-01 · Indian Springs Telemetry Log"
+        },
+        "tech": {
+          "id": "TECH-0010",
+          "name": "Sub-Photon Fiber-Optic Antigravity Scout Tic-Tac",
+          "domain": "Metric & Alcubierre Propulsion",
+          "energy": "57.80 × 10²⁶ W",
+          "freq": "17.80 THz",
+          "mat": "Birefringent Metamaterial Crystal & Zero-Resistance Superconductors",
+          "schem": "toroid",
+          "sum": "An elongated, wingless white-ceramic Lozenge craft utilizing total internal reflection of high-energy sub-atomic mesons inside a double-hulled fiber-optic shell.",
+          "mech": "Curved particle beams circulating around the hull perimeter generate an asymmetric Lorentz-gravitic lift field.",
+          "notes": "Verified in long-baseline telemetry run #1010. Operates in full harmonic resonance with biological nervous systems.",
+          "metrics": {
+            "efficiency": 92,
+            "quantumCoherence": 93,
+            "spatialCurvature": 79,
+            "autonomyIndex": 98,
+            "durability": 96,
+            "dimensionalBleed": 99
+          }
+        },
+        "biota": {
+          "id": "BIO-0010",
+          "name": "Luminescent Tundra Cushion-Moss",
+          "sci": "Bryophyta-alba eridani",
+          "kingdom": "Xeno-Flora",
+          "trophic": "Biophotonic & Piezoelectric Harmonic Synthesis",
+          "bio": "Carbon-Water (Human-Kin)",
+          "scale": "40.4 meters",
+          "lum": "565 nm Coherent Bioluminescence",
+          "anat": "mycelial",
+          "sum": "Dense, snow-white bioluminescent moss carpets adapted to low-gravity alpine plateaus under an orange K-dwarf sun.",
+          "eco": "Insulates subterranean geothermal aquifers and glows soft cyan during thirty-hour nights.",
+          "sym": "Serves as the foundational ecological partner of Eridani-B Borealis, providing living architectural scaffolding and atmospheric ionization for Epsilon Eridani Tall Whites (Aghartan-Eridani)."
+        },
+        "vista": {
+          "id": "VIS-0010",
+          "title": "The Subterranean Hangar-Canyons of Eridani-B",
+          "loc": "Eridani-B Borealis · Sanctuary Meridian",
+          "style": "Sub-Glacial Hydro-Arcology",
+          "tint": "79% Nitrogen, 19% Oxygen, 2% Argon (0.88 bar)",
+          "starSpec": "Epsilon Eridani (Ran)",
+          "elev": "332 km Span",
+          "dens": "696 Nodes / km²",
+          "type": "sub_glacial",
+          "cap": "Fig. 10.1 — High-resolution observational rendering of The Subterranean Hangar-Canyons of Eridani-B on Eridani-B Borealis.",
+          "analysis": "Smooth white-ceramic dome hangars built into sheer red-basalt canyon walls overlooking a frozen turquoise inland sea.",
+          "sensory": "Characterized by soothing harmonic overtones at 434 Hz and luminous auroral reflections across the horizon."
+        }
+      },
+      "roles": [
+        {
+          "role": "being",
+          "filename": "CIV-0010-being-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. BEING — Epsilon Eridani Tall Whites (Aghartan-Eridani). Morphology verbatim: Gracile Tall Humanoids (2.0m–2.5m), Chalk-White Complexion, Large Luminous Blue Eyes. Biochemistry: Carbon-Water (Human-Kin). Anatomy and robotics: Equipped with form-fitting anti-gravity flight suits woven from aluminized boron-silicate fibers and personal hovering scout-pods controlled via fiber-optic cranial bands.. Show a clear representative being or distributed organism in its native context, accurate to this description. Never default a non-humanoid to humanoid."
+        },
+        {
+          "role": "world",
+          "filename": "CIV-0010-world-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. WORLD — The Subterranean Hangar-Canyons of Eridani-B. Smooth white-ceramic dome hangars built into sheer red-basalt canyon walls overlooking a frozen turquoise inland sea. Characterized by soothing harmonic overtones at 434 Hz and luminous auroral reflections across the horizon. Homeworld: Eridani-B Borealis. Atmosphere: 79% Nitrogen, 19% Oxygen, 2% Argon (0.88 bar). Wide environmental vista; architecture and star lighting faithfully reflect the record."
+        },
+        {
+          "role": "technology",
+          "filename": "CIV-0010-technology-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. TECHNOLOGY — Sub-Photon Fiber-Optic Antigravity Scout Tic-Tac. An elongated, wingless white-ceramic Lozenge craft utilizing total internal reflection of high-energy sub-atomic mesons inside a double-hulled fiber-optic shell. Curved particle beams circulating around the hull perimeter generate an asymmetric Lorentz-gravitic lift field. Materials: Birefringent Metamaterial Crystal & Zero-Resistance Superconductors. Show the named device as a clear hero subject in an appropriate environment, as fictional concept art."
+        },
+        {
+          "role": "life",
+          "filename": "CIV-0010-life-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. LIFE — Luminescent Tundra Cushion-Moss (Bryophyta-alba eridani). Dense, snow-white bioluminescent moss carpets adapted to low-gravity alpine plateaus under an orange K-dwarf sun. Insulates subterranean geothermal aquifers and glows soft cyan during thirty-hour nights. Serves as the foundational ecological partner of Eridani-B Borealis, providing living architectural scaffolding and atmospheric ionization for Epsilon Eridani Tall Whites (Aghartan-Eridani). Anatomy: mycelial; typical scale: 40.4 meters. Render the named organism in habitat; preserve its distinctive anatomy and scale."
+        }
+      ]
+    },
+    {
+      "entityId": "CIV-0011",
+      "status": "artwork_pending",
+      "canonicalRecord": {
+        "i": "CIV-0011",
+        "idx": 11,
+        "n": "Mintaka Orion Aquatic-Hominids",
+        "e": "Children of the Emerald Reef-World",
+        "kinship": "93.8% Emotional & Spiritual Kinship · Nostalgic Homeworld of Water-Starseed Lore",
+        "star": "Mintaka (Delta Orionis · Orion’s Belt)",
+        "sector": "Orion Belt Sector · 1,200 LY",
+        "coords": "RA 16h 55m · DEC -7.0°",
+        "d": 1200,
+        "kard": "Type II (Stellar)",
+        "kn": 2.44,
+        "bio": "Carbon-Water (Human-Kin)",
+        "morph": "Graceful Amphibious Humanoids, Shimmering Aqua-Bronze Skin, Webbed Phalanges",
+        "home": "Mintaka-Prime (Crystal-Clear Pelagic Archipelago)",
+        "g": 1.3,
+        "atm": "74% Nitrogen, 25% Oxygen, 1% Water Vapor",
+        "gov": "Harmonic Reef Commonwealth",
+        "comm": "Underwater Light-Choreography & Telepathic Coral Resonance",
+        "pop": "130 Billion Sentient Nodes",
+        "year": 2015,
+        "hue": 288,
+        "thesis": "Remembered across starseed and cosmic-history traditions as a paradise world of crystal-clear, shadowless turquoise oceans where water visibility extended for ten miles, the Mintakans represent an idyllic synthesis of aquatic grace and crystalline architecture.",
+        "anat": "Mintakan hydro-automata are crafted from living mother-of-pearl and piezoelectric quartz, gliding through coral cities to tend bioluminescent kelp gardens.",
+        "society": "Built around radical transparency—both literally in their crystal-clear oceans and culturally in their telepathic honesty—where art, healing, and marine stewardship are one.",
+        "chron": "During the 472th Orbital Millennia, Mintaka Orion Aquatic-Hominids transitioned to full Type II (Stellar) stewardship, deploying Piezoelectric Pearl Hydro-Harmonic Dome Generator networks across Orion Belt Sector · 1,200 LY.",
+        "q": {
+          "t": "In waters where light reaches the deepest floor, no shadow can hide in the heart.",
+          "s": "Cantor Lyr-Aea of the Mintaka Coral Dome"
+        },
+        "tech": {
+          "id": "TECH-0011",
+          "name": "Piezoelectric Pearl Hydro-Harmonic Dome Generator",
+          "domain": "Zero-Point & Vacuum Energy",
+          "energy": "84.20 × 10²⁶ W",
+          "freq": "94.90 THz",
+          "mat": "Birefringent Metamaterial Crystal & Zero-Resistance Superconductors",
+          "schem": "prism",
+          "sum": "An underwater breathable-water and pressure-equalization dome powered by ocean thermal and wave-harmonic gradients.",
+          "mech": "Oxygenates water molecules directly at the gill/lung boundary via micro-bubble ultrasonic cavitation.",
+          "notes": "Verified in long-baseline telemetry run #1011. Operates in full harmonic resonance with biological nervous systems.",
+          "metrics": {
+            "efficiency": 92,
+            "quantumCoherence": 95,
+            "spatialCurvature": 96,
+            "autonomyIndex": 98,
+            "durability": 89,
+            "dimensionalBleed": 86
+          }
+        },
+        "biota": {
+          "id": "BIO-0011",
+          "name": "Singing Prism-Coral",
+          "sci": "Corallium-cristallum mintakae",
+          "kingdom": "Litho-Biotic",
+          "trophic": "Biophotonic & Piezoelectric Harmonic Synthesis",
+          "bio": "Carbon-Water (Human-Kin)",
+          "scale": "57.4 meters",
+          "lum": "548 nm Coherent Bioluminescence",
+          "anat": "crystalline",
+          "sum": "Towering 60-meter spires of translucent rose-and-aquamarine quartz coral that refract starlight into underwater rainbows.",
+          "eco": "Acts as a living optical computer storing the ancestral songs of the ocean.",
+          "sym": "Serves as the foundational ecological partner of Mintaka-Prime (Crystal-Clear Pelagic Archipelago), providing living architectural scaffolding and atmospheric ionization for Mintaka Orion Aquatic-Hominids."
+        },
+        "vista": {
+          "id": "VIS-0011",
+          "title": "The Submerged Rose-Quartz Citadels of Mintaka",
+          "loc": "Mintaka-Prime (Crystal-Clear Pelagic Archipelago) · Sanctuary Meridian",
+          "style": "Sub-Glacial Hydro-Arcology",
+          "tint": "74% Nitrogen, 25% Oxygen, 1% Water Vapor",
+          "starSpec": "Mintaka (Delta Orionis · Orion’s Belt)",
+          "elev": "102 km Span",
+          "dens": "152 Nodes / km²",
+          "type": "sub_glacial",
+          "cap": "Fig. 11.1 — High-resolution observational rendering of The Submerged Rose-Quartz Citadels of Mintaka on Mintaka-Prime (Crystal-Clear Pelagic Archipelago).",
+          "analysis": "Sun-drenched underwater palaces of opalescent pearl and prism-coral glowing beneath five-star reflections on a mirror-calm emerald sea.",
+          "sensory": "Characterized by soothing harmonic overtones at 451 Hz and luminous auroral reflections across the horizon."
+        }
+      },
+      "roles": [
+        {
+          "role": "being",
+          "filename": "CIV-0011-being-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. BEING — Mintaka Orion Aquatic-Hominids. Morphology verbatim: Graceful Amphibious Humanoids, Shimmering Aqua-Bronze Skin, Webbed Phalanges. Biochemistry: Carbon-Water (Human-Kin). Anatomy and robotics: Mintakan hydro-automata are crafted from living mother-of-pearl and piezoelectric quartz, gliding through coral cities to tend bioluminescent kelp gardens.. Show a clear representative being or distributed organism in its native context, accurate to this description. Never default a non-humanoid to humanoid."
+        },
+        {
+          "role": "world",
+          "filename": "CIV-0011-world-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. WORLD — The Submerged Rose-Quartz Citadels of Mintaka. Sun-drenched underwater palaces of opalescent pearl and prism-coral glowing beneath five-star reflections on a mirror-calm emerald sea. Characterized by soothing harmonic overtones at 451 Hz and luminous auroral reflections across the horizon. Homeworld: Mintaka-Prime (Crystal-Clear Pelagic Archipelago). Atmosphere: 74% Nitrogen, 25% Oxygen, 1% Water Vapor. Wide environmental vista; architecture and star lighting faithfully reflect the record."
+        },
+        {
+          "role": "technology",
+          "filename": "CIV-0011-technology-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. TECHNOLOGY — Piezoelectric Pearl Hydro-Harmonic Dome Generator. An underwater breathable-water and pressure-equalization dome powered by ocean thermal and wave-harmonic gradients. Oxygenates water molecules directly at the gill/lung boundary via micro-bubble ultrasonic cavitation. Materials: Birefringent Metamaterial Crystal & Zero-Resistance Superconductors. Show the named device as a clear hero subject in an appropriate environment, as fictional concept art."
+        },
+        {
+          "role": "life",
+          "filename": "CIV-0011-life-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. LIFE — Singing Prism-Coral (Corallium-cristallum mintakae). Towering 60-meter spires of translucent rose-and-aquamarine quartz coral that refract starlight into underwater rainbows. Acts as a living optical computer storing the ancestral songs of the ocean. Serves as the foundational ecological partner of Mintaka-Prime (Crystal-Clear Pelagic Archipelago), providing living architectural scaffolding and atmospheric ionization for Mintaka Orion Aquatic-Hominids. Anatomy: crystalline; typical scale: 57.4 meters. Render the named organism in habitat; preserve its distinctive anatomy and scale."
+        }
+      ]
+    },
+    {
+      "entityId": "CIV-0013",
+      "status": "artwork_pending",
+      "canonicalRecord": {
+        "i": "CIV-0013",
+        "idx": 13,
+        "n": "Fornorax Methanogens",
+        "e": "Sculptors of the Magnetospheric Plasma Loops",
+        "kinship": "85% Kinship Resonance · Distance 16.4 LY",
+        "star": "KIC 14469-A",
+        "sector": "Perseus Arm · Sector 04",
+        "coords": "RA 22h 51m · DEC -25.0°",
+        "d": 16.4,
+        "kard": "Type I (Planetary)",
+        "kn": 1.77,
+        "bio": "Carbon-Water (Human-Kin)",
+        "morph": "Neotenic Macro-Cephalic Cyber-Biologists",
+        "home": "Fornorax-Cradle",
+        "g": 0.96,
+        "atm": "64% Silane, 28% Argon, 8% Hydrogen (3.4 bar)",
+        "gov": "Distributed Quantum-Consensus Synod",
+        "comm": "Femtosecond Optical Interferometry",
+        "pop": "541 Billion Sentient Nodes",
+        "year": 1997,
+        "hue": 14,
+        "thesis": "Cataloged as Record CIV-0013 at a distance of 16.4 light-years in Perseus Arm · Sector 04, the Fornorax Methanogens represent a Type I (Planetary) civilization operating on a Carbon-Water (Human-Kin) substrate. Evolving on Fornorax-Cradle (0.96g), their Neotenic Macro-Cephalic Cyber-Biologists lineage integrates high-coherence consciousness with clean robotic automation.",
+        "anat": "The Fornorax Methanogens design their robotic infrastructure as a living, sympathetic extension of their biosphere. Autonomous domestic orbs, atmospheric tenders, and interplanetary craft share the same Femtosecond Optical Interferometry protocol as citizens.",
+        "society": "Coordinated via a Distributed Quantum-Consensus Synod, cities on Fornorax-Cradle are aligned along planetary geomagnetic meridians so that architecture amplifies natural biosphere vitality.",
+        "chron": "In the 1291th solar cycle of KIC 14469-A, the Fornorax Methanogens deployed the Photonic Fornorax Light Loom, raising their Kardashev index to 1.77.",
+        "q": {
+          "t": "Matter is condensed music; when technology honors the living biosphere, a planet shines like a star in the higher dimensions.",
+          "s": "Archival Transmission CIV-0013 · KIC 14469-A"
+        },
+        "tech": {
+          "id": "TECH-0013",
+          "name": "Photonic Fornorax Light Loom",
+          "domain": "Quantum & Tachyon Telemetry",
+          "energy": "52.58 × 10²⁵ W",
+          "freq": "67.72 THz",
+          "mat": "Carbon-Water (Human-Kin) Metamaterial & Topological Superconductors",
+          "schem": "toroid",
+          "sum": "Primary quantum & tachyon telemetry system utilized by the Fornorax Methanogens in KIC 14469-A.",
+          "mech": "Couples femtosecond optical interferometry standing waves into a toroid containment geometry, achieving 98% quantum conversion efficiency with zero ecological footprint.",
+          "notes": "Cataloged in 1997. Exhibits coherent negative-entropy field stabilization across Fornorax-Cradle.",
+          "metrics": {
+            "efficiency": 86,
+            "quantumCoherence": 95,
+            "spatialCurvature": 78,
+            "autonomyIndex": 89,
+            "durability": 93,
+            "dimensionalBleed": 73
+          }
+        },
+        "biota": {
+          "id": "BIO-0013",
+          "name": "Fornorax Harmonic Reef Nautilus",
+          "sci": "Myconeuron luminosa",
+          "kingdom": "Litho-Biotic",
+          "trophic": "Carbon-Water (Human-Kin) Biophotonic & Harmonic Synthesis",
+          "bio": "Carbon-Water (Human-Kin)",
+          "scale": "31.8 meters",
+          "lum": "502 nm Phase-Locked Bioluminescence",
+          "anat": "cephalopod",
+          "sum": "Keystone litho-biotic organism native to Fornorax-Cradle, adapted to 0.96g gravity.",
+          "eco": "Thrives within the 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar) envelope of Fornorax-Cradle, forming vast bio-luminescent networks that stabilize planetary climate.",
+          "sym": "Cultivated by the Fornorax Methanogens as living architectural habitats and biological resonance sensors."
+        },
+        "vista": {
+          "id": "VIS-0013",
+          "title": "The Orbital Matrioshka Rings of Fornorax-Cradle",
+          "loc": "Fornorax-Cradle · Sanctuary Sector 4",
+          "style": "Orbital Matrioshka Ring",
+          "tint": "64% Silane, 28% Argon, 8% Hydrogen (3.4 bar)",
+          "starSpec": "KIC 14469-A",
+          "elev": "238 km Span",
+          "dens": "102 Nodes / km²",
+          "type": "monolith",
+          "cap": "Fig. 13.1 — High-resolution planetary vista of The Orbital Matrioshka Rings of Fornorax-Cradle in the KIC 14469-A system.",
+          "analysis": "Built in the Orbital Matrioshka Ring style, the settlements of Fornorax-Cradle weave Photonic Fornorax Light Loom conduits into living landscapes.",
+          "sensory": "Illuminated by the warm glow of KIC 14469-A filtering through 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar), where silent gravity gliders arc between the domes."
+        }
+      },
+      "roles": [
+        {
+          "role": "being",
+          "filename": "CIV-0013-being-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. BEING — Fornorax Methanogens. Morphology verbatim: Neotenic Macro-Cephalic Cyber-Biologists. Biochemistry: Carbon-Water (Human-Kin). Anatomy and robotics: The Fornorax Methanogens design their robotic infrastructure as a living, sympathetic extension of their biosphere. Autonomous domestic orbs, atmospheric tenders, and interplanetary craft share the same Femtosecond Optical Interferometry protocol as citizens.. Show a clear representative being or distributed organism in its native context, accurate to this description. Never default a non-humanoid to humanoid."
+        },
+        {
+          "role": "world",
+          "filename": "CIV-0013-world-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. WORLD — The Orbital Matrioshka Rings of Fornorax-Cradle. Built in the Orbital Matrioshka Ring style, the settlements of Fornorax-Cradle weave Photonic Fornorax Light Loom conduits into living landscapes. Illuminated by the warm glow of KIC 14469-A filtering through 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar), where silent gravity gliders arc between the domes. Homeworld: Fornorax-Cradle. Atmosphere: 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar). Wide environmental vista; architecture and star lighting faithfully reflect the record."
+        },
+        {
+          "role": "technology",
+          "filename": "CIV-0013-technology-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. TECHNOLOGY — Photonic Fornorax Light Loom. Primary quantum & tachyon telemetry system utilized by the Fornorax Methanogens in KIC 14469-A. Couples femtosecond optical interferometry standing waves into a toroid containment geometry, achieving 98% quantum conversion efficiency with zero ecological footprint. Materials: Carbon-Water (Human-Kin) Metamaterial & Topological Superconductors. Show the named device as a clear hero subject in an appropriate environment, as fictional concept art."
+        },
+        {
+          "role": "life",
+          "filename": "CIV-0013-life-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. LIFE — Fornorax Harmonic Reef Nautilus (Myconeuron luminosa). Keystone litho-biotic organism native to Fornorax-Cradle, adapted to 0.96g gravity. Thrives within the 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar) envelope of Fornorax-Cradle, forming vast bio-luminescent networks that stabilize planetary climate. Cultivated by the Fornorax Methanogens as living architectural habitats and biological resonance sensors. Anatomy: cephalopod; typical scale: 31.8 meters. Render the named organism in habitat; preserve its distinctive anatomy and scale."
+        }
+      ]
+    },
+    {
+      "entityId": "CIV-0014",
+      "status": "artwork_pending",
+      "canonicalRecord": {
+        "i": "CIV-0014",
+        "idx": 14,
+        "n": "Lacertesca Void-Navigators",
+        "e": "Keepers of the Sub-Glacial Abyssal Rings",
+        "kinship": "84.7% Kinship Resonance · Distance 18.3 LY",
+        "star": "TOI 14782-B",
+        "sector": "Cygnus Rift · Sector 17",
+        "coords": "RA 13h 25m · DEC -18.0°",
+        "d": 18.3,
+        "kard": "Type III (Galactic)",
+        "kn": 3.22,
+        "bio": "Boron-Nitrogen",
+        "morph": "Amphibious Cetacean-Humanoid Symbiont",
+        "home": "Lacertesca-Sanctuary",
+        "g": 1,
+        "atm": "64% Silane, 28% Argon, 8% Hydrogen (3.4 bar)",
+        "gov": "Distributed Quantum-Consensus Synod",
+        "comm": "Empathic Heart-Brain Coherence & Polyphonic Speech",
+        "pop": "16 Billion Sentient Nodes",
+        "year": 2004,
+        "hue": 57,
+        "thesis": "Cataloged as Record CIV-0014 at a distance of 18.3 light-years in Cygnus Rift · Sector 17, the Lacertesca Void-Navigators represent a Type III (Galactic) civilization operating on a Boron-Nitrogen substrate. Evolving on Lacertesca-Sanctuary (1g), their Amphibious Cetacean-Humanoid Symbiont lineage integrates high-coherence consciousness with clean robotic automation.",
+        "anat": "The Lacertesca Void-Navigators design their robotic infrastructure as a living, sympathetic extension of their biosphere. Autonomous domestic orbs, atmospheric tenders, and interplanetary craft share the same Empathic Heart-Brain Coherence & Polyphonic Speech protocol as citizens.",
+        "society": "Coordinated via a Distributed Quantum-Consensus Synod, cities on Lacertesca-Sanctuary are aligned along planetary geomagnetic meridians so that architecture amplifies natural biosphere vitality.",
+        "chron": "In the 1525th solar cycle of TOI 14782-B, the Lacertesca Void-Navigators deployed the Piezoelectric Lacertesca Metric Glider, raising their Kardashev index to 3.22.",
+        "q": {
+          "t": "Matter is condensed music; when technology honors the living biosphere, a planet shines like a star in the higher dimensions.",
+          "s": "Archival Transmission CIV-0014 · TOI 14782-B"
+        },
+        "tech": {
+          "id": "TECH-0014",
+          "name": "Piezoelectric Lacertesca Metric Glider",
+          "domain": "Zero-Point & Vacuum Energy",
+          "energy": "44.48 × 10²⁵ W",
+          "freq": "19.00 THz",
+          "mat": "Boron-Nitrogen Metamaterial & Topological Superconductors",
+          "schem": "automaton",
+          "sum": "Primary zero-point & vacuum energy system utilized by the Lacertesca Void-Navigators in TOI 14782-B.",
+          "mech": "Couples empathic heart-brain coherence & polyphonic speech standing waves into a automaton containment geometry, achieving 97% quantum conversion efficiency with zero ecological footprint.",
+          "notes": "Cataloged in 2004. Exhibits coherent negative-entropy field stabilization across Lacertesca-Sanctuary.",
+          "metrics": {
+            "efficiency": 81,
+            "quantumCoherence": 89,
+            "spatialCurvature": 77,
+            "autonomyIndex": 98,
+            "durability": 85,
+            "dimensionalBleed": 93
+          }
+        },
+        "biota": {
+          "id": "BIO-0014",
+          "name": "Lacertesca Nebula-Glass Fern",
+          "sci": "Luminaria chiralis",
+          "kingdom": "Xeno-Fauna",
+          "trophic": "Boron-Nitrogen Biophotonic & Harmonic Synthesis",
+          "bio": "Boron-Nitrogen",
+          "scale": "78.8 meters",
+          "lum": "427 nm Phase-Locked Bioluminescence",
+          "anat": "medusa",
+          "sum": "Keystone xeno-fauna organism native to Lacertesca-Sanctuary, adapted to 1g gravity.",
+          "eco": "Thrives within the 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar) envelope of Lacertesca-Sanctuary, forming vast bio-luminescent networks that stabilize planetary climate.",
+          "sym": "Cultivated by the Lacertesca Void-Navigators as living architectural habitats and biological resonance sensors."
+        },
+        "vista": {
+          "id": "VIS-0014",
+          "title": "The Crystalline Fractal Spires of Lacertesca-Sanctuary",
+          "loc": "Lacertesca-Sanctuary · Sanctuary Sector 2",
+          "style": "Crystalline Fractal Spire",
+          "tint": "64% Silane, 28% Argon, 8% Hydrogen (3.4 bar)",
+          "starSpec": "TOI 14782-B",
+          "elev": "395 km Span",
+          "dens": "97 Nodes / km²",
+          "type": "orbital_ring",
+          "cap": "Fig. 14.1 — High-resolution planetary vista of The Crystalline Fractal Spires of Lacertesca-Sanctuary in the TOI 14782-B system.",
+          "analysis": "Built in the Crystalline Fractal Spire style, the settlements of Lacertesca-Sanctuary weave Piezoelectric Lacertesca Metric Glider conduits into living landscapes.",
+          "sensory": "Illuminated by the warm glow of TOI 14782-B filtering through 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar), where silent gravity gliders arc between the domes."
+        }
+      },
+      "roles": [
+        {
+          "role": "being",
+          "filename": "CIV-0014-being-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. BEING — Lacertesca Void-Navigators. Morphology verbatim: Amphibious Cetacean-Humanoid Symbiont. Biochemistry: Boron-Nitrogen. Anatomy and robotics: The Lacertesca Void-Navigators design their robotic infrastructure as a living, sympathetic extension of their biosphere. Autonomous domestic orbs, atmospheric tenders, and interplanetary craft share the same Empathic Heart-Brain Coherence & Polyphonic Speech protocol as citizens.. Show a clear representative being or distributed organism in its native context, accurate to this description. Never default a non-humanoid to humanoid."
+        },
+        {
+          "role": "world",
+          "filename": "CIV-0014-world-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. WORLD — The Crystalline Fractal Spires of Lacertesca-Sanctuary. Built in the Crystalline Fractal Spire style, the settlements of Lacertesca-Sanctuary weave Piezoelectric Lacertesca Metric Glider conduits into living landscapes. Illuminated by the warm glow of TOI 14782-B filtering through 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar), where silent gravity gliders arc between the domes. Homeworld: Lacertesca-Sanctuary. Atmosphere: 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar). Wide environmental vista; architecture and star lighting faithfully reflect the record."
+        },
+        {
+          "role": "technology",
+          "filename": "CIV-0014-technology-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. TECHNOLOGY — Piezoelectric Lacertesca Metric Glider. Primary zero-point & vacuum energy system utilized by the Lacertesca Void-Navigators in TOI 14782-B. Couples empathic heart-brain coherence & polyphonic speech standing waves into a automaton containment geometry, achieving 97% quantum conversion efficiency with zero ecological footprint. Materials: Boron-Nitrogen Metamaterial & Topological Superconductors. Show the named device as a clear hero subject in an appropriate environment, as fictional concept art."
+        },
+        {
+          "role": "life",
+          "filename": "CIV-0014-life-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. LIFE — Lacertesca Nebula-Glass Fern (Luminaria chiralis). Keystone xeno-fauna organism native to Lacertesca-Sanctuary, adapted to 1g gravity. Thrives within the 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar) envelope of Lacertesca-Sanctuary, forming vast bio-luminescent networks that stabilize planetary climate. Cultivated by the Lacertesca Void-Navigators as living architectural habitats and biological resonance sensors. Anatomy: medusa; typical scale: 78.8 meters. Render the named organism in habitat; preserve its distinctive anatomy and scale."
+        }
+      ]
+    },
+    {
+      "entityId": "CIV-0015",
+      "status": "artwork_pending",
+      "canonicalRecord": {
+        "i": "CIV-0015",
+        "idx": 15,
+        "n": "Syrion Ascendancy",
+        "e": "Weavers of the Birefringent Dyson Swarm",
+        "kinship": "84.3% Kinship Resonance · Distance 22 LY",
+        "star": "KIC 15095-B",
+        "sector": "Local Interstellar Cloud · Sol Neighborhood",
+        "coords": "RA 22h 16m · DEC -40.0°",
+        "d": 22,
+        "kard": "Type I (Planetary)",
+        "kn": 1.33,
+        "bio": "Ammonia-Chiral",
+        "morph": "Amphibious Cetacean-Humanoid Symbiont",
+        "home": "Syrion-Nexus",
+        "g": 0.91,
+        "atm": "81% Nitrogen, 17% Oxygen, 2% Neon Mist",
+        "gov": "Tri-Cameral Cybernetic Meritocracy",
+        "comm": "Femtosecond Optical Interferometry",
+        "pop": "237 Billion Sentient Nodes",
+        "year": 2012,
+        "hue": 100,
+        "thesis": "Cataloged as Record CIV-0015 at a distance of 22 light-years in Local Interstellar Cloud · Sol Neighborhood, the Syrion Ascendancy represent a Type I (Planetary) civilization operating on a Ammonia-Chiral substrate. Evolving on Syrion-Nexus (0.91g), their Amphibious Cetacean-Humanoid Symbiont lineage integrates high-coherence consciousness with clean robotic automation.",
+        "anat": "The Syrion Ascendancy design their robotic infrastructure as a living, sympathetic extension of their biosphere. Autonomous domestic orbs, atmospheric tenders, and interplanetary craft share the same Femtosecond Optical Interferometry protocol as citizens.",
+        "society": "Coordinated via a Tri-Cameral Cybernetic Meritocracy, cities on Syrion-Nexus are aligned along planetary geomagnetic meridians so that architecture amplifies natural biosphere vitality.",
+        "chron": "In the 1176th solar cycle of KIC 15095-B, the Syrion Ascendancy deployed the Photonic Syrion Swarm Automaton, raising their Kardashev index to 1.33.",
+        "q": {
+          "t": "Matter is condensed music; when technology honors the living biosphere, a planet shines like a star in the higher dimensions.",
+          "s": "Archival Transmission CIV-0015 · KIC 15095-B"
+        },
+        "tech": {
+          "id": "TECH-0015",
+          "name": "Photonic Syrion Swarm Automaton",
+          "domain": "Megastructural Engineering",
+          "energy": "130.34 × 10²⁵ W",
+          "freq": "103.42 THz",
+          "mat": "Ammonia-Chiral Metamaterial & Topological Superconductors",
+          "schem": "toroid",
+          "sum": "Primary megastructural engineering system utilized by the Syrion Ascendancy in KIC 15095-B.",
+          "mech": "Couples femtosecond optical interferometry standing waves into a toroid containment geometry, achieving 98% quantum conversion efficiency with zero ecological footprint.",
+          "notes": "Cataloged in 2012. Exhibits coherent negative-entropy field stabilization across Syrion-Nexus.",
+          "metrics": {
+            "efficiency": 98,
+            "quantumCoherence": 90,
+            "spatialCurvature": 83,
+            "autonomyIndex": 95,
+            "durability": 89,
+            "dimensionalBleed": 92
+          }
+        },
+        "biota": {
+          "id": "BIO-0015",
+          "name": "Syrion Singing Quartz Arboreal",
+          "sci": "Myconeuron luminosa",
+          "kingdom": "Aero-Planktonic",
+          "trophic": "Ammonia-Chiral Biophotonic & Harmonic Synthesis",
+          "bio": "Ammonia-Chiral",
+          "scale": "106.8 meters",
+          "lum": "548 nm Phase-Locked Bioluminescence",
+          "anat": "mycelial",
+          "sum": "Keystone aero-planktonic organism native to Syrion-Nexus, adapted to 0.91g gravity.",
+          "eco": "Thrives within the 81% Nitrogen, 17% Oxygen, 2% Neon Mist envelope of Syrion-Nexus, forming vast bio-luminescent networks that stabilize planetary climate.",
+          "sym": "Cultivated by the Syrion Ascendancy as living architectural habitats and biological resonance sensors."
+        },
+        "vista": {
+          "id": "VIS-0015",
+          "title": "The Orbital Matrioshka Rings of Syrion-Nexus",
+          "loc": "Syrion-Nexus · Sanctuary Sector 5",
+          "style": "Orbital Matrioshka Ring",
+          "tint": "81% Nitrogen, 17% Oxygen, 2% Neon Mist",
+          "starSpec": "KIC 15095-B",
+          "elev": "303 km Span",
+          "dens": "318 Nodes / km²",
+          "type": "monolith",
+          "cap": "Fig. 15.1 — High-resolution planetary vista of The Orbital Matrioshka Rings of Syrion-Nexus in the KIC 15095-B system.",
+          "analysis": "Built in the Orbital Matrioshka Ring style, the settlements of Syrion-Nexus weave Photonic Syrion Swarm Automaton conduits into living landscapes.",
+          "sensory": "Illuminated by the warm glow of KIC 15095-B filtering through 81% Nitrogen, 17% Oxygen, 2% Neon Mist, where silent gravity gliders arc between the domes."
+        }
+      },
+      "roles": [
+        {
+          "role": "being",
+          "filename": "CIV-0015-being-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. BEING — Syrion Ascendancy. Morphology verbatim: Amphibious Cetacean-Humanoid Symbiont. Biochemistry: Ammonia-Chiral. Anatomy and robotics: The Syrion Ascendancy design their robotic infrastructure as a living, sympathetic extension of their biosphere. Autonomous domestic orbs, atmospheric tenders, and interplanetary craft share the same Femtosecond Optical Interferometry protocol as citizens.. Show a clear representative being or distributed organism in its native context, accurate to this description. Never default a non-humanoid to humanoid."
+        },
+        {
+          "role": "world",
+          "filename": "CIV-0015-world-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. WORLD — The Orbital Matrioshka Rings of Syrion-Nexus. Built in the Orbital Matrioshka Ring style, the settlements of Syrion-Nexus weave Photonic Syrion Swarm Automaton conduits into living landscapes. Illuminated by the warm glow of KIC 15095-B filtering through 81% Nitrogen, 17% Oxygen, 2% Neon Mist, where silent gravity gliders arc between the domes. Homeworld: Syrion-Nexus. Atmosphere: 81% Nitrogen, 17% Oxygen, 2% Neon Mist. Wide environmental vista; architecture and star lighting faithfully reflect the record."
+        },
+        {
+          "role": "technology",
+          "filename": "CIV-0015-technology-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. TECHNOLOGY — Photonic Syrion Swarm Automaton. Primary megastructural engineering system utilized by the Syrion Ascendancy in KIC 15095-B. Couples femtosecond optical interferometry standing waves into a toroid containment geometry, achieving 98% quantum conversion efficiency with zero ecological footprint. Materials: Ammonia-Chiral Metamaterial & Topological Superconductors. Show the named device as a clear hero subject in an appropriate environment, as fictional concept art."
+        },
+        {
+          "role": "life",
+          "filename": "CIV-0015-life-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. LIFE — Syrion Singing Quartz Arboreal (Myconeuron luminosa). Keystone aero-planktonic organism native to Syrion-Nexus, adapted to 0.91g gravity. Thrives within the 81% Nitrogen, 17% Oxygen, 2% Neon Mist envelope of Syrion-Nexus, forming vast bio-luminescent networks that stabilize planetary climate. Cultivated by the Syrion Ascendancy as living architectural habitats and biological resonance sensors. Anatomy: mycelial; typical scale: 106.8 meters. Render the named organism in habitat; preserve its distinctive anatomy and scale."
+        }
+      ]
+    },
+    {
+      "entityId": "CIV-0016",
+      "status": "artwork_pending",
+      "canonicalRecord": {
+        "i": "CIV-0016",
+        "idx": 16,
+        "n": "Cygnari Lattice-Minds",
+        "e": "Keepers of the Sub-Glacial Abyssal Rings",
+        "kinship": "84% Kinship Resonance · Distance 23.7 LY",
+        "star": "TOI 15408-C",
+        "sector": "Ophiuchus Cloud Complex · Sector 14",
+        "coords": "RA 05h 23m · DEC -73.0°",
+        "d": 23.7,
+        "kard": "Type III (Galactic)",
+        "kn": 3.77,
+        "bio": "Photonic-Lattice",
+        "morph": "Distributed Mycelial-Robotic Exocortex Swarms",
+        "home": "Cygnari-Prime",
+        "g": 0.98,
+        "atm": "64% Silane, 28% Argon, 8% Hydrogen (3.4 bar)",
+        "gov": "Tri-Cameral Cybernetic Meritocracy",
+        "comm": "Quantum-Entangled Spin-Lattice Telemetry",
+        "pop": "296 Billion Sentient Nodes",
+        "year": 1989,
+        "hue": 143,
+        "thesis": "Cataloged as Record CIV-0016 at a distance of 23.7 light-years in Ophiuchus Cloud Complex · Sector 14, the Cygnari Lattice-Minds represent a Type III (Galactic) civilization operating on a Photonic-Lattice substrate. Evolving on Cygnari-Prime (0.98g), their Distributed Mycelial-Robotic Exocortex Swarms lineage integrates high-coherence consciousness with clean robotic automation.",
+        "anat": "The Cygnari Lattice-Minds design their robotic infrastructure as a living, sympathetic extension of their biosphere. Autonomous domestic orbs, atmospheric tenders, and interplanetary craft share the same Quantum-Entangled Spin-Lattice Telemetry protocol as citizens.",
+        "society": "Coordinated via a Tri-Cameral Cybernetic Meritocracy, cities on Cygnari-Prime are aligned along planetary geomagnetic meridians so that architecture amplifies natural biosphere vitality.",
+        "chron": "In the 703th solar cycle of TOI 15408-C, the Cygnari Lattice-Minds deployed the Piezoelectric Cygnari Light Loom, raising their Kardashev index to 3.77.",
+        "q": {
+          "t": "Matter is condensed music; when technology honors the living biosphere, a planet shines like a star in the higher dimensions.",
+          "s": "Archival Transmission CIV-0016 · TOI 15408-C"
+        },
+        "tech": {
+          "id": "TECH-0016",
+          "name": "Piezoelectric Cygnari Light Loom",
+          "domain": "Consciousness & Bio-Resonance",
+          "energy": "151.04 × 10²⁵ W",
+          "freq": "93.76 THz",
+          "mat": "Photonic-Lattice Metamaterial & Topological Superconductors",
+          "schem": "automaton",
+          "sum": "Primary consciousness & bio-resonance system utilized by the Cygnari Lattice-Minds in TOI 15408-C.",
+          "mech": "Couples quantum-entangled spin-lattice telemetry standing waves into a automaton containment geometry, achieving 97% quantum conversion efficiency with zero ecological footprint.",
+          "notes": "Cataloged in 1989. Exhibits coherent negative-entropy field stabilization across Cygnari-Prime.",
+          "metrics": {
+            "efficiency": 93,
+            "quantumCoherence": 89,
+            "spatialCurvature": 98,
+            "autonomyIndex": 98,
+            "durability": 84,
+            "dimensionalBleed": 70
+          }
+        },
+        "biota": {
+          "id": "BIO-0016",
+          "name": "Cygnari Bioluminescent Canopy Lotus",
+          "sci": "Aeroplankton chiralis",
+          "kingdom": "Mechano-Symbiont",
+          "trophic": "Photonic-Lattice Biophotonic & Harmonic Synthesis",
+          "bio": "Photonic-Lattice",
+          "scale": "13.8 meters",
+          "lum": "507 nm Phase-Locked Bioluminescence",
+          "anat": "arboreal",
+          "sum": "Keystone mechano-symbiont organism native to Cygnari-Prime, adapted to 0.98g gravity.",
+          "eco": "Thrives within the 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar) envelope of Cygnari-Prime, forming vast bio-luminescent networks that stabilize planetary climate.",
+          "sym": "Cultivated by the Cygnari Lattice-Minds as living architectural habitats and biological resonance sensors."
+        },
+        "vista": {
+          "id": "VIS-0016",
+          "title": "The Crystalline Fractal Spires of Cygnari-Prime",
+          "loc": "Cygnari-Prime · Sanctuary Sector 12",
+          "style": "Crystalline Fractal Spire",
+          "tint": "64% Silane, 28% Argon, 8% Hydrogen (3.4 bar)",
+          "starSpec": "TOI 15408-C",
+          "elev": "330 km Span",
+          "dens": "117 Nodes / km²",
+          "type": "dyson_swarm",
+          "cap": "Fig. 16.1 — High-resolution planetary vista of The Crystalline Fractal Spires of Cygnari-Prime in the TOI 15408-C system.",
+          "analysis": "Built in the Crystalline Fractal Spire style, the settlements of Cygnari-Prime weave Piezoelectric Cygnari Light Loom conduits into living landscapes.",
+          "sensory": "Illuminated by the warm glow of TOI 15408-C filtering through 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar), where silent gravity gliders arc between the domes."
+        }
+      },
+      "roles": [
+        {
+          "role": "being",
+          "filename": "CIV-0016-being-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. BEING — Cygnari Lattice-Minds. Morphology verbatim: Distributed Mycelial-Robotic Exocortex Swarms. Biochemistry: Photonic-Lattice. Anatomy and robotics: The Cygnari Lattice-Minds design their robotic infrastructure as a living, sympathetic extension of their biosphere. Autonomous domestic orbs, atmospheric tenders, and interplanetary craft share the same Quantum-Entangled Spin-Lattice Telemetry protocol as citizens.. Show a clear representative being or distributed organism in its native context, accurate to this description. Never default a non-humanoid to humanoid."
+        },
+        {
+          "role": "world",
+          "filename": "CIV-0016-world-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. WORLD — The Crystalline Fractal Spires of Cygnari-Prime. Built in the Crystalline Fractal Spire style, the settlements of Cygnari-Prime weave Piezoelectric Cygnari Light Loom conduits into living landscapes. Illuminated by the warm glow of TOI 15408-C filtering through 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar), where silent gravity gliders arc between the domes. Homeworld: Cygnari-Prime. Atmosphere: 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar). Wide environmental vista; architecture and star lighting faithfully reflect the record."
+        },
+        {
+          "role": "technology",
+          "filename": "CIV-0016-technology-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. TECHNOLOGY — Piezoelectric Cygnari Light Loom. Primary consciousness & bio-resonance system utilized by the Cygnari Lattice-Minds in TOI 15408-C. Couples quantum-entangled spin-lattice telemetry standing waves into a automaton containment geometry, achieving 97% quantum conversion efficiency with zero ecological footprint. Materials: Photonic-Lattice Metamaterial & Topological Superconductors. Show the named device as a clear hero subject in an appropriate environment, as fictional concept art."
+        },
+        {
+          "role": "life",
+          "filename": "CIV-0016-life-v001.jpg",
+          "prompt": "Match the existing Chronoscope pilot artwork, not a new UI style: cinematic photorealistic speculative exobiology, high-detail material surfaces, coherent natural/environmental lighting, realistic depth and scale, elegant glass/crystal/metal where specified, restrained record-specific color, 3:2 landscape, at least 768x512 pixels, no text, labels, borders, graphic overlays, watermarks or collage. Separate original image for each role; related visual atmosphere but no shared/recycled picture. Use the canonical record as creative fiction, not factual evidence. LIFE — Cygnari Bioluminescent Canopy Lotus (Aeroplankton chiralis). Keystone mechano-symbiont organism native to Cygnari-Prime, adapted to 0.98g gravity. Thrives within the 64% Silane, 28% Argon, 8% Hydrogen (3.4 bar) envelope of Cygnari-Prime, forming vast bio-luminescent networks that stabilize planetary climate. Cultivated by the Cygnari Lattice-Minds as living architectural habitats and biological resonance sensors. Anatomy: arboreal; typical scale: 13.8 meters. Render the named organism in habitat; preserve its distinctive anatomy and scale."
+        }
+      ]
+    }
+  ]
+}
