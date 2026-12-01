@@ -4,7 +4,8 @@ import { memo, useCallback, useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { describeState, type TreeNode, type VesselSpec } from "@/lib/vessel/spec";
+import { describeState, specKeyOf, VESSEL_SPEC_VERSION, type TreeNode, type VesselEvent, type VesselSpec } from "@/lib/vessel/spec";
+import { loadVesselState, saveVesselState } from "@/lib/vessel/store";
 
 /* ------------------------------------------------------------------ */
 /*  THE VESSEL RENDERER — one registry, validated specs in, living     */
@@ -18,20 +19,24 @@ export interface VesselHandlers {
   /** a button the visitor pressed — send this prompt to M.E. */
   onAct?: (prompt: string) => void;
   /** an instrument's values changed — plain sentence for M.E.'s next turn */
-  onChange?: (summary: string, specTitle?: string) => void;
+  onChange?: (summary: string, specTitle?: string, componentId?: string, value?: number | string | boolean, all?: Saved) => void;
+  /** the one canonical interaction event (carries creation + instrument ids) */
+  onEvent?: (e: VesselEvent) => void;
 }
+
+type Saved = Record<string, number | string | boolean>;
 
 const SHELL =
   "my-3 w-full max-w-full overflow-hidden rounded-[18px] border border-[color-mix(in_srgb,var(--scope-a,var(--gd,#d8b571))_28%,transparent)] bg-[color-mix(in_srgb,var(--background)_82%,var(--scope-a,var(--gd,#d8b571))_6%)] p-3.5 backdrop-blur-[2px]";
 const TITLE = "mono-label mb-2.5 text-[10px] uppercase tracking-[0.22em] text-muted-foreground";
 
-function Slider({ spec, h }: { spec: Extract<VesselSpec, { kind: "slider" }>; h: VesselHandlers }) {
+function Slider({ spec, h, saved }: { spec: Extract<VesselSpec, { kind: "slider" }>; h: VesselHandlers; saved: Saved }) {
   const [vals, setVals] = useState<Record<string, number>>(() =>
-    Object.fromEntries(spec.items.map((i) => [i.id, i.value]))
+    Object.fromEntries(spec.items.map((i) => [i.id, typeof saved[i.id] === "number" ? Math.min(i.max, Math.max(i.min, saved[i.id] as number)) : i.value]))
   );
   /* report on release, never on every pixel of the drag */
   const commit = useCallback(
-    (next: Record<string, number>) => h.onChange?.(describeState(spec, next), spec.title),
+    (next: Record<string, number>) => h.onChange?.(describeState(spec, next), spec.title, undefined, undefined, next),
     [h, spec]
   );
   return (
@@ -105,8 +110,8 @@ function Expandable({ spec }: { spec: Extract<VesselSpec, { kind: "expandable" }
   );
 }
 
-function Cards({ spec, h }: { spec: Extract<VesselSpec, { kind: "cards" }>; h: VesselHandlers }) {
-  const [sel, setSel] = useState<string | null>(null);
+function Cards({ spec, h, saved }: { spec: Extract<VesselSpec, { kind: "cards" }>; h: VesselHandlers; saved: Saved }) {
+  const [sel, setSel] = useState<string | null>(() => spec.items.find((c) => saved[c.id] === true)?.id ?? null);
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))] gap-2">
       {spec.items.map((c) => (
@@ -116,7 +121,7 @@ function Cards({ spec, h }: { spec: Extract<VesselSpec, { kind: "cards" }>; h: V
           aria-pressed={sel === c.id}
           onClick={() => {
             setSel(c.id);
-            h.onChange?.(`Chose: ${c.title}`, spec.title);
+            h.onChange?.(`Chose: ${c.title}`, spec.title, c.id, true, Object.fromEntries(spec.items.map((x) => [x.id, x.id === c.id])));
           }}
           style={c.accent ? ({ "--scope-a": c.accent } as React.CSSProperties) : undefined}
           className={cn(
@@ -174,7 +179,7 @@ function Tree({ spec, h }: { spec: Extract<VesselSpec, { kind: "tree" }>; h: Ves
   const pick = useCallback(
     (p: string[]) => {
       setPath(p);
-      h.onChange?.(`Entered: ${p.join(" › ")}`, spec.title);
+      h.onChange?.(`Entered: ${p.join(" › ")}`, spec.title, undefined, p.join(" › "));
     },
     [h, spec.title]
   );
@@ -194,8 +199,8 @@ function Tree({ spec, h }: { spec: Extract<VesselSpec, { kind: "tree" }>; h: Ves
   );
 }
 
-function Palette({ spec, h }: { spec: Extract<VesselSpec, { kind: "palette" }>; h: VesselHandlers }) {
-  const [sel, setSel] = useState<string | null>(null);
+function Palette({ spec, h, saved }: { spec: Extract<VesselSpec, { kind: "palette" }>; h: VesselHandlers; saved: Saved }) {
+  const [sel, setSel] = useState<string | null>(() => spec.colors.find((c) => saved[c.id] === true)?.id ?? null);
   return (
     <div className="flex flex-wrap gap-2.5">
       {spec.colors.map((c) => (
@@ -206,7 +211,7 @@ function Palette({ spec, h }: { spec: Extract<VesselSpec, { kind: "palette" }>; 
           aria-label={`${c.name} ${c.hex}`}
           onClick={() => {
             setSel(c.id);
-            h.onChange?.(`Chose colour: ${c.name} ${c.hex}`, spec.title);
+            h.onChange?.(`Chose colour: ${c.name} ${c.hex}`, spec.title, c.id, c.hex, Object.fromEntries(spec.colors.map((x) => [x.id, x.id === c.id])));
           }}
           className="flex flex-col items-center gap-1 text-[11px]"
         >
@@ -252,15 +257,15 @@ function Compare({ spec }: { spec: Extract<VesselSpec, { kind: "compare" }> }) {
   );
 }
 
-function VesselOne({ spec, h }: { spec: VesselSpec; h: VesselHandlers }) {
+function VesselOne({ spec, h, saved }: { spec: VesselSpec; h: VesselHandlers; saved: Saved }) {
   let body: React.ReactNode = null;
   switch (spec.kind) {
-    case "slider": body = <Slider spec={spec} h={h} />; break;
+    case "slider": body = <Slider spec={spec} h={h} saved={saved} />; break;
     case "actions": body = <Actions spec={spec} h={h} />; break;
     case "expandable": body = <Expandable spec={spec} />; break;
-    case "cards": body = <Cards spec={spec} h={h} />; break;
+    case "cards": body = <Cards spec={spec} h={h} saved={saved} />; break;
     case "tree": body = <Tree spec={spec} h={h} />; break;
-    case "palette": body = <Palette spec={spec} h={h} />; break;
+    case "palette": body = <Palette spec={spec} h={h} saved={saved} />; break;
     case "timeline": body = <Timeline spec={spec} />; break;
     case "compare": body = <Compare spec={spec} />; break;
   }
@@ -274,16 +279,33 @@ function VesselOne({ spec, h }: { spec: VesselSpec; h: VesselHandlers }) {
 
 export const VesselRenderer = memo(function VesselRenderer({
   specs,
+  creationId,
   onAct,
   onChange,
-}: { specs: VesselSpec[] } & VesselHandlers) {
-  const h = useMemo(() => ({ onAct, onChange }), [onAct, onChange]);
+  onEvent,
+}: { specs: VesselSpec[]; creationId?: string } & VesselHandlers) {
+  /* restored once per creation — local, instant, no network */
+  const stored = useMemo(() => (creationId ? loadVesselState(creationId) : {}), [creationId]);
   if (!specs.length) return null;
   return (
     <div className="w-full min-w-0">
-      {specs.map((s, i) => (
-        <VesselOne key={i} spec={s} h={h} />
-      ))}
+      {specs.map((s, i) => {
+        const key = specKeyOf(s, i);
+        const h: VesselHandlers = {
+          onAct,
+          onChange: (summary, title, componentId, value, all) => {
+            onChange?.(summary, title, componentId, value, all);
+            if (creationId) {
+              if (all) saveVesselState(creationId, key, { ...(stored[key] ?? {}), ...all });
+              onEvent?.({
+                v: VESSEL_SPEC_VERSION, creationId, specKey: key, kind: s.kind,
+                componentId, value, summary, ts: Date.now(),
+              });
+            }
+          },
+        };
+        return <VesselOne key={key} spec={s} h={h} saved={(stored[key] ?? {}) as Saved} />;
+      })}
     </div>
   );
 });

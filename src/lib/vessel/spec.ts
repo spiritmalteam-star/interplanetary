@@ -217,3 +217,45 @@ export function describeState(spec: VesselSpec, values: Record<string, number | 
   }
   return Object.entries(values).map(([k, v]) => `${k}: ${v}`).join("; ");
 }
+
+/* ================================================================== */
+/*  CONTRACT v1 — the one canonical vessel contract                    */
+/* ================================================================== */
+
+export const VESSEL_SPEC_VERSION = 1 as const;
+
+/** Catalog handed to the intelligence side: ONLY what is implemented. */
+export function vesselCatalog(): { version: number; kinds: readonly VesselKind[] } {
+  return { version: VESSEL_SPEC_VERSION, kinds: VESSEL_KINDS };
+}
+
+/** What the visitor did to an instrument — the single event shape. */
+export interface VesselEvent {
+  v: typeof VESSEL_SPEC_VERSION;
+  creationId: string;       // the evolving creation this instrument belongs to
+  specKey: string;          // stable id of the instrument inside the creation
+  kind: VesselKind;
+  componentId?: string;     // slider / card / node / colour id
+  value?: number | string | boolean;
+  summary: string;          // one plain sentence M.E. reads on its next turn
+  ts: number;
+}
+
+/** Hide protocol text from the reader while a reply is still streaming:
+ *  complete blocks vanish, and so does an unfinished one — including a
+ *  half-typed opening fence ("```ve"). */
+export function stripVesselForDisplay(text: string): string {
+  let out = text.replace(FENCE, "");
+  const open = out.indexOf("```vessel");
+  if (open !== -1) out = out.slice(0, open);
+  else {
+    const m = out.match(/`{1,3}(v(e(s(s(e(l)?)?)?)?)?)?$/);
+    if (m && m.index !== undefined && /^`{3}/.test(m[0])) out = out.slice(0, m.index);
+  }
+  return out.replace(/\n{3,}/g, "\n\n").trimEnd();
+}
+
+/** Stable key for an instrument inside a message (kind + position + title). */
+export function specKeyOf(spec: VesselSpec, index: number): string {
+  return `${spec.kind}-${index}-${(spec.title ?? "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 16)}`;
+}

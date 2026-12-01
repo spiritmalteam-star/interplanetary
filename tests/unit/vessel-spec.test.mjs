@@ -56,3 +56,21 @@ test("per-message cap", () => {
   const b = '```vessel\n{"kind":"actions","items":[{"label":"a"}]}\n```\n';
   assert.equal(extractVessel(b.repeat(9)).specs.length, LIMITS.perMessage);
 });
+
+import { stripVesselForDisplay, vesselCatalog, VESSEL_KINDS, specKeyOf } from "../../src/lib/vessel/spec.ts";
+
+test("streaming display never shows protocol text", () => {
+  assert.equal(stripVesselForDisplay("Hi\n```vessel\n{\"kind\":\"sl"), "Hi");
+  assert.equal(stripVesselForDisplay("Hi\n```ves"), "Hi");
+  assert.equal(stripVesselForDisplay("Hi\n```"), "Hi");
+  assert.equal(stripVesselForDisplay("Hi `code`"), "Hi `code`");
+  assert.equal(stripVesselForDisplay('A\n```vessel\n{"kind":"actions","items":[]}\n```\nB'), "A\n\nB".replace("\n\n", "\n\n"));
+  assert.ok(!stripVesselForDisplay("x ```vessel {").includes("vessel"));
+});
+
+test("catalog lists exactly the implemented kinds, versioned", () => {
+  const c = vesselCatalog();
+  assert.equal(c.version, 1);
+  assert.deepEqual([...c.kinds], [...VESSEL_KINDS]);
+  assert.equal(specKeyOf({ kind: "palette", title: "My Sky!", colors: [] }, 2), "palette-2-MySky");
+});
