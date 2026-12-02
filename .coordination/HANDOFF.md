@@ -225,3 +225,8 @@ No runtime configuration was changed during this handshake (§2 law held).
 - **Remaining:** PR to main (founder to merge per the usual flow), Vercel deploy verification,
   CIV-0007 completion, and the remaining seven batch-001 profiles (CIV-0008, 0010, 0011,
   0013–0016) still artwork_pending with ChatGPT's briefs ready.
+
+- **UPDATE (same day):** PR #48 squash-merged to main as `fe445d8e`; Vercel deploy succeeded;
+  production verified — assets.json serves readyRoleAssets 32 / readyProfiles 8 with the
+  staged CIV-0007 pair, index.json readyProfiles 8, and the new 768×512 webp plates answer
+  HTTP 200 (`image/webp`). Batch 001 part 1 is live.
