@@ -185,3 +185,43 @@ No runtime configuration was changed during this handshake (§2 law held).
   "Fleja" (standard: "Fjetja"). Left as founder correction targets in the log.
 - Local-verified only. Production picks the treasury up on next deploy; after it lands,
   `qa/shqip_eval.mjs https://www.reflectme.space` will walk the five cases against production.
+
+---
+
+## From Z.ai (2026-12-02 — ZAI-41, Codex batch 001 artwork ingest, issue #47)
+
+- **Task:** ingest the founder-relayed `Codex_Artwork_Batch_001.zip` (ChatGPT's contact-sheet
+  crops, handoff schema `codex-artwork-manual-handoff-v1`) into the live Chronoscope archive.
+  Starting commit `887e1644` (origin/main after protocol realign), branch
+  `agent/zai/codex-batch-001-artwork`, registry claim ZAI-41 filed before editing.
+- **Accepted (ready-registered, 8 plates):** CIV-0005 Lyran-Vegan Ancestral Seeders (being,
+  world, technology, life) and CIV-0006 Zeta Reticuli Cyber-Biologists (being, world,
+  technology, life). Live counts: readyRoleAssets 24 → 32, readyProfiles 6 → 8,
+  pendingRoleAssets 12856 → 12848. index.manifest.readyProfiles 6 → 8.
+- **Staged (2 plates):** CIV-0007 Tau Ceti Bio-Agrarians being + world — verified and on disk
+  at their canonical v001 paths, registered in the NEW additive `assets.staged` section with
+  their pending roles named (`technology`, `life`); counted nowhere until complete, exactly
+  per the handoff's partial-profile law. Next batch starts with CIV-0007 technology + life.
+- **Verification performed:** all ten supplied PNGs re-hashed (source sha256 + decoded-pixel
+  sha256 + dimensions) — all match the handoff manifest; uniqueness audited against the ENTIRE
+  live art directory (942 files, raw + pixel) and within the batch — zero collisions; each
+  image visually reviewed against ChatGPT's per-role briefs (verbatim canonical records,
+  branch `agent/chatgpt/codex-batch-001`) and the pilot style — all ten brief-faithful,
+  distinct, no text/labels/borders; canonical record names cross-checked against
+  index.json rows (mismatch would abort). One honest note: CIV-0005's life plate renders the
+  Guardian Lion-Lynx without an obvious 131 m leviathan scale cue (identity and materials
+  faithful; scale ambiguous, not contradicted) — accepted and recorded.
+- **New tool:** `tools/codex/ingest_codex_artwork_batch.py` — reviewed direct-asset importer
+  mirroring the validated uniqueness contract of `ingest_unique_profiles.py` (raw + pixel
+  fingerprints, batch and archive, abort-not-publish), WebP q85 method=4, handoff-name and
+  roster laws, completeness law (ready only for full profiles), staged-section promotion,
+  batches log entry, idempotent replay. No dependencies added (Pillow only, already present).
+- **Replaced files (recoverable in git history at `6f9cd12d`):** the ten orphaned square
+  v001 placeholder webps for CIV-0005/0006/0007 that rode the ZAI-38 whole-tree commit —
+  unregistered, unreferenced by any manifest or component (verified by search). The handoff
+  assigns the same v001 target paths; nothing reviewed was overwritten.
+- **Not touched:** canonical text fields, details chunks, Codex slide design/UI, DB, other
+  agents' untracked working files. No provider charges (founder-supplied artwork only).
+- **Remaining:** PR to main (founder to merge per the usual flow), Vercel deploy verification,
+  CIV-0007 completion, and the remaining seven batch-001 profiles (CIV-0008, 0010, 0011,
+  0013–0016) still artwork_pending with ChatGPT's briefs ready.
