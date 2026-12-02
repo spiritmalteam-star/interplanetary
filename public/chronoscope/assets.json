@@ -1,13 +1,13 @@
 {
  "schema": "chronoscope-assets-v1",
  "promptVersion": "chronoscope-v1",
- "generated": "2026-11-24T08:36:14Z",
+ "generated": "2026-12-02T07:00:31Z",
  "counts": {
   "records": 3220,
   "civilian": 3212,
   "idm": 8,
-  "readyRoleAssets": 24,
-  "pendingRoleAssets": 12856
+  "readyRoleAssets": 32,
+  "pendingRoleAssets": 12848
  },
  "legacy": {
   "quarantined": true,
@@ -255,6 +255,123 @@
    "height": 512,
    "sha256": "35d097f218e0b8e53ff2e63edec50fa63b8d46fd86ea752c6f62a9d94358d258",
    "reviewStatus": "pilot visual review passed; distinct role and profile artwork"
+  },
+  {
+   "entityId": "CIV-0005",
+   "role": "being",
+   "version": "v001",
+   "file": "CIV-0005-being-v001.webp",
+   "width": 768,
+   "height": 512,
+   "sha256": "19c7511cccacfebdc31e45211f8b5de45660231f3eef8d2b237bc33822b4369e",
+   "reviewStatus": "founder handoff batch · visual review passed against the canonical brief · pixel-audited at ingest"
+  },
+  {
+   "entityId": "CIV-0005",
+   "role": "world",
+   "version": "v001",
+   "file": "CIV-0005-world-v001.webp",
+   "width": 768,
+   "height": 512,
+   "sha256": "e1f28815cfc52947f40a451e05e33a3bbb6c76a9b13041316f2417b0ec623f9b",
+   "reviewStatus": "founder handoff batch · visual review passed against the canonical brief · pixel-audited at ingest"
+  },
+  {
+   "entityId": "CIV-0005",
+   "role": "technology",
+   "version": "v001",
+   "file": "CIV-0005-technology-v001.webp",
+   "width": 768,
+   "height": 512,
+   "sha256": "4b8d21a4bc40712135b38e0eb41998e808db7074bdd2c650ef7ca8b393bfc276",
+   "reviewStatus": "founder handoff batch · visual review passed against the canonical brief · pixel-audited at ingest"
+  },
+  {
+   "entityId": "CIV-0005",
+   "role": "life",
+   "version": "v001",
+   "file": "CIV-0005-life-v001.webp",
+   "width": 768,
+   "height": 512,
+   "sha256": "8f44c0b5ca4d462b2f61a10d6b1c791c187fef5782d5fcf2f0015d343a27f7e3",
+   "reviewStatus": "founder handoff batch · visual review passed against the canonical brief · pixel-audited at ingest"
+  },
+  {
+   "entityId": "CIV-0006",
+   "role": "being",
+   "version": "v001",
+   "file": "CIV-0006-being-v001.webp",
+   "width": 768,
+   "height": 512,
+   "sha256": "48c15bf509adb6cf57d4ecfe8d9f2bea2448df628205be519931820b621501cd",
+   "reviewStatus": "founder handoff batch · visual review passed against the canonical brief · pixel-audited at ingest"
+  },
+  {
+   "entityId": "CIV-0006",
+   "role": "world",
+   "version": "v001",
+   "file": "CIV-0006-world-v001.webp",
+   "width": 768,
+   "height": 512,
+   "sha256": "efe1aa95ed075ff589975a9ffca62496a69f41b0c9078c553c446b0c66133e82",
+   "reviewStatus": "founder handoff batch · visual review passed against the canonical brief · pixel-audited at ingest"
+  },
+  {
+   "entityId": "CIV-0006",
+   "role": "technology",
+   "version": "v001",
+   "file": "CIV-0006-technology-v001.webp",
+   "width": 768,
+   "height": 512,
+   "sha256": "c9019f8813aa4de3d2cad197c47cc06c640518c7a43d8494f32e1709778d5363",
+   "reviewStatus": "founder handoff batch · visual review passed against the canonical brief · pixel-audited at ingest"
+  },
+  {
+   "entityId": "CIV-0006",
+   "role": "life",
+   "version": "v001",
+   "file": "CIV-0006-life-v001.webp",
+   "width": 768,
+   "height": 512,
+   "sha256": "2e62c72fd2038542bf21c7c0f535a05842e6f76323b345b822f5b075db2d33ef",
+   "reviewStatus": "founder handoff batch · visual review passed against the canonical brief · pixel-audited at ingest"
+  }
+ ],
+ "staged": [
+  {
+   "entityId": "CIV-0007",
+   "role": "being",
+   "version": "v001",
+   "file": "CIV-0007-being-v001.webp",
+   "width": 768,
+   "height": 512,
+   "sha256": "bfefbf28048d9f8ba013df4cdffa75bd35ec577385261a8dea6eb9f6138215d2",
+   "reviewStatus": "founder handoff batch · visual review passed against the canonical brief · staged pending technology, life · pixel-audited at ingest"
+  },
+  {
+   "entityId": "CIV-0007",
+   "role": "world",
+   "version": "v001",
+   "file": "CIV-0007-world-v001.webp",
+   "width": 768,
+   "height": 512,
+   "sha256": "1c7236d63e3f35df659f846effaf9973e7227e95570879d83eb693c09b282716",
+   "reviewStatus": "founder handoff batch · visual review passed against the canonical brief · staged pending technology, life · pixel-audited at ingest"
+  }
+ ],
+ "batches": [
+  {
+   "source": "Codex_Artwork_Batch_001.zip — founder relay of ChatGPT contact-sheet crops (issue #47), ingested via tools/codex/ingest_codex_artwork_batch.py",
+   "ingested": "2026-12-02T07:00:31Z",
+   "profilesNew": 2,
+   "platesPublished": 8,
+   "platesStaged": 2,
+   "stagedProfiles": [
+    "CIV-0007"
+   ],
+   "platesAlreadyPresent": 0,
+   "uniquenessAudit": "raw sha256 + decoded-pixel sha256, batch and archive",
+   "binding": "handoff manifest.json — plates bound by entityId and role (source sha256 + decoded-pixel sha256 both verified before ingest)"
   }
  ]
 }
