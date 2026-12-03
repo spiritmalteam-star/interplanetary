@@ -63,7 +63,7 @@ jobs:
             for pat in "password authentication failed:wrong user or password" "no pg_hba.conf:server rejects this client/IP or SSL setting" "timeout expired:network timeout (firewall or IP allow-list)" "Connection refused:connection refused" "could not translate host name:host name does not resolve" "SSL:SSL negotiation problem" "does not exist:database or role does not exist" "invalid URI:URL is not a valid libpq URI" "invalid connection option:URL has an option libpq rejects" "too many connections:server connection limit reached"; do
               if grep -qi "${pat%%:*}" conn.err; then cls="${pat#*:}"; break; fi
             done
-            shape=$(python3 -c 'import os,re;v=os.environ["DB"];print("postgresql-uri" if re.match(r"^postgresql://",v) else "libpq-keywords" if re.search(r"\bhost=",v) else "other (no postgres scheme)")')
+            shape=$(python3 -c 'import os,re;v=os.environ["DB"];print("postgresql-uri" if re.match(r"^postgresql://",v) else "PRISMA ACCELERATE/PROXY URL (prisma+postgres://) - pg_dump cannot use it; put the DIRECT Postgres URL (POSTGRES_URL in Vercel) in the secret" if re.match(r"^prisma(\+postgres)?://",v,re.I) else "libpq-keywords" if re.search(r"\bhost=",v) else "other (no postgres scheme)")')
             hasat=$(python3 -c 'import os;print("yes" if "@" in os.environ["DB"] else "no")')
             echo "Cannot connect to the production database. Cause class: $cls | shape: $shape | has user@host part: $hasat"
             rm -f conn.err
