@@ -21,8 +21,14 @@ with sync_playwright() as p:
         pg.route("**/api/codex-chat", handle)
         r = {"w": w}
         try:
-            pg.goto(f"{base}/?fragments=0", wait_until="domcontentloaded", timeout=60000)
-            pg.wait_for_selector('[data-testid="chronoscope-speak"]', timeout=60000, state="attached")
+            pg.goto(f"{base}/?fragments=0", wait_until="networkidle", timeout=60000)
+            pg.wait_for_timeout(1500)
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(600)
+            st = pg.locator(".codex-stage").first
+            st.scroll_into_view_if_needed(timeout=15000)
+            pg.wait_for_timeout(2500)
+            pg.wait_for_selector('[data-testid="chronoscope-speak"]', timeout=30000, state="attached")
             btn = pg.locator('[data-testid="chronoscope-speak"]').first
             btn.scroll_into_view_if_needed()
             pg.screenshot(path=f"{out}/{w}-0-codex.png")
@@ -42,6 +48,7 @@ with sync_playwright() as p:
             pg.wait_for_selector('[data-testid="civ-chat"]', state="detached", timeout=5000)
             r["escape_closes"] = True
             r["calls"] = calls
+            pg.locator(".codex-stage").first.scroll_into_view_if_needed()
             det = pg.locator('[data-testid="chronoscope-details"]').first
             if det.is_visible():
                 det.click()
