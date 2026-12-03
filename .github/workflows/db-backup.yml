@@ -45,11 +45,15 @@ jobs:
           set -euo pipefail
           # normalise: libpq rejects Prisma-only URL parameters (schema, pgbouncer, ...)
           DB=$(python3 - <<'PY'
-          import os, urllib.parse as u
-          p = u.urlsplit(os.environ["DB"].strip())
-          drop = {"schema", "pgbouncer", "connection_limit", "pool_timeout", "statement_cache_size"}
-          q = [(k, v) for k, v in u.parse_qsl(p.query, keep_blank_values=True) if k.lower() not in drop]
-          print(u.urlunsplit(("postgresql" if p.scheme == "postgres" else p.scheme, p.netloc, p.path, u.urlencode(q), "")))
+          import os, re, urllib.parse as u
+          raw = os.environ["DB"].strip().strip("\"'").strip()
+          raw = re.sub(r"^(?:export\s+)?[A-Za-z_][A-Za-z0-9_]*=", "", raw).strip().strip("\"'").strip()  # pasted "DATABASE_URL=..."
+          if re.match(r"^postgres(ql)?://", raw, re.I):
+              p = u.urlsplit(raw)
+              drop = {"schema", "pgbouncer", "connection_limit", "pool_timeout", "statement_cache_size"}
+              q = [(k, v) for k, v in u.parse_qsl(p.query, keep_blank_values=True) if k.lower() not in drop]
+              raw = u.urlunsplit(("postgresql", p.netloc, p.path, u.urlencode(q), ""))
+          print(raw)
           PY
           )
           export DB
@@ -59,9 +63,9 @@ jobs:
             for pat in "password authentication failed:wrong user or password" "no pg_hba.conf:server rejects this client/IP or SSL setting" "timeout expired:network timeout (firewall or IP allow-list)" "Connection refused:connection refused" "could not translate host name:host name does not resolve" "SSL:SSL negotiation problem" "does not exist:database or role does not exist" "invalid URI:URL is not a valid libpq URI" "invalid connection option:URL has an option libpq rejects" "too many connections:server connection limit reached"; do
               if grep -qi "${pat%%:*}" conn.err; then cls="${pat#*:}"; break; fi
             done
-            scheme=$(python3 -c 'import os,urllib.parse as u;print(u.urlsplit(os.environ["DB"]).scheme)')
-            params=$(python3 -c 'import os,urllib.parse as u;print(",".join(k for k,_ in u.parse_qsl(u.urlsplit(os.environ["DB"]).query)) or "none")')
-            echo "Cannot connect to the production database. Cause class: $cls | URL scheme: $scheme | URL parameter names: $params"
+            shape=$(python3 -c 'import os,re;v=os.environ["DB"];print("postgresql-uri" if re.match(r"^postgresql://",v) else "libpq-keywords" if re.search(r"\bhost=",v) else "other (no postgres scheme)")')
+            hasat=$(python3 -c 'import os;print("yes" if "@" in os.environ["DB"] else "no")')
+            echo "Cannot connect to the production database. Cause class: $cls | shape: $shape | has user@host part: $hasat"
             rm -f conn.err
             exit 1
           fi
