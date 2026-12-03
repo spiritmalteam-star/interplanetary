@@ -7159,9 +7159,11 @@ html[data-perf="eco"] .gp-drift-slow {
 @keyframes fragOpenArt { 0%{opacity:.95;transform:scale(1.18)} 60%{opacity:.5} 100%{opacity:0;transform:scale(1)} }
 @keyframes fragBreathe { 0%,100%{opacity:.5;transform:scale(1)} 50%{opacity:.8;transform:scale(1.025)} }
 .frag-open{animation:fragOpenArt 1100ms cubic-bezier(.2,.7,.2,1) both;will-change:opacity,transform}
+.frag-atmos{opacity:.66;-webkit-mask-image:radial-gradient(ellipse 64% 72% at 50% 46%,transparent 36%,#000 96%);mask-image:radial-gradient(ellipse 64% 72% at 50% 46%,transparent 36%,#000 96%);animation:fragDrift 46s ease-in-out infinite alternate;will-change:transform}
+@keyframes fragDrift{from{transform:scale(1.04) translate3d(-.8%,-.5%,0)}to{transform:scale(1.1) translate3d(.8%,.6%,0)}}
 .frag-rim{opacity:.42;-webkit-mask-image:radial-gradient(ellipse at 50% 50%,transparent 58%,#000 100%);mask-image:radial-gradient(ellipse at 50% 50%,transparent 58%,#000 100%);animation:fragBreathe 7s ease-in-out infinite}
-[data-perf="eco"] .frag-rim,[data-hidden-tab] .frag-rim{animation:none}
-@media(prefers-reduced-motion:reduce){.frag-open{display:none}.frag-rim{animation:none}}
+[data-perf="eco"] .frag-rim,[data-hidden-tab] .frag-rim,[data-perf="eco"] .frag-atmos,[data-hidden-tab] .frag-atmos{animation:none;will-change:auto}
+@media(prefers-reduced-motion:reduce){.frag-open{display:none}.frag-rim,.frag-atmos{animation:none}}
 
 /* the Codex triptych's facets — one short entrance, once per selection */
 @keyframes facetIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
