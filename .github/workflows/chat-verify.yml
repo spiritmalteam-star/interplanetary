@@ -6,6 +6,9 @@ on:
       - 'src/app/globals.css'
       - 'qa/chat_probe.py'
       - 'qa/fragments_probe.py'
+      - 'qa/codex_probe.py'
+      - 'src/components/landing/**'
+      - 'src/app/api/codex-chat/**'
       - '.github/workflows/chat-verify.yml'
 jobs:
   verify:
@@ -47,6 +50,9 @@ jobs:
       - name: Fragments (mosaic, zoom, typing, way back)
         if: always()
         run: python qa/fragments_probe.py http://localhost:3000 captures/fragments
+      - name: Codex (speak with a civilization, triptych)
+        if: always()
+        run: python qa/codex_probe.py http://localhost:3000 captures/codex
       - name: Publish captures to qa-captures
         if: always()
         run: |

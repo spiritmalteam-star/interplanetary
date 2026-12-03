@@ -20,6 +20,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import CivilizationChat from "./CivilizationChat";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
@@ -210,6 +211,7 @@ export default function Chronoscope() {
   const [searchPage, setSearchPage] = useState(0);
   const [savedOpen, setSavedOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [civChatOpen, setCivChatOpen] = useState(false);
   const detailsScroll = useRef(0);
   const [zoomOpen, setZoomOpen] = useState(false);
 
@@ -1301,6 +1303,18 @@ export default function Chronoscope() {
                     >
                       {t("Open the full record")}
                     </button>
+                    {!isIdm && civRecord && (
+                      <button
+                        type="button"
+                        onClick={() => setCivChatOpen(true)}
+                        data-testid="chronoscope-speak"
+                        className="focus-glow inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-[12.5px] text-[var(--lp-head)] transition-colors"
+                        style={{ borderColor: `color-mix(in srgb, ${accent} 55%, var(--lp-edge))` }}
+                      >
+                        <Sparkles className="size-3.5" aria-hidden="true" style={{ color: accent }} />
+                        {t("Speak with this civilization")}
+                      </button>
+                    )}
                     {!isIdm && readyFile && (
                       <span className="mono-label text-[8.5px] tracking-[0.14em] text-[var(--lp-faint)]">
                         {t("ready artwork · unique-batch audited")}
@@ -1489,6 +1503,8 @@ export default function Chronoscope() {
               idm={idmRecord}
               accent={accent}
               artFile={readyFile}
+              beingFile={readyMap.get(`${currentId}/being`)}
+              worldFile={readyMap.get(`${currentId}/world`)}
               recordId={currentId}
               scrollRef={detailsScroll}
               onClose={() => setDetailsOpen(false)}
@@ -1497,6 +1513,15 @@ export default function Chronoscope() {
         </div>,
           document.body
         )}
+
+      {civChatOpen && civRecord && !isIdm && (
+        <CivilizationChat
+          civ={civRecord}
+          accent={accent}
+          beingFile={readyMap.get(`${currentId}/being`)}
+          onClose={() => setCivChatOpen(false)}
+        />
+      )}
 
       {/* ------------- the zoom plate — the artwork at full size ------------- */}
       <ZoomOverlay
@@ -1768,12 +1793,76 @@ function RoleContext({
 
 /* ------------------- the bounded details sheet ------------------- */
 
+/* THE TRIPTYCH — three adjacent facets of one record: the BEING's
+   portrait · the live DESCRIPTION · the WORLD. Each plate is the
+   record's own artwork when the Codex holds it; when it does not, the
+   facet says so honestly (never another record's picture standing in).
+   Desktop: three columns entering 40 ms apart, once, by transform and
+   opacity; phone: stacked and readable, nothing to swipe. */
+function CodexTriptych({
+  t,
+  civ,
+  accent,
+  beingFile,
+  worldFile,
+}: {
+  t: (s: string) => string;
+  civ: CivRecord;
+  accent: string;
+  beingFile?: string;
+  worldFile?: string;
+}) {
+  const plate = (file: string | undefined, label: string) => (
+    <figure
+      className="overflow-hidden rounded-xl border"
+      style={{ borderColor: `color-mix(in srgb, ${accent} 30%, var(--lp-edge))`, background: "color-mix(in srgb, var(--lp-deep) 88%, #0d0a16)" }}
+    >
+      {file ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/chronoscope/art/${file}`} alt={`${civ.i} — ${label}`} loading="lazy" className="block aspect-[3/2] w-full object-cover" />
+      ) : (
+        <div className="flex aspect-[3/2] w-full items-center justify-center p-4 text-center">
+          <p className="mono-label text-[9px] tracking-[0.16em] text-[var(--lp-faint)]">
+            {t("This plate is not yet illustrated in the Codex")}
+          </p>
+        </div>
+      )}
+      <figcaption className="mono-label border-t px-3 py-1.5 text-[9px] tracking-[0.2em]" style={{ color: accent, borderColor: `color-mix(in srgb, ${accent} 20%, var(--lp-edge))` }}>
+        {label}
+      </figcaption>
+    </figure>
+  );
+  const facet = "frag-facet min-w-0";
+  return (
+    <div className="grid gap-3 lg:grid-cols-3" data-testid="codex-triptych">
+      <div className={facet} style={{ animationDelay: "0ms" }}>{plate(beingFile, t("THE BEING"))}</div>
+      <div className={facet} style={{ animationDelay: "40ms" }}>
+        <div
+          className="h-full rounded-xl border p-3.5"
+          style={{ borderColor: `color-mix(in srgb, ${accent} 30%, var(--lp-edge))` }}
+        >
+          <p className="mono-label text-[9px] tracking-[0.2em]" style={{ color: accent }}>{t("THE RECORD")}</p>
+          <h3 className="mt-1 font-serif text-[18px] leading-snug text-[var(--lp-head)]">{civ.n}</h3>
+          <p className="mt-0.5 text-[12.5px] text-[var(--lp-mute)]">{civ.e}</p>
+          {civ.thesis && <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--lp-body,var(--lp-head))]">{civ.thesis}</p>}
+          <p className="mt-3 text-[11px] italic text-[var(--lp-faint)]">
+            {t("Speculative lore of the Interplanetary Codex — imagination, not established fact.")}
+          </p>
+        </div>
+      </div>
+      <div className={facet} style={{ animationDelay: "80ms" }}>{plate(worldFile, t("THE WORLD"))}</div>
+    </div>
+  );
+}
+
 function DetailsSheet({
   t,
   civ,
   idm,
   accent,
   artFile,
+  beingFile,
+  worldFile,
   recordId,
   scrollRef,
   onClose,
@@ -1782,6 +1871,9 @@ function DetailsSheet({
   civ: CivRecord | null;
   idm: IdmRecord | null;
   accent: string;
+  /** the being's and the world's own plates (when the Codex holds them) */
+  beingFile?: string;
+  worldFile?: string;
   /** the record's own artwork — shown whole at the sheet's head */
   artFile?: string;
   recordId: string;
@@ -1861,7 +1953,17 @@ function DetailsSheet({
         {/* the record's own artwork — shown WHOLE at the head: nothing
             cropped, the plate in its full proportions (its own dark
             behind it), the record reads with its face at hand */}
-        {artFile && (
+        {civ && !idm && (
+          <CodexTriptych
+            t={t}
+            key={recordId}
+            civ={civ}
+            accent={accent}
+            beingFile={beingFile}
+            worldFile={worldFile}
+          />
+        )}
+        {artFile && !civ && (
           <figure
             className="overflow-hidden rounded-2xl border"
             style={{
