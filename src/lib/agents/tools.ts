@@ -5,6 +5,7 @@ import { emitEvent, EVENT_TYPES } from "@/lib/server/events";
 import { randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
 import type { ToolContext, ToolDefinition, ToolResult } from "./types";
+import { voiceFor, tierForWorkspace, WORKSPACE_KEYS } from "./workspace-consult";
 
 /* ------------------------------------------------------------------ */
 /*  THE TOOL REGISTRY — capability contracts mapped to real services.  */
@@ -156,7 +157,7 @@ Write the finished study, 700–1100 words, in prose with small honest headings 
 }
 
 /** The workbench's own voice — one honest call to the composing model. */
-async function composeText(system: string, user: string, maxTokens: number): Promise<string | null> {
+async function composeText(system: string, user: string, maxTokens: number, tier?: "lite" | "flash"): Promise<string | null> {
   try {
     const { default: ZAI } = await import("@/lib/zai-client");
     const zai = await ZAI.create();
@@ -168,6 +169,7 @@ async function composeText(system: string, user: string, maxTokens: number): Pro
       thinking: { type: "disabled" },
       temperature: 0.75,
       max_tokens: maxTokens,
+      ...(tier ? { tier } : {}),
     });
     const text = (completion.choices?.[0]?.message?.content ?? "").trim();
     return text || null;
@@ -1305,6 +1307,32 @@ export const TOOLS: Record<string, ToolDefinition> = {
     },
   },
 
+  consult_workspace: {
+    name: "consult_workspace",
+    description:
+      "Ask one ReflectMe workspace's specialist (hyperx | quantum | healx | manifest | invent | akashic) a question and bring its answer back into this conversation. Read-only: nothing is saved or published.",
+    permission: "compose:draft",
+    idempotent: true,
+    timeoutMs: 60000,
+    validate: (input) => {
+      const err = requireFields(input, [["question", (v) => str(v, 3, 1200)]]);
+      if (err) return err;
+      if (!voiceFor(input.workspace)) return `workspace must be one of: ${WORKSPACE_KEYS.join(", ")}`;
+      return null;
+    },
+    execute: async (input) => {
+      const voice = voiceFor(input.workspace)!;
+      const question = String(input.question);
+      const text = await composeText(
+        `${voice.brief}\nYou are being consulted by Mirror Prime on a visitor's behalf. Answer directly in the visitor's language, under 350 words. Do not claim to have performed actions you did not perform.`,
+        question,
+        900,
+        tierForWorkspace(voice.key),
+      );
+      if (!text) return { ok: false, error: `${voice.label} could not answer just now.`, code: "consult_failed" };
+      return { ok: true, data: { workspace: voice.key, label: voice.label, answer: text } };
+    },
+  },
   get_task_status: {
     name: "get_task_status",
     description: "Read one of the authorizing user's own tasks: its steps, status and structured result.",

@@ -99,6 +99,7 @@ export const ME_PRIME_AGENT: AgentManifest = {
     "publish_transmission",
     "publish_creation",
     "compose_creation",
+    "consult_workspace",
     "refine_creation",
     "list_my_drafts",
     "read_own_creation",
