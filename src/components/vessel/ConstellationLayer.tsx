@@ -937,12 +937,12 @@ export const ConstellationStage = memo(function ConstellationStage({
     mirrorMode !== "pure" && !!geom && geom.nodes.length > 0;
 
   const openNode =
-    openPanel
+    openPanel && geom
       ? geom.nodes.find(
           (n) => n.entry.msgKey === openPanel.msgKey && n.ws.id === openPanel.wsId
         )
       : null;
-  const fullOpen = fullWs
+  const fullOpen = fullWs && geom
     ? geom.entries.some(
         (e) =>
           e.msgKey === fullWs.msgKey &&
@@ -1041,7 +1041,7 @@ export const ConstellationStage = memo(function ConstellationStage({
 
       {/* THE IMMERSIVE SHEET — its own layer, openable from the
           compact chips too (§6): never gated by the margins' mode */}
-      {fullOpen && fullWs && (
+      {fullOpen && fullWs && geom && (
         <CxSheet
           msgKey={fullWs.msgKey}
           wsId={fullWs.wsId}

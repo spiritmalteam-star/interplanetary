@@ -788,7 +788,7 @@ function ManifestRitual({ resonance }: { resonance: string }) {
           stream: true,
         }),
       });
-      let data: { blueprint?: MiniBlueprint; error?: string } | null = null;
+      let data = null as { blueprint?: MiniBlueprint; error?: string } | null;
       if (laneIsSse(res) && res.body) {
         let r = {
           title: "",
@@ -1103,7 +1103,7 @@ function ForgeStrike({ resonance }: { resonance: string }) {
           stream: true,
         }),
       });
-      let data: { mystery?: MiniMystery; error?: string } | null = null;
+      let data = null as { mystery?: MiniMystery; error?: string } | null;
       if (laneIsSse(res) && res.body) {
         let essence = "";
         let name = "";

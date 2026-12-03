@@ -3639,6 +3639,18 @@ export const useMirror = create<MirrorState>()((set, get) => ({
             "The coals are quiet. Rest a breath, then strike again."
         );
       }
+      /* the reply, fixed in constants: a `let` read inside the updater
+         closure loses its narrowing, and the loose fields are made
+         strings here, once */
+      const forgeText: string = data.transmission;
+      const forgeClass: string =
+        typeof data.classification === "string"
+          ? data.classification
+          : "SPIRITUAL_TRADITION";
+      const forgeAt: string =
+        typeof data.createdAt === "string"
+          ? data.createdAt
+          : new Date().toISOString();
       set((s) => ({
         forgeSession: {
           ...s.forgeSession,
@@ -3650,9 +3662,9 @@ export const useMirror = create<MirrorState>()((set, get) => ({
             {
               id: nextMessageId(),
               query,
-              text: data.transmission,
-              classification: data.classification,
-              createdAt: data.createdAt ?? new Date().toISOString(),
+              text: forgeText,
+              classification: forgeClass,
+              createdAt: forgeAt,
             },
           ],
         },
