@@ -603,6 +603,41 @@ function zaiCloudConfig(): CloudConfig | null {
   };
 }
 
+/* THE FOUNDER'S DECREE OF 3 DECEMBER 2026 — Gemini is the production
+   intelligence feeding the Mirror, and Z.ai stands behind it as the
+   fallback. This supersedes the earlier "words ride Z.ai alone" law.
+   It stays OFF until the keeper switches it on in the vault:
+     LLM_PRIMARY=gemini          the switch
+     GEMINI_API_KEY              already carried for paintings
+     GEMINI_TEXT_MODEL           the exact Gemini model id to use
+     GEMINI_FALLBACK_MODEL       optional steady rung on the same sky
+   Google's OpenAI-compatible door speaks the same chat shape the routes
+   already use, so one backend class serves it. With the switch off —
+   or the key / model missing — nothing changes: Z.ai answers as before. */
+function geminiCloudConfig(): CloudConfig | null {
+  if (process.env.LLM_PRIMARY?.trim().toLowerCase() !== "gemini") return null;
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const model = process.env.GEMINI_TEXT_MODEL?.trim();
+  if (!apiKey || !model) {
+    console.warn(
+      "[gemini] LLM_PRIMARY=gemini but GEMINI_API_KEY or GEMINI_TEXT_MODEL is missing - Z.ai answers instead"
+    );
+    return null;
+  }
+  return {
+    apiKey,
+    baseUrl: (
+      process.env.GEMINI_BASE_URL ??
+      "https://generativelanguage.googleapis.com/v1beta/openai"
+    ).replace(/\/$/, ""),
+    model,
+    steadyModel: steadyRungFor(model, process.env.GEMINI_FALLBACK_MODEL),
+    visionModel: process.env.GEMINI_VISION_MODEL?.trim() || model,
+    allowThinking: false,
+    label: "Gemini",
+  };
+}
+
 /* THE OPENAI LAW — OpenAI no longer speaks for the house's words.
    Its one remaining duty is the CALL'S OWN VOICE: the text-to-speech
    engine the live call reads aloud through (/api/tts, engine
@@ -1110,7 +1145,13 @@ function raceSlow<T>(p: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-function chainChatBackends(primary: ZAIClient, fallback: ZAIClient): ZAIClient {
+function chainChatBackends(
+  primary: ZAIClient,
+  fallback: ZAIClient,
+  /* the house voice never rides Gemini: when the words are Gemini's,
+     the voice is still the fallback's (Z.ai) */
+  audioFrom: ZAIClient = primary
+): ZAIClient {
   const withFallback = async (
     run: (sky: ZAIClient) => Promise<ChatCompletion>,
     patience: number
@@ -1147,7 +1188,7 @@ function chainChatBackends(primary: ZAIClient, fallback: ZAIClient): ZAIClient {
           : {}),
       },
     },
-    audio: primary.audio,
+    audio: audioFrom.audio,
   };
 }
 
@@ -1183,6 +1224,18 @@ export default class ZAI {
 
   private static async build(): Promise<ZAIClient> {
     const provider = resolveProvider();
+    /* Gemini first, Z.ai behind it (only when the keeper has switched
+       it on and named the model — see geminiCloudConfig) */
+    const gemini = geminiCloudConfig();
+    if (gemini) {
+      const gemSky = new CloudBackend(gemini);
+      const zaiCfg = zaiCloudConfig();
+      if (zaiCfg) {
+        const zaiSky = new CloudBackend(zaiCfg);
+        return chainChatBackends(gemSky, zaiSky, zaiSky);
+      }
+      return gemSky;
+    }
     if (provider === "zai-cloud") {
       const cfg = zaiCloudConfig();
       if (cfg) {
