@@ -10,68 +10,87 @@
 export interface AkashicPolicy {
   /** requests one visitor may make per rolling 24h */
   perUserDaily: number;
-  /** provider spend ceiling per UTC day, micro-USD; null = no ceiling set */
+  /** all visitors together, per UTC day / month — a cap that needs no price at all */
+  dailyRequestsCap: number;
+  monthlyRequestsCap: number;
+  /** provider spend ceilings (micro-USD) per UTC day / month; null = none set */
   dailyBudgetMicro: number | null;
-  /** provider spend ceiling per UTC month, micro-USD; null = no ceiling set */
   monthlyBudgetMicro: number | null;
+  /** what one request is ASSUMED to cost when no real price/usage was recorded
+      (micro-USD). Unknown cost never counts as free. */
+  assumedCostPerRequestMicro: number;
 }
 
+/* Safe defaults: public operation is never unbounded. The founder may
+   change every number (PlatformConfig key `akashic_policy`). */
 export const DEFAULT_AKASHIC_POLICY: AkashicPolicy = {
   perUserDaily: 60,
-  dailyBudgetMicro: null,
-  monthlyBudgetMicro: null,
+  dailyRequestsCap: 2_000,
+  monthlyRequestsCap: 40_000,
+  dailyBudgetMicro: 3_000_000, // $3 / day
+  monthlyBudgetMicro: 60_000_000, // $60 / month
+  assumedCostPerRequestMicro: 3_000, // $0.003 — a conservative flash-lite estimate
 };
 
 export interface AkashicUsageNow {
   userRequests24h: number;
-  /** summed estimated provider cost; null = nothing priced yet (unknown, not zero) */
-  spendTodayMicro: number | null;
-  spendMonthMicro: number | null;
+  requestsToday: number;
+  requestsMonth: number;
+  /** recorded (priced) cost, micro-USD — null/0 when none is priced */
+  pricedSpendTodayMicro: number | null;
+  pricedSpendMonthMicro: number | null;
+  /** requests with NO recorded cost — counted at the assumed price, never as free */
+  unpricedRequestsToday: number;
+  unpricedRequestsMonth: number;
 }
 
 export type AkashicVerdict =
   | { ok: true }
-  | { ok: false; reason: "user_daily" | "daily_budget" | "monthly_budget"; message: string };
+  | { ok: false; reason: "user_daily" | "daily_requests" | "monthly_requests" | "daily_budget" | "monthly_budget"; message: string };
 
-const posInt = (v: unknown, fallback: number): number =>
+const nonNeg = (v: unknown, fallback: number): number =>
   typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : fallback;
-const budget = (v: unknown): number | null =>
-  typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null;
+/** a budget may be null (explicitly none) only when the founder writes null */
+const budgetOr = (o: Record<string, unknown>, k: string, fallback: number | null): number | null => {
+  if (!(k in o)) return fallback;
+  const v = o[k];
+  if (v === null) return null;
+  return typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : fallback;
+};
 
 export function parseAkashicPolicy(raw: unknown): AkashicPolicy {
   const o = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const d = DEFAULT_AKASHIC_POLICY;
   return {
-    perUserDaily: posInt(o.perUserDaily, DEFAULT_AKASHIC_POLICY.perUserDaily),
-    dailyBudgetMicro: budget(o.dailyBudgetMicro),
-    monthlyBudgetMicro: budget(o.monthlyBudgetMicro),
+    perUserDaily: nonNeg(o.perUserDaily, d.perUserDaily),
+    dailyRequestsCap: nonNeg(o.dailyRequestsCap, d.dailyRequestsCap),
+    monthlyRequestsCap: nonNeg(o.monthlyRequestsCap, d.monthlyRequestsCap),
+    dailyBudgetMicro: budgetOr(o, "dailyBudgetMicro", d.dailyBudgetMicro),
+    monthlyBudgetMicro: budgetOr(o, "monthlyBudgetMicro", d.monthlyBudgetMicro),
+    assumedCostPerRequestMicro: nonNeg(o.assumedCostPerRequestMicro, d.assumedCostPerRequestMicro),
   };
 }
 
+const block = (reason: Exclude<AkashicVerdict, { ok: true }>["reason"], message: string): AkashicVerdict => ({ ok: false, reason, message });
+
+/** Effective spend = recorded cost + (requests without a recorded cost × the assumed price). */
+export function effectiveSpendMicro(priced: number | null, unpriced: number, assumed: number): number {
+  return (priced ?? 0) + unpriced * assumed;
+}
+
 export function evaluateAkashic(p: AkashicPolicy, u: AkashicUsageNow): AkashicVerdict {
-  if (u.userRequests24h >= p.perUserDaily) {
-    return {
-      ok: false,
-      reason: "user_daily",
-      message:
-        "Akashic is free, and its shelves keep a fair share for everyone. You have reached today's allowance — it opens again within a day.",
-    };
-  }
-  if (p.dailyBudgetMicro !== null && u.spendTodayMicro !== null && u.spendTodayMicro >= p.dailyBudgetMicro) {
-    return {
-      ok: false,
-      reason: "daily_budget",
-      message:
-        "Akashic is free, and today's shared allowance for everyone has been used. It opens again tomorrow.",
-    };
-  }
-  if (p.monthlyBudgetMicro !== null && u.spendMonthMicro !== null && u.spendMonthMicro >= p.monthlyBudgetMicro) {
-    return {
-      ok: false,
-      reason: "monthly_budget",
-      message:
-        "Akashic is free, and this month's shared allowance has been used. It opens again next month.",
-    };
-  }
+  if (u.userRequests24h >= p.perUserDaily)
+    return block("user_daily", "Akashic is free, and its shelves keep a fair share for everyone. You have reached today's allowance — it opens again within a day.");
+  if (u.requestsToday >= p.dailyRequestsCap)
+    return block("daily_requests", "Akashic is free, and today's shared allowance for everyone has been used. It opens again tomorrow.");
+  if (u.requestsMonth >= p.monthlyRequestsCap)
+    return block("monthly_requests", "Akashic is free, and this month's shared allowance has been used. It opens again next month.");
+  if (p.dailyBudgetMicro !== null &&
+      effectiveSpendMicro(u.pricedSpendTodayMicro, u.unpricedRequestsToday, p.assumedCostPerRequestMicro) >= p.dailyBudgetMicro)
+    return block("daily_budget", "Akashic is free, and today's shared allowance for everyone has been used. It opens again tomorrow.");
+  if (p.monthlyBudgetMicro !== null &&
+      effectiveSpendMicro(u.pricedSpendMonthMicro, u.unpricedRequestsMonth, p.assumedCostPerRequestMicro) >= p.monthlyBudgetMicro)
+    return block("monthly_budget", "Akashic is free, and this month's shared allowance has been used. It opens again next month.");
   return { ok: true };
 }
 
