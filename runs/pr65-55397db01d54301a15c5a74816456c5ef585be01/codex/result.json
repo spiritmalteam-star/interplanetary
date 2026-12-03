@@ -1,0 +1,20 @@
+[
+ {
+  "w": 390,
+  "stage_text": "THE CHRONOSCOPE \u00b7 AN EXOBIOLOGICAL INSTRUMENT OF DISCOVERY\n\nCIV-0012 / 3,212\n\nAethelgard Piezoelectric Silicates\n\nArchitects of the Crystalline Interferometer Spires\n\n42 LY\nType II (Stellar)\nSilicon-Silane\n\nDRAG TO TRAVEL THE PROFILES \u00b7 TOUCH A PLATE TO OPEN ITS OWN PROFILE",
+  "error": "Page.wait_for_selector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"chronoscope-speak\\\"]\")\n",
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "stage_text": "THE CHRONOSCOPE \u00b7 AN EXOBIOLOGICAL INSTRUMENT OF DISCOVERY\n\n3,212 CIVILISATIONS \u00b7 8 HYPERSPACE \u00b7 8 FULLY ILLUSTRATED\n\nCIV-0012 / 3,212\n\nAethelgard Piezoelectric Silicates\n\nArchitects of the Crystalline Interferometer Spires\n\n42 LY\nType II (Stellar)\nSilicon-Silane\n\nDRAG TO TRAVEL THE PROFILES \u00b7 TOUCH",
+  "error": "Page.wait_for_selector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"chronoscope-speak\\\"]\")\n",
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "stage_text": "THE CHRONOSCOPE \u00b7 AN EXOBIOLOGICAL INSTRUMENT OF DISCOVERY\n\n3,212 CIVILISATIONS \u00b7 8 HYPERSPACE \u00b7 8 FULLY ILLUSTRATED\n\nCIV-0001 / 3,212\n\nAlpha Centauri Apunian Hominids\n\nNearest Stellar Kin & Solar-Neighborhood Observers\n\n4 LY\nType II (Stellar)\nCarbon-Water (Human-Kin)\n\nDRAG TO TRAVEL THE PROFILES \u00b7 ",
+  "error": "Page.wait_for_selector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"chronoscope-speak\\\"]\")\n",
+  "page_errors": []
+ }
+]
