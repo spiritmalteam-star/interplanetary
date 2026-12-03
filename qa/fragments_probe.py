@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 base, out = sys.argv[1].rstrip("/"), sys.argv[2]
 os.makedirs(out, exist_ok=True)
 VIEWS = [(320, 640), (375, 812), (390, 844), (768, 1024), (1024, 768), (1440, 900)]
-PIECES = ["hyperx", "akashic", "healing"]
+PIECES = ["hyperx", "akashic", "healing", "interplanetary"]
 res = []
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -40,6 +40,16 @@ with sync_playwright() as p:
                 pg.wait_for_selector('[data-testid="fragment-back"]', timeout=5000)
                 pg.wait_for_timeout(800)
                 pg.screenshot(path=f"{out}/{w}-2-{pid}.png")
+                if pid == "interplanetary":
+                    pg.wait_for_timeout(1200)
+                    r["crystal_suggestions"] = pg.locator('[data-testid="crystal-suggestion"]').count()
+                    r["crystal_label_text_len"] = len((pg.locator('[data-testid="crystal-suggestion"]').first.inner_text() if r["crystal_suggestions"] else ""))
+                    pg.screenshot(path=f"{out}/{w}-2b-crystal-suggestions.png")
+                    tg = pg.locator('[data-testid="crystal-toggle"]').first
+                    tg.click(); pg.wait_for_timeout(300)
+                    r["normal_view_marks"] = pg.locator('[data-testid="crystal-suggestions"][data-crystal="off"]').count() > 0 or pg.locator('[data-testid="fragment-frame"][data-crystal="off"]').count() > 0
+                    pg.screenshot(path=f"{out}/{w}-2c-normal-view.png")
+                    tg.click(); pg.wait_for_timeout(300)
                 ta = pg.locator('[data-testid="portal-lens"] textarea, [data-testid="portal-lens"] input[type=text]').first
                 if ta.count():
                     ta.fill("hello")

@@ -7134,3 +7134,20 @@ html[data-perf="eco"] .gp-drift-slow {
 [data-fragments="on"] :has(> [data-testid="landing-nav-indream"]) {
   display: none !important;
 }
+
+/* THE LIVING CRYSTAL MIRROR — suggestion fragments (from the Mega V2
+   starter; sharp edges, no backdrop-filter, transform/opacity only) */
+.crystal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;min-width:0}
+@media(max-width:1199px){.crystal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:599px){.crystal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.crystal-fragment{position:relative;isolation:isolate;min-height:96px;min-width:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--scope-a,#a29bdd) 55%,#a29bdd);border-radius:6px;color:#fff;background:#252342;transition:transform 160ms ease,opacity 160ms ease}
+.crystal-fragment img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;z-index:-2}
+.crystal-fragment::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#17152cdd);z-index:-1;pointer-events:none}
+.crystal-fragment:focus-visible{outline:3px solid #77dcff;outline-offset:3px}
+.crystal-fragment:active{transform:scale(.985)}
+.crystal-fragment:disabled{opacity:.5}
+.crystal-label{display:block;padding:14px 12px;overflow-wrap:anywhere;line-height:1.4}
+.scope-exit{min-height:44px;min-width:44px;position:relative;z-index:2}
+[data-crystal="off"].crystal-grid .crystal-fragment{background:transparent;color:inherit;border-color:var(--hairline,rgba(128,128,128,.35))}
+[data-crystal="off"].crystal-grid .crystal-fragment::after{display:none}
+@media(prefers-reduced-motion:reduce){.crystal-fragment{transition:none}}
