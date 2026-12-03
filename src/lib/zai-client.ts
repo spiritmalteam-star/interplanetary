@@ -33,7 +33,7 @@
 
 import { isModelRungRefusal, steadyRungFor, isResting, RUNG_REST_MS } from "@/lib/server/model-ladder";
 import { noteServedModel, noteProviderUsage, currentAiOperation } from "@/lib/server/ai-trace";
-import { tierForOperation, type ModelTier } from "@/lib/model-allocation";
+import { tierForOperation, geminiReasoningEffort, type ModelTier } from "@/lib/model-allocation";
 import { parseProviderUsage, usageFromSseLine } from "@/lib/server/usage-parse";
 
 interface ChatParams {
@@ -804,6 +804,8 @@ class CloudBackend implements ZAIClient {
     if (this.cfg.allowThinking && params.thinking !== undefined) {
       body.thinking = params.thinking;
     }
+    const effort = geminiReasoningEffort(this.cfg.provider, model);
+    if (effort) body.reasoning_effort = effort;
 
     const res = await fetch(`${this.cfg.baseUrl}/chat/completions`, {
       method: "POST",
@@ -869,6 +871,8 @@ class CloudBackend implements ZAIClient {
           if (this.cfg.allowThinking && params.thinking !== undefined) {
             body.thinking = params.thinking;
           }
+          const effort = geminiReasoningEffort(this.cfg.provider, String(body.model ?? ""));
+          if (effort) body.reasoning_effort = effort;
           return fetch(`${this.cfg.baseUrl}/chat/completions`, {
             method: "POST",
             headers: {
@@ -1102,12 +1106,15 @@ async function atelierBackend(): Promise<ZAIClient> {
     or a quota wall, a second configured sky carries the words so the
     channel never dies. The first sky always stays the voice of the
     house; the second only catches what would otherwise be silence. */
-const FALLBACK_TRIGGER =
-  /\b429\b|too many requests|rate.?limit|quota|exceeded|\b50[034]\b|overloaded|the house is unbodied|no ai provider is configured|\b402\b|payment required|insufficient balance|no resource package|arrears|insufficient_credits|energy_exhausted|\b401\b|unauthori[sz]ed|\b403\b|forbidden/i;
+function isAbortError(err: unknown): boolean {
+  return err instanceof Error && (err.name === "AbortError" || /aborted/i.test(err.message));
+}
 
-function skyRefused(err: unknown): boolean {
-  const msg = err instanceof Error ? err.message : String(err);
-  return FALLBACK_TRIGGER.test(msg);
+function completionHasWords(c: ChatCompletion): boolean {
+  const m = c?.choices?.[0]?.message as { content?: unknown; tool_calls?: unknown[] } | undefined;
+  if (!m) return false;
+  if (Array.isArray(m.tool_calls) && m.tool_calls.length > 0) return true;
+  return typeof m.content === "string" ? m.content.trim().length > 0 : Boolean(m.content);
 }
 
 /* ---- the patient hourglass ------------------------------------------ */
@@ -1196,11 +1203,19 @@ function chainChatBackends(
        existing Z.ai assignment — no Gemini attempt, no extra cost */
     if (!(tier ?? tierForOperation(currentAiOperation()))) return run(fallback);
     try {
-      return await raceSlow(run(primary), patience);
+      const done = await raceSlow(run(primary), patience);
+      /* a sky that answers with nothing (a safety block, an empty
+         candidate) has not answered: the second sky carries the words
+         instead of the visitor meeting a 502 */
+      if (!completionHasWords(done)) return run(fallback);
+      return done;
     } catch (err) {
-      /* the slow sky falls to the second exactly like a refused one */
-      if (err === SLOW_SKY || skyRefused(err)) return run(fallback);
-      throw err;
+      /* the slow sky falls to the second exactly like a refused one.
+         Any other failure of the primary (a 400 for an unsupported
+         parameter, a blocked prompt, a 502) also falls to the second
+         — only the visitor's own cancellation is never retried. */
+      if (isAbortError(err)) throw err;
+      return run(fallback);
     }
   };
   return {

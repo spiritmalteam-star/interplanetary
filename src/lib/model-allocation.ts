@@ -82,3 +82,14 @@ export function tierForOperation(op: string | null | undefined): ModelTier | und
   if (Object.prototype.hasOwnProperty.call(active.operations, op)) return active.operations[op] ?? undefined;
   return BY_OPERATION[op];
 }
+
+/* GEMINI'S THINKING SHARES THE OUTPUT BUDGET — on the flash rung the
+   default dynamic thinking spent most of max_tokens (a measured HyperX
+   answer came back at 900 characters after 23 s). "low" is accepted by
+   Gemini 3 Flash on the OpenAI-compatible door ("minimal" is rejected
+   there); the light rung answers fast on its own and is left alone. A
+   400 for any reason falls to Z.ai, so a wrong value can never strand
+   a visitor. */
+export function geminiReasoningEffort(provider: string, model: string): "low" | undefined {
+  return provider === "gemini" && !/lite/i.test(model) ? "low" : undefined;
+}
