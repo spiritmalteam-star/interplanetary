@@ -11,6 +11,7 @@ Single list of everything only the founder can do. **Never put a secret in GitHu
 | 6 | **Refund policy review**: approve or change the proportional recovery policy (default OFF). | Founder desk → refunds | Policy is a founder decision. | No |
 | 7 | *(optional)* `STRIPE_READONLY_KEY` | Vercel env | Real Stripe fees in reconciliation. Stripe is not mandatory. | No |
 | 8 | Confirm jurisdiction and provider-sandbox payment credentials | — | Compliance for Albania | — |
+| 9 | **Akashic spending caps** (free for users, bounded for the house). Safe defaults already apply: 60 requests per visitor per day; 2,000 requests/day and 40,000/month for everyone; $3/day and $60/month estimated provider spend; unknown cost counted at an assumed $0.003 per request (never as free). Change any number by writing JSON to the PlatformConfig key `akashic_policy` (fields: `perUserDaily`, `dailyRequestsCap`, `monthlyRequestsCap`, `dailyBudgetMicro`, `monthlyBudgetMicro`, `assumedCostPerRequestMicro`; money in micro-USD). | Founder desk → platform config (or database `PlatformConfig`) | Public operation is never unbounded. | The caps limit spend; Akashic's own provider cost is founder-funded |
 
 ## Verified Gemini facts (read from ai.google.dev on 2026-12-03)
 Standard tier, USD per 1M tokens (input / output):

@@ -1,31 +1,31 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateAkashic, parseAkashicPolicy, DEFAULT_AKASHIC_POLICY } from "../../src/lib/akashic-policy-core.ts";
+import { evaluateAkashic, parseAkashicPolicy, effectiveSpendMicro, DEFAULT_AKASHIC_POLICY as D } from "../../src/lib/akashic-policy-core.ts";
 
-const u = (o = {}) => ({ userRequests24h: 0, spendTodayMicro: null, spendMonthMicro: null, ...o });
+const u = (o = {}) => ({ userRequests24h: 0, requestsToday: 0, requestsMonth: 0, pricedSpendTodayMicro: null, pricedSpendMonthMicro: null, unpricedRequestsToday: 0, unpricedRequestsMonth: 0, ...o });
 
-test("defaults: a visitor under the allowance is allowed", () => {
-  assert.equal(evaluateAkashic(DEFAULT_AKASHIC_POLICY, u({ userRequests24h: 59 })).ok, true);
+test("a visitor under every limit is allowed", () => assert.equal(evaluateAkashic(D, u({ userRequests24h: 59 })).ok, true));
+test("per-visitor allowance blocks with an honest, free-framed reason", () => {
+  const v = evaluateAkashic(D, u({ userRequests24h: 60 }));
+  assert.equal(v.reason, "user_daily"); assert.match(v.message, /free/i);
 });
-test("per-visitor allowance blocks with an honest reason", () => {
-  const v = evaluateAkashic(DEFAULT_AKASHIC_POLICY, u({ userRequests24h: 60 }));
-  assert.equal(v.ok, false); assert.equal(v.reason, "user_daily");
-  assert.match(v.message, /free/i);
+test("shared request caps need no price at all", () => {
+  assert.equal(evaluateAkashic(D, u({ requestsToday: D.dailyRequestsCap })).reason, "daily_requests");
+  assert.equal(evaluateAkashic(D, u({ requestsMonth: D.monthlyRequestsCap })).reason, "monthly_requests");
 });
-test("daily and monthly budgets block only when set and priced", () => {
-  const p = { perUserDaily: 100, dailyBudgetMicro: 5_000_000, monthlyBudgetMicro: 50_000_000 };
-  assert.equal(evaluateAkashic(p, u({ spendTodayMicro: 4_999_999 })).ok, true);
-  assert.equal(evaluateAkashic(p, u({ spendTodayMicro: 5_000_000 })).reason, "daily_budget");
-  assert.equal(evaluateAkashic(p, u({ spendMonthMicro: 50_000_000 })).reason, "monthly_budget");
+test("UNKNOWN cost is never free: unpriced requests are counted at the assumed price", () => {
+  const p = { ...D, dailyRequestsCap: 1e9, monthlyRequestsCap: 1e9, dailyBudgetMicro: 3_000_000, assumedCostPerRequestMicro: 3_000 };
+  assert.equal(evaluateAkashic(p, u({ unpricedRequestsToday: 999 })).ok, true);   // 2.997M < 3M
+  assert.equal(evaluateAkashic(p, u({ unpricedRequestsToday: 1000 })).reason, "daily_budget"); // 3.0M
+  assert.equal(effectiveSpendMicro(null, 2, 5), 10);
 });
-test("unknown spend is never treated as zero-or-over: null does not block", () => {
-  const p = { perUserDaily: 100, dailyBudgetMicro: 1, monthlyBudgetMicro: 1 };
-  assert.equal(evaluateAkashic(p, u()).ok, true);
+test("priced and unpriced spend add together", () => {
+  const p = { ...D, dailyRequestsCap: 1e9, dailyBudgetMicro: 10_000 };
+  assert.equal(evaluateAkashic(p, u({ pricedSpendTodayMicro: 7_000, unpricedRequestsToday: 1 })).reason, "daily_budget"); // 7000 + 3000
 });
-test("no budgets set means no budget block", () => {
-  assert.equal(evaluateAkashic({ perUserDaily: 10, dailyBudgetMicro: null, monthlyBudgetMicro: null }, u({ spendTodayMicro: 1e12 })).ok, true);
-});
-test("policy parsing is defensive", () => {
-  assert.deepEqual(parseAkashicPolicy(null), DEFAULT_AKASHIC_POLICY);
-  assert.deepEqual(parseAkashicPolicy({ perUserDaily: -5, dailyBudgetMicro: "x", monthlyBudgetMicro: 7.9 }), { perUserDaily: 60, dailyBudgetMicro: null, monthlyBudgetMicro: 7 });
+test("a null budget only when the founder explicitly writes null; defaults are bounded", () => {
+  assert.notEqual(parseAkashicPolicy({}).dailyBudgetMicro, null);
+  assert.equal(parseAkashicPolicy({ dailyBudgetMicro: null }).dailyBudgetMicro, null);
+  assert.deepEqual(parseAkashicPolicy(null), D);
+  assert.equal(parseAkashicPolicy({ perUserDaily: -5 }).perUserDaily, D.perUserDaily);
 });
