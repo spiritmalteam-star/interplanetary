@@ -35,6 +35,7 @@ import { ensureVisitorProvisions } from "@/lib/server/workspace";
 import { resolveProvider } from "@/lib/zai-client";
 import {
   lastServedModelOf,
+  lastServedProviderOf,
   runWithAiTrace,
 } from "@/lib/server/ai-trace";
 
@@ -594,8 +595,10 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
          whose rung declares itself while the body flows — is still
          witnessed completely inside after(), once the stream is done. */
       const latencyMs = Date.now() - started;
-      const providerName = resolveProvider();
       after(() => {
+        /* the provider that truly answered (Gemini or its Z.ai fallback);
+           the configured default only when no rung named itself */
+        const providerName = lastServedProviderOf(traceState) ?? resolveProvider();
         const finalModel = lastServedModelOf(traceState);
         /* THE STRUCTURED LINE — one honest, secret-free sentence per
            served door: traceable by requestId, measurable by latency,

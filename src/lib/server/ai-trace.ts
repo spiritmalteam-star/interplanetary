@@ -19,6 +19,8 @@ import type { ParsedUsage } from "@/lib/server/usage-parse";
 export interface AiTraceState {
   /** every model rung that answered inside this request, in order */
   servedModels: string[];
+  /** the provider that answered each rung above, aligned by index ("" = unnamed) */
+  servedProviders: string[];
   /** provider-REPORTED usage, summed over every answered call (null until one reports) */
   usage: ParsedUsage | null;
 }
@@ -34,7 +36,7 @@ const aiTraceStorage = new AsyncLocalStorage<AiTraceState>();
 export async function runWithAiTrace<T>(
   fn: () => Promise<T>
 ): Promise<{ result: T; state: AiTraceState }> {
-  const state: AiTraceState = { servedModels: [], usage: null };
+  const state: AiTraceState = { servedModels: [], servedProviders: [], usage: null };
   const result = await aiTraceStorage.run(state, fn);
   return { result, state };
 }
@@ -42,11 +44,15 @@ export async function runWithAiTrace<T>(
 /** The bridge calls this the moment a rung actually answered (an ok
     response), with the model name that served it. Safe to call from
     anywhere; outside a trace scope it is a quiet no-op. */
-export function noteServedModel(model: string | null | undefined): void {
+export function noteServedModel(
+  model: string | null | undefined,
+  provider?: string
+): void {
   if (!model) return;
   const state = aiTraceStorage.getStore();
   if (!state) return;
   state.servedModels.push(model.slice(0, 80));
+  state.servedProviders.push((provider ?? "").slice(0, 24));
 }
 
 /** The last model that answered inside the current request — the one
@@ -88,4 +94,12 @@ export function noteProviderUsage(u: ParsedUsage | null): void {
         reasoningTokens: add(cur.reasoningTokens, u.reasoningTokens),
       }
     : { ...u };
+}
+
+/** The provider that carried the final words ("" / null when unnamed) —
+    the meter writes THIS on the usage row, so a Gemini answer is priced
+    as Gemini and a Z.ai fallback as Z.ai, never by the configured default. */
+export function lastServedProviderOf(state: AiTraceState | null): string | null {
+  const last = state?.servedProviders[state.servedProviders.length - 1];
+  return last ? last : null;
 }

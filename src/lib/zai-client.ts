@@ -40,6 +40,10 @@ interface ChatParams {
   thinking?: unknown;
   max_tokens?: number;
   temperature?: number;
+  /** the weight of the ask: "light" (live miniature, tiny replies) or
+      "deep" (HyperX discoveries) pick the matching Gemini rung when one
+      is configured; unset rides the standard rung. Never sent upstream. */
+  tier?: "light" | "standard" | "deep";
   [key: string]: unknown;
 }
 
@@ -580,6 +584,11 @@ interface CloudConfig {
   allowThinking?: boolean;
   /** Human name used in error messages. */
   label: string;
+  /** the provider's own key for the witness and the price table */
+  provider: "zai-cloud" | "gemini";
+  /** optional rungs for the lighter and the deeper ask (same sky, same key) */
+  lightModel?: string;
+  deepModel?: string;
 }
 
 const CLOUD_TIMEOUT_MS = 300_000;
@@ -600,6 +609,7 @@ function zaiCloudConfig(): CloudConfig | null {
     visionModel: process.env.ZAI_VISION_MODEL ?? "glm-4.6v",
     allowThinking: true,
     label: "Z.ai",
+    provider: "zai-cloud",
   };
 }
 
@@ -635,6 +645,9 @@ function geminiCloudConfig(): CloudConfig | null {
     visionModel: process.env.GEMINI_VISION_MODEL?.trim() || model,
     allowThinking: false,
     label: "Gemini",
+    provider: "gemini",
+    lightModel: process.env.GEMINI_LIGHT_MODEL?.trim() || undefined,
+    deepModel: process.env.GEMINI_DEEP_MODEL?.trim() || undefined,
   };
 }
 
@@ -737,12 +750,29 @@ class CloudBackend implements ZAIClient {
   /* rungs this process has seen refused (model -> rests until) */
   private static resting = new Map<string, number>();
 
+  /* the rung that matches the ask's weight (only Gemini carries tiers) */
+  private modelFor(params: ChatParams): string {
+    const m =
+      params.tier === "light"
+        ? this.cfg.lightModel
+        : params.tier === "deep"
+          ? this.cfg.deepModel
+          : undefined;
+    return m ?? this.cfg.model;
+  }
+
   private async complete(
     params: ChatParams,
     modelOverride?: string
   ): Promise<ChatCompletion> {
-    const lead = modelOverride ?? this.cfg.model;
-    const steady = modelOverride ? undefined : this.cfg.steadyModel;
+    const lead = modelOverride ?? this.modelFor(params);
+    /* a tiered rung that is refused falls to the standard rung; the
+       standard rung falls to its own steady rung */
+    const steady = modelOverride
+      ? undefined
+      : lead !== this.cfg.model
+        ? this.cfg.model
+        : this.cfg.steadyModel;
     if (!steady) return this.completeOnce(params, lead);
     if (isResting(CloudBackend.resting, lead, Date.now())) {
       return this.completeOnce(params, steady);
@@ -795,7 +825,7 @@ class CloudBackend implements ZAIClient {
     /* THE WITNESS'S MEMORY — the rung that answered is named (the sky's
        own word when it speaks it, the requested rung otherwise) so the
        meter can record which approved model served this request */
-    noteServedModel(completion.model ?? model);
+    noteServedModel(completion.model ?? model, this.cfg.provider);
     noteProviderUsage(parseProviderUsage(completion.usage));
     return completion;
   }
@@ -821,7 +851,7 @@ class CloudBackend implements ZAIClient {
          refuses to open; once the stream runs, it is never retried
          (a mid-flight storm is the route's own weather). */
       createStream: async (params: ChatParams): Promise<Response> => {
-        const run = (model: string = this.cfg.model) => {
+        const run = (model: string = this.modelFor(params)) => {
           const body: Record<string, unknown> = {
             model,
             messages: params.messages,
@@ -881,7 +911,7 @@ class CloudBackend implements ZAIClient {
             `${this.cfg.label} stream ${res.status}: ${detail}`
           );
         }
-        noteServedModel(servedRung);
+        noteServedModel(servedRung, this.cfg.provider);
         return tapResponseUsage(res);
       },
     },
@@ -904,6 +934,7 @@ class CloudBackend implements ZAIClient {
           model: this.cfg.model,
           allowThinking: false,
           label: "Z.ai",
+          provider: "zai-cloud",
         })
       );
     if (engines.length === 0)
