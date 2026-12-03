@@ -25,10 +25,20 @@ async function call(b) {
   log.push({ rawLen: j.rawLen, finish: j.finish, words: j.metrics?.words, task: j.task, arm: j.arm, provider: j.provider, model: j.model, latencyMs: j.latencyMs, inputChars: j.inputChars, usage: j.usage, providerCostMicroUsd: j.providerCostMicroUsd, shadowPriceMicroUsd: j.shadowPriceMicroUsd, shadowMicroCredits: j.shadowMicroCredits });
   return j;
 }
-const arms = ["A", "B", "C"]; const gens = {}; const recall = {}; const judged = []; let judgeFails = 0;
+const arms = ["A", "B", "C"]; const gens = {};
+// STEP 0 — the model writes its own bible entries and thread (as the Mirror writes its ledger); both arms use them
+const per = 6, units = []; let thread = "";
 try {
-  for (let t = 0; t < trials; t++) for (const arm of arms) gens[`${arm}${t}`] = await call({ task: "gen", arm, pages, intention, maxTokens: 700 });
-  for (const arm of arms) { recall[arm] = []; for (const p of probes) recall[arm].push((await call({ task: "recall", arm, pages, intention, question: p.q })).text ?? ""); }
+  for (let i = 0; i < pages.length; i += per) {
+    const j = await call({ task: "summarize", chunk: pages.slice(i, i + per).join(" ").slice(0, 7000) });
+    units.push({ title: `Pages ${i + 1}–${Math.min(pages.length, i + per)}`, summary: (j.text || "").slice(0, 420), ref: `pp.${i + 1}-${Math.min(pages.length, i + per)}` });
+  }
+  thread = ((await call({ task: "thread", summaries: units.map((u) => u.summary) })).text || "").slice(0, 900);
+} catch (e) { log.push({ stopped: "summarize: " + String(e.message || e) }); }
+const shared = { pages, intention, units, thread, thinking: "off" }; const recall = {}; const judged = []; let judgeFails = 0;
+try {
+  for (let t = 0; t < trials; t++) for (const arm of arms) gens[`${arm}${t}`] = await call({ task: "gen", arm, ...shared, maxTokens: 1100 });
+  for (const arm of arms) { recall[arm] = []; for (const p of probes) recall[arm].push((await call({ task: "recall", arm, ...shared, question: p.q })).text ?? ""); }
   const prior = pages.slice(-2).join("\n\n");
   for (const other of ["B", "C"]) for (let t = 0; t < trials; t++) {
     const flip = (t + other.charCodeAt(0)) % 2 === 0; // randomised position, deterministic
@@ -71,4 +81,4 @@ const servedBy = [...new Set(log.filter((l) => l.provider).map((l) => `${l.provi
 const result = { servedBy, calls, totalProviderCostMicroUsd: spent, budgetMicroUsd: budget, byArm, judgeSummary, note: "Quality is a model-judged proxy (blind, position-randomised) from the same provider; recall uses regex on answers; summaries/thread are extractive stand-ins for the Mirror's own model-written ones. TTFT is not measured by this door.", log };
 fs.writeFileSync(`${out}/result.json`, JSON.stringify(result, null, 1));
 fs.writeFileSync(`${out}/samples.json`, JSON.stringify(Object.fromEntries(Object.entries(gens).map(([k, v]) => [k, v.text])), null, 1));
-console.log(JSON.stringify({ servedBy, calls, totalProviderCostMicroUsd: spent, judgeFails, stopped: log.find((l) => l.stopped)?.stopped ?? null, byArm, judgeSummary, firstCalls: log.slice(0, 3) }, null, 1));
+console.log(JSON.stringify({ unitsBuilt: units.length, threadWords: thread.split(/\s+/).length, servedBy, calls, totalProviderCostMicroUsd: spent, judgeFails, stopped: log.find((l) => l.stopped)?.stopped ?? null, byArm, judgeSummary, firstCalls: log.slice(0, 3) }, null, 1));

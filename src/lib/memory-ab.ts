@@ -43,6 +43,15 @@ export function chunkPages(pages: string[], per = 6): string[] {
   return out;
 }
 
+export interface UnitIn { title: string; summary: string; ref?: string }
+/** The faithful arm: units written by the model itself (as the Mirror writes its own ledger). */
+export function buildMemoryFromUnits(units: UnitIn[], intention: string): JourneyMemory {
+  let m = createMemory("book", intention);
+  units.slice(0, 40).forEach((u, i) => { m = closeUnit(m, { id: `c${i}`, title: u.title, summary: u.summary, ref: u.ref }, i); });
+  const last = units[units.length - 1];
+  return last ? setState(m, last.summary) : m;
+}
+
 export function buildMemoryFromPages(pages: string[], intention: string, per = 6): JourneyMemory {
   const chunks = chunkPages(pages, per);
   let m = createMemory("book", intention);
@@ -69,9 +78,9 @@ export function windowText(pages: string[]): string {
 
 export const SYSTEM = "You are the author of this book. Continue it in exactly its own voice. Write only the story's prose — no headings, no commentary.";
 
-export function contextFor(arm: Arm, pages: string[], intention: string, query: string, memory: JourneyMemory): string {
+export function contextFor(arm: Arm, pages: string[], intention: string, query: string, memory: JourneyMemory, thread?: string): string {
   const parts: string[] = [`THE VISITOR'S INTENTION: ${intention}`];
-  if (arm === "A" || arm === "B") parts.push(`THE THREAD (your own memory of the volume): ${baselineThread(pages)}`);
+  if (arm === "A" || arm === "B") parts.push(`THE THREAD (your own memory of the volume): ${thread && thread.trim() ? thread.trim().slice(0, 900) : baselineThread(pages)}`);
   if (arm === "B") parts.push(retrieve(memory, query, 1500).block);
   if (arm === "C") parts.push(retrieve(memory, query, 1800).block);
   parts.push(`THE PAGES JUST READ:\n"""${windowText(pages)}"""`);
@@ -116,3 +125,6 @@ export function parseJudge(raw: string): { X: Record<string, number>; Y: Record<
     return null;
   }
 }
+
+export const summarizePrompt = (chunk: string) => `Summarize these pages for a story bible in at most 70 words: who appears, concrete facts about people, objects and abilities (what each IS, what it DOES, who someone WAS), and what changed. Plain sentences, no commentary.\n\n"""${chunk}"""`;
+export const threadPrompt = (summaries: string[]) => `Compress this chapter-by-chapter record into ONE living thread of at most 130 words: who the characters are, the key objects and what they do, what has changed, what remains open.\n\n${summaries.map((s, i) => `${i + 1}. ${s}`).join("\n")}`;

@@ -5,7 +5,7 @@ import { runWithAiTrace, lastServedModelOf, lastServedProviderOf } from "@/lib/s
 import { activePrice } from "@/lib/server/provider-prices";
 import { costMicro } from "@/lib/server/usage-parse";
 import { quoteOperation } from "@/lib/economics-core";
-import { ARMS, SYSTEM, buildMemoryFromPages, contextFor, genPrompt, recallPrompt, judgePrompt, parseJudge, genMetrics, type Arm } from "@/lib/memory-ab";
+import { ARMS, SYSTEM, buildMemoryFromPages, buildMemoryFromUnits, summarizePrompt, threadPrompt, contextFor, genPrompt, recallPrompt, judgePrompt, parseJudge, genMetrics, type Arm } from "@/lib/memory-ab";
 
 /* THE CONTROLLED COMPARISON DOOR — internal, off by default.
    It exists so the memory mechanism can be measured on the deployment's
@@ -37,19 +37,29 @@ export async function POST(req: NextRequest) {
   if (++calls > MAX_CALLS) return NextResponse.json({ error: "call ceiling reached on this instance" }, { status: 429 });
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ error: "bad body" }, { status: 400 });
-  const task = body.task as "gen" | "recall" | "judge";
+  const task = body.task as "gen" | "recall" | "judge" | "summarize" | "thread";
   const arm = ARMS.find((a) => a === body.arm) as Arm | undefined;
   const pages = pagesOf(body.pages);
   const intention = str(body.intention, 400);
-  const maxTokens = Math.min(800, Math.max(40, Math.round(Number(body.maxTokens) || 700)));
+  const maxTokens = Math.min(1200, Math.max(40, Math.round(Number(body.maxTokens) || 700)));
 
   let user = "";
   let system = SYSTEM;
-  if (task === "gen" || task === "recall") {
+  if (task === "summarize") {
+    user = summarizePrompt(str(body.chunk, 7000));
+    system = "You write compact story-bible entries.";
+  } else if (task === "thread") {
+    const sums = Array.isArray(body.summaries) ? body.summaries.slice(0, 40).map((x: unknown) => str(x, 500)) : [];
+    user = threadPrompt(sums);
+    system = "You write compact story-bible entries.";
+  } else if (task === "gen" || task === "recall") {
     if (!arm || pages.length < 4) return NextResponse.json({ error: "arm and pages required" }, { status: 400 });
     const q = task === "recall" ? str(body.question, 300) : "the next two pages of this story";
-    const mem = buildMemoryFromPages(pages, intention);
-    const ctx = contextFor(arm, pages, intention, q, mem);
+    const unitsIn = Array.isArray(body.units)
+      ? body.units.slice(0, 40).map((u: any) => ({ title: str(u?.title, 80), summary: str(u?.summary, 420), ref: u?.ref ? str(u.ref, 60) : undefined }))
+      : null;
+    const mem = unitsIn?.length ? buildMemoryFromUnits(unitsIn, intention) : buildMemoryFromPages(pages, intention);
+    const ctx = contextFor(arm, pages, intention, q, mem, typeof body.thread === "string" ? body.thread : undefined);
     user = task === "gen" ? genPrompt(ctx) : recallPrompt(ctx, q);
     if (task === "recall") system = "You answer questions about a book strictly from the supplied context.";
   } else if (task === "judge") {
@@ -65,11 +75,11 @@ export async function POST(req: NextRequest) {
       return zai.chat.completions.create({
         messages: [{ role: "system", content: system }, { role: "user", content: user }],
         temperature: task === "judge" ? 0 : task === "recall" ? 0.2 : 0.8,
-        max_tokens: task === "judge" ? 320 : task === "recall" ? 160 : maxTokens,
+        max_tokens: task === "judge" ? 320 : task === "recall" ? 160 : task === "summarize" ? 200 : task === "thread" ? 260 : maxTokens,
         /* the short tasks must not spend their whole budget thinking —
            the first live run returned empty answers (reasoning ate the
            cap); generation keeps the model's own default, as in the book */
-        ...(task === "gen" ? {} : { thinking: { type: "disabled" } }),
+        ...(task === "gen" && body.thinking !== "off" ? {} : { thinking: { type: "disabled" } }),
       });
     }, "memory_ab");
     const text = String(result.choices?.[0]?.message?.content ?? "").trim();
