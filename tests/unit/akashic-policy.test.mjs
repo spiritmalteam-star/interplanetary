@@ -29,3 +29,13 @@ test("a null budget only when the founder explicitly writes null; defaults are b
   assert.deepEqual(parseAkashicPolicy(null), D);
   assert.equal(parseAkashicPolicy({ perUserDaily: -5 }).perUserDaily, D.perUserDaily);
 });
+
+import { AKASHIC_HOLD_OPERATION, AKASHIC_UNAVAILABLE_MESSAGE } from "../../src/lib/akashic-policy-core.ts";
+test("a reservation hold is unpriced, so it counts at the assumed price (never free)", () => {
+  const p = { ...D, dailyRequestsCap: 1e9, monthlyRequestsCap: 1e9, dailyBudgetMicro: 6_000, assumedCostPerRequestMicro: 3_000 };
+  assert.equal(AKASHIC_HOLD_OPERATION, "akashic_hold");
+  // two concurrent holds already fill a 6,000 budget → the third is refused
+  assert.equal(evaluateAkashic(p, u({ unpricedRequestsToday: 1 })).ok, true);
+  assert.equal(evaluateAkashic(p, u({ unpricedRequestsToday: 2 })).reason, "daily_budget");
+});
+test("the unavailable message is transparent and says Akashic stays free", () => assert.match(AKASHIC_UNAVAILABLE_MESSAGE, /free/i));

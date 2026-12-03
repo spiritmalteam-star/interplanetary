@@ -16,3 +16,17 @@ test("unassigned workspaces keep their existing provider (no tier)", () => {
   for (const m of ["interplanetary", "healing", "artx", "unknown", "", null, undefined]) assert.equal(tierForMode(m), undefined, String(m));
   for (const o of ["transmission", "poem", "music", "tts", "visualize", "light_codes", "artx", "remedy", null]) assert.equal(tierForOperation(o), undefined, String(o));
 });
+
+import { parseAllocationOverrides, setAllocationOverrides, NO_OVERRIDES } from "../../src/lib/model-allocation.ts";
+test("founder overrides win, bad entries are ignored, defaults return when cleared", () => {
+  const o = parseAllocationOverrides({ modes: { hyperx: "lite", quantum: "zai", mirror: "gpt-9", "BAD KEY": "flash" }, operations: { dream_book: null } });
+  assert.deepEqual(o.modes, { hyperx: "lite", quantum: null });
+  setAllocationOverrides(o);
+  assert.equal(tierForMode("hyperx"), "lite");
+  assert.equal(tierForMode("quantum"), undefined); // pinned to Z.ai
+  assert.equal(tierForMode("mirror"), "lite");      // invalid override ignored
+  assert.equal(tierForOperation("dream_book"), undefined);
+  setAllocationOverrides(NO_OVERRIDES);
+  assert.equal(tierForMode("hyperx"), "flash");
+  assert.deepEqual(parseAllocationOverrides("junk"), NO_OVERRIDES);
+});

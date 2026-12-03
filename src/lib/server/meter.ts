@@ -18,7 +18,8 @@ import { costOf } from "@/lib/server/costs";
 import { creditsEnforced, spendCredits } from "@/lib/server/credits";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { AKASHIC_OPERATIONS } from "@/lib/akashic-policy-core";
-import { checkAkashicAllowance } from "@/lib/server/akashic-policy";
+import { reserveAkashic, releaseAkashicHold } from "@/lib/server/akashic-policy";
+import { refreshAllocationOverrides } from "@/lib/server/model-allocation-config";
 import { anonBirthGift } from "@/lib/server/anon-gift";
 import { recordUsage } from "@/lib/server/usage";
 import { depthKeyOf, perPageCredits } from "@/lib/book-pricing";
@@ -187,10 +188,12 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
     let extraCost = 0;
     let walletLedgerId: string | null = null;
     let walletSpent = 0;
+    let akashicHold: string | null = null;
 
     try {
       visitor = await resolveVisitor(req);
       userId = visitor.user.id;
+      await refreshAllocationOverrides();
 
       /* Some worlds resolve their own visitor to lay transmissions in the
          library. When the meter just minted a fresh anonymous identity,
@@ -251,7 +254,7 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
          the founder's per-visitor allowance and shared budgets speak
          honestly here, before any provider is asked */
       if (AKASHIC_OPERATIONS.has(operation)) {
-        const verdict = await checkAkashicAllowance(userId);
+        const verdict = await reserveAkashic(userId);
         if (!verdict.ok) {
           await recordUsage({
             userId,
@@ -265,11 +268,14 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
           return withAnonCookie(
             NextResponse.json(
               { error: verdict.message, limit: verdict.reason },
-              { status: 429, headers: { "retry-after": "3600" } }
+              verdict.reason === "unavailable"
+                ? { status: 503, headers: { "retry-after": "300" } }
+                : { status: 429, headers: { "retry-after": "3600" } }
             ),
             visitor
           );
         }
+        akashicHold = verdict.holdId ?? null;
       }
 
       const ctx: MeterContext = {
@@ -566,6 +572,11 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
         operation
       );
       const servedModel = lastServedModelOf(traceState);
+      if (akashicHold) {
+        const hold = akashicHold;
+        akashicHold = null;
+        after(() => releaseAkashicHold(hold));
+      }
 
       /* a stumbling door gives the light back — any 4xx/5xx refunds.
          THE REFUND RIDES AFTER THE ANSWER — `after` keeps the promise
@@ -690,6 +701,7 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
       /* the handler itself fell — the meter keeps the door standing,
          and the wallet's pre-execution draw goes back to its owner */
       console.error(`[meter:${operation}] handler failed [requestId=${requestId}]:`, err);
+      if (akashicHold) await releaseAkashicHold(akashicHold);
       if (walletLedgerId) {
         const failLedger = walletLedgerId;
         after(() =>
