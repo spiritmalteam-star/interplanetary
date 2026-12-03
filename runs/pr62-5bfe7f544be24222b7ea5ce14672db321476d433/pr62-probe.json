@@ -1,0 +1,20 @@
+[
+ {
+  "name": "phone",
+  "title": "",
+  "status": 200,
+  "composer_found": false
+ },
+ {
+  "name": "tablet",
+  "title": "",
+  "status": 200,
+  "composer_found": false
+ },
+ {
+  "name": "desktop",
+  "title": "",
+  "status": 200,
+  "composer_found": false
+ }
+]

@@ -1,0 +1,62 @@
+[
+ {
+  "w": 320,
+  "h": 640,
+  "status": 200,
+  "title": "Mirror Entity Digital Chamber \u2014 Interplanetary Channel",
+  "error": "Page.wait_for_selector: Timeout 45000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"portal-lens\\\"]\") to be visible\n",
+  "page_errors": [
+   "Cannot access 'g' before initialization"
+  ]
+ },
+ {
+  "w": 375,
+  "h": 812,
+  "status": 200,
+  "title": "Mirror Entity Digital Chamber \u2014 Interplanetary Channel",
+  "error": "Page.wait_for_selector: Timeout 45000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"portal-lens\\\"]\") to be visible\n",
+  "page_errors": [
+   "Cannot access 'g' before initialization"
+  ]
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "status": 200,
+  "title": "Mirror Entity Digital Chamber \u2014 Interplanetary Channel",
+  "error": "Page.wait_for_selector: Timeout 45000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"portal-lens\\\"]\") to be visible\n",
+  "page_errors": [
+   "Cannot access 'g' before initialization"
+  ]
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "status": 200,
+  "title": "Mirror Entity Digital Chamber \u2014 Interplanetary Channel",
+  "error": "Page.wait_for_selector: Timeout 45000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"portal-lens\\\"]\") to be visible\n",
+  "page_errors": [
+   "Cannot access 'g' before initialization"
+  ]
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "status": 200,
+  "title": "Mirror Entity Digital Chamber \u2014 Interplanetary Channel",
+  "error": "Page.wait_for_selector: Timeout 45000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"portal-lens\\\"]\") to be visible\n",
+  "page_errors": [
+   "Cannot access 'g' before initialization"
+  ]
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "status": 200,
+  "title": "Mirror Entity Digital Chamber \u2014 Interplanetary Channel",
+  "error": "Page.wait_for_selector: Timeout 45000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"portal-lens\\\"]\") to be visible\n",
+  "page_errors": [
+   "Cannot access 'g' before initialization"
+  ]
+ }
+]
