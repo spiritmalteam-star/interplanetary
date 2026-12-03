@@ -32,7 +32,8 @@
 /* ================================================================== */
 
 import { isModelRungRefusal, steadyRungFor, isResting, RUNG_REST_MS } from "@/lib/server/model-ladder";
-import { noteServedModel, noteProviderUsage } from "@/lib/server/ai-trace";
+import { noteServedModel, noteProviderUsage, currentAiOperation } from "@/lib/server/ai-trace";
+import { tierForOperation, type ModelTier } from "@/lib/model-allocation";
 import { parseProviderUsage, usageFromSseLine } from "@/lib/server/usage-parse";
 
 interface ChatParams {
@@ -40,6 +41,10 @@ interface ChatParams {
   thinking?: unknown;
   max_tokens?: number;
   temperature?: number;
+  /** the weight of the ask: "light" (live miniature, tiny replies) or
+      "deep" (HyperX discoveries) pick the matching Gemini rung when one
+      is configured; unset rides the standard rung. Never sent upstream. */
+  tier?: ModelTier;
   [key: string]: unknown;
 }
 
@@ -580,6 +585,10 @@ interface CloudConfig {
   allowThinking?: boolean;
   /** Human name used in error messages. */
   label: string;
+  /** the provider's own key for the witness and the price table */
+  provider: "zai-cloud" | "gemini";
+  /** the light rung (Gemini): Mirror and Akashic; `model` is the flash rung */
+  lightModel?: string;
 }
 
 const CLOUD_TIMEOUT_MS = 300_000;
@@ -600,6 +609,48 @@ function zaiCloudConfig(): CloudConfig | null {
     visionModel: process.env.ZAI_VISION_MODEL ?? "glm-4.6v",
     allowThinking: true,
     label: "Z.ai",
+    provider: "zai-cloud",
+  };
+}
+
+/* THE FOUNDER'S DECREE OF 3 DECEMBER 2026 — Gemini is the production
+   intelligence feeding the Mirror, and Z.ai stands behind it as the
+   fallback. This supersedes the earlier "words ride Z.ai alone" law.
+   It stays OFF until the keeper switches it on in the vault:
+     LLM_PRIMARY=gemini          the switch
+     GEMINI_API_KEY              already carried for paintings
+   Which workspace uses which rung is the founder's allocation in
+   model-allocation.ts (lite = gemini-3.1-flash-lite, flash =
+   gemini-3.5-flash); workspaces not assigned there keep Z.ai.
+   Optional overrides: GEMINI_LITE_MODEL, GEMINI_FLASH_MODEL.
+   Google's OpenAI-compatible door speaks the same chat shape the routes
+   already use, so one backend class serves it. With the switch off —
+   or the key / model missing — nothing changes: Z.ai answers as before. */
+function geminiCloudConfig(): CloudConfig | null {
+  if (process.env.LLM_PRIMARY?.trim().toLowerCase() !== "gemini") return null;
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  /* the founder-authorized rungs (ids verified on ai.google.dev, 3 Dec
+     2026); an env value overrides if a rung is ever renamed */
+  const model = process.env.GEMINI_FLASH_MODEL?.trim() || "gemini-3.5-flash";
+  if (!apiKey) {
+    console.warn(
+      "[gemini] LLM_PRIMARY=gemini but GEMINI_API_KEY is missing - Z.ai answers instead"
+    );
+    return null;
+  }
+  return {
+    apiKey,
+    baseUrl: (
+      process.env.GEMINI_BASE_URL ??
+      "https://generativelanguage.googleapis.com/v1beta/openai"
+    ).replace(/\/$/, ""),
+    model,
+    steadyModel: undefined,
+    visionModel: process.env.GEMINI_VISION_MODEL?.trim() || model,
+    allowThinking: false,
+    label: "Gemini",
+    provider: "gemini",
+    lightModel: process.env.GEMINI_LITE_MODEL?.trim() || "gemini-3.1-flash-lite",
   };
 }
 
@@ -702,12 +753,24 @@ class CloudBackend implements ZAIClient {
   /* rungs this process has seen refused (model -> rests until) */
   private static resting = new Map<string, number>();
 
+  /* the rung that matches the ask's weight (only Gemini carries tiers) */
+  private modelFor(params: ChatParams): string {
+    const m = params.tier === "lite" ? this.cfg.lightModel : undefined;
+    return m ?? this.cfg.model;
+  }
+
   private async complete(
     params: ChatParams,
     modelOverride?: string
   ): Promise<ChatCompletion> {
-    const lead = modelOverride ?? this.cfg.model;
-    const steady = modelOverride ? undefined : this.cfg.steadyModel;
+    const lead = modelOverride ?? this.modelFor(params);
+    /* a tiered rung that is refused falls to the standard rung; the
+       standard rung falls to its own steady rung */
+    const steady = modelOverride
+      ? undefined
+      : lead !== this.cfg.model
+        ? this.cfg.model
+        : this.cfg.steadyModel;
     if (!steady) return this.completeOnce(params, lead);
     if (isResting(CloudBackend.resting, lead, Date.now())) {
       return this.completeOnce(params, steady);
@@ -760,7 +823,7 @@ class CloudBackend implements ZAIClient {
     /* THE WITNESS'S MEMORY — the rung that answered is named (the sky's
        own word when it speaks it, the requested rung otherwise) so the
        meter can record which approved model served this request */
-    noteServedModel(completion.model ?? model);
+    noteServedModel(completion.model ?? model, this.cfg.provider);
     noteProviderUsage(parseProviderUsage(completion.usage));
     return completion;
   }
@@ -786,7 +849,7 @@ class CloudBackend implements ZAIClient {
          refuses to open; once the stream runs, it is never retried
          (a mid-flight storm is the route's own weather). */
       createStream: async (params: ChatParams): Promise<Response> => {
-        const run = (model: string = this.cfg.model) => {
+        const run = (model: string = this.modelFor(params)) => {
           const body: Record<string, unknown> = {
             model,
             messages: params.messages,
@@ -846,7 +909,7 @@ class CloudBackend implements ZAIClient {
             `${this.cfg.label} stream ${res.status}: ${detail}`
           );
         }
-        noteServedModel(servedRung);
+        noteServedModel(servedRung, this.cfg.provider);
         return tapResponseUsage(res);
       },
     },
@@ -869,6 +932,7 @@ class CloudBackend implements ZAIClient {
           model: this.cfg.model,
           allowThinking: false,
           label: "Z.ai",
+          provider: "zai-cloud",
         })
       );
     if (engines.length === 0)
@@ -1110,11 +1174,27 @@ function raceSlow<T>(p: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-function chainChatBackends(primary: ZAIClient, fallback: ZAIClient): ZAIClient {
+/* the ask's rung: the route's explicit tier, else the metered door's own */
+function withTier(params: ChatParams): ChatParams {
+  const tier = params.tier ?? tierForOperation(currentAiOperation());
+  return tier ? { ...params, tier } : params;
+}
+
+function chainChatBackends(
+  primary: ZAIClient,
+  fallback: ZAIClient,
+  /* the house voice never rides Gemini: when the words are Gemini's,
+     the voice is still the fallback's (Z.ai) */
+  audioFrom: ZAIClient = primary
+): ZAIClient {
   const withFallback = async (
     run: (sky: ZAIClient) => Promise<ChatCompletion>,
-    patience: number
+    patience: number,
+    tier?: ModelTier
   ): Promise<ChatCompletion> => {
+    /* a workspace the founder has not assigned to Gemini keeps its
+       existing Z.ai assignment — no Gemini attempt, no extra cost */
+    if (!(tier ?? tierForOperation(currentAiOperation()))) return run(fallback);
     try {
       return await raceSlow(run(primary), patience);
     } catch (err) {
@@ -1128,26 +1208,34 @@ function chainChatBackends(primary: ZAIClient, fallback: ZAIClient): ZAIClient {
       completions: {
         create: (params: ChatParams) =>
           withFallback(
-            (sky) => sky.chat.completions.create(params),
-            slowSkyPatience(params.max_tokens)
+            (sky) => sky.chat.completions.create(withTier(params)),
+            slowSkyPatience(params.max_tokens),
+            params.tier
           ),
         createVision: (params: ChatParams) =>
           withFallback(
-            (sky) => sky.chat.completions.createVision(params),
-            slowSkyPatience(params.max_tokens)
+            (sky) => sky.chat.completions.createVision(withTier(params)),
+            slowSkyPatience(params.max_tokens),
+            params.tier
           ),
         /* the stream rides the PRIMARY sky alone — a fallback sky
            serves the one-breath answer instead (the routes fall back
            gracefully when the gift is absent) */
         ...(primary.chat.completions.createStream
           ? {
-              createStream: (params: ChatParams) =>
-                primary.chat.completions.createStream!(params),
+              createStream: (params: ChatParams) => {
+                const t = withTier(params);
+                /* an unassigned workspace streams from Z.ai as before */
+                if (!t.tier && fallback.chat.completions.createStream) {
+                  return fallback.chat.completions.createStream(t);
+                }
+                return primary.chat.completions.createStream!(t);
+              },
             }
           : {}),
       },
     },
-    audio: primary.audio,
+    audio: audioFrom.audio,
   };
 }
 
@@ -1183,6 +1271,18 @@ export default class ZAI {
 
   private static async build(): Promise<ZAIClient> {
     const provider = resolveProvider();
+    /* Gemini first, Z.ai behind it (only when the keeper has switched
+       it on and named the model — see geminiCloudConfig) */
+    const gemini = geminiCloudConfig();
+    if (gemini) {
+      const gemSky = new CloudBackend(gemini);
+      const zaiCfg = zaiCloudConfig();
+      if (zaiCfg) {
+        const zaiSky = new CloudBackend(zaiCfg);
+        return chainChatBackends(gemSky, zaiSky, zaiSky);
+      }
+      return gemSky;
+    }
     if (provider === "zai-cloud") {
       const cfg = zaiCloudConfig();
       if (cfg) {

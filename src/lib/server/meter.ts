@@ -17,6 +17,8 @@ import {
 import { costOf } from "@/lib/server/costs";
 import { creditsEnforced, spendCredits } from "@/lib/server/credits";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { AKASHIC_OPERATIONS } from "@/lib/akashic-policy-core";
+import { checkAkashicAllowance } from "@/lib/server/akashic-policy";
 import { anonBirthGift } from "@/lib/server/anon-gift";
 import { recordUsage } from "@/lib/server/usage";
 import { depthKeyOf, perPageCredits } from "@/lib/book-pricing";
@@ -35,6 +37,7 @@ import { ensureVisitorProvisions } from "@/lib/server/workspace";
 import { resolveProvider } from "@/lib/zai-client";
 import {
   lastServedModelOf,
+  lastServedProviderOf,
   runWithAiTrace,
 } from "@/lib/server/ai-trace";
 
@@ -242,6 +245,31 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
           ),
           visitor
         );
+      }
+
+      /* AKASHIC'S FAIR USE — free for everyone, bounded for everyone:
+         the founder's per-visitor allowance and shared budgets speak
+         honestly here, before any provider is asked */
+      if (AKASHIC_OPERATIONS.has(operation)) {
+        const verdict = await checkAkashicAllowance(userId);
+        if (!verdict.ok) {
+          await recordUsage({
+            userId,
+            workspaceId,
+            operation,
+            provider: "none",
+            success: false,
+            error: `akashic_${verdict.reason}`,
+            latencyMs: Date.now() - started,
+          });
+          return withAnonCookie(
+            NextResponse.json(
+              { error: verdict.message, limit: verdict.reason },
+              { status: 429, headers: { "retry-after": "3600" } }
+            ),
+            visitor
+          );
+        }
       }
 
       const ctx: MeterContext = {
@@ -533,8 +561,9 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
          the bridge serves during its life lands on the kept state —
          readable now (for the answer's header) and later inside after()
          (for the witness, once a streaming body has fully flowed) */
-      const { result: res, state: traceState } = await runWithAiTrace(() =>
-        handler(req, ctx)
+      const { result: res, state: traceState } = await runWithAiTrace(
+        () => handler(req, ctx),
+        operation
       );
       const servedModel = lastServedModelOf(traceState);
 
@@ -594,8 +623,10 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
          whose rung declares itself while the body flows — is still
          witnessed completely inside after(), once the stream is done. */
       const latencyMs = Date.now() - started;
-      const providerName = resolveProvider();
       after(() => {
+        /* the provider that truly answered (Gemini or its Z.ai fallback);
+           the configured default only when no rung named itself */
+        const providerName = lastServedProviderOf(traceState) ?? resolveProvider();
         const finalModel = lastServedModelOf(traceState);
         /* THE STRUCTURED LINE — one honest, secret-free sentence per
            served door: traceable by requestId, measurable by latency,
