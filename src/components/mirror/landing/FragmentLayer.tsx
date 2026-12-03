@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, Gem, Maximize2, Minimize2, Volume2, VolumeX, X } from "lucide-react";
+import { Gem, Maximize2, Minimize2, Volume2, VolumeX, X } from "lucide-react";
 import { bootSound, glassBack, glassClick, glassHover, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
 import { useMirror } from "@/lib/mirror-store";
 import { useFragments } from "@/lib/mirror/fragment-store";
@@ -17,6 +17,8 @@ import {
   type FragmentDef,
 } from "@/lib/mirror/fragments";
 import { useT } from "@/lib/i18n";
+import { CrystalOverlayToggle, ScopeExit } from "./CrystalChrome";
+import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
 
 /* THE MIRROR'S FRAGMENTS — one crystal, fourteen pieces.
 
@@ -40,6 +42,7 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
 
   useEffect(() => {
     useFragments.getState().boot();
+    useCrystalPrefs.getState().boot();
     setSound(bootSound());
     reduced.current = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const ts = timers.current;
@@ -125,8 +128,9 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
         {onMinimize ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
       </button>
     ) : null;
-  const chip = "flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/80 backdrop-blur-sm";
+  const chip = "scope-exit flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/80 backdrop-blur-sm";
   const frag = active ? FRAGMENT_BY_ID[active] : null;
+  const wornView = useCrystalView(active ?? "none");
 
   return (
     <>
@@ -217,7 +221,8 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
           <div
             aria-hidden="true"
             data-testid="fragment-frame"
-            className="pointer-events-none absolute inset-0 z-[5]"
+            data-crystal={wornView === "crystal" ? "on" : "off"}
+            className={`pointer-events-none absolute inset-0 z-[5] ${wornView === "crystal" ? "" : "hidden"}`}
             style={{
               animation: "fragArrive 600ms cubic-bezier(.2,.7,.2,1) both",
               boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${frag.accent} 45%, transparent), inset 0 0 70px -24px color-mix(in srgb, ${frag.accent} 38%, transparent), inset 0 -90px 90px -70px color-mix(in srgb, ${frag.second} 30%, transparent)`,
@@ -233,20 +238,13 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
               style={{ transform: "rotate(-8deg)" }}
             />
           </div>
-          <button
-            type="button"
-            data-testid="fragment-back"
-            aria-label={t("Back to the Mirror")}
-            onClick={back}
-            className="absolute left-2 top-2 z-[7] flex h-9 items-center gap-1.5 rounded-full border bg-background/75 py-1 pl-2 pr-3 text-xs backdrop-blur-sm transition-transform active:scale-95"
-            style={{ borderColor: `color-mix(in srgb, ${frag.accent} 50%, transparent)`, color: frag.accent }}
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t(frag.label)}</span>
-          </button>
+          <div data-testid="fragment-back" className="absolute left-2 top-2 z-[7]">
+            <ScopeExit label={t(frag.label)} onExit={back} color={frag.accent} />
+          </div>
           <div className="absolute right-2 top-12 z-[7] flex gap-1.5">
             {soundBtn(chip)}
             {fullBtn(chip)}
+            <CrystalOverlayToggle scope={frag.id} className="h-9 w-9" />
           </div>
         </>
       )}
