@@ -22,10 +22,10 @@ async function call(b) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`HTTP ${r.status} ${JSON.stringify(j).slice(0, 160)}`);
   spent += j.providerCostMicroUsd ?? 0; calls++;
-  log.push({ task: j.task, arm: j.arm, provider: j.provider, model: j.model, latencyMs: j.latencyMs, inputChars: j.inputChars, usage: j.usage, providerCostMicroUsd: j.providerCostMicroUsd, shadowPriceMicroUsd: j.shadowPriceMicroUsd, shadowMicroCredits: j.shadowMicroCredits });
+  log.push({ rawLen: j.rawLen, finish: j.finish, words: j.metrics?.words, task: j.task, arm: j.arm, provider: j.provider, model: j.model, latencyMs: j.latencyMs, inputChars: j.inputChars, usage: j.usage, providerCostMicroUsd: j.providerCostMicroUsd, shadowPriceMicroUsd: j.shadowPriceMicroUsd, shadowMicroCredits: j.shadowMicroCredits });
   return j;
 }
-const arms = ["A", "B", "C"]; const gens = {}; const recall = {}; const judged = [];
+const arms = ["A", "B", "C"]; const gens = {}; const recall = {}; const judged = []; let judgeFails = 0;
 try {
   for (let t = 0; t < trials; t++) for (const arm of arms) gens[`${arm}${t}`] = await call({ task: "gen", arm, pages, intention, maxTokens: 700 });
   for (const arm of arms) { recall[arm] = []; for (const p of probes) recall[arm].push((await call({ task: "recall", arm, pages, intention, question: p.q })).text ?? ""); }
@@ -34,6 +34,7 @@ try {
     const flip = (t + other.charCodeAt(0)) % 2 === 0; // randomised position, deterministic
     const a = gens[`A${t}`].text, o = gens[`${other}${t}`].text;
     const j = await call({ task: "judge", prior, first: flip ? o : a, second: flip ? a : o });
+    if (!j.judge) judgeFails++;
     if (j.judge) judged.push({ pair: `A-vs-${other}`, trial: t, A: flip ? j.judge.Y : j.judge.X, [other]: flip ? j.judge.X : j.judge.Y });
   }
 } catch (e) { log.push({ stopped: String(e.message || e) }); }
@@ -53,6 +54,10 @@ const byArm = Object.fromEntries(arms.map((arm) => {
     avgFreshVocab: +(sum(gs.map((g) => g.metrics?.freshVocab ?? 0)) / Math.max(1, gs.length)).toFixed(3),
     avgLoopRate: +(sum(gs.map((g) => g.metrics?.loopRate ?? 0)) / Math.max(1, gs.length)).toFixed(3),
     recall: recallScore[arm],
+    avgWords: Math.round(sum(gs.map((g) => g.metrics?.words ?? 0)) / Math.max(1, gs.length)),
+    finishReasons: gs.map((g) => log.find((l) => l.task === "gen" && l.arm === arm)?.finish).filter(Boolean),
+    projectedGeminiFlashMicroUsd: Math.round((sum(rows.map((r) => (r.usage?.input ?? 0))) * 1.5 + sum(rows.map((r) => (r.usage?.output ?? 0))) * 9.0) / 1) ,
+    recallAnswers: (recall[arm] ?? []).map((a) => String(a).slice(0, 70)),
   }];
 }));
 const dims = ["continuity", "freshness", "voice", "progression"];
@@ -66,4 +71,4 @@ const servedBy = [...new Set(log.filter((l) => l.provider).map((l) => `${l.provi
 const result = { servedBy, calls, totalProviderCostMicroUsd: spent, budgetMicroUsd: budget, byArm, judgeSummary, note: "Quality is a model-judged proxy (blind, position-randomised) from the same provider; recall uses regex on answers; summaries/thread are extractive stand-ins for the Mirror's own model-written ones. TTFT is not measured by this door.", log };
 fs.writeFileSync(`${out}/result.json`, JSON.stringify(result, null, 1));
 fs.writeFileSync(`${out}/samples.json`, JSON.stringify(Object.fromEntries(Object.entries(gens).map(([k, v]) => [k, v.text])), null, 1));
-console.log(JSON.stringify({ servedBy, calls, totalProviderCostMicroUsd: spent, stopped: log.find((l) => l.stopped)?.stopped ?? null, byArm, judgeSummary, firstCalls: log.slice(0, 3) }, null, 1));
+console.log(JSON.stringify({ servedBy, calls, totalProviderCostMicroUsd: spent, judgeFails, stopped: log.find((l) => l.stopped)?.stopped ?? null, byArm, judgeSummary, firstCalls: log.slice(0, 3) }, null, 1));

@@ -64,8 +64,12 @@ export async function POST(req: NextRequest) {
       const zai = await ZAI.create();
       return zai.chat.completions.create({
         messages: [{ role: "system", content: system }, { role: "user", content: user }],
-        temperature: task === "judge" ? 0 : 0.8,
-        max_tokens: task === "judge" ? 260 : task === "recall" ? 120 : maxTokens,
+        temperature: task === "judge" ? 0 : task === "recall" ? 0.2 : 0.8,
+        max_tokens: task === "judge" ? 320 : task === "recall" ? 160 : maxTokens,
+        /* the short tasks must not spend their whole budget thinking —
+           the first live run returned empty answers (reasoning ate the
+           cap); generation keeps the model's own default, as in the book */
+        ...(task === "gen" ? {} : { thinking: { type: "disabled" } }),
       });
     }, "memory_ab");
     const text = String(result.choices?.[0]?.message?.content ?? "").trim();
@@ -89,6 +93,8 @@ export async function POST(req: NextRequest) {
       text: task === "judge" ? undefined : text,
       metrics: task === "gen" ? genMetrics(text, pages) : undefined,
       judge: task === "judge" ? parseJudge(text) : undefined,
+      rawLen: text.length,
+      finish: result.choices?.[0]?.finish_reason ?? null,
     });
   } catch (e) {
     return NextResponse.json({ error: "provider call failed", detail: String((e as Error)?.message ?? e).slice(0, 160) }, { status: 502 });
