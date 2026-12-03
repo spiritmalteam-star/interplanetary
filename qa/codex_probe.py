@@ -33,6 +33,8 @@ with sync_playwright() as p:
                 st.screenshot(path=f"{out}/{w}-00-stage.png")
             except Exception as e2:
                 r["stage_text"] = "ERR " + str(e2)[:100]
+            pg.locator('.codex-stage [role="button"][aria-label*="profile"]').first.click(timeout=10000)
+            pg.wait_for_timeout(1500)
             pg.wait_for_selector('[data-testid="chronoscope-speak"]', timeout=30000, state="attached")
             btn = pg.locator('[data-testid="chronoscope-speak"]').first
             btn.scroll_into_view_if_needed()
