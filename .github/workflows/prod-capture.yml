@@ -1,0 +1,36 @@
+name: Production capture (read-only, manual)
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Base URL
+        default: https://www.reflectme.space
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Fragments (what a fresh visitor sees)
+        run: python qa/fragments_probe.py "${{ inputs.base }}" captures/fragments
+      - name: Codex
+        if: always()
+        run: python qa/codex_probe.py "${{ inputs.base }}" captures/codex
+      - name: Publish captures to qa-captures
+        if: always()
+        run: |
+          set -e
+          D="runs/prod-${{ github.run_id }}"
+          git config user.name qa-bot; git config user.email qa-bot@users.noreply.github.com
+          mkdir -p /tmp/out && cp -r captures /tmp/out/captures
+          git fetch origin qa-captures
+          git checkout -B qa-captures origin/qa-captures
+          mkdir -p "$D" && cp -r /tmp/out/captures/* "$D"/
+          git add "$D" && git commit -m "prod-capture: ${{ github.run_id }}" || true
+          git push origin qa-captures
