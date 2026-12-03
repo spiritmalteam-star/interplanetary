@@ -3635,7 +3635,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
       raiseEnergy(status, data);
       if (!data || typeof data.transmission !== "string") {
         throw new Error(
-          (data && data.error) ||
+          (data && typeof data.error === "string" && data.error) ||
             "The coals are quiet. Rest a breath, then strike again."
         );
       }
@@ -3787,7 +3787,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
       if (!data?.mystery) {
         throw new Error(
           laneError ||
-            (data && data.error) ||
+            (data && typeof data.error === "string" && data.error) ||
             "The coals are quiet — the creation could not be struck. Rest a breath, then try again."
         );
       }
@@ -4227,7 +4227,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
         !data.transmission.trim()
       ) {
         throw new Error(
-          (data && data.error) ||
+          (data && typeof data.error === "string" && data.error) ||
             "The field is momentarily quiet. Rest, then try again."
         );
       }
@@ -4258,6 +4258,17 @@ export const useMirror = create<MirrorState>()((set, get) => ({
         return;
       }
 
+      /* the reply, fixed in constants (a `let` read inside the updater
+         closure loses its narrowing) */
+      const replyText: string = data.transmission;
+      const replyClass: string =
+        typeof data.classification === "string"
+          ? data.classification
+          : "WORLD_BUILDING";
+      const replyAt: string =
+        typeof data.createdAt === "string"
+          ? data.createdAt
+          : new Date().toISOString();
       set((s) => ({
         sessions: {
           ...s.sessions,
@@ -4271,9 +4282,9 @@ export const useMirror = create<MirrorState>()((set, get) => ({
               {
                 id: replyId,
                 query,
-                text: data.transmission,
-                classification: data.classification ?? "WORLD_BUILDING",
-                createdAt: data.createdAt ?? new Date().toISOString(),
+                text: replyText,
+                classification: replyClass,
+                createdAt: replyAt,
                 ...(attachments
                   ? {
                       attachments: {

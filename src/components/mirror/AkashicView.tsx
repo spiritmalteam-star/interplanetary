@@ -178,7 +178,7 @@ export function AkashicView() {
            prose out of the scribe's hand as it is written; the lane's
            closing word carries exactly the payload the quiet shelf
            always returned, and the same laws of keeping run on it */
-        let data: AkashicResponse | null = null;
+        let data = null as AkashicResponse | null;
         if (laneIsSse(res) && res.body) {
           let recordText = "";
           let title = "";
