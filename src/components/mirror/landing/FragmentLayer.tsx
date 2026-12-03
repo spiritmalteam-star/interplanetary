@@ -13,7 +13,6 @@ import {
   centerPct,
   fragmentSrc,
   localClipPath,
-  outlinePoints,
   zoomFactor,
   type FragmentDef,
 } from "@/lib/mirror/fragments";
@@ -259,10 +258,6 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
             {/* the living rim: the piece's own art, kept at the edges only, breathing slowly */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={fragmentSrc(frag)} alt="" draggable={false} className="frag-rim absolute inset-0 h-full w-full select-none object-cover" />
-            {/* the crystal-cut outline, crisp, in the piece's own light */}
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="frag-cut absolute inset-0 h-full w-full" style={{ color: frag.accent }}>
-              <polygon points={outlinePoints(frag)} fill="none" stroke={frag.accent} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-            </svg>
             <div
               className="absolute inset-0"
               style={{

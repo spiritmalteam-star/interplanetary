@@ -7159,8 +7159,7 @@ html[data-perf="eco"] .gp-drift-slow {
 @keyframes fragOpenArt { 0%{opacity:.95;transform:scale(1.18)} 60%{opacity:.5} 100%{opacity:0;transform:scale(1)} }
 @keyframes fragBreathe { 0%,100%{opacity:.5;transform:scale(1)} 50%{opacity:.8;transform:scale(1.025)} }
 .frag-open{animation:fragOpenArt 1100ms cubic-bezier(.2,.7,.2,1) both;will-change:opacity,transform}
-.frag-rim{opacity:.55;-webkit-mask-image:radial-gradient(ellipse at 50% 50%,transparent 52%,#000 100%);mask-image:radial-gradient(ellipse at 50% 50%,transparent 52%,#000 100%);animation:fragBreathe 7s ease-in-out infinite}
-.frag-cut{filter:drop-shadow(0 0 3px currentColor);opacity:.9}
+.frag-rim{opacity:.42;-webkit-mask-image:radial-gradient(ellipse at 50% 50%,transparent 58%,#000 100%);mask-image:radial-gradient(ellipse at 50% 50%,transparent 58%,#000 100%);animation:fragBreathe 7s ease-in-out infinite}
 [data-perf="eco"] .frag-rim,[data-hidden-tab] .frag-rim{animation:none}
 @media(prefers-reduced-motion:reduce){.frag-open{display:none}.frag-rim{animation:none}}
 /* tall screens: the readable names beneath the whole mosaic */
