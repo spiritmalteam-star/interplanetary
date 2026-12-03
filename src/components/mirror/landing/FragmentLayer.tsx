@@ -13,6 +13,7 @@ import {
   centerPct,
   fragmentSrc,
   localClipPath,
+  outlinePoints,
   zoomFactor,
   type FragmentDef,
 } from "@/lib/mirror/fragments";
@@ -165,58 +166,74 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
         </div>
       )}
 
-      {/* the mosaic */}
+      {/* the mosaic — the WHOLE crystal always fits (contain), on every screen */}
       {open && (
         <div
           data-testid="fragments-mosaic"
           role="dialog"
           aria-label={t("The Mirror's fragments")}
-          className="absolute inset-0 z-[8] flex items-center justify-center overflow-hidden bg-[#0a0912]"
-          style={{ containerType: "size", opacity: zoomId ? 0 : 1, transition: `opacity ${ZOOM_MS}ms ease-in` }}
+          className="absolute inset-0 z-[8] flex flex-col overflow-hidden bg-[#0a0912]"
+          style={{ opacity: zoomId ? 0 : 1, transition: `opacity ${ZOOM_MS}ms ease-in` }}
         >
-          <div ref={scroller} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-contain">
-          <div
-            className="relative mx-auto"
-            style={{
-              aspectRatio: `${FRAGMENT_CANVAS.width} / ${FRAGMENT_CANVAS.height}`,
-              width: "max(100cqw, 150cqh)",
-              top: "50%",
-              translate: "0 -50%",
-              ...(zoomId
-                ? ({
-                    transform: `scale(${zoomFactor(FRAGMENT_BY_ID[zoomId])})`,
-                    transformOrigin: `${centerPct(FRAGMENT_BY_ID[zoomId]).x}% ${centerPct(FRAGMENT_BY_ID[zoomId]).y}%`,
-                    transition: `transform ${ZOOM_MS}ms cubic-bezier(.5,0,.2,1)`,
-                  } as CSSProperties)
-                : { animation: "fragSettle 480ms cubic-bezier(.2,.7,.2,1) both" }),
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={FRAGMENT_PLATE} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+          <div ref={scroller} className="relative min-h-0 flex-1" style={{ containerType: "size" }}>
+            <div
+              className="absolute left-1/2 top-1/2"
+              style={{
+                aspectRatio: `${FRAGMENT_CANVAS.width} / ${FRAGMENT_CANVAS.height}`,
+                width: "min(100cqw, 150cqh)",
+                translate: "-50% -50%",
+                ...(zoomId
+                  ? ({
+                      transform: `scale(${zoomFactor(FRAGMENT_BY_ID[zoomId])})`,
+                      transformOrigin: `${centerPct(FRAGMENT_BY_ID[zoomId]).x}% ${centerPct(FRAGMENT_BY_ID[zoomId]).y}%`,
+                      transition: `transform ${ZOOM_MS}ms cubic-bezier(.5,0,.2,1)`,
+                    } as CSSProperties)
+                  : { animation: "fragSettle 480ms cubic-bezier(.2,.7,.2,1) both" }),
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={FRAGMENT_PLATE} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+              {FRAGMENTS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  data-testid={`fragment-${f.id}`}
+                  aria-label={t(f.label)}
+                  onClick={() => pick(f)}
+                  onPointerEnter={(e) => e.pointerType !== "touch" && glassHover(f.position - 1)}
+                  onFocus={() => glassHover(f.position - 1)}
+                  className="group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]"
+                  style={{
+                    left: `${(f.bounds.x / FRAGMENT_CANVAS.width) * 100}%`,
+                    top: `${(f.bounds.y / FRAGMENT_CANVAS.height) * 100}%`,
+                    width: `${(f.bounds.width / FRAGMENT_CANVAS.width) * 100}%`,
+                    height: `${(f.bounds.height / FRAGMENT_CANVAS.height) * 100}%`,
+                    clipPath: localClipPath(f),
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={fragmentSrc(f)} alt={f.alt} draggable={false} loading="lazy" className="h-full w-full select-none object-fill" />
+                </button>
+              ))}
+            </div>
+          </div>
+          {/* tall screens: the same fourteen as live, readable names (the art's own
+              lettering is small there) — the same doors, one tap each */}
+          <ul className="frag-names" aria-label={t("The fragments")}>
             {FRAGMENTS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                data-testid={`fragment-${f.id}`}
-                aria-label={t(f.label)}
-                onClick={() => pick(f)}
-                onPointerEnter={(e) => e.pointerType !== "touch" && glassHover(f.position - 1)}
-                onFocus={() => glassHover(f.position - 1)}
-                className="group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]"
-                style={{
-                  left: `${(f.bounds.x / FRAGMENT_CANVAS.width) * 100}%`,
-                  top: `${(f.bounds.y / FRAGMENT_CANVAS.height) * 100}%`,
-                  width: `${(f.bounds.width / FRAGMENT_CANVAS.width) * 100}%`,
-                  height: `${(f.bounds.height / FRAGMENT_CANVAS.height) * 100}%`,
-                  clipPath: localClipPath(f),
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={fragmentSrc(f)} alt={f.alt} draggable={false} loading="lazy" className="h-full w-full select-none object-fill" />
-              </button>
+              <li key={f.id}>
+                <button
+                  type="button"
+                  data-testid={`fragment-name-${f.id}`}
+                  onClick={() => pick(f)}
+                  style={{ ["--fa" as string]: f.accent }}
+                >
+                  <i aria-hidden="true" />
+                  {t(f.label)}
+                </button>
+              </li>
             ))}
-          </div>
-          </div>
+          </ul>
           <div className="absolute right-2 top-2 z-[2] flex gap-1.5">
             {soundBtn(chip)}
             {fullBtn(chip)}
@@ -234,20 +251,23 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
             aria-hidden="true"
             data-testid="fragment-frame"
             data-crystal={wornView === "crystal" ? "on" : "off"}
-            className={`pointer-events-none absolute inset-0 z-[5] ${wornView === "crystal" ? "" : "hidden"}`}
-            style={{
-              animation: "fragArrive 600ms cubic-bezier(.2,.7,.2,1) both",
-              boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${frag.accent} 45%, transparent), inset 0 0 70px -24px color-mix(in srgb, ${frag.accent} 38%, transparent), inset 0 -90px 90px -70px color-mix(in srgb, ${frag.second} 30%, transparent)`,
-            }}
+            className={`pointer-events-none absolute inset-0 z-[5] overflow-hidden ${wornView === "crystal" ? "" : "hidden"}`}
           >
-            {/* the piece's own crystal, lying in the corner it was cut from */}
+            {/* the opening: the piece's own picture fills the window, then settles */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={fragmentSrc(frag)}
-              alt=""
-              draggable={false}
-              className="absolute -right-[12%] -top-[8%] w-[62%] max-w-[420px] select-none opacity-[0.11]"
-              style={{ transform: "rotate(-8deg)" }}
+            <img src={fragmentSrc(frag)} alt="" draggable={false} className="frag-open absolute inset-0 h-full w-full object-cover" />
+            {/* the living rim: the piece's own art, kept at the edges only, breathing slowly */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={fragmentSrc(frag)} alt="" draggable={false} className="frag-rim absolute inset-0 h-full w-full select-none object-cover" />
+            {/* the crystal-cut outline, crisp, in the piece's own light */}
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="frag-cut absolute inset-0 h-full w-full" style={{ color: frag.accent }}>
+              <polygon points={outlinePoints(frag)} fill="none" stroke={frag.accent} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            </svg>
+            <div
+              className="absolute inset-0"
+              style={{
+                boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${frag.accent} 55%, transparent), inset 0 0 90px -20px color-mix(in srgb, ${frag.accent} 45%, transparent), inset 0 -110px 100px -80px color-mix(in srgb, ${frag.second} 40%, transparent)`,
+              }}
             />
           </div>
           <div className="absolute left-1.5 right-1.5 top-1 z-[7] flex items-center gap-1.5">
