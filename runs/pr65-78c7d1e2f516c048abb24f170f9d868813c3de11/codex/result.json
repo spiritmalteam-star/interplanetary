@@ -1,0 +1,17 @@
+[
+ {
+  "w": 390,
+  "error": "Page.wait_for_selector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"chronoscope-speak\\\"]\")\n",
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "error": "Page.wait_for_selector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"chronoscope-speak\\\"]\")\n",
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "error": "Page.wait_for_selector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"chronoscope-speak\\\"]\")\n",
+  "page_errors": []
+ }
+]
