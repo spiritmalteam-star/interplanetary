@@ -27,6 +27,8 @@ import { ShareButton } from "./ShareButton";
 import { voiceProfile } from "@/lib/voice-profiles";
 import { AlienLoading } from "./AlienLoading";
 import { IntelligenceOrb } from "@/components/ui/intelligence-orb";
+import { StreamReveal } from "./StreamReveal";
+import type { ChannelingVariant } from "./MirrorChanneling";
 import { TermPopover } from "./TermPopover";
 import { SideArtifact } from "./ChatArtifacts";
 import { ReplyBranches } from "./ReplyBranches";
@@ -769,6 +771,12 @@ export function TransmissionView() {
   const scope: Scope = activeMode;
   const meta = SCOPE_META[scope];
 
+  /* each channel's revealing glass wears its own authentic light —
+     the same one its forming view breathes (the stars' floor, the
+     healing tide, the manifest's opening iris) */
+  const revealLight: ChannelingVariant =
+    scope === "healing" ? "tide" : scope === "manifesting" ? "aperture" : "starfall";
+
   /* The apothecary serves the concern most recently spoken — the last
      exchange's question, held quietly until the thread rests. */
   const lastSpoken = useMemo(
@@ -1032,17 +1040,31 @@ export function TransmissionView() {
             loadingRef.current = node;
           }}
         >
-          {/* the forming view arrives softly — never a hard pop */}
+          {/* THE REVEALING WORD — the answer arrives as it is written:
+              while the lane streams, the words stand here in the room
+              itself; the forming view below is only the quiet before
+              the first breath, and the final card takes the words home
+              (a soft fade covers the handoff) */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.45, ease: "easeOut" }}
           >
-            <LoadingTransmission
-              query={session.activeQuery}
-              phase={formingPhase}
-              longWait={formingAge >= 12}
-            />
+            {session.streamText ? (
+              <StreamReveal
+                text={session.streamText}
+                variant={revealLight}
+                query={session.activeQuery}
+                label={t("The mirror is speaking")}
+                stripCx
+              />
+            ) : (
+              <LoadingTransmission
+                query={session.activeQuery}
+                phase={formingPhase}
+                longWait={formingAge >= 12}
+              />
+            )}
           </motion.div>
         </div>
       )}

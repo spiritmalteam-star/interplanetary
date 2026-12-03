@@ -373,6 +373,10 @@ function MysteryChamber({
   const setMysteryDial = useMirror((s) => s.setMysteryDial);
   const strikeMystery = useMirror((s) => s.strikeMystery);
   const mysteryError = useMirror((s) => s.mysteryError);
+  /* THE STRIKE'S OWN REVEAL — the conception's essence flowing from
+     the coals, its name set down the moment it closes */
+  const mysteryStream = useMirror((s) => s.mysteryStream);
+  const mysteryStreamName = useMirror((s) => s.mysteryStreamName);
   const t = useT();
   const [phase, setPhase] = useState(0);
 
@@ -485,6 +489,31 @@ function MysteryChamber({
             transition={{ duration: 0.3 }}
           >
             <ForgingEmber phase={phase} />
+            {/* THE CONCEPTION STRIKES WHILE IT IS SPOKEN — the essence
+                flows onto the bench as the forge works; the name is set
+                down the moment it closes */}
+            {(mysteryStream || mysteryStreamName) && (
+              <div
+                className="nice-scroll mt-4 max-h-[38vh] overflow-y-auto"
+                data-testid="forge-bench-reveal"
+              >
+                {mysteryStreamName && (
+                  <p className="ink-title text-center text-[16.5px] font-semibold leading-snug">
+                    {mysteryStreamName}
+                  </p>
+                )}
+                {mysteryStream && (
+                  <p className="ink-hand mt-2 whitespace-pre-wrap text-[14.5px] leading-[1.85] text-foreground/90">
+                    {mysteryStream}
+                    <span
+                      className="ml-1 inline-block size-[6px] animate-pulse rounded-full align-middle"
+                      style={{ background: "var(--scope-a)" }}
+                      aria-hidden="true"
+                    />
+                  </p>
+                )}
+              </div>
+            )}
           </motion.div>
         )}
 
@@ -1134,6 +1163,9 @@ function BenchChat() {
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
 
   const { status, messages, draft, error, activeQuery } = forgeSession;
+  /* THE FORGE'S REVEALING VOICE — while the bench answers, the words
+     that have already arrived stand in the thread itself */
+  const streamText = forgeSession.streamText ?? "";
   const loading = status === "loading";
   /* THE ANSWER LIVES IN THE TREE — the walk stays standing through the
      transmission; the answer rises inside it and the walk continues
@@ -1240,14 +1272,31 @@ function BenchChat() {
                 <p className="text-[13px] italic leading-relaxed text-muted-foreground">
                   {activeQuery}
                 </p>
-                <div className="mt-3 flex flex-col items-center gap-2.5">
-                  {/* THE FORGE'S OWN LIGHT (directive §7) — the intelligence
-                      orb in champagne/amber, mapped to the real live event */}
-                  <IntelligenceOrb state="working" flavor="invent" size={52} />
-                  <span className="mono-label text-center text-[11px] text-muted-foreground">
-                    {t(forgeChatPhases[phase] ?? forgeChatPhases[0])}
-                  </span>
-                </div>
+                {/* THE REVEAL — the words land while they are written:
+                    once the lane breathes, the flowing answer stands
+                    here in the forge's own thread (the orb and the
+                    phrase stay only for the quiet before the ink) */}
+                {streamText ? (
+                  <div className="nice-scroll mt-4 max-h-[44vh] overflow-y-auto">
+                    <p className="ink-hand whitespace-pre-wrap text-[15px] leading-[1.85] text-foreground/90">
+                      {streamText}
+                      <span
+                        className="ml-1 inline-block size-[6px] animate-pulse rounded-full align-middle"
+                        style={{ background: "var(--scope-a)" }}
+                        aria-hidden="true"
+                      />
+                    </p>
+                  </div>
+                ) : (
+                  <div className="mt-3 flex flex-col items-center gap-2.5">
+                    {/* THE FORGE'S OWN LIGHT (directive §7) — the intelligence
+                        orb in champagne/amber, mapped to the real live event */}
+                    <IntelligenceOrb state="working" flavor="invent" size={52} />
+                    <span className="mono-label text-center text-[11px] text-muted-foreground">
+                      {t(forgeChatPhases[phase] ?? forgeChatPhases[0])}
+                    </span>
+                  </div>
+                )}
               </div>
             )}
 

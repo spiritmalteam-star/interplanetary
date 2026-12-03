@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useMirror } from "@/lib/mirror-store";
+import { consumeLane, createPaintBuffer, laneIsSse } from "@/lib/stream-lane";
 import { cleanCopyText } from "@/lib/copy-clean";
 import { useWorkspaceMemory } from "@/lib/workspace-memory";
 import { useT } from "@/lib/i18n";
@@ -70,6 +71,15 @@ export function AkashicView() {
   const [draft, setDraft] = useState("");
   const [copied, setCopied] = useState(false);
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
+
+  /* THE INK STREAMS — while the Librarian writes, the record's own
+     words flow onto the parchment breath by breath; the title and the
+     era line are set down the moment they are inscribed */
+  const [ink, setInk] = useState("");
+  const [inkMeta, setInkMeta] = useState<{ title: string; era: string }>({
+    title: "",
+    era: "",
+  });
 
   /* the ask bar — the visitor's own line to the Librarian, always at
      the foot of the room: a request makes the next transmission an
@@ -136,6 +146,8 @@ export function AkashicView() {
       setSeeking(true);
       setError(false);
       setVisual(null);
+      setInk("");
+      setInkMeta({ title: "", era: "" });
 
       try {
         const payload = carried ? attachmentsToPayload(carried) : null;
@@ -157,11 +169,67 @@ export function AkashicView() {
             recentEntrances: recentEntrancesRef.current,
             recentOpenings: recentOpeningsRef.current,
             ...(payload ?? {}),
+            /* THE INK STREAMS — the record is written onto the
+               parchment while the Librarian writes it */
+            stream: true,
           }),
         });
-        const data = (await res.json()) as AkashicResponse;
-        if (!res.ok || !data.record) {
-          throw new Error(data.error ?? "the shelf stayed quiet");
+        /* THE REVEALING SHELF — the streamed lane lifts the record's
+           prose out of the scribe's hand as it is written; the lane's
+           closing word carries exactly the payload the quiet shelf
+           always returned, and the same laws of keeping run on it */
+        let data: AkashicResponse | null = null;
+        if (laneIsSse(res) && res.body) {
+          let recordText = "";
+          let title = "";
+          let era = "";
+          let laneError: string | null = null;
+          const paint = createPaintBuffer(() => {
+            setInk(recordText);
+            setInkMeta({ title, era });
+          });
+          try {
+            const lane = await consumeLane(res, (j) => {
+              if (typeof j.f === "string" && j.f === "record" && j.t) {
+                recordText += j.t;
+                paint.push();
+              }
+              if (j.meta) {
+                const mTitle = j.meta["title"];
+                const mEra = j.meta["era"];
+                if (typeof mTitle === "string") title = mTitle;
+                if (typeof mEra === "string") era = mEra;
+                paint.push();
+              }
+              if (j.error) laneError = j.error;
+              if (j.done && typeof j.done === "object") {
+                const d = j.done as unknown as AkashicResponse;
+                if (d.record) data = d;
+              }
+            });
+            if (!laneError && lane.error) laneError = lane.error;
+          } finally {
+            paint.stop();
+          }
+          if (!data?.record) {
+            if (recordText.trim()) {
+              /* the closing word was lost but the ink arrived — the
+                 record stands with what was written */
+              data = {
+                title: title || "A Record Set Aside",
+                era: era || "inscribed in an age the shelves remember",
+                record: recordText.trim(),
+                seal: "",
+              };
+            } else {
+              throw new Error(laneError ?? "the shelf stayed quiet");
+            }
+          }
+        } else {
+          data = (await res.json()) as AkashicResponse;
+        }
+        if (!res.ok || !data || !data.record) {
+          throw new Error(data?.error ?? "the shelf stayed quiet");
         }
         if (data.entrance) {
           recentEntrancesRef.current = [
@@ -534,12 +602,52 @@ export function AkashicView() {
                 aria-busy="true"
                 data-testid="akashic-seeking"
               >
-                <AkashicLoading className="mx-auto size-24 text-foreground sm:size-28" />
+                <AkashicLoading
+                  className={cn(
+                    "mx-auto text-foreground",
+                    ink
+                      ? "size-14 opacity-70 sm:size-16"
+                      : "size-24 sm:size-28"
+                  )}
+                />
                 <p className="ink-hand ink-faint mt-8 text-center text-[17px] italic">
                   {replyAttempt
                     ? t("the Librarian weighs your reply...")
                     : t("the Librarian is fetching your record...")}
                 </p>
+                {/* THE INK FLOWS — the record's own words appear on the
+                    parchment as the Librarian writes them; the title and
+                    era are set down the moment they are inscribed, and
+                    the prose follows the hand through a bounded window */}
+                {ink && (
+                  <div
+                    className="nice-scroll mx-auto mt-7 max-h-[46vh] overflow-y-auto text-left"
+                    data-testid="akashic-ink"
+                  >
+                    {(inkMeta.title || inkMeta.era) && (
+                      <div className="mb-4 text-center">
+                        {inkMeta.title && (
+                          <p className="ink-hand text-[19px] tracking-wide text-foreground/90">
+                            {inkMeta.title}
+                          </p>
+                        )}
+                        {inkMeta.era && (
+                          <p className="ink-faint mt-1.5 text-[12.5px] italic">
+                            {inkMeta.era}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    <p className="ink-hand whitespace-pre-wrap text-[15.5px] leading-[1.95] text-foreground/85">
+                      {ink}
+                      <span
+                        className="ml-1 inline-block size-[6px] animate-pulse rounded-full align-middle"
+                        style={{ background: "var(--scope-a)" }}
+                        aria-hidden="true"
+                      />
+                    </p>
+                  </div>
+                )}
               </motion.div>
             )}
 

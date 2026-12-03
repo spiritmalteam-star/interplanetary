@@ -1583,15 +1583,15 @@ async function speakWithTransmission(
       .map((h) => ({ q: h.q, a: h.a })),
   };
 
-  /* THE STREAMING DISCOVERY — the deep voice's fast lane. When the
-     chamber listens breath by breath (an onDelta hand and the hyperx
-     door), the answer is read off the server-sent events as they
-     arrive and spoken onward through the hand; the swept, final
-     words come home in the `done` event exactly like the one-breath
-     answer's shape. A door that cannot stream (an older sky, a JSON
-     answer, a refused stream) simply falls through to the patient
-     one-breath ask below — nothing ever breaks for asking. */
-  if (category === "hyperx" && typeof onDelta === "function") {
+  /* THE STREAMING VOICE — the deep voice's fast lane for EVERY room
+     that listens breath by breath (an onDelta hand): the answer is
+     read off the server-sent events as they arrive and spoken onward
+     through the hand; the swept, final words come home in the `done`
+     event exactly like the one-breath answer's shape. A door that
+     cannot stream (a metered refusal, a JSON answer, a refused
+     stream) simply falls through to the patient one-breath ask below
+     — nothing ever breaks for asking. */
+  if (typeof onDelta === "function") {
     /* THE QUIET MOUTH — the stream paints the room, not the glass:
        every arriving breath lands in a buffer, and the words reach
        the thread at most every ~120ms while the visitor watches. A
@@ -1781,6 +1781,41 @@ const RoomShareButton = memo(function RoomShareButton({
         <Share2 className="size-3" aria-hidden="true" />
       )}
     </button>
+  );
+});
+
+/* THE LIVING WORD'S OWN GLASS — the standing answer behind the live
+   gate: while the crossing streams, the body reads the store (only
+   this small listener repaints per breath — the freeze's end); once
+   the words land (or for every past turn), the room's own answer
+   carries the truth, the same quiet ink it always wore. */
+const RoomLiveAnswer = memo(function RoomLiveAnswer({
+  fallback,
+  busy,
+}: {
+  fallback: string;
+  busy: boolean;
+}) {
+  const live = useSyncExternalStore(
+    hyperxLiveStream.subscribe,
+    hyperxLiveStream.read,
+    () => ""
+  );
+  const body = busy && live.trim() ? live : fallback;
+  return (
+    <div
+      className="canopy-answer whitespace-pre-wrap break-words text-[15.5px] leading-[1.75] text-foreground/90 sm:text-[16px]"
+      data-testid="room-live-answer"
+      data-live={busy && live.trim() ? "true" : undefined}
+    >
+      {body}
+      {busy && (
+        <span
+          aria-hidden="true"
+          className="ml-1 inline-block h-[13px] w-[7px] translate-y-[1px] animate-pulse rounded-[2px] bg-[var(--scope-a,var(--gd))] align-baseline opacity-70"
+        />
+      )}
+    </div>
   );
 });
 
@@ -4511,22 +4546,20 @@ export function BranchCanopy({
           language,
           [],
           attachments,
-          /* THE LIVING WORD — the discovery's fast lane: the floor's
-             own HyperX ask streams breath by breath into the standing
-             turn (the reader watches it materialize; the ladder stands
-             only until the first word arrives). */
-          landingScope === "hyperx"
-            ? (partial) => {
-                streamedLanding = true;
-                /* THE LIVING STREAM — the breath lands in the store
-                   outside the room's own state: only the answer being
-                   written repaints per breath, the whole canopy stands
-                   still (the freeze's end). The mid-breath keep rides
-                   every painted breath as before. */
-                hyperxLiveStream.write(vesselDisplayText(partial));
-                writeMidKeep(partial);
-              }
-            : undefined,
+          /* THE LIVING WORD — the floor's own fast lane for EVERY field:
+             the ask streams breath by breath into the standing turn
+             (the reader watches it materialize; the ladder stands only
+             until the first word arrives). */
+          (partial) => {
+            streamedLanding = true;
+            /* THE LIVING STREAM — the breath lands in the store
+               outside the room's own state: only the answer being
+               written repaints per breath, the whole canopy stands
+               still (the freeze's end). The mid-breath keep rides
+               every painted breath as before. */
+            hyperxLiveStream.write(vesselDisplayText(partial));
+            writeMidKeep(partial);
+          },
           /* THE FUSION'S OWN LENSES — the armed crossing rides only
              when the floor stands in HyperX (the other fields have
              no fusion to braid) */
@@ -5270,14 +5303,14 @@ export function BranchCanopy({
            never leaves the glass half-off the screen) */
         window.dispatchEvent(new CustomEvent("landing-chat:return"));
       }
-      /* THE ROOM'S OWN STREAM HAND — the discovery's fast lane reaches
-         the rooms too: the partial truth lands breath by breath IN THE
-         LIVING STORE (outside the room's own state — only the answer
-         being written repaints per breath; the freeze's end), with the
+      /* THE ROOM'S OWN STREAM HAND — the fast lane reaches the rooms
+         too: the partial truth lands breath by breath IN THE LIVING
+         STORE (outside the room's own state — only the answer being
+         written repaints per breath; the freeze's end), with the
          room's own mid-breath keep riding the same hand. */
       const roomMidKeepRef = { at: 0 };
       const roomStreamHand =
-        realm && landingScope === "hyperx"
+        realm
           ? (partial: string) => {
               hyperxLiveStream.write(vesselDisplayText(partial));
               const now = Date.now();
@@ -7394,15 +7427,14 @@ export function BranchCanopy({
                               }
                               testId={`${testIdPrefix}-zoom`}
                             >
-                              <div className="canopy-answer whitespace-pre-wrap break-words text-[15.5px] leading-[1.75] text-foreground/90 sm:text-[16px]">
-                                {flowAnswerText(vesselDisplayText(roomAnswer))}
-                                {roomLoading && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="ml-1 inline-block h-[13px] w-[7px] translate-y-[1px] animate-pulse rounded-[2px] bg-[var(--scope-a,var(--gd))] align-baseline opacity-70"
-                                  />
-                                )}
-                              </div>
+                              {/* THE LIVING WORD — the streamed breaths
+                                  repaint only this answer, never the
+                                  whole room (the freeze's end); the
+                                  landed words wear the same quiet ink */}
+                              <RoomLiveAnswer
+                                fallback={vesselDisplayText(roomAnswer)}
+                                busy={roomLoading}
+                              />
                             </CxAnswerHost>
                             {/* THE VISION IN THE MIXING — the mirror chose to
                                 paint: the plate appears beneath the words */}

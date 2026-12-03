@@ -59,6 +59,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { ModalShell } from "./ModalShell";
 import { useMirror } from "@/lib/mirror-store";
+import { consumeLane, createPaintBuffer, laneIsSse } from "@/lib/stream-lane";
 import { useT } from "@/lib/i18n";
 import {
   noteBrowserVoiceFallback,
@@ -579,6 +580,9 @@ export function DreamBookView() {
      the honest count stands beside the reading, and the visitor's own
      hands (pause · cancel · resume) govern it between strides. */
   const [loomMode, setLoomMode] = useState<LoomMode>("off");
+  /* THE LOOM'S OWN INK — while the volume is woven, the paragraphs'
+     words flow into the weaving room as they are written */
+  const [weaveInk, setWeaveInk] = useState("");
   const loomPausedRef = useRef(false);
   const loomCancelRef = useRef(false);
   const loomRunRef = useRef(0);
@@ -1471,6 +1475,10 @@ export function DreamBookView() {
             phase !== "open" && rewritesRef.current.length
               ? rewritesRef.current
               : undefined,
+          /* THE LOOM'S OWN REVEAL — the pages are written onto the wire
+             as the loom weaves them: the whole volume keeps every law
+             it ever had, only the ink now travels while it flows */
+          stream: true,
         });
         /* THE WEAVE'S OWN DEADLINE — the retries compose: a hanging
            attempt, a 5xx retry and a dropped-crossing retry could once
@@ -1501,7 +1509,51 @@ export function DreamBookView() {
         } catch {
           res = await attempt();
         }
-        const data = await res.json().catch(() => null);
+        /* THE LOOM'S REVEALING LANE — when the loom streams, each
+           paragraph's words arrive as they are written and stand in
+           the weaving room while the volume is woven; the lane's
+           closing word carries exactly the payload the quiet loom
+           always returned, so every law below reads it unchanged */
+        const data =
+          laneIsSse(res) && res.body
+            ? await (async (): Promise<any> => {
+                const inkParas = new Map<string, string>();
+                const paintInk = createPaintBuffer(() => {
+                  const lines = Array.from(inkParas.entries())
+                    .sort((x, y) => {
+                      const [b1, i1] = x[0].split(":").map(Number);
+                      const [b2, i2] = y[0].split(":").map(Number);
+                      return b1 - b2 || i1 - i2;
+                    })
+                    .map(([, v]) => v);
+                  setWeaveInk(lines.join("\n\n"));
+                });
+                let done: Record<string, unknown> | null = null;
+                try {
+                  const lane = await consumeLane(res, (j) => {
+                    if (j.reset) {
+                      /* a new brush has begun — the reveal forgets */
+                      inkParas.clear();
+                      setWeaveInk("");
+                      return;
+                    }
+                    if (j.p && typeof j.t === "string" && j.t) {
+                      const key = `${j.p.b}:${j.p.i}`;
+                      inkParas.set(key, (inkParas.get(key) ?? "") + j.t);
+                      paintInk.push();
+                    }
+                    if (j.done && typeof j.done === "object") {
+                      done = j.done as Record<string, unknown>;
+                    }
+                  });
+                  if (!done && lane.error) throw new Error(lane.error);
+                } finally {
+                  paintInk.stop();
+                  setWeaveInk("");
+                }
+                return done;
+              })()
+            : await res.json().catch(() => null);
         /* THE PURSE'S OWN REST — a stride the wallet could not weigh
            parks the loom gently (never an error storm): the pages it
            never wove never left the visitor's purse, and the same loom
@@ -3514,6 +3566,24 @@ export function DreamBookView() {
             <div className="mt-4 h-px w-40 overflow-hidden rounded-full bg-foreground/10">
               <div className="ink-shimmer h-full w-full" />
             </div>
+            {/* THE INK FLOWS — the volume's first paragraphs appear as
+                the loom writes them, bounded and unhurried, the reader
+                watching the book come into being breath by breath */}
+            {weaveInk && (
+              <div
+                className="nice-scroll mt-7 max-h-[40vh] w-full max-w-[620px] overflow-y-auto rounded-2xl border hairline px-5 py-4"
+                data-testid="dream-weave-ink"
+              >
+                <p className="ink-hand whitespace-pre-wrap text-left text-[14.5px] leading-[1.9] text-foreground/88">
+                  {weaveInk}
+                  <span
+                    className="ml-1 inline-block size-[6px] animate-pulse rounded-full align-middle"
+                    style={{ background: "var(--scope-a)" }}
+                    aria-hidden="true"
+                  />
+                </p>
+              </div>
+            )}
             {/* the resonance law — the book is drawn from this second
                 alone: no shelf, no record, no remembering */}
             <p className="ink-hand ink-faint mt-6 max-w-[360px] text-center text-[13px] italic">

@@ -36,6 +36,9 @@ import {
   sanitizeEcho,
   type ResonanceDraw,
 } from "@/lib/book-resonance";
+import { JsonParagraphTracker } from "@/lib/server/json-stream";
+import { drainUpstreamSse, sseResponse } from "@/lib/server/sse-lane";
+import { SHQIP_NATURALNESS_LAW } from "@/lib/server/shqip";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/dream-book — THE REAL-TIME DYNAMIC CODEX ENGINE.         */
@@ -198,9 +201,15 @@ const VERSE_LAW = `THE LAW OF VERSE (this volume is written in verse — AUTHORI
 /*   walk the same bones; once drawn, the volume's names stay true.    */
 const NAMES_CONTINUE_LAW = `THE NAMES HOLD: keep every name already coined in this volume exactly as it is, so the cast never drifts.`;
 
-function strictJsonLine(languageName: string): string {
+function strictJsonLine(
+  languageName: string,
+  requestedLanguage?: string
+): string {
   if (languageName === "English") return "";
-  return `\n\nLANGUAGE (CRITICAL): the visitor reads in ${languageName}. Write EVERY word you create — the title, subtitle, dedication, chapter titles, every paragraph of every page and the thread summary — in fluent, natural ${languageName}. The JSON keys stay exactly as listed.`;
+  return `
+
+LANGUAGE (CRITICAL): the visitor reads in ${languageName}. Write EVERY word you create — the title, subtitle, dedication, chapter titles, every paragraph of every page and the thread summary — in fluent, natural ${languageName}. The JSON keys stay exactly as listed.` +
+    (requestedLanguage === "sq" ? SHQIP_NATURALNESS_LAW : "");
 }
 
 function systemPrompt(vein?: string, storyWordsPerPage?: number): string {
@@ -259,6 +268,9 @@ function buildUserPrompt(body: {
   seed: string;
   wishes: string;
   languageName: string;
+  /** the visitor's own tongue code — the founder's Albanian law rides
+      on it (an absent code keeps the plain language line) */
+  requestedLanguage?: string;
   threads?: string;
   recentPages?: string[];
   pageNumber?: number;
@@ -503,7 +515,7 @@ function buildUserPrompt(body: {
           : `${span} page objects, in order, numbered ${body.pageNumber} through ${(body.pageNumber ?? 2) + span - 1}`
     }. ${body.reveal ? "Each page carries 1–2 paragraphs (3 only at a true turning point)" : "Each page is a FULL book page — three to five full paragraphs for grown readers (two to four shorter ones for the young); a lone-paragraph page never leaves the loom"}. "chapter" carries the chapter's number and its title as a printed book would (e.g. "Chapter One — The Cartographer of Ashes"; the style may follow the book's own tongue) — given ONLY when a genuinely new chapter opens on that page (a new chapter every 8–14 pages AT MOST; most strides carry NO chapter at all; NEVER repeat a chapter title or number already given). "part" is given ONLY on the page where a NEW part opens (two to four parts for volumes of 60+ pages) and names it like a printed book (e.g. "Part Two — The Drowning Choir"); a part already announced is never announced again. Page text is pure prose — no headings, no markdown, no asterisks, no emojis. In verse forms a paragraph string may contain real line breaks (\\n) so every verse line sits on its own line.`,
     `The "ledger" is your own book's memory: carry forward EVERY line you received, updated by what these new pages changed — a line that still holds is never dropped, objects keep their state, and the new chapter (if any) is appended to "chapters". Keep every line ONE short clause (at most ~12 words); canon at most 10 lines, characters at most 12, objects at most 10, timeline at most 16 (when it overflows, the earliest events fold into one summarizing line), and "chapters" carries only the LAST 12 chapters, each summary one short line.`,
-    `The channel is open: manifest the book.${strictJsonLine(languageName)}`
+    `The channel is open: manifest the book.${strictJsonLine(languageName, body.requestedLanguage)}`
   );
 
   return lines.filter((l) => l !== "").join("\n");
@@ -764,7 +776,68 @@ const wishesLength = (rewrites: string[]) => rewrites.some((r) => LENGTH_WISH.te
 
 export const POST = meterRoute("dream_book", postImpl);
 
+/* THE LOOM'S REVEALING LANE — when the visitor asks for the stream,
+   the whole weaving runs inside the lane's own breath: the paragraphs'
+   words travel out as they are written, and the lane's closing word
+   carries exactly the payload the one-breath loom always returned
+   (the same JSON, the same status, the same cookies — every law of
+   the volume intact). A caller that does not ask is served exactly
+   as before. */
 async function postImpl(req: NextRequest): Promise<NextResponse> {
+  const probe = (await req.clone().json().catch(() => null)) as {
+    stream?: unknown;
+    live?: unknown;
+  } | null;
+  if (probe?.stream === true && probe?.live !== true) {
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        const send = (obj: unknown) => {
+          try {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify(obj)}\n\n`));
+          } catch {
+            /* the reader closed the door mid-stream */
+          }
+        };
+        let inner: NextResponse | null = null;
+        try {
+          inner = await weaveImpl(req, { onWeaveEvent: send });
+          const payload = (await inner.json().catch(() => null)) as Record<
+            string,
+            unknown
+          > | null;
+          if (payload) {
+            send({ done: payload, status: inner.status });
+          } else {
+            send({
+              error: "The loom fell silent for a moment. Breathe, then weave again.",
+              retryable: true,
+            });
+          }
+        } catch (err) {
+          console.error("[dream-book] stream lane failed:", err);
+          send({
+            error: "The loom fell silent for a moment. Breathe, then weave again.",
+            retryable: true,
+          });
+        } finally {
+          try {
+            controller.close();
+          } catch {
+            /* already closed */
+          }
+        }
+      },
+    });
+    return sseResponse(stream);
+  }
+  return weaveImpl(req);
+}
+
+async function weaveImpl(
+  req: NextRequest,
+  opts?: { onWeaveEvent?: (event: unknown) => void }
+): Promise<NextResponse> {
   try {
     const body = await req.json().catch(() => null);
     /* THE PHASES OF THE OPEN TUNNEL — the writing phases, the honest
@@ -1124,7 +1197,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
     }
 
     const askLoom = async (reminder: boolean, suffix = ""): Promise<string> => {
-      const completion = await zai.chat.completions.create({
+      const chatParams = {
         messages: [
           { role: "assistant", content: systemPrompt(vein, specForAge(age).storyWordsPerPage) },
           {
@@ -1140,6 +1213,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
                 seed,
                 wishes,
                 languageName,
+                requestedLanguage: language,
                 threads,
                 recentPages,
                 pageNumber,
@@ -1175,7 +1249,41 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
            voice inside it. Continuations stay at the house default so
            the volume keeps its one voice. */
         ...(phase === "open" ? { temperature: 0.95 } : {}),
-      });
+      };
+      /* THE INK STREAMS — when the loom's lane asks for the reveal,
+         this brush is written onto the wire as it is woven: every
+         paragraph's words travel out breath by breath (each new brush
+         resets the reveal first, so a second brush never paints over
+         the first). The authoritative raw is still collected whole —
+         the parse, the mending hand and the second brush keep every
+         law they ever had. */
+      if (opts?.onWeaveEvent) {
+        const streamer = zai.chat.completions.createStream?.bind(
+          zai.chat.completions
+        );
+        if (streamer) {
+          try {
+            const upstream = await streamer(chatParams);
+            if (upstream.ok && upstream.body) {
+              opts.onWeaveEvent({ reset: true });
+              const tracker = new JsonParagraphTracker(24);
+              let streamed = "";
+              await drainUpstreamSse(upstream.body, (accumulated) => {
+                streamed = accumulated;
+                for (const event of tracker.update(accumulated)) {
+                  opts.onWeaveEvent?.(event);
+                }
+              });
+              if (streamed.trim()) return streamed;
+              /* an empty stream — the plain brush below carries the words */
+            }
+          } catch (err) {
+            console.error("[dream-book] stream brush failed, plain brush follows:", err);
+            /* fall through — the plain brush writes as it always has */
+          }
+        }
+      }
+      const completion = await zai.chat.completions.create(chatParams);
       return completion.choices[0]?.message?.content ?? "";
     };
 

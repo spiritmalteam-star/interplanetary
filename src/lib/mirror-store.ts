@@ -2,6 +2,8 @@
 
 import { create } from "zustand";
 import { raiseEnergy, speakDoor } from "@/lib/speak-client";
+import { consumeLane, createPaintBuffer, laneIsSse } from "@/lib/stream-lane";
+import { stripConstellationFences } from "@/lib/vessel/constellation";
 import { readMirrorMode } from "@/lib/vessel/mirror-mode";
 import type {
   Mode,
@@ -142,6 +144,11 @@ export interface ScopeSession {
   activeQuery: string;
   /** Composer draft — kept per channel so drafts never leak across scopes. */
   draft: string;
+  /** THE REVEALING WORD — while this channel's answer streams, the
+      words that have already arrived live here (painted ~120ms at a
+      time); the message itself is only laid down when the lane's
+      closing word lands. Empty once the answer is whole. */
+  streamText?: string;
 }
 
 /* ------------------------------------------------------------------ */
@@ -752,6 +759,10 @@ interface MirrorState {
   mysteryDials: ForgeDials;
   mystery: MysteryCreation | null;
   mysteryError: string | null;
+  /* THE STRIKE'S OWN REVEAL — while the conception is being struck,
+     its essence flows onto the bench and its name is set down early */
+  mysteryStream: string;
+  mysteryStreamName: string;
   /* THE CREATION SEED — the whisper a creation chip was grown from:
      the living tree's akashic / book / invent suggestions carry the
      branch's own words here, and the theme page that opens forges
@@ -1977,6 +1988,8 @@ export const useMirror = create<MirrorState>()((set, get) => ({
   mysteryDials: { domain: "device", scale: "pocket", spark: "sun" },
   mystery: null,
   mysteryError: null,
+  mysteryStream: "",
+  mysteryStreamName: "",
   branchCreationSeed: null,
   toolStatus: "idle" as ToolStatus,
   toolId: null,
@@ -3520,21 +3533,107 @@ export const useMirror = create<MirrorState>()((set, get) => ({
         a: m.text,
       }));
       const payload = attachments ? attachmentsToPayload(attachments) : null;
-      const res = await speakDoor("/api/transmission", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query,
-          mode: "forge",
-          language: get().language,
-          history,
-          depth: get().sendDepth(),
-          ...(payload ?? {}),
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      raiseEnergy(res.status, data);
-      if (!res.ok) {
+      /* THE FORGE'S REVEALING VOICE — the bench answers while it works:
+         the words arrive as they are written, painted onto the forge's
+         own glass, and the closing word lays the reply down as before. */
+      let status = 0;
+      let data: {
+        transmission?: unknown;
+        classification?: unknown;
+        createdAt?: unknown;
+        error?: unknown;
+      } | null = null;
+      let partial = "";
+      let laneError: string | null = null;
+
+      const oneBreath = async (): Promise<void> => {
+        const res = await speakDoor("/api/transmission", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query,
+            mode: "forge",
+            language: get().language,
+            history,
+            depth: get().sendDepth(),
+            ...(payload ?? {}),
+          }),
+        });
+        status = res.status;
+        data = await res.json().catch(() => null);
+      };
+
+      const revealingAsk = async (): Promise<void> => {
+        const res = await speakDoor("/api/transmission", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query,
+            mode: "forge",
+            language: get().language,
+            history,
+            depth: get().sendDepth(),
+            ...(payload ?? {}),
+            stream: true,
+          }),
+        });
+        status = res.status;
+        if (!laneIsSse(res) || !res.body) {
+          data = await res.json().catch(() => null);
+          return;
+        }
+        const paint = createPaintBuffer(() => {
+          set((s) => ({
+            forgeSession: { ...s.forgeSession, streamText: partial },
+          }));
+        });
+        try {
+          const lane = await consumeLane(res, (j) => {
+            if (typeof j.t === "string" && j.t) {
+              partial += j.t;
+              paint.push();
+            }
+            if (j.error) laneError = j.error;
+            if (j.done && typeof j.done === "object") {
+              const d = j.done as {
+                transmission?: unknown;
+                classification?: unknown;
+                createdAt?: unknown;
+              };
+              if (typeof d.transmission === "string" && d.transmission.trim()) {
+                data = {
+                  transmission: d.transmission,
+                  classification: d.classification,
+                  createdAt: d.createdAt,
+                };
+              }
+            }
+          });
+          if (!laneError && lane.error) laneError = lane.error;
+        } finally {
+          paint.stop();
+        }
+      };
+
+      await revealingAsk();
+      if (
+        !data ||
+        typeof (data as { transmission?: unknown }).transmission !== "string" ||
+        !((data as { transmission?: string }).transmission ?? "").trim()
+      ) {
+        if (laneError) raiseEnergy(status, { error: laneError });
+        if (partial.trim()) {
+          data = {
+            transmission: partial.trim(),
+            classification: "SPIRITUAL_TRADITION",
+            createdAt: new Date().toISOString(),
+          };
+        } else {
+          await oneBreath();
+        }
+      }
+      raiseEnergy(status, data);
+      if (!data || typeof data.transmission !== "string") {
         throw new Error(
           (data && data.error) ||
             "The coals are quiet. Rest a breath, then strike again."
@@ -3545,6 +3644,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
           ...s.forgeSession,
           status: "ready",
           activeQuery: "",
+          streamText: "",
           messages: [
             ...s.forgeSession.messages,
             {
@@ -3565,6 +3665,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
           ...s.forgeSession,
           status: "error",
           activeQuery: "",
+          streamText: "",
           messages: [
             ...s.forgeSession.messages,
             {
@@ -3615,9 +3716,23 @@ export const useMirror = create<MirrorState>()((set, get) => ({
       mysteryStatus: "forging",
       mystery: null,
       mysteryError: null,
+      mysteryStream: "",
+      mysteryStreamName: "",
     });
 
     try {
+      /* THE STRIKE REVEALS ITSELF — the conception's essence flows onto
+         the bench while the forge works, and the name is set down the
+         moment it closes; the lane's closing word carries the whole
+         creation exactly as the one-breath strike always returned. */
+      let data: { mystery?: MysteryCreation; error?: unknown } | null = null;
+      let essence = "";
+      let name = "";
+      let laneError: string | null = null;
+
+      const paint = createPaintBuffer(() => {
+        set({ mysteryStream: essence, mysteryStreamName: name });
+      });
       const res = await fetch("/api/forge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -3629,22 +3744,52 @@ export const useMirror = create<MirrorState>()((set, get) => ({
              branch, made in this exact moment). */
           directive: directive?.trim() || undefined,
           language: get().language,
+          stream: true,
         }),
       });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.mystery) {
+      if (laneIsSse(res) && res.body) {
+        const lane = await consumeLane(res, (j) => {
+          if (typeof j.f === "string" && j.f === "essence" && j.t) {
+            essence += j.t;
+            paint.push();
+          }
+          if (j.meta) {
+            const metaName = j.meta["name"];
+            if (typeof metaName === "string" && metaName.trim()) {
+              name = metaName;
+              paint.push();
+            }
+          }
+          if (j.error) laneError = j.error;
+          if (j.done && typeof j.done === "object") {
+            const d = j.done as { mystery?: MysteryCreation };
+            if (d.mystery) data = { mystery: d.mystery };
+          }
+        });
+        if (!laneError && lane.error) laneError = lane.error;
+        paint.stop();
+      } else {
+        paint.stop();
+        data = await res.json().catch(() => null);
+      }
+      if (!data?.mystery) {
         throw new Error(
-          (data && data.error) ||
+          laneError ||
+            (data && data.error) ||
             "The coals are quiet — the creation could not be struck. Rest a breath, then try again."
         );
       }
       set({
         mysteryStatus: "ready",
         mystery: data.mystery as MysteryCreation,
+        mysteryStream: "",
+        mysteryStreamName: "",
       });
     } catch (err) {
       set({
         mysteryStatus: "error",
+        mysteryStream: "",
+        mysteryStreamName: "",
         mysteryError:
           err instanceof Error
             ? err.message
@@ -3911,11 +4056,26 @@ export const useMirror = create<MirrorState>()((set, get) => ({
       }));
       const payload = attachments ? attachmentsToPayload(attachments) : null;
       perfStreamStart(replyId);
-      const res = await speakDoor("/api/transmission", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: askCtl.signal,
-        body: JSON.stringify({
+      /* THE REVEALING CHANNEL — the mirror's words land while they are
+         written: the ask carries `stream`, the lane paints each breath
+         onto the channel's own glass (~120ms at a time), and the lane's
+         closing word lays the whole reply down exactly as the one-breath
+         answer always was. A door that cannot stream (a metered refusal,
+         an older sky) answers as one breath and the old path carries it
+         without a single changed law. */
+      let status = 0;
+      let data: {
+        transmission?: unknown;
+        classification?: unknown;
+        createdAt?: unknown;
+        error?: unknown;
+      } | null = null;
+      let partial = "";
+      let laneError: string | null = null;
+      let superseded = false;
+
+      const askBody = (withStream: boolean) =>
+        JSON.stringify({
           query,
           mode: apiMode,
           language: get().language,
@@ -3930,13 +4090,126 @@ export const useMirror = create<MirrorState>()((set, get) => ({
           /* the miniature's own law — a small ask is met by a small,
              warm presence (the route's live-call voice) */
           ...(opts?.live ? { live: true } : {}),
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      raiseEnergy(res.status, data);
+          /* the revealing hand — the live miniature keeps its own short
+             breaths, every other ask paints as it is written */
+          ...(withStream && !opts?.live ? { stream: true } : {}),
+        });
+
+      const oneBreath = async (): Promise<void> => {
+        const res = await speakDoor("/api/transmission", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: askCtl.signal,
+          body: askBody(false),
+        });
+        status = res.status;
+        data = await res.json().catch(() => null);
+      };
+
+      const revealingAsk = async (): Promise<void> => {
+        const res = await speakDoor("/api/transmission", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: askCtl.signal,
+          body: askBody(true),
+        });
+        status = res.status;
+        if (!laneIsSse(res) || !res.body) {
+          /* the door answered as one breath — the old path carries it */
+          data = await res.json().catch(() => null);
+          return;
+        }
+        const paint = createPaintBuffer(() => {
+          if (superseded) return;
+          const shown = stripConstellationFences(partial);
+          set((s) => ({
+            sessions: {
+              ...s.sessions,
+              [mode]: { ...s.sessions[mode], streamText: shown },
+            },
+          }));
+        });
+        try {
+          const lane = await consumeLane(res, (j) => {
+            /* THE CARRY LAW RIDES THE STREAM TOO — the visitor walked
+               on while the mirror spoke: the crossing is cut at once,
+               the walked-on channel breathes free (see the law below) */
+            if (gen !== channelGeneration) {
+              superseded = true;
+              askCtl.abort();
+              return;
+            }
+            if (typeof j.t === "string" && j.t) {
+              if (!partial) perfStreamFirstDelta(replyId, j.t.length);
+              partial += j.t;
+              paint.push();
+            }
+            if (j.error) laneError = j.error;
+            if (j.done && typeof j.done === "object") {
+              const d = j.done as {
+                transmission?: unknown;
+                classification?: unknown;
+                createdAt?: unknown;
+              };
+              if (typeof d.transmission === "string" && d.transmission.trim()) {
+                data = {
+                  transmission: d.transmission,
+                  classification: d.classification,
+                  createdAt: d.createdAt,
+                };
+              }
+            }
+          });
+          if (!laneError && lane.error) laneError = lane.error;
+        } finally {
+          paint.stop();
+        }
+      };
+
+      if (opts?.live) await oneBreath();
+      else await revealingAsk();
+
+      if (superseded) {
+        perfStreamEnd(replyId, true);
+        set((s) => ({
+          sessions: {
+            ...s.sessions,
+            [mode]: {
+              ...s.sessions[mode],
+              status: "ready",
+              activeQuery: "",
+              streamText: "",
+            },
+          },
+        }));
+        return;
+      }
 
       if (
-        !res.ok ||
+        !data ||
+        typeof (data as { transmission?: unknown }).transmission !== "string" ||
+        !((data as { transmission?: string }).transmission ?? "").trim()
+      ) {
+        if (laneError) raiseEnergy(status, { error: laneError });
+        if (partial.trim()) {
+          /* the closing word was lost but the words arrived — they
+             stand whole; nothing the visitor has read is ever thrown
+             away because a connection blinked at the end */
+          data = {
+            transmission: partial.trim(),
+            classification: "SPIRITUAL_TRADITION",
+            createdAt: new Date().toISOString(),
+          };
+        } else {
+          /* the stream's quiet fall — one patient one-breath ask
+             carries the words (the same gentle law as ever) */
+          await oneBreath();
+        }
+      }
+
+      raiseEnergy(status, data);
+
+      if (
         !data ||
         typeof data.transmission !== "string" ||
         !data.transmission.trim()
@@ -3962,7 +4235,12 @@ export const useMirror = create<MirrorState>()((set, get) => ({
         set((s) => ({
           sessions: {
             ...s.sessions,
-            [mode]: { ...s.sessions[mode], status: "ready", activeQuery: "" },
+            [mode]: {
+              ...s.sessions[mode],
+              status: "ready",
+              activeQuery: "",
+              streamText: "",
+            },
           },
         }));
         return;
@@ -3975,6 +4253,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
             ...s.sessions[mode],
             status: "ready",
             activeQuery: "",
+            streamText: "",
             messages: [
               ...s.sessions[mode].messages,
               {
@@ -4024,6 +4303,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
                 ...s.sessions[mode],
                 status: "ready",
                 activeQuery: "",
+                streamText: "",
               },
             },
           }));
@@ -4040,7 +4320,12 @@ export const useMirror = create<MirrorState>()((set, get) => ({
         set((s) => ({
           sessions: {
             ...s.sessions,
-            [mode]: { ...s.sessions[mode], status: "ready", activeQuery: "" },
+            [mode]: {
+              ...s.sessions[mode],
+              status: "ready",
+              activeQuery: "",
+              streamText: "",
+            },
           },
         }));
         return;
@@ -4052,6 +4337,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
             ...s.sessions[mode],
             status: "error",
             activeQuery: "",
+            streamText: "",
             messages: [
               ...s.sessions[mode].messages,
               {

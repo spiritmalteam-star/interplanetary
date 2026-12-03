@@ -17,6 +17,9 @@ import {
   type AkashicRecord,
 } from "@/lib/server/akashic-record";
 import { meterRoute } from "@/lib/server/meter";
+import { JsonFieldTracker } from "@/lib/server/json-stream";
+import { jsonSseLane, laneRetryOnce } from "@/lib/server/sse-lane";
+import { SHQIP_NATURALNESS_LAW } from "@/lib/server/shqip";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/akashic — the Akashic Library.                          */
@@ -253,7 +256,8 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
     const languageLine =
       languageName === "English"
         ? ""
-        : `\n\nLANGUAGE (CRITICAL): the visitor reads in ${languageName}. Write EVERY word of the record — the title, the era line, every paragraph and the closing line — in fluent, natural ${languageName}.`;
+        : `\n\nLANGUAGE (CRITICAL): the visitor reads in ${languageName}. Write EVERY word of the record — the title, the era line, every paragraph and the closing line — in fluent, natural ${languageName}.` +
+          (requestedLanguage === "sq" ? SHQIP_NATURALNESS_LAW : "");
 
     const entranceLine = `THE ENTRANCE FOR THIS RECORD (follow it for your first paragraph): entrance "${entrance.key}" — ${entrance.instruction}.`;
     const recentLine =
@@ -299,16 +303,13 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
           : SYSTEM_PROMPT) +
         RELEVANCE_LAW +
         REMEMBRANCE_LAW;
-    if (isContinuation) {
-      const replyLine = resonance
-        ? `The visitor sets down this reply beside the open record: "${resonance}".`
-        : `The visitor sets down no words — only the wish that the story go on.`;
-      completion = await zai.chat.completions.create({
-        messages: [
-          {
-            role: "system",
-            content: systemContent,
-          },
+    /* THE REVEALING SHELF — the messages are built once and spoken by
+       either lane: the streaming hand (the record's ink flowing onto
+       the parchment as it is written) or the one-breath hand. Both
+       keep the same system prompt, the same desk, the same entrance. */
+    const chatMessages = isContinuation
+      ? [
+          { role: "system", content: systemContent },
           {
             role: "user",
             content: `THE RECORD ALREADY ON THE DESK
@@ -321,28 +322,18 @@ ${thread?.seal}
 
 ---
 
-${replyLine} Write the next page of this same record now, in your hand.${deskLine}${languageLine}`,
+${resonance ? `The visitor sets down this reply beside the open record: "${resonance}".` : "The visitor sets down no words — only the wish that the story go on."} Write the next page of this same record now, in your hand.${deskLine}${languageLine}`,
           },
           {
             role: "user",
             content: `${entranceLine}${recentLine}${openingsLine}`,
           },
-        ],
-        thinking: { type: "disabled" },
-      });
-    } else {
-      const resonanceLine = resonance
-        ? `The visitor set down this resonance on the reading desk: "${resonance}". Retrieve the record it resonates with.`
-        : `The visitor set down no resonance — silence. The Library chooses: retrieve the record they did not ask for but quietly need.`;
-      completion = await zai.chat.completions.create({
-        messages: [
-          {
-            role: "system",
-            content: systemContent,
-          },
+        ]
+      : [
+          { role: "system", content: systemContent },
           {
             role: "user",
-            content: `${resonanceLine}${deskLine}\n\nDraw out the one record now, and read it in your hand.`,
+            content: `${resonance ? `The visitor set down this resonance on the reading desk: "${resonance}". Retrieve the record it resonates with.` : "The visitor set down no resonance — silence. The Library chooses: retrieve the record they did not ask for but quietly need."}${deskLine}\n\nDraw out the one record now, and read it in your hand.`,
           },
           {
             role: "user",
@@ -351,10 +342,59 @@ ${replyLine} Write the next page of this same record now, in your hand.${deskLin
                instruction the scribe reads before the hand moves. */
             content: `${entranceLine}${recentLine}${openingsLine}${languageLine}`,
           },
-        ],
-        thinking: { type: "disabled" },
-      });
+        ];
+    const chatParams = {
+      messages: chatMessages,
+      thinking: { type: "disabled" } as const,
+    };
+
+    /* THE INK STREAMS — the record's own prose travels to the desk
+       while the scribe writes it: the long "record" value is lifted
+       breath by breath, the title, era and seal are named the moment
+       they are set down, and the lane's closing word carries exactly
+       the payload the one-breath shelf always returned. */
+    const streamer = zai.chat.completions.createStream?.bind(
+      zai.chat.completions
+    );
+    if (body?.stream === true && body?.live !== true && streamer) {
+      try {
+        const upstream = await streamer(chatParams);
+        if (upstream.ok && upstream.body) {
+          const tracker = new JsonFieldTracker({
+            long: ["record"],
+            short: ["title", "era", "seal"],
+          });
+          return jsonSseLane({
+            upstreamBody: upstream.body,
+            tracker,
+            logTag: "akashic",
+            finalize: async (raw) => {
+              let parsed = extractRecord(raw) ?? extractRecordLoose(raw);
+              if (!parsed) {
+                const retryRaw = await laneRetryOnce(
+                  (p) => zai.chat.completions.create(p as Parameters<typeof zai.chat.completions.create>[0]),
+                  chatParams
+                );
+                parsed = extractRecord(retryRaw) ?? extractRecordLoose(retryRaw);
+              }
+              if (!parsed) return {};
+              return {
+                done: {
+                  ...parsed,
+                  record: stripEmbeddedSeal(parsed.record),
+                  entrance: entrance.key,
+                },
+              };
+            },
+          });
+        }
+      } catch (err) {
+        console.error("[api/akashic] stream door refused, one breath follows:", err);
+        /* fall through — the one-breath answer below carries the words */
+      }
     }
+
+    completion = await zai.chat.completions.create(chatParams);
 
     const raw = (completion.choices[0]?.message?.content ?? "").trim();
     const parsed = extractRecord(raw) ?? extractRecordLoose(raw);

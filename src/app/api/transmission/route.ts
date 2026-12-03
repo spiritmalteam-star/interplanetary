@@ -22,7 +22,10 @@ import { db } from "@/lib/db";
 import { classifyAiError, aiFailureMessage } from "@/lib/server/ai-errors";
 
 import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
-import { shqipGuidanceBlock } from "@/lib/server/shqip";
+import {
+  shqipGuidanceBlock,
+  SHQIP_NATURALNESS_LAW,
+} from "@/lib/server/shqip";
 import { runOmniTurn, approveOmniTask } from "@/lib/omni/engine";
 const CLASSIFICATIONS = [
   "DOCUMENTED_SCIENCE",
@@ -591,7 +594,8 @@ Nine deep movements pass 1000 words naturally. Do not skip a movement, do not co
     const languageLine =
       languageName === "English"
         ? ""
-        : `\n\nLANGUAGE (CRITICAL — THE HIGHEST OUTPUT LAW): the visitor reads in ${languageName}, and this reply must arrive in ${languageName} ALONE. Write EVERY word of the transmission — the luminous opening line, every body paragraph, every crystal line and (when the channel's signature law allows one) the closing signature line — in fluent, natural ${languageName}. The ONLY exceptions that may remain in English are the machinery: the classification value, the single word CRYSTALS and (when a signature is present) the name "The Mirror Entity". Any other English word in the reply is a broken reflection — never mix languages, never translate the visitor's own words.`;
+        : `\n\nLANGUAGE (CRITICAL — THE HIGHEST OUTPUT LAW): the visitor reads in ${languageName}, and this reply must arrive in ${languageName} ALONE. Write EVERY word of the transmission — the luminous opening line, every body paragraph, every crystal line and (when the channel's signature law allows one) the closing signature line — in fluent, natural ${languageName}. The ONLY exceptions that may remain in English are the machinery: the classification value, the single word CRYSTALS and (when a signature is present) the name "The Mirror Entity". Any other English word in the reply is a broken reflection — never mix languages, never translate the visitor's own words.` +
+          (requestedLanguage === "sq" ? SHQIP_NATURALNESS_LAW : "");
     /* THE TONGUE IN THE MIRROR ITSELF — the system carries the same law,
        so a history saved in another tongue can never pull the reply back
        to that tongue: the chosen language stands above the conversation. */
@@ -766,8 +770,14 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
         .replace(/\n{3,}/g, "\n\n")
         .trim();
 
+    /* THE WHOLE HOUSE STREAMS — every channel of the mirror (the scopes'
+       own voices, the absolute, the interplanetary floor, the forge) may
+       now ask for its words breath by breath; the live miniature call
+       keeps its own short breaths and the staged omni work answers in
+       structured turns. A caller that does not ask still receives the
+       one-breath answer it always received — nothing changes unasked. */
     const wantsStream =
-      mode === "hyperx" && body?.stream === true && body?.live !== true;
+      body?.stream === true && body?.live !== true && mode !== "omni";
     const streamer = zai.chat.completions.createStream?.bind(
       zai.chat.completions
     );
@@ -909,13 +919,24 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
 
                 /* THE SAME HOUSE LAW — the streamed words are parsed by
                    the same extractor, swept by the same consent law and
-                   kept on the same shelf; when the streamed JSON cannot
-                   be read, the deep voice is asked once more the old
-                   way before the silence. */
-                const parsed = extractJson(raw.trim());
-                let transmission = parsed?.transmission ?? "";
-                let classification: Classification =
-                  parsed?.classification ?? "SPIRITUAL_TRADITION";
+                   kept on the same shelf. THE LANE'S OWN TRUTH: when the
+                   stream named itself plain prose, the words ARE the
+                   transmission — the visitor has already read them; no
+                   re-ask is spent on a JSON envelope that never came.
+                   When the stream wore the JSON envelope, the extractor
+                   reads it; an unreadable envelope asks once more the
+                   old way before the silence. */
+                let transmission: string;
+                let classification: Classification;
+                if (lane === "plain" && raw.trim()) {
+                  transmission = raw.trim();
+                  classification = "SPIRITUAL_TRADITION";
+                } else {
+                  const parsed = extractJson(raw.trim());
+                  transmission = parsed?.transmission ?? "";
+                  classification =
+                    parsed?.classification ?? "SPIRITUAL_TRADITION";
+                }
                 if (!transmission) {
                   const completion = await zai.chat.completions.create(
                     chatParams
@@ -938,9 +959,12 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
                   /* the constellation's own courtesy — a caller that
                      cannot read the block receives the words alone */
                   transmission = cxSweep(transmission);
+                  /* the same shelf the one-breath answer keeps — the
+                     Forge's words belong to the Invent sector, the
+                     scopes' to the Observatory, on both lanes alike */
                   await saveLibrary(
                     visitor.user.id,
-                    "observatory",
+                    mode === "forge" ? "invent" : "observatory",
                     query.trim().slice(0, 140),
                     transmission.slice(0, 280),
                     {

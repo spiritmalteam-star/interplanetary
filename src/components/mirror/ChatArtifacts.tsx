@@ -44,6 +44,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useMirror } from "@/lib/mirror-store";
+import { consumeLane, createPaintBuffer, laneIsSse } from "@/lib/stream-lane";
 import { cleanCopyText } from "@/lib/copy-clean";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -745,6 +746,15 @@ function ManifestRitual({ resonance }: { resonance: string }) {
   const [error, setError] = useState(false);
   /* what the intention carries — one image, up to three documents */
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
+  /* THE CHARGE'S OWN REVEAL — the blueprint's fields as they arrive */
+  const [chargePartial, setChargePartial] = useState<{
+    title: string;
+    fieldState: string;
+    visualization: string;
+    microActions: string[];
+    affirmation: string;
+    windowLine: string;
+  } | null>(null);
 
   const charge = async () => {
     if (!intention.trim() || stage === "charging") return;
@@ -752,28 +762,85 @@ function ManifestRitual({ resonance }: { resonance: string }) {
     setAttachments([]);
     setStage("charging");
     setError(false);
+    /* THE BLUEPRINT REVEALS ITSELF — the chamber speaks while it
+       charges: the title is set down first, the visualization and the
+       affirmation flow onto the card as they are written, and the
+       lane's closing word lays the whole blueprint down as before */
+    const setChargeReveal = (
+      title: string,
+      fieldState: string,
+      visualization: string,
+      microActions: string[],
+      affirmation: string,
+      windowLine: string
+    ) =>
+      setChargePartial({ title, fieldState, visualization, microActions, affirmation, windowLine });
     try {
-      const [res] = await Promise.all([
-        fetch("/api/manifest", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            intention: intention.trim(),
-            emotion,
-            intensity,
-            language,
-            ...(carried ? attachmentsToPayload(carried) : {}),
-          }),
+      const res = await fetch("/api/manifest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          intention: intention.trim(),
+          emotion,
+          intensity,
+          language,
+          ...(carried ? attachmentsToPayload(carried) : {}),
+          stream: true,
         }),
-        new Promise((r) => window.setTimeout(r, 2100)), /* let the orb breathe */
-      ]);
-      const data = (await (res as Response).json()) as { blueprint?: MiniBlueprint; error?: string };
-      if (!(res as Response).ok || !data.blueprint) throw new Error(data.error ?? "quiet");
+      });
+      let data: { blueprint?: MiniBlueprint; error?: string } | null = null;
+      if (laneIsSse(res) && res.body) {
+        let r = {
+          title: "",
+          field_state: "",
+          visualization: "",
+          micro_actions: [] as string[],
+          affirmation: "",
+          window: "",
+        };
+        let laneError: string | null = null;
+        const paint = createPaintBuffer(() => setChargeReveal(
+          r.title, r.field_state, r.visualization, r.micro_actions, r.affirmation, r.window
+        ));
+        const lane = await consumeLane(res, (j) => {
+          if (typeof j.f === "string" && j.t) {
+            if (j.f === "visualization") r.visualization += j.t;
+            else if (j.f === "affirmation") r.affirmation += j.t;
+            else if (j.f === "field_state") r.field_state += j.t;
+            paint.push();
+          }
+          if (j.meta) {
+            if (typeof j.meta["title"] === "string") r.title = j.meta["title"];
+            if (typeof j.meta["window"] === "string") r.window = j.meta["window"];
+            paint.push();
+          }
+          if (j.list?.field === "micro_actions") {
+            r.micro_actions = j.list.items.slice(0, 3);
+            paint.push();
+          }
+          if (j.error) laneError = j.error;
+          if (j.done && typeof j.done === "object") {
+            const d = j.done as { blueprint?: MiniBlueprint };
+            if (d.blueprint) data = { blueprint: d.blueprint };
+          }
+        });
+        paint.stop();
+        if (!laneError && lane.error) laneError = lane.error;
+        if (!data?.blueprint && laneError) throw new Error(laneError);
+      } else {
+        data = (await res.json()) as {
+          blueprint?: MiniBlueprint;
+          error?: string;
+        };
+      }
+      if (!res.ok || !data?.blueprint) throw new Error(data?.error ?? "quiet");
       setBlueprint(data.blueprint);
       setStage("blueprint");
+      setChargePartial(null);
     } catch {
       setError(true);
       setStage("compose");
+      setChargePartial(null);
     }
   };
 
@@ -884,6 +951,41 @@ function ManifestRitual({ resonance }: { resonance: string }) {
             </span>
           </div>
           <p className="ink-faint mt-3 text-[14.5px] italic">{t("Charging the field…")}</p>
+          {/* THE REVEAL — the blueprint's own words as the chamber
+              speaks them: the title first, then the field, the flowing
+              visualization, the three micro-actions and the window */}
+          {chargePartial && (
+            <div className="nice-scroll mt-5 max-h-[44vh] w-full overflow-y-auto text-left" data-testid="chat-manifest-reveal">
+              {chargePartial.title && (
+                <h4 className="ink-title text-center text-[17px] font-semibold leading-snug">{chargePartial.title}</h4>
+              )}
+              {chargePartial.fieldState && (
+                <p className="ink-hand mt-3 text-[14.5px] leading-[1.85] text-foreground/90">{chargePartial.fieldState}</p>
+              )}
+              {chargePartial.visualization && (
+                <p className="ink-faint mt-3 border-l-2 pl-3 text-[14px] italic leading-[1.8]" style={{ borderColor: "color-mix(in srgb, var(--scope-a) 45%, transparent)" }}>
+                  {chargePartial.visualization}
+                  <span className="ml-1 inline-block size-[6px] animate-pulse rounded-full align-middle" style={{ background: "var(--scope-a)" }} aria-hidden="true" />
+                </p>
+              )}
+              {chargePartial.microActions.length > 0 && (
+                <ol className="mt-3 space-y-1.5">
+                  {chargePartial.microActions.map((a, i) => (
+                    <li key={i} className="flex items-start gap-2.5">
+                      <span className="mono-label mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px]" style={{ borderColor: "color-mix(in srgb, var(--scope-a) 40%, transparent)", color: "var(--scope-a)" }}>{i + 1}</span>
+                      <span className="text-[14px] leading-relaxed text-foreground/88">{a}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {chargePartial.affirmation && (
+                <p className="ink-hand mt-3 text-center text-[15px] font-medium italic leading-[1.8]">“{chargePartial.affirmation}”</p>
+              )}
+              {chargePartial.windowLine && (
+                <p className="ink-faint mt-2 text-center text-[12.5px] italic">{chargePartial.windowLine}</p>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -970,6 +1072,9 @@ function ForgeStrike({ resonance }: { resonance: string }) {
   const [stage, setStage] = useState<"idle" | "forging" | "ready" | "error">("idle");
   const [mystery, setMystery] = useState<MiniMystery | null>(null);
   const [phase, setPhase] = useState(0);
+  /* THE STRIKE'S OWN REVEAL — the essence flows onto the bench while
+     the forge works, and the name is set down the moment it closes */
+  const [strikeInk, setStrikeInk] = useState({ name: "", essence: "" });
   const struckRef = useRef(false);
 
   const strike = async (directiveOverride?: string | null) => {
@@ -978,6 +1083,7 @@ function ForgeStrike({ resonance }: { resonance: string }) {
       directiveOverride === undefined ? directive : directiveOverride;
     setStage("forging");
     setMystery(null);
+    setStrikeInk({ name: "", essence: "" });
     const cycle = window.setInterval(
       () => {
         /* the hidden forge cycles no phrases — the beat waits for eyes */
@@ -987,30 +1093,62 @@ function ForgeStrike({ resonance }: { resonance: string }) {
       650,
     );
     try {
-      const [res] = await Promise.all([
-        fetch("/api/forge", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            dials,
-            language,
-            ...(useDirective ? { directive: useDirective } : {}),
-          }),
+      const res = await fetch("/api/forge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dials,
+          language,
+          ...(useDirective ? { directive: useDirective } : {}),
+          stream: true,
         }),
-        new Promise((r) => window.setTimeout(r, 600)), /* let the embers breathe */
-      ]);
-      const data = (await (res as Response).json()) as {
-        mystery?: MiniMystery;
-        error?: string;
-      };
-      if (!(res as Response).ok || !data.mystery)
-        throw new Error(data.error ?? "quiet");
+      });
+      let data: { mystery?: MiniMystery; error?: string } | null = null;
+      if (laneIsSse(res) && res.body) {
+        let essence = "";
+        let name = "";
+        let laneError: string | null = null;
+        const paint = createPaintBuffer(() =>
+          setStrikeInk({ name, essence })
+        );
+        const lane = await consumeLane(res, (j) => {
+          if (typeof j.f === "string" && j.f === "essence" && j.t) {
+            essence += j.t;
+            paint.push();
+          }
+          if (j.meta) {
+            if (typeof j.meta["name"] === "string") name = j.meta["name"];
+            if (typeof j.meta["purpose"] === "string") {
+              /* purpose is short — it rides the closing word; the name
+                 alone carries the early reveal */
+            }
+            paint.push();
+          }
+          if (j.error) laneError = j.error;
+          if (j.done && typeof j.done === "object") {
+            const d = j.done as { mystery?: MiniMystery };
+            if (d.mystery) data = { mystery: d.mystery };
+          }
+        });
+        paint.stop();
+        if (!laneError && lane.error) laneError = lane.error;
+        if (!data?.mystery && laneError) throw new Error(laneError);
+      } else {
+        data = (await res.json()) as {
+          mystery?: MiniMystery;
+          error?: string;
+        };
+      }
+      if (!res.ok || !data?.mystery)
+        throw new Error(data?.error ?? "quiet");
       window.clearInterval(cycle);
       setMystery(data.mystery);
       setStage("ready");
+      setStrikeInk({ name: "", essence: "" });
     } catch {
       window.clearInterval(cycle);
       setStage("error");
+      setStrikeInk({ name: "", essence: "" });
     }
   };
 
@@ -1113,6 +1251,19 @@ function ForgeStrike({ resonance }: { resonance: string }) {
           <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
           {t(forgePhases[phase])}
         </p>
+      )}
+      {/* THE STRIKE REVEALS ITSELF — the conception's name and its
+          flowing essence appear on the bench while the coals still glow */}
+      {stage === "forging" && strikeInk.essence && (
+        <div className="nice-scroll mt-3 max-h-[36vh] overflow-y-auto" data-testid="chat-forge-reveal">
+          {strikeInk.name && (
+            <h4 className="ink-title text-center text-[16.5px] font-semibold leading-snug">{strikeInk.name}</h4>
+          )}
+          <p className="ink-hand mt-2.5 whitespace-pre-wrap text-[14.5px] leading-[1.85] text-foreground/90">
+            {strikeInk.essence}
+            <span className="ml-1 inline-block size-[6px] animate-pulse rounded-full align-middle" style={{ background: "var(--scope-a)" }} aria-hidden="true" />
+          </p>
+        </div>
       )}
       {stage === "error" && (
         <p className="mt-4 text-center text-[14px] italic text-muted-foreground">
