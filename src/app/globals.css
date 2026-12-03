@@ -7151,3 +7151,21 @@ html[data-perf="eco"] .gp-drift-slow {
 [data-crystal="off"].crystal-grid .crystal-fragment{background:transparent;color:inherit;border-color:var(--hairline,rgba(128,128,128,.35))}
 [data-crystal="off"].crystal-grid .crystal-fragment::after{display:none}
 @media(prefers-reduced-motion:reduce){.crystal-fragment{transition:none}}
+
+/* THE LIVING PORTAL — a worn fragment's window. Opening: the piece's
+   picture fills the window and settles away. Rim: the same art kept to
+   the edges (masked, centre clear so words stay sharp), breathing on a
+   slow transform/opacity loop that rests for reduced motion and eco. */
+@keyframes fragOpenArt { 0%{opacity:.95;transform:scale(1.18)} 60%{opacity:.5} 100%{opacity:0;transform:scale(1)} }
+@keyframes fragBreathe { 0%,100%{opacity:.5;transform:scale(1)} 50%{opacity:.8;transform:scale(1.025)} }
+.frag-open{animation:fragOpenArt 1100ms cubic-bezier(.2,.7,.2,1) both;will-change:opacity,transform}
+.frag-rim{opacity:.42;-webkit-mask-image:radial-gradient(ellipse at 50% 50%,transparent 58%,#000 100%);mask-image:radial-gradient(ellipse at 50% 50%,transparent 58%,#000 100%);animation:fragBreathe 7s ease-in-out infinite}
+[data-perf="eco"] .frag-rim,[data-hidden-tab] .frag-rim{animation:none}
+@media(prefers-reduced-motion:reduce){.frag-open{display:none}.frag-rim{animation:none}}
+/* tall screens: the readable names beneath the whole mosaic */
+.frag-names{display:none;list-style:none;margin:0;padding:8px 10px 12px;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));max-height:42%;overflow-y:auto;border-top:1px solid rgba(255,255,255,.12)}
+.frag-names button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 10px;border:1px solid color-mix(in srgb,var(--fa) 55%,transparent);border-radius:6px;background:rgba(255,255,255,.04);color:#f1eefc;font-size:13px;text-align:left}
+.frag-names i{width:8px;height:8px;flex:none;transform:rotate(45deg);background:var(--fa)}
+.frag-names button:focus-visible{outline:3px solid #77dcff;outline-offset:2px}
+@media(orientation:portrait){.frag-names{display:grid}}
+@media(orientation:portrait) and (min-width:700px){.frag-names{grid-template-columns:repeat(4,minmax(0,1fr))}}

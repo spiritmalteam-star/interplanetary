@@ -29,7 +29,12 @@ with sync_playwright() as p:
             r["lens_box"] = [round(bb["width"]), round(bb["height"])] if bb else None
             r["h_scroll"] = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
             pg.screenshot(path=f"{out}/{w}-0-default.png")
-            r["pieces"] = pg.locator('[data-testid^="fragment-"]').count()
+            r["pieces"] = pg.locator('[data-testid^="fragment-"][aria-label]').count()
+            r["whole_mosaic_visible"] = pg.evaluate("""() => {
+              const els=[...document.querySelectorAll('[data-testid^="fragment-"][aria-label]')];
+              return els.length>0 && els.every(e=>{const b=e.getBoundingClientRect();return b.left>=-1&&b.top>=-1&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1&&b.width>8});
+            }""")
+            r["names_listed"] = pg.locator('[data-testid^="fragment-name-"]:visible').count()
             pg.screenshot(path=f"{out}/{w}-1-mosaic.png")
             r["old_nav_visible"] = pg.locator('[data-testid="landing-nav-indream"]').is_visible()
             sb = pg.locator('[data-testid="fragments-sound"]').first
