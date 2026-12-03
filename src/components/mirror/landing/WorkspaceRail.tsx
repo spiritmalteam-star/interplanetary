@@ -2,7 +2,7 @@
 
 import { useMirror } from "@/lib/mirror-store";
 import { useT } from "@/lib/i18n";
-import { WORKSPACES, frameDraft, stageArt } from "@/lib/mirror/workspaces";
+import { WORKSPACES, frameDraft, stageArt } from "@/lib/mirror/crystal-workspaces";
 
 /* THE STAGE RAIL — the fragment's working stages, on the kit's crystal
    frames. Choosing a stage frames the next question in that discipline
