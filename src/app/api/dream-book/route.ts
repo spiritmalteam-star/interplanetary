@@ -1266,7 +1266,7 @@ async function weaveImpl(
             const upstream = await streamer(chatParams);
             if (upstream.ok && upstream.body) {
               opts.onWeaveEvent({ reset: true });
-              const tracker = new JsonParagraphTracker(24);
+              const tracker = new JsonParagraphTracker();
               let streamed = "";
               await drainUpstreamSse(upstream.body, (accumulated) => {
                 streamed = accumulated;
