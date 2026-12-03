@@ -34,9 +34,9 @@ const ZOOM_MS = 560;
 export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () => void; onMinimize?: () => void }) {
   const t = useT();
   const [sound, setSound] = useState(true);
-  const wornView = useCrystalView(active ?? "none");
   const scroller = useRef<HTMLDivElement>(null);
   const { enabled, open, active } = useFragments();
+  const wornView = useCrystalView(active ?? "none");
   const [zoomId, setZoomId] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
   const reduced = useRef(false);
