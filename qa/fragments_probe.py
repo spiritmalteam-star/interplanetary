@@ -17,16 +17,18 @@ with sync_playwright() as p:
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         r = {"w": w, "h": h}
         try:
-            resp = pg.goto(f"{base}/?fragments=1", wait_until="domcontentloaded", timeout=60000)
+            resp = pg.goto(f"{base}/", wait_until="domcontentloaded", timeout=60000)
             r["status"] = resp.status if resp else None
             r["title"] = pg.title()[:80]
             pg.wait_for_selector('[data-testid="portal-lens"]', timeout=45000)
-            pg.wait_for_selector('[data-testid="fragments-launch"]', timeout=15000)
-            r["launcher_visible"] = True
-            pg.screenshot(path=f"{out}/{w}-0-closed.png")
-            pg.click('[data-testid="fragments-launch"]')
-            pg.wait_for_selector('[data-testid="fragments-mosaic"]')
-            pg.wait_for_timeout(700)
+            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=20000)
+            r["mosaic_open_by_default"] = True
+            pg.wait_for_timeout(900)
+            bb = pg.locator('[data-testid="portal-lens"]').bounding_box()
+            r["fullscreen_default"] = bool(bb and bb["width"] >= w - 2 and bb["height"] >= h * 0.9)
+            r["lens_box"] = [round(bb["width"]), round(bb["height"])] if bb else None
+            r["h_scroll"] = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
+            pg.screenshot(path=f"{out}/{w}-0-default.png")
             r["pieces"] = pg.locator('[data-testid^="fragment-"]').count()
             pg.screenshot(path=f"{out}/{w}-1-mosaic.png")
             r["old_nav_visible"] = pg.locator('[data-testid="landing-nav-indream"]').is_visible()
@@ -61,8 +63,6 @@ with sync_playwright() as p:
             try:
                 pg.click('[data-testid="fragments-close"]')
                 pg.wait_for_selector('[data-testid="fragments-launch"]', timeout=5000)
-                pg.click('[data-testid="fragments-fullscreen"]')
-                pg.wait_for_timeout(3500)
                 pg.screenshot(path=f"{out}/{w}-3-fullscreen-closed.png")
                 pg.click('[data-testid="fragments-launch"]')
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=8000)

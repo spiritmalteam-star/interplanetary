@@ -3,10 +3,10 @@
 import { create } from "zustand";
 import { parseFragmentsFlag, type FragmentId } from "@/lib/mirror/fragments";
 
-/* The fragments' own small memory: whether the surface is switched on,
-   whether the mosaic stands open, and which piece the chat is dressed in.
-   It never owns the chat — the scope / workspace the piece opens lives
-   in the mirror store, exactly as before. */
+/* The fragments' own small memory: whether the surface is on (it is by
+   default), whether the mosaic stands open, and which piece the chat is
+   dressed in. It never owns the chat — the scope / workspace a piece
+   opens lives in the mirror store, exactly as before. */
 interface FragmentState {
   enabled: boolean;
   open: boolean;
@@ -26,17 +26,22 @@ export const useFragments = create<FragmentState>((set) => ({
   active: null,
   prior: { scope: null },
   boot: () => {
+    /* a new key: the earlier switch wrote "0" for everyone who simply
+       visited, which must never read as a choice to rest the fragments */
     let stored: string | null = null;
     try {
-      stored = window.localStorage.getItem("mirror:fragments");
+      stored = window.localStorage.getItem("mirror:fragments:v2");
     } catch {
       /* closed storage — the url alone decides */
     }
-    const on = parseFragmentsFlag(window.location.search, stored);
-    try {
-      window.localStorage.setItem("mirror:fragments", on ? "1" : "0");
-    } catch {
-      /* nothing to keep */
+    const search = window.location.search;
+    const on = parseFragmentsFlag(search, stored);
+    if (/[?&]fragments=/.test(search)) {
+      try {
+        window.localStorage.setItem("mirror:fragments:v2", on ? "1" : "0");
+      } catch {
+        /* nothing to keep */
+      }
     }
     set({ enabled: on });
   },
