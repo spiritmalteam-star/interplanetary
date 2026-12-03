@@ -710,7 +710,7 @@ interface MirrorState {
   openWalletModal: (notice?: WalletNotice | null) => void;
   closeWalletModal: () => void;
 
-  refreshMe: (force?: boolean) => Promise<void>;
+  refreshMe: (force?: boolean, attempt?: number) => Promise<void>;
   setMe: (user: MeUser | null) => void;
   openAuth: (mode?: "signin" | "register" | "check") => void;
   closeAuth: () => void;
@@ -4533,7 +4533,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
 
   /* ------------- The passage — account, free door, profile ------------- */
 
-  refreshMe: async (force?: boolean) => {
+  refreshMe: async (force?: boolean, attempt = 0) => {
     /* THE QUIET PULSE — the passage's glance is throttled: at most one
        glance every twelve seconds (the name and the purse change
        slowly), unless a door asks to be told at once. The chat's every
@@ -4550,8 +4550,18 @@ export const useMirror = create<MirrorState>()((set, get) => ({
       if (!res.ok) {
         /* a degraded greeting (the vault resting — 503) keeps the last
            known face: a stale name beats an erased passage. Only an
-           honest "signed out" body may clear the me. */
-        set({ meStatus: "ready" }); // the check has settled — a retry state, never a sign-in verdict
+           honest "signed out" body may clear the me.
+           THE SECOND ASK — on a first load there is no last face to
+           keep, and settling now would show a signed-in visitor the
+           login door. The glance is asked again (bounded: three more
+           times, widening) while the check stays "loading"; only then
+           does it settle. */
+        if (!get().me && attempt < 3) {
+          lastMeRefresh = 0;
+          window.setTimeout(() => void get().refreshMe(true, attempt + 1), [800, 2000, 4000][attempt]);
+          return;
+        }
+        set({ meStatus: "ready" });
         return;
       }
       const data = (await res.json().catch(() => null)) as {
@@ -4585,8 +4595,13 @@ export const useMirror = create<MirrorState>()((set, get) => ({
         void get().pushSettings();
       }
     } catch {
-      /* the passage keeps its silence — the laboratory stays open;
-         the check itself has settled either way */
+      /* the line was quiet (offline blink, cold edge): same second ask
+         as the degraded answer — never a sign-in verdict on a failure */
+      if (!get().me && attempt < 3) {
+        lastMeRefresh = 0;
+        window.setTimeout(() => void get().refreshMe(true, attempt + 1), [800, 2000, 4000][attempt]);
+        return;
+      }
       set({ meStatus: "ready" });
     }
   },

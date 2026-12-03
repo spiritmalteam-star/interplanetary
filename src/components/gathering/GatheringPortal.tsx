@@ -662,7 +662,15 @@ export default function GatheringPortal() {
         const data = await netFetch<{ unread: number }>("/api/network/notifications");
         if (alive) setUnread(data.unread);
         const m = await netFetch<{ me: MeState }>("/api/network/me");
-        if (alive) setMe((prev) => (prev ? { ...prev, counts: m.me.counts } : prev));
+        /* the breath changes the hall only when a count truly moved —
+           a fresh object every fifteen seconds re-rendered the whole
+           portal (and repainted its glass) for nothing */
+        if (alive)
+          setMe((prev) =>
+            prev && JSON.stringify(prev.counts) !== JSON.stringify(m.me.counts)
+              ? { ...prev, counts: m.me.counts }
+              : prev
+          );
       } catch {
         /* a missed breath is followed by the next one */
       }
