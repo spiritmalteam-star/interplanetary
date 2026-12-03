@@ -33,6 +33,7 @@ const BY_OPERATION: Record<string, ModelTier> = {
   akashic_chat: "lite",
   codex_chat: "lite", // a civilization's voice: conversation rides the light rung
   dream_book: "flash",
+  memory_ab: "flash", // the controlled comparison runs on the Books rung
   invent_tool: "flash",
   forge: "flash",
   manifest: "flash",
