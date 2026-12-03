@@ -1,5 +1,8 @@
 name: Fragments probe (read-only)
 on:
+  push:
+    branches: [agent/claude/mirror-fragments]
+    paths: ['.github/workflows/fragments-probe.yml']
   workflow_dispatch:
     inputs:
       base:
@@ -15,7 +18,7 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
-      - run: python qa/fragments_probe.py "${{ inputs.base }}" frag-out
+      - run: python qa/fragments_probe.py "${{ inputs.base || 'https://interplanetary-git-agent-claudemirro-8c1d35-spiritmals-projects.vercel.app' }}" frag-out
       - uses: actions/upload-artifact@v4
         if: always()
         with:
