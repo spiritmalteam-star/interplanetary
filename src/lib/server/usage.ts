@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
 import { costMicro, type ParsedUsage } from "@/lib/server/usage-parse";
 import { activePrice } from "@/lib/server/provider-prices";
+import { quoteOperation } from "@/lib/economics-core";
+import { loadEconomics } from "@/lib/server/economics-config";
 
 /* ------------------------------------------------------------------ */
 /*  THE WITNESS — every AI operation is recorded server-side.          */
@@ -53,8 +55,23 @@ export async function recordUsage(input: UsageInput): Promise<void> {
         pricingVersionId = price.id;
       }
     }
+    /* SHADOW PRICING — what the founder's law would charge for this very
+       operation (2x the estimated provider cost by default, fractional
+       credits). Recorded beside the usage; nothing is billed from it. */
+    let shadow: { priceMicroUsd: number; shadowMicroCredits: number; mechanism: string } | null = null;
+    /* OFF until migration 9_shadow_pricing is applied (SHADOW_PRICING=on) —
+       an unapplied column would otherwise cost the witness its row */
+    if (estCostMicro !== null && process.env.SHADOW_PRICING === "on") {
+      try {
+        const q = quoteOperation(estCostMicro, input.operation, "universal", await loadEconomics());
+        shadow = { priceMicroUsd: q.priceMicroUsd, shadowMicroCredits: q.microCredits, mechanism: q.mechanism };
+      } catch {
+        /* the shadow never disturbs the witness */
+      }
+    }
     await db.usageEvent.create({
       data: {
+        ...(shadow ?? {}),
         userId: input.userId,
         workspaceId: input.workspaceId ?? null,
         operation: input.operation.slice(0, 60),
