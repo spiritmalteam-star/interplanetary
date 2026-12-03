@@ -12,7 +12,9 @@ export function ScopeExit({
   onExit,
   color,
   className,
+  compact,
 }: {
+  compact?: boolean;
   label: string;
   onExit: () => void;
   color?: string;
@@ -29,7 +31,7 @@ export function ScopeExit({
       style={color ? { borderColor: `color-mix(in srgb, ${color} 50%, transparent)`, color } : undefined}
     >
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-      <span className="max-w-[40vw] truncate">{label}</span>
+      <span className={`truncate ${compact ? "hidden max-w-[22vw] min-[480px]:inline" : "max-w-[40vw]"}`}>{label}</span>
     </button>
   );
 }

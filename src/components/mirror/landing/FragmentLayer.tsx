@@ -238,13 +238,15 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
               style={{ transform: "rotate(-8deg)" }}
             />
           </div>
-          <div data-testid="fragment-back" className="absolute left-2 top-2 z-[7]">
-            <ScopeExit label={t(frag.label)} onExit={back} color={frag.accent} />
-          </div>
-          <div className="absolute right-2 top-12 z-[7] flex gap-1.5">
-            {soundBtn(chip)}
-            {fullBtn(chip)}
-            <CrystalOverlayToggle scope={frag.id} className="h-9 w-9" />
+          <div className="absolute left-1.5 right-1.5 top-1 z-[7] flex items-center gap-1.5">
+            <div data-testid="fragment-back" className="min-w-0">
+              <ScopeExit label={t(frag.label)} onExit={back} color={frag.accent} compact />
+            </div>
+            <div className="ml-auto flex shrink-0 gap-1">
+              {soundBtn(chip)}
+              {fullBtn(chip)}
+              <CrystalOverlayToggle scope={frag.id} className="h-9 w-9" />
+            </div>
           </div>
         </>
       )}

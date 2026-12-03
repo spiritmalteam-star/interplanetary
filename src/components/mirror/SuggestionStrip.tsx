@@ -15,8 +15,6 @@ import { SuggestionTree } from "./SuggestionTree";
 import { branchChipsLive } from "./ReplyBranches";
 import { useMirror } from "@/lib/mirror-store";
 import { useT } from "@/lib/i18n";
-import { useFragments } from "@/lib/mirror/fragment-store";
-import CrystalSuggestions from "./landing/CrystalSuggestions";
 
 /* ------------------------------------------------------------------ */
 /*  THE LIVING SUGGESTION ENGINE                                       */
@@ -131,7 +129,6 @@ export function ContextSuggestionStrip({
   className?: string;
 }) {
   const t = useT();
-  const crystalOn = useFragments((s) => s.enabled);
   const pool = chatSuggestionPools[poolId];
 
   /* The ranked line-up — recomputed only when the conversation's
@@ -173,8 +170,6 @@ export function ContextSuggestionStrip({
   /* The five-minute breath — the window advances by itself, forever. */
   useEffect(() => {
     const id = window.setInterval(() => {
-      /* never shift the window under a reader's focus */
-      if (document.activeElement?.closest('[data-testid="crystal-suggestions"]')) return;
       setWindowIdx((w) => w + 1);
     }, ROTATE_MS);
     return () => window.clearInterval(id);
@@ -206,11 +201,6 @@ export function ContextSuggestionStrip({
           testId={testIdPrefix ? `${testIdPrefix}-prev` : "suggestion-prev"}
         />
 
-        {crystalOn ? (
-          <div className="min-w-0 flex-1 px-1 py-1">
-            <CrystalSuggestions scope={poolId} items={visible} onPick={onPick} />
-          </div>
-        ) : (
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${poolId}-${windowIdx}-${hasContext}`}
@@ -233,7 +223,6 @@ export function ContextSuggestionStrip({
             ))}
           </motion.div>
         </AnimatePresence>
-        )}
 
         {/* the right angle — slide the next six into the light */}
         <SlideHandle
