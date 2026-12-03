@@ -37,6 +37,7 @@ import {
   type ResonanceDraw,
 } from "@/lib/book-resonance";
 import { JsonParagraphTracker } from "@/lib/server/json-stream";
+import { guardianNote, sanitizeFindings, type GuardianFinding } from "@/lib/creation-guardian";
 import { drainUpstreamSse, sseResponse } from "@/lib/server/sse-lane";
 import { SHQIP_NATURALNESS_LAW } from "@/lib/server/shqip";
 
@@ -273,6 +274,8 @@ function buildUserPrompt(body: {
   requestedLanguage?: string;
   threads?: string;
   recentPages?: string[];
+  /* THE QUIET GUARDIAN — habits the structural observer noticed */
+  guardian?: GuardianFinding[];
   pageNumber?: number;
   totalPages?: number;
   rewrites?: string[];
@@ -423,6 +426,7 @@ function buildUserPrompt(body: {
       ...(isVerse ? [``, VERSE_LAW] : []),
       body.threads ? `- THE THREAD (your own memory of the volume): ${body.threads}` : "",
       ...(body.ledger ? [ledgerBlock(body.ledger)] : []),
+      ...(body.guardian?.length ? [guardianNote({ words: 0, loopRate: 0, novelty: 1, findings: body.guardian })] : []),
       body.recentPages?.length
         ? `- THE PAGES JUST READ (continue seamlessly from exactly this voice and moment — never re-tell them, never contradict them):
 """${body.recentPages.join("\n\n").slice(-2600)}"""`
@@ -453,6 +457,7 @@ function buildUserPrompt(body: {
       ...(isVerse ? [``, VERSE_LAW] : []),
       body.threads ? `- THE THREAD (your own memory of the volume): ${body.threads}` : "",
       ...(body.ledger ? [ledgerBlock(body.ledger)] : []),
+      ...(body.guardian?.length ? [guardianNote({ words: 0, loopRate: 0, novelty: 1, findings: body.guardian })] : []),
       body.recentPages?.length
         ? `- THE PAGES JUST READ:\n"""${body.recentPages.join("\n\n").slice(-2600)}"""`
         : "",
@@ -478,6 +483,7 @@ function buildUserPrompt(body: {
       ...(isVerse ? [``, VERSE_LAW] : []),
       body.threads ? `- THE THREAD (your own memory of the volume): ${body.threads}` : "",
       ...(body.ledger ? [ledgerBlock(body.ledger)] : []),
+      ...(body.guardian?.length ? [guardianNote({ words: 0, loopRate: 0, novelty: 1, findings: body.guardian })] : []),
       body.recentPages?.length
         ? `- THE PAGES JUST READ:\n"""${body.recentPages.join("\n\n").slice(-2600)}"""`
         : "",
@@ -1221,6 +1227,7 @@ async function weaveImpl(
                 rewrites,
                 ground,
                 ledger: incomingLedger,
+                guardian: phase === "open" ? undefined : sanitizeFindings(body?.guardian),
                 span,
                 reveal: revealFlavor,
                 plannedPages: phase === "open" && !ground.tiny ? plannedPages : undefined,

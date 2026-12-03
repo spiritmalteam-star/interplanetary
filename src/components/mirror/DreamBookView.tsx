@@ -93,6 +93,7 @@ import { ShareButton } from "./ShareButton";
 import { paragraphsFromEditorText, plainTextToManuscriptHtml } from "./dreambook/manuscript-text";
 import "./dreambook/manuscript-editor.css";
 import type { GateItem } from "@/lib/book-press";
+import { observe, packFindings, ledgerProtected, type GuardianFinding } from "@/lib/creation-guardian";
 
 /* THE INK DESK'S PEN — the manuscript editor rides its own chunk
    (Tiptap is a quiet passenger until a leaf is opened for the hand) */
@@ -561,6 +562,7 @@ export function DreamBookView() {
      objects, chronology, promises, motifs), handed to the loom at
      every continuation and kept here while the volume lives. */
   const ledgerRef = useRef<BookLedger | null>(null);
+  const guardianRef = useRef<GuardianFinding[]>([]);
   /* the ledgers of the kept volumes, remembered per book id so a
      volume brought back from the shelf continues with its bones */
   const ledgerByBookRef = useRef<Map<string, BookLedger>>(new Map());
@@ -1391,6 +1393,7 @@ export function DreamBookView() {
 
       try {
         const recent = pagesRef.current.slice(-2).map(pageText);
+        guardianRef.current = phase === "open" ? [] : packFindings(observe({ pages: pagesRef.current.map(pageText), protectedTerms: ledgerProtected(ledgerRef.current, configRef.current.topic, rewritesRef.current.join(" ")) }));
         /* the book's own keeping — when a volume continues (from the
            cosmic library or from this same evening), its identity and
            the pages woven so far ride along, so the library entry grows
@@ -1469,6 +1472,11 @@ export function DreamBookView() {
              the background batch reads at full depth */
           ...(flavor === "reveal" ? { reveal: true } : {}),
           recentPages: recent.length ? recent : undefined,
+          /* THE QUIET GUARDIAN — a few-millisecond observation of the
+             pages already written; it only ever names habits */
+          ...(phase !== "open" && guardianRef.current.length
+            ? { guardian: guardianRef.current }
+            : {}),
           pageNumber,
           totalPages: metaRef.current?.totalPages,
           rewrites:
