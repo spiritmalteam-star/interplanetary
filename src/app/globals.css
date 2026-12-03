@@ -7127,3 +7127,10 @@ html[data-perf="eco"] .gp-drift-slow {
 @media (prefers-reduced-motion: reduce) {
   [data-testid="fragments-mosaic"] *, [data-testid="fragment-frame"] { animation: none !important; transition: none !important; }
 }
+
+/* FRAGMENTS MODE — the fragments are the way in, so the old scope /
+   tab hands rest unseen inside the chat window (hidden, never removed:
+   the normal site is untouched for anyone without ?fragments=1) */
+[data-fragments="on"] :has(> [data-testid="landing-nav-indream"]) {
+  display: none !important;
+}

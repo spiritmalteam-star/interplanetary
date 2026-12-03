@@ -29,6 +29,12 @@ with sync_playwright() as p:
             pg.wait_for_timeout(700)
             r["pieces"] = pg.locator('[data-testid^="fragment-"]').count()
             pg.screenshot(path=f"{out}/{w}-1-mosaic.png")
+            r["old_nav_visible"] = pg.locator('[data-testid="landing-nav-indream"]').is_visible()
+            sb = pg.locator('[data-testid="fragments-sound"]').first
+            before = sb.get_attribute("aria-pressed")
+            sb.click()
+            r["sound_toggles"] = sb.get_attribute("aria-pressed") != before
+            sb.click()
             for pid in PIECES:
                 pg.click(f'[data-testid="fragment-{pid}"]', force=True)
                 pg.wait_for_selector('[data-testid="fragment-back"]', timeout=5000)
@@ -42,6 +48,23 @@ with sync_playwright() as p:
                 pg.click('[data-testid="fragment-back"]')
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=5000)
                 pg.wait_for_timeout(600)
+            try:
+                pg.click('[data-testid="fragments-close"]')
+                pg.wait_for_selector('[data-testid="fragments-launch"]', timeout=5000)
+                pg.click('[data-testid="fragments-fullscreen"]')
+                pg.wait_for_timeout(3500)
+                pg.screenshot(path=f"{out}/{w}-3-fullscreen-closed.png")
+                pg.click('[data-testid="fragments-launch"]')
+                pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=8000)
+                pg.wait_for_timeout(700)
+                pg.screenshot(path=f"{out}/{w}-4-fullscreen-mosaic.png")
+                pg.click('[data-testid="fragment-quantum"]', force=True)
+                pg.wait_for_selector('[data-testid="fragment-back"]', timeout=5000)
+                pg.wait_for_timeout(800)
+                pg.screenshot(path=f"{out}/{w}-5-fullscreen-quantum.png")
+                r["fullscreen_ok"] = True
+            except Exception as e2:
+                r["fullscreen_error"] = str(e2)[:200]
         except Exception as e:
             r["error"] = str(e)[:300]
         r["page_errors"] = errs[:3]

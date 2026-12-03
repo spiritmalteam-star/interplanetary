@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, Gem, X } from "lucide-react";
+import { ArrowLeft, Gem, Maximize2, Minimize2, Volume2, VolumeX, X } from "lucide-react";
+import { bootSound, glassBack, glassClick, glassHover, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
 import { useMirror } from "@/lib/mirror-store";
 import { useFragments } from "@/lib/mirror/fragment-store";
 import {
@@ -28,8 +29,10 @@ import { useT } from "@/lib/i18n";
 
 const ZOOM_MS = 560;
 
-export default function FragmentLayer() {
+export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () => void; onMinimize?: () => void }) {
   const t = useT();
+  const [sound, setSound] = useState(true);
+  const scroller = useRef<HTMLDivElement>(null);
   const { enabled, open, active } = useFragments();
   const [zoomId, setZoomId] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
@@ -37,6 +40,7 @@ export default function FragmentLayer() {
 
   useEffect(() => {
     useFragments.getState().boot();
+    setSound(bootSound());
     reduced.current = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const ts = timers.current;
     return () => ts.forEach((x) => window.clearTimeout(x));
@@ -44,6 +48,12 @@ export default function FragmentLayer() {
 
   const pick = useCallback((f: FragmentDef) => {
     if (zoomId) return;
+    glassClick(f.position - 1);
+    const el = scroller.current;
+    if (el) {
+      const stageW = el.scrollWidth;
+      el.scrollTo({ left: (centerPct(f).x / 100) * stageW - el.clientWidth / 2, behavior: "auto" });
+    }
     const apply = () => {
       const m = useMirror.getState();
       const prior = m.landingScope;
@@ -63,6 +73,7 @@ export default function FragmentLayer() {
     const f = active ? FRAGMENT_BY_ID[active] : null;
     if (f?.entrance.kind === "tab") m.closeWorkspace();
     if (prior.scope) m.setLandingScope(prior.scope as Parameters<typeof m.setLandingScope>[0]);
+    glassBack();
     useFragments.getState().leave();
   }, [active]);
 
@@ -77,7 +88,44 @@ export default function FragmentLayer() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, active, back]);
 
+  useEffect(() => {
+    if (!open) return;
+    const el = scroller.current;
+    if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  }, [open]);
+
   if (!enabled) return null;
+  const toggleSound = () => {
+    const next = !soundEnabled();
+    setSoundEnabled(next);
+    setSound(next);
+    if (next) glassClick(3);
+  };
+  const soundBtn = (cls: string) => (
+    <button
+      type="button"
+      data-testid="fragments-sound"
+      aria-pressed={sound}
+      aria-label={sound ? t("Glass sound: on") : t("Glass sound: off")}
+      onClick={toggleSound}
+      className={cls}
+    >
+      {sound ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4" aria-hidden="true" />}
+    </button>
+  );
+  const fullBtn = (cls: string) =>
+    onExpand || onMinimize ? (
+      <button
+        type="button"
+        data-testid="fragments-fullscreen"
+        aria-label={onMinimize ? t("Leave full screen") : t("Full screen")}
+        onClick={() => (onMinimize ? onMinimize() : onExpand?.())}
+        className={cls}
+      >
+        {onMinimize ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
+      </button>
+    ) : null;
+  const chip = "flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/80 backdrop-blur-sm";
   const frag = active ? FRAGMENT_BY_ID[active] : null;
 
   return (
@@ -94,6 +142,12 @@ export default function FragmentLayer() {
           <Gem className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
+      {!open && !frag && (
+        <div className="absolute left-12 top-2 z-[6] flex gap-1.5">
+          {soundBtn(chip)}
+          {fullBtn(chip)}
+        </div>
+      )}
 
       {/* the mosaic */}
       {open && (
@@ -104,11 +158,14 @@ export default function FragmentLayer() {
           className="absolute inset-0 z-[8] flex items-center justify-center overflow-hidden bg-[#0a0912]"
           style={{ containerType: "size", opacity: zoomId ? 0 : 1, transition: `opacity ${ZOOM_MS}ms ease-in` }}
         >
+          <div ref={scroller} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-contain">
           <div
-            className="relative"
+            className="relative mx-auto"
             style={{
               aspectRatio: `${FRAGMENT_CANVAS.width} / ${FRAGMENT_CANVAS.height}`,
-              width: "min(100cqw, 150cqh)",
+              width: "max(100cqw, 150cqh)",
+              top: "50%",
+              translate: "0 -50%",
               ...(zoomId
                 ? ({
                     transform: `scale(${zoomFactor(FRAGMENT_BY_ID[zoomId])})`,
@@ -127,6 +184,8 @@ export default function FragmentLayer() {
                 data-testid={`fragment-${f.id}`}
                 aria-label={t(f.label)}
                 onClick={() => pick(f)}
+                onPointerEnter={(e) => e.pointerType !== "touch" && glassHover(f.position - 1)}
+                onFocus={() => glassHover(f.position - 1)}
                 className="group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]"
                 style={{
                   left: `${(f.bounds.x / FRAGMENT_CANVAS.width) * 100}%`,
@@ -141,15 +200,14 @@ export default function FragmentLayer() {
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            data-testid="fragments-close"
-            aria-label={t("Close")}
-            onClick={() => useFragments.getState().closeMosaic()}
-            className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/80"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+          </div>
+          <div className="absolute right-2 top-2 z-[2] flex gap-1.5">
+            {soundBtn(chip)}
+            {fullBtn(chip)}
+            <button type="button" data-testid="fragments-close" aria-label={t("Close")} onClick={() => useFragments.getState().closeMosaic()} className={chip}>
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       )}
 
@@ -180,12 +238,16 @@ export default function FragmentLayer() {
             data-testid="fragment-back"
             aria-label={t("Back to the Mirror")}
             onClick={back}
-            className="absolute left-2 top-[52px] z-[7] flex h-8 items-center gap-1.5 rounded-full border bg-background/75 py-1 pl-2 pr-3 text-xs backdrop-blur-sm transition-transform active:scale-95"
+            className="absolute left-2 top-2 z-[7] flex h-9 items-center gap-1.5 rounded-full border bg-background/75 py-1 pl-2 pr-3 text-xs backdrop-blur-sm transition-transform active:scale-95"
             style={{ borderColor: `color-mix(in srgb, ${frag.accent} 50%, transparent)`, color: frag.accent }}
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t(frag.label)}</span>
           </button>
+          <div className="absolute right-2 top-12 z-[7] flex gap-1.5">
+            {soundBtn(chip)}
+            {fullBtn(chip)}
+          </div>
         </>
       )}
     </>
