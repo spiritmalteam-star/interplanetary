@@ -239,15 +239,34 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
             {/* the opening: the piece's own picture fills the window, then settles */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={fragmentSrc(frag)} alt="" draggable={false} className="frag-open absolute inset-0 h-full w-full object-cover" />
-            {/* the living rim: the piece's own art, kept at the edges only, breathing slowly */}
+            {/* the living atmosphere: the piece's own art stays — wide at the edges, clear in the centre where the words are — and drifts very slowly */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={fragmentSrc(frag)} alt="" draggable={false} className="frag-rim absolute inset-0 h-full w-full select-none object-cover" />
+            <img src={fragmentSrc(frag)} alt="" draggable={false} className="frag-atmos absolute inset-0 h-full w-full select-none object-cover" />
+            {/* the fragment's own colour washes the whole window, so the chat below is lit by it */}
+            <div
+              className="absolute inset-0"
+              style={{ background: `linear-gradient(158deg, color-mix(in srgb, ${frag.accent} 20%, transparent), transparent 42%, color-mix(in srgb, ${frag.second} 18%, transparent))` }}
+            />
             <div
               className="absolute inset-0"
               style={{
                 boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${frag.accent} 55%, transparent), inset 0 0 90px -20px color-mix(in srgb, ${frag.accent} 45%, transparent), inset 0 -110px 100px -80px color-mix(in srgb, ${frag.second} 40%, transparent)`,
               }}
             />
+          </div>
+          {/* the crest: whose room this is, in the fragment's own light */}
+          <div
+            data-testid="fragment-crest"
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-2 z-[6] hidden -translate-x-1/2 items-baseline gap-2 whitespace-nowrap rounded-full border px-3.5 py-1 backdrop-blur-sm lg:flex"
+            style={{
+              borderColor: `color-mix(in srgb, ${frag.accent} 45%, transparent)`,
+              background: `color-mix(in srgb, ${frag.accent} 10%, color-mix(in srgb, var(--background) 62%, transparent))`,
+              boxShadow: `0 0 22px -10px ${frag.accent}`,
+            }}
+          >
+            <span className="text-[13px] tracking-[0.14em]" style={{ color: frag.accent }}>{t(frag.label)}</span>
+            <span className="text-[11px] opacity-70">{t(frag.alt)}</span>
           </div>
           <div className="absolute left-1.5 right-1.5 top-1 z-[7] flex items-center gap-1.5">
             <div data-testid="fragment-back" className="min-w-0">
