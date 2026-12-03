@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { openDoor } from "@/lib/server/open-door";
+import { meterRoute } from "@/lib/server/meter";
 import ZAI from "@/lib/zai-client";
 import { classifyAiError, aiFailureMessage } from "@/lib/server/ai-errors";
 import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
@@ -10,15 +11,22 @@ import {
   sanitizeRecord,
 } from "@/lib/codex-chat-core";
 
-/* SPEAK WITH A CIVILIZATION — the Codex's direct voice. A free,
-   flood-gated door like the Mirror Entity's: no wallet, no account;
-   the rate is bounded per visitor and per address. The voice is built
-   only from the record the Codex page itself holds (bounded and
-   sanitized — see codex-chat-core.ts). */
+/* SPEAK WITH A CIVILIZATION — the Codex's direct voice. It walks the
+   founder's own metered door: the per-plan flood-gate, the usage
+   witness (the provider and model that truly answered, tokens, cost
+   estimate), the credit ledger (COST_CODEX_CHAT, deducted only while
+   CREDITS_ENFORCED) and the founder's model allocation. The open-door
+   per-address gate stays in front, so an anonymous flood is stopped
+   before any provider is asked. The voice is built only from the
+   record the Codex page itself holds (bounded and sanitized — see
+   codex-chat-core.ts). */
 export async function POST(req: NextRequest) {
   const limited = await openDoor(req, "codex-chat");
   if (limited) return limited;
+  return metered(req);
+}
 
+const metered = meterRoute("codex_chat", async (req) => {
   try {
     const body = await req.json().catch(() => null);
     const record = sanitizeRecord(body?.record);
@@ -57,4 +65,4 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

@@ -35,6 +35,10 @@ export const COSTS: Record<string, number> = {
   particlex: cost("particlex", 20),
   evolve_med: cost("evolve_med", 20),
   communion: cost("communion", 20),
+  /* a civilization of the Codex answering one message — the founder
+     tunes it from the vault (COST_CODEX_CHAT); the ledger deducts only
+     while CREDITS_ENFORCED, so under the free law it is only witnessed */
+  codex_chat: cost("codex_chat", 1),
   tts: cost("tts", 10),
   asr: cost("asr", 10),
   parse_doc: cost("parse_doc", 5),
