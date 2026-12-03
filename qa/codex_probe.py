@@ -28,6 +28,11 @@ with sync_playwright() as p:
             st = pg.locator(".codex-stage").first
             st.scroll_into_view_if_needed(timeout=15000)
             pg.wait_for_timeout(2500)
+            try:
+                r["stage_text"] = st.inner_text(timeout=3000)[:300]
+                st.screenshot(path=f"{out}/{w}-00-stage.png")
+            except Exception as e2:
+                r["stage_text"] = "ERR " + str(e2)[:100]
             pg.wait_for_selector('[data-testid="chronoscope-speak"]', timeout=30000, state="attached")
             btn = pg.locator('[data-testid="chronoscope-speak"]').first
             btn.scroll_into_view_if_needed()
