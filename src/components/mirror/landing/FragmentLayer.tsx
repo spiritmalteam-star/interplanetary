@@ -34,6 +34,7 @@ const ZOOM_MS = 560;
 export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () => void; onMinimize?: () => void }) {
   const t = useT();
   const [sound, setSound] = useState(true);
+  const wornView = useCrystalView(active ?? "none");
   const scroller = useRef<HTMLDivElement>(null);
   const { enabled, open, active } = useFragments();
   const [zoomId, setZoomId] = useState<string | null>(null);
@@ -130,7 +131,6 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
     ) : null;
   const chip = "scope-exit flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/80 backdrop-blur-sm";
   const frag = active ? FRAGMENT_BY_ID[active] : null;
-  const wornView = useCrystalView(active ?? "none");
 
   return (
     <>
