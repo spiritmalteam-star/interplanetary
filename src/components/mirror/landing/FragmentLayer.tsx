@@ -101,7 +101,7 @@ export default function FragmentLayer() {
           data-testid="fragments-mosaic"
           role="dialog"
           aria-label={t("The Mirror's fragments")}
-          className="absolute inset-0 z-[8] flex items-center justify-center overflow-hidden bg-background/95"
+          className="absolute inset-0 z-[8] flex items-center justify-center overflow-hidden bg-[#0a0912]"
           style={{ containerType: "size", opacity: zoomId ? 0 : 1, transition: `opacity ${ZOOM_MS}ms ease-in` }}
         >
           <div
@@ -119,7 +119,7 @@ export default function FragmentLayer() {
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={FRAGMENT_PLATE} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+            <img src={FRAGMENT_PLATE} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-40" />
             {FRAGMENTS.map((f) => (
               <button
                 key={f.id}
@@ -146,7 +146,7 @@ export default function FragmentLayer() {
             data-testid="fragments-close"
             aria-label={t("Close")}
             onClick={() => useFragments.getState().closeMosaic()}
-            className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-background/70 text-foreground/80"
+            className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/80"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -171,7 +171,7 @@ export default function FragmentLayer() {
               src={fragmentSrc(frag)}
               alt=""
               draggable={false}
-              className="absolute -right-[12%] -top-[8%] w-[62%] max-w-[420px] select-none opacity-[0.17]"
+              className="absolute -right-[12%] -top-[8%] w-[62%] max-w-[420px] select-none opacity-[0.11]"
               style={{ transform: "rotate(-8deg)" }}
             />
           </div>
@@ -180,7 +180,7 @@ export default function FragmentLayer() {
             data-testid="fragment-back"
             aria-label={t("Back to the Mirror")}
             onClick={back}
-            className="absolute left-2 top-2 z-[7] flex h-9 items-center gap-1.5 rounded-full border bg-background/75 py-1 pl-2 pr-3 text-xs backdrop-blur-sm transition-transform active:scale-95"
+            className="absolute left-2 top-[52px] z-[7] flex h-8 items-center gap-1.5 rounded-full border bg-background/75 py-1 pl-2 pr-3 text-xs backdrop-blur-sm transition-transform active:scale-95"
             style={{ borderColor: `color-mix(in srgb, ${frag.accent} 50%, transparent)`, color: frag.accent }}
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
