@@ -197,6 +197,7 @@ export default function LandingGate() {
   const { setTheme } = useTheme();
   const landingScope = useMirror((s) => s.landingScope);
   const wornFragment = useFragments((s) => s.active);
+  const fragmentsOn = useFragments((s) => s.enabled);
   /* the page's language is read from the visitor's device at the very
      first breath — and <html lang> follows the chosen voice, so screen
      readers and browsing agents hear what the eye sees */
@@ -714,6 +715,7 @@ export default function LandingGate() {
       >
           <div
             data-testid="portal-lens"
+            data-fragments={fragmentsOn ? "on" : undefined}
             className={cn(
               "lens-frame absolute inset-0 overflow-hidden border bg-background",
               /* THE SMOOTH BORDER — while the portal rests docked on the
@@ -800,7 +802,10 @@ export default function LandingGate() {
               />
             </div>
 
-            <FragmentLayer />
+            <FragmentLayer
+              {...(docked ? { onExpand: expandPortal } : {})}
+              {...(phase === "through" ? { onMinimize: minimize } : {})}
+            />
 
             {/* THE FRAME IS GONE — the gilded filigree has left the
                 threshold: the chat stands on its own smooth, slightly

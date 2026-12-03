@@ -40,3 +40,13 @@ test("the flag: url wins, else the remembered value, default off", () => {
   assert.equal(parseFragmentsFlag("?x=1&fragments=0", "1"), false);
   assert.equal(parseFragmentsFlag("", "1"), true);
 });
+
+import { noteFor, readSoundPref } from "../../src/lib/mirror/glass-audio.ts";
+test("glass voice: notes wrap on the ladder, sound defaults on and obeys the switch", () => {
+  assert.equal(noteFor(0), noteFor(8));
+  assert.ok(noteFor(-1) > 0);
+  for (let i = 0; i < 14; i++) assert.ok(noteFor(i) > 400 && noteFor(i) < 1500);
+  assert.equal(readSoundPref(null), true);
+  assert.equal(readSoundPref("on"), true);
+  assert.equal(readSoundPref("off"), false);
+});
