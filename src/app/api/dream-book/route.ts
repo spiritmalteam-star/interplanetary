@@ -1258,9 +1258,9 @@ async function weaveImpl(
          the parse, the mending hand and the second brush keep every
          law they ever had. */
       if (opts?.onWeaveEvent) {
-        const streamer = zai.chat.completions.createStream?.bind(
-          zai.chat.completions
-        );
+        const streamer = zai.chat.completions.createStream
+          ? (p: typeof chatParams) => zai.chat.completions.createStream!(p)
+          : undefined;
         if (streamer) {
           try {
             const upstream = await streamer(chatParams);

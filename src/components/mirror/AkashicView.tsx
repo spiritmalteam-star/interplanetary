@@ -231,10 +231,11 @@ export function AkashicView() {
         if (!res.ok || !data || !data.record) {
           throw new Error(data?.error ?? "the shelf stayed quiet");
         }
-        if (data.entrance) {
+        const entrance = data.entrance;
+        if (entrance) {
           recentEntrancesRef.current = [
-            data.entrance,
-            ...recentEntrancesRef.current.filter((k) => k !== data.entrance),
+            entrance,
+            ...recentEntrancesRef.current.filter((k) => k !== entrance),
           ].slice(0, 4);
         }
         /* keep the opening itself, so no two records ever begin alike */
