@@ -34,6 +34,7 @@ export const DOORS = {
   "visual-scene": { perVisitor: { limit: 30, windowMs: 10 * MIN }, perIp: { limit: 150, windowMs: HOUR } },
   "light-codes-idea": { perVisitor: { limit: 20, windowMs: 10 * MIN }, perIp: { limit: 100, windowMs: HOUR } },
   "particlex-novel": { perVisitor: { limit: 6, windowMs: 10 * MIN }, perIp: { limit: 40, windowMs: HOUR } },
+  "codex-chat": { perVisitor: { limit: 24, windowMs: 10 * MIN }, perIp: { limit: 120, windowMs: HOUR } },
   "mirror-quote": { perVisitor: { limit: 30, windowMs: 10 * MIN }, perIp: { limit: 150, windowMs: HOUR } },
 } satisfies Record<string, DoorRules>;
 
