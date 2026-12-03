@@ -1,0 +1,50 @@
+"""Fragments probe: mosaic -> zoom into a piece -> typing still works -> back.
+Usage: python qa/fragments_probe.py BASE OUTDIR   (BASE may be a preview url)"""
+import sys, json, os
+from playwright.sync_api import sync_playwright
+
+base, out = sys.argv[1].rstrip("/"), sys.argv[2]
+os.makedirs(out, exist_ok=True)
+VIEWS = [(320, 640), (375, 812), (390, 844), (768, 1024), (1024, 768), (1440, 900)]
+PIECES = ["hyperx", "akashic", "healing"]
+res = []
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for w, h in VIEWS:
+        ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
+        pg = ctx.new_page()
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        r = {"w": w, "h": h}
+        try:
+            pg.goto(f"{base}/?fragments=1", wait_until="domcontentloaded", timeout=60000)
+            pg.wait_for_selector('[data-testid="portal-lens"]', timeout=45000)
+            pg.wait_for_selector('[data-testid="fragments-launch"]', timeout=15000)
+            r["launcher_visible"] = True
+            pg.screenshot(path=f"{out}/{w}-0-closed.png")
+            pg.click('[data-testid="fragments-launch"]')
+            pg.wait_for_selector('[data-testid="fragments-mosaic"]')
+            pg.wait_for_timeout(700)
+            r["pieces"] = pg.locator('[data-testid^="fragment-"]').count()
+            pg.screenshot(path=f"{out}/{w}-1-mosaic.png")
+            for pid in PIECES:
+                pg.click(f'[data-testid="fragment-{pid}"]', force=True)
+                pg.wait_for_selector('[data-testid="fragment-back"]', timeout=5000)
+                pg.wait_for_timeout(800)
+                pg.screenshot(path=f"{out}/{w}-2-{pid}.png")
+                ta = pg.locator('[data-testid="portal-lens"] textarea, [data-testid="portal-lens"] input[type=text]').first
+                if ta.count():
+                    ta.fill("hello")
+                    r[f"typing_{pid}"] = ta.input_value() == "hello"
+                    ta.fill("")
+                pg.click('[data-testid="fragment-back"]')
+                pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=5000)
+                pg.wait_for_timeout(600)
+        except Exception as e:
+            r["error"] = str(e)[:300]
+        r["page_errors"] = errs[:3]
+        res.append(r)
+        ctx.close()
+    b.close()
+json.dump(res, open(f"{out}/result.json", "w"), indent=1)
+print(json.dumps(res, indent=1))

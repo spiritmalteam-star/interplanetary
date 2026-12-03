@@ -9,6 +9,9 @@ import { useMirror, LANDING_SCOPES } from "@/lib/mirror-store";
 import { SCOPE_META } from "@/lib/mirror/workspaces";
 import { cn } from "@/lib/utils";
 import LandingPage from "./LandingPage";
+import FragmentLayer from "@/components/mirror/landing/FragmentLayer";
+import { useFragments } from "@/lib/mirror/fragment-store";
+import { FRAGMENT_BY_ID, fragmentDress } from "@/lib/mirror/fragments";
 
 /* ------------------------------------------------------------------ */
 /*  THE THRESHOLD'S GATE.                                              */
@@ -193,6 +196,7 @@ function scopeDress(key: string): CSSProperties {
 export default function LandingGate() {
   const { setTheme } = useTheme();
   const landingScope = useMirror((s) => s.landingScope);
+  const wornFragment = useFragments((s) => s.active);
   /* the page's language is read from the visitor's device at the very
      first breath — and <html lang> follows the chosen voice, so screen
      readers and browsing agents hear what the eye sees */
@@ -705,6 +709,7 @@ export default function LandingGate() {
              rides the lens itself, so the frame's edge, the wash and
              everything inside wear one truth (both gears). */
           ...scopeDress(landingScope),
+          ...(wornFragment ? (fragmentDress(FRAGMENT_BY_ID[wornFragment]) as CSSProperties) : {}),
         }}
       >
           <div
@@ -794,6 +799,8 @@ export default function LandingGate() {
                 {...(phase === "through" ? { onMinimize: minimize } : {})}
               />
             </div>
+
+            <FragmentLayer />
 
             {/* THE FRAME IS GONE — the gilded filigree has left the
                 threshold: the chat stands on its own smooth, slightly

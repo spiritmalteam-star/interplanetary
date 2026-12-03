@@ -7113,3 +7113,17 @@ html[data-perf="eco"] .gp-drift-slow {
   .cx-node { animation: none; }
   .cx-panel, .cx-sheet-veil { animation: none; }
 }
+
+/* THE MIRROR'S FRAGMENTS — settle (mosaic returning from a zoom) and
+   arrive (the worn fragment's light). transform + opacity only. */
+@keyframes fragSettle {
+  from { transform: scale(1.12); opacity: 0.4; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes fragArrive {
+  from { transform: scale(1.06); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-testid="fragments-mosaic"] *, [data-testid="fragment-frame"] { animation: none !important; transition: none !important; }
+}
