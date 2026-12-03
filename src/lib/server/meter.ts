@@ -534,8 +534,9 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
          the bridge serves during its life lands on the kept state —
          readable now (for the answer's header) and later inside after()
          (for the witness, once a streaming body has fully flowed) */
-      const { result: res, state: traceState } = await runWithAiTrace(() =>
-        handler(req, ctx)
+      const { result: res, state: traceState } = await runWithAiTrace(
+        () => handler(req, ctx),
+        operation
       );
       const servedModel = lastServedModelOf(traceState);
 

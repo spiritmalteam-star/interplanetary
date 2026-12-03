@@ -26,6 +26,7 @@ import {
   shqipGuidanceBlock,
   SHQIP_NATURALNESS_LAW,
 } from "@/lib/server/shqip";
+import { tierForMode } from "@/lib/model-allocation";
 import { runOmniTurn, approveOmniTask } from "@/lib/omni/engine";
 const CLASSIFICATIONS = [
   "DOCUMENTED_SCIENCE",
@@ -758,12 +759,9 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
          HYPERX is the one long voice: 900–1200 words of discovery need
          the wider sky. */
       max_tokens: body?.live === true ? 280 : mode === "hyperx" ? 3600 : 1400,
-      /* the weight of the ask — Gemini's lighter rung for the miniature,
-         its deeper rung for HyperX (no effect on Z.ai or when unset) */
-      tier: (body?.live === true ? "light" : mode === "hyperx" ? "deep" : "standard") as
-        | "light"
-        | "deep"
-        | "standard",
+      /* the founder's model allocation: which Gemini rung this scope
+         speaks through (unassigned scopes stay on Z.ai — tier unset) */
+      tier: tierForMode(mode),
     };
 
     /* the streamed answer's shared tail — the consent sweep and the

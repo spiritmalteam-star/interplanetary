@@ -21,6 +21,9 @@ export interface AiTraceState {
   servedModels: string[];
   /** the provider that answered each rung above, aligned by index ("" = unnamed) */
   servedProviders: string[];
+  /** the metered door this request walks (set by the meter) — lets the bridge
+      pick the workspace's own model rung without editing every route */
+  operation: string | null;
   /** provider-REPORTED usage, summed over every answered call (null until one reports) */
   usage: ParsedUsage | null;
 }
@@ -34,9 +37,10 @@ const aiTraceStorage = new AsyncLocalStorage<AiTraceState>();
     only alive inside the run, but the object outlives it, so the
     meter (and its after() callbacks) can always read the final truth. */
 export async function runWithAiTrace<T>(
-  fn: () => Promise<T>
+  fn: () => Promise<T>,
+  operation?: string
 ): Promise<{ result: T; state: AiTraceState }> {
-  const state: AiTraceState = { servedModels: [], servedProviders: [], usage: null };
+  const state: AiTraceState = { servedModels: [], servedProviders: [], operation: operation ?? null, usage: null };
   const result = await aiTraceStorage.run(state, fn);
   return { result, state };
 }
@@ -102,4 +106,9 @@ export function noteProviderUsage(u: ParsedUsage | null): void {
 export function lastServedProviderOf(state: AiTraceState | null): string | null {
   const last = state?.servedProviders[state.servedProviders.length - 1];
   return last ? last : null;
+}
+
+/** The metered door the current request walks (null outside a scope). */
+export function currentAiOperation(): string | null {
+  return aiTraceStorage.getStore()?.operation ?? null;
 }

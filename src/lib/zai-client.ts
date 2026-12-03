@@ -32,7 +32,8 @@
 /* ================================================================== */
 
 import { isModelRungRefusal, steadyRungFor, isResting, RUNG_REST_MS } from "@/lib/server/model-ladder";
-import { noteServedModel, noteProviderUsage } from "@/lib/server/ai-trace";
+import { noteServedModel, noteProviderUsage, currentAiOperation } from "@/lib/server/ai-trace";
+import { tierForOperation, type ModelTier } from "@/lib/model-allocation";
 import { parseProviderUsage, usageFromSseLine } from "@/lib/server/usage-parse";
 
 interface ChatParams {
@@ -43,7 +44,7 @@ interface ChatParams {
   /** the weight of the ask: "light" (live miniature, tiny replies) or
       "deep" (HyperX discoveries) pick the matching Gemini rung when one
       is configured; unset rides the standard rung. Never sent upstream. */
-  tier?: "light" | "standard" | "deep";
+  tier?: ModelTier;
   [key: string]: unknown;
 }
 
@@ -586,9 +587,8 @@ interface CloudConfig {
   label: string;
   /** the provider's own key for the witness and the price table */
   provider: "zai-cloud" | "gemini";
-  /** optional rungs for the lighter and the deeper ask (same sky, same key) */
+  /** the light rung (Gemini): Mirror and Akashic; `model` is the flash rung */
   lightModel?: string;
-  deepModel?: string;
 }
 
 const CLOUD_TIMEOUT_MS = 300_000;
@@ -619,18 +619,22 @@ function zaiCloudConfig(): CloudConfig | null {
    It stays OFF until the keeper switches it on in the vault:
      LLM_PRIMARY=gemini          the switch
      GEMINI_API_KEY              already carried for paintings
-     GEMINI_TEXT_MODEL           the exact Gemini model id to use
-     GEMINI_FALLBACK_MODEL       optional steady rung on the same sky
+   Which workspace uses which rung is the founder's allocation in
+   model-allocation.ts (lite = gemini-3.1-flash-lite, flash =
+   gemini-3.5-flash); workspaces not assigned there keep Z.ai.
+   Optional overrides: GEMINI_LITE_MODEL, GEMINI_FLASH_MODEL.
    Google's OpenAI-compatible door speaks the same chat shape the routes
    already use, so one backend class serves it. With the switch off —
    or the key / model missing — nothing changes: Z.ai answers as before. */
 function geminiCloudConfig(): CloudConfig | null {
   if (process.env.LLM_PRIMARY?.trim().toLowerCase() !== "gemini") return null;
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const model = process.env.GEMINI_TEXT_MODEL?.trim();
-  if (!apiKey || !model) {
+  /* the founder-authorized rungs (ids verified on ai.google.dev, 3 Dec
+     2026); an env value overrides if a rung is ever renamed */
+  const model = process.env.GEMINI_FLASH_MODEL?.trim() || "gemini-3.5-flash";
+  if (!apiKey) {
     console.warn(
-      "[gemini] LLM_PRIMARY=gemini but GEMINI_API_KEY or GEMINI_TEXT_MODEL is missing - Z.ai answers instead"
+      "[gemini] LLM_PRIMARY=gemini but GEMINI_API_KEY is missing - Z.ai answers instead"
     );
     return null;
   }
@@ -641,13 +645,12 @@ function geminiCloudConfig(): CloudConfig | null {
       "https://generativelanguage.googleapis.com/v1beta/openai"
     ).replace(/\/$/, ""),
     model,
-    steadyModel: steadyRungFor(model, process.env.GEMINI_FALLBACK_MODEL),
+    steadyModel: undefined,
     visionModel: process.env.GEMINI_VISION_MODEL?.trim() || model,
     allowThinking: false,
     label: "Gemini",
     provider: "gemini",
-    lightModel: process.env.GEMINI_LIGHT_MODEL?.trim() || undefined,
-    deepModel: process.env.GEMINI_DEEP_MODEL?.trim() || undefined,
+    lightModel: process.env.GEMINI_LITE_MODEL?.trim() || "gemini-3.1-flash-lite",
   };
 }
 
@@ -752,12 +755,7 @@ class CloudBackend implements ZAIClient {
 
   /* the rung that matches the ask's weight (only Gemini carries tiers) */
   private modelFor(params: ChatParams): string {
-    const m =
-      params.tier === "light"
-        ? this.cfg.lightModel
-        : params.tier === "deep"
-          ? this.cfg.deepModel
-          : undefined;
+    const m = params.tier === "lite" ? this.cfg.lightModel : undefined;
     return m ?? this.cfg.model;
   }
 
@@ -1176,6 +1174,12 @@ function raceSlow<T>(p: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+/* the ask's rung: the route's explicit tier, else the metered door's own */
+function withTier(params: ChatParams): ChatParams {
+  const tier = params.tier ?? tierForOperation(currentAiOperation());
+  return tier ? { ...params, tier } : params;
+}
+
 function chainChatBackends(
   primary: ZAIClient,
   fallback: ZAIClient,
@@ -1185,8 +1189,12 @@ function chainChatBackends(
 ): ZAIClient {
   const withFallback = async (
     run: (sky: ZAIClient) => Promise<ChatCompletion>,
-    patience: number
+    patience: number,
+    tier?: ModelTier
   ): Promise<ChatCompletion> => {
+    /* a workspace the founder has not assigned to Gemini keeps its
+       existing Z.ai assignment — no Gemini attempt, no extra cost */
+    if (!(tier ?? tierForOperation(currentAiOperation()))) return run(fallback);
     try {
       return await raceSlow(run(primary), patience);
     } catch (err) {
@@ -1200,21 +1208,29 @@ function chainChatBackends(
       completions: {
         create: (params: ChatParams) =>
           withFallback(
-            (sky) => sky.chat.completions.create(params),
-            slowSkyPatience(params.max_tokens)
+            (sky) => sky.chat.completions.create(withTier(params)),
+            slowSkyPatience(params.max_tokens),
+            params.tier
           ),
         createVision: (params: ChatParams) =>
           withFallback(
-            (sky) => sky.chat.completions.createVision(params),
-            slowSkyPatience(params.max_tokens)
+            (sky) => sky.chat.completions.createVision(withTier(params)),
+            slowSkyPatience(params.max_tokens),
+            params.tier
           ),
         /* the stream rides the PRIMARY sky alone — a fallback sky
            serves the one-breath answer instead (the routes fall back
            gracefully when the gift is absent) */
         ...(primary.chat.completions.createStream
           ? {
-              createStream: (params: ChatParams) =>
-                primary.chat.completions.createStream!(params),
+              createStream: (params: ChatParams) => {
+                const t = withTier(params);
+                /* an unassigned workspace streams from Z.ai as before */
+                if (!t.tier && fallback.chat.completions.createStream) {
+                  return fallback.chat.completions.createStream(t);
+                }
+                return primary.chat.completions.createStream!(t);
+              },
             }
           : {}),
       },
