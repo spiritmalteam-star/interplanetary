@@ -17,7 +17,9 @@ with sync_playwright() as p:
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         r = {"w": w, "h": h}
         try:
-            pg.goto(f"{base}/?fragments=1", wait_until="domcontentloaded", timeout=60000)
+            resp = pg.goto(f"{base}/?fragments=1", wait_until="domcontentloaded", timeout=60000)
+            r["status"] = resp.status if resp else None
+            r["title"] = pg.title()[:80]
             pg.wait_for_selector('[data-testid="portal-lens"]', timeout=45000)
             pg.wait_for_selector('[data-testid="fragments-launch"]', timeout=15000)
             r["launcher_visible"] = True
