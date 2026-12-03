@@ -24,7 +24,7 @@ export function sseResponse(stream: ReadableStream<Uint8Array>): NextResponse {
 }
 
 type ChatCompletion = {
-  choices: { message?: { content?: string } }[];
+  choices: { message?: { content?: string | null } }[];
 };
 
 /** Drain one upstream provider stream: every content delta lands in

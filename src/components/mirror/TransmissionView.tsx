@@ -775,7 +775,11 @@ export function TransmissionView() {
      the same one its forming view breathes (the stars' floor, the
      healing tide, the manifest's opening iris) */
   const revealLight: ChannelingVariant =
-    scope === "healing" ? "tide" : scope === "manifesting" ? "aperture" : "starfall";
+    scope === "healing"
+      ? "tide"
+      : (scope as string) === "manifesting"
+        ? "aperture"
+        : "starfall";
 
   /* The apothecary serves the concern most recently spoken — the last
      exchange's question, held quietly until the thread rests. */

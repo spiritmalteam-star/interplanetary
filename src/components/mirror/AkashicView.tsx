@@ -178,7 +178,7 @@ export function AkashicView() {
            prose out of the scribe's hand as it is written; the lane's
            closing word carries exactly the payload the quiet shelf
            always returned, and the same laws of keeping run on it */
-        let data: AkashicResponse | null = null;
+        let data = null as AkashicResponse | null;
         if (laneIsSse(res) && res.body) {
           let recordText = "";
           let title = "";
@@ -231,10 +231,11 @@ export function AkashicView() {
         if (!res.ok || !data || !data.record) {
           throw new Error(data?.error ?? "the shelf stayed quiet");
         }
-        if (data.entrance) {
+        const entrance = data.entrance;
+        if (entrance) {
           recentEntrancesRef.current = [
-            data.entrance,
-            ...recentEntrancesRef.current.filter((k) => k !== data.entrance),
+            entrance,
+            ...recentEntrancesRef.current.filter((k) => k !== entrance),
           ].slice(0, 4);
         }
         /* keep the opening itself, so no two records ever begin alike */

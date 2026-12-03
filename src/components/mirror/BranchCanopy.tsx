@@ -7433,7 +7433,7 @@ export function BranchCanopy({
                                   landed words wear the same quiet ink */}
                               <RoomLiveAnswer
                                 fallback={vesselDisplayText(roomAnswer)}
-                                busy={roomLoading}
+                                busy={!!roomLoading}
                               />
                             </CxAnswerHost>
                             {/* THE VISION IN THE MIXING — the mirror chose to
