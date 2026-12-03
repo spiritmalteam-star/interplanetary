@@ -17,6 +17,8 @@ import {
 import { costOf } from "@/lib/server/costs";
 import { creditsEnforced, spendCredits } from "@/lib/server/credits";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { AKASHIC_OPERATIONS } from "@/lib/akashic-policy-core";
+import { checkAkashicAllowance } from "@/lib/server/akashic-policy";
 import { anonBirthGift } from "@/lib/server/anon-gift";
 import { recordUsage } from "@/lib/server/usage";
 import { depthKeyOf, perPageCredits } from "@/lib/book-pricing";
@@ -243,6 +245,31 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
           ),
           visitor
         );
+      }
+
+      /* AKASHIC'S FAIR USE — free for everyone, bounded for everyone:
+         the founder's per-visitor allowance and shared budgets speak
+         honestly here, before any provider is asked */
+      if (AKASHIC_OPERATIONS.has(operation)) {
+        const verdict = await checkAkashicAllowance(userId);
+        if (!verdict.ok) {
+          await recordUsage({
+            userId,
+            workspaceId,
+            operation,
+            provider: "none",
+            success: false,
+            error: `akashic_${verdict.reason}`,
+            latencyMs: Date.now() - started,
+          });
+          return withAnonCookie(
+            NextResponse.json(
+              { error: verdict.message, limit: verdict.reason },
+              { status: 429, headers: { "retry-after": "3600" } }
+            ),
+            visitor
+          );
+        }
       }
 
       const ctx: MeterContext = {

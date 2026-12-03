@@ -15,7 +15,10 @@ function cost(name: string, fallback: number): number {
 export const COSTS: Record<string, number> = {
   chat: cost("chat", 5),
   transmission: cost("transmission", 20),
-  akashic: cost("akashic", 20),
+  /* AKASHIC IS FREE KNOWLEDGE — never a credit deducted (the founder's
+     decree); its fair-use allowance and budgets live in akashic-policy */
+  akashic: 0,
+  akashic_chat: 0,
   dream_book: cost("dream_book", 40),
   manifest: cost("manifest", 15),
   mirror_os: cost("mirror_os", 15),
