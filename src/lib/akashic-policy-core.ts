@@ -46,7 +46,7 @@ export interface AkashicUsageNow {
 
 export type AkashicVerdict =
   | { ok: true }
-  | { ok: false; reason: "user_daily" | "daily_requests" | "monthly_requests" | "daily_budget" | "monthly_budget"; message: string };
+  | { ok: false; reason: "user_daily" | "daily_requests" | "monthly_requests" | "daily_budget" | "monthly_budget" | "unavailable"; message: string };
 
 const nonNeg = (v: unknown, fallback: number): number =>
   typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : fallback;
@@ -95,3 +95,13 @@ export function evaluateAkashic(p: AkashicPolicy, u: AkashicUsageNow): AkashicVe
 }
 
 export const AKASHIC_OPERATIONS = new Set(["akashic", "akashic_chat"]);
+
+/** A reservation row: written (unpriced → counted at the assumed price)
+    inside the same serialized step that judges the caps, released when
+    the real usage is recorded. Concurrent requests therefore cannot all
+    pass one stale count. */
+export const AKASHIC_HOLD_OPERATION = "akashic_hold";
+
+/** Shown when safety cannot be established (the ledger cannot be read). */
+export const AKASHIC_UNAVAILABLE_MESSAGE =
+  "Akashic is free, and it is resting for a short while so its shared allowance can be kept safe. Please try again in a few minutes.";

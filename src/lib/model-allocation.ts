@@ -39,10 +39,46 @@ const BY_OPERATION: Record<string, ModelTier> = {
   evolve_med: "flash", // HealX
 };
 
+/* FOUNDER OVERRIDES — stored in PlatformConfig `model_allocation` as
+   { modes: { hyperx: "lite" }, operations: { dream_book: "zai" } }.
+   "lite" | "flash" pick a Gemini rung; "zai" (or null) pins the key to
+   the fallback provider. Anything malformed is ignored, so a bad edit
+   can never break routing: the built-in table above stays the default. */
+export interface AllocationOverrides {
+  modes: Record<string, ModelTier | null>;
+  operations: Record<string, ModelTier | null>;
+}
+export const NO_OVERRIDES: AllocationOverrides = { modes: {}, operations: {} };
+
+const KEY_RE = /^[a-z][a-z0-9_]{0,31}$/;
+function parseTable(raw: unknown): Record<string, ModelTier | null> {
+  const out: Record<string, ModelTier | null> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!KEY_RE.test(k)) continue;
+    if (v === "lite" || v === "flash") out[k] = v;
+    else if (v === "zai" || v === null) out[k] = null;
+  }
+  return out;
+}
+export function parseAllocationOverrides(raw: unknown): AllocationOverrides {
+  const o = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  return { modes: parseTable(o.modes), operations: parseTable(o.operations) };
+}
+
+let active: AllocationOverrides = NO_OVERRIDES;
+export function setAllocationOverrides(o: AllocationOverrides): void {
+  active = o;
+}
+
 export function tierForMode(mode: string | null | undefined): ModelTier | undefined {
-  return mode ? BY_MODE[mode] : undefined;
+  if (!mode) return undefined;
+  if (Object.prototype.hasOwnProperty.call(active.modes, mode)) return active.modes[mode] ?? undefined;
+  return BY_MODE[mode];
 }
 
 export function tierForOperation(op: string | null | undefined): ModelTier | undefined {
-  return op ? BY_OPERATION[op] : undefined;
+  if (!op) return undefined;
+  if (Object.prototype.hasOwnProperty.call(active.operations, op)) return active.operations[op] ?? undefined;
+  return BY_OPERATION[op];
 }
