@@ -31,6 +31,7 @@ const BY_MODE: Record<string, ModelTier> = {
 const BY_OPERATION: Record<string, ModelTier> = {
   akashic: "lite",
   akashic_chat: "lite",
+  codex_chat: "lite", // a civilization's voice: conversation rides the light rung
   dream_book: "flash",
   invent_tool: "flash",
   forge: "flash",
