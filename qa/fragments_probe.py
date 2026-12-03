@@ -47,6 +47,15 @@ with sync_playwright() as p:
                 pg.wait_for_selector('[data-testid="fragment-back"]', timeout=5000)
                 pg.wait_for_timeout(800)
                 pg.screenshot(path=f"{out}/{w}-2-{pid}.png")
+                if pid == "hyperx":
+                    r["rail_stages"] = pg.locator('[data-testid="workspace-stage"]').count()
+                    if r["rail_stages"]:
+                        pg.locator('[data-testid="workspace-stage"]').nth(1).click(force=True)
+                        pg.wait_for_timeout(300)
+                        ta0 = pg.locator('[data-testid="portal-lens"] textarea, [data-testid="portal-lens"] input[type=text]').first
+                        r["rail_fills_draft"] = bool(ta0.count() and "evidence" in ta0.input_value().lower())
+                        pg.screenshot(path=f"{out}/{w}-2d-rail-hyperx.png")
+                        if ta0.count(): ta0.fill("")
                 if pid == "interplanetary":
                     pg.wait_for_timeout(1200)
                     r["crystal_suggestions"] = pg.locator('[data-testid="crystal-suggestion"]').count()
