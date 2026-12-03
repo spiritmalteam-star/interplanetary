@@ -1,16 +1,16 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
+import { PUBLIC_ROUTES } from "@/lib/seo";
 
-/* the one honest map of the house — the portal lives at `/` and
-   everything else is reached through it, so the sitemap carries
-   exactly that one door, truthfully dated */
+/* The one honest map of the house — every public, indexable door,
+   truthfully dated. Pages that are not ready (sovereign, pricing,
+   privacy, terms) stay out of the map until they can be published
+   truthfully, and never appear here as placeholders. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: SITE_URL,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-  ];
+  return PUBLIC_ROUTES.map((route) => ({
+    url: route.path === "/" ? SITE_URL : `${SITE_URL}${route.path}`,
+    lastModified: new Date(),
+    changeFrequency: route.changeFrequency,
+    priority: route.priority,
+  }));
 }

@@ -1306,61 +1306,8 @@ export function DreamBookView() {
   /* the weaving phase — the loom keeps count. THE FLAVOR: a "batch"
      breath channels the next six pages in the background while the
      visitor reads; the "reveal" flavor is the whole-book channeling. */
-  /* THE COVER'S OWN BRUSH — one breath after the open lands, the sky
-     paints the volume's album cover from its own title, sigil and
-     subject; the plate rides home to the library entry (PATCH), so
-     the shelf, the reader and the market all wear the same face. */
-  const paintCover = useCallback(async () => {
-    const m = metaRef.current;
-    if (!m || coverRef.current || coverPainting) return;
-    setCoverPainting(true);
-    try {
-      const res = await fetch("/api/dream-book/cover", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: m.title,
-          sigil: m.sigil,
-          axiom: m.axiom,
-          subject: configRef.current.topic,
-          vein: configRef.current.vein,
-          /* a drawn book wears the drawing's world on its face — the
-             vision's reading AND the exact elements it transcribed */
-          ...(sketchVisionRef.current
-            ? {
-                sketchHint:
-                  sketchSubjectsRef.current.length
-                    ? `${sketchVisionRef.current} The elements seen in the drawing: ${sketchSubjectsRef.current.join(", ")}.`
-                    : sketchVisionRef.current,
-              }
-            : {}),
-          language,
-        }),
-        signal: AbortSignal.timeout(110000),
-      });
-      const data = (await res.json().catch(() => null)) as {
-        cover?: string;
-      } | null;
-      if (res.ok && typeof data?.cover === "string" && data.cover.startsWith("data:image/")) {
-        const dressed = await dressPlate(data.cover);
-        coverRef.current = dressed;
-        setCover(dressed);
-        /* the shelf and the market read the face from the entry's own
-           column — one quiet PATCH, and every table wears the plate */
-        if (bookIdRef.current) {
-          void fetch("/api/library", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: bookIdRef.current, cover: dressed }),
-          }).catch(() => {});
-        }
-      }
-    } catch {
-      /* the plate may rest unpainted — the book stands whole without it */
-    } finally {
-      setCoverPainting(false);
-    }
-  }, [language, coverPainting]);
+  /* THE REST LAW — the cover brush has left the loom: no plate is
+     painted for the volume, and no key is spent on its face. */
 
   const weave = useCallback(
     async (
@@ -1679,9 +1626,8 @@ export function DreamBookView() {
             };
             setMeasures(measuresRef.current);
           }
-          /* THE BOOK'S OWN FACE — the cover brush starts the moment the
-             volume has a name: the plate paints while the reader reads */
-          void paintCover();
+          /* THE REST LAW — the cover brush rests: the volume keeps its
+             face in words, and no plate is painted any more */
           /* the new volume's birth echo enters the session's keeping —
              the next conjuring will refuse every one of its bones */
           if (data.resonance && typeof data.resonance === "object") {
@@ -1752,7 +1698,7 @@ export function DreamBookView() {
         setWeavingNext(false);
       }
     },
-    [language, t, flushInkEdit, paintCover]
+    [language, t, flushInkEdit]
   );
 
   /* ---------------- THE STUDIO'S OWN HAND ----------------

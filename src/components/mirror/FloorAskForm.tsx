@@ -23,9 +23,7 @@ import {
   History,
   Phone,
   Send,
-  Sparkles,
   Square,
-  X,
 } from "lucide-react";
 import {
   HyperXFusionBar,
@@ -34,7 +32,6 @@ import {
 } from "./HyperXFusion";
 import { ChatInputExtras, AttachmentChips } from "./ChatInputExtras";
 import { ComposerField } from "./ComposerField";
-import { filterStyles, isStyleSlashQuery } from "@/lib/image-styles";
 import { SCOPE_META } from "@/lib/mirror/workspaces";
 import type { LandingScopeKey } from "@/lib/mirror-store";
 import type { LiveScopeKey } from "@/lib/live-scopes";
@@ -140,12 +137,6 @@ export const FloorAskForm = memo(function FloorAskForm({
     if (carriedAt) useMirror.getState().consumeBridgeDraft();
   }, [carriedAt]);
 
-  /* THE VISITOR'S OWN STYLE — the image look chosen through the "/"
-     hand; every crystallization on this floor wears it. */
-  const visualStyle = useMirror((s) => s.visualStyle);
-  const setVisualStyle = useMirror((s) => s.setVisualStyle);
-  const styleMenuOpen = isStyleSlashQuery(draft);
-
   const toggleFusionLens = (id: string) => {
     setFusionCats((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
@@ -159,11 +150,6 @@ export const FloorAskForm = memo(function FloorAskForm({
   const send = () => {
     const q = draft.trim();
     if (!q || disabled || floorBusy) return;
-    /* the "/" alone is the style hand, never a whisper */
-    if (isStyleSlashQuery(q)) {
-      setDraft("");
-      return;
-    }
     const carried = atts.filter((a) =>
       a.kind === "image" ? !!a.dataUrl : !a.reading && !!a.text
     );
@@ -190,66 +176,8 @@ export const FloorAskForm = memo(function FloorAskForm({
           />
         </div>
       )}
-      {/* THE VISITOR'S OWN STYLE — the chosen look, worn until taken
-          off; every painting this floor crystallizes wears it */}
-      {visualStyle && (
-        <span
-          className="mono-label pointer-events-auto flex items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-[10px] uppercase tracking-[0.14em]"
-          style={{
-            color: "var(--scope-a,var(--gd))",
-            borderColor:
-              "color-mix(in srgb, var(--scope-a,var(--gd)) 40%, transparent)",
-          }}
-          data-testid={`${testIdPrefix}-ask-style-chip`}
-        >
-          <Sparkles className="size-3" aria-hidden="true" />
-          {visualStyle}
-          <button
-            type="button"
-            onClick={() => setVisualStyle(null)}
-            aria-label={t("Remove the style")}
-            className="focus-glow ml-0.5 flex size-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <X className="size-3" aria-hidden="true" />
-          </button>
-        </span>
-      )}
-      {/* THE "/" PICKER — the styles standing over the whisper line */}
-      {styleMenuOpen && (
-        <div
-          className="pointer-events-auto nice-scroll max-h-44 w-full max-w-[340px] overflow-y-auto rounded-xl border hairline bg-background p-1 shadow-lg"
-          data-testid={`${testIdPrefix}-ask-style-menu`}
-          role="listbox"
-          aria-label={t("Choose a style for the image")}
-        >
-          {filterStyles(draft).map((s) => (
-            <button
-              key={s.value}
-              type="button"
-              role="option"
-              aria-selected={visualStyle === s.value}
-              onClick={() => {
-                setVisualStyle(s.value);
-                setDraft("");
-              }}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors duration-200 hover:bg-foreground/5"
-            >
-              <Sparkles
-                className="size-3.5 shrink-0 text-[var(--scope-a,var(--gd))]"
-                aria-hidden="true"
-              />
-              <span className="min-w-0 flex-1">
-                <span className="block text-[12.5px] font-medium text-foreground">
-                  {s.value}
-                </span>
-                <span className="block truncate text-[10.5px] text-muted-foreground/70">
-                  {t(s.hint)}
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
+      {/* THE REST LAW — no style chip and no style picker stand over
+          this whisper line any more: the words carry themselves */}
       {/* THE HYPERX FUSION — the armed lenses' bar and the nine lenses'
           picker, standing over the whisper line. The bar shows WHICH
           fusion is being used (and pulses while the revelation

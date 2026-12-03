@@ -65,9 +65,9 @@ const LABS: LabDef[] = [
   {
     id: "atelier",
     label: "Signal Atelier",
-    line: "A picture painted from your words — five brushes, your ratio, your theme.",
+    line: "The painter rests — image creation is disabled in ReflectMe.",
     icon: ImagePlus,
-    tools: ["AI painting", "Style brushes", "Ratio lever", "Download"],
+    tools: ["The brushes rest", "Words carry the sight"],
   },
   {
     id: "voice",
@@ -183,144 +183,15 @@ const BRUSHES = [
 
 function AtelierLab({ onBack }: { onBack: () => void }) {
   const t = useT();
-  const { note, flash } = useFlashNote();
-  const [subject, setSubject] = useState("");
-  const [detail, setDetail] = useState("");
-  const [style, setStyle] = useState<string>("ethereal-pearl");
-  const [ratio, setRatio] = useState<"4:5" | "1:1" | "9:16">("4:5");
-  const [busy, setBusy] = useState(false);
-  const [painting, setPainting] = useState<{ url: string; alt: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const paint = useCallback(async () => {
-    if (busy || subject.trim().length < 2) {
-      if (subject.trim().length < 2) setError(t("Give the atelier a subject — two words or more."));
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    setPainting(null);
-    try {
-      const data = await netFetch<{
-        cover: { url: string; altText?: string; aiLabel?: string };
-      }>("/api/gathering/cover", {
-        method: "POST",
-        body: {
-          consent: true,
-          title: subject.trim().slice(0, 120),
-          body: detail.trim().slice(0, 800),
-          style,
-          ratio,
-          kind: "reflection",
-        },
-      });
-      setPainting({ url: data.cover.url, alt: data.cover.altText ?? t("A painted picture") });
-      flash(t("The picture is painted — carry it with the download hand."));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("The atelier could not paint just now."));
-    } finally {
-      setBusy(false);
-    }
-  }, [busy, subject, detail, style, ratio, t, flash]);
-
-  const download = useCallback(() => {
-    if (!painting) return;
-    const a = document.createElement("a");
-    a.href = painting.url;
-    a.download = `atelier-${Date.now()}.png`;
-    a.target = "_blank";
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }, [painting]);
-
   return (
     <LabShell lab={LABS[0]} onBack={onBack}>
-      <div className={cn(GP_CARD, "space-y-3 p-4")}>
+      <div className={cn(GP_CARD, "space-y-2 p-5 text-center")}>
         <RoomLabel>{t("The bench")}</RoomLabel>
-        <input
-          value={subject}
-          onChange={(e) => setSubject(e.target.value)}
-          placeholder={t("The subject — what should be painted?")}
-          data-testid="labs-atelier-subject"
-          className={GP_INPUT}
-        />
-        <textarea
-          value={detail}
-          onChange={(e) => setDetail(e.target.value)}
-          rows={3}
-          placeholder={t("Any detail the brush should know (optional)")}
-          className={cn(GP_INPUT, "resize-none")}
-        />
-        <div className="flex flex-wrap items-center gap-1.5">
-          {BRUSHES.map((b) => (
-            <button
-              key={b.id}
-              type="button"
-              onClick={() => setStyle(b.id)}
-              aria-pressed={style === b.id}
-              className={cn(
-                "rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all duration-300",
-                style === b.id
-                  ? "border-[#cbb98d] bg-white text-[#5c5344]"
-                  : "border-[#e8dfc9] bg-white/55 text-[#a2947c] hover:border-[#d3c39c]"
-              )}
-            >
-              {t(b.label)}
-            </button>
-          ))}
-          {(["4:5", "1:1", "9:16"] as const).map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setRatio(r)}
-              aria-pressed={ratio === r}
-              className={cn(
-                "rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all duration-300",
-                ratio === r
-                  ? "border-[#cbb98d] bg-white text-[#5c5344]"
-                  : "border-[#e8dfc9] bg-white/55 text-[#a2947c] hover:border-[#d3c39c]"
-              )}
-            >
-              {r}
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void paint()}
-            disabled={busy}
-            data-testid="labs-atelier-paint"
-            className={cn(GP_HAND, "flex-1")}
-          >
-            {busy ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <PenTool className="size-4" aria-hidden="true" />
-            )}
-            {busy ? t("The brush is walking…") : t("Paint the picture")}
-          </button>
-          {painting && (
-            <button type="button" onClick={download} className={GP_GHOST} data-testid="labs-atelier-download">
-              <Download className="size-4" aria-hidden="true" />
-              {t("Download")}
-            </button>
+        <p className="pt-1 text-[14px] leading-relaxed text-[#5c5344]">
+          {t(
+            "The painter has left the atelier — image creation is disabled in ReflectMe. The brushes rest, and the words carry the sight."
           )}
-        </div>
-        {error && <p className="text-[12px] text-[#b45309]">{error}</p>}
-        {note && <p className="text-[12px] text-[#0d9488]">{note}</p>}
-        {painting && (
-          <div className="overflow-hidden rounded-[16px] border border-[#e8dfc9]">
-            <img
-              src={painting.url}
-              alt={painting.alt}
-              data-testid="labs-atelier-result"
-              className="max-h-[420px] w-full object-contain bg-white"
-            />
-          </div>
-        )}
+        </p>
       </div>
     </LabShell>
   );

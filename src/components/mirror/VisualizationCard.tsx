@@ -191,22 +191,6 @@ export function PreparedPromptFallback({
         {artifact.prompt}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {onPaint && (
-          <button
-            type="button"
-            onClick={onPaint}
-            data-testid={`${testIdPrefix}-paint-now`}
-            className="focus-glow flex h-9 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-all duration-300 hover:-translate-y-px"
-            style={{
-              border: `1px solid color-mix(in srgb, ${accent} 45%, transparent)`,
-              color: accent,
-              background: `color-mix(in srgb, ${accent} 10%, transparent)`,
-            }}
-          >
-            <Paintbrush className="size-3.5" aria-hidden="true" />
-            {t("Paint it now")}
-          </button>
-        )}
         <button
           type="button"
           onClick={() => void copyPrompt()}

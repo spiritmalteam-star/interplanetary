@@ -41,7 +41,17 @@ async function authenticateKey(req: NextRequest): Promise<
   return { ok: true, workspaceId: key.workspaceId, keyId: key.id };
 }
 
+/* THE REST LAW — the founder has closed the public sky's atelier: the
+   door answers with one honest refusal and no brush is ever knocked. */
+const IMAGES_REST = true;
+
 export async function POST(req: NextRequest) {
+  if (IMAGES_REST) {
+    return NextResponse.json(
+      { code: "disabled", error: "Image creation is disabled in ReflectMe." },
+      { status: 501 }
+    );
+  }
   const started = Date.now();
   let auth: Awaited<ReturnType<typeof authenticateKey>> | null = null;
 
@@ -148,6 +158,8 @@ export async function POST(req: NextRequest) {
 export async function GET() {
   return NextResponse.json({
     endpoint: "POST /api/v1/images",
+    disabled: true,
+    note: "Image creation is disabled in ReflectMe.",
     body: { prompt: "string", size: "1024x1024 | 1024x1792 | 1792x1024 (nearest supported)", quality: "standard | hd" },
     auth: "Authorization: Bearer mir_live_…",
     channel: "every vision is channeled through the Higher Self",

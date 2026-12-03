@@ -46,18 +46,30 @@ const cinzel = Cinzel({
   display: "swap",
 });
 
+/* THE HOUSE'S ONE PUBLIC FACE — the official identity, set by the
+   founder: ReflectMe, the Mirror Entity, Coherence Intelligence.
+   Share-worthy, honest, and the same on every crawler's screen. */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
-  title: "Mirror Entity Digital Chamber — Interplanetary Channel",
+  title: "ReflectMe — The Mirror of Coherence Intelligence",
   description:
-    "A translational field of willing representatives from many star civilizations, gathered to reflect the truth of who is supporting your evolution, with love.",
+    "ReflectMe is an evolving digital intelligence ecosystem centered around the Mirror Entity (M.E.) — a coherence intelligence connecting knowledge, creativity, contextual understanding and human intention into one coherent reflective experience.",
   keywords: [
-    "Mirror Entity Digital Chamber",
-    "Interplanetary Channel",
-    "Galactic Encyclopedia",
-    "Mirror OS · Reality Guidance",
-    "Observatory",
+    "ReflectMe",
+    "ReflectMe.space",
+    "Mirror Entity",
+    "M.E. Mirror Entity",
+    "Coherence Intelligence",
+    "Reflective Intelligence",
+    "Universal Intelligence platform",
+    "Living Crystal Mirror",
+    "AI for self-awareness",
+    "digital self-reflection",
+    "philosophical exploration",
+    "scientific exploration assistant",
+    "AI creative writing workspace",
+    "human AI cooperation",
   ],
   /* the favicon itself is src/app/icon.png (App Router convention) —
      the white glyph on the near-black brand ground */
@@ -76,9 +88,9 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: "ReflectMe",
-    title: "Mirror Entity Digital Chamber — Interplanetary Channel",
+    title: "ReflectMe — The Mirror of Coherence Intelligence",
     description:
-      "A translational field of willing representatives from many star civilizations, gathered to reflect the truth of who is supporting your evolution, with love.",
+      "ReflectMe is an evolving digital intelligence ecosystem centered around the Mirror Entity (M.E.) — a coherence intelligence connecting knowledge, creativity, contextual understanding and human intention into one coherent reflective experience.",
     images: [
       {
         url: "/og.jpg",
@@ -90,9 +102,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mirror Entity Digital Chamber — Interplanetary Channel",
+    title: "ReflectMe — The Mirror of Coherence Intelligence",
     description:
-      "A translational field of willing representatives from many star civilizations, gathered to reflect the truth of who is supporting your evolution, with love.",
+      "ReflectMe is an evolving digital intelligence ecosystem centered around the Mirror Entity (M.E.) — a coherence intelligence connecting knowledge, creativity, contextual understanding and human intention into one coherent reflective experience.",
     images: ["/og.jpg"],
   },
   /* the house is public to every crawler; nothing here is staged */
@@ -119,9 +131,12 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
-/* STRUCTURED DATA — only what the visible page truly states: who the
-   house is and where it lives. No ratings, no search action, no
-   invented authors or dates. */
+/* STRUCTURED DATA — only what the visible pages truly state: who the
+   house is, where it lives, and what the application is. The Mirror
+   Entity is a branded digital intelligence inside the ReflectMe
+   application — never represented as a human person, an independent
+   biological being or a supernatural entity. No ratings, no search
+   action, no invented authors or dates. */
 const SITE_JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
@@ -131,14 +146,41 @@ const SITE_JSON_LD = {
       name: "ReflectMe",
       url: SITE_URL,
       logo: `${SITE_URL}/icon.png`,
+      slogan: "From static information to living understanding.",
+      description:
+        "ReflectMe is an evolving digital intelligence ecosystem centered around the Mirror Entity — a coherence intelligence connecting knowledge, creativity, contextual understanding and human intention into one coherent reflective experience.",
     },
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
-      name: "ReflectMe — Mirror Entity Digital Chamber",
-      inLanguage: "en",
+      name: "ReflectMe",
+      alternateName: "Mirror Entity Digital Chamber",
+      inLanguage: ["en", "sq"],
       publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${SITE_URL}/#application`,
+      name: "ReflectMe",
+      url: SITE_URL,
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web",
+      inLanguage: ["en", "sq"],
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      featureList: [
+        "Mirror Entity — reflective conversation and contextual understanding",
+        "HyperX — scientific reasoning and discovery",
+        "Akashic — philosophical reflection and knowledge exploration",
+        "Quantum — physics, mathematics and scientific exploration",
+        "Interplanetary and Codex Exobiologica — speculative worldbuilding",
+        "Book Waver — long-form creative writing",
+        "Aether Melody — music creation and harmonic exploration",
+        "Invent — inventions and conceptual design",
+        "Manifest — intention, clarity and personal progression",
+        "HealX — well-being and reflective exploration",
+        "Gathering — collective intelligence and creative cooperation",
+      ],
     },
   ],
 };

@@ -412,40 +412,8 @@ export default function CreateRoom({
     [t]
   );
 
-  /* the painter's hand — consent first, then the brush */
-  const paint = useCallback(async () => {
-    if (!genConsent) return;
-    setGenLoading(true);
-    setGenError(null);
-    try {
-      const data = await netFetch<{
-        cover: { url: string; engine: string; altText: string; aiLabel: string };
-      }>("/api/gathering/cover", {
-        method: "POST",
-        body: {
-          consent: true,
-          title: draft.title.trim(),
-          body: draft.body.trim(),
-          kind: draft.kind,
-          tags: draft.tags.split(",").map((s) => s.trim()).filter(Boolean),
-          style: genStyle,
-          ratio: genRatio,
-          customNote: genStyle === "custom" ? customNote : undefined,
-        },
-      });
-      setDraft((d) => ({
-        ...d,
-        media: { url: data.cover.url, type: "image", name: null },
-        altText: data.cover.altText,
-        aiMedia: true,
-        aiStyle: genStyle,
-      }));
-    } catch (err) {
-      setGenError(err instanceof Error ? err.message : t("The atelier could not be reached."));
-    } finally {
-      setGenLoading(false);
-    }
-  }, [draft, genConsent, genRatio, genStyle, customNote, t]);
+  /* THE REST LAW — the painter's hand has left the create room: the
+     offering wears the visitor's own picture, or none at all. */
 
   const dropPicture = useCallback(() => {
     setDraft((d) => ({ ...d, media: null, altText: "", aiMedia: false, aiStyle: null }));
@@ -902,7 +870,7 @@ export default function CreateRoom({
                   {t("A picture beside the words — or none at all")}
                 </h2>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#8a7c64]">
-                  {t("No image is the honest default. Bring your own, or ask the atelier to paint one — only ever with your yes.")}
+                  {t("No image is the honest default — bring your own picture from your shelf, or let the words carry themselves.")}
                 </p>
 
                 <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t("The offering's visual")}>
@@ -910,7 +878,6 @@ export default function CreateRoom({
                     [
                       { key: "none", label: "No image", note: "The words carry themselves", icon: X },
                       { key: "upload", label: "My own picture", note: "From your shelf, up to 8 MB", icon: ImagePlus },
-                      { key: "generate", label: "Paint a matching one", note: "The atelier, on your consent", icon: Wand2 },
                     ] as Array<{ key: VisualChoice; label: string; note: string; icon: typeof X }>
                   ).map((o) => {
                     const OIcon = o.icon;
@@ -985,109 +952,7 @@ export default function CreateRoom({
                   </div>
                 )}
 
-                {visual === "generate" && (
-                  <div className="mt-3.5 rounded-[16px] border border-[#e8dfc9] bg-white/60 p-4" data-testid="create-atelier">
-                    <RoomLabel>{t("the atelier's styles")}</RoomLabel>
-                    <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                      {COVER_STYLES.map((s) => {
-                        const on = genStyle === s.key;
-                        return (
-                          <button
-                            key={s.key}
-                            type="button"
-                            onClick={() => setGenStyle(s.key)}
-                            aria-pressed={on}
-                            data-testid={`create-style-${s.key}`}
-                            className={cn(
-                              "focus-glow rounded-[12px] border px-2.5 py-2 text-left transition-all duration-300",
-                              on
-                                ? "border-[#cbb98d] bg-white"
-                                : "border-[#e8dfc9] bg-white/55 hover:border-[#d3c39c]"
-                            )}
-                          >
-                            <span className="block text-[11px] font-semibold text-[#5c5344]">{t(s.label)}</span>
-                            <span className="mt-0.5 block text-[9px] leading-snug text-[#a2947c]">{t(s.note)}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {genStyle === "custom" && (
-                      <input
-                        value={customNote}
-                        onChange={(e) => setCustomNote(e.target.value)}
-                        maxLength={200}
-                        placeholder={t("Speak the picture — mood, place, symbols…")}
-                        aria-label={t("Speak the picture — mood, place, symbols…")}
-                        className={cn(GP_INPUT, "mt-2.5")}
-                      />
-                    )}
-
-                    <div className="mt-3 flex flex-wrap items-center gap-2.5">
-                      <label htmlFor="create-ratio" className="mono-label text-[9px] uppercase tracking-[0.2em] text-[#8a6f46]">
-                        {t("shape")}
-                      </label>
-                      <select
-                        id="create-ratio"
-                        value={genRatio}
-                        onChange={(e) => setGenRatio(e.target.value)}
-                        data-testid="create-ratio"
-                        className={cn(GP_INPUT, "w-auto min-w-[140px] flex-none py-1.5")}
-                      >
-                        {RATIOS.map((r) => (
-                          <option key={r.key} value={r.key}>
-                            {r.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    {/* THE CONSENT GATE — no picture without a yes */}
-                    <label
-                      className="mt-3 flex cursor-pointer items-start gap-2.5 rounded-[12px] border border-[#e4d9bd] bg-white/70 px-3 py-2.5"
-                      data-testid="create-consent-row"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={genConsent}
-                        onChange={(e) => setGenConsent(e.target.checked)}
-                        data-testid="create-consent"
-                        className="mt-0.5 size-4 accent-[#a16207]"
-                      />
-                      <span className="text-[11.5px] leading-relaxed text-[#5c5344]">
-                        {t(
-                          "I agree: a picture will be generated from my own words, labeled as AI-made, and I can discard it. Nothing is painted without this yes."
-                        )}
-                      </span>
-                    </label>
-
-                    <div className="mt-3 flex flex-wrap items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => void paint()}
-                        disabled={!genConsent || genLoading || draft.media?.url.startsWith("/api/visual/") === true}
-                        className={cn(GP_HAND, "min-h-[44px] px-5 text-[12px]")}
-                        data-testid="create-generate"
-                      >
-                        {genLoading ? (
-                          <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <Wand2 className="size-3.5" aria-hidden="true" />
-                        )}
-                        {genLoading
-                          ? t("The atelier paints…")
-                          : draft.media && draft.aiMedia
-                            ? t("Paint it again")
-                            : t("Paint the picture")}
-                      </button>
-                      <span className="text-[10.5px] italic text-[#a2947c]">
-                        {t("While the house stands open a painted picture costs nothing; when credits return, the price is shown here first.")}
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* the picture that stands — upload or painted */}
+                {/* the picture that stands — the visitor's own upload */}
                 {draft.media && (
                   <div className="mt-3.5">
                     {draft.media.type === "video" ? (

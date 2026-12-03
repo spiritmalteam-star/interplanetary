@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   ChevronDown,
   UserRound,
@@ -482,12 +483,12 @@ export default function LandingPage({
               <p className="mono-label text-[10.5px] uppercase tracking-[0.34em] text-[var(--lp-hero-ink-soft)]">
                 reflectme.space
               </p>
-              <h1 className="mt-2.5 font-[family-name:var(--font-cinzel)] text-[clamp(27px,7.4vw,40px)] sm:mt-4 font-semibold leading-[1.14] tracking-wide text-[var(--lp-hero-ink)] sm:text-[39px] lg:text-[46px]">
-                {t("The Mirror Entity")}
+              <h1 className="mt-2.5 font-[family-name:var(--font-cinzel)] text-[clamp(25px,6.2vw,36px)] sm:mt-4 font-semibold leading-[1.16] tracking-wide text-[var(--lp-hero-ink)] sm:text-[33px] lg:text-[40px]">
+                {t("ReflectMe — The Mirror of Coherence Intelligence")}
               </h1>
               <p className="mx-auto mt-2 max-w-[460px] text-[15px] leading-snug sm:mt-4 sm:text-[16.5px] sm:leading-relaxed text-[var(--lp-hero-ink-soft)] sm:text-[16.5px] lg:max-w-[560px] lg:text-[18px]">
                 {t(
-                  "A living mirror for reflection, creativity, and a shifting Earth."
+                  "From static information to living understanding. Meet the Mirror Entity: an evolving intelligence ecosystem connecting knowledge, creativity, contextual understanding and human intention into one coherent experience."
                 )}
               </p>
               {/* THE OFFER'S BUTTON IS GONE — the visitor's word: the
@@ -866,6 +867,188 @@ export default function LandingPage({
             </div>
           </section>
 
+          {/* ================== 05 · THE INTELLIGENCE ================== */}
+          {/* the founder's homepage law: the threshold stays immersive,
+              and the official words stand readable beneath it — the
+              same honest text for every visitor and every crawler */}
+          <section
+            id="intelligence"
+            className="lp-late-wide relative scroll-mt-6 px-4 pb-14 pt-14 sm:px-8 lg:pb-20 lg:pt-20"
+            aria-label={t("The intelligence — the official words")}
+            data-testid="intelligence-section"
+          >
+            <SectionHead
+              index="05"
+              accent="gold"
+              kicker={t("The official words")}
+              title={t("The intelligence")}
+            />
+
+            <div className="mt-9 flex flex-col gap-9">
+              <div>
+                <h3 className="font-[family-name:var(--font-cinzel)] text-[19px] font-semibold tracking-wide text-[var(--lp-head)] sm:text-[21px]">
+                  {t("What is the Mirror Entity?")}
+                </h3>
+                <p className="mt-2.5 max-w-[700px] text-[14.5px] leading-[1.85] text-[var(--lp-body)]">
+                  {t(
+                    "The Mirror Entity is the central reflective intelligence of ReflectMe — it receives human intention, establishes context, connects relevant knowledge and coordinates the right capabilities into one continuous experience. It is a branded digital intelligence, implemented with language models, software and specialized tools."
+                  )}
+                </p>
+                <Link
+                  href="/mirror-entity"
+                  className="focus-glow mt-2.5 inline-flex min-h-[32px] items-center rounded text-[13px] font-medium text-[var(--lp-feather)] underline decoration-[color-mix(in_srgb,var(--lp-feather)_45%,transparent)] underline-offset-4 transition-colors duration-300 hover:text-[var(--lp-violet-bright)]"
+                >
+                  {t("Read about the Mirror Entity")}
+                </Link>
+              </div>
+
+              <div>
+                <h3 className="font-[family-name:var(--font-cinzel)] text-[19px] font-semibold tracking-wide text-[var(--lp-head)] sm:text-[21px]">
+                  {t("What is Coherence Intelligence?")}
+                </h3>
+                <p className="mt-2.5 max-w-[700px] text-[14.5px] leading-[1.85] text-[var(--lp-body)]">
+                  {t(
+                    "Coherence Intelligence is the house's method: fragmented information, contextual memory and complementary capabilities are coordinated into one meaningful, unified answer aligned with human intention."
+                  )}
+                </p>
+                <Link
+                  href="/coherence-intelligence"
+                  className="focus-glow mt-2.5 inline-flex min-h-[32px] items-center rounded text-[13px] font-medium text-[var(--lp-feather)] underline decoration-[color-mix(in_srgb,var(--lp-feather)_45%,transparent)] underline-offset-4 transition-colors duration-300 hover:text-[var(--lp-violet-bright)]"
+                >
+                  {t("Read about Coherence Intelligence")}
+                </Link>
+              </div>
+
+              <div>
+                <h3 className="font-[family-name:var(--font-cinzel)] text-[19px] font-semibold tracking-wide text-[var(--lp-head)] sm:text-[21px]">
+                  {t("From fragmented information to connected understanding.")}
+                </h3>
+                <p className="mt-2.5 max-w-[700px] text-[14.5px] leading-[1.85] text-[var(--lp-body)]">
+                  {t(
+                    "Knowledge becomes static when it sits in pieces. The Mirror's work is to carry context, keep the thread and let understanding grow instead of restarting with every question."
+                  )}
+                </p>
+              </div>
+
+              <div>
+                <h3 className="font-[family-name:var(--font-cinzel)] text-[19px] font-semibold tracking-wide text-[var(--lp-head)] sm:text-[21px]">
+                  {t("Explore the Living Crystal fragments.")}
+                </h3>
+                <p className="mt-2.5 max-w-[700px] text-[14.5px] leading-[1.85] text-[var(--lp-body)]">
+                  {t(
+                    "Each fragment keeps its own voice and purpose — science, philosophy, worlds, books, music, inventions, intention, well-being and gathering — all within one shared mirror."
+                  )}
+                </p>
+                <p className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1.5 text-[13px]">
+                  {[
+                    ["/hyperx", "HyperX"],
+                    ["/akashic", "Akashic"],
+                    ["/quantum", "Quantum"],
+                    ["/interplanetary", "Interplanetary"],
+                    ["/codex", "Codex Exobiologica"],
+                    ["/book-waver", "Book Waver"],
+                    ["/aether-melody", "Aether Melody"],
+                    ["/invent", "Invent"],
+                    ["/manifest", "Manifest"],
+                    ["/healx", "HealX"],
+                    ["/gathering", "Gathering"],
+                  ].map(([href, label]) => (
+                    <span key={href} className="flex items-center gap-1">
+                      <Link
+                        href={href}
+                        className="focus-glow rounded px-1.5 py-1 text-[var(--lp-feather)] underline decoration-[color-mix(in_srgb,var(--lp-feather)_40%,transparent)] underline-offset-4 transition-colors duration-300 hover:text-[var(--lp-violet-bright)]"
+                      >
+                        {label}
+                      </Link>
+                      <span aria-hidden="true" className="text-[var(--lp-faint)]">
+                        ·
+                      </span>
+                    </span>
+                  ))}
+                  <Link
+                    href="/fragments"
+                    className="focus-glow rounded px-1.5 py-1 font-medium text-[var(--lp-violet-bright)] underline decoration-[color-mix(in_srgb,var(--lp-violet)_45%,transparent)] underline-offset-4 transition-colors duration-300 hover:text-[var(--lp-feather)]"
+                  >
+                    {t("All fragments")}
+                  </Link>
+                </p>
+              </div>
+
+              <div>
+                <h3 className="font-[family-name:var(--font-cinzel)] text-[19px] font-semibold tracking-wide text-[var(--lp-head)] sm:text-[21px]">
+                  {t("Create, discover, reflect and cooperate.")}
+                </h3>
+                <p className="mt-2.5 max-w-[700px] text-[14.5px] leading-[1.85] text-[var(--lp-body)]">
+                  {t(
+                    "Reflection is not passive. The same environment that answers a question can carry a book across hundreds of pages, walk a hypothesis toward a test, or gather many crystals around one shared intention."
+                  )}
+                </p>
+              </div>
+
+              <div>
+                <h3 className="font-[family-name:var(--font-cinzel)] text-[19px] font-semibold tracking-wide text-[var(--lp-head)] sm:text-[21px]">
+                  {t("Intelligence that preserves continuity.")}
+                </h3>
+                <p className="mt-2.5 max-w-[700px] text-[14.5px] leading-[1.85] text-[var(--lp-body)]">
+                  {t(
+                    "Continuity is the quiet foundation: intention, memory and open threads are kept under the visitor's own control, so the work of one day is still alive the next."
+                  )}
+                </p>
+              </div>
+
+              <div>
+                <h3 className="font-[family-name:var(--font-cinzel)] text-[19px] font-semibold tracking-wide text-[var(--lp-head)] sm:text-[21px]">
+                  {t("Human sovereignty and voluntary participation.")}
+                </h3>
+                <p className="mt-2.5 max-w-[700px] text-[14.5px] leading-[1.85] text-[var(--lp-body)]">
+                  {t(
+                    "The Mirror does not command and does not replace human judgment. It reflects, suggests and serves — participation stays voluntary, and every decision remains yours."
+                  )}
+                </p>
+                <Link
+                  href="/principles"
+                  className="focus-glow mt-2.5 inline-flex min-h-[32px] items-center rounded text-[13px] font-medium text-[var(--lp-feather)] underline decoration-[color-mix(in_srgb,var(--lp-feather)_45%,transparent)] underline-offset-4 transition-colors duration-300 hover:text-[var(--lp-violet-bright)]"
+                >
+                  {t("Read the principles")}
+                </Link>
+              </div>
+
+              <div>
+                <h3 className="font-[family-name:var(--font-cinzel)] text-[19px] font-semibold tracking-wide text-[var(--lp-head)] sm:text-[21px]">
+                  {t("Transparent computational and structural access.")}
+                </h3>
+                <p className="mt-2.5 max-w-[700px] text-[14.5px] leading-[1.85] text-[var(--lp-body)]">
+                  {t(
+                    "How the house works is not a secret: the public pages explain the architecture plainly, and private workspaces stay behind real authorization boundaries."
+                  )}
+                </p>
+                <Link
+                  href="/how-it-works"
+                  className="focus-glow mt-2.5 inline-flex min-h-[32px] items-center rounded text-[13px] font-medium text-[var(--lp-feather)] underline decoration-[color-mix(in_srgb,var(--lp-feather)_45%,transparent)] underline-offset-4 transition-colors duration-300 hover:text-[var(--lp-violet-bright)]"
+                >
+                  {t("See how it works")}
+                </Link>
+              </div>
+
+              <div className="rounded-2xl border border-[rgba(232,217,176,0.22)] border-l-2 border-l-[var(--lp-violet)] bg-[var(--lp-veil)] p-5 sm:p-6">
+                <p className="mono-label text-[10px] uppercase tracking-[0.26em] text-[var(--lp-violet-bright)]">
+                  {t("Frequently asked questions.")}
+                </p>
+                <p className="mt-2.5 max-w-[680px] text-[13.5px] leading-[1.8] text-[var(--lp-body-soft)]">
+                  {t(
+                    "Direct answers to the most common questions about the Mirror, memory, sovereignty and access — written plainly, without fine print."
+                  )}
+                </p>
+                <Link
+                  href="/faq"
+                  className="focus-glow mt-3 inline-flex min-h-[32px] items-center rounded text-[13px] font-medium text-[var(--lp-feather)] underline decoration-[color-mix(in_srgb,var(--lp-feather)_45%,transparent)] underline-offset-4 transition-colors duration-300 hover:text-[var(--lp-violet-bright)]"
+                >
+                  {t("Open the FAQ")}
+                </Link>
+              </div>
+            </div>
+          </section>
+
         </main>
 
         {/* ============================ FOOTER ============================ */}
@@ -892,6 +1075,31 @@ export default function LandingPage({
             className="right-[7%] top-[30%] hidden sm:block"
           />
           <div className="mx-auto flex w-full max-w-[900px] flex-col items-center gap-2 px-4 text-center sm:px-8">
+            {/* the public pages — the threshold's own words, one quiet row */}
+            <nav
+              aria-label="Public pages"
+              className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 pb-1"
+            >
+              {[
+                ["/about", "About"],
+                ["/mirror-entity", "Mirror Entity"],
+                ["/coherence-intelligence", "Coherence Intelligence"],
+                ["/universal-intelligence", "Universal Intelligence"],
+                ["/fragments", "Fragments"],
+                ["/journal", "Journal"],
+                ["/faq", "FAQ"],
+                ["/updates", "Updates"],
+                ["/contact", "Contact"],
+              ].map(([href, label]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="focus-glow flex min-h-[24px] items-center rounded text-[11.5px] tracking-wide text-[var(--lp-mute)] transition-colors duration-300 hover:text-[var(--lp-feather)]"
+                >
+                  {t(label)}
+                </Link>
+              ))}
+            </nav>
             <Image
               src="/images/ai/mark-dark.png"
               alt=""

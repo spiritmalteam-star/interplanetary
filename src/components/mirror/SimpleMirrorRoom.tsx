@@ -10,9 +10,7 @@ import {
 import {
   Eraser,
   Gem,
-  ImagePlus,
   Send,
-  Sparkles,
   X,
 } from "lucide-react";
 import { EnergyError, speakReplyGift } from "@/lib/speak-client";
@@ -26,24 +24,16 @@ import {
   type PoolId,
 } from "@/lib/data/suggestions-pools";
 import { cn } from "@/lib/utils";
-import {
-  filterStyles,
-  isStyleSlashQuery,
-} from "@/lib/image-styles";
 
 /* ------------------------------------------------------------------ */
 /*  THE SIMPLE ROOMS — Manifest, Invent, Quantum and HealX. One honest */
 /*  thing in each room: an interactive way of communicating with the   */
 /*  Mirror — a spirit line, a conversation, a whisper line.            */
 /*                                                                     */
-/*  THE PAINTING'S OWN LAWS — the Manifest gifts its one picture       */
-/*  beneath a reply (the vision gift, always a single plate); the      */
-/*  Invent, the Quantum and the HealX never paint by themselves: at    */
-/*  the end of every transmission stands the CRYSTALLIZE hand, and     */
-/*  only the visitor's own touch turns the words into an image.        */
-/*                                                                     */
-/*  THE STYLE'S OWN HAND — a "/" typed alone in the whisper line opens */
-/*  the style picker; the chosen look rides with every painting.       */
+/*  THE REST LAW — the painting hands have left the rooms: no gift is  */
+/*  painted beneath a reply, no crystallize hand stands at the end of  */
+/*  a transmission, and no style picker opens. The word is the whole   */
+/*  work.                                                              */
 /*                                                                     */
 /*  Each room keeps its own words on the device (localStorage), so     */
 /*  leaving the page and coming back finds the conversation standing   */
@@ -97,14 +87,8 @@ type SimpleRoomConfig = {
     language: string,
     image?: string
   ) => Promise<{ text: string; vision: string | null }>;
-  /** THE VISION GIFT — the room paints by itself beneath a reply
-      (the Manifest's way). Crystallize rooms never auto-paint. */
-  autoPaint?: boolean;
-  /** THE ONE PLATE LAW — the gift is always a single image. */
-  singleImage?: boolean;
-  /** THE CRYSTALLIZE HAND — a button at the end of every transmission;
-      the image is born only when the visitor presses it. */
-  crystallize?: boolean;
+  /* THE REST LAW — the vision gift and the crystallize hand have left
+     the rooms; no image is painted from within a simple room. */
   /* THE PUBLICATION HAND — the room's own door into the hall: the
      finished reply may be carried to the Gathering as an offering,
      with its birthplace remembered. Creation stays here; publishing
@@ -113,8 +97,7 @@ type SimpleRoomConfig = {
 };
 
 /* THE MANIFEST — the making room: speak the world you wish to make,
-   and the Mirror shapes it with you (the manifesting voice). One
-   image at most rides with each reply, never a deck of slides. */
+   and the Mirror shapes it with you (the manifesting voice). */
 const MANIFEST_CONFIG: SimpleRoomConfig = {
   storageKey: "mirror:room-manifest",
   spiritKey: "Speak the world you wish to make — the Mirror shapes it with you.",
@@ -125,7 +108,7 @@ const MANIFEST_CONFIG: SimpleRoomConfig = {
     "What should I release to move forward?",
     "Turn my worry into a small first step",
   ],
-  proceed: ["Go deeper", "Show me this as an image", "Make it a simple plan"],
+  proceed: ["Go deeper", "Make it a simple plan"],
   ask: (q, thread, language, image) =>
     speakReplyGift(
       "/api/mirror-os",
@@ -144,14 +127,11 @@ const MANIFEST_CONFIG: SimpleRoomConfig = {
       "reply",
       "The field is quiet"
     ),
-  autoPaint: true,
-  singleImage: true,
   publish: { portal: "manifest", sector: "manifest", generic: true, typeLabel: "Intention / Reflection" },
 };
 
 /* THE INVENT — the forge room: bring a spark, and the Mirror forges
-   it into form with you (the forge voice). The picture waits for the
-   visitor's own hand — the crystallize button at the reply's end. */
+   it into form with you (the forge voice). */
 const INVENT_CONFIG: SimpleRoomConfig = {
   storageKey: "mirror:room-invent",
   spiritKey: "Bring a spark — the Mirror forges it into form with you.",
@@ -178,11 +158,10 @@ const INVENT_CONFIG: SimpleRoomConfig = {
       "transmission",
       "The field is quiet"
     ),
-  crystallize: true,
 };
 
 /* THE QUANTUM — the deep room: unfold reality quanta by quanta (the
-   quantum voice), and crystallize the unseen into a plate on request. */
+   quantum voice). */
 const QUANTUM_CONFIG: SimpleRoomConfig = {
   storageKey: "mirror:room-quantum",
   spiritKey: "Unfold the deep nature of reality — quanta by quanta.",
@@ -207,13 +186,12 @@ const QUANTUM_CONFIG: SimpleRoomConfig = {
       "transmission",
       "The field is quiet"
     ),
-  crystallize: true,
   publish: { portal: "channeling", sector: "observatory", generic: true, typeLabel: "Reflection / Transmission" },
 };
 
 /* THE HEALX — the evolved medical field: an advanced mirror intelligence
    exploring and illuminating new paths of medical discovery (the healx
-   voice), and crystallizing the sight it opens on request. */
+   voice). */
 const HEALX_CONFIG: SimpleRoomConfig = {
   storageKey: "mirror:room-healx",
   spiritKey:
@@ -239,25 +217,23 @@ const HEALX_CONFIG: SimpleRoomConfig = {
       "transmission",
       "The field is quiet"
     ),
-  crystallize: true,
   publish: { portal: "channeling", sector: "observatory", generic: true, typeLabel: "Reflection / Transmission" },
 };
 
 /* THE ARTX — the atelier of visions (the artx voice): speak the
-   vision, and the Mirror paints beside it — the atelier speaks the
-   forge's own honest laws now: the picture is born only when the
-   visitor's own hand presses the crystallize button at the reply's
-   end, and the style's own "/" hand dresses every painting. */
+   vision, and the Mirror answers it in words — the atelier speaks
+   the house's honest rest law now: no picture is painted, the word
+   is the whole work. */
 const ARTX_CONFIG: SimpleRoomConfig = {
   storageKey: "mirror:room-artx",
-  spiritKey: "The atelier of visions — speak the vision, crystallize it at your hand.",
-  placeholderKey: "What shall we paint today?",
+  spiritKey: "The atelier of visions — speak the vision, shape it with words.",
+  placeholderKey: "Speak the vision…",
   seeds: [
-    "A city grown from glass reefs, painted at dusk",
+    "Describe a city grown from glass reefs at dusk",
     "Give me a sigil for a quiet, fearless heart",
-    "Paint the feeling of an unfinished letter",
+    "Help me write the feeling of an unfinished letter",
   ],
-  proceed: ["Go deeper into this vision", "Paint its companion piece"],
+  proceed: ["Go deeper into this vision", "Describe its companion piece"],
   ask: (q, thread, language, image) =>
     speakReplyGift(
       "/api/transmission",
@@ -272,7 +248,6 @@ const ARTX_CONFIG: SimpleRoomConfig = {
       "transmission",
       "The field is quiet"
     ),
-  crystallize: true,
   publish: { portal: "artx", sector: "observatory", generic: true, typeLabel: "Artwork" },
 };
 
@@ -300,9 +275,6 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
   });
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  /* THE VISITOR'S OWN STYLE — chosen through the "/" hand */
-  const [style, setStyle] = useState<string | null>(null);
-  const [styleMenuOpen, setStyleMenuOpen] = useState(false);
   /* the deep-reading room — the image under the visitor's fingers */
   const [viewing, setViewing] = useState<{ src: string; caption: string } | null>(
     null
@@ -331,83 +303,8 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
     }
   }, [thread, config.storageKey]);
 
-  /* THE PAINTING — the vision handed to the visualization engine; the
-     words stand while the picture is mixed, and the finished painting
-     lands beneath them (its address keeps, so it returns with the
-     words on every later visit). The chosen style rides along; the
-     Manifest's gift is always a single plate. */
-  const paintVision = useCallback(
-    async (turnIndex: number, vision: string, chosenStyle?: string | null) => {
-      setThread((cur) =>
-        cur.map((turn, i) =>
-          i === turnIndex ? { ...turn, painting: true } : turn
-        )
-      );
-      try {
-        const res = await fetch("/api/visualize", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: vision,
-            language,
-            ...(config.singleImage ? { single: true } : {}),
-            ...(chosenStyle ? { style: chosenStyle } : {}),
-          }),
-        });
-        const data = (await res.json().catch(() => null)) as {
-          artifact?: { imageUrl?: string; title?: string };
-        } | null;
-        const url = data?.artifact?.imageUrl;
-        if (!url) {
-          /* THE HONEST BRUSH — a rested brush is never a silent one:
-             the room says so, and the crystallize hand stands again */
-          setThread((cur) =>
-            cur.map((turn, i) =>
-              i === turnIndex ? { ...turn, painting: false } : turn
-            )
-          );
-          import("sonner").then(({ toast }) =>
-            toast.error(t("The brushes rested — the vision could not be painted. Ask again in a moment."))
-          );
-          return;
-        }
-        setThread((cur) =>
-          cur.map((turn, i) =>
-            i === turnIndex
-              ? {
-                  ...turn,
-                  painting: false,
-                  imageUrl: url,
-                  imageTitle: data?.artifact?.title,
-                }
-              : turn
-          )
-        );
-      } catch {
-        setThread((cur) =>
-          cur.map((turn, i) =>
-            i === turnIndex ? { ...turn, painting: false } : turn
-          )
-        );
-      }
-    },
-    [language, config.singleImage, t]
-  );
-
-  /* THE CRYSTALLIZE HAND — the visitor's own touch turns a finished
-     transmission into an image: the model's own vision direction when
-     it offered one, otherwise the transmission's own subject. */
-  const crystallize = useCallback(
-    (turnIndex: number) => {
-      const turn = threadRef.current[turnIndex];
-      if (!turn || turn.painting) return;
-      const prompt =
-        turn.visionPrompt ??
-        `Crystallize this into one image. The visitor's idea: "${turn.q.slice(0, 300)}". The transmission described: ${turn.a.slice(0, 600)}`;
-      void paintVision(turnIndex, prompt, style);
-    },
-    [paintVision, style]
-  );
+  /* THE REST LAW — the painting hand has left the room: the words
+     stand alone, whole and complete in themselves. */
 
   /* THE ROOM'S OWN WHISPERS — five at a time, drawn fresh from the
      room's thousand-door pool: once on arrival, then again after every
@@ -448,9 +345,8 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
         const prior = threadRef.current
           .slice(0, -1)
           .map((turn) => ({ q: turn.q, a: turn.a }));
-        const { text, vision } = await config.ask(q, prior, language);
+        const { text } = await config.ask(q, prior, language);
         const index = threadRef.current.length - 1;
-        const wantsAutoPaint = Boolean(config.autoPaint && vision);
         setThread((cur) =>
           cur.map((turn, i) =>
             i === index
@@ -458,16 +354,10 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
                   ...turn,
                   a: text,
                   loading: false,
-                  /* the crystallize rooms keep the model's own vision
-                     direction for the visitor's own hand; the Manifest
-                     begins painting at once */
-                  ...(vision ? { visionPrompt: vision } : {}),
-                  ...(wantsAutoPaint ? { painting: true } : {}),
                 }
               : turn
           )
         );
-        if (wantsAutoPaint && vision) void paintVision(index, vision, style);
       } catch (err) {
         const message =
           err instanceof Error && err.message ? err.message : "";
@@ -490,7 +380,7 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
         drawWhispers();
       }
     },
-    [busy, config, language, paintVision, style, drawWhispers]
+    [busy, config, language, drawWhispers]
   );
 
   const clear = useCallback(() => {
@@ -504,62 +394,8 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
     }
   }, [busy, config.storageKey, drawWhispers]);
 
-  /* THE FORGE'S SKETCH HAND — the idea (the last word the visitor
-     spoke, or the draft in the field) is scratched into form: up to
-     three visions painted by the sky's own Gemini, one touch. The
-     chosen style rides along. The visions land beneath the last turn
-     and breathe with the visit. */
-  const [sketching, setSketching] = useState(false);
-  const sketchIdea = useCallback(async () => {
-    if (busy || sketching) return;
-    const threadCur = threadRef.current;
-    const idea =
-      [...threadCur].reverse().find((turn) => turn.q.trim())?.q ??
-      draft.trim();
-    if (!idea) return;
-    const context = threadCur
-      .slice(-4)
-      .map((turn) => `${turn.q}\n${turn.a}`.slice(0, 400))
-      .join("\n---\n");
-    setSketching(true);
-    try {
-      const res = await fetch("/api/invent-sketch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idea, context, ...(style ? { style } : {}) }),
-      });
-      const data = (await res.json().catch(() => null)) as {
-        images?: { angle: string; mimeType: string; data: string }[];
-        note?: string;
-        error?: string;
-      } | null;
-      if (!res.ok || !data?.images?.length) {
-        import("sonner").then(({ toast }) =>
-          toast.error(t(data?.error || "The brushes rested — ask again in a moment."))
-        );
-        return;
-      }
-      const sketches = data.images.map((img) => ({
-        src: `data:${img.mimeType};base64,${img.data}`,
-        angle: img.angle,
-      }));
-      setThread((cur) => {
-        if (cur.length === 0) return cur;
-        const copy = [...cur];
-        copy[copy.length - 1] = { ...copy[copy.length - 1], sketches };
-        return copy;
-      });
-      if (data.note) {
-        import("sonner").then(({ toast }) => toast(t(data.note!)));
-      }
-    } catch {
-      import("sonner").then(({ toast }) =>
-        toast.error(t("The brushes rested — ask again in a moment."))
-      );
-    } finally {
-      setSketching(false);
-    }
-  }, [busy, sketching, draft, t, style]);
+  /* THE REST LAW — the sketch hand has left the forge: the idea is
+     shaped in words alone. */
 
   /* THE QUIET READER — a new word lands, the room reads only if the
      visitor already rests at the bottom (never dragged mid-thought) */
@@ -570,20 +406,8 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
     if (near) el.scrollTop = el.scrollHeight;
   }, [thread]);
 
-  /* THE "/" HAND — the style picker opens while the whisper line
-     carries only the slash (and what the visitor typed after it) */
-  const styleMatches = useMemo(
-    () => (styleMenuOpen ? filterStyles(draft) : []),
-    [styleMenuOpen, draft]
-  );
   const onDraftChange = (value: string) => {
     setDraft(value);
-    setStyleMenuOpen(isStyleSlashQuery(value));
-  };
-  const pickStyle = (value: string) => {
-    setStyle(value);
-    setDraft("");
-    setStyleMenuOpen(false);
   };
 
   const empty = thread.length === 0;
@@ -818,44 +642,9 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
                           ))}
                         </div>
                       )}
-                      {/* THE CRYSTALLIZE HAND — the image is born only
-                          when the visitor's own touch calls it; the room
-                          never paints a transmission on its own */}
-                      {config.crystallize && turn.a.trim() && (
-                        <div className="mt-0.5">
-                          {turn.painting ? null : turn.imageUrl ? (
-                            <button
-                              type="button"
-                              onClick={() => crystallize(i)}
-                              data-testid="simple-room-crystallize-again"
-                              className="focus-glow flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] text-muted-foreground transition-colors duration-300 hover:text-foreground"
-                              style={{
-                                borderColor:
-                                  "color-mix(in srgb, var(--scope-a,var(--gd)) 26%, transparent)",
-                              }}
-                            >
-                              <Sparkles className="size-3" aria-hidden="true" />
-                              {t("Crystallize anew")}
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => crystallize(i)}
-                              data-testid="simple-room-crystallize"
-                              className="focus-glow flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium text-[var(--scope-a,var(--gd))] transition-all duration-300 hover:brightness-110"
-                              style={{
-                                borderColor:
-                                  "color-mix(in srgb, var(--scope-a,var(--gd)) 40%, transparent)",
-                                background:
-                                  "color-mix(in srgb, var(--scope-a,var(--gd)) 9%, transparent)",
-                              }}
-                            >
-                              <Gem className="size-3.5" aria-hidden="true" />
-                              {t("Crystallize into an image")}
-                            </button>
-                          )}
-                        </div>
-                      )}
+                      {/* THE REST LAW — no crystallize hand stands at
+                          the reply's end any more; the words carry the
+                          whole sight in themselves */}
                       {/* THE PROCEEDING HANDS — the last reply leaves
                           three small ways the conversation continues —
                           and one quiet hand that carries the finished
@@ -912,67 +701,9 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
       </div>
 
       {/* THE WHISPER LINE — the room's own composer: one quiet field,
-          one image hand, one send hand, the house's light on the edge */}
+          one send hand, the house's light on the edge */}
       <div className="shrink-0 px-3 pb-3 pt-1 sm:px-4">
-        {/* THE STYLE'S CHIP — the chosen look, worn until taken off */}
-        {style && (
-          <div className="mb-1.5 flex items-center gap-1.5">
-            <span
-              className="mono-label flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-[var(--scope-a,var(--gd))]"
-              data-testid="simple-room-style-chip"
-              style={{
-                borderColor:
-                  "color-mix(in srgb, var(--scope-a,var(--gd)) 40%, transparent)",
-                background:
-                  "color-mix(in srgb, var(--scope-a,var(--gd)) 8%, transparent)",
-              }}
-            >
-              <Sparkles className="size-3" aria-hidden="true" />
-              {style}
-            </span>
-            <button
-              type="button"
-              onClick={() => setStyle(null)}
-              aria-label={t("Remove the style")}
-              className="focus-glow flex size-5 items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-foreground"
-            >
-              <X className="size-3" aria-hidden="true" />
-            </button>
-          </div>
-        )}
-        {/* THE "/" PICKER — the styles standing over the whisper line */}
-        {styleMenuOpen && styleMatches.length > 0 && (
-          <div
-            className="mb-1.5 max-h-44 overflow-y-auto rounded-xl border hairline bg-[var(--glass-bg)] p-1 shadow-lg nice-scroll"
-            data-testid="simple-room-style-menu"
-            role="listbox"
-            aria-label={t("Choose a style for the image")}
-          >
-            {styleMatches.map((s) => (
-              <button
-                key={s.value}
-                type="button"
-                role="option"
-                aria-selected={style === s.value}
-                onClick={() => pickStyle(s.value)}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors duration-200 hover:bg-foreground/5"
-              >
-                <Sparkles
-                  className="size-3.5 shrink-0 text-[var(--scope-a,var(--gd))]"
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[12.5px] font-medium text-foreground">
-                    {s.value}
-                  </span>
-                  <span className="block truncate text-[10.5px] text-muted-foreground/70">
-                    {t(s.hint)}
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
+
         <div
           className="flex items-end gap-2 rounded-2xl border px-2.5 py-1.5"
           style={{
@@ -982,40 +713,14 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
               "color-mix(in srgb, var(--scope-a,var(--gd)) 10%, transparent)",
           }}
         >
-          {/* THE SKETCH HAND — the idea scratched into form: up to three
-              visions of it painted by the sky's Gemini */}
-          <button
-            type="button"
-            onClick={() => void sketchIdea()}
-            disabled={busy || sketching || (!draft.trim() && thread.every((turn) => !turn.q.trim()))}
-            aria-label={t("Sketch the idea — up to three visions")}
-            title={t("Sketch the idea — up to three visions")}
-            data-testid="simple-room-sketch"
-            className="focus-glow flex size-7 shrink-0 items-center justify-center rounded-full text-[var(--scope-a,var(--gd))] transition-colors duration-300 hover:bg-foreground/5 disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            {sketching ? (
-              <span
-                className="size-3.5 animate-pulse rounded-full bg-[var(--scope-a,var(--gd))]"
-                aria-hidden="true"
-              />
-            ) : (
-              <ImagePlus className="size-3.5" aria-hidden="true" />
-            )}
-          </button>
+
           <textarea
             value={draft}
             onChange={(e) => onDraftChange(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
-                if (styleMenuOpen) {
-                  setStyleMenuOpen(false);
-                  return;
-                }
                 void send(draft);
-              }
-              if (e.key === "Escape" && styleMenuOpen) {
-                setStyleMenuOpen(false);
               }
             }}
             rows={1}

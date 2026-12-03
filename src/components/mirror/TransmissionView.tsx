@@ -345,22 +345,9 @@ export function ExchangeVisual({ message }: { message: ChatMessage }) {
       >
         <p className="text-[15px] italic leading-relaxed text-foreground/80">
           {t(
-            "The atelier is quiet — the vision could not be composed. Rest a breath, then ask again."
+            "The painter has left the atelier — image creation is disabled in ReflectMe. The Mirror keeps speaking in words."
           )}
         </p>
-        {message.visualRequest && (
-          <button
-            type="button"
-            onClick={() =>
-              void askScopeVisual(activeMode, message.visualRequest ?? "", null)
-            }
-            data-testid="scope-visual-retry"
-            className="focus-glow mt-2.5 flex h-9 items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--scope-a)_35%,transparent)] px-4 text-[14px] text-foreground/90 transition-all duration-300 hover:-translate-y-px"
-          >
-            <RotateCcw className="size-3.5" aria-hidden="true" />
-            {t("Be still and receive")}
-          </button>
-        )}
       </div>
     );
   }

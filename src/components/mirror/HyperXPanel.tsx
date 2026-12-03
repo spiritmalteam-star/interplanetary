@@ -510,42 +510,8 @@ export function HyperXAnswer({
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<number | null>(null);
 
-  const crystallize = useCallback(
-    async (idx: number, focus: string, label: string) => {
-      setVisions((v) => ({
-        ...v,
-        [idx]: { loading: true, imageUrl: v[idx]?.imageUrl },
-      }));
-      try {
-        const res = await fetch("/api/visualize", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: `A HyperX crystal of comprehension — the concept "${label}", shown so it is easy to comprehend at one glance: ${focus}. The question it illuminates: "${question}".`,
-            language,
-            single: true,
-          }),
-        });
-        const data = (await res.json().catch(() => null)) as {
-          artifact?: { imageUrl?: string; title?: string };
-        } | null;
-        const url = data?.artifact?.imageUrl;
-        setVisions((v) => ({
-          ...v,
-          [idx]: url
-            ? {
-                loading: false,
-                imageUrl: url,
-                imageTitle: data?.artifact?.title ?? label,
-              }
-            : { loading: false, failed: true },
-        }));
-      } catch {
-        setVisions((v) => ({ ...v, [idx]: { loading: false, failed: true } }));
-      }
-    },
-    [language, question]
-  );
+  /* THE REST LAW — the crystal hand has left the hall: the diamonds
+     rest, and the paragraphs carry the whole sight in words. */
 
   /* THE PRESS'S OWN WATCH — while a press runs, the hall is read every
      four seconds and the button breathes with the work's own percent;
@@ -766,70 +732,14 @@ export function HyperXAnswer({
                   slice
                 )}
               </p>
-              <span className="hx-diamond-arm pt-[7px]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (st?.loading) return;
-                    if (st?.imageUrl) {
-                      onZoom(st.imageUrl, st.imageTitle ?? label);
-                      return;
-                    }
-                    void crystallize(idx, focus, label);
-                  }}
-                  disabled={st?.loading}
-                  aria-label={`Crystallize this paragraph's vision: ${label}`}
-                  title={`Crystallize a vision — ${label}`}
-                  data-testid={`${testId}-diamond-${idx}`}
-                  className="hx-diamond focus-glow flex size-5 items-center justify-center rounded-full"
-                >
-                  {st?.loading ? (
-                    <Loader2
-                      className="size-3 animate-spin text-[#e879f9]"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <Gem
-                      className="size-3 text-[#e879f9]"
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-              </span>
+
             </div>
             {/* THE SPACE THE CHAT MAKES — the vision opens right beneath
                 the paragraph it illuminates. THE SQUARE THAT FILLS (the
                 visitor's law): the moment the button is touched, the
                 space the vision will occupy stands reserved — a square
                 plate with a quiet spinner, no wave, no scan, no pulse. */}
-            {st?.loading && (
-              <div
-                className="hx-plate-wait mt-1.5 w-full max-w-[340px] overflow-hidden rounded-xl border"
-                data-testid={`${testId}-plate-${idx}-waiting`}
-                role="status"
-                aria-live="polite"
-              >
-                <div className="vision-filling relative aspect-square w-full">
-                  <span className="mono-label absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-3 text-center text-[9.5px] uppercase tracking-[0.18em] text-muted-foreground/85">
-                    <Loader2
-                      className="size-5 animate-spin text-[#e879f9]"
-                      aria-hidden="true"
-                    />
-                    Crystallizing “{label}”…
-                  </span>
-                </div>
-              </div>
-            )}
-            {st?.failed && (
-              <button
-                type="button"
-                onClick={() => void crystallize(idx, focus, label)}
-                className="hx-plate-fail mt-1.5 w-full max-w-[340px] rounded-xl border px-3 py-2 text-left text-[11.5px] text-[#b8860b] transition-colors duration-300 hover:brightness-110 dark:text-[#f59e0b]"
-                data-testid={`${testId}-plate-${idx}-failed`}
-              >
-                The brushes rested — touch to crystallize again.
-              </button>
-            )}
+
             {st?.imageUrl && (
               <figure
                 className="hx-plate group relative mt-1.5 w-full max-w-[340px] overflow-hidden rounded-xl border"

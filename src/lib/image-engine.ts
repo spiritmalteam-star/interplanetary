@@ -25,6 +25,13 @@ import ZAI_SDK from "z-ai-web-dev-sdk";
 
 export const GALLERY_DIR = path.join(process.cwd(), ".visualizations");
 
+/* THE REST LAW — set once by the founder: when true, the engine holds
+   every brush down. No canvas is composed, no door is knocked on any
+   sky (Z.ai, BigModel or the atelier), and no key is ever spent on a
+   painting again. Every caller already keeps the honest silence when
+   the engine answers null. */
+const BRUSHES_REST = true;
+
 export type ImageQuality = "standard" | "hd";
 export type ImageEngineName = "zai" | "gemini";
 
@@ -543,6 +550,14 @@ export async function generateImage(
   originalPrompt: string,
   options: GenerateImageOptions = {}
 ): Promise<GeneratedImage | null> {
+  /* THE REST LAW — the atelier is closed. The engine answers null
+     before any wish is read, any channel is composed, any breaker or
+     backoff runs, and any brush (CogView or atelier) is reached. */
+  if (BRUSHES_REST) {
+    paintErrors = [];
+    journal("engine", new Error("image creation is disabled — the brushes rest"));
+    return null;
+  }
   paintErrors = [];
   const wish = originalPrompt.trim().slice(0, 4000);
   if (!wish) return null;

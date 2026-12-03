@@ -247,7 +247,22 @@ function historyLines(raw: unknown): string {
 
 export const POST = meterRoute("visualize", postImpl);
 
+/* THE REST LAW — the founder has closed the visualization atelier: no
+   director prompt is composed, no brush is knocked, no key is spent.
+   The door answers with one honest refusal and nothing else runs. */
+const VISUALS_REST = true;
+
 async function postImpl(req: NextRequest): Promise<NextResponse> {
+  if (VISUALS_REST) {
+    return NextResponse.json(
+      {
+        code: "disabled",
+        error:
+          "The painter has left the atelier — image creation is disabled in ReflectMe.",
+      },
+      { status: 501 }
+    );
+  }
   try {
     const body = await req.json().catch(() => null);
     const requestedLanguage: string =
