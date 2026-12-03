@@ -66,4 +66,4 @@ const servedBy = [...new Set(log.filter((l) => l.provider).map((l) => `${l.provi
 const result = { servedBy, calls, totalProviderCostMicroUsd: spent, budgetMicroUsd: budget, byArm, judgeSummary, note: "Quality is a model-judged proxy (blind, position-randomised) from the same provider; recall uses regex on answers; summaries/thread are extractive stand-ins for the Mirror's own model-written ones. TTFT is not measured by this door.", log };
 fs.writeFileSync(`${out}/result.json`, JSON.stringify(result, null, 1));
 fs.writeFileSync(`${out}/samples.json`, JSON.stringify(Object.fromEntries(Object.entries(gens).map(([k, v]) => [k, v.text])), null, 1));
-console.log(JSON.stringify({ servedBy, calls, totalProviderCostMicroUsd: spent, byArm, judgeSummary }, null, 1));
+console.log(JSON.stringify({ servedBy, calls, totalProviderCostMicroUsd: spent, stopped: log.find((l) => l.stopped)?.stopped ?? null, byArm, judgeSummary, firstCalls: log.slice(0, 3) }, null, 1));
