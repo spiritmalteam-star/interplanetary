@@ -9,16 +9,30 @@ import { WORKSPACES, frameDraft, stageArt } from "@/lib/mirror/crystal-workspace
    and hands it to the composer to read and send; the conversation below
    is the same one. Crystal off removes the art, never the stages. */
 
+let flip = false;
+
 export default function WorkspaceRail({ fragmentId, accent, crystal }: { fragmentId: string; accent: string; crystal: boolean }) {
   const t = useT();
   const ws = WORKSPACES[fragmentId];
   if (!ws) return null;
   const pick = (starter: string) => {
-    const m = useMirror.getState();
-    const mode = m.activeMode;
-    const draft = m.sessions[mode]?.draft ?? "";
-    m.setDraft(frameDraft(t(starter), draft));
-    m.focusComposer();
+    /* the landing's whisper line takes a seed once; read what the visitor
+       has already typed so their words are framed, never lost. A seed
+       equal to the last one is ignored by the line, so it alternates a
+       trailing space. */
+    const box = document.querySelector<HTMLTextAreaElement | HTMLInputElement>(
+      '[data-testid="portal-lens"] textarea, [data-testid="portal-lens"] input[type=text]'
+    );
+    const framed = frameDraft(t(starter), box?.value ?? "");
+    flip = !flip;
+    useMirror.getState().seedFloor(flip ? framed : framed + " ");
+    window.setTimeout(() => {
+      const el = document.querySelector<HTMLTextAreaElement | HTMLInputElement>(
+        '[data-testid="portal-lens"] textarea, [data-testid="portal-lens"] input[type=text]'
+      );
+      el?.focus();
+      if (el) el.setSelectionRange(el.value.length, el.value.length);
+    }, 60);
   };
   return (
     <nav
