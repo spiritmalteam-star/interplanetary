@@ -26,6 +26,37 @@ export const useFragments = create<FragmentState>((set) => ({
   active: null,
   prior: { scope: null },
   boot: () => {
+    /* a new key: the earlier switch wrote "0" for everyone who simply
+       visited, which must never read as a choice to rest the fragments */
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem("mirror:fragments:v2");
+    } catch {
+      /* closed storage — the url alone decides */
+    }
+    const search = window.location.search;
+    const on = parseFragmentsFlag(search, stored);
+    if (/[?&]fragments=/.test(search)) {
+      try {
+        window.localStorage.setItem("mirror:fragments:v2", on ? "1" : "0");
+      } catch {
+        /* nothing to keep */
+      }
+    }
+    set({ enabled: on });
+  },
+  openMosaic: () => void;
+  closeMosaic: () => void;
+  enter: (id: FragmentId, priorScope: string | null) => void;
+  leave: () => void;
+}
+
+export const useFragments = create<FragmentState>((set) => ({
+  enabled: false,
+  open: false,
+  active: null,
+  prior: { scope: null },
+  boot: () => {
     let stored: string | null = null;
     try {
       stored = window.localStorage.getItem("mirror:fragments");

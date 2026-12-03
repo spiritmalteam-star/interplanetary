@@ -609,6 +609,23 @@ export default function LandingGate() {
     return () => window.removeEventListener("landing-chat:return", onReturn);
   }, []);
 
+  /* THE FRAGMENTS' FRONT DOOR — with the fragments on, the chat opens
+     FULL SCREEN by itself, once per visit (the minimize hand folds it
+     back to the page and it stays folded; ?fragments=0 rests all of it). */
+  const autoFull = useRef(false);
+  useEffect(() => {
+    if (!fragmentsOn || !Chamber || !geo || autoFull.current) return;
+    if (phaseRef.current !== "landing") return;
+    autoFull.current = true;
+    try {
+      if (window.sessionStorage.getItem("mirror:fragments-auto-full") === "1") return;
+      window.sessionStorage.setItem("mirror:fragments-auto-full", "1");
+    } catch {
+      /* closed storage — once per page load then */
+    }
+    expandPortal();
+  }, [fragmentsOn, Chamber, geo, expandPortal]);
+
   /* an early ask to enter — honored the moment the chamber arrives */
   useEffect(() => {
     if (pendingRef.current && Chamber) {

@@ -281,9 +281,11 @@ export function centerPct(f: FragmentDef): { x: number; y: number } {
   };
 }
 
-/* the switch: ?fragments=1 turns it on (and is remembered), =0 off */
+/* the switch: the fragments are the DEFAULT front door. ?fragments=0
+   rests them (and is remembered on this device); ?fragments=1 brings
+   them back. Anything else (no word, junk) means on. */
 export function parseFragmentsFlag(search: string, stored: string | null): boolean {
   const m = /[?&]fragments=(\w+)/.exec(search);
-  if (m) return m[1] === "1" || m[1] === "true" || m[1] === "on";
-  return stored === "1";
+  if (m) return !(m[1] === "0" || m[1] === "false" || m[1] === "off");
+  return stored !== "0";
 }

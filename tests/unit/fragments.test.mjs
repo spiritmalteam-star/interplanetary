@@ -34,10 +34,12 @@ test("every artwork file exists and geometry sits inside the canvas", () => {
     assert.equal(fragmentDress(f)["--scope-a"], f.accent);
   }
 });
-test("the flag: url wins, else the remembered value, default off", () => {
-  assert.equal(parseFragmentsFlag("", null), false);
-  assert.equal(parseFragmentsFlag("?fragments=1", null), true);
-  assert.equal(parseFragmentsFlag("?x=1&fragments=0", "1"), false);
+test("the flag: on by default; ?fragments=0 rests it and is remembered; =1 restores", () => {
+  assert.equal(parseFragmentsFlag("", null), true);
+  assert.equal(parseFragmentsFlag("?x=1", "junk"), true);
+  assert.equal(parseFragmentsFlag("?fragments=0", null), false);
+  assert.equal(parseFragmentsFlag("?fragments=1", "0"), true);
+  assert.equal(parseFragmentsFlag("", "0"), false);
   assert.equal(parseFragmentsFlag("", "1"), true);
 });
 
