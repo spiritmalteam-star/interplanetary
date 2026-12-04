@@ -189,6 +189,18 @@ function Instruments() {
     return () => window.clearInterval(id);
   }, [toolStatus]);
 
+  /* in the narrow, tall window the rack stands above the bench: choosing an instrument brings its bench into the
+     eye, and the gift it makes is brought into the eye the moment it arrives (never left below the fold) */
+  const benchRef = useRef<HTMLDivElement | null>(null);
+  const bringIntoEye = useCallback((el: Element | null) => {
+    if (!el) return;
+    const calm = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  }, []);
+  useEffect(() => {
+    if (toolStatus === "ready") bringIntoEye(benchRef.current?.querySelector('[data-testid="tool-result"]') ?? null);
+  }, [toolStatus, bringIntoEye]);
+
   const canWork = tool !== null && toolInput.trim().length >= 2 && toolStatus !== "working" && !hasPendingAttachments(attachments);
   const work = () => {
     const carried = attachments.length > 0 ? attachments : undefined;
@@ -209,7 +221,10 @@ function Instruments() {
             className="in-inst"
             data-i={i}
             data-testid={`tool-chip-${x.id}`}
-            onClick={() => setToolId(x.id)}
+            onClick={() => {
+              setToolId(x.id);
+              window.requestAnimationFrame(() => bringIntoEye(benchRef.current));
+            }}
           >
             <span className="in-inst__mark" aria-hidden="true">
               {x.emoji}
@@ -219,7 +234,7 @@ function Instruments() {
           </button>
         ))}
       </div>
-      <div className="in-workbench" data-testid="tool-workbench">
+      <div className="in-workbench" data-testid="tool-workbench" ref={benchRef}>
         {tool ? (
           <>
             <h3 className="in-h">{t(tool.name)}</h3>
