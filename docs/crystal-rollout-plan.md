@@ -68,7 +68,8 @@ Source: four zips (HyperX/Mirror/Manifest/Scopes; Akashic/Art/Books/Codex/InDrea
 - **Asset budget:** WebP variants total about 21 MB (PNG masters 39 MB are not committed). Ingest per category as it is built, use srcset by rendered width x DPR, no fake upscaling.
 - **Acoustic (requested by the founder):** each workplace has a synthesized voice (root, scale, timbre, decay) in `glass-audio.ts`: sapphire glass for HyperX/Scopes, electric lydian for Quantum, soft low hall for Akashic/Books, metallic coil for Invent, airy moonlit for InDream, plucked harmonic strings for Aether and Manifest, warm circle for Gathering, pearl for My Space. Plays only after the visitor's tap (arrival, piece chosen), only with the sound switch on, never loops or autoplays. Implemented in 35eaea5f with unit tests.
 
-### Open questions for the founder (do not block local work)
-1. The pack asks for a Profile shard at the top-left of the main mosaic. That touches the outside mosaic, which you asked to keep untouched. Keep it untouched, or allow only this one entrance?
-2. Fusion and System (desktop >= 1200px with a fine pointer): no existing backend for either. Treat as art-only placeholders hidden until a real feature exists, or define the feature first?
-3. Heal, Evolve Med, Particle X, Art: confirm each maps to an existing workspace (HealX, EvolveMed, ParticleX, InDream/ArtX) before art is adopted.
+### Founder decisions (2026-12-04 18:59)
+1. **Profile shard: approved at the top-left of the main mosaic.** This is the one deliberate exception to "outside mosaic untouched"; the mosaic image and every other hit region stay unchanged.
+2. **Fusion: use the previous fusion structure we already have** (the existing HyperX nine-lens fusion, `HyperXFusion.tsx`), wearing the supplied Fusion art. No new backend. Desktop only (>= 1200px, fine pointer) as the pack specifies. System has no existing structure, so it waits.
+3. **Heal, Evolve Med, Particle X, Art are separate categories**, each with its own fragmentation, design, use and function. Each is bound to its current workspace (HealX, EvolveMed, ParticleX, ArtX/InDream) as its working core and keeps its own distinct geometry; they are not folded into other kits.
+4. **Hover acoustic:** fragments inside a workplace whisper in that workplace's own voice, distinct from the main mirror's shared glass (69161068).
