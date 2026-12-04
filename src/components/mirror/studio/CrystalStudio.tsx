@@ -96,11 +96,15 @@ export default function CrystalStudio({
     <div
       className={`cs-root ${className ?? ""}`}
       data-testid={k ? "crystal-studio" : undefined}
+      style={{ ...style, ...(k ? ({ containerType: "size", containerName: "cs" } as CSSProperties) : null) }}
+    >
+     <div
+      className="cs-frame"
       data-kit={kit}
       data-focus={focus ? "true" : "false"}
       data-tools={tools.length ? "on" : "off"}
-      style={{ ...style, ...(k ? ({ "--cs-accent": k.accent, containerType: "size", containerName: "cs" } as CSSProperties) : null) }}
-    >
+      style={k ? ({ "--cs-accent": k.accent } as CSSProperties) : undefined}
+     >
       {k && kit && (
         <>
           <header className="cs-crown" data-testid="cs-crown">
@@ -187,6 +191,7 @@ export default function CrystalStudio({
           {k && kit && board && tool && <ToolBoardPanel kit={kit} n={tool} binding={board} onClose={() => pick(null)} />}
         </div>
       </div>
+     </div>
     </div>
   );
 }

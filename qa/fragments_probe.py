@@ -86,7 +86,7 @@ with sync_playwright() as p:
                     tool = "evidence" if pid == "hyperx" else "explain"
                     pg.locator(f'[data-testid="cs-tool"][data-tool="{tool}"]').first.click()
                     pg.wait_for_selector('[data-testid="cw-panel"]', timeout=5000)
-                    pg.locator('[data-testid="cw-question"]').fill("Why do we dream?")
+                    pg.wait_for_timeout(600); pg.locator('[data-testid="cw-question"]').fill("Why do we dream?")
                     pg.screenshot(path=f"{out}/{w}-2u-{pid}-panel.png")
                     pg.locator('[data-testid="cw-run"]').click()
                     try:
