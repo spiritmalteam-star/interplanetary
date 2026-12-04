@@ -7396,7 +7396,7 @@ html[data-perf="eco"] .gp-drift-slow {
 .sx-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: clamp(18px, 4.5cqh, 44px) clamp(14px, 5cqw, 56px) 14px; scroll-padding-block: 24px; }
 .sx-page { position: relative; isolation: isolate; width: 100%; max-width: 41rem; margin: 0 auto; }
 /* the reading field: translucent ivory that dissolves into the crystal at its sides — no panel edge, no card */
-.sx-page::before { content: ""; position: absolute; z-index: -1; inset: -3% -9%; background: var(--rm-field); -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); pointer-events: none; }
+.sx-page::before { content: ""; position: absolute; z-index: -1; inset: -40px -9%; background: var(--rm-field); -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(180deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(180deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-composite: intersect; pointer-events: none; }
 .sx-in { animation: rm-in .75s cubic-bezier(.22,1,.36,1) both; }
 .sx-head { text-align: center; }
 .sx-title { margin: 0; font-family: var(--font-literata), Georgia, serif; font-size: clamp(25px, 1.3rem + .9cqw, 33px); line-height: 1.2; font-weight: 600; letter-spacing: .04em; color: var(--rm-ink); text-wrap: balance; overflow-wrap: anywhere; }
@@ -7602,3 +7602,12 @@ html[data-perf="eco"] .gp-drift-slow {
 }
 /* the wide bay of the Books leaf: a gilded rule between the margin and the vellum */
 @container bxs (min-width: 780px) { .bx-leaf > .bx-illum { border-right: 1px solid transparent; border-image: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bx-gild) 70%, transparent) 30%, color-mix(in srgb, var(--bx-gild) 70%, transparent) 70%, transparent) 1; padding-right: clamp(12px, 2cqw, 28px); } }
+
+/* narrow crystal: the resonance's words take their own row, the hands rest beneath them */
+@container cs (max-width: 520px) {
+  .sx-field { border-radius: 26px; padding-left: 14px; }
+  .sx-field__row { flex-wrap: wrap; justify-content: flex-end; }
+  .sx-field__input { flex: 1 1 100%; min-height: 48px; }
+}
+/* the music chamber's scroll ends in a soft fade, never a cut line */
+.ax-root [data-testid="light-codes"] { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent); }
