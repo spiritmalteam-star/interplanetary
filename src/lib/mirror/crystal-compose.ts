@@ -50,8 +50,8 @@ export function plateSize(W: number, H: number, mode: Mode, n = 6): Plate {
     const block = rows * (sw / 2.6) * (mode === "settled" ? 1.08 : 0.98) + 6;
     return { w: W - 8, h: Math.max(260, H - block - 8) };
   }
-  if (mode === "settled") return { w: W * 0.76, h: H * 0.94 };
-  return { w: W * 0.5, h: H * 0.74 };
+  if (mode === "settled") return { w: W * 0.74, h: H * 0.98 };
+  return { w: W * 0.56, h: H * 0.97 };
 }
 
 /** the slot order: item numbers (1..n) in the order the satellites stand */
@@ -101,7 +101,7 @@ export function compose({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
     const settled = mode === "settled";
     const L = Math.ceil(n / 2);
     const R = n - L;
-    const sw = settled ? Math.min(W * 0.115, 190) : Math.min(W * 0.27, 470);
+    const sw = settled ? Math.min(W * 0.11, 190) : Math.min(W * 0.24, 520);
     const plateL = px - plate.w / 2;
     const plateR = px + plate.w / 2;
     for (const item of [0, ...slots]) {
@@ -114,7 +114,7 @@ export function compose({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
       const sh = sw / a;
       const mid = (rows - 1) / 2;
       const span = settled ? H * 0.62 : plate.h;
-      const step = rows > 1 ? Math.min(sh * 1.12, span / (rows - 1)) : 0;
+      const step = rows > 1 ? Math.min(sh * 1.06, span / (rows - 1)) : 0;
       const cy = H / 2 + (row - mid) * step;
       // the middle row stands further out (the plate's tip stands between)
       const outer = rows > 2 && row === Math.round(mid) ? (settled ? 0 : sw * 0.1) : 0;

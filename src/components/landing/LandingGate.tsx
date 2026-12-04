@@ -749,6 +749,7 @@ export default function LandingGate() {
           <div
             data-testid="portal-lens"
             data-fragments={fragmentsOn ? "on" : undefined}
+            data-crystal={wornFragment && FRAGMENT_KIT[wornFragment] ? "on" : undefined}
             className={cn(
               "lens-frame absolute inset-0 overflow-hidden border bg-background",
               /* THE SMOOTH BORDER — while the portal rests docked on the

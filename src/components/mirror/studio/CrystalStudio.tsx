@@ -34,6 +34,29 @@ import ToolBoardPanel from "./ToolBoardPanel";
 
 const poly = (p: number[][]) => `polygon(${p.map(([x, y]) => `${x}% ${y}%`).join(",")})`;
 
+/** The rim's inner opening, mapped through the nine-slice to this plate's size:
+    returns the window box (px, relative to the plate) and its clip polygon. */
+function windowGeom(g: { w: number; h: number; inner: number[][] }, W: number, H: number, sc: number) {
+  const T = g.h * 0.4;
+  const L = g.w * 0.2;
+  const mx = (px: number) => (px < L ? px * sc : px > g.w - L ? W - (g.w - px) * sc : L * sc + ((px - L) * (W - 2 * L * sc)) / (g.w - 2 * L));
+  const my = (py: number) => (py < T ? py * sc : py > g.h - T ? H - (g.h - py) * sc : T * sc + ((py - T) * (H - 2 * T * sc)) / (g.h - 2 * T));
+  const pts = g.inner.map(([x, y]) => [mx((x / 100) * g.w), my((y / 100) * g.h)]);
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const topXs = pts.filter((p) => p[1] - y0 < 3).map((p) => p[0]);
+  const cut = topXs.length ? Math.max(0, Math.min(...topXs) - x0) : 0;
+  const clip = `polygon(${pts.map(([x, y]) => `${(x - x0).toFixed(1)}px ${(y - y0).toFixed(1)}px`).join(",")})`;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, clip, cut: Math.round(cut) };
+}
+
+/** label size that keeps the longest word whole inside the fragment */
+function labelSize(text: string, w: number) {
+  const longest = text.split(/\s+/).reduce((m, t) => Math.max(m, [...t].length), 1);
+  return Math.max(10.5, Math.min(15, w * 0.075, (w * 0.82) / (longest * 0.62)));
+}
+
 interface Item {
   /** kit tool number (1-based); 0 = the room */
   n: number;
@@ -163,8 +186,7 @@ export default function CrystalStudio({
             const isPrimary = i === primary;
             const rg = kit ? GEO[kit].main : null;
             const sc = r ? rimScale(r) : 1;
-            const insetY = rg ? Math.round(rg.d * sc * 0.95) : 0;
-            const insetX = rg ? Math.round(rg.d * sc * 1.5) : 0;
+            const wg = rg && r && isPrimary ? windowGeom(rg, r.w, r.h, sc) : null;
             const T = rg ? Math.round(rg.h * 0.4) : 0;
             const L = rg ? Math.round(rg.w * 0.2) : 0;
             const scene = it.n === 0 ? "main-plate-480.webp" : `tool-${it.n}-480.webp`;
@@ -180,9 +202,6 @@ export default function CrystalStudio({
                   opacity: r.show,
                   transform: `rotate(${isPrimary ? 0 : r.rot}deg)`,
                   pointerEvents: r.show ? undefined : "none",
-                  ["--ix" as string]: `${insetX}px`,
-                  ["--iy" as string]: `${insetY}px`,
-                  ["--ch" as string]: `${Math.round(Math.min(r.w, r.h) * 0.05)}px`,
                 }
               : { display: "none" };
             return (
@@ -193,7 +212,7 @@ export default function CrystalStudio({
                     <span className="cs-sat__scene" style={{ backgroundImage: `url(${kitSrc(kit, scene)})`, clipPath: poly(g.outer) }} />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={kitSrc(kit, `rim-${geoKey}.webp`)} alt="" draggable={false} decoding="async" />
-                    <span className="cs-sat__label">{t(it.label)}</span>
+                    <span className="cs-sat__label" style={r ? { fontSize: labelSize(t(it.label), r.w) } : undefined}>{t(it.label)}</span>
                   </div>
                 )}
                 {/* the same piece as the working plate: the kit's rim at this size, centre clear */}
@@ -229,10 +248,16 @@ export default function CrystalStudio({
                   />
                 )}
                 {/* the window: live content inside the crystal */}
-                <div className="cs-win" data-bare={k ? undefined : "true"} data-open={isPrimary ? "true" : "false"} aria-hidden={isPrimary ? undefined : true}>
+                <div
+                  className="cs-win"
+                  data-bare={k ? undefined : "true"}
+                  data-open={isPrimary ? "true" : "false"}
+                  aria-hidden={isPrimary ? undefined : true}
+                  style={wg ? ({ left: wg.x, top: wg.y, width: wg.w, height: wg.h, clipPath: wg.clip, "--cut": `${wg.cut}px` } as CSSProperties) : undefined}
+                >
                   {isPrimary && k && (
                     <header className="cs-wh">
-                      <h2>{t(it.label)}</h2>
+                      <h2>{t(k?.name ?? "")}</h2>
                       <div className="cs-wh__hands">
                         {mode === "settled" && (
                           <button type="button" className="cs-hand" aria-label={t("Show all the fragments")} onClick={() => setMode("assembled")}>
