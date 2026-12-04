@@ -1,0 +1,152 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "studio": true,
+  "old_header_gone": true,
+  "blank_sheet": true,
+  "sparks": 5,
+  "stones": [
+   "bench",
+   "archive",
+   "instruments",
+   "fresh",
+   "strike",
+   "publish"
+  ],
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   87
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "plate_reply": true,
+  "proceed_chips": 5,
+  "instrument_result": true,
+  "mystery_name": "The Lantern Loom",
+  "draft_figure": 1,
+  "error": "Page.wait_for_selector: Timeout 45000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragments-mosaic\\\"]\") to be visible\n",
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "studio": true,
+  "old_header_gone": true,
+  "blank_sheet": true,
+  "sparks": 5,
+  "stones": [
+   "bench",
+   "archive",
+   "instruments",
+   "fresh",
+   "strike",
+   "publish"
+  ],
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   81
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "plate_reply": true,
+  "proceed_chips": 5,
+  "instrument_result": true,
+  "mystery_name": "The Lantern Loom",
+  "draft_figure": 1,
+  "error": "Page.wait_for_selector: Timeout 45000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragments-mosaic\\\"]\") to be visible\n",
+  "page_errors": []
+ },
+ {
+  "w": 1100,
+  "h": 700,
+  "studio": true,
+  "old_header_gone": true,
+  "blank_sheet": true,
+  "sparks": 5,
+  "stones": [
+   "bench",
+   "archive",
+   "instruments",
+   "fresh",
+   "strike",
+   "publish"
+  ],
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   94
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "plate_reply": true,
+  "proceed_chips": 5,
+  "instrument_result": true,
+  "mystery_name": "The Lantern Loom",
+  "draft_figure": 1,
+  "error": "Page.wait_for_selector: Timeout 45000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragments-mosaic\\\"]\") to be visible\n",
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "studio": true,
+  "old_header_gone": true,
+  "blank_sheet": true,
+  "sparks": 5,
+  "stones": [
+   "bench",
+   "archive",
+   "instruments",
+   "fresh",
+   "strike",
+   "publish"
+  ],
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   96
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "plate_reply": true,
+  "proceed_chips": 5,
+  "instrument_result": true,
+  "mystery_name": "The Lantern Loom",
+  "draft_figure": 1,
+  "error": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-invent\\\"]\")\n",
+  "page_errors": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "studio": true,
+  "old_header_gone": true,
+  "blank_sheet": true,
+  "sparks": 5,
+  "stones": [
+   "bench",
+   "archive",
+   "instruments",
+   "fresh",
+   "strike",
+   "publish"
+  ],
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   96
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "plate_reply": true,
+  "proceed_chips": 5,
+  "instrument_result": true,
+  "mystery_name": "The Lantern Loom",
+  "draft_figure": 1,
+  "error": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-invent\\\"]\")\n",
+  "page_errors": []
+ }
+]

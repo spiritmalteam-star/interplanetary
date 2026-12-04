@@ -1,0 +1,232 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "studio": true,
+  "old_header_gone": true,
+  "invite": true,
+  "stones": [
+   "planetary",
+   "inner",
+   "livinglight",
+   "xenomedia",
+   "multi",
+   "interdimensional"
+  ],
+  "stones_ok": true,
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   87
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "windows_sent": {
+   "planetary": "planetary",
+   "inner": "inner",
+   "livinglight": "livinglight",
+   "xenomedia": "xenomedia",
+   "multi": "multi",
+   "interdimensional": "interdimensional"
+  },
+  "windows_distinct": true,
+  "studies": 6,
+  "verse_breaks": "pre-line",
+  "actions": 6,
+  "carry_opens": true,
+  "long_studies": 12,
+  "reading": {
+   "measure": 292,
+   "font": 18,
+   "line": "33.84px",
+   "scrollable": true
+  },
+  "h_scroll_long": false,
+  "cleared": true,
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "studio": true,
+  "old_header_gone": true,
+  "invite": true,
+  "stones": [
+   "planetary",
+   "inner",
+   "livinglight",
+   "xenomedia",
+   "multi",
+   "interdimensional"
+  ],
+  "stones_ok": true,
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   85
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "windows_sent": {
+   "planetary": "planetary",
+   "inner": "inner",
+   "livinglight": "livinglight",
+   "xenomedia": "xenomedia",
+   "multi": "multi",
+   "interdimensional": "interdimensional"
+  },
+  "windows_distinct": true,
+  "studies": 6,
+  "verse_breaks": "pre-line",
+  "actions": 6,
+  "carry_opens": true,
+  "long_studies": 12,
+  "reading": {
+   "measure": 605,
+   "font": 18.2919,
+   "line": "34.3888px",
+   "scrollable": true
+  },
+  "h_scroll_long": false,
+  "cleared": true,
+  "page_errors": []
+ },
+ {
+  "w": 1100,
+  "h": 700,
+  "studio": true,
+  "old_header_gone": true,
+  "invite": true,
+  "stones": [
+   "planetary",
+   "inner",
+   "livinglight",
+   "xenomedia",
+   "multi",
+   "interdimensional"
+  ],
+  "stones_ok": true,
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   96
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "windows_sent": {
+   "planetary": "planetary",
+   "inner": "inner",
+   "livinglight": "livinglight",
+   "xenomedia": "xenomedia",
+   "multi": "multi",
+   "interdimensional": "interdimensional"
+  },
+  "windows_distinct": true,
+  "studies": 6,
+  "verse_breaks": "pre-line",
+  "actions": 6,
+  "carry_opens": true,
+  "long_studies": 12,
+  "reading": {
+   "measure": 736,
+   "font": 19.1981,
+   "line": "36.0925px",
+   "scrollable": true
+  },
+  "h_scroll_long": false,
+  "cleared": true,
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "studio": true,
+  "old_header_gone": true,
+  "invite": true,
+  "stones": [
+   "planetary",
+   "inner",
+   "livinglight",
+   "xenomedia",
+   "multi",
+   "interdimensional"
+  ],
+  "stones_ok": true,
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   96
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "windows_sent": {
+   "planetary": "planetary",
+   "inner": "inner",
+   "livinglight": "livinglight",
+   "xenomedia": "xenomedia",
+   "multi": "multi",
+   "interdimensional": "interdimensional"
+  },
+  "windows_distinct": true,
+  "studies": 6,
+  "verse_breaks": "pre-line",
+  "actions": 6,
+  "carry_opens": true,
+  "long_studies": 12,
+  "reading": {
+   "measure": 736,
+   "font": 20.1273,
+   "line": "37.8394px",
+   "scrollable": true
+  },
+  "h_scroll_long": false,
+  "cleared": true,
+  "page_errors": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "studio": true,
+  "old_header_gone": true,
+  "invite": true,
+  "stones": [
+   "planetary",
+   "inner",
+   "livinglight",
+   "xenomedia",
+   "multi",
+   "interdimensional"
+  ],
+  "stones_ok": true,
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   96
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "windows_sent": {
+   "planetary": "planetary",
+   "inner": "inner",
+   "livinglight": "livinglight",
+   "xenomedia": "xenomedia",
+   "multi": "multi",
+   "interdimensional": "interdimensional"
+  },
+  "windows_distinct": true,
+  "studies": 6,
+  "verse_breaks": "pre-line",
+  "actions": 6,
+  "carry_opens": true,
+  "long_studies": 12,
+  "reading": {
+   "measure": 736,
+   "font": 21,
+   "line": "39.48px",
+   "scrollable": true
+  },
+  "h_scroll_long": false,
+  "cleared": true,
+  "page_errors": []
+ }
+]
