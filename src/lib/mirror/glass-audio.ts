@@ -159,3 +159,13 @@ export function kitTool(kit: string, index: number) {
   const v = voiceFor(kit);
   strike(kitNote(kit, index + 1), 0.11 * v.gain, v.decay * 0.8, v.partials);
 }
+/* hovering a fragment inside a workplace: a whisper in THAT workplace's voice (its own scale, timbre and a softer, shorter ring),
+   so it sounds a little different from the main mirror's shared glass whisper */
+export function kitHover(kit: string, index: number) {
+  if (!on) return;
+  const now = performance.now();
+  if (now - lastHover < 90) return;
+  lastHover = now;
+  const v = voiceFor(kit);
+  strike(kitNote(kit, index + 1), 0.045 * v.gain, v.decay * 0.4, v.partials);
+}

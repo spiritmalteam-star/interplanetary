@@ -11,7 +11,7 @@ import { bindingOf, type Binding } from "@/lib/mirror/tool-board";
 import { useWorkspace } from "@/lib/mirror/workspace-store";
 import { useLandingBridge } from "@/lib/mirror/landing-bridge";
 import ToolBoardPanel from "./ToolBoardPanel";
-import { kitEnter, kitTool } from "@/lib/mirror/glass-audio";
+import { kitEnter, kitHover, kitTool } from "@/lib/mirror/glass-audio";
 
 /* THE CRYSTAL STUDIO — one workplace, one crystal.
 
@@ -294,6 +294,7 @@ export default function CrystalStudio({
                     aria-label={it.n === 0 ? t("Back to the conversation") : `${t(it.label)} — ${t(k?.tools[it.n - 1].summary ?? "")}`}
                     style={{ clipPath: poly(g.outer) }}
                     onClick={() => choose(it)}
+                    onPointerEnter={(e) => { if (kit && e.pointerType !== "touch") kitHover(kit, it.n); }}
                   />
                 )}
                 {/* the window: live content inside the crystal */}
