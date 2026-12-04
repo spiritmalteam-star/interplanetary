@@ -285,7 +285,7 @@ for KIT in [k for k in os.environ.get("CRYSTAL_KITS", "hyperx").split(",") if k]
                             g["scroll_moved"] = pg.evaluate("document.querySelector('[data-hx-scroll=\\'1\\']').scrollTop") > sc
                     pg.screenshot(path=f"{out}/{w}-8c-hx-scrolled.png")
                 # expanded fragment: Evidence takes the plate
-                tap('[data-testid="cs-tool"][data-tool="evidence"]')
+                tap('[data-testid="cs-tool"][data-tool="%s"]' % ("evidence" if KIT == "hyperx" else "explain"))
                 pg.wait_for_selector('[data-testid="cw-panel"]', timeout=6000)
                 pg.wait_for_timeout(900)
                 g["panel"] = pg.evaluate("""() => { const p=document.querySelector('[data-testid="cw-panel"]').getBoundingClientRect(); const it=document.querySelector('.cs-item[data-primary="true"]').getBoundingClientRect(); return {panel:[Math.round(p.width),Math.round(p.height)], plate:[Math.round(it.width),Math.round(it.height)], ratio:+(p.width/it.width).toFixed(2), hscroll: document.documentElement.scrollWidth>innerWidth+1}; }""")

@@ -1,6 +1,7 @@
 "use client";
 
 import { usePublishActions } from "@/lib/mirror/workspace-actions";
+import { useCrystalKit } from "@/lib/mirror/crystal-context";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -554,6 +555,8 @@ function TransmissionLoom({
 }
 
 function PlayerBar() {
+  /* inside the Aether crystal the stage is the palace's own dome, not a card */
+  const musicCrystal = useCrystalKit() === "aether-music";
   const track = useMirror((s) => s.lcTrack);
   const status = useMirror((s) => s.lcStatus);
   const lcRenderProgress = useMirror((s) => s.lcRenderProgress);
@@ -739,14 +742,20 @@ function PlayerBar() {
 
   return (
     <section
-      className="relative z-10 mx-auto w-full max-w-[1020px] shrink-0 px-4 pt-3 sm:px-6"
+      className={cn(
+        "relative z-10 mx-auto w-full max-w-[1020px] shrink-0 px-4 pt-3 sm:px-6",
+        musicCrystal && "ax-nave"
+      )}
       data-testid="lc-player-bar"
     >
       <div
         ref={stageRef}
         tabIndex={-1}
         aria-label={t("The music player")}
-        className="scope-frame-card relative rounded-2xl p-3.5 outline-none sm:p-4"
+        className={cn(
+          "relative p-3.5 outline-none sm:p-4",
+          musicCrystal ? "ax-dome" : "scope-frame-card rounded-2xl"
+        )}
         data-testid="lc-player"
       >
         {live && active ? (
@@ -2250,6 +2259,8 @@ export function LightCodesView() {
   const reshapeLc = useMirror((s) => s.reshapeLc);
   const forgetLc = useMirror((s) => s.forgetLc);
   const t = useT();
+  /* inside the Aether crystal the room is a celestial melody palace — same engine, new body */
+  const musicCrystal = useCrystalKit() === "aether-music";
 
   /* the creation fragment: the same composer, brought to the hand (focus only — nothing is sent) */
   usePublishActions("aether-music", {
@@ -2376,13 +2387,17 @@ export function LightCodesView() {
   }, [lcStatus]);
 
   return (
-    <div className="scope-lightcodes relative flex h-full flex-col">
+    <div
+      className={cn("scope-lightcodes relative flex h-full flex-col", musicCrystal && "ax-root")}
+      {...(musicCrystal ? { "data-crystal-room": "aether" } : {})}
+    >
       {/* THE THICK LIQUID — the room's signature atmosphere: one layered
           wash of radial and conic purple light over the glass, and
           three rarely-sung light-language seals in the empty corners.
           (The drifting blurred blobs are gone — pure paint cost, no
           meaning.) Decoration never takes a touch and never covers a
           control. */}
+      {!musicCrystal && (
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
@@ -2404,6 +2419,7 @@ export function LightCodesView() {
           className="-bottom-10 -right-8 size-[clamp(140px,24vw,260px)] [transform:rotate(9deg)] opacity-[0.13] sm:-right-5 dark:opacity-[0.16] dark:[filter:drop-shadow(0_0_18px_color-mix(in_srgb,var(--scope-b)_60%,transparent))]"
         />
       </div>
+      )}
 
       {/* THE STAGE — the room's media player rests above every
           bench, so the newest weave is always one glance away */}
@@ -2428,11 +2444,18 @@ export function LightCodesView() {
           {!deckOpen && (
             <div className="relative mx-auto mt-4 max-w-[720px]">
               <div
-                className="relative overflow-hidden rounded-2xl border hairline shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
-                style={{
-                  background:
-                    "linear-gradient(to bottom, color-mix(in srgb, var(--scope-a) 10%, transparent), transparent 70%), var(--glass-bg-soft)",
-                }}
+                className={cn(
+                  "relative overflow-hidden",
+                  musicCrystal ? "ax-card" : "rounded-2xl border hairline shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                )}
+                style={
+                  musicCrystal
+                    ? undefined
+                    : {
+                        background:
+                          "linear-gradient(to bottom, color-mix(in srgb, var(--scope-a) 10%, transparent), transparent 70%), var(--glass-bg-soft)",
+                      }
+                }
               >
                 {/* the prismatic top edge */}
                 <div
@@ -2869,11 +2892,18 @@ export function LightCodesView() {
           words are always one glance away — never a scroll down. */}
       {!deckOpen && (
         <div
-          className="relative z-10 shrink-0 border-t bg-background/75 backdrop-blur-md"
-          style={{
-            borderColor:
-              "color-mix(in srgb, var(--scope-a) 22%, var(--hairline))",
-          }}
+          className={cn(
+            "relative z-10 shrink-0",
+            musicCrystal ? "ax-floor" : "border-t bg-background/75 backdrop-blur-md"
+          )}
+          style={
+            musicCrystal
+              ? undefined
+              : {
+                  borderColor:
+                    "color-mix(in srgb, var(--scope-a) 22%, var(--hairline))",
+                }
+          }
         >
           <div className="mx-auto w-full max-w-[1020px] px-4 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 sm:px-6">
             {/* MUSIC ENGINE 2.0 — THE MUSICAL STYLE: the searchable genre
@@ -2891,7 +2921,10 @@ export function LightCodesView() {
                     e.preventDefault();
                     sendDescribe();
                   }}
-                  className="relative rounded-2xl border hairline bg-card/85 p-2 shadow-[0_18px_48px_-30px_rgba(0,0,0,0.55)] backdrop-blur-md"
+                  className={cn(
+                    "relative",
+                    musicCrystal ? "ax-string" : "rounded-2xl border hairline bg-card/85 p-2 shadow-[0_18px_48px_-30px_rgba(0,0,0,0.55)] backdrop-blur-md"
+                  )}
                   data-testid="lc-composer"
                 >
                   <div className="flex items-center gap-1.5">
@@ -2920,7 +2953,12 @@ export function LightCodesView() {
                       }
                       maxLength={600}
                       data-testid="lc-intention"
-                      className="focus-glow h-9 min-w-0 flex-1 rounded-full border hairline bg-background/70 px-3.5 text-[14.5px] text-foreground placeholder:text-muted-foreground/60 transition-all duration-300"
+                      className={cn(
+                        "min-w-0 flex-1 text-foreground placeholder:text-muted-foreground/60 transition-all duration-300",
+                        musicCrystal
+                          ? "ax-input"
+                          : "focus-glow h-9 rounded-full border hairline bg-background/70 px-3.5 text-[14.5px]"
+                      )}
                     />
                     {/* THE DEEPENING HAND — while the visitor's own idea
                         stands in the input, one small wand turns it into
@@ -2953,8 +2991,10 @@ export function LightCodesView() {
                       }
                       data-testid="lc-generate"
                       className={cn(
-                        "focus-glow flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[var(--scope-a)] to-[color-mix(in_srgb,var(--scope-b)_80%,var(--scope-a))] px-3.5 text-[12.5px] font-semibold text-[#f6f4ef] shadow-[0_6px_28px_-10px_color-mix(in_srgb,var(--scope-a)_75%,transparent)] transition-all duration-300 hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-35",
-                        TOUCH_VEIL
+                        musicCrystal
+                          ? "ax-compose"
+                          : "focus-glow flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[var(--scope-a)] to-[color-mix(in_srgb,var(--scope-b)_80%,var(--scope-a))] px-3.5 text-[12.5px] font-semibold text-[#f6f4ef] shadow-[0_6px_28px_-10px_color-mix(in_srgb,var(--scope-a)_75%,transparent)] transition-all duration-300 hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-35",
+                        !musicCrystal && TOUCH_VEIL
                       )}
                     >
                       <Sparkles className="size-3.5" aria-hidden="true" />

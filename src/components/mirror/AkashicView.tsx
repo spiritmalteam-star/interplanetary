@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type Dispatch, type FormEvent, type MutableRefObject, type SetStateAction } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BookOpen,
@@ -26,6 +26,7 @@ import {
 } from "@/lib/browser-voice";
 import { cn } from "@/lib/utils";
 import { usePublishActions } from "@/lib/mirror/workspace-actions";
+import { useCrystalKit } from "@/lib/mirror/crystal-context";
 import { detectVisualIntent, type VisualizationArtifact } from "@/lib/visualization";
 import { AttachmentChips, ChatInputExtras } from "./ChatInputExtras";
 import {
@@ -64,6 +65,8 @@ interface AkashicResponse extends AkashicRecord {
  */
 export function AkashicView() {
   const language = useMirror((s) => s.language);
+  /* inside a crystal this room is rebuilt as its own sanctuary (same engine, new body); outside, the old room stands */
+  const crystal = useCrystalKit() === "akashic";
   const t = useT();
 
   const [record, setRecord] = useState<AkashicRecord | null>(null);
@@ -574,6 +577,38 @@ export function AkashicView() {
   /* once a record lies open on the desk, everything written becomes a reply */
   const replying = Boolean(record) && !seeking;
 
+  if (crystal) {
+    return (
+      <AkashicSanctuary
+        t={t}
+        record={record}
+        seeking={seeking}
+        error={error}
+        ink={ink}
+        inkMeta={inkMeta}
+        replyAttempt={replyAttempt}
+        replying={replying}
+        visual={visual}
+        requestVisualization={requestVisualization}
+        seek={(q, cont) => void seek(q, cont ?? false)}
+        draft={draft}
+        setDraft={setDraft}
+        send={send}
+        attachments={attachments}
+        setAttachments={setAttachments}
+        scrollRef={scrollRef}
+        onScroll={handleScroll}
+        autoVoice={autoVoice}
+        toggleAutoVoice={() =>
+          setAutoVoice((v) => {
+            if (v) stopVoice();
+            return !v;
+          })
+        }
+      />
+    );
+  }
+
   return (
     <div
       className="relative flex h-full flex-col overflow-hidden bg-background"
@@ -1046,6 +1081,239 @@ export function AkashicView() {
           </div>
         </form>
       </div>
+    </div>
+  );
+}
+
+
+/* ----------------------------------------------------------------------------
+   THE SANCTUARY — Akashic as its own crystalline room, not the old page in a frame.
+   The same engine (every handler and state is the room's own, passed in); a new body:
+   the record stands directly on the crystal's translucent ivory surface — no paper, no
+   cards, no header — in a generous serif column, and the visitor's resonance is a
+   luminous crystal slit that belongs to the same glass. Copy, Share, Listen and
+   Visualize live in the surrounding fragments; they are not repeated here.
+   ---------------------------------------------------------------------------- */
+interface SanctuaryProps {
+  t: (s: string) => string;
+  record: AkashicRecord | null;
+  seeking: boolean;
+  error: boolean;
+  ink: string;
+  inkMeta: { title: string; era: string };
+  replyAttempt: boolean;
+  replying: boolean;
+  visual: { state: "pending" | "error" | "ready"; request: string; artifact?: VisualizationArtifact } | null;
+  requestVisualization: (request: string) => Promise<void> | void;
+  seek: (q: string | null, cont?: boolean) => void;
+  draft: string;
+  setDraft: (v: string) => void;
+  send: (e: FormEvent) => void;
+  attachments: ChatAttachment[];
+  setAttachments: Dispatch<SetStateAction<ChatAttachment[]>>;
+  scrollRef: MutableRefObject<HTMLDivElement | null>;
+  onScroll: () => void;
+  autoVoice: boolean;
+  toggleAutoVoice: () => void;
+}
+
+function AkashicSanctuary(p: SanctuaryProps) {
+  const { t, record, seeking, error, ink, inkMeta, visual } = p;
+  return (
+    <div className="sx-root" data-crystal-room="akashic" data-testid="akashic-view">
+      <div ref={p.scrollRef} onScroll={p.onScroll} className="sx-scroll nice-scroll">
+        <div className="sx-page">
+          {/* before the first record: an invitation breathing in the glass */}
+          {!record && !seeking && !error && (
+            <div className="sx-invite sx-in" data-testid="akashic-invitation">
+              <span aria-hidden="true" className="sx-sigil">❧</span>
+              <p className="sx-lede">
+                {t(
+                  "Set down a resonance — a name, a question, a feeling — and the Librarian will draw out the record it belongs to. Or leave the desk silent, and the Library will choose for you."
+                )}
+              </p>
+            </div>
+          )}
+
+          {/* the Librarian writing: the ink arrives word by word on the glass */}
+          {seeking && (
+            <div className="sx-seek sx-in" aria-live="polite" aria-busy="true" data-testid="akashic-seeking">
+              <AkashicLoading className={cn("mx-auto text-foreground", ink ? "size-12 opacity-70" : "size-24")} />
+              <p className="sx-whisper">
+                {p.replyAttempt ? t("the Librarian weighs your reply...") : t("the Librarian is fetching your record...")}
+              </p>
+              {ink && (
+                <div className="sx-ink nice-scroll" data-testid="akashic-ink">
+                  {(inkMeta.title || inkMeta.era) && (
+                    <div className="sx-head">
+                      {inkMeta.title && <p className="sx-title sx-title--live">{inkMeta.title}</p>}
+                      {inkMeta.era && <p className="sx-era">{inkMeta.era}</p>}
+                    </div>
+                  )}
+                  <p className="sx-prose">
+                    {ink}
+                    <span className="sx-caret" aria-hidden="true" />
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {error && !seeking && (
+            <div className="sx-invite sx-in" data-testid="akashic-error">
+              <p className="sx-lede">
+                {t("The shelf is momentarily quiet. Rest a breath, then ask the Library again.")}
+              </p>
+              <button
+                type="button"
+                onClick={() => p.seek(p.draft.trim() || null, Boolean(record))}
+                data-testid="akashic-retry"
+                className="rm-pill"
+              >
+                <Feather className="size-4" aria-hidden="true" />
+                {p.replyAttempt ? t("Set the reply down again") : t("Ask again, softly")}
+              </button>
+            </div>
+          )}
+
+          {/* the record: ink on the crystal itself */}
+          {record && !seeking && (
+            <article className="sx-record sx-in" data-testid="akashic-record">
+              <header className="sx-head">
+                <h2 className="sx-title" data-testid="akashic-title">{record.title}</h2>
+                <p className="sx-era" data-testid="akashic-era">{record.era}</p>
+                <span aria-hidden="true" className="sx-rule" />
+              </header>
+              <div className="sx-body" data-testid="akashic-body">
+                {record.record.split(/\n{2,}/).map((para, i) => (
+                  <p key={i} className={cn("sx-prose", i === 0 && "sx-dropcap")}>
+                    {para}
+                  </p>
+                ))}
+              </div>
+              {record.seal ? (
+                <p className="sx-seal" data-testid="akashic-seal">{record.seal}</p>
+              ) : null}
+              <div className="sx-actions">
+                <button
+                  type="button"
+                  onClick={() => p.seek(null, true)}
+                  disabled={seeking}
+                  data-testid="akashic-continue"
+                  className="rm-pill"
+                >
+                  <BookOpen className="size-4" aria-hidden="true" />
+                  {t("Continue the story")}
+                </button>
+                <button
+                  type="button"
+                  onClick={p.toggleAutoVoice}
+                  data-testid="akashic-voice-toggle"
+                  aria-pressed={p.autoVoice}
+                  className="rm-pill"
+                >
+                  {p.autoVoice ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
+                  {p.autoVoice ? t("The Librarian reads every record — release for silence") : t("Let every record read itself aloud")}
+                </button>
+              </div>
+            </article>
+          )}
+
+          {/* the vision, set in its own alcove beside the reading */}
+          {visual && !seeking && (
+            <div className="sx-alcove sx-in" data-testid="akashic-visual">
+              {visual.state === "pending" && (
+                <VisualizationPending accent="var(--foreground)" testIdPrefix="akashic-visual" repaint />
+              )}
+              {visual.state === "error" && (
+                <div className="sx-invite" data-testid="akashic-visual-error">
+                  <p className="sx-lede">
+                    {t("The atelier is quiet — the vision could not be composed. Rest a breath, then ask again.")}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void p.requestVisualization(visual.request)}
+                    data-testid="akashic-visual-retry"
+                    className="rm-pill"
+                  >
+                    <RotateCcw className="size-4" aria-hidden="true" />
+                    {t("Be still and receive")}
+                  </button>
+                </div>
+              )}
+              {visual.state === "ready" && visual.artifact && (
+                visual.artifact.imageUrl || visual.artifact.slides.length > 0 ? (
+                  <VisualizationCard
+                    artifact={visual.artifact}
+                    accent="var(--foreground)"
+                    testIdPrefix="akashic-visual"
+                    onRegenerate={() => void p.requestVisualization(visual.request)}
+                  />
+                ) : (
+                  <PreparedPromptFallback
+                    artifact={visual.artifact}
+                    accent="var(--foreground)"
+                    testIdPrefix="akashic-visual"
+                    onPaint={() => void p.requestVisualization(visual.request)}
+                  />
+                )
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* the resonance: a luminous slit of the same glass — words in, the feather to send */}
+      <form onSubmit={p.send} className="sx-field" data-testid="akashic-ask-bar">
+        <AttachmentChips
+          attachments={p.attachments}
+          onRemove={(id) => p.setAttachments((prev) => prev.filter((a) => a.id !== id))}
+          accentVar="var(--foreground)"
+          testId="akashic-attachments"
+        />
+        <div className="sx-field__row">
+          <label htmlFor="akashic-wish" className="sr-only">
+            {p.replying ? t("Reply to the record") : t("What do you wish to read about?")}
+          </label>
+          <textarea
+            id="akashic-wish"
+            value={p.draft}
+            onChange={(e) => p.setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
+            rows={1}
+            placeholder={
+              p.replying
+                ? t("Reply — ask the Librarian anything, or let the story go on")
+                : t("What do you wish to read about?")
+            }
+            data-testid="akashic-wish-input"
+            className="sx-field__input nice-scroll"
+          />
+          <ChatInputExtras
+            scope="akashic"
+            size="2xs"
+            mobileLarger
+            accentVar="var(--foreground)"
+            disabled={seeking}
+            attachments={p.attachments}
+            onAttachmentsChange={p.setAttachments}
+          />
+          <button
+            type="submit"
+            disabled={seeking}
+            aria-label={p.replying ? t("Send the reply") : t("Receive by resonance")}
+            data-testid="akashic-wish-send"
+            className="sx-send"
+          >
+            <Feather className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

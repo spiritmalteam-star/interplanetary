@@ -7,6 +7,7 @@ import { useMirror } from "@/lib/mirror-store";
 import { KITS, kitSrc, type KitId } from "@/lib/mirror/crystal-kit";
 import { GEO } from "@/lib/mirror/crystal-geometry";
 import { ART_GEO } from "@/lib/mirror/crystal-art";
+import { CrystalKitContext } from "@/lib/mirror/crystal-context";
 import { usePublished } from "@/lib/mirror/workspace-actions";
 import { compose, isTall, type Rect } from "@/lib/mirror/crystal-compose";
 import { bindingOf, type Binding } from "@/lib/mirror/tool-board";
@@ -360,7 +361,7 @@ export default function CrystalStudio({
                       data-covered={roomPrimary ? "false" : "true"}
                       style={h ? ({ "--app-h": `${h}px` } as CSSProperties) : undefined}
                     >
-                      {children}
+                      <CrystalKitContext.Provider value={kit ?? null}>{children}</CrystalKitContext.Provider>
                     </div>
                   ) : (
                     isPrimary && board && kit && <ToolBoardPanel kit={kit} n={it.n} binding={board} onClose={() => pick(null)} />

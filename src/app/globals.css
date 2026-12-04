@@ -7340,3 +7340,260 @@ html[data-perf="eco"] .gp-drift-slow {
   .cs-win .cw-panel__body { padding: 4px 12px 10px; }
 }
 @container cs (max-width: 460px) { .cs-win .floor-doors-block { margin-bottom: 56px; } }
+
+/* ======================================================================
+   CRYSTAL ROOMS — each category's inside is its own native body, never the
+   old page in a frame. Shared glass tokens; every room owns its geometry.
+   ====================================================================== */
+[data-crystal-room] {
+  --rm-glass: rgb(255 253 246 / .60);
+  --rm-glass-hi: rgb(255 253 246 / .72);
+  --rm-field: rgb(255 252 244 / .56);
+  --rm-line: color-mix(in srgb, var(--cs-accent, #d5a7ff) 52%, rgb(60 40 90 / .55));
+  --rm-ink: var(--foreground);
+  --rm-ink-soft: color-mix(in srgb, var(--foreground) 74%, transparent);
+  --rm-glow: color-mix(in srgb, var(--cs-accent, #d5a7ff) 62%, transparent);
+  position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; height: 100%; width: 100%;
+  color: var(--rm-ink);
+}
+.dark [data-crystal-room] {
+  --rm-glass: rgb(255 255 255 / .08);
+  --rm-glass-hi: rgb(255 255 255 / .14);
+  --rm-field: rgb(255 255 255 / .05);
+  --rm-line: color-mix(in srgb, var(--cs-accent, #d5a7ff) 55%, rgb(255 255 255 / .25));
+}
+[data-crystal-room] button { -webkit-tap-highlight-color: transparent; }
+@keyframes rm-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { [data-crystal-room] * { animation: none !important; transition: none !important; } }
+
+/* a crystal pill: the one shape every quiet action of a room takes (44px to a finger) */
+.rm-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; max-width: 100%; padding: .5rem 1.15rem; border-radius: 999px;
+  font-family: var(--font-literata), Georgia, serif; font-size: 14.5px; font-weight: 600; letter-spacing: .03em; line-height: 1.2; text-align: center;
+  color: color-mix(in srgb, var(--cs-accent, #d5a7ff) 34%, var(--rm-ink));
+  background: linear-gradient(180deg, rgb(255 255 255 / .22), transparent 60%), var(--rm-glass);
+  border: 1px solid var(--rm-line);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 6px 22px -12px var(--rm-glow);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  cursor: pointer; transition: transform .25s cubic-bezier(.2,.9,.25,1.2), box-shadow .25s, background .25s;
+}
+.rm-pill:hover, .rm-pill:focus-visible { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 10px 28px -10px var(--rm-glow), 0 0 0 1px var(--rm-line); background: var(--rm-glass-hi); }
+.rm-pill:focus-visible { outline: 2px solid var(--cs-accent, #d5a7ff); outline-offset: 3px; }
+.rm-pill:active { transform: translateY(0) scale(.97); }
+.rm-pill[aria-pressed="true"] { background: var(--rm-glass-hi); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 0 22px -4px var(--rm-glow); }
+.rm-pill:disabled, .rm-pill[aria-disabled="true"] { opacity: .5; cursor: not-allowed; transform: none; }
+.rm-pill > svg { flex: none; }
+/* a luminous hairline, the same in every room */
+.rm-rule { display: block; height: 1px; width: min(12rem, 60%); margin: 1.4rem auto 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cs-accent, #d5a7ff) 75%, #fff), transparent); box-shadow: 0 0 14px 0 var(--rm-glow); }
+
+/* ---- AKASHIC · the sanctuary: ink standing on a transparent ivory field ---- */
+.sx-root { --rm-reading: clamp(17px, 1.02rem + .3cqw, 20.5px); }
+.sx-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: clamp(18px, 4.5cqh, 44px) clamp(14px, 5cqw, 56px) 14px; scroll-padding-block: 24px; }
+.sx-page { position: relative; isolation: isolate; width: 100%; max-width: 41rem; margin: 0 auto; }
+/* the reading field: translucent ivory that dissolves into the crystal at its sides — no panel edge, no card */
+.sx-page::before { content: ""; position: absolute; z-index: -1; inset: -3% -9%; background: var(--rm-field); -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); pointer-events: none; }
+.sx-in { animation: rm-in .75s cubic-bezier(.22,1,.36,1) both; }
+.sx-head { text-align: center; }
+.sx-title { margin: 0; font-family: var(--font-literata), Georgia, serif; font-size: clamp(25px, 1.3rem + .9cqw, 33px); line-height: 1.2; font-weight: 600; letter-spacing: .04em; color: var(--rm-ink); text-wrap: balance; overflow-wrap: anywhere; }
+.sx-title--live { font-size: clamp(20px, 1.1rem + .5cqw, 24px); font-weight: 500; }
+.sx-era { margin: .55rem 0 0; font-family: var(--font-literata), Georgia, serif; font-size: 16.5px; font-style: italic; color: var(--rm-ink-soft); }
+.sx-rule { display: block; height: 1px; width: min(11rem, 55%); margin: 1.35rem auto 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cs-accent, #d5a7ff) 78%, #fff), transparent); box-shadow: 0 0 16px 1px var(--rm-glow); }
+.sx-body { margin-top: 1.8rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.sx-prose { margin: 0; font-family: var(--font-literata), Georgia, serif; font-size: var(--rm-reading); line-height: 1.88; color: var(--rm-ink); white-space: pre-wrap; overflow-wrap: anywhere; hyphens: auto; }
+.sx-dropcap::first-letter { float: left; margin: .1em .14em 0 0; font-size: 3.5em; line-height: .78; font-weight: 600; color: #9a6a12; text-shadow: 0 0 22px var(--rm-glow); }
+.dark .sx-dropcap::first-letter { color: #f4cf86; }
+.sx-seal { margin: 2.2rem 0 0; text-align: center; font-family: var(--font-literata), Georgia, serif; font-size: 17.5px; font-style: italic; color: var(--rm-ink-soft); }
+.sx-actions { margin-top: 1.9rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .7rem; }
+.sx-invite { text-align: center; padding: clamp(26px, 10cqh, 96px) 0 clamp(18px, 5cqh, 48px); display: flex; flex-direction: column; align-items: center; gap: 1.4rem; }
+.sx-sigil { font-size: 34px; line-height: 1; color: color-mix(in srgb, var(--cs-accent, #d5a7ff) 40%, var(--rm-ink)); text-shadow: 0 0 24px var(--rm-glow), 0 0 4px var(--rm-glow); }
+.sx-lede { margin: 0; max-width: 30rem; font-family: var(--font-literata), Georgia, serif; font-size: clamp(18px, 1rem + .35cqw, 21px); line-height: 1.9; color: var(--rm-ink); text-wrap: pretty; }
+.sx-seek { text-align: center; padding-top: clamp(10px, 4cqh, 36px); }
+.sx-whisper { margin: 1.4rem 0 0; font-family: var(--font-literata), Georgia, serif; font-size: 17px; font-style: italic; color: var(--rm-ink-soft); }
+.sx-ink { margin: 1.6rem auto 0; max-height: 46cqh; overflow-y: auto; text-align: left; }
+.sx-ink .sx-head { margin-bottom: 1rem; }
+.sx-caret { display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; vertical-align: middle; background: color-mix(in srgb, var(--cs-accent, #d5a7ff) 70%, var(--rm-ink)); box-shadow: 0 0 10px var(--rm-glow); animation: sx-breath 1.6s ease-in-out infinite; }
+@keyframes sx-breath { 50% { opacity: .35; } }
+/* the vision's alcove: a soft pane of the same glass */
+.sx-alcove { margin: 2.2rem auto 0; padding: 10px; border-radius: 24px; background: var(--rm-glass); border: 1px solid var(--rm-line); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 18px 44px -26px var(--rm-glow); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+/* the resonance: a slit of luminous glass at the foot, words in the glass itself */
+.sx-field { position: relative; flex: none; width: min(100% - 24px, 44rem); margin: 0 auto 12px; padding: 6px 8px 6px 18px; border-radius: 28px; background: linear-gradient(180deg, rgb(255 255 255 / .28), transparent 70%), var(--rm-glass-hi); border: 1px solid var(--rm-line); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 12px 38px -16px var(--rm-glow); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: box-shadow .3s, border-color .3s; }
+.sx-field:focus-within { border-color: color-mix(in srgb, var(--cs-accent, #d5a7ff) 85%, #fff); box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 0 0 2px color-mix(in srgb, var(--cs-accent, #d5a7ff) 55%, transparent), 0 14px 42px -14px var(--rm-glow); }
+.sx-field__row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.sx-field__input { flex: 1 1 auto; min-width: 0; max-height: 7.5rem; min-height: 44px; padding: 10px 4px; resize: none; background: transparent; border: 0; outline: 0; font-family: var(--font-literata), Georgia, serif; font-size: 16px; line-height: 1.55; color: var(--rm-ink); }
+.sx-field__input::placeholder { color: color-mix(in srgb, var(--foreground) 62%, transparent); font-style: italic; }
+.sx-send { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rm-line); color: #20143a; background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / .9), transparent 58%), color-mix(in srgb, var(--cs-accent, #d5a7ff) 82%, #fff); box-shadow: 0 6px 18px -6px var(--rm-glow); cursor: pointer; transition: transform .25s cubic-bezier(.2,.9,.25,1.2), box-shadow .25s; }
+.sx-send:hover, .sx-send:focus-visible { transform: translateY(-2px) rotate(-6deg); box-shadow: 0 10px 26px -6px var(--rm-glow); }
+.sx-send:focus-visible { outline: 2px solid var(--cs-accent, #d5a7ff); outline-offset: 3px; }
+.sx-send:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.sx-field button:not(.sx-send) { color: var(--rm-ink-soft); border-radius: 50%; }
+.sx-field button:not(.sx-send):hover { background: var(--rm-glass); }
+@media (pointer: coarse) { .sx-field button { min-width: 44px; min-height: 44px; } }
+
+/* shared pill states every room uses */
+.rm-pill[aria-checked="true"] { background: var(--rm-glass-hi); border-color: color-mix(in srgb, var(--cs-accent, #d5a7ff) 90%, #fff); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 0 22px -4px var(--rm-glow); }
+.rm-pill--icon { width: 44px; padding: 0; flex: none; }
+.rm-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .4rem 1rem; border-radius: 999px; font-family: var(--font-literata), Georgia, serif; font-size: 14px; line-height: 1.2; text-align: center; color: var(--rm-ink); background: var(--rm-glass); border: 1px solid color-mix(in srgb, var(--cs-accent, #d5a7ff) 36%, rgb(60 40 90 / .35)); cursor: pointer; transition: background .2s, box-shadow .2s, border-color .2s, transform .2s; }
+.rm-chip:hover, .rm-chip:focus-visible { background: var(--rm-glass-hi); transform: translateY(-1px); }
+.rm-chip:focus-visible { outline: 2px solid var(--cs-accent, #d5a7ff); outline-offset: 2px; }
+.rm-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--cs-accent, #d5a7ff) 38%, var(--rm-glass-hi)); border-color: color-mix(in srgb, var(--cs-accent, #d5a7ff) 92%, #fff); box-shadow: 0 0 18px -4px var(--rm-glow), inset 0 1px 0 rgb(255 255 255 / .6); font-weight: 600; }
+
+/* ---- BOOKS · the illuminated manuscript and its library -------------------
+   A wide leaf with a gilded margin: the illuminated initial and the question stand in the
+   margin on a large frame, the vellum to write on beside them; the reader is a vellum leaf with
+   a gilt hairline; the library is a room of volumes. Different geometry from Akashic's single column. */
+[data-crystal-room="books"] { --bx-gild: color-mix(in srgb, var(--cs-accent, #ffd28c) 72%, #a9792a); --rm-reading: clamp(17px, 1.02rem + .25cqw, 20px); }
+.bx-scroll { container: bxs / inline-size; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: clamp(16px, 4cqh, 40px) clamp(12px, 4cqw, 48px) 20px; }
+.bx-leaf { width: 100%; max-width: 62rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; animation: rm-in .7s cubic-bezier(.22,1,.36,1) both; }
+.bx-illum { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .55rem; }
+.bx-initial { display: inline-flex; align-items: center; justify-content: center; width: clamp(64px, 12cqw, 92px); aspect-ratio: 1; border-radius: 50%; font-size: clamp(34px, 6cqw, 52px); line-height: 1; color: color-mix(in srgb, var(--cs-accent, #ffd28c) 40%, var(--rm-ink)); background: radial-gradient(circle at 36% 30%, rgb(255 255 255 / .7), transparent 58%), var(--rm-glass); border: 1px solid var(--bx-gild); box-shadow: inset 0 0 0 5px rgb(255 255 255 / .16), inset 0 0 0 6px color-mix(in srgb, var(--bx-gild) 60%, transparent), 0 14px 38px -16px var(--rm-glow); }
+.bx-kicker { margin: 0; font-family: var(--font-literata), Georgia, serif; font-size: 13px; letter-spacing: .32em; text-transform: uppercase; color: var(--rm-ink-soft); }
+.bx-script { display: flex; flex-direction: column; gap: .9rem; }
+.bx-ask { margin: 0; font-family: var(--font-literata), Georgia, serif; font-size: clamp(24px, 1.2rem + 1.4cqw, 36px); line-height: 1.2; font-weight: 600; letter-spacing: .01em; color: var(--rm-ink); text-wrap: balance; }
+.bx-note { margin: 0; font-family: var(--font-literata), Georgia, serif; font-style: italic; font-size: 16px; line-height: 1.7; color: var(--rm-ink-soft); text-wrap: pretty; }
+.bx-label { margin: 0 0 .45rem; font-family: var(--font-literata), Georgia, serif; font-size: 12.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--rm-ink-soft); }
+/* the vellum: translucent ivory, ruled lines, gilded corners */
+.bx-vellum { position: relative; border-radius: 22px; background: linear-gradient(178deg, rgb(255 252 244 / .52), rgb(250 244 230 / .40)); border: 1px solid color-mix(in srgb, var(--bx-gild) 70%, transparent); box-shadow: inset 0 0 0 5px rgb(255 255 255 / .14), inset 0 0 0 6px color-mix(in srgb, var(--bx-gild) 42%, transparent), 0 20px 50px -30px var(--rm-glow); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); padding: 14px 18px 10px; color: #211a2e; }
+.dark .bx-vellum { background: linear-gradient(178deg, rgb(255 255 255 / .10), rgb(255 255 255 / .06)); color: var(--rm-ink); box-shadow: inset 0 0 0 5px rgb(255 255 255 / .04), inset 0 0 0 6px color-mix(in srgb, var(--bx-gild) 35%, transparent), 0 20px 50px -30px var(--rm-glow); }
+.bx-vellum--ink { padding: 16px 20px; }
+.bx-text { display: block; width: 100%; min-height: 9.5rem; resize: none; background: transparent; border: 0; outline: 0; color: inherit; font-family: var(--font-literata), Georgia, serif; font-size: 17px; line-height: 1.9rem; background-image: repeating-linear-gradient(transparent 0 calc(1.9rem - 1px), color-mix(in srgb, var(--bx-gild) 38%, transparent) calc(1.9rem - 1px) 1.9rem); background-attachment: local; }
+.bx-text::placeholder { color: color-mix(in srgb, currentColor 62%, transparent); font-style: italic; }
+.bx-margin { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding-top: .7rem; margin-top: .4rem; border-top: 1px solid color-mix(in srgb, var(--bx-gild) 40%, transparent); }
+.bx-count { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 13px; letter-spacing: .1em; color: color-mix(in srgb, currentColor 72%, transparent); }
+.bx-count[data-level="near"] { color: #8a3b0a; }
+.bx-count[data-level="limit"] { color: #9f1239; font-weight: 700; }
+.dark .bx-count[data-level="near"] { color: #ffc27a; }
+.dark .bx-count[data-level="limit"] { color: #ff9db3; }
+.bx-sketch { max-height: min(56dvh, 560px); overflow-y: auto; overscroll-behavior: contain; margin-top: .6rem; }
+.bx-sketch-chip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 2px 2px 4px; border-radius: 999px; background: var(--rm-glass); border: 1px solid var(--rm-line); }
+.bx-sketch-chip__img { width: 32px; height: 32px; border-radius: 50%; background-size: cover; background-position: center; border: 1px solid var(--rm-line); }
+.bx-sketch-chip__x { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: inherit; background: transparent; border: 0; cursor: pointer; }
+.bx-seen { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; padding: .7rem .9rem; border-radius: 18px; background: var(--rm-glass); border: 1px solid var(--rm-line); font-size: 14px; color: var(--rm-ink); }
+.bx-seen__lead { font-style: italic; }
+.bx-seen__tag { padding: .15rem .65rem; border-radius: 999px; font-family: var(--font-literata), Georgia, serif; font-style: italic; background: var(--rm-glass-hi); border: 1px solid var(--rm-line); }
+.bx-veins { display: flex; flex-wrap: wrap; gap: .6rem; }
+.bx-binding-toggle { align-self: flex-start; }
+.bx-binding { display: flex; flex-direction: column; gap: 1.1rem; padding: 1rem 1.1rem 1.2rem; margin-top: .5rem; border-radius: 22px; background: var(--rm-glass); border: 1px solid var(--rm-line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.bx-shape__row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.bx-gems__row { display: flex; align-items: flex-end; gap: .5rem; }
+.bx-gem-step { flex: 1 1 0; min-width: 44px; min-height: calc(44px + var(--i, 0) * 6px); display: inline-flex; align-items: flex-end; justify-content: center; padding-bottom: .5rem; border-radius: 14px 14px 10px 10px; font-family: var(--font-literata), Georgia, serif; font-weight: 600; font-size: 14px; color: var(--rm-ink); background: linear-gradient(180deg, rgb(255 255 255 / .35), transparent 70%), var(--rm-glass); border: 1px solid var(--rm-line); cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s; }
+.bx-gem-step:hover, .bx-gem-step:focus-visible { transform: translateY(-2px); background: var(--rm-glass-hi); }
+.bx-gem-step:focus-visible { outline: 2px solid var(--cs-accent, #ffd28c); outline-offset: 2px; }
+.bx-gem-step[aria-pressed="true"] { background: radial-gradient(circle at 50% 0%, rgb(255 255 255 / .8), transparent 60%), color-mix(in srgb, var(--cs-accent, #ffd28c) 78%, #fff); color: #2a1b06; box-shadow: 0 0 20px -2px var(--rm-glow); border-color: var(--bx-gild); }
+.bx-gems__name { min-height: 1.5rem; margin: .5rem 0 0; text-align: center; font-family: var(--font-literata), Georgia, serif; font-style: italic; font-size: 14.5px; color: var(--rm-ink); }
+.bx-pages__head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.bx-pages__value { margin: 0; font-family: var(--font-literata), Georgia, serif; font-style: italic; font-size: 15px; color: var(--rm-ink); }
+.bx-pages__row { display: flex; align-items: center; gap: .6rem; }
+.bx-range { flex: 1 1 auto; min-width: 0; height: 44px; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; accent-color: var(--bx-gild); }
+.bx-range::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--bx-gild) 45%, rgb(60 40 90 / .25)); }
+.bx-range::-moz-range-track { height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--bx-gild) 45%, rgb(60 40 90 / .25)); }
+.bx-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, color-mix(in srgb, var(--cs-accent, #ffd28c) 85%, #fff)); border: 1px solid var(--bx-gild); box-shadow: 0 4px 14px -3px var(--rm-glow); }
+.bx-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--cs-accent, #ffd28c) 85%, #fff); border: 1px solid var(--bx-gild); }
+.bx-range:focus-visible { outline: 2px solid var(--cs-accent, #ffd28c); outline-offset: 2px; }
+.bx-ledger { padding: .8rem 1rem; border-radius: 18px; background: var(--rm-glass); border: 1px solid var(--rm-line); }
+.bx-ledger__line { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; font-size: 13.5px; letter-spacing: .04em; color: var(--rm-ink-soft); }
+.bx-ledger__main { color: var(--rm-ink); font-weight: 600; }
+.bx-ledger__purse { margin-left: auto; }
+.bx-ledger__purse--short { color: #9f1239; font-weight: 700; }
+.dark .bx-ledger__purse--short { color: #ff9db3; }
+.bx-ledger__note { margin: .35rem 0 0; font-style: italic; font-size: 13.5px; line-height: 1.6; color: var(--rm-ink-soft); }
+/* the one gem that carries the whole ask */
+.bx-create { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 58px; padding: 0 1.8rem; border-radius: 999px; font-family: var(--font-literata), Georgia, serif; font-size: 17px; font-weight: 600; letter-spacing: .04em; color: #241408; background: radial-gradient(120% 140% at 30% 0%, rgb(255 255 255 / .85), transparent 55%), color-mix(in srgb, var(--cs-accent, #ffd28c) 88%, #fff); border: 1px solid var(--bx-gild); box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 14px 40px -12px var(--rm-glow); cursor: pointer; transition: transform .25s cubic-bezier(.2,.9,.25,1.2), box-shadow .25s, opacity .2s; }
+.bx-create:hover:not(:disabled), .bx-create:focus-visible { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 18px 46px -10px var(--rm-glow); }
+.bx-create:focus-visible { outline: 3px solid color-mix(in srgb, var(--cs-accent, #ffd28c) 70%, #fff); outline-offset: 3px; }
+.bx-create:active:not(:disabled) { transform: scale(.98); }
+.bx-create:disabled { opacity: .5; cursor: not-allowed; }
+.bx-create__cost { font-style: italic; font-weight: 500; font-size: 14px; opacity: .85; }
+/* the margin on wide leaves: the illuminated initial and the question stand beside the vellum */
+@container bxs (min-width: 780px) {
+  .bx-leaf { display: grid; grid-template-columns: minmax(12rem, .34fr) minmax(0, 1fr); column-gap: clamp(24px, 4cqw, 56px); row-gap: 1.1rem; align-items: start; }
+  .bx-leaf > .bx-illum { grid-column: 1; grid-row: 1 / span 6; position: sticky; top: 0; align-items: flex-start; text-align: left; padding-top: .4rem; }
+  .bx-leaf > :not(.bx-illum) { grid-column: 2; }
+  .bx-leaf--stacks > .bx-illum { grid-row: 1 / span 3; }
+}
+/* the loom */
+.bx-loom { align-items: center; justify-content: center; padding: clamp(14px, 4cqw, 40px); text-align: center; }
+.bx-loom .ink-hand, .bx-loom .ink-soft, .bx-loom .ink-faint { color: var(--rm-ink); }
+.bx-loom .dream-emblem, .bx-loom svg { color: var(--rm-ink); }
+.bx-loom__cancel { position: absolute; right: clamp(10px, 3cqw, 24px); top: clamp(10px, 3cqh, 24px); z-index: 20; }
+/* the stacks: volumes as bound books on a shelf */
+.bx-stacks { display: flex; flex-direction: column; gap: 1.4rem; }
+.bx-stacks__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .9rem; }
+.bx-volume { padding: .8rem; border-radius: 20px; background: linear-gradient(178deg, rgb(255 252 244 / .46), rgb(250 244 230 / .36)); border: 1px solid color-mix(in srgb, var(--bx-gild) 55%, transparent); box-shadow: inset 0 0 0 4px rgb(255 255 255 / .10), 0 14px 34px -22px var(--rm-glow); color: #211a2e; }
+.dark .bx-volume { background: var(--rm-glass); color: var(--rm-ink); }
+.bx-volume p, .bx-volume .text-muted-foreground, .bx-volume .text-foreground\/90 { color: inherit; }
+.bx-volume button { min-height: 44px; min-width: 44px; }
+.bx-stacks__back { align-self: flex-start; margin-top: .6rem; }
+/* the reader: a running head, a vellum leaf with a gilt hairline, a crystal foot */
+.bx-root.dream-reader, .bx-root.dream-reader[data-tone] { --background: unset; --foreground: unset; --card: unset; --border: unset; --muted-foreground: unset; background: transparent; color: var(--foreground); }
+.bx-runhead { padding: clamp(10px, 2.4cqh, 20px) clamp(12px, 4cqw, 40px) 0; }
+.bx-runhead__row { justify-content: center; gap: .7rem; }
+.bx-runhead__orn { color: var(--bx-gild); font-size: 20px; line-height: 1; text-shadow: 0 0 14px var(--rm-glow); }
+.bx-runhead__title { margin: 0; min-width: 0; flex: 1 1 auto; text-align: center; font-family: var(--font-literata), Georgia, serif; font-size: clamp(16px, .95rem + .5cqw, 21px); font-weight: 600; letter-spacing: .06em; line-height: 1.25; color: var(--rm-ink); text-wrap: balance; overflow-wrap: anywhere; }
+.bx-more { flex: none; }
+.bx-foot { padding-top: .5rem; }
+.bx-root .dream-turn { min-width: 44px; min-height: 44px; border-radius: 50%; color: var(--rm-ink); background: var(--rm-glass-hi); border: 1px solid var(--rm-line); box-shadow: 0 6px 20px -10px var(--rm-glow); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.bx-root .dream-turn:hover:not(:disabled), .bx-root .dream-turn:focus-visible { background: var(--rm-glass-hi); border-color: color-mix(in srgb, var(--cs-accent, #ffd28c) 90%, #fff); box-shadow: 0 0 20px -4px var(--rm-glow); }
+.bx-root.dream-reader[data-tone] .dream-turn { background: var(--rm-glass-hi); color: var(--rm-ink); border-color: var(--rm-line); }
+.dream-reader.bx-root[data-tone] .dream-page { background: linear-gradient(178deg, rgb(255 252 244 / .56), rgb(249 243 228 / .46)); border: 1px solid color-mix(in srgb, var(--bx-gild) 70%, transparent); border-radius: 22px; box-shadow: inset 0 0 0 6px rgb(255 255 255 / .16), inset 0 0 0 7px color-mix(in srgb, var(--bx-gild) 40%, transparent), 0 26px 60px -34px var(--rm-glow); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.dream-reader.bx-root[data-tone="dark"] .dream-page { background: linear-gradient(178deg, rgb(30 20 46 / .80), rgb(18 12 30 / .74)); border-color: color-mix(in srgb, var(--bx-gild) 55%, transparent); }
+.dream-reader.bx-root .dream-drop::first-letter { font-size: 3.7em; line-height: .8; padding: .04em .1em 0 0; font-weight: 600; color: color-mix(in srgb, var(--cs-accent, #ffd28c) 46%, var(--dream-ink)); text-shadow: 0 0 20px var(--rm-glow); }
+/* the menu and the wide page speak the same glass */
+.bx-menu { background: var(--rm-glass-hi) !important; -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); border-color: var(--rm-line) !important; color: var(--rm-ink) !important; }
+.bx-menu [role="menuitem"] { min-height: 44px; }
+.bx-zoom { background: linear-gradient(178deg, rgb(255 252 244 / .62), rgb(247 240 224 / .54)) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #211a2e; }
+.dark .bx-zoom { background: linear-gradient(178deg, rgb(30 20 46 / .84), rgb(16 10 28 / .80)) !important; color: var(--rm-ink); }
+.bx-zoom textarea { color: inherit !important; background-image: repeating-linear-gradient(transparent 0 calc(1.85em - 1px), color-mix(in srgb, var(--bx-gild) 36%, transparent) calc(1.85em - 1px) 1.85em); background-attachment: local; }
+.bx-zoom button { min-height: 44px; min-width: 44px; }
+.bx-zoom [data-testid="dream-zoom-send"] { padding: 0 1.4rem; background: color-mix(in srgb, var(--cs-accent, #ffd28c) 88%, #fff) !important; color: #241408 !important; border: 1px solid var(--bx-gild); }
+
+/* every crystal room reads at AA: the old greys give way to the room's own soft ink */
+[data-crystal-room] [class*="text-muted-foreground"] { color: var(--rm-ink-soft) !important; }
+[data-crystal-room] [class*="placeholder:text-muted-foreground"]::placeholder { color: color-mix(in srgb, var(--foreground) 62%, transparent) !important; }
+
+/* ---- AETHER MUSIC · the celestial melody palace ------------------------------
+   A domed nave (the player) crowns the room under concentric orbit arcs; the creation
+   string — one luminous aurora-edged capsule — rests at the floor. Different shape from the
+   reading rooms: arch, orbit, string. */
+.ax-root { --ax-aurora: linear-gradient(90deg, #c8a2ff, #ffb6e0 34%, #ffe2a8 62%, #9fe3ff); --ax-base: rgb(255 251 247 / .90); }
+.dark .ax-root { --ax-base: rgb(26 17 44 / .90); }
+.ax-nave { padding-top: clamp(10px, 2.4cqh, 22px); }
+.ax-dome { position: relative; isolation: isolate; overflow: hidden; border-radius: clamp(44px, 14cqw, 150px) clamp(44px, 14cqw, 150px) 30px 30px / clamp(44px, 12cqw, 120px) clamp(44px, 12cqw, 120px) 30px 30px; padding: clamp(18px, 3.4cqw, 34px) clamp(16px, 4cqw, 40px) 18px !important; background: radial-gradient(120% 100% at 50% 0%, rgb(255 255 255 / .30), transparent 64%), rgb(255 252 247 / .16); border: 1px solid var(--rm-line); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), inset 0 0 0 5px rgb(255 255 255 / .08), 0 26px 60px -30px var(--rm-glow); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.dark .ax-dome { background: radial-gradient(120% 100% at 50% 0%, rgb(255 255 255 / .14), transparent 64%), rgb(255 255 255 / .05); }
+.ax-dome::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: repeating-radial-gradient(circle at 50% -10%, transparent 0 58px, color-mix(in srgb, var(--cs-accent, #f2a2ff) 30%, transparent) 59px 60px); -webkit-mask-image: linear-gradient(180deg, #000, transparent 78%); mask-image: linear-gradient(180deg, #000, transparent 78%); }
+.ax-dome [data-testid="lc-play"] { width: 60px; height: 60px; background: radial-gradient(circle at 35% 28%, rgb(255 255 255 / .9), transparent 55%), color-mix(in srgb, var(--cs-accent, #f2a2ff) 85%, #fff) !important; color: #25103d !important; border: 1px solid var(--rm-line); box-shadow: 0 10px 30px -8px var(--rm-glow) !important; }
+.ax-dome [data-testid="lc-play"] svg { width: 24px; height: 24px; }
+.ax-dome [data-testid="lc-prev"], .ax-dome [data-testid="lc-next"], .ax-dome [data-testid="lc-more"], .ax-dome [data-testid="lc-mute"] { width: 44px; height: 44px; }
+.ax-dome [data-testid="lc-transport"] { justify-content: center; gap: .5rem; padding: 8px; background: var(--rm-glass); border-color: var(--rm-line); }
+.ax-dome .btn-chip { min-height: 44px; padding-inline: 1rem; font-size: 13.5px; }
+.ax-dome [data-testid="lc-shelf-hand"] { min-height: 44px; }
+.ax-dome h3 { font-size: clamp(18px, 1.05rem + .5cqw, 24px); color: var(--rm-ink); }
+.ax-card { border-radius: 22px; background: var(--rm-glass); border: 1px solid var(--rm-line); box-shadow: inset 0 1px 0 rgb(255 255 255 / .6), 0 18px 44px -28px var(--rm-glow); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.ax-card .btn-chip { min-height: 44px; }
+.ax-root [data-testid="light-codes"] .btn-chip { min-height: 44px; }
+.ax-root [data-testid="light-codes"] [role="group"] button, .ax-root [data-testid="light-codes"] select { min-height: 44px; }
+/* the creation string at the floor: one luminous aurora-edged capsule */
+.ax-floor { padding: 8px clamp(12px, 4cqw, 40px) max(10px, env(safe-area-inset-bottom)); }
+.ax-floor > div { max-width: 62rem; }
+.ax-floor .btn-chip, .ax-floor button[aria-pressed] { min-height: 44px; }
+.ax-string { display: flex; align-items: center; gap: 6px; padding: 6px; border: 1.5px solid transparent; border-radius: 999px; background: linear-gradient(var(--ax-base), var(--ax-base)) padding-box, var(--ax-aurora) border-box; box-shadow: 0 16px 44px -18px var(--rm-glow); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.ax-string:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--cs-accent, #f2a2ff) 60%, transparent), 0 18px 48px -14px var(--rm-glow); }
+.ax-string > div { display: flex; flex: 1 1 auto; align-items: center; gap: 6px; min-width: 0; }
+.ax-string button { min-width: 44px; min-height: 44px; }
+.ax-string [data-testid="lc-voice"], .ax-string [data-testid="lc-deepen"] { width: 44px; height: 44px; border-radius: 50%; }
+.ax-input { height: 48px; padding: 0 14px; background: transparent; border: 0; outline: 0; font-family: var(--font-literata), Georgia, serif; font-size: 16px; color: var(--rm-ink); }
+.ax-input::placeholder { color: color-mix(in srgb, var(--foreground) 62%, transparent); font-style: italic; }
+.ax-compose { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: 0 1.3rem; border: 0; border-radius: 999px; font-weight: 700; font-size: 15px; letter-spacing: .03em; color: #22103a; background: radial-gradient(120% 140% at 30% 0%, rgb(255 255 255 / .75), transparent 55%), var(--ax-aurora); box-shadow: 0 8px 26px -8px var(--rm-glow); cursor: pointer; transition: transform .25s cubic-bezier(.2,.9,.25,1.2), box-shadow .25s, opacity .2s; }
+.ax-compose:hover:not(:disabled), .ax-compose:focus-visible { transform: translateY(-2px); box-shadow: 0 12px 32px -6px var(--rm-glow); }
+.ax-compose:focus-visible { outline: 2px solid var(--cs-accent, #f2a2ff); outline-offset: 3px; }
+.ax-compose:disabled { opacity: .45; cursor: not-allowed; }
+@container cs (max-width: 520px) { .ax-compose span, .ax-compose { font-size: 14px; } .ax-compose { padding: 0 1rem; } }
+
+/* narrow crystal: the string's words take their own row, the hands rest beneath them */
+@container cs (max-width: 560px) {
+  .ax-string { border-radius: 26px; }
+  .ax-string > div { flex-wrap: wrap; }
+  .ax-input { flex: 1 1 100% !important; order: -1; min-height: 48px; }
+  .ax-string > div > .ax-compose { margin-left: auto; }
+}
+/* the wide bay of the Books leaf: a gilded rule between the margin and the vellum */
+@container bxs (min-width: 780px) { .bx-leaf > .bx-illum { border-right: 1px solid transparent; border-image: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bx-gild) 70%, transparent) 30%, color-mix(in srgb, var(--bx-gild) 70%, transparent) 70%, transparent) 1; padding-right: clamp(12px, 2cqw, 28px); } }
