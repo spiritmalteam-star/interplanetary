@@ -1,0 +1,898 @@
+[
+ {
+  "w": 320,
+  "h": 640,
+  "empty": {
+   "plate": [
+    9,
+    52,
+    304,
+    364
+   ],
+   "win": [
+    33,
+    75,
+    256,
+    316
+   ],
+   "win_over_plate_w": 0.84,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     168,
+     "640px",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     188,
+     "none",
+     "10px/10px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     188,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     188,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     188,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     188,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     188,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     256,
+     "none",
+     "34px/34px",
+     "0.00"
+    ]
+   ],
+   "input_rect": [
+    200,
+    242,
+    0,
+    55
+   ],
+   "input_inside_win": true,
+   "input_font": "16px",
+   "opaque_big": [],
+   "small_targets": 6,
+   "overlapping_targets": 1,
+   "clipped_h": 2,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Focus on the work",
+    "Leave full screen"
+   ]
+  },
+  "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"realm-tree-ask-input\\\"]\").first\n    - locator resolved to <textarea rows=\"1\" autocorrect=\"on\" autocomplete=\"off\" id=\"realm-tree-ask\" enterkeyhint=\"send\" data-testid=\"realm-tree-ask-input\" placeholder=\"Ask what"
+ },
+ {
+  "w": 360,
+  "h": 740,
+  "empty": {
+   "plate": [
+    9,
+    52,
+    344,
+    438
+   ],
+   "win": [
+    33,
+    75,
+    296,
+    390
+   ],
+   "win_over_plate_w": 0.86,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     36,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     204,
+     "640px",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     224,
+     "none",
+     "10px/10px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     224,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     224,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     224,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     224,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     224,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     296,
+     "none",
+     "36px/36px",
+     "0.00"
+    ]
+   ],
+   "input_rect": [
+    202,
+    312,
+    36,
+    55
+   ],
+   "input_inside_win": true,
+   "input_font": "16px",
+   "opaque_big": [],
+   "small_targets": 7,
+   "overlapping_targets": 5,
+   "clipped_h": 2,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Focus on the work",
+    "Leave full screen"
+   ]
+  },
+  "error": "object of type 'Request' has no len()"
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "empty": {
+   "plate": [
+    9,
+    52,
+    374,
+    523
+   ],
+   "win": [
+    33,
+    75,
+    326,
+    474
+   ],
+   "win_over_plate_w": 0.87,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     68,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     236,
+     "640px",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     256,
+     "none",
+     "10px/10px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     256,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     256,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     256,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     256,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     256,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     326,
+     "none",
+     "35px/35px",
+     "0.00"
+    ]
+   ],
+   "input_rect": [
+    201,
+    415,
+    68,
+    32
+   ],
+   "input_inside_win": true,
+   "input_font": "16px",
+   "opaque_big": [],
+   "small_targets": 7,
+   "overlapping_targets": 4,
+   "clipped_h": 2,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Focus on the work",
+    "Leave full screen"
+   ]
+  },
+  "error": "object of type 'Request' has no len()"
+ },
+ {
+  "w": 430,
+  "h": 932,
+  "empty": {
+   "plate": [
+    9,
+    52,
+    414,
+    584
+   ],
+   "win": [
+    33,
+    75,
+    366,
+    536
+   ],
+   "win_over_plate_w": 0.88,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     108,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     276,
+     "640px",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     296,
+     "none",
+     "10px/10px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     296,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     296,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     296,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     296,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     296,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     366,
+     "none",
+     "35px/35px",
+     "0.00"
+    ]
+   ],
+   "input_rect": [
+    201,
+    477,
+    108,
+    32
+   ],
+   "input_inside_win": true,
+   "input_font": "16px",
+   "opaque_big": [],
+   "small_targets": 7,
+   "overlapping_targets": 4,
+   "clipped_h": 2,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Focus on the work",
+    "Leave full screen"
+   ]
+  },
+  "error": "object of type 'Request' has no len()"
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "empty": {
+   "plate": [
+    9,
+    52,
+    752,
+    456
+   ],
+   "win": [
+    48,
+    90,
+    672,
+    376
+   ],
+   "win_over_plate_w": 0.89,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     294,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     462,
+     "640px",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     486,
+     "none",
+     "12px/12px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     486,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     486,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     486,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     486,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     486,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     672,
+     "none",
+     "93px/93px",
+     "0.00"
+    ]
+   ],
+   "input_rect": [
+    276,
+    343,
+    294,
+    30
+   ],
+   "input_inside_win": true,
+   "input_font": "14.5px",
+   "opaque_big": [],
+   "small_targets": 15,
+   "overlapping_targets": 6,
+   "clipped_h": 3,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Focus on the work",
+    "Leave full screen"
+   ]
+  },
+  "error": "object of type 'Request' has no len()"
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "empty": {
+   "plate": [
+    229,
+    59,
+    569,
+    695
+   ],
+   "win": [
+    260,
+    89,
+    506,
+    631
+   ],
+   "win_over_plate_w": 0.89,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     212,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     380,
+     "640px",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     404,
+     "none",
+     "12px/12px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     404,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     404,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     404,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     404,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     404,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     506,
+     "none",
+     "51px/51px",
+     "0.00"
+    ]
+   ],
+   "input_rect": [
+    446,
+    589,
+    212,
+    30
+   ],
+   "input_inside_win": true,
+   "input_font": "14.5px",
+   "opaque_big": [],
+   "small_targets": 12,
+   "overlapping_targets": 1,
+   "clipped_h": 4,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Focus on the work",
+    "Leave full screen"
+   ]
+  },
+  "error": "object of type 'Request' has no len()"
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "empty": {
+   "plate": [
+    320,
+    61,
+    802,
+    823
+   ],
+   "win": [
+    359,
+    99,
+    722,
+    743
+   ],
+   "win_over_plate_w": 0.9,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     388,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     556,
+     "640px",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     580,
+     "none",
+     "12px/12px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     580,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     580,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     580,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     580,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     580,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     722,
+     "none",
+     "71px/71px",
+     "0.00"
+    ]
+   ],
+   "input_rect": [
+    565,
+    701,
+    388,
+    30
+   ],
+   "input_inside_win": true,
+   "input_font": "14.5px",
+   "opaque_big": [],
+   "small_targets": 15,
+   "overlapping_targets": 0,
+   "clipped_h": 4,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Focus on the work",
+    "Leave full screen"
+   ]
+  },
+  "error": "object of type 'Request' has no len()"
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "empty": {
+   "plate": [
+    426,
+    63,
+    1071,
+    997
+   ],
+   "win": [
+    465,
+    101,
+    991,
+    918
+   ],
+   "win_over_plate_w": 0.93,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     472,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     640,
+     "640px",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     821,
+     "none",
+     "12px/12px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     821,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     821,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     821,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     821,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     821,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     991,
+     "none",
+     "85px/85px",
+     "0.00"
+    ]
+   ],
+   "input_rect": [
+    763,
+    873,
+    472,
+    30
+   ],
+   "input_inside_win": true,
+   "input_font": "14.5px",
+   "opaque_big": [],
+   "small_targets": 15,
+   "overlapping_targets": 0,
+   "clipped_h": 4,
+   "hscroll_doc": false,
+   "scroller_ok": false,
+   "expansion_controls": [
+    "Focus on the work",
+    "Leave full screen"
+   ]
+  },
+  "error": "object of type 'Request' has no len()"
+ }
+]

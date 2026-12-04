@@ -1,0 +1,836 @@
+[
+ {
+  "w": 320,
+  "h": 640,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   320,
+   640
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "sound_toggles": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 194,
+    "roomW": 188,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"cw-run\\\"]\")\n    - locator resolved to <button type=\"button\" class=\"cw-run\" data-testid=\"cw-run\">Gather the evidence</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and sta",
+  "page_errors": []
+ },
+ {
+  "w": 375,
+  "h": 812,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   375,
+   812
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "sound_toggles": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 318,
+    "roomW": 243,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"cw-run\\\"]\")\n    - locator resolved to <button type=\"button\" class=\"cw-run\" data-testid=\"cw-run\">Gather the evidence</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and sta",
+  "page_errors": []
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   390,
+   844
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "sound_toggles": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 336,
+    "roomW": 256,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 420,
+    "roomW": 271,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 5,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 308,
+    "roomW": 233,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "crystal_suggestions": 0,
+  "crystal_label_text_len": 0,
+  "normal_view_marks": false,
+  "typing_interplanetary": true,
+  "studio_book-waver": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 594,
+    "roomW": 266,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_book-waver": true,
+  "studio_akashic": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 561,
+    "roomW": 251,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_akashic": true,
+  "studio_invent": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 520,
+    "roomW": 241,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_invent": true,
+  "studio_manifest": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 578,
+    "roomW": 265,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_manifest": true,
+  "studio_aether-melody": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 581,
+    "roomW": 258,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_aether-melody": true,
+  "studio_artx": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 564,
+    "roomW": 255,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_artx": true,
+  "studio_mirror-core": {
+   "studio": true,
+   "tiles": 2,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 375,
+    "roomW": 215,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_mirror-core": true,
+  "studio_healing": {
+   "studio": false
+  },
+  "typing_healing": true,
+  "fullscreen_ok": true,
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   768,
+   1024
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "sound_toggles": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 226,
+    "roomW": 486,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 366,
+    "roomW": 529,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 5,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 250,
+    "roomW": 505,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "crystal_suggestions": 0,
+  "crystal_label_text_len": 0,
+  "normal_view_marks": false,
+  "typing_interplanetary": true,
+  "studio_book-waver": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 741,
+    "roomW": 579,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_book-waver": true,
+  "studio_akashic": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 699,
+    "roomW": 548,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_akashic": true,
+  "studio_invent": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 636,
+    "roomW": 512,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_invent": true,
+  "studio_manifest": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 703,
+    "roomW": 561,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_manifest": true,
+  "studio_aether-melody": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 728,
+    "roomW": 564,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_aether-melody": true,
+  "studio_artx": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 705,
+    "roomW": 555,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_artx": true,
+  "studio_mirror-core": {
+   "studio": true,
+   "tiles": 2,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 414,
+    "roomW": 468,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_mirror-core": true,
+  "studio_healing": {
+   "studio": false
+  },
+  "typing_healing": true,
+  "fullscreen_ok": true,
+  "page_errors": []
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   1024,
+   768
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "sound_toggles": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 465,
+    "roomW": 404,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 493,
+    "roomW": 425,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 5,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 433,
+    "roomW": 378,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "crystal_suggestions": 0,
+  "crystal_label_text_len": 0,
+  "normal_view_marks": false,
+  "typing_interplanetary": true,
+  "studio_book-waver": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 497,
+    "roomW": 791,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_book-waver": true,
+  "studio_akashic": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 479,
+    "roomW": 768,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_akashic": true,
+  "studio_invent": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 448,
+    "roomW": 730,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_invent": true,
+  "studio_manifest": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 459,
+    "roomW": 745,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_manifest": true,
+  "studio_aether-melody": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 478,
+    "roomW": 752,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_aether-melody": true,
+  "studio_artx": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 497,
+    "roomW": 793,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_artx": true,
+  "studio_mirror-core": {
+   "studio": true,
+   "tiles": 2,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 399,
+    "roomW": 350,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_mirror-core": true,
+  "studio_healing": {
+   "studio": false
+  },
+  "typing_healing": true,
+  "fullscreen_ok": true,
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   1440,
+   900
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "sound_toggles": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 557,
+    "roomW": 580,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 590,
+    "roomW": 613,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 5,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 532,
+    "roomW": 559,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "crystal_suggestions": 0,
+  "crystal_label_text_len": 0,
+  "normal_view_marks": false,
+  "typing_interplanetary": true,
+  "studio_book-waver": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 629,
+    "roomW": 1185,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_book-waver": true,
+  "studio_akashic": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 607,
+    "roomW": 1154,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_akashic": true,
+  "studio_invent": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 570,
+    "roomW": 1090,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_invent": true,
+  "studio_manifest": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 583,
+    "roomW": 1113,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_manifest": true,
+  "studio_aether-melody": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 604,
+    "roomW": 1128,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_aether-melody": true,
+  "studio_artx": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 629,
+    "roomW": 1185,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_artx": true,
+  "studio_mirror-core": {
+   "studio": true,
+   "tiles": 2,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 494,
+    "roomW": 520,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "focus_hides_sats": true
+  },
+  "typing_mirror-core": true,
+  "studio_healing": {
+   "studio": false
+  },
+  "typing_healing": true,
+  "fullscreen_ok": true,
+  "page_errors": []
+ }
+]
