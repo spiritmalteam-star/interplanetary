@@ -204,5 +204,91 @@ with sync_playwright() as p2:
         ctx.close()
     b2.close()
 json.dump(geo, open(f"{out}/hyperx_geometry.json", "w"), indent=1)
+
+# ---- HyperX interactions: touch, keyboard, rich content, Albanian, expanded states ----
+RICH = ("Drita përkulet rreth masës; kjo është një fakt i matur, jo një hamendje. Light bends around mass, and that is measured, not guessed.\n\n"
+        "| Observation | Year | Status |\n|---|---|---|\n| Eclipse deflection | 1919 | Established |\n| Gravitational lensing | 1979 | Established |\n| Dark matter halo | ongoing | Uncertain |\n\n"
+        "![the crystal library](/crystal-kit/hyperx/main-plate-480.webp)\n\n"
+        "Pse ndodh kjo? Because mass tells spacetime how to curve, and spacetime tells light how to move. Këshillë: pyet përsëri, më thellë.\n\n" + "Një paragraf shumë i gjatë me fjalë të gjata shqipe si gjithëpërfshirës, përgjegjësi dhe ndërkombëtarisht, për të provuar thyerjen e fjalëve. " * 6)
+ia = []
+with sync_playwright() as p3:
+    b3 = p3.chromium.launch()
+    for w, h, touch in [(390, 844, True), (768, 1024, True), (1440, 900, False)]:
+        ctx = b3.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, has_touch=touch, is_mobile=touch)
+        pg = ctx.new_page()
+        g = {"w": w, "h": h, "touch": touch}
+        tap = (lambda sel, _pg=pg, _t=touch: _pg.tap(sel, force=True) if _t else _pg.click(sel, force=True))
+        try:
+            pg.goto(f"{base}/", wait_until="domcontentloaded", timeout=60000)
+            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
+            pg.wait_for_timeout(900)
+            body = "data: " + json.dumps({"t": RICH[:40]}) + "\n\n" + "data: " + json.dumps({"done": {"transmission": RICH}}) + "\n\n"
+            def _mock(route, _b=body):
+                pd = (route.request.post_data or "").replace(" ", "")
+                if '"stream":true' in pd:
+                    route.fulfill(status=200, headers={"content-type": "text/event-stream"}, body=_b)
+                else:
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps({"transmission": RICH}))
+            pg.route("**/api/transmission", _mock)
+            tap('[data-testid="fragment-hyperx"]')
+            pg.wait_for_selector('[data-testid="crystal-studio"]', timeout=8000)
+            pg.wait_for_timeout(1000)
+            ta = pg.locator('[data-testid="realm-tree-ask-input"]').first
+            g["input_found"] = ta.count() > 0
+            if ta.count():
+                if touch:
+                    ta.tap()
+                else:
+                    ta.click()
+                # the soft keyboard takes ~45% of a phone/tablet screen
+                if touch:
+                    pg.set_viewport_size({"width": w, "height": int(h * 0.55)})
+                    pg.wait_for_timeout(500)
+                ta.fill("Pse përkulet drita? Why does light bend?")
+                bb = ta.bounding_box()
+                vh = pg.evaluate("innerHeight")
+                g["input_visible_with_keyboard"] = bool(bb and bb["y"] >= 0 and bb["y"] + bb["height"] <= vh + 1)
+                pg.screenshot(path=f"{out}/{w}-8a-hx-keyboard.png")
+                ta.press("Enter")
+                pg.wait_for_timeout(2500)
+                if touch:
+                    pg.set_viewport_size({"width": w, "height": h})
+                    pg.wait_for_timeout(500)
+                pg.screenshot(path=f"{out}/{w}-8b-hx-rich.png")
+                g["has_table"] = pg.locator('.cs-win table').count()
+                g["has_image"] = pg.locator('.cs-win img[src*="crystal-kit"], .cs-win img[src*="main-plate"]').count()
+                g["albanian_present"] = "përkulet" in pg.locator('.cs-win').first.inner_text() or "Drita" in pg.locator('.cs-win').first.inner_text()
+                g["split_words"] = pg.evaluate("""() => { const el=document.querySelector('.cs-item[data-primary="true"] .cs-win'); const t=el?el.innerText:''; return /\\b(gjithëpërfshir|përgjegjë|ndërkombëtar)\\s*\\n\\s*\\w/.test(t); }""")
+                # touch scroll through the reading
+                sc = pg.evaluate("""() => { const w=document.querySelector('.cs-item[data-primary="true"] .cs-win'); const c=[...w.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+20&&/(auto|scroll)/.test(getComputedStyle(e).overflowY)); const e=c[c.length-1]; if(!e) return null; e.setAttribute('data-hx-scroll','1'); return e.scrollTop; }""")
+                if sc is not None:
+                    cdp = ctx.new_cdp_session(pg)
+                    box = pg.locator('[data-hx-scroll="1"]').bounding_box()
+                    if box:
+                        cdp.send("Input.synthesizeScrollGesture", {"x": int(box["x"] + box["width"] / 2), "y": int(box["y"] + box["height"] * 0.7), "yDistance": -220, "gestureSourceType": "touch" if touch else "mouse"})
+                        pg.wait_for_timeout(500)
+                        g["scroll_moved"] = pg.evaluate("document.querySelector('[data-hx-scroll=\\'1\\']').scrollTop") > sc
+                pg.screenshot(path=f"{out}/{w}-8c-hx-scrolled.png")
+            # expanded fragment: Evidence takes the plate
+            tap('[data-testid="cs-tool"][data-tool="evidence"]')
+            pg.wait_for_selector('[data-testid="cw-panel"]', timeout=6000)
+            pg.wait_for_timeout(900)
+            g["panel"] = pg.evaluate("""() => { const p=document.querySelector('[data-testid="cw-panel"]').getBoundingClientRect(); const it=document.querySelector('.cs-item[data-primary="true"]').getBoundingClientRect(); return {panel:[Math.round(p.width),Math.round(p.height)], plate:[Math.round(it.width),Math.round(it.height)], ratio:+(p.width/it.width).toFixed(2), hscroll: document.documentElement.scrollWidth>innerWidth+1}; }""")
+            pg.screenshot(path=f"{out}/{w}-8d-hx-evidence.png")
+            tap('[data-testid="cw-back"]')
+            pg.wait_for_timeout(900)
+            fb = pg.locator('[data-testid="cs-focus"]')
+            if fb.count():
+                (fb.first.tap() if touch else fb.first.click())
+                pg.wait_for_timeout(900)
+                pg.screenshot(path=f"{out}/{w}-8e-hx-focus.png")
+                g["focus_input_visible"] = pg.locator('[data-testid="realm-tree-ask-input"]').first.is_visible()
+        except Exception as e4:
+            g["error"] = str(e4)[:300]
+        ia.append(g)
+        ctx.close()
+    b3.close()
+json.dump(ia, open(f"{out}/hyperx_interactions.json", "w"), indent=1)
+
 json.dump(res, open(f"{out}/result.json", "w"), indent=1)
 print(json.dumps(res, indent=1))
