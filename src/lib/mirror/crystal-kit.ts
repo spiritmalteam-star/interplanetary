@@ -37,7 +37,7 @@ export interface Kit {
   /** the tools are finished jewels (art is the piece itself; a tool is an action on the open workplace) */
   art?: boolean;
   /** how its jewels interlock with the working plate (art kits): a sanctuary, a library spine, a studio band */
-  arrange?: "flank" | "spine" | "band" | "orbit";
+  arrange?: "flank" | "spine" | "band" | "orbit" | "lab";
 }
 
 export const KITS: Record<KitId, Kit> = {
@@ -226,19 +226,23 @@ export const KITS: Record<KitId, Kit> = {
   },
   "invent": {
     name: "Invent",
-    outer: "#3a2416",
+    outer: "#14202f",
     accent: "#ffc18a",
-    theme: "gold copper",
-    plate: "Design studio",
+    theme: "copper brass electric blue",
+    plate: "Invention canvas",
     layout: "canvas",
     crown: { w: 500, h: 247, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 456, h: 543 },
+    /* a Tesla-inspired laboratory: a wide drafting table and a coil of stations beside it */
+    arrange: "lab",
     tools: [
-      { n: 1, id: "blueprint", label: "Blueprint", summary: "Define the problem and design constraints", w: 689, h: 272, widths: [240, 480] },
-      { n: 2, id: "alternatives", label: "Alternatives", summary: "Compare solution concepts", w: 706, h: 240, widths: [240, 480] },
-      { n: 3, id: "prototype", label: "Prototype", summary: "Create a build specification", w: 711, h: 235, widths: [240, 480] },
-      { n: 4, id: "validation", label: "Validation", summary: "Plan tests and review risks", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 1, id: "bench", label: "The bench", summary: "Think the invention through on the canvas", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "archive", label: "Blueprints", summary: "Every plate you have drawn, to return to", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "instruments", label: "Instruments", summary: "Set a laboratory instrument to work", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "fresh", label: "New idea", summary: "Begin a fresh canvas", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 5, id: "strike", label: "Strike", summary: "Turn the dials and strike the coil", w: 726, h: 232, widths: [240, 480, 720] },
+      { n: 6, id: "publish", label: "Publish", summary: "Carry the finished idea to the hall", w: 726, h: 232, widths: [240, 480, 720] },
     ],
   },
   "interplanetary": {

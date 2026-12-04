@@ -237,10 +237,10 @@ export const WORKSPACES: Record<ToolTabKey, WorkspaceDefinition> = {
     icon: Hammer,
     theme: { accent: "#1d4ed8" },
     loader: () =>
-      import("@/components/mirror/SimpleMirrorRoom").then((m) => ({
+      import("@/components/mirror/invent/InventLab").then((m) => ({
         default: m.InventRoom as ComponentType,
       })),
-    capabilities: ["mirror-conversation", "invention-forging", "thread-memory"],
+    capabilities: ["mirror-conversation", "invention-forging", "thread-memory", "tool-bench", "mystery-forge"],
     preserveState: true,
     resourceProfile: "low",
     bridgeMode: "forge",

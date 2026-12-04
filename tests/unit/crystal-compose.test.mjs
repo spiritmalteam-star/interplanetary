@@ -93,3 +93,26 @@ test("orbit: the observatory's pieces stay inside the window, alternate in size,
   const tall = compose({ W: 390, H: 800, aspects: asp, mode: "assembled", primary: 0, arrange: "orbit" });
   assert.ok(tall.slice(1).every((q) => q.show === 1 && q.y > tall[0].y));
 });
+
+test("lab: the stations stand as a coil beside a wide drafting table, inside the window, never over the table's middle", () => {
+  const asp = [1.97, 2.53, 2.94, 3.03, 2.91, 3.13, 3.13];
+  for (const mode of ["assembled", "settled"])
+    for (const [W, H] of [[1100, 560], [1440, 800], [1920, 1000], [1200, 900]]) {
+      const r = compose({ W, H, aspects: asp, mode, primary: 0, arrange: "lab" });
+      const plate = r[0];
+      assert.ok(plate.w >= W * 0.5 - 1, `${W}x${H}: the table keeps half the window (${plate.w})`);
+      assert.ok(plate.x + plate.w <= W + 1 && plate.x >= 0);
+      const sats = r.slice(1);
+      sats.forEach((q, i) => {
+        assert.equal(q.show, 1);
+        assert.ok(q.x >= -2 && q.y >= -2 && q.x + q.w <= W + 2 && q.y + q.h <= H + 2, `${mode} ${W}x${H} #${i + 1}: ${JSON.stringify(q)}`);
+        assert.ok(q.x + q.w <= plate.x + plate.w * 0.2, "a station never reaches the table's middle");
+      });
+      const xs = sats.map((q) => Math.round(q.x));
+      assert.ok(Math.max(...xs) - Math.min(...xs) >= 8, "the column curves like a coil, it is not a straight stack");
+      const mid = xs[Math.floor(xs.length / 2)];
+      assert.ok(mid >= xs[0] && mid >= xs[xs.length - 1], "the coil bulges toward the table in the middle");
+    }
+  const tall = compose({ W: 390, H: 800, aspects: asp, mode: "assembled", primary: 0, arrange: "lab" });
+  assert.ok(tall.slice(1).every((q) => q.show === 1 && q.y > tall[0].y));
+});

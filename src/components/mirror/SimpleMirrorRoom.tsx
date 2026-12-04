@@ -41,7 +41,7 @@ import { cn } from "@/lib/utils";
 /*  serves them), so they come back with the words.                    */
 /* ------------------------------------------------------------------ */
 
-type RoomTurn = {
+export type RoomTurn = {
   q: string;
   a: string;
   loading?: boolean;
@@ -63,7 +63,7 @@ type RoomTurn = {
   sketches?: { src: string; angle: string }[];
 };
 
-type SimpleRoomConfig = {
+export type SimpleRoomConfig = {
   /** the device's own keep — where this room's words rest */
   storageKey: string;
   /** the room's spirit — one honest line under the tab row */
@@ -98,7 +98,7 @@ type SimpleRoomConfig = {
 
 /* THE MANIFEST — the making room: speak the world you wish to make,
    and the Mirror shapes it with you (the manifesting voice). */
-const MANIFEST_CONFIG: SimpleRoomConfig = {
+export const MANIFEST_CONFIG: SimpleRoomConfig = {
   storageKey: "mirror:room-manifest",
   spiritKey: "Speak the world you wish to make — the Mirror shapes it with you.",
   placeholderKey: "Speak your intention…",
@@ -132,7 +132,7 @@ const MANIFEST_CONFIG: SimpleRoomConfig = {
 
 /* THE INVENT — the forge room: bring a spark, and the Mirror forges
    it into form with you (the forge voice). */
-const INVENT_CONFIG: SimpleRoomConfig = {
+export const INVENT_CONFIG: SimpleRoomConfig = {
   storageKey: "mirror:room-invent",
   spiritKey: "Bring a spark — the Mirror forges it into form with you.",
   placeholderKey: "Spark the forge…",
@@ -162,7 +162,7 @@ const INVENT_CONFIG: SimpleRoomConfig = {
 
 /* THE QUANTUM — the deep room: unfold reality quanta by quanta (the
    quantum voice). */
-const QUANTUM_CONFIG: SimpleRoomConfig = {
+export const QUANTUM_CONFIG: SimpleRoomConfig = {
   storageKey: "mirror:room-quantum",
   spiritKey: "Unfold the deep nature of reality — quanta by quanta.",
   placeholderKey: "Prepare a state to observe…",
@@ -192,7 +192,7 @@ const QUANTUM_CONFIG: SimpleRoomConfig = {
 /* THE HEALX — the evolved medical field: an advanced mirror intelligence
    exploring and illuminating new paths of medical discovery (the healx
    voice). */
-const HEALX_CONFIG: SimpleRoomConfig = {
+export const HEALX_CONFIG: SimpleRoomConfig = {
   storageKey: "mirror:room-healx",
   spiritKey:
     "The evolved medical field — exploring and illuminating new paths of discovery with mirror intelligence.",
@@ -224,7 +224,7 @@ const HEALX_CONFIG: SimpleRoomConfig = {
    vision, and the Mirror answers it in words — the atelier speaks
    the house's honest rest law now: no picture is painted, the word
    is the whole work. */
-const ARTX_CONFIG: SimpleRoomConfig = {
+export const ARTX_CONFIG: SimpleRoomConfig = {
   storageKey: "mirror:room-artx",
   spiritKey: "The atelier of visions — speak the vision, shape it with words.",
   placeholderKey: "Speak the vision…",
@@ -251,7 +251,10 @@ const ARTX_CONFIG: SimpleRoomConfig = {
   publish: { portal: "artx", sector: "observatory", generic: true, typeLabel: "Artwork" },
 };
 
-function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
+/** THE ROOM'S ENGINE — the conversation itself (the device's keep, the ask, the whispers, the clearing), separate from how a
+    workplace chooses to wear it. Every simple room's body — this plain one, and the crystal workplaces' own native bodies —
+    reads the same engine; nothing about the conversation is re-implemented anywhere else. */
+export function useSimpleRoom(config: SimpleRoomConfig) {
   const t = useT();
   const language = useMirror((s) => s.language);
   /* the publication hand — the last reply may be carried to the hall */
@@ -418,7 +421,30 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
      room's own honest doors otherwise */
   const whisperRow = whispers.length > 0 ? whispers : seeds;
   const proceedRow = whispers.length > 0 ? whispers : proceed;
+  const lastDone = useMemo(() => [...thread].reverse().find((turn) => !turn.loading && !turn.failed && turn.a.trim()) ?? null, [thread]);
 
+  return {
+    t,
+    thread,
+    draft,
+    setDraft: onDraftChange,
+    busy,
+    send,
+    clear,
+    empty,
+    whisperRow,
+    proceedRow,
+    viewing,
+    setViewing,
+    publishTurn,
+    setPublishTurn,
+    bodyRef,
+    lastDone,
+  };
+}
+
+function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
+  const { t, thread, draft, setDraft: onDraftChange, busy, send, clear, empty, whisperRow, proceedRow, viewing, setViewing, publishTurn, setPublishTurn, bodyRef } = useSimpleRoom(config);
   return (
     <div
       data-testid="simple-room"

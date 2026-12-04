@@ -65,7 +65,7 @@ function satelliteSlots(n: number): number[] {
     they interlock with the working plate, edge to edge, the way the Mirror's own mosaic does. Each workplace arranges them its own way:
     "flank" (a sanctuary: the plate between two stacks), "spine" (a library: a column of spines beside a wide reader),
     "band" (a studio: a stage above, a row of pieces locked beneath it). */
-export type Arrange = "flank" | "spine" | "band" | "orbit";
+export type Arrange = "flank" | "spine" | "band" | "orbit" | "lab";
 
 export function isPetalSet(aspects: number[]): boolean {
   const t = aspects.slice(1);
@@ -226,8 +226,43 @@ function composeOrbit({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
   return out;
 }
 
+
+/** LAB — the invention workshop's own geometry. The working plate is a wide drafting table on the right; the stations stand on
+    the left as a coil: one column of instruments whose centres follow a sine curve (bulging in toward the table in the middle,
+    drawn back out at the ends), each a little tilted like a thing set down on a bench. Wide windows only. */
+function composeLab({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
+  const n = aspects.length - 1;
+  const out: Rect[] = aspects.map(() => ({ x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 }));
+  const items = [0, ...Array.from({ length: n }, (_, i) => i + 1)].filter((i) => i !== primary);
+  const m = items.length;
+  const AH = H - 8;
+  const settled = mode === "settled";
+  const TUCK_L = 0.16;
+  const BULGE = 0.2;
+  let sw = Math.min(W * (settled ? 0.22 : 0.3), 460);
+  const need = () => items.reduce((t, i) => t + sw / aspects[i], 0);
+  while (sw > 90 && need() > AH * 0.96) sw *= 0.95;
+  if (W - sw * (1 - TUCK_L) - sw * BULGE < W * 0.52) sw = (W * 0.48) / (1 - TUCK_L + BULGE);
+  const pw = W - sw * (1 - TUCK_L) - sw * BULGE;
+  const px = W - pw;
+  out[primary] = { x: px, y: 4, w: pw, h: AH, z: 6, rot: 0, show: 1 };
+  const hs = items.map((i) => sw / aspects[i]);
+  const free = Math.max(0, AH - hs.reduce((a, b) => a + b, 0));
+  const gap = m > 1 ? free / (m - 1) : 0;
+  let y = 4 + (m > 1 ? 0 : free / 2);
+  items.forEach((item, k) => {
+    const t = m > 1 ? k / (m - 1) : 0.5;
+    const bulge = Math.sin(Math.PI * t) * BULGE * sw;
+    const x = 2 + bulge;
+    out[item] = { x: Math.min(x, px - sw * (1 - TUCK_L)), y, w: sw, h: hs[k], z: 2 + (k % 2), rot: k % 2 ? 1.4 : -1.2, show: 1 };
+    y += hs[k] + gap;
+  });
+  return out;
+}
+
 export function compose({ W, H, aspects, mode, primary, arrange }: ComposeIn): Rect[] {
   if (arrange === "orbit" && mode !== "focus" && !isTall(W, H) && aspects.length > 1) return composeOrbit({ W, H, aspects, mode, primary });
+  if (arrange === "lab" && mode !== "focus" && !isTall(W, H) && aspects.length > 1) return composeLab({ W, H, aspects, mode, primary });
   if (isPetalSet(aspects)) return composePetals({ W, H, aspects, mode, primary, arrange });
   const n = aspects.length - 1;
   const out: Rect[] = aspects.map(() => ({ x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 }));

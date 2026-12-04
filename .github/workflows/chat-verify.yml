@@ -8,6 +8,7 @@ on:
       - 'qa/fragments_probe.py'
       - 'qa/entrance_probe.py'
       - 'qa/observatory_probe.py'
+      - 'qa/invent_probe.py'
       - 'qa/codex_probe.py'
       - 'src/components/landing/**'
       - 'src/app/api/codex-chat/**'
@@ -61,6 +62,9 @@ jobs:
       - name: Observatory (Interplanetary — six views, real archive, civilization dialogue mocked)
         if: always()
         run: python qa/observatory_probe.py http://localhost:3000 captures/observatory
+      - name: Invent laboratory (bench, blueprints, instruments, coil, publish — engines mocked, long saved bench)
+        if: always()
+        run: python qa/invent_probe.py http://localhost:3000 captures/invent
       - name: Codex (speak with a civilization, triptych)
         if: always()
         run: python qa/codex_probe.py http://localhost:3000 captures/codex
