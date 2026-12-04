@@ -10,6 +10,7 @@ import { SCOPE_META } from "@/lib/mirror/workspaces";
 import { cn } from "@/lib/utils";
 import LandingPage from "./LandingPage";
 import FragmentLayer from "@/components/mirror/landing/FragmentLayer";
+import { WORKSPACES } from "@/lib/mirror/crystal-workspaces";
 import { useFragments } from "@/lib/mirror/fragment-store";
 import { FRAGMENT_BY_ID, fragmentDress } from "@/lib/mirror/fragments";
 
@@ -812,11 +813,35 @@ export default function LandingGate() {
                   window's size, and the corner wears a hand only when
                   its callback exists. There is NO hand that hides the
                   chat: the conversation never folds away. */}
-              <Chamber
-                bare={bare}
-                {...(docked ? { onExpand: expandPortal } : {})}
-                {...(phase === "through" ? { onMinimize: minimize } : {})}
-              />
+              {/* THE STAGE RAIL'S ROOM — a fragment that wears a top rail
+                  gives it its own band under the corner hands, and the
+                  chamber stands below it (nothing is covered). */}
+              {(() => {
+                const ws = wornFragment && fragmentsOn ? WORKSPACES[wornFragment] : undefined;
+                const gap = ws && ws.place !== "bottom" ? 98 : 0;
+                const chamber = (
+                  <Chamber
+                    bare={bare}
+                    {...(docked ? { onExpand: expandPortal } : {})}
+                    {...(phase === "through" ? { onMinimize: minimize } : {})}
+                  />
+                );
+                if (!gap) return chamber;
+                return (
+                  <div
+                    className="h-full w-full"
+                    style={
+                      {
+                        paddingTop: gap,
+                        boxSizing: "border-box",
+                        "--app-h": fullscreen ? `calc(var(--vh-safe) - ${gap}px)` : `${geo.h - gap}px`,
+                      } as CSSProperties
+                    }
+                  >
+                    {chamber}
+                  </div>
+                );
+              })()}
             </div>
 
             <FragmentLayer
