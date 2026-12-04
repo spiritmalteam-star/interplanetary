@@ -363,6 +363,7 @@ function ToolWorkspaceImpl({ bare = false }: { bare?: boolean }) {
       data-workplace="true"
       data-zoomed={zoomed || undefined}
       data-parked={parked || undefined}
+      data-room-open={(worn && !parked) || undefined}
       data-resource-profile={activeMeta?.resourceProfile ?? undefined}
       /* THE WORKPLACE'S OWN TOUCH — while a room (the codex, the book,
          the forge) stands open inside the docked lens, the whole window

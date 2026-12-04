@@ -7302,6 +7302,9 @@ html[data-perf="eco"] .gp-drift-slow {
 /* no opaque cards inside the crystal: surfaces are soft translucent glass of the same ivory */
 .cs-win [class*="bg-card"], .cs-win [class*="bg-muted"], .cs-win [class*="bg-secondary"], .cs-win .papyrus-card { background-color: var(--cs-soft) !important; }
 .cs-win .realm-crystal { background: none !important; }
+/* a crystal room that stands over the chat is the whole room: the chat beneath (its greeting, doors,
+   crown and whisper line) is laid down visually and from the keyboard/readers until the room is parked */
+[data-chamber]:has(> [data-testid="tool-workspace"][data-room-open="true"]) > [data-chat-layer] { visibility: hidden; }
 /* the lab deck of a scope sets its own solid wash inline; inside the crystal it is the same soft glass as every other surface */
 .cs-win [data-testid="scope-lab-deck"] { background: var(--cs-soft) !important; }
 .cs-win [class*="animate-drift"] { display: none; }
