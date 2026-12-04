@@ -36,28 +36,37 @@ test("phones reassemble vertically", () => {
 
 import { isPetalSet } from "../../src/lib/mirror/crystal-compose.ts";
 
-test("petal sets (near-square action jewels) never starve the plate", () => {
-  const aspects = [2.01, 1.03, 0.97, 1.03, 1.02];
-  assert.ok(isPetalSet(aspects));
-  assert.ok(!isPetalSet([2.04, 2.5, 2.6, 2.7]));
-  for (const [W, H] of [[280, 560], [320, 640], [390, 800], [430, 900], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1300]]) {
-    const r = compose({ W, H, aspects, mode: "assembled", primary: 0 });
-    const plate = r[0];
-    assert.ok(plate.w * plate.h > W * H * 0.55, `plate ${W}x${H} ${Math.round((plate.w * plate.h) / (W * H) * 100)}%`);
-    for (let i = 1; i < r.length; i++) {
-      const p = r[i];
-      assert.ok(p.x >= -0.5 && p.x + p.w <= W + 0.5 && p.y >= -0.5 && p.y + p.h <= H + 0.5, `petal ${i} inside ${W}x${H}`);
-      assert.ok(p.w >= 44 && p.h >= 44, `petal ${i} >=44 at ${W}`);
-      // petals never overlap each other
-      for (let j = i + 1; j < r.length; j++) {
-        const q = r[j];
-        // silhouettes are irregular: bounding boxes may share a corner of air, never more than ~20% of the smaller piece
-        const ix = Math.max(0, Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x));
-        const iy = Math.max(0, Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y));
-        assert.ok(ix * iy <= 0.2 * Math.min(p.w * p.h, q.w * q.h), `petals ${i}/${j} overlap too much at ${W}x${H}`);
+test("petal sets interlock with the plate, in every arrangement, at every size", () => {
+  const sets = { akashic: [2.01, 1.03, 0.97, 1.03, 1.02], books: [2.08, 1.01, 1.03, 1.0, 1.0, 2.9], aether: [2.07, 1.0, 1.03, 1.02, 1.03, 2.9] };
+  const arr = { akashic: "flank", books: "spine", aether: "band" };
+  for (const [name, aspects] of Object.entries(sets)) {
+    assert.ok(isPetalSet(aspects));
+    for (const n of [aspects.length - 1, 2, 1]) {
+      const as = aspects.slice(0, n + 1);
+      for (const [W, H] of [[280, 560], [320, 640], [390, 800], [430, 900], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1300]]) {
+        const r = compose({ W, H, aspects: as, mode: "assembled", primary: 0, arrange: arr[name] });
+        const plate = r[0];
+        const tag = `${name} n=${n} ${W}x${H}`;
+        assert.ok(plate.w * plate.h > W * H * 0.5, `plate share ${tag} ${Math.round((plate.w * plate.h) / (W * H) * 100)}%`);
+        for (let i = 1; i < r.length; i++) {
+          const p = r[i];
+          assert.ok(p.x >= -0.5 && p.x + p.w <= W + 0.5 && p.y >= -0.5 && p.y + p.h <= H + 0.5, `jewel ${i} inside ${tag}`);
+          assert.ok(p.w >= 44 && p.h >= 44, `jewel ${i} >=44 ${tag}`);
+          // the edges meet: every jewel's box reaches into the plate's box (no gap between them)
+          const touch = p.x <= plate.x + plate.w + 1 && plate.x <= p.x + p.w + 1 && p.y <= plate.y + plate.h + 1 && plate.y <= p.y + p.h + 1;
+          const meets = (q) => p.x <= q.x + q.w + 2 && q.x <= p.x + p.w + 2 && p.y <= q.y + q.h + 2 && q.y <= p.y + p.h + 2;
+          // one connected mosaic: a jewel meets the plate, or a neighbour that does (second rows on very narrow phones)
+          assert.ok(touch || r.some((q, k) => k !== i && k !== 0 && q.show && meets(q)), `jewel ${i} is part of the mosaic ${tag}`);
+          for (let j = i + 1; j < r.length; j++) {
+            const q = r[j];
+            const ix = Math.max(0, Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x));
+            const iy = Math.max(0, Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y));
+            assert.ok(ix * iy <= 0.3 * Math.min(p.w * p.h, q.w * q.h), `jewels ${i}/${j} overlap too much ${tag}`);
+          }
+        }
       }
     }
+    const f = compose({ W: 390, H: 800, aspects, mode: "focus", primary: 0, arrange: arr[name] });
+    assert.ok(f.slice(1).every((p) => p.show === 0), "immersive hides jewels");
   }
-  const f = compose({ W: 390, H: 800, aspects, mode: "focus", primary: 0 });
-  assert.ok(f.slice(1).every((p) => p.show === 0), "immersive hides petals");
 });

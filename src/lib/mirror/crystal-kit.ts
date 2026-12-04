@@ -36,6 +36,8 @@ export interface Kit {
   tools: KitTool[];
   /** the tools are finished jewels (art is the piece itself; a tool is an action on the open workplace) */
   art?: boolean;
+  /** how its jewels interlock with the working plate (art kits): a sanctuary, a library spine, a studio band */
+  arrange?: "flank" | "spine" | "band";
 }
 
 export const KITS: Record<KitId, Kit> = {
@@ -121,6 +123,7 @@ export const KITS: Record<KitId, Kit> = {
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 507, h: 543 },
     art: true,
+    arrange: "flank",
     tools: [
       { n: 1, id: "visualize", label: "Visualize", summary: "Receive an image of this record", w: 356, h: 344, widths: [160, 240, 320, 356] },
       { n: 2, id: "copy", label: "Copy", summary: "Copy this record", w: 356, h: 334, widths: [160, 240, 320, 356] },
@@ -139,6 +142,7 @@ export const KITS: Record<KitId, Kit> = {
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 529, h: 543 },
     art: true,
+    arrange: "spine",
     tools: [
       { n: 1, id: "reader", label: "Reader", summary: "Read the open book", w: 357, h: 352, widths: [160, 240, 320, 357] },
       { n: 2, id: "create-book", label: "Create book", summary: "Begin a new book", w: 352, h: 343, widths: [160, 240, 320, 352] },
@@ -194,6 +198,7 @@ export const KITS: Record<KitId, Kit> = {
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 500, h: 543 },
     art: true,
+    arrange: "band",
     tools: [
       { n: 1, id: "compose", label: "Compose", summary: "Create a new piece", w: 349, h: 348, widths: [160, 240, 320, 349] },
       { n: 2, id: "studio", label: "Track details", summary: "Look closer at a track", w: 355, h: 344, widths: [160, 240, 320, 355] },

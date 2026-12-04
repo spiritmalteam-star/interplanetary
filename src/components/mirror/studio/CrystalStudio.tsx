@@ -169,7 +169,7 @@ export default function CrystalStudio({
   const primary = Math.max(0, items.findIndex((i) => i.n === (tool ?? 0)));
   const aspects = useMemo(() => (kit ? items.map((i) => pieceGeo(kit, isArt, i.n === 0 ? "main" : String(i.n))).map((g) => g.w / g.h) : []), [kit, items, isArt]);
   const rects: Rect[] = useMemo(
-    () => (k && size.W && size.H && items.length ? compose({ W: size.W, H: size.H, aspects, mode, primary }) : []),
+    () => (k && size.W && size.H && items.length ? compose({ W: size.W, H: size.H, aspects, mode, primary, arrange: k.arrange }) : []),
     [k, size, aspects, mode, primary, items.length]
   );
 
@@ -236,7 +236,7 @@ export default function CrystalStudio({
         data-kit={kit}
         data-mode={mode}
         data-primary={primary}
-        style={k ? ({ "--cs-accent": k.accent, "--cs-outer": k.outer } as CSSProperties) : undefined}
+        style={k && kit ? ({ "--cs-accent": k.accent, "--cs-outer": k.outer, "--cs-scene": `url(${kitSrc(kit, isArt ? "art/scene.webp" : "main-plate-480.webp")})` } as CSSProperties) : undefined}
       >
         <div ref={areaRef} className="cs-area">
           {items.map((it, i) => {

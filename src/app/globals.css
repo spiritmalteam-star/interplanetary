@@ -7179,18 +7179,20 @@ html[data-perf="eco"] .gp-drift-slow {
   --cs-ground: color-mix(in srgb, var(--cs-accent) 5%, var(--background));
   --cs-cut-r: 14px;
   /* luminous mist inside the plate: milky white in light mode, a faint lifted glass in dark mode (keeps AA contrast with each theme's ink) */
-  --cs-mist: linear-gradient(180deg, rgb(255 255 255 / .94), rgb(255 252 255 / .90));
+  --cs-mist: radial-gradient(120% 90% at 50% 0%, rgb(255 253 246 / .56), rgb(255 249 238 / .46) 70%), rgb(255 250 240 / .30);
+  --cs-soft: rgb(255 252 244 / .34);
 }
-.dark .cs-frame[data-kit] { --cs-mist: linear-gradient(180deg, rgb(226 232 255 / .14), rgb(214 200 255 / .10)); }
-/* The category's own background fills the whole crystal around the reading plate (no empty frame):
-   its deep colour, lit by its accent. The plate interior stays a clean luminous mist so words read easily.
-   Static (no animation), decorative only. */
+.dark .cs-frame[data-kit] { --cs-mist: radial-gradient(120% 90% at 50% 0%, rgb(226 232 255 / .16), rgb(214 200 255 / .10) 70%), rgb(14 10 32 / .34); --cs-soft: rgb(255 255 255 / .06); }
+/* The workplace's own atmosphere extends through the whole composition: its scene, softly out of focus,
+   under its deep colour and lit by its accent — never an empty frame, never a flat panel. Static; decorative only. */
 .cs-frame[data-kit]::before {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(120% 90% at 8% 0%, color-mix(in srgb, var(--cs-accent) 26%, transparent), transparent 58%),
-    radial-gradient(110% 90% at 100% 100%, color-mix(in srgb, var(--cs-accent) 18%, transparent), transparent 62%),
-    linear-gradient(165deg, color-mix(in srgb, var(--cs-outer) 88%, #fff), var(--cs-outer) 55%, color-mix(in srgb, var(--cs-outer) 82%, #000));
+    radial-gradient(120% 90% at 8% 0%, color-mix(in srgb, var(--cs-accent) 24%, transparent), transparent 58%),
+    radial-gradient(110% 90% at 100% 100%, color-mix(in srgb, var(--cs-accent) 16%, transparent), transparent 62%),
+    linear-gradient(165deg, color-mix(in srgb, var(--cs-outer) 78%, transparent), color-mix(in srgb, var(--cs-outer) 90%, transparent) 55%, color-mix(in srgb, var(--cs-outer) 96%, #000)),
+    var(--cs-scene, none) center / cover no-repeat,
+    var(--cs-outer);
 }
 .cs-area { position: absolute; inset: 0; z-index: 1; }
 .cs-frame[data-kit] .cs-area { top: 48px; left: 4px; right: 4px; bottom: 4px; }
@@ -7210,7 +7212,7 @@ html[data-perf="eco"] .gp-drift-slow {
 .cs-hit { position: absolute; inset: 0; z-index: 3; border: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cs-hit:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: -4px; background: color-mix(in srgb, var(--cs-accent) 14%, transparent); }
 .cs-win { position: absolute; display: none; flex-direction: column; min-height: 0; color: var(--foreground); }
-.cs-win[data-open="true"] { display: flex; z-index: 2; padding: var(--py, 0px) var(--px, 0px) var(--pb, var(--py, 0px)); background: var(--cs-mist); animation: cw-in .35s cubic-bezier(.2,.8,.2,1); }
+.cs-win[data-open="true"] { display: flex; z-index: 2; padding: var(--py, 0px) var(--px, 0px) var(--pb, var(--py, 0px)); background: var(--cs-mist); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15); animation: cw-in .35s cubic-bezier(.2,.8,.2,1); }
 /* item 0 keeps the chamber mounted even while a tool holds the plate */
 .cs-item:first-child .cs-win:not([data-open="true"]) { display: flex; visibility: hidden; pointer-events: none; inset: 0; }
 .cs-win[data-bare="true"] { display: flex; inset: 0; padding: 0; clip-path: none; background: transparent; animation: none; }
@@ -7297,6 +7299,8 @@ html[data-perf="eco"] .gp-drift-slow {
 
 /* ---- inside the crystal the old room is a transmission, not a box ------ */
 .cs-win [class*="bg-background/"], .cs-win header, .cs-win footer { background-color: transparent !important; }
+/* no opaque cards inside the crystal: surfaces are soft translucent glass of the same ivory */
+.cs-win [class*="bg-card"], .cs-win [class*="bg-muted"], .cs-win [class*="bg-secondary"], .cs-win .papyrus-card { background-color: var(--cs-soft) !important; }
 .cs-win .realm-crystal { background: none !important; }
 .cs-win [class*="animate-drift"] { display: none; }
 /* native touch: reading, selecting, scrolling belong to the visitor (the docked page-yield stands down) */

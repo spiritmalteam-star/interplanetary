@@ -30,6 +30,8 @@ export interface ComposeIn {
   mode: Mode;
   /** which item is the working plate (0 = the room) */
   primary: number;
+  /** how a petal set interlocks with the plate (petal sets only) */
+  arrange?: Arrange;
 }
 
 export interface Plate {
@@ -59,14 +61,21 @@ function satelliteSlots(n: number): number[] {
   return Array.from({ length: n }, (_, i) => i + 1);
 }
 
-/** Petal sets: compact, near-square jewels (the action pieces of reading and studio workplaces).
-    They never take reading room: below the plate in one row on a phone, beside it on a wide screen. */
+/** Petal sets: large near-square jewels (the actions of reading and studio workplaces). They are not buttons beside a panel:
+    they interlock with the working plate, edge to edge, the way the Mirror's own mosaic does. Each workplace arranges them its own way:
+    "flank" (a sanctuary: the plate between two stacks), "spine" (a library: a column of spines beside a wide reader),
+    "band" (a studio: a stage above, a row of pieces locked beneath it). */
+export type Arrange = "flank" | "spine" | "band";
+
 export function isPetalSet(aspects: number[]): boolean {
   const t = aspects.slice(1);
   return t.length > 0 && t.filter((v) => v < 1.4).length * 2 >= t.length;
 }
 
-function composePetals({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
+const TUCK = 0.22; // how far a jewel slides under the plate's rim so the edges meet
+const OV = 0.06; // vertical overlap between stacked jewels
+
+function composePetals({ W, H, aspects, mode, primary, arrange = "flank" }: ComposeIn): Rect[] {
   const n = aspects.length - 1;
   const out: Rect[] = aspects.map(() => ({ x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 }));
   const hide = (i: number) => (out[i] = { x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 });
@@ -75,59 +84,106 @@ function composePetals({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
     for (let i = 0; i <= n; i++) if (i !== primary) hide(i);
     return out;
   }
-  const tools = Array.from({ length: n }, (_, i) => i + 1);
-  const gap = 8;
-  if (isTall(W, H)) {
-    // plate first; the petals in one row (two when many) beneath it; the plate keeps everything else
-    const cols = n <= 5 ? Math.max(1, n) : Math.ceil(n / 2);
-    const rows = Math.ceil(n / cols);
-    const step = (W - 8 - gap * (cols - 1)) / cols; // the jewels' silhouettes are irregular: neighbours may share a corner of air
-    const sw = Math.min(step * 1.16, 300);
-    const sh = sw / Math.min(...aspects.slice(1)); // a row is as tall as its tallest jewel, so rows never touch
-    const block = rows * sh + (rows - 1) * gap + 8;
-    const plateH = Math.max(240, H - block - 12);
-    out[primary] = { x: 4, y: 4, w: W - 8, h: plateH, z: 6, rot: 0, show: 1 };
-    const pitch = Math.min(sw + gap, (W - 8 - sw) / Math.max(1, cols - 1));
-    const rowW = sw + (cols - 1) * pitch;
-    let k = 0;
-    for (const item of [0, ...tools]) {
-      if (item === primary) continue;
-      const col = k % cols, row = Math.floor(k / cols);
-      const a = aspects[item];
-      const h = sw / a;
-      out[item] = { x: (W - rowW) / 2 + col * pitch, y: plateH + 10 + row * (sh + gap) + (sh - h) / 2, w: sw, h, z: 2, rot: 0, show: 1 };
-      k++;
+  const items = [0, ...Array.from({ length: n }, (_, i) => i + 1)].filter((i) => i !== primary);
+  const minA = Math.min(...items.map((i) => aspects[i]));
+  const AH = H - 8;
+  const wide = !isTall(W, H);
+
+  /* jewels beneath the plate, interlocked with its lower rim and with each other. A wide piece takes
+     the room of one and a half; when a row would make the jewels too small to read and tap, the set
+     wraps to a second (or third) row. */
+  const row = (maxShare: number) => {
+    const wgt = (i: number) => (aspects[i] > 1.8 ? 1.7 : 1);
+    const total = items.reduce((t, i) => t + wgt(i), 0);
+    const pack = (R: number) => {
+      const rows: number[][] = [[]];
+      let used = 0;
+      for (const i of items) {
+        const cur = rows[rows.length - 1];
+        if (cur.length && used + wgt(i) / 2 > total / R && rows.length < R) {
+          rows.push([]);
+          used = 0;
+        }
+        rows[rows.length - 1].push(i);
+        used += wgt(i);
+      }
+      return rows;
+    };
+    const unitsOf = (r: number[]) => r.reduce((t, i) => t + wgt(i), 0);
+    let rows = pack(1);
+    let sw = 0;
+    for (let R = 1; R <= 3; R++) {
+      rows = pack(R);
+      const factor = Math.max(...rows.map((r) => 0.86 * (unitsOf(r) - wgt(r[r.length - 1])) + wgt(r[r.length - 1])));
+      sw = (W - 8) / factor;
+      if (sw >= 76 || R === 3 || rows.length < R) break;
     }
+    const R = rows.length;
+    sw = Math.min(sw, ((maxShare * AH) / R) * minA, 460);
+    const sh = sw / minA;
+    const plateH = Math.max(240, AH - R * sh * 0.9);
+    out[primary] = { x: 4, y: 4, w: W - 8, h: plateH, z: 6, rot: 0, show: 1 };
+    rows.forEach((members, r) => {
+      const widths = members.map((i) => sw * wgt(i));
+      const pitchOf = (k: number) => widths[k] * 0.86;
+      const rowW = widths.reduce((t, w, k) => t + (k < widths.length - 1 ? pitchOf(k) : w), 0);
+      let x = (W - rowW) / 2;
+      members.forEach((item, k) => {
+        const w = widths[k];
+        const h = w / aspects[item];
+        out[item] = { x, y: 4 + plateH - sh * 0.1 + r * sh * 0.9 + (sh - h) / 2, w, h, z: 2 + (k % 2), rot: 0, show: 1 };
+        x += pitchOf(k);
+      });
+    });
+  };
+
+  if (!wide) {
+    row(0.3);
     return out;
   }
-  // wide: the plate leads; the petals stand in the margins either side, a hair of rim between them
-  const settled = mode === "settled";
-  const pw = settled ? W * 0.76 : W * 0.58;
-  const ph = H - 8;
-  const others0 = aspects.length - 1 - (primary === 0 ? 0 : 0);
-  const Lmax = Math.max(1, Math.ceil(others0 / 2));
-  const minA = Math.min(...aspects.slice(1));
-  const byHeight = ((H - 16 - (Lmax - 1) * 12) / Lmax) * minA;
-  const sw = Math.min(settled ? W * 0.12 : W * 0.21, settled ? 220 : 400, byHeight);
-  const px = W / 2 - pw / 2;
-  out[primary] = { x: px, y: 4, w: pw, h: ph, z: 6, rot: 0, show: 1 };
-  const others = [0, ...tools].filter((i) => i !== primary);
-  const L = Math.ceil(others.length / 2);
-  others.forEach((item, idx) => {
-    const left = idx < L;
-    const row = left ? idx : idx - L;
-    const rows = left ? L : others.length - L;
-    const sh = sw / aspects[item];
-    const stack = rows * sh + (rows - 1) * 12;
-    const top = H / 2 - stack / 2 + row * (sh + 12);
-    const x = left ? Math.max(0, px - sw + sw * 0.04) : Math.min(W - sw, px + pw - sw * 0.04);
-    out[item] = { x, y: top, w: sw, h: sh, z: 2, rot: 0, show: 1 };
+  if (arrange === "band") {
+    row(0.34);
+    return out;
+  }
+  if (arrange === "spine") {
+    // a column of spines at the left; the reader takes everything else
+    const m = items.length;
+    const sw = Math.min(W * 0.26, (AH / (m * (1 - OV) + OV)) * minA, 420);
+    const x0 = 4 + sw * (1 - TUCK);
+    out[primary] = { x: x0, y: 4, w: W - 4 - x0, h: AH, z: 6, rot: 0, show: 1 };
+    const total = items.reduce((t, i) => t + (sw / aspects[i]) * (1 - OV), 0) + (sw / minA) * OV;
+    let y = 4 + Math.max(0, (AH - total) / 2);
+    items.forEach((item) => {
+      const h = sw / aspects[item];
+      out[item] = { x: 4, y, w: sw, h, z: 2, rot: 0, show: 1 };
+      y += h * (1 - OV);
+    });
+    return out;
+  }
+  // flank: the plate between two stacks whose edges slide under its rim
+  const m = items.length;
+  const L = Math.ceil(m / 2);
+  const stackMax = Math.max(L, m - L);
+  let sw = Math.min(W * 0.3, (AH / (stackMax * (1 - OV) + OV)) * minA, 480);
+  const minPlate = W * 0.5;
+  if (W - 2 * sw * (1 - TUCK) < minPlate) sw = (W - minPlate) / (2 * (1 - TUCK));
+  const pw = W - 2 * sw * (1 - TUCK);
+  const px = (W - pw) / 2;
+  out[primary] = { x: px, y: 4, w: pw, h: AH, z: 6, rot: 0, show: 1 };
+  [items.slice(0, L), items.slice(L)].forEach((col, side) => {
+    const total = col.reduce((t, i) => t + (sw / aspects[i]) * (1 - OV), 0) + (sw / minA) * OV;
+    let y = 4 + Math.max(0, (AH - total) / 2);
+    col.forEach((item) => {
+      const h = sw / aspects[item];
+      out[item] = { x: side === 0 ? px - sw * (1 - TUCK) : px + pw - sw * TUCK, y, w: sw, h, z: 2, rot: 0, show: 1 };
+      y += h * (1 - OV);
+    });
   });
   return out;
 }
 
-export function compose({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
-  if (isPetalSet(aspects)) return composePetals({ W, H, aspects, mode, primary });
+export function compose({ W, H, aspects, mode, primary, arrange }: ComposeIn): Rect[] {
+  if (isPetalSet(aspects)) return composePetals({ W, H, aspects, mode, primary, arrange });
   const n = aspects.length - 1;
   const out: Rect[] = aspects.map(() => ({ x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 }));
   const plate = plateSize(W, H, mode, n);
