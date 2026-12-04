@@ -84,6 +84,7 @@ import type { BookEstimate } from "@/lib/book-pricing";
 import type { BookLedger } from "@/lib/book-ledger";
 import { downloadBookPdf } from "@/lib/book-pdf";
 import { useBookBridge } from "@/lib/mirror/book-bridge";
+import BookContinuity from "./BookContinuity";
 import { recordDownload } from "@/lib/downloads-log";
 import {
   startDownloadWork,
@@ -423,6 +424,7 @@ export function DreamBookView() {
   /* ---- the More menu and its three quiet rooms ---- */
   const [moreOpen, setMoreOpen] = useState(false);
   const [tocOpen, setTocOpen] = useState(false);
+  const [continuityOpen, setContinuityOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
@@ -2719,7 +2721,7 @@ export function DreamBookView() {
       ...(stage === "atelier"
         ? { premise: () => document.querySelector<HTMLTextAreaElement | HTMLInputElement>('[data-testid="dream-topic-input"]')?.focus() }
         : {}),
-      ...(reading ? { outline: () => setTocOpen(true), read: () => void narrate(), export: () => void downloadWhole() } : {}),
+      ...(reading ? { outline: () => setTocOpen(true), continuity: () => setContinuityOpen(true), read: () => void narrate(), export: () => void downloadWhole() } : {}),
       ...(reading && !wholeMode && currentPage ? { chapters: () => setInkDeskOpen(true) } : {}),
     });
     return () => useBookBridge.getState().clear();
@@ -4772,6 +4774,16 @@ export function DreamBookView() {
             </button>
           ))}
         </div>
+      </ModalShell>
+
+      {/* THE CONTINUITY — the loom's own notes for this book */}
+      <ModalShell
+        open={continuityOpen}
+        onOpenChange={setContinuityOpen}
+        title={t("Continuity")}
+        widthClass="sm:max-w-[460px]"
+      >
+        <BookContinuity ledger={continuityOpen ? ledgerRef.current : null} />
       </ModalShell>
 
       {/* THE READING APPEARANCE — paper, text and rhythm: the room
