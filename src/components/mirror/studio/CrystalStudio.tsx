@@ -9,6 +9,7 @@ import { GEO } from "@/lib/mirror/crystal-geometry";
 import { ART_GEO } from "@/lib/mirror/crystal-art";
 import { CrystalKitContext } from "@/lib/mirror/crystal-context";
 import { usePublished } from "@/lib/mirror/workspace-actions";
+import { usePublishedScenes } from "@/lib/mirror/scene-store";
 import { compose, isTall, type Rect } from "@/lib/mirror/crystal-compose";
 import { bindingOf, type Binding } from "@/lib/mirror/tool-board";
 import { useWorkspace } from "@/lib/mirror/workspace-store";
@@ -154,6 +155,8 @@ export default function CrystalStudio({
 
   // the real actions the open workplace has published: a jewel stands only for something that works
   const published = usePublished(kit);
+  /* a workplace whose fragments stand for real pictures publishes them: the fragment wears the picture instead of the kit's decoration */
+  const liveScenes = usePublishedScenes(kit);
   const isArt = Boolean(k?.art);
   const items: Item[] = useMemo(() => {
     if (!k || !kit) return [{ n: 0, binding: null, label: "" }];
@@ -250,8 +253,9 @@ export default function CrystalStudio({
             const wg = rg && r && isPrimary ? windowGeom(rg, r.w, r.h, sc) : null;
             const T = rg ? Math.round(rg.h * 0.4) : 0;
             const L = rg ? Math.round(rg.w * 0.2) : 0;
-            const scene = it.n === 0 ? "main-plate-480.webp" : `tool-${it.n}-480.webp`;
             const tl = it.n === 0 ? null : k?.tools[it.n - 1];
+            const sceneFile = it.n === 0 ? "main-plate-480.webp" : `tool-${it.n}-480.webp`;
+            const sceneUrl = (it.n === 0 ? liveScenes?.main : tl ? liveScenes?.[tl.id] : undefined) ?? (kit ? kitSrc(kit, sceneFile) : "");
             const act = it.binding?.kind === "action" ? published?.[it.binding.id] : undefined;
             const style: CSSProperties = !k
               ? { left: 0, top: 0, width: "100%", height: "100%" }
@@ -286,7 +290,7 @@ export default function CrystalStudio({
                 )}
                 {kit && g && !isArt && (
                   <div className="cs-sat" aria-hidden="true">
-                    <span className="cs-sat__scene" style={{ backgroundImage: `url(${kitSrc(kit, scene)})`, clipPath: poly(g.outer) }} />
+                    <span className="cs-sat__scene" style={{ backgroundImage: `url(${sceneUrl})`, clipPath: poly(g.outer) }} />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={kitSrc(kit, `rim-${geoKey}.webp`)} alt="" draggable={false} decoding="async" />
                     <span className="cs-sat__label" style={r ? { fontSize: labelSize(t(it.label), r.w) } : undefined}>{t(it.label)}</span>
@@ -298,7 +302,7 @@ export default function CrystalStudio({
                     <span
                       className="cs-pl__scene"
                       aria-hidden="true"
-                      style={{ backgroundImage: `url(${kitSrc(kit, scene)})` }}
+                      style={{ backgroundImage: `url(${sceneUrl})` }}
                     />
                     <span
                       className="cs-pl__rim"

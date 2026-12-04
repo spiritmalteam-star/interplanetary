@@ -19,6 +19,7 @@ import { useMirror, type ToolTabKey } from "@/lib/mirror-store";
 /* ------------------------------------------------------------------ */
 
 const TAB_ROOMS: Record<ToolTabKey, string> = {
+  interplanetary: "interplanetary",
   register: "codex",
   dreambook: "books",
   lightcodes: "music",
@@ -49,6 +50,7 @@ const OVERLAY_ROOMS = {
 const ROOM_TITLES: Record<string, string> = {
   workplace: "InDream workspace",
   codex: "Codex Exobiologica",
+  interplanetary: "Interplanetary",
   books: "Books",
   music: "Music",
   akashic: "Akashic Records",

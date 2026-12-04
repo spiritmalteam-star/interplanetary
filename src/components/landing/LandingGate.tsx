@@ -10,6 +10,7 @@ import { SCOPE_META } from "@/lib/mirror/workspaces";
 import { cn } from "@/lib/utils";
 import LandingPage from "./LandingPage";
 import FragmentLayer from "@/components/mirror/landing/FragmentLayer";
+import { HouseSemantic } from "@/components/mirror/landing/HouseIndex";
 import CrystalStudio from "@/components/mirror/studio/CrystalStudio";
 import { wornKit } from "@/lib/mirror/crystal-ready";
 import { useFragments } from "@/lib/mirror/fragment-store";
@@ -208,7 +209,13 @@ export default function LandingGate() {
   }, []);
   useDocumentLang();
   const t = useT();
-  const [phase, setPhase] = useState<Phase>("landing");
+  /* THE MIRROR IS THE DOOR — the visit begins INSIDE the Mirror (the whole
+     chamber, full screen, the mosaic standing open). The conventional landing
+     page is no longer the entrance: it stays reachable at /?landing=1 (and with
+     ?fragments=0, the old surface's own switch), and the house's ordinary rooms
+     stand behind the House index in the mosaic's corner. */
+  const [phase, setPhase] = useState<Phase>("through");
+  const [conventional, setConventional] = useState(false);
   const [Chamber, setChamber] = useState<ComponentType<
     { bare?: boolean; onExpand?: () => void; onMinimize?: () => void }
   > | null>(null);
@@ -234,7 +241,7 @@ export default function LandingGate() {
   const busy = useRef(false);
   const landingScroll = useRef(0);
   const [returnScrollY, setReturnScrollY] = useState(0);
-  const phaseRef = useRef<Phase>("landing");
+  const phaseRef = useRef<Phase>("through");
   /* the ref rides the phase's own hand — the tracked setter writes
      both, so the event handlers always read the truth without a
      render-time write */
@@ -242,6 +249,28 @@ export default function LandingGate() {
     phaseRef.current = next;
     setPhase(next);
   }, []);
+
+  /* which door the visit takes: the Mirror (default), or the conventional
+     landing when it is asked for by name (?landing=1) or the fragments are
+     rested (?fragments=0 / the remembered choice). Decided once, on the
+     client, at the very first effect — the server's HTML is already the Mirror. */
+  useEffect(() => {
+    const search = window.location.search;
+    useFragments.getState().boot();
+    const fragmentsRested = !useFragments.getState().enabled;
+    if (/[?&]landing=(1|true|yes)(&|$)/.test(search) || fragmentsRested) {
+      setConventional(true);
+      setPhaseTracked("landing");
+      useFragments.getState().closeMosaic();
+      useMirror.getState().setPortalFullscreen(false);
+      return;
+    }
+    useMirror.getState().setPortalFullscreen(true);
+    /* a deep link to a room (?room=…) opens that room, not the mosaic over it */
+    if (/[?&]room=/.test(search)) useFragments.getState().closeMosaic();
+    /* the chamber is the Mirror: its code starts travelling now, never at idle */
+    void ensureChamberChunk();
+  }, [setPhaseTracked]);
 
   /* THE THRESHOLD'S OWN LIGHT — the realm wears the toggle's own
      default: the milky vanilla daylight (TOGGLE ON) is the WEBSITE'S
@@ -616,7 +645,9 @@ export default function LandingGate() {
      back to the page and it stays folded; ?fragments=0 rests all of it). */
   const autoFull = useRef(false);
   useEffect(() => {
-    if (!fragmentsOn || !Chamber || !geo || autoFull.current) return;
+    if (!conventional || !fragmentsOn || !Chamber || !geo || autoFull.current) return;
+    /* the landing was asked for by name (?landing=1): it stays the landing */
+    if (/[?&]landing=(1|true|yes)(&|$)/.test(window.location.search)) return;
     if (phaseRef.current !== "landing") return;
     autoFull.current = true;
     try {
@@ -626,7 +657,7 @@ export default function LandingGate() {
       /* closed storage — once per page load then */
     }
     expandPortal();
-  }, [fragmentsOn, Chamber, geo, expandPortal]);
+  }, [conventional, fragmentsOn, Chamber, geo, expandPortal]);
 
   /* a workplace that wears a kit needs the room: on a small window it
      opens full screen by itself, once for each time the piece is worn */
@@ -721,8 +752,10 @@ export default function LandingGate() {
      with position: fixed — same node, same chamber, not one word
      lost — while the landing beneath rests hidden (visibility only,
      the lens's own word keeps it seen). */
+  const g: Geo = geo ?? { w: 0, h: 0, radius: 0 };
+  const showLens = conventional ? Boolean(Chamber && geo) : true;
   const lens =
-    Chamber && geo ? (
+    showLens ? (
       <div
         ref={lensRef}
         className={cn(
@@ -736,8 +769,8 @@ export default function LandingGate() {
           docked && guideOpen && "pointer-events-none opacity-0"
         )}
         style={{
-          width: fullscreen ? "100vw" : geo.w,
-          height: fullscreen ? "var(--vh-safe)" : geo.h,
+          width: fullscreen ? "100vw" : g.w,
+          height: fullscreen ? "var(--vh-safe)" : g.h,
           visibility: docked && guideOpen ? "hidden" : "visible",
           /* THE FIELD'S WHOLE DRESS — the chosen field's own light
              rides the lens itself, so the frame's edge, the wash and
@@ -765,7 +798,7 @@ export default function LandingGate() {
                 : "shadow-[0_40px_120px_-40px_rgba(0,0,0,0.95)]"
             )}
             style={{
-              borderRadius: fullscreen ? 0 : geo.radius,
+              borderRadius: fullscreen ? 0 : g.radius,
               borderColor: docked
                 ? "color-mix(in srgb, var(--scope-a,var(--gd)) 26%, var(--lp-edge))"
                 : "color-mix(in srgb, var(--scope-a,var(--gd)) 22%, rgba(255,255,255,0.10))",
@@ -810,9 +843,9 @@ export default function LandingGate() {
                       height: "var(--vh-safe)",
                     } as CSSProperties)
                   : ({
-                      width: geo.w,
-                      height: geo.h,
-                      "--app-h": `${geo.h}px`,
+                      width: g.w,
+                      height: g.h,
+                      "--app-h": `${g.h}px`,
                       "--app-shift": "0px",
                     } as CSSProperties)
               }
@@ -829,16 +862,19 @@ export default function LandingGate() {
                   window's size, and the corner wears a hand only when
                   its callback exists. There is NO hand that hides the
                   chat: the conversation never folds away. */}
-              <Chamber
-                bare={bare}
-                {...(docked && !(wornFragment && wornKit(wornFragment)) ? { onExpand: expandPortal } : {})}
-                {...(phase === "through" && !(wornFragment && wornKit(wornFragment)) ? { onMinimize: minimize } : {})}
-              />
+              {Chamber ? (
+                <Chamber
+                  bare={bare}
+                  {...(docked && !(wornFragment && wornKit(wornFragment)) ? { onExpand: expandPortal } : {})}
+                  {...(conventional && phase === "through" && !(wornFragment && wornKit(wornFragment)) ? { onMinimize: minimize } : {})}
+                />
+              ) : null}
             </CrystalStudio>
 
             <FragmentLayer
+              immersive={!conventional}
               {...(docked ? { onExpand: expandPortal } : {})}
-              {...(phase === "through" ? { onMinimize: minimize } : {})}
+              {...(conventional && phase === "through" ? { onMinimize: minimize } : {})}
             />
 
             {/* THE FRAME IS GONE — the gilded filigree has left the
@@ -861,6 +897,13 @@ export default function LandingGate() {
           fullscreen reign it only rests unseen (visibility alone), so
           the lens's slot, the walk's own scroll and every word of the
           house keep their places — the return is instant and whole. */}
+      {!conventional && (
+        <>
+          <HouseSemantic />
+          {lens}
+        </>
+      )}
+      {conventional && (
       <div
         ref={landingRootRef}
         data-testid="landing-root"
@@ -891,6 +934,7 @@ export default function LandingGate() {
           slotChildren={lens}
         />
       </div>
+      )}
 
       {/* THE VISITOR'S OWN MARK — the profile icon now lives INSIDE the
           threshold's own flow (see LandingPage's TopProfileMark): the

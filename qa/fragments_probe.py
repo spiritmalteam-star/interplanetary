@@ -70,15 +70,14 @@ with sync_playwright() as p:
                         fb.first.click(); pg.wait_for_timeout(700)
                 r[f"studio_{pid}"] = st
                 if pid == "interplanetary":
-                    pg.wait_for_timeout(1200)
-                    r["crystal_suggestions"] = pg.locator('[data-testid="crystal-suggestion"]').count()
-                    r["crystal_label_text_len"] = len((pg.locator('[data-testid="crystal-suggestion"]').first.inner_text() if r["crystal_suggestions"] else ""))
-                    pg.screenshot(path=f"{out}/{w}-2b-crystal-suggestions.png")
-                    tg = pg.locator('[data-testid="crystal-toggle"]').first
-                    tg.click(); pg.wait_for_timeout(300)
-                    r["normal_view_marks"] = pg.locator('[data-testid="crystal-suggestions"][data-crystal="off"]').count() > 0 or pg.locator('[data-testid="fragment-frame"][data-crystal="off"]').count() > 0
-                    pg.screenshot(path=f"{out}/{w}-2c-normal-view.png")
-                    tg.click(); pg.wait_for_timeout(300)
+                    # the piece opens the observatory (a workplace of its own), not the old suggestion crystal
+                    try:
+                        pg.wait_for_selector('[data-testid="observatory"]', timeout=15000)
+                        r["observatory_open"] = True
+                        r["observatory_hands"] = pg.locator('[data-testid="cs-tool"]').count()
+                    except Exception:
+                        r["observatory_open"] = False
+                    pg.screenshot(path=f"{out}/{w}-2b-observatory.png")
                 if pid in ("hyperx", "quantum") and st.get("tiles"):
                     ANSWER = "[Established] Sleep consolidates memory in measurable ways.\n[Interpretation] The size of the effect varies between studies.\n[Speculative] Dreaming may rehearse threat responses."
                     pg.route("**/api/transmission", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps({"transmission": ANSWER})))

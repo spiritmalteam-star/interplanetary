@@ -65,7 +65,7 @@ function satelliteSlots(n: number): number[] {
     they interlock with the working plate, edge to edge, the way the Mirror's own mosaic does. Each workplace arranges them its own way:
     "flank" (a sanctuary: the plate between two stacks), "spine" (a library: a column of spines beside a wide reader),
     "band" (a studio: a stage above, a row of pieces locked beneath it). */
-export type Arrange = "flank" | "spine" | "band";
+export type Arrange = "flank" | "spine" | "band" | "orbit";
 
 export function isPetalSet(aspects: number[]): boolean {
   const t = aspects.slice(1);
@@ -182,7 +182,52 @@ function composePetals({ W, H, aspects, mode, primary, arrange = "flank" }: Comp
   return out;
 }
 
+
+/** ORBIT — the observatory's own geometry. The working plate stands at the centre like a lens; the pieces are not two
+    tidy stacks but bodies on either side of it: each one a different size, drawn alternately outward and inward,
+    spread down the whole height so the atmosphere shows between them, their inner edges sliding under the plate's rim.
+    Wide windows only (phones reassemble vertically, as every workplace does). */
+function composeOrbit({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
+  const n = aspects.length - 1;
+  const out: Rect[] = aspects.map(() => ({ x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 }));
+  const items = [0, ...Array.from({ length: n }, (_, i) => i + 1)].filter((i) => i !== primary);
+  const m = items.length;
+  const AH = H - 8;
+  const L = Math.ceil(m / 2);
+  const cols: number[][] = [items.slice(0, L), items.slice(L)];
+  const settled = mode === "settled";
+  const SIZE = [1, 0.86, 0.95, 0.9];
+  const TUCK_O = 0.3;
+  const widest = Math.max(...items.map((i) => aspects[i]));
+  // the satellite width: the plate keeps at least half the window; the tallest stack fits its column
+  let sw = Math.min(W * (settled ? 0.2 : 0.27), 480);
+  const stackNeed = (col: number[]) => col.reduce((t, i, k) => t + (sw * SIZE[k % SIZE.length]) / aspects[i], 0);
+  while (sw > 90 && Math.max(...cols.map(stackNeed)) > AH * 0.9) sw *= 0.94;
+  if (W - 2 * sw * (1 - TUCK_O) < W * 0.5) sw = (W - W * 0.5) / (2 * (1 - TUCK_O));
+  void widest;
+  const pw = W - 2 * sw * (1 - TUCK_O);
+  const px = (W - pw) / 2;
+  out[primary] = { x: px, y: 4, w: pw, h: AH, z: 6, rot: 0, show: 1 };
+  cols.forEach((col, side) => {
+    const hs = col.map((i, k) => (sw * SIZE[k % SIZE.length]) / aspects[i]);
+    const free = Math.max(0, AH - hs.reduce((a, b) => a + b, 0));
+    const gap = col.length > 1 ? free / (col.length - 1) : 0;
+    let y = 4 + (col.length > 1 ? 0 : free / 2);
+    col.forEach((item, k) => {
+      const w = sw * SIZE[k % SIZE.length];
+      const h = hs[k];
+      // alternately outward (further from the plate) and inward (deeper under its rim)
+      const swing = (k % 2 === 0 ? -0.04 : 0.1) * sw;
+      const x = side === 0 ? px - w * (1 - TUCK_O) - swing + (sw - w) * 0 : px + pw - w * TUCK_O + swing;
+      out[item] = { x: Math.max(2, Math.min(W - w - 2, x)), y, w, h, z: 2 + (k % 2), rot: side === 0 ? (k % 2 ? 1.1 : -0.9) : k % 2 ? -1.1 : 0.9, show: 1 };
+      y += h + gap;
+    });
+  });
+  return out;
+}
+
 export function compose({ W, H, aspects, mode, primary, arrange }: ComposeIn): Rect[] {
+  if (arrange === "orbit" && mode !== "focus" && !isTall(W, H) && aspects.length > 1) return composeOrbit({ W, H, aspects, mode, primary });
   if (isPetalSet(aspects)) return composePetals({ W, H, aspects, mode, primary, arrange });
   const n = aspects.length - 1;
   const out: Rect[] = aspects.map(() => ({ x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 }));

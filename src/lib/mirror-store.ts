@@ -219,6 +219,7 @@ export type MainView =
    the living tree (every key is also a MainView: expanding a tab hands
    the screen to that view's own full-screen room). */
 export type ToolTabKey =
+  | "interplanetary"
   | "akashic"
   | "invent"
   | "dreambook"

@@ -10,9 +10,12 @@ import {
   FRAGMENT_BY_ID,
   FRAGMENT_CANVAS,
   FRAGMENT_PLATE,
+  PROFILE_SHARD,
   centerPct,
   fragmentSrc,
   localClipPath,
+  profileClipPath,
+  profileShardSrc,
   zoomFactor,
   type FragmentDef,
   type FragmentId,
@@ -21,6 +24,7 @@ import { useT } from "@/lib/i18n";
 import { CrystalOverlayToggle, ScopeExit } from "./CrystalChrome";
 import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
 import { wornKit } from "@/lib/mirror/crystal-ready";
+import { HouseIndex } from "./HouseIndex";
 
 /* THE MIRROR'S FRAGMENTS — one crystal, fourteen pieces.
 
@@ -36,7 +40,16 @@ const ZOOM_MS = 560;
 /** pieces that wear a kit and are entered by a landing scope (the Mirror's own default scope is not one) */
 const ADOPTED: readonly FragmentId[] = ["hyperx", "quantum"];
 
-export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () => void; onMinimize?: () => void }) {
+export default function FragmentLayer({
+  onExpand,
+  onMinimize,
+  immersive = false,
+}: {
+  onExpand?: () => void;
+  onMinimize?: () => void;
+  /** the Mirror is the door: no landing page to fold back to — the house index stands in the corner cluster instead */
+  immersive?: boolean;
+}) {
   const t = useT();
   const [sound, setSound] = useState(true);
   const scroller = useRef<HTMLDivElement>(null);
@@ -164,7 +177,7 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
         {onMinimize ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
       </button>
     ) : null;
-  const chip = "scope-exit flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/80 backdrop-blur-sm";
+  const chip = `scope-exit flex items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/80 backdrop-blur-sm ${immersive ? "h-11 w-11" : "h-9 w-9"}`;
   const frag = active ? FRAGMENT_BY_ID[active] : null;
   /* a piece with its own kit wears the studio instead of the old art:
      no picture over the window, no wash, no crest — only the way back */
@@ -179,15 +192,16 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
           data-testid="fragments-launch"
           aria-label={t("Open the Mirror's fragments")}
           onClick={() => useFragments.getState().openMosaic()}
-          className="absolute left-2 top-2 z-[6] flex h-9 w-9 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--scope-a,#d8b571)_40%,transparent)] bg-background/70 text-[var(--scope-a,#d8b571)] backdrop-blur-sm transition-transform active:scale-95"
+          className={`absolute left-2 top-2 z-[6] flex items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--scope-a,#d8b571)_40%,transparent)] bg-background/70 text-[var(--scope-a,#d8b571)] backdrop-blur-sm transition-transform active:scale-95 ${immersive ? "h-11 w-11" : "h-9 w-9"}`}
         >
           <Gem className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
       {!open && !frag && (
-        <div className="absolute left-12 top-2 z-[6] flex gap-1.5">
+        <div className={`absolute top-2 z-[6] flex gap-1.5 ${immersive ? "left-14" : "left-12"}`}>
           {soundBtn(chip)}
           {fullBtn(chip)}
+          {immersive && <HouseIndex chipClass={chip} />}
         </div>
       )}
 
@@ -241,11 +255,45 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
                 <img src={fragmentSrc(f)} alt={f.alt} draggable={false} loading="lazy" className="h-full w-full select-none object-fill" />
               </button>
             ))}
+            {/* THE PROFILE SHARD — the one approved addition: a symbolic portrait in the corner,
+                opening the visitor's own page. It sits above the starfield corner of the Healing
+                piece and takes nothing from any other piece's art or hit region. */}
+            <button
+              type="button"
+              data-testid="mosaic-profile"
+              aria-haspopup="dialog"
+              aria-label={t("Profile")}
+              title={t("Profile")}
+              onClick={() => {
+                glassClick(0);
+                useMirror.getState().openProfilePage();
+              }}
+              onPointerEnter={(e) => e.pointerType !== "touch" && glassHover(0)}
+              className="group absolute z-[3] p-0 outline-none transition-transform duration-200 hover:scale-[1.06] focus-visible:scale-[1.06] active:scale-[0.97]"
+              style={{
+                left: `${(PROFILE_SHARD.bounds.x / FRAGMENT_CANVAS.width) * 100}%`,
+                top: `${(PROFILE_SHARD.bounds.y / FRAGMENT_CANVAS.height) * 100}%`,
+                width: `${(PROFILE_SHARD.bounds.width / FRAGMENT_CANVAS.width) * 100}%`,
+                height: `${(PROFILE_SHARD.bounds.height / FRAGMENT_CANVAS.height) * 100}%`,
+                clipPath: profileClipPath(),
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={profileShardSrc(false)}
+                srcSet={`${profileShardSrc(true)} 240w, ${profileShardSrc(false)} 331w`}
+                sizes="(max-width: 700px) 22vw, 10vw"
+                alt=""
+                draggable={false}
+                className="h-full w-full select-none object-fill"
+              />
+            </button>
           </div>
           </div>
           <div className="absolute right-2 top-2 z-[2] flex gap-1.5">
             {soundBtn(chip)}
             {fullBtn(chip)}
+            {immersive && <HouseIndex chipClass={chip} />}
             <button type="button" data-testid="fragments-close" aria-label={t("Close")} onClick={() => useFragments.getState().closeMosaic()} className={chip}>
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

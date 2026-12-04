@@ -31,6 +31,7 @@ import {
   Library,
   Music,
   NotebookPen,
+  Orbit,
   Palette,
   ScrollText,
   Sparkles,
@@ -92,6 +93,7 @@ export type WorkspaceDefinition = {
 /* ------------------------------------------------------------------ */
 
 export const WORKSPACE_ORDER: ToolTabKey[] = [
+  "interplanetary",
   "dreambook",
   "lightcodes",
   "akashic",
@@ -108,6 +110,21 @@ export const WORKSPACE_ORDER: ToolTabKey[] = [
 ];
 
 export const WORKSPACES: Record<ToolTabKey, WorkspaceDefinition> = {
+  interplanetary: {
+    id: "interplanetary",
+    title: "Interplanetary",
+    category: "atlas",
+    icon: Orbit,
+    theme: { accent: "#9fc2ff" },
+    loader: () =>
+      import("@/components/mirror/codex/Observatory").then((m) => ({
+        default: m.Observatory as ComponentType,
+      })),
+    capabilities: ["civilization-archive", "world-atlas", "star-systems", "evidence-and-speculation-kept-apart", "civilization-dialogue"],
+    preserveState: true,
+    resourceProfile: "medium",
+    bridgeMode: "interplanetary",
+  },
   dreambook: {
     id: "dreambook",
     title: "Book",

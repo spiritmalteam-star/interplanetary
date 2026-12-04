@@ -122,6 +122,7 @@ const AIR: Partials = [[1, 1, 1], [2.01, 0.18, 0.8], [3.02, 0.06, 0.6]]; /* airy
 const PENT = [0, 2, 4, 7, 9];
 const MINOR_PENT = [0, 3, 5, 7, 10];
 const LYDIAN = [0, 2, 4, 6, 7, 9, 11];
+const WHOLE = [0, 2, 4, 6, 8, 10]; /* the whole-tone scale: no home note, a vast, weightless sky */
 export interface KitVoice { root: number; scale: readonly number[]; partials: Partials; decay: number; gain: number }
 export const KIT_VOICE: Record<string, KitVoice> = {
   hyperx: { root: 440.0, scale: PENT, partials: GLASS, decay: 1.2, gain: 1 }, /* sapphire observatory */
@@ -134,6 +135,7 @@ export const KIT_VOICE: Record<string, KitVoice> = {
   mirror: { root: 392.0, scale: PENT, partials: GLASS, decay: 1.4, gain: 0.95 }, /* pearl lotus */
   manifest: { root: 349.23, scale: LYDIAN, partials: [[1, 1, 0.9], [1.005, 0.7, 0.9], [2, 0.2, 0.6], [4.02, 0.08, 0.4]], decay: 1.1, gain: 0.85 }, /* immersive simulation-like: a slightly detuned shimmering pair */
   scopes: { root: 466.16, scale: PENT, partials: GLASS, decay: 1.5, gain: 0.9 }, /* observatory lenses */
+  interplanetary: { root: 207.65, scale: WHOLE, partials: [[1, 1, 1], [2, 0.34, 0.9], [3.01, 0.12, 0.7], [5.02, 0.05, 0.5]], decay: 2.6, gain: 0.85 }, /* the observatory: low, wide, slow — a note that takes a long time to leave */
   codex: { root: 311.13, scale: MINOR_PENT, partials: GLASS, decay: 1.6, gain: 0.9 }, /* emerald worlds */
   gathering: { root: 293.66, scale: PENT, partials: WARM, decay: 1.5, gain: 0.9 }, /* circular garden */
   /* categories with their own kit art arriving in the Visual Evolution packs (voices ready, gated with their fragments) */

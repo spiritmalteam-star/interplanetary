@@ -105,3 +105,7 @@ export const GEO: Record<string, Record<string, PieceGeo>> = {
     "4": { w: 728, h: 250, d: 29, outer: [[99.7,36.4],[82.8,79.6],[66.5,99.6],[10.7,87.6],[0.1,50.0],[9.2,12.0],[32.7,2.4],[80.6,0.0],[89.1,10.0]], inner: [[94.1,37.2],[81.0,69.2],[65.8,88.0],[12.2,75.6],[4.9,48.8],[11.3,23.2],[33.2,14.0],[80.5,12.0],[87.0,19.6]] },
   },
 };
+
+/* THE OBSERVATORY'S OUTLINES — the codex crown and its five stones, with the sixth stone of the HyperX set
+   (same rim family; every piece measured from its own transparency, so nothing here is guessed). */
+GEO["interplanetary"] = { ...GEO["codex"], "6": GEO["hyperx"]["6"] };

@@ -70,3 +70,26 @@ test("petal sets interlock with the plate, in every arrangement, at every size",
     assert.ok(f.slice(1).every((p) => p.show === 0), "immersive hides jewels");
   }
 });
+
+test("orbit: the observatory's pieces stay inside the window, alternate in size, tuck under the plate and never cover its middle", () => {
+  const asp = [2.18, 2.53, 2.94, 3.0, 2.9, 3.1, 3.13];
+  for (const mode of ["assembled", "settled"])
+    for (const [W, H] of [[1100, 560], [1440, 800], [1920, 1000], [1200, 900]]) {
+      const r = compose({ W, H, aspects: asp, mode, primary: 0, arrange: "orbit" });
+      const plate = r[0];
+      assert.ok(plate.w >= W * 0.5 - 1, `${W}x${H}: the plate keeps half the window`);
+      const sats = r.slice(1);
+      sats.forEach((q, i) => {
+        assert.equal(q.show, 1);
+        assert.ok(q.x >= -2 && q.y >= -2 && q.x + q.w <= W + 2 && q.y + q.h <= H + 2, `${mode} ${W}x${H} sat ${i + 1}: ${JSON.stringify(q)}`);
+        const mid = W / 2;
+        assert.ok(q.x + q.w <= mid + plate.w * 0.1 || q.x >= mid - plate.w * 0.1, "no piece covers the plate's middle");
+        assert.ok(Math.abs(q.w / q.h - asp[i + 1] / 1) < asp[i + 1] * 0.02 + 0.2, "the art keeps its own ratio");
+      });
+      const widths = new Set(sats.map((q) => Math.round(q.w)));
+      assert.ok(widths.size >= 3, "sizes alternate, not a tidy stack");
+    }
+  // phones reassemble vertically, as every workplace does
+  const tall = compose({ W: 390, H: 800, aspects: asp, mode: "assembled", primary: 0, arrange: "orbit" });
+  assert.ok(tall.slice(1).every((q) => q.show === 1 && q.y > tall[0].y));
+});

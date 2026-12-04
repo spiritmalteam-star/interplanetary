@@ -10,7 +10,7 @@ export const KIT_BASE = "/crystal-kit";
 
 export type KitId =
   | "mirror" | "hyperx" | "manifest" | "scopes" | "akashic" | "books" | "codex"
-  | "indream" | "aether-music" | "gathering" | "invent" | "my-space" | "quantum";
+  | "indream" | "aether-music" | "gathering" | "invent" | "my-space" | "quantum" | "interplanetary";
 
 export interface KitTool {
   n: number;
@@ -37,7 +37,7 @@ export interface Kit {
   /** the tools are finished jewels (art is the piece itself; a tool is an action on the open workplace) */
   art?: boolean;
   /** how its jewels interlock with the working plate (art kits): a sanctuary, a library spine, a studio band */
-  arrange?: "flank" | "spine" | "band";
+  arrange?: "flank" | "spine" | "band" | "orbit";
 }
 
 export const KITS: Record<KitId, Kit> = {
@@ -241,6 +241,27 @@ export const KITS: Record<KitId, Kit> = {
       { n: 4, id: "validation", label: "Validation", summary: "Plan tests and review risks", w: 728, h: 250, widths: [240, 480, 720] },
     ],
   },
+  "interplanetary": {
+    name: "Interplanetary",
+    outer: "#0d1233",
+    accent: "#9fc2ff",
+    theme: "sapphire violet gold",
+    plate: "Observatory",
+    layout: "canvas",
+    crown: { w: 508, h: 233, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 507, h: 543 },
+    /* the observatory's own geometry: the plate stands at the centre like a lens, the six views are bodies on either side of it */
+    arrange: "orbit",
+    tools: [
+      { n: 1, id: "civilizations", label: "Civilizations", summary: "Browse the archive of civilization profiles", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "worlds", label: "Worlds", summary: "Homeworlds and their skies", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "technology", label: "Technology", summary: "Signature technologies, kept apart from real science", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "life", label: "Life", summary: "Native life and daily life", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 5, id: "systems", label: "Star systems", summary: "Where the profiles sit among the stars", w: 726, h: 232, widths: [240, 480, 720] },
+      { n: 6, id: "discovery", label: "Discovery", summary: "Search, and see what science really knows", w: 726, h: 232, widths: [240, 480, 720] },
+    ],
+  },
   "my-space": {
     name: "My Space",
     outer: "#2f2840",
@@ -285,7 +306,7 @@ export const FRAGMENT_KIT: Partial<Record<string, KitId>> = {
   hyperx: "hyperx",
   manifest: "manifest",
   "mirror-os": "manifest",
-  interplanetary: "codex",
+  interplanetary: "interplanetary",
   "book-waver": "books",
   akashic: "akashic",
   invent: "invent",

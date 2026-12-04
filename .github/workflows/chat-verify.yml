@@ -6,6 +6,8 @@ on:
       - 'src/app/globals.css'
       - 'qa/chat_probe.py'
       - 'qa/fragments_probe.py'
+      - 'qa/entrance_probe.py'
+      - 'qa/observatory_probe.py'
       - 'qa/codex_probe.py'
       - 'src/components/landing/**'
       - 'src/app/api/codex-chat/**'
@@ -53,6 +55,12 @@ jobs:
           CRYSTAL_KITS: hyperx,quantum
           CRYSTAL_ART_KITS: akashic:akashic,books:book-waver,aether-music:aether-melody
         run: python qa/fragments_probe.py http://localhost:3000 captures/fragments
+      - name: Entrance (the Mirror is the door)
+        if: always()
+        run: python qa/entrance_probe.py http://localhost:3000 captures/entrance
+      - name: Observatory (Interplanetary — six views, real archive, civilization dialogue mocked)
+        if: always()
+        run: python qa/observatory_probe.py http://localhost:3000 captures/observatory
       - name: Codex (speak with a civilization, triptych)
         if: always()
         run: python qa/codex_probe.py http://localhost:3000 captures/codex

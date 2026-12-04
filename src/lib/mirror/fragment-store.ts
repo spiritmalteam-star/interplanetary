@@ -22,9 +22,13 @@ interface FragmentState {
   release: () => void;
 }
 
+/* THE MIRROR IS THE DOOR — the surface is on and the mosaic stands open from
+   the very first render (the server's own HTML already carries it), so the
+   visitor's first sight is the Mirror itself. boot() still reads ?fragments=0 /
+   the stored choice and may rest it. */
 export const useFragments = create<FragmentState>((set) => ({
-  enabled: false,
-  open: false,
+  enabled: true,
+  open: true,
   active: null,
   prior: { scope: null },
   boot: () => {

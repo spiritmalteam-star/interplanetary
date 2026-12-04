@@ -69,7 +69,7 @@ export const FRAGMENTS: readonly FragmentDef[] = [
     polygon: [[215, 0], [495, 0], [660, 314], [564, 382], [458, 329], [316, 145], [215, 125]],
     accent: "#7870cc",
     second: "#bf7cb9",
-    entrance: { kind: "scope", key: "interplanetary" },
+    entrance: { kind: "tab", key: "interplanetary" },
   },
   {
     id: "manifest",
@@ -288,4 +288,28 @@ export function parseFragmentsFlag(search: string, stored: string | null): boole
   const m = /[?&]fragments=(\w+)/.exec(search);
   if (m) return !(m[1] === "0" || m[1] === "false" || m[1] === "off");
   return stored !== "0";
+}
+
+/* THE PROFILE SHARD — the one approved addition to the mosaic.
+
+   The founder's word (2026-12-04, 18:59): a symbolic portrait at the
+   top-left of the main mosaic, opening the visitor's own page. It is NOT
+   one of the fourteen pieces (they keep their art and their hit regions
+   exactly); it stands in the corner where the mosaic is only starfield and
+   loose facets, above the Healing piece's blank corner. Art is a portrait
+   symbol, never the visitor's own identity. Polygon in percent of its own box. */
+export const PROFILE_SHARD = {
+  file: "profile-331.webp",
+  file240: "profile-240.webp",
+  art: { w: 331, h: 357 },
+  bounds: { x: 8, y: 6, width: 130, height: 140 },
+  polygon: [[52.9, 2.0], [31.1, 10.6], [0.0, 41.7], [7.9, 82.9], [20.2, 99.7], [71.6, 83.8], [86.7, 53.8], [86.7, 28.3]] as [number, number][],
+} as const;
+
+export const profileShardSrc = (small = false) =>
+  `${FRAGMENT_ASSET_BASE}/${small ? PROFILE_SHARD.file240 : PROFILE_SHARD.file}`;
+
+/** the shard's polygon as a CSS clip-path (percent of its own box) */
+export function profileClipPath(): string {
+  return `polygon(${PROFILE_SHARD.polygon.map(([x, y]) => `${x}% ${y}%`).join(", ")})`;
 }
