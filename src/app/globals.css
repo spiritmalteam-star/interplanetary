@@ -7703,7 +7703,7 @@ html[data-perf="eco"] .gp-drift-slow {
   font-family: var(--font-literata), Georgia, serif;
 }
 .ob-root[data-worn="true"] { background: none; }
-.ob-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 18px; padding: 12px 18px 8px; }
+.ob-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 18px; padding: clamp(14px, 4.6cqw, 42px) clamp(18px, 5.4cqw, 52px) 8px; }
 .ob-title h3 { margin: 0; font-size: clamp(20px, 1rem + .9cqw, 27px); font-weight: 600; letter-spacing: .06em; line-height: 1.2; color: var(--ob-gold); text-wrap: balance; }
 .ob-title p { margin: 3px 0 0; font-size: 14px; line-height: 1.45; font-style: italic; color: var(--rm-ink-soft); max-width: 46rem; }
 .ob-key { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -7900,7 +7900,7 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
     linear-gradient(90deg, rgb(124 196 255 / .07) 1px, transparent 1px) 0 0 / 28px 28px;
 }
 .in-root .rm-chip[aria-checked="true"] { background: color-mix(in srgb, var(--in-copper) 34%, var(--rm-glass-hi)); border-color: color-mix(in srgb, var(--in-copper) 92%, #fff); box-shadow: 0 0 18px -4px var(--rm-glow), inset 0 1px 0 rgb(255 255 255 / .5); font-weight: 600; }
-.in-head { flex: none; padding: 12px 20px 8px; }
+.in-head { flex: none; padding: clamp(14px, 5cqw, 46px) clamp(20px, 6cqw, 56px) 8px; }
 .in-head h3 { margin: 0; font-size: clamp(20px, 1rem + .9cqw, 27px); font-weight: 600; letter-spacing: .08em; line-height: 1.2; color: var(--in-brass); text-wrap: balance; }
 .in-head p { margin: 3px 0 0; font-size: 14.5px; line-height: 1.45; font-style: italic; color: var(--in-ink-soft); max-width: 46rem; }
 .in-body { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }

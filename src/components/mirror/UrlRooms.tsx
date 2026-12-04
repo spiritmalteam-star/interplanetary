@@ -2,6 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { useMirror, type ToolTabKey } from "@/lib/mirror-store";
+import { useFragments } from "@/lib/mirror/fragment-store";
+import { FRAGMENTS, FRAGMENT_BY_ID } from "@/lib/mirror/fragments";
+import { wornKit } from "@/lib/mirror/crystal-ready";
 
 /* ------------------------------------------------------------------ */
 /*  THE REAL ADDRESS LAYER — "a real address for every room".          */
@@ -92,6 +95,28 @@ function urlForRoom(room: RoomName | null): string {
   return room ? `/?room=${room}` : "/";
 }
 
+/* THE CRYSTAL FOLLOWS THE ROOM — a room that has its own crystal world is entered THROUGH its
+   fragment, whichever door opened it: the mosaic, a refresh, a bookmark, the browser's Back, the
+   profile's "continue", a branch's "make a book". Without this a second door would land inside the
+   old tab interface. A tab with no crystal yet lays down a worn tab-fragment first; scope fragments
+   (the scope worlds) are never touched here. The rested surface (?fragments=0 / ?landing=1) keeps
+   the plain rooms. */
+function wearRoom(tab: ToolTabKey) {
+  const fs = useFragments.getState();
+  let rested = false;
+  try {
+    rested = /[?&](landing=(1|true|yes)|fragments=(0|false|off))(&|$)/.test(window.location.search);
+  } catch {
+    /* the address cannot be read: the fragments stand */
+  }
+  if (rested || !fs.enabled) return;
+  const cur = fs.active ? FRAGMENT_BY_ID[fs.active] : null;
+  if (cur && cur.entrance.kind === "tab" && cur.entrance.key === tab && wornKit(cur.id)) return;
+  const piece = FRAGMENTS.find((f) => f.entrance.kind === "tab" && f.entrance.key === tab && wornKit(f.id));
+  if (piece) fs.enter(piece.id, useMirror.getState().landingScope);
+  else if (cur && cur.entrance.kind === "tab") fs.release();
+}
+
 /* apply a room to the store — every door open to every visitor; the
    paid doors themselves ask for a passage when purchase or publish
    is the visitor's aim */
@@ -129,14 +154,19 @@ function openRoom(room: RoomName | null) {
       s.openWalletModal();
       return;
     case "workplace": {
-      s.openToolTab(s.lastMakerTab ?? "dreambook");
+      const tab = s.lastMakerTab ?? "dreambook";
+      wearRoom(tab);
+      s.openToolTab(tab);
       return;
     }
     default: {
       const tab = (Object.keys(TAB_ROOMS) as ToolTabKey[]).find(
         (k) => TAB_ROOMS[k] === room
       );
-      if (tab) s.openToolTab(tab);
+      if (tab) {
+        wearRoom(tab);
+        s.openToolTab(tab);
+      }
     }
   }
 }
@@ -167,6 +197,16 @@ export function UrlRooms() {
       const title = roomTitle(room);
       if (document.title !== title) document.title = title;
     }
+  }, []);
+
+  /* every door that opens a room stands in the same crystal: the subscription fires inside the
+     store's own set, so the fragment is worn in the same breath (no frame of the old interface) */
+  useEffect(() => {
+    const cur = useMirror.getState().activeToolTab;
+    if (cur) wearRoom(cur);
+    return useMirror.subscribe((state, prev) => {
+      if (state.activeToolTab && state.activeToolTab !== prev.activeToolTab) wearRoom(state.activeToolTab);
+    });
   }, []);
 
   /* THE HOUSE'S OWN SYNC — a room change writes its address (Back and

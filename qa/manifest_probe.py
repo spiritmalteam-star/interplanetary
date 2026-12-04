@@ -145,12 +145,12 @@ with sync_playwright() as p:
             pg.screenshot(path=f"{out}/{w}-4-plan.png")
 
         def persistence():
+            # a refresh lands INSIDE the crystal (the address carries the room; the fragment follows it) — never the old tab interface
             pg.reload(wait_until="domcontentloaded")
-            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
-            pg.wait_for_timeout(600)
-            pg.click('[data-testid="fragment-manifest"]', force=True)
-            pg.wait_for_selector('[data-testid="manifest-compass"]', timeout=20000)
+            pg.wait_for_selector('[data-testid="manifest-compass"]', timeout=45000)
             pg.wait_for_timeout(900)
+            r["reload_keeps_crystal"] = pg.locator('[data-testid="crystal-studio"]').count() == 1
+            r["reload_old_header_gone"] = pg.locator('[data-testid="tool-workspace"] [data-testid="workspace-tab"]').count() == 0
             r["restored_station"] = pg.get_attribute('[data-testid="manifest-compass"]', "data-station")
             r["restored_thread"] = pg.evaluate("(()=>{try{return JSON.parse(localStorage.getItem('mirror:room-manifest')||'[]').length}catch(e){return -1}})()")
             stone("plan")

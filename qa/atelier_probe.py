@@ -87,11 +87,11 @@ with sync_playwright() as p:
 
             # saved content: a LONG thread from the device's keep
             pg.evaluate("(v)=>window.localStorage.setItem('mirror:room-artx', JSON.stringify(v))", LONG)
+            # a refresh lands INSIDE the crystal (the address carries the room; the fragment follows it) — never the old tab interface
             pg.reload(wait_until="domcontentloaded")
-            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
-            pg.wait_for_timeout(500)
-            pg.click('[data-testid="fragment-artx"]', force=True)
-            pg.wait_for_selector('[data-testid="at-study"]', timeout=20000)
+            pg.wait_for_selector('[data-testid="at-study"]', timeout=45000)
+            r["reload_keeps_crystal"] = pg.locator('[data-testid="crystal-studio"]').count() == 1
+            r["reload_old_header_gone"] = pg.locator('[data-testid="tool-workspace"] [data-testid="workspace-tab"]').count() == 0
             pg.wait_for_timeout(700)
             r["long_studies"] = pg.locator('[data-testid="at-study"]').count()
             r["reading"] = pg.evaluate("(()=>{const p=document.querySelector('.at-line');const b=p.getBoundingClientRect();const s=document.querySelector('.at-scroll');return {measure:Math.round(b.width),font:parseFloat(getComputedStyle(p).fontSize),line:getComputedStyle(p).lineHeight,scrollable:s.scrollHeight>s.clientHeight+4}})()")
