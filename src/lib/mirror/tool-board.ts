@@ -134,10 +134,11 @@ const books = actions(["reader", "create-book", "library", "narration", "structu
 const aetherMusic = actions(["compose", "studio", "library", "player", "export"]);
 const invent = actions(["bench", "archive", "instruments", "fresh", "strike", "publish"]);
 const indream = actions(["planetary", "inner", "livinglight", "xenomedia", "multi", "interdimensional"]);
+const manifest = actions(["intention", "branches", "plan", "reflect"]);
 const interplanetary = actions(["civilizations", "worlds", "technology", "life", "systems", "discovery"]);
 
 /** tool number (1-based, as in the kit) → what it does. Missing = not shown. */
-export const BINDINGS: Partial<Record<KitId, Record<number, Binding>>> = { hyperx, quantum, codex, mirror, akashic, books, "aether-music": aetherMusic, interplanetary, invent, indream };
+export const BINDINGS: Partial<Record<KitId, Record<number, Binding>>> = { hyperx, quantum, codex, mirror, akashic, books, "aether-music": aetherMusic, interplanetary, invent, indream, manifest };
 
 export function bindingOf(kit: KitId, n: number): Binding | null {
   return BINDINGS[kit]?.[n] ?? null;

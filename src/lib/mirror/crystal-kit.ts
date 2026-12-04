@@ -37,7 +37,7 @@ export interface Kit {
   /** the tools are finished jewels (art is the piece itself; a tool is an action on the open workplace) */
   art?: boolean;
   /** how its jewels interlock with the working plate (art kits): a sanctuary, a library spine, a studio band */
-  arrange?: "flank" | "spine" | "band" | "orbit" | "lab" | "gallery";
+  arrange?: "flank" | "spine" | "band" | "orbit" | "lab" | "gallery" | "compass";
 }
 
 export const KITS: Record<KitId, Kit> = {
@@ -67,6 +67,7 @@ export const KITS: Record<KitId, Kit> = {
     theme: "amber emerald",
     plate: "Intention and choices",
     layout: "canvas",
+    arrange: "compass",
     crown: { w: 497, h: 256, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 507, h: 543 },

@@ -13,6 +13,7 @@ on:
       - 'qa/books_probe.py'
       - 'qa/akashic_probe.py'
       - 'qa/aether_probe.py'
+      - 'qa/manifest_probe.py'
       - 'qa/codex_probe.py'
       - 'src/components/landing/**'
       - 'src/app/api/codex-chat/**'
@@ -58,7 +59,7 @@ jobs:
         if: always()
         env:
           CRYSTAL_KITS: hyperx,quantum
-          CRYSTAL_ART_KITS: akashic:akashic,books:book-waver,aether-music:aether-melody
+          CRYSTAL_ART_KITS: akashic:akashic,books:book-waver,aether-music:aether-melody,manifest:manifest
         run: python qa/fragments_probe.py http://localhost:3000 captures/fragments
       - name: Entrance (the Mirror is the door)
         if: always()
@@ -81,6 +82,9 @@ jobs:
       - name: Aether (composition, weaving held open, library, playing, lyrics, details, Ethermix — saved tracks, engines mocked)
         if: always()
         run: python qa/aether_probe.py http://localhost:3000 captures/aether
+      - name: Manifest (compass — intention, branches, action with ticked steps, reflection, hall, quiet error, fresh — /api/mirror-os mocked)
+        if: always()
+        run: python qa/manifest_probe.py http://localhost:3000 captures/manifest
       - name: Codex (speak with a civilization, triptych)
         if: always()
         run: python qa/codex_probe.py http://localhost:3000 captures/codex

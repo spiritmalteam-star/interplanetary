@@ -222,7 +222,7 @@ export const WORKSPACES: Record<ToolTabKey, WorkspaceDefinition> = {
     icon: Sparkles,
     theme: { accent: "#be185d" },
     loader: () =>
-      import("@/components/mirror/SimpleMirrorRoom").then((m) => ({
+      import("@/components/mirror/manifest/ManifestCompass").then((m) => ({
         default: m.ManifestRoom as ComponentType,
       })),
     capabilities: ["mirror-conversation", "intention-shaping", "thread-memory"],
