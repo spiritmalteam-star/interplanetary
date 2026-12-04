@@ -1254,7 +1254,7 @@ function BareFloorDoors({
   }, [draw, doorState.doors, stopChargeLoop]);
 
   return (
-    <div className="pointer-events-none flex w-[min(600px,94%)] flex-col items-center gap-2">
+    <div className="floor-doors-block pointer-events-none flex w-[min(600px,94%)] flex-col items-center gap-2">
       <div
         className="floor-doors nice-scroll flex flex-wrap content-start items-center justify-center gap-2 overflow-y-auto px-5"
         style={{

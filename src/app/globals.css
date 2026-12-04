@@ -7307,3 +7307,4 @@ html[data-perf="eco"] .gp-drift-slow {
   .cs-win .cw-panel__head { display: flex; flex-direction: column; align-items: stretch; padding: 8px 12px 4px; }
   .cs-win .cw-panel__body { padding: 4px 12px 10px; }
 }
+@container cs (max-width: 460px) { .cs-win .floor-doors-block { margin-bottom: 56px; } }
