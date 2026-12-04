@@ -45,3 +45,14 @@ The outside mosaic is never touched. Kits are enabled one at a time via `CRYSTAL
 
 ## Deployment gate
 Vercel free daily limit (402) blocks deployment. When it resets: deploy 51e11290 once, verify READY and the `www.reflectme.space` alias, hand the link to the founder, wait for approval.
+
+## Approved by the founder (2026-12-04 16:08, Europe/Tirane)
+The plan is approved, with these principles (they override anything above that reads as a limitation):
+1. **Creative authenticity.** The four variants are technical foundations only. Each category gets its own composition, crystalline geometry, atmosphere and interaction. Supplied designs may be improved.
+2. **Books and Akashic.** Generous reading space, comfortable typography, immersive exploration. The crystal frames; it never distracts.
+3. **Gathering and My Space.** Keep their existing entrances and navigation (not relocated into the Chamber). Each gets its own crystalline interior: social collaboration for Gathering, personal identity for My Space.
+4. **Preserve functionality.** Remove obsolete visuals, never working capabilities. Every existing service finds a place in the new design.
+5. **Optical coherence.** Use the transparent PNG overlays extensively so content is seen through a living crystal. Interiors stay clean and luminous: no excess particles, dots or animations.
+6. **Performance and accessibility.** Native touch, readable translations, fast responses, stable scrolling, low resource use.
+7. **Deployment discipline.** Branch stays local; no pushes or deployments. After the Vercel limit resets: deploy verified HyperX (51e11290) first, founder tests it personally, and only after his approval does the consolidated rollout begin.
+The outside mosaic is preserved completely.
