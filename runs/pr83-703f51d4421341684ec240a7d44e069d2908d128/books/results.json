@@ -1,0 +1,337 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   "create-book",
+   "library"
+  ],
+  "atelier": {
+   "fill": [
+    95,
+    88
+   ],
+   "stage": "atelier"
+  },
+  "atelier_targets": [],
+  "h_scroll": false,
+  "binding_targets": [],
+  "weaving": {
+   "fill": [
+    95,
+    88
+   ],
+   "stage": "weaving"
+  },
+  "weaving_targets": [],
+  "h_scroll_weaving": false,
+  "cancel_sheet_is_dialog": 1,
+  "loom_calls": 1,
+  "library_volumes": 2,
+  "library": {
+   "fill": [
+    95,
+    88
+   ],
+   "stage": "library"
+  },
+  "library_targets": [],
+  "h_scroll_library": false,
+  "reader": {
+   "fill": [
+    95,
+    89
+   ],
+   "stage": "reading"
+  },
+  "reader_targets": [],
+  "h_scroll_reader": false,
+  "reading_measure": {
+   "pageW": 295,
+   "pageH": 324,
+   "roomW": 319,
+   "roomH": 600,
+   "shareW": 92,
+   "font": 17.5,
+   "charsPerLine": 28
+  },
+  "narration_player": true,
+  "tts_calls": 1,
+  "toc_in_dialog": true,
+  "toc_rows": 10,
+  "appearance_in_dialog": 1,
+  "end_text": null,
+  "error": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"dream-more\\\"]\")\n    - locator resolved to <button type=\"button\" id=\"radix-_r_2u_\" data-state=\"closed\" title=\"More options\" aria-haspopup=\"menu\" aria-expanded=\"false\" data-testid=\"dream-more\" aria-label=\"More options\" data-slot=\"dropdown-menu-trigger\" class=\"focus-glow flex size-8 items-center justify-center round",
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   "create-book",
+   "library"
+  ],
+  "atelier": {
+   "fill": [
+    95,
+    89
+   ],
+   "stage": "atelier"
+  },
+  "atelier_targets": [],
+  "h_scroll": false,
+  "binding_targets": [],
+  "weaving": {
+   "fill": [
+    95,
+    89
+   ],
+   "stage": "weaving"
+  },
+  "weaving_targets": [],
+  "h_scroll_weaving": false,
+  "cancel_sheet_is_dialog": 1,
+  "loom_calls": 1,
+  "library_volumes": 2,
+  "library": {
+   "fill": [
+    95,
+    89
+   ],
+   "stage": "library"
+  },
+  "library_targets": [],
+  "h_scroll_library": false,
+  "reader": {
+   "fill": [
+    95,
+    90
+   ],
+   "stage": "reading"
+  },
+  "reader_targets": [],
+  "h_scroll_reader": false,
+  "reading_measure": {
+   "pageW": 576,
+   "pageH": 463,
+   "roomW": 640,
+   "roomH": 664,
+   "shareW": 90,
+   "font": 17.5,
+   "charsPerLine": 56
+  },
+  "narration_player": true,
+  "tts_calls": 1,
+  "toc_in_dialog": true,
+  "toc_rows": 10,
+  "appearance_in_dialog": 1,
+  "end_text": null,
+  "error": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"dream-more\\\"]\")\n    - locator resolved to <button type=\"button\" id=\"radix-_r_25_\" data-state=\"closed\" title=\"More options\" aria-haspopup=\"menu\" aria-expanded=\"false\" data-testid=\"dream-more\" aria-label=\"More options\" data-slot=\"dropdown-menu-trigger\" class=\"focus-glow flex size-8 items-center justify-center round",
+  "page_errors": []
+ },
+ {
+  "w": 1100,
+  "h": 700,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   "create-book",
+   "library"
+  ],
+  "atelier": {
+   "fill": [
+    95,
+    90
+   ],
+   "stage": "atelier"
+  },
+  "atelier_targets": [],
+  "h_scroll": false,
+  "binding_targets": [],
+  "weaving": {
+   "fill": [
+    95,
+    90
+   ],
+   "stage": "weaving"
+  },
+  "weaving_targets": [],
+  "h_scroll_weaving": false,
+  "cancel_sheet_is_dialog": 1,
+  "loom_calls": 1,
+  "library_volumes": 2,
+  "library": {
+   "fill": [
+    95,
+    90
+   ],
+   "stage": "library"
+  },
+  "library_targets": [],
+  "h_scroll_library": false,
+  "reader": {
+   "fill": [
+    95,
+    90
+   ],
+   "stage": "reading"
+  },
+  "reader_targets": [],
+  "h_scroll_reader": false,
+  "reading_measure": {
+   "pageW": 640,
+   "pageH": 313,
+   "roomW": 823,
+   "roomH": 511,
+   "shareW": 78,
+   "font": 17.5,
+   "charsPerLine": 64
+  },
+  "narration_player": true,
+  "tts_calls": 1,
+  "toc_in_dialog": true,
+  "toc_rows": 10,
+  "appearance_in_dialog": 1,
+  "end_text": null,
+  "error": "Page.click: Element is not visible\nCall log:\n  - waiting for locator(\"[data-testid=\\\"dream-more\\\"]\")\n    - locator resolved to <button type=\"button\" id=\"radix-_r_2q_\" data-state=\"closed\" title=\"More options\" aria-haspopup=\"menu\" aria-expanded=\"false\" data-testid=\"dream-more\" aria-label=\"More options\" data-slot=\"dropdown-menu-trigger\" class=\"focus-glow flex size-8 items-center justify-center rounde",
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   "create-book",
+   "library"
+  ],
+  "atelier": {
+   "fill": [
+    95,
+    92
+   ],
+   "stage": "atelier"
+  },
+  "atelier_targets": [],
+  "h_scroll": false,
+  "binding_targets": [],
+  "weaving": {
+   "fill": [
+    95,
+    92
+   ],
+   "stage": "weaving"
+  },
+  "weaving_targets": [],
+  "h_scroll_weaving": false,
+  "cancel_sheet_is_dialog": 1,
+  "loom_calls": 1,
+  "library_volumes": 2,
+  "library": {
+   "fill": [
+    95,
+    92
+   ],
+   "stage": "library"
+  },
+  "library_targets": [],
+  "h_scroll_library": false,
+  "reader": {
+   "fill": [
+    95,
+    92
+   ],
+   "stage": "reading"
+  },
+  "reader_targets": [],
+  "h_scroll_reader": false,
+  "reading_measure": {
+   "pageW": 640,
+   "pageH": 499,
+   "roomW": 1104,
+   "roomH": 700,
+   "shareW": 58,
+   "font": 17.5,
+   "charsPerLine": 64
+  },
+  "narration_player": true,
+  "tts_calls": 1,
+  "toc_in_dialog": true,
+  "toc_rows": 10,
+  "appearance_in_dialog": 1,
+  "end_text": null,
+  "error": "Page.click: Element is not visible\nCall log:\n  - waiting for locator(\"[data-testid=\\\"dream-more\\\"]\")\n    - locator resolved to <button type=\"button\" id=\"radix-_r_2o_\" data-state=\"closed\" title=\"More options\" aria-haspopup=\"menu\" aria-expanded=\"false\" data-testid=\"dream-more\" aria-label=\"More options\" data-slot=\"dropdown-menu-trigger\" class=\"focus-glow flex size-8 items-center justify-center rounde",
+  "page_errors": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   "create-book",
+   "library"
+  ],
+  "atelier": {
+   "fill": [
+    95,
+    93
+   ],
+   "stage": "atelier"
+  },
+  "atelier_targets": [],
+  "h_scroll": false,
+  "binding_targets": [],
+  "weaving": {
+   "fill": [
+    95,
+    93
+   ],
+   "stage": "weaving"
+  },
+  "weaving_targets": [],
+  "h_scroll_weaving": false,
+  "cancel_sheet_is_dialog": 1,
+  "loom_calls": 1,
+  "library_volumes": 2,
+  "library": {
+   "fill": [
+    95,
+    93
+   ],
+   "stage": "library"
+  },
+  "library_targets": [],
+  "h_scroll_library": false,
+  "reader": {
+   "fill": [
+    95,
+    93
+   ],
+   "stage": "reading"
+  },
+  "reader_targets": [],
+  "h_scroll_reader": false,
+  "reading_measure": {
+   "pageW": 640,
+   "pageH": 673,
+   "roomW": 1525,
+   "roomH": 874,
+   "shareW": 42,
+   "font": 17.5,
+   "charsPerLine": 64
+  },
+  "narration_player": true,
+  "tts_calls": 1,
+  "toc_in_dialog": true,
+  "toc_rows": 10,
+  "appearance_in_dialog": 1,
+  "end_text": null,
+  "error": "Page.click: Element is not visible\nCall log:\n  - waiting for locator(\"[data-testid=\\\"dream-more\\\"]\")\n    - locator resolved to <button type=\"button\" id=\"radix-_r_3g_\" data-state=\"closed\" title=\"More options\" aria-haspopup=\"menu\" aria-expanded=\"false\" data-testid=\"dream-more\" aria-label=\"More options\" data-slot=\"dropdown-menu-trigger\" class=\"focus-glow flex size-8 items-center justify-center rounde",
+  "page_errors": []
+ }
+]
