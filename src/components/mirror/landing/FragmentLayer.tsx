@@ -18,7 +18,6 @@ import {
 } from "@/lib/mirror/fragments";
 import { useT } from "@/lib/i18n";
 import { CrystalOverlayToggle, ScopeExit } from "./CrystalChrome";
-import WorkspaceRail from "./WorkspaceRail";
 import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
 
 /* THE MIRROR'S FRAGMENTS — one crystal, fourteen pieces.
@@ -269,7 +268,6 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
             <span className="text-[13px] tracking-[0.14em]" style={{ color: frag.accent }}>{t(frag.label)}</span>
             <span className="text-[11px] opacity-70">{t(frag.alt)}</span>
           </div>
-          <WorkspaceRail fragmentId={frag.id} accent={frag.accent} crystal={wornView === "crystal"} />
           <div className="absolute left-1.5 right-1.5 top-1 z-[7] flex items-center gap-1.5">
             <div data-testid="fragment-back" className="min-w-0">
               <ScopeExit label={t(frag.label)} onExit={back} color={frag.accent} compact />
