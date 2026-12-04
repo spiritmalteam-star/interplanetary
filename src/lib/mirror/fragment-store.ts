@@ -18,6 +18,8 @@ interface FragmentState {
   closeMosaic: () => void;
   enter: (id: FragmentId, priorScope: string | null) => void;
   leave: () => void;
+  /** the scope was left by ordinary navigation: take the piece off, leave the mosaic shut */
+  release: () => void;
 }
 
 export const useFragments = create<FragmentState>((set) => ({
@@ -49,4 +51,5 @@ export const useFragments = create<FragmentState>((set) => ({
   closeMosaic: () => set({ open: false }),
   enter: (id, priorScope) => set({ active: id, open: false, prior: { scope: priorScope } }),
   leave: () => set({ active: null, open: true }),
+  release: () => set({ active: null }),
 }));

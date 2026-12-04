@@ -7170,3 +7170,141 @@ html[data-perf="eco"] .gp-drift-slow {
 @keyframes facetIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
 .frag-facet{animation:facetIn 160ms cubic-bezier(.2,.7,.2,1) both}
 @media(prefers-reduced-motion:reduce){.frag-facet{animation:none}}
+
+/* ---- the crystal studio: one workplace, one crystal ------------------- */
+.cs-root { position: absolute; inset: 0; margin: auto; }
+.cs-frame { position: absolute; inset: 0; container: cs / size; }
+.cs-frame[data-kit] {
+  --cs-ink: color-mix(in srgb, var(--cs-accent) 42%, var(--foreground));
+  --cs-ground: color-mix(in srgb, var(--cs-accent) 5%, var(--background));
+  --cs-cut-r: 14px;
+}
+.cs-area { position: absolute; inset: 0; }
+.cs-frame[data-kit] .cs-area { top: 48px; left: 4px; right: 4px; bottom: 4px; }
+.cs-item { position: absolute; transform-origin: 50% 50%; }
+.cs-frame[data-kit] .cs-item { transition: left .6s cubic-bezier(.2,.8,.2,1), top .6s cubic-bezier(.2,.8,.2,1), width .6s cubic-bezier(.2,.8,.2,1), height .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1), opacity .4s; }
+.cs-sat, .cs-pl__scene, .cs-pl__rim { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+.cs-sat { transition: opacity .35s; }
+.cs-sat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; -webkit-user-drag: none; }
+.cs-sat__scene { position: absolute; inset: 0; background-size: 100% 100%; opacity: .92; }
+.cs-sat__label { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); width: max-content; max-width: 100%; padding: 8px 12px; text-align: center; font-family: var(--font-serif, Georgia, "Times New Roman", serif); font-weight: 600; letter-spacing: .06em; line-height: 1.15; color: #fff; text-shadow: 0 1px 2px rgb(8 4 24 / .9), 0 0 14px rgb(8 4 24 / .75); background: radial-gradient(closest-side, rgb(14 8 34 / .55), transparent); white-space: normal; overflow-wrap: normal; word-break: keep-all; hyphens: none; text-wrap: balance; }
+.cs-item[data-primary="true"] .cs-sat { opacity: 0; }
+.cs-pl__scene { background-size: cover; background-position: center; opacity: 0; transition: opacity .4s; }
+.cs-pl__rim { z-index: 4; border-style: solid; border-image-repeat: stretch; border-image-outset: 0; opacity: 0; transition: opacity .4s; }
+.cs-item[data-primary="true"] .cs-pl__scene { opacity: .3; }
+.cs-item[data-primary="true"] .cs-pl__rim { opacity: 1; }
+.cs-frame:not([data-kit]) .cs-pl__scene, .cs-frame:not([data-kit]) .cs-pl__rim { display: none; }
+.cs-hit { position: absolute; inset: 0; z-index: 3; border: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cs-hit:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: -4px; background: color-mix(in srgb, var(--cs-accent) 14%, transparent); }
+.cs-win { position: absolute; display: none; flex-direction: column; min-height: 0; color: var(--foreground); }
+.cs-win[data-open="true"] { display: flex; z-index: 2; padding: var(--py, 0px) var(--px, 0px) var(--pb, var(--py, 0px)); background: color-mix(in srgb, var(--cs-ground) 44%, transparent); animation: cw-in .35s cubic-bezier(.2,.8,.2,1); }
+/* item 0 keeps the chamber mounted even while a tool holds the plate */
+.cs-item:first-child .cs-win:not([data-open="true"]) { display: flex; visibility: hidden; pointer-events: none; inset: 0; }
+.cs-win[data-bare="true"] { display: flex; inset: 0; padding: 0; clip-path: none; background: transparent; animation: none; }
+.cs-wh { flex: none; display: flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 10px; }
+.cs-wh { gap: 8px; }
+.cs-wh h2 { margin: 0; flex: 0 1 auto; text-align: center; min-width: 0; font-size: 14px; font-weight: 500; letter-spacing: .14em; color: var(--cs-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-wh__hands { display: flex; gap: 6px; }
+.cs-room { position: relative; flex: 1; min-height: 0; }
+.cs-win[data-bare="true"] .cs-room { position: absolute; inset: 0; }
+.cs-room[data-covered="true"] { visibility: hidden; }
+.cs-hand { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--cs-accent) 50%, transparent); background: color-mix(in srgb, var(--background) 82%, transparent); color: var(--cs-ink); }
+.cs-hand svg { width: 18px; height: 18px; }
+.cs-hand[aria-pressed="true"] { background: color-mix(in srgb, var(--cs-accent) 22%, var(--background)); }
+.cs-hand:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .cs-frame[data-kit] .cs-item, .cs-sat, .cs-pl__scene, .cs-pl__rim { transition: none; } .cs-win[data-open="true"] { animation: none; } }
+
+/* the tool plate (a tool's working surface) */
+.cs-win .cw-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; color: var(--foreground); }
+@keyframes cw-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.cw-panel__head { padding: 14px 18px 8px; display: grid; gap: 6px; }
+.cw-panel__title { display: flex; align-items: center; gap: 10px; }
+.cw-panel__title h3 { margin: 0; font-size: 16px; letter-spacing: .12em; color: var(--cs-ink); flex: 1; min-width: 0; }
+.cw-close { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--foreground) 25%, transparent); background: transparent; color: inherit; font-size: 13px; }
+.cw-panel__head p { font-size: 13px; opacity: .8; margin: 0; }
+.cw-q { display: grid; gap: 3px; font-size: 12px; }
+.cw-q textarea { resize: none; border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent); background: color-mix(in srgb, var(--background) 70%, transparent); color: inherit; border-radius: 8px; padding: 8px 10px; font-size: 16px; }
+.cw-tabs { display: none; gap: 6px; }
+.cw-tabs button { flex: 1; min-height: 44px; font-size: 13px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent); background: transparent; color: inherit; }
+.cw-tabs button[aria-selected="true"] { border-color: var(--cs-accent); color: var(--cs-ink); }
+.cw-panel__body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; padding: 4px 18px 16px; overflow: hidden; }
+.cw-work, .cw-side { overflow-y: auto; min-height: 0; display: grid; align-content: start; gap: 10px; }
+.cw-side { border-left: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent); padding-left: 12px; }
+.cw-side h4 { font-size: 12px; letter-spacing: .1em; margin: 0; opacity: .8; }
+.cw-side ul, .cw-run-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cw-run { justify-self: start; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--cs-accent); background: color-mix(in srgb, var(--cs-accent) 18%, transparent); color: inherit; font-size: 14px; }
+.cw-run:disabled { opacity: .5; }
+.cw-note { font-size: 13px; opacity: .75; margin: 0; }
+.cw-run-card { display: grid; gap: 8px; padding: 10px; border-radius: 10px; background: color-mix(in srgb, var(--foreground) 5%, transparent); }
+.cw-finding, .cw-carried { display: grid; gap: 6px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--background) 60%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent); }
+.cw-finding p, .cw-carried p, .cw-answer { margin: 0; font-size: 15px; line-height: 1.55; white-space: pre-wrap; }
+.cw-tag { justify-self: start; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.cw-tag--established { color: #2f9e6e; } .cw-tag--uncertain { color: #b8860b; } .cw-tag--speculative { color: #7c5cd6; } .cw-tag--other { color: var(--cs-ink); }
+.cw-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cw-btn { min-height: 44px; font-size: 13px; padding: 0 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--foreground) 25%, transparent); background: transparent; color: inherit; }
+.cw-btn[aria-pressed="true"] { border-color: var(--cs-accent); color: var(--cs-ink); }
+.cw-btn--quiet { justify-self: start; opacity: .7; border-color: transparent; }
+.cw-trail pre { white-space: pre-wrap; font-size: 13px; max-height: 40vh; overflow: auto; margin: 0 0 8px; padding: 10px; border-radius: 8px; background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+@container cs (max-width: 767px) {
+  .cw-tabs { display: flex; }
+  .cw-panel__body { grid-template-columns: minmax(0, 1fr); padding: 4px 12px 12px; }
+  .cw-panel__head { padding: 12px 12px 6px; }
+  .cw-side { border-left: 0; padding-left: 0; }
+  .cw-side[data-hidden="true"], .cw-work[data-hidden="true"] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cw-panel { animation: none; } }
+
+/* the crystal is an optical surface over the transmission: the old rectangular
+   window (fill, border, shadow, washes) gives way; their work stays. */
+.lens-frame[data-crystal="on"] { background: transparent; border-color: transparent; box-shadow: none; }
+.lens-frame[data-crystal="on"] > div[aria-hidden="true"]:not(.cs-root) { display: none; }
+.cs-win[data-open="true"] .paper-grain::after { display: none; }
+.cs-win .cw-panel__title h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* the old chat box's own wall and frame stand down inside the crystal */
+.cs-win .canopy-panel { background: transparent; border-color: transparent !important; box-shadow: none; max-width: none; border-radius: 0; }
+.cs-win .cs-wide { max-width: none; }
+.cs-win .cs-zoomwrap { padding: 0; }
+.cs-win .canopy-veil { background: transparent; }
+.cs-win .cs-room { overflow: hidden; }
+
+/* ---- inside the crystal the old room is a transmission, not a box ------ */
+.cs-win [class*="bg-background/"], .cs-win header, .cs-win footer { background-color: transparent !important; }
+.cs-win .realm-crystal { background: none !important; }
+.cs-win [class*="animate-drift"] { display: none; }
+/* native touch: reading, selecting, scrolling belong to the visitor (the docked page-yield stands down) */
+.lens-docked .cs-win, .cs-win { pointer-events: auto; }
+.lens-docked .cs-win [data-chat-yield], .cs-win [data-chat-yield] { pointer-events: auto; }
+.lens-docked .cs-win [data-chat-yield] p, .lens-docked .cs-win [data-chat-yield] h1, .lens-docked .cs-win [data-chat-yield] h2, .lens-docked .cs-win [data-chat-yield] h3, .lens-docked .cs-win [data-chat-yield] h4, .lens-docked .cs-win [data-chat-yield] h5, .lens-docked .cs-win [data-chat-yield] h6, .lens-docked .cs-win [data-chat-yield] blockquote, .lens-docked .cs-win p, .lens-docked .cs-win blockquote { pointer-events: auto; }
+.cs-win .cs-zoomwrap { pointer-events: auto; }
+/* a finger gets 44px */
+@media (pointer: coarse) {
+  .cs-win button[class*="size-7"], .cs-win button[class*="size-8"] { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .cs-win [data-testid="landing-suggestion"] { min-height: 44px; }
+}
+/* narrow crystal: the whisper line takes its own row, the hands stand beneath it */
+@container cs (max-width: 460px) {
+  .cs-win .composer-shell { flex-wrap: wrap; justify-content: space-between; }
+  .cs-win .composer-shell > div.flex-col { flex: 1 1 100%; order: -1; }
+}
+.cs-win .composer-shell { max-width: none; }
+.cs-win [class*="h-[85vh]"], .cs-win [class*="h-[75vh]"], .cs-win [class*="h-64"][class*="w-72"] { display: none; }
+
+@media (pointer: coarse) {
+  .cs-win button, .cs-win [role="button"], .cs-win select, .cs-win a[href] { min-height: 44px; min-width: 44px; }
+}
+@media (pointer: coarse) { .cs-win textarea, .cs-win input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; } }
+@container cs (max-width: 460px) {
+  .cs-win .cw-panel__head { padding: 6px 4px 4px; }
+  .cs-win .cw-panel__title { justify-content: flex-end; }
+  .cs-win .cw-panel__body { padding: 4px 4px 8px; }
+}
+@container cs (max-width: 460px) {
+  .cs-win .composer-shell { flex-wrap: wrap; }
+  .cs-win .composer-shell > textarea { order: -1; flex: 1 1 100%; width: 100%; }
+  .cs-win .floor-doors { max-height: calc(var(--app-h, 506px) - 356px) !important; }
+}
+@container cs (max-width: 460px) {
+  .cs-win .cw-panel__head { display: flex; flex-direction: column; align-items: stretch; padding: 8px 12px 4px; }
+  .cs-win .cw-panel__body { padding: 4px 12px 10px; }
+}
+@container cs (max-width: 460px) { .cs-win .floor-doors-block { margin-bottom: 56px; } }

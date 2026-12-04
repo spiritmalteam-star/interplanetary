@@ -1,5 +1,6 @@
 "use client";
 
+import { useLandingBridge } from "@/lib/mirror/landing-bridge";
 import { useTheme } from "next-themes";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -1253,9 +1254,9 @@ function BareFloorDoors({
   }, [draw, doorState.doors, stopChargeLoop]);
 
   return (
-    <div className="pointer-events-none flex w-[min(600px,94%)] flex-col items-center gap-2">
+    <div className="floor-doors-block pointer-events-none flex w-[min(600px,94%)] flex-col items-center gap-2">
       <div
-        className="nice-scroll flex flex-wrap content-start items-center justify-center gap-2 overflow-y-auto px-5"
+        className="floor-doors nice-scroll flex flex-wrap content-start items-center justify-center gap-2 overflow-y-auto px-5"
         style={{
           /* the doors' own sky — capped against the chamber's height
              (--app-h) so the five doors and the little hand beneath
@@ -4813,6 +4814,29 @@ export function BranchCanopy({
     sendFromPanelRef.current = sendFromPanel;
   }, [sendFromPanel]);
 
+  /* THE WORKSPACE'S WINDOW ONTO THIS CONVERSATION — the landing chat
+     publishes its turns (read-only) and one hand to speak with, so the
+     crystal workspace around it works inside the very same thread. */
+  useEffect(() => {
+    if (!realm) return;
+    useLandingBridge.getState().publish({
+      scope: landingScope,
+      busy: landingBusy,
+      turns: landingThread.map((turn) => ({
+        q: turn.q,
+        a: turn.a,
+        loading: turn.loading,
+        failed: turn.failed,
+        errMessage: turn.errMessage,
+      })),
+    });
+  }, [realm, landingScope, landingBusy, landingThread]);
+  useEffect(() => {
+    if (!realm) return;
+    useLandingBridge.getState().setSpeak((text: string) => sendFromPanelRef.current?.(text, null));
+    return () => useLandingBridge.getState().setSpeak(null);
+  }, [realm]);
+
   /* the trail's own touch — RETURN to a previous branch: the walk
      session kept the room's transmission, so one touch re-opens that
      very room with its own words standing in it. A room the walk no
@@ -5856,7 +5880,7 @@ export function BranchCanopy({
       >
         <div
           className={cn(
-            "mx-auto flex w-full max-w-[760px] items-center gap-1 sm:gap-1.5",
+            "cs-wide mx-auto flex w-full max-w-[760px] items-center gap-1 sm:gap-1.5",
             /* THE CROWN'S SHARED BREATH — while the live channel streams
                the crown's own row carries pm-live, and every round
                button's halo (pm-breath) breathes in one synchronized
@@ -6905,7 +6929,7 @@ export function BranchCanopy({
             button inside the room; one touch continues the walk
             without ever leaving */}
         {zoom && (
-          <div className="pointer-events-none absolute inset-0 z-30 flex justify-center p-1 sm:p-2.5">
+          <div className="cs-zoomwrap pointer-events-none absolute inset-0 z-30 flex justify-center p-1 sm:p-2.5">
             <section
               ref={zoomSectionRef}
               data-testid={`${testIdPrefix}-zoom`}
@@ -7208,7 +7232,7 @@ export function BranchCanopy({
                   WebkitOverflowScrolling: "touch",
                 }}
               >
-                <div key={zoom.q} className="room-swap mx-auto max-w-[720px]">
+                <div key={zoom.q} className="room-swap cs-wide mx-auto max-w-[720px]">
                   {/* THE FIELD'S OWN TURN — the realm room now speaks the
                       visitor's own question too (the old realm room hid
                       it entirely — only the answer stood): the question
