@@ -20,7 +20,7 @@ import {
 import { useT } from "@/lib/i18n";
 import { CrystalOverlayToggle, ScopeExit } from "./CrystalChrome";
 import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
-import { FRAGMENT_KIT } from "@/lib/mirror/crystal-kit";
+import { wornKit } from "@/lib/mirror/crystal-ready";
 
 /* THE MIRROR'S FRAGMENTS — one crystal, fourteen pieces.
 
@@ -34,7 +34,7 @@ import { FRAGMENT_KIT } from "@/lib/mirror/crystal-kit";
 const ZOOM_MS = 560;
 
 /** pieces that wear a kit and are entered by a landing scope (the Mirror's own default scope is not one) */
-const ADOPTED: readonly FragmentId[] = ["hyperx", "quantum", "interplanetary", "artx"];
+const ADOPTED: readonly FragmentId[] = ["hyperx"];
 
 export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () => void; onMinimize?: () => void }) {
   const t = useT();
@@ -168,7 +168,7 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
   const frag = active ? FRAGMENT_BY_ID[active] : null;
   /* a piece with its own kit wears the studio instead of the old art:
      no picture over the window, no wash, no crest — only the way back */
-  const kitted = frag ? Boolean(FRAGMENT_KIT[frag.id]) : false;
+  const kitted = frag ? Boolean(wornKit(frag.id)) : false;
 
   return (
     <>
