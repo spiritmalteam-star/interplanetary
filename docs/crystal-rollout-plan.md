@@ -73,3 +73,12 @@ Source: four zips (HyperX/Mirror/Manifest/Scopes; Akashic/Art/Books/Codex/InDrea
 2. **Fusion: use the previous fusion structure we already have** (the existing HyperX nine-lens fusion, `HyperXFusion.tsx`), wearing the supplied Fusion art. No new backend. Desktop only (>= 1200px, fine pointer) as the pack specifies. System has no existing structure, so it waits.
 3. **Heal, Evolve Med, Particle X, Art are separate categories**, each with its own fragmentation, design, use and function. Each is bound to its current workspace (HealX, EvolveMed, ParticleX, ArtX/InDream) as its working core and keeps its own distinct geometry; they are not folded into other kits.
 4. **Hover acoustic:** fragments inside a workplace whisper in that workplace's own voice, distinct from the main mirror's shared glass (69161068).
+
+### Founder direction (2026-12-04 19:02)
+- **Acoustic:** the main mosaic keeps its original glass sound. Inside each category, hovering fragments gives a subtle, short, non-disruptive variation tied to its atmosphere, always under the existing sound preference. Voices exist for: Invent (metallic lab), Aether (harp), Heal (soft botanical), Quantum and Particle X (distinct electronic/crystalline), Books and Akashic (warm spacious library), Art (delicate artistic), Manifest (immersive simulation-like shimmer), Evolve Med, System, Mirror, Scopes, Codex, Gathering, My Space.
+- **Fusion:** the existing nine-lens HyperX Fusion (`HyperXFusion.tsx`) is mounted in the new giant desktop Fusion fragment with its intelligence and function untouched.
+- **System:** a new desktop workspace, specified in `system-workspace-spec.md`; inactive until its real mechanism is built and verified. HyperX (discover/challenge), Fusion (connect/synthesise), System (analyse/model/improve organisations) stay distinct.
+- **Sovereignty:** HealX, EvolveMed, ParticleX, Quantum, ArtX and InDream are independent categories with their own identity, geometry, tools, intelligence and purpose. HyperX supplies the technical mechanism only; no recoloured copies.
+- **Profile** top-left is the approved exception to the untouched mosaic.
+- **Preserve** the latest Book engine, the Invisible Guardian and all working functionality.
+- **Delivery:** continue locally, consolidate, one coordinated push for verification when the next milestone is ready.

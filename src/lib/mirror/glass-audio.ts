@@ -132,10 +132,16 @@ export const KIT_VOICE: Record<string, KitVoice> = {
   indream: { root: 523.25, scale: LYDIAN, partials: AIR, decay: 2.2, gain: 0.8 }, /* moonlit dream */
   "aether-music": { root: 392.0, scale: PENT, partials: HARP, decay: 1.8, gain: 1 }, /* harp palace */
   mirror: { root: 392.0, scale: PENT, partials: GLASS, decay: 1.4, gain: 0.95 }, /* pearl lotus */
-  manifest: { root: 349.23, scale: LYDIAN, partials: HARP, decay: 1.2, gain: 0.95 }, /* rising path gates */
+  manifest: { root: 349.23, scale: LYDIAN, partials: [[1, 1, 0.9], [1.005, 0.7, 0.9], [2, 0.2, 0.6], [4.02, 0.08, 0.4]], decay: 1.1, gain: 0.85 }, /* immersive simulation-like: a slightly detuned shimmering pair */
   scopes: { root: 466.16, scale: PENT, partials: GLASS, decay: 1.5, gain: 0.9 }, /* observatory lenses */
   codex: { root: 311.13, scale: MINOR_PENT, partials: GLASS, decay: 1.6, gain: 0.9 }, /* emerald worlds */
   gathering: { root: 293.66, scale: PENT, partials: WARM, decay: 1.5, gain: 0.9 }, /* circular garden */
+  /* categories with their own kit art arriving in the Visual Evolution packs (voices ready, gated with their fragments) */
+  heal: { root: 349.23, scale: PENT, partials: [[1, 1, 1], [2, 0.12, 0.9], [3, 0.04, 0.6]], decay: 2.0, gain: 0.75 }, /* botanical: soft, natural, near-pure */
+  "particle-x": { root: 698.46, scale: MINOR_PENT, partials: [[1, 1, 0.5], [2.99, 0.38, 0.35], [5.01, 0.2, 0.25], [8.3, 0.08, 0.2]], decay: 0.6, gain: 0.8 }, /* electronic, crystalline, short */
+  "evolve-med": { root: 659.25, scale: LYDIAN, partials: [[1, 1, 0.8], [2, 0.14, 0.6]], decay: 1.0, gain: 0.8 }, /* clean clinical bell */
+  art: { root: 440.0, scale: LYDIAN, partials: [[1, 1, 1], [2, 0.3, 0.8], [2.7, 0.1, 0.5]], decay: 1.6, gain: 0.8 }, /* delicate artistic resonance */
+  system: { root: 246.94, scale: PENT, partials: WARM, decay: 1.4, gain: 0.8 }, /* grounded, neutral */
   "my-space": { root: 349.23, scale: PENT, partials: AIR, decay: 1.8, gain: 0.8 }, /* pearl chamber */
 };
 export function voiceFor(kit: string): KitVoice { return KIT_VOICE[kit] ?? KIT_VOICE.hyperx; }
