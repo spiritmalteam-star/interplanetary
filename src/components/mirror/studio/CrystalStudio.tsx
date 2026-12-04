@@ -57,7 +57,7 @@ function windowGeom(g: { w: number; h: number; inner: number[][] }, W: number, H
   const bw = x1 - x0, bh = y1 - y0;
   // the content stands as wide as the opening allows: the rim is a translucent glass edge, so the
   // corners may meet its slant by a hair (the clip below still follows the opening exactly)
-  const tolX = 0.035 * bw, tolY = (bw / bh < 1.1 ? 0.16 : 0.07) * bh;
+  const tolX = 0.035 * bw, tolY = (bw / bh < 1.1 ? 0.09 : 0.07) * bh;
   const padX = Math.max(8, Math.round(0.025 * bw));
   let ty = 0;
   while (
@@ -101,6 +101,7 @@ export default function CrystalStudio({
   const [h, setH] = useState(0);
   const { tool, mode: chosen, pick, setMode, boot } = useWorkspace();
   // the soft keyboard: the crystal gives the composer the whole visible window (content leads, art follows)
+  const areaW0 = useRef(1000);
   const [kb, setKb] = useState<{ h: number; top: number } | null>(null);
   useEffect(() => {
     const vv = typeof window !== "undefined" ? window.visualViewport : null;
@@ -119,7 +120,9 @@ export default function CrystalStudio({
       document.removeEventListener("focusout", onVv);
     };
   }, []);
-  const mode = kb ? "focus" : chosen;
+  const [areaH, setAreaH] = useState(0);
+  // a keyboard, or a window too short to share: the work takes the whole crystal
+  const mode = kb || (areaH > 0 && areaH < 430 && areaW0.current < 700) ? "focus" : chosen;
   const openToolTab = useMirror((s) => s.openToolTab);
   const turns = useLandingBridge((b) => b.turns.length);
   const busy = useLandingBridge((b) => b.busy);
@@ -134,7 +137,7 @@ export default function CrystalStudio({
   useEffect(() => {
     const el = areaRef.current;
     if (!el || !k) return;
-    const measure = () => setSize({ W: Math.round(el.clientWidth), H: Math.round(el.clientHeight) });
+    const measure = () => { areaW0.current = el.clientWidth; setAreaH(el.clientHeight); setSize({ W: Math.round(el.clientWidth), H: Math.round(el.clientHeight) }); };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);

@@ -7201,8 +7201,8 @@ html[data-perf="eco"] .gp-drift-slow {
 /* item 0 keeps the chamber mounted even while a tool holds the plate */
 .cs-item:first-child .cs-win:not([data-open="true"]) { display: flex; visibility: hidden; pointer-events: none; inset: 0; }
 .cs-win[data-bare="true"] { display: flex; inset: 0; padding: 0; clip-path: none; background: transparent; animation: none; }
-.cs-wh { flex: none; position: relative; display: flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 10px; }
-.cs-wh .cs-hand { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.cs-wh { flex: none; display: flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 10px; }
+.cs-wh { gap: 8px; }
 .cs-wh h2 { margin: 0; flex: 0 1 auto; text-align: center; min-width: 0; font-size: 14px; font-weight: 500; letter-spacing: .14em; color: var(--cs-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-wh__hands { display: flex; gap: 6px; }
 .cs-room { position: relative; flex: 1; min-height: 0; }
@@ -7291,4 +7291,10 @@ html[data-perf="eco"] .gp-drift-slow {
 
 @media (pointer: coarse) {
   .cs-win button, .cs-win [role="button"], .cs-win select, .cs-win a[href] { min-height: 44px; min-width: 44px; }
+}
+@media (pointer: coarse) { .cs-win textarea, .cs-win input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; } }
+@container cs (max-width: 460px) {
+  .cs-win .cw-panel__head { padding: 6px 4px 4px; }
+  .cs-win .cw-panel__title { justify-content: flex-end; }
+  .cs-win .cw-panel__body { padding: 4px 4px 8px; }
 }
