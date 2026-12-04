@@ -45,7 +45,7 @@ export function plateSize(W: number, H: number, mode: Mode, n = 6): Plate {
   if (isTall(W, H)) {
     // the plate takes what the assembled fragments below it leave
     const cols = mode === "settled" ? 3 : 2;
-    const sw = mode === "settled" ? W * 0.38 : W * 0.56;
+    const sw = mode === "settled" ? W * 0.32 : W * 0.56;
     const rows = Math.ceil(n / cols);
     const block = rows * (sw / 2.6) * (mode === "settled" ? 1.08 : 0.98) + 6;
     return { w: W - 8, h: Math.max(260, H - block - 8) };
@@ -68,7 +68,7 @@ export function compose({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
     // the plate takes exactly what the standing fragments below leave
     const settledT = mode === "settled";
     const cols0 = settledT ? 3 : 2;
-    const sw0 = settledT ? W * 0.38 : W * 0.56;
+    const sw0 = settledT ? W * 0.32 : W * 0.56;
     const rows0 = Math.ceil(n / cols0);
     const avg0 = aspects.slice(1).reduce((t, v) => t + v, 0) / n;
     const step0 = (sw0 / avg0) * (settledT ? 1.08 : 0.98);
@@ -128,11 +128,11 @@ export function compose({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
   // portrait: the plate on top, the fragments assembled beneath it
   const settled = mode === "settled";
   const cols = settled ? 3 : 2;
-  const sw = settled ? W * 0.38 : W * 0.56;
+  const sw = settled ? W * 0.32 : W * 0.56;
   const areaTop = py + plate.h / 2 - 8;
   const avgA = aspects.slice(1).reduce((t, v) => t + v, 0) / Math.max(1, n);
   const rowStep = (sw / avgA) * (settled ? 1.08 : 0.98);
-  const colX = settled ? [W * 0.19, W * 0.5, W * 0.81] : [W * 0.28 + W * 0.02, W * 0.72 - W * 0.02];
+  const colX = settled ? [W * 0.2, W * 0.5, W * 0.8] : [W * 0.28 + W * 0.02, W * 0.72 - W * 0.02];
   for (const item of [0, ...slots]) {
     if (item === primary) continue;
     const s2 = slotOf(item);

@@ -1,11 +1,12 @@
 "use client";
 
+import { Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
 import { KITS, kitSrc, type KitId } from "@/lib/mirror/crystal-kit";
 import { GEO } from "@/lib/mirror/crystal-geometry";
-import { compose, type Rect } from "@/lib/mirror/crystal-compose";
+import { compose, isTall, type Rect } from "@/lib/mirror/crystal-compose";
 import { bindingOf, type Binding } from "@/lib/mirror/tool-board";
 import { useWorkspace } from "@/lib/mirror/workspace-store";
 import { useLandingBridge } from "@/lib/mirror/landing-bridge";
@@ -98,7 +99,27 @@ export default function CrystalStudio({
   const roomRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ W: 0, H: 0 });
   const [h, setH] = useState(0);
-  const { tool, mode, pick, setMode, boot } = useWorkspace();
+  const { tool, mode: chosen, pick, setMode, boot } = useWorkspace();
+  // the soft keyboard: the crystal gives the composer the whole visible window (content leads, art follows)
+  const [kb, setKb] = useState<{ h: number; top: number } | null>(null);
+  useEffect(() => {
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    if (!vv) return;
+    const onVv = () => {
+      const typing = document.activeElement instanceof HTMLElement && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName);
+      const shrunk = window.innerHeight - vv.height > 140;
+      setKb(typing && shrunk ? { h: Math.round(vv.height), top: Math.round(vv.offsetTop) } : null);
+    };
+    vv.addEventListener("resize", onVv);
+    vv.addEventListener("scroll", onVv);
+    document.addEventListener("focusout", onVv);
+    return () => {
+      vv.removeEventListener("resize", onVv);
+      vv.removeEventListener("scroll", onVv);
+      document.removeEventListener("focusout", onVv);
+    };
+  }, []);
+  const mode = kb ? "focus" : chosen;
   const openToolTab = useMirror((s) => s.openToolTab);
   const turns = useLandingBridge((b) => b.turns.length);
   const busy = useLandingBridge((b) => b.busy);
@@ -141,9 +162,9 @@ export default function CrystalStudio({
   const seen = useRef(0);
   useEffect(() => {
     const now = turns + (busy ? 1 : 0);
-    if (now > seen.current && mode === "assembled") setMode("settled");
+    if (now > seen.current && chosen === "assembled") setMode("settled");
     seen.current = now;
-  }, [turns, busy, mode, setMode]);
+  }, [turns, busy, chosen, setMode]);
 
   useEffect(() => {
     const el = roomRef.current;
@@ -180,13 +201,15 @@ export default function CrystalStudio({
     }
   }, [roomPrimary]);
 
-  const rimScale = (r: Rect) => Math.max(0.7, Math.min(1.15, r.w / 620));
+  // the crystal adapts to the content: the rim is drawn only as thick as this plate can spare
+  const rimScale = (r: Rect) => Math.max(0.42, Math.min(1.1, Math.min(r.w, r.h * 1.3) / 800));
+  const tall = size.W > 0 && isTall(size.W, size.H);
 
   return (
     <div
       className={`cs-root ${className ?? ""}`}
       data-testid={k ? "crystal-studio" : undefined}
-      style={style}
+      style={kb ? { ...style, height: kb.h, transform: `translateY(${kb.top}px)` } : style}
     >
       <div
         className="cs-frame"
@@ -275,6 +298,18 @@ export default function CrystalStudio({
                   {isPrimary && k && (
                     <header className="cs-wh">
                       <h2>{t(k?.name ?? "")}</h2>
+                      {tall && items.length > 1 && !kb && (
+                        <button
+                          type="button"
+                          data-testid="cs-immersive"
+                          className="cs-hand"
+                          aria-pressed={chosen === "focus"}
+                          aria-label={chosen === "focus" ? t("Show the fragments") : t("Read immersively")}
+                          onClick={() => setMode(chosen === "focus" ? "settled" : "focus")}
+                        >
+                          {chosen === "focus" ? <Minimize2 /> : <Maximize2 />}
+                        </button>
+                      )}
                     </header>
                   )}
                   {it.n === 0 ? (

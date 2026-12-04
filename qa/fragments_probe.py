@@ -139,7 +139,8 @@ geo = []
 with sync_playwright() as p2:
     b2 = p2.chromium.launch()
     for w, h in GEO_VIEWS:
-        ctx = b2.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
+        _t2 = w <= 768
+        ctx = b2.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, has_touch=_t2, is_mobile=_t2)
         pg = ctx.new_page()
         g = {"w": w, "h": h}
         try:
@@ -154,7 +155,7 @@ with sync_playwright() as p2:
                 else:
                     route.fulfill(status=200, content_type="application/json", body=json.dumps({"transmission": LONG}))
             pg.route("**/api/transmission", _mock)
-            pg.click('[data-testid="fragment-hyperx"]', force=True)
+            pg.click('[data-testid="fragment-hyperx"]')
             pg.wait_for_selector('[data-testid="crystal-studio"]', timeout=8000)
             pg.wait_for_timeout(1000)
             JS = """() => {
@@ -173,7 +174,7 @@ with sync_playwright() as p2:
                   e = e.parentElement; }
                 out.input_chain = chain; out.input_rect = R(inp);
                 out.input_inside_win = (() => { const b = inp.getBoundingClientRect(); return b.left >= wr.left - 1 && b.right <= wr.right + 1 && b.top >= wr.top - 1 && b.bottom <= wr.bottom + 1; })();
-                out.input_font = getComputedStyle(inp).fontSize;
+                out.input_font = getComputedStyle(inp).fontSize; { const ib = inp.getBoundingClientRect(); const top = document.elementFromPoint(ib.left + ib.width / 2, ib.top + ib.height / 2); out.input_covered_by = top === inp || inp.contains(top) ? null : (top ? (top.tagName + '.' + String(top.className).slice(0, 60) + ' ' + (top.getAttribute('data-testid') || '')) : 'none'); }
               }
               const opaque = []; const area = wr.width * wr.height;
               win.querySelectorAll('*').forEach(el => { const cs = getComputedStyle(el); const a = alpha(cs.backgroundColor); const b = el.getBoundingClientRect();
@@ -182,7 +183,7 @@ with sync_playwright() as p2:
               const tg = [...win.querySelectorAll('button, a, input, textarea, select, [role=button]')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
               out.small_targets = tg.filter(e => { const b = e.getBoundingClientRect(); return b.width < 40 || b.height < 40; }).length;
               let ov = 0; const rs = tg.map(e => e.getBoundingClientRect());
-              for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { if (tg[i].contains(tg[j]) || tg[j].contains(tg[i])) continue; const a = rs[i], c = rs[j]; if (a.left < c.right - 2 && c.left < a.right - 2 && a.top < c.bottom - 2 && c.top < a.bottom - 2) { ov++; (out.overlap_pairs = out.overlap_pairs || []).push([(tg[i].getAttribute('aria-label') || tg[i].tagName) + ' ' + Math.round(a.width) + 'x' + Math.round(a.height), (tg[j].getAttribute('aria-label') || tg[j].tagName) + ' ' + Math.round(c.width) + 'x' + Math.round(c.height)]); } }
+              for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { if (tg[i].contains(tg[j]) || tg[j].contains(tg[i])) continue; const a = rs[i], c = rs[j]; if (a.left < c.right - 2 && c.left < a.right - 2 && a.top < c.bottom - 2 && c.top < a.bottom - 2) { ov++; (out.overlap_pairs = out.overlap_pairs || []).push([(tg[i].getAttribute('aria-label') || tg[i].getAttribute('data-testid') || (tg[i].tagName + '.' + String(tg[i].className).slice(0, 50))) + ' ' + Math.round(a.width) + 'x' + Math.round(a.height), (tg[j].getAttribute('aria-label') || tg[j].getAttribute('data-testid') || (tg[j].tagName + '.' + String(tg[j].className).slice(0, 50))) + ' ' + Math.round(c.width) + 'x' + Math.round(c.height)]); } }
               out.overlapping_targets = ov;
               out.small_list = tg.filter(e => { const b = e.getBoundingClientRect(); return b.width < 40 || b.height < 40; }).slice(0, 12).map(e => (e.getAttribute('aria-label') || e.getAttribute('data-testid') || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
               out.clipped_h = [...win.querySelectorAll('*')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.right > wr.right + 2 || b.left < wr.left - 2) && getComputedStyle(e).position !== 'fixed'; }).length;
@@ -195,7 +196,7 @@ with sync_playwright() as p2:
             pg.screenshot(path=f"{out}/{w}-7a-hx-empty.png")
             ta = pg.locator('[data-testid="realm-tree-ask-input"]').first
             if ta.count():
-                ta.click(force=True); ta.fill("Why does light bend around mass?"); ta.press("Enter")
+                ta.click(); ta.fill("Why does light bend around mass?"); ta.press("Enter")
                 pg.wait_for_timeout(2500)
             g["long"] = pg.evaluate(JS)
             pg.screenshot(path=f"{out}/{w}-7b-hx-long.png")
@@ -218,7 +219,7 @@ with sync_playwright() as p3:
         ctx = b3.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, has_touch=touch, is_mobile=touch)
         pg = ctx.new_page()
         g = {"w": w, "h": h, "touch": touch}
-        tap = (lambda sel, _pg=pg, _t=touch: _pg.tap(sel, force=True) if _t else _pg.click(sel, force=True))
+        tap = (lambda sel, _pg=pg, _t=touch: _pg.tap(sel) if _t else _pg.click(sel))
         try:
             pg.goto(f"{base}/", wait_until="domcontentloaded", timeout=60000)
             pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
