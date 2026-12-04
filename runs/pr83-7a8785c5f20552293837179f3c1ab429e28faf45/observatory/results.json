@@ -1,0 +1,154 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "error": "Page.wait_for_selector: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ob-row\\\"]\") to be visible\n    44 \u00d7 locator resolved to 48 elements. Proceeding with the first one: <button type=\"button\" class=\"ob-row\" data-id=\"CIV-0001\" aria-pressed=\"true\" data-testid=\"ob-row\">\u2026</button>\n",
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "error": "Page.wait_for_selector: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ob-row\\\"]\") to be visible\n    44 \u00d7 locator resolved to 48 elements. Proceeding with the first one: <button type=\"button\" class=\"ob-row\" data-id=\"CIV-0001\" aria-pressed=\"true\" data-testid=\"ob-row\">\u2026</button>\n",
+  "page_errors": []
+ },
+ {
+  "w": 1100,
+  "h": 700,
+  "error": "Page.wait_for_selector: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ob-row\\\"]\") to be visible\n    44 \u00d7 locator resolved to 48 elements. Proceeding with the first one: <button type=\"button\" class=\"ob-row\" data-id=\"CIV-0001\" aria-pressed=\"true\" data-testid=\"ob-row\">\u2026</button>\n",
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "studio": true,
+  "old_header_gone": true,
+  "hands": 6,
+  "hands_labelled": true,
+  "h_scroll": false,
+  "key": 3,
+  "reference": 2,
+  "rows": 48,
+  "dossier": 1,
+  "imagined_badge": 1,
+  "room_box": [
+   781,
+   432
+  ],
+  "small_targets": [],
+  "plates": 4,
+  "stage_img": 1,
+  "record_opens": true,
+  "dialogue_reply": true,
+  "views": {
+   "civilizations": {
+    "title": "Civilizations",
+    "reference": 2,
+    "h_scroll": false
+   },
+   "worlds": {
+    "title": "Worlds",
+    "reference": 2,
+    "h_scroll": false,
+    "cards": 8,
+    "dossier": 1
+   },
+   "technology": {
+    "title": "Technology",
+    "reference": 2,
+    "h_scroll": false,
+    "cards": 8,
+    "dossier": 1
+   },
+   "life": {
+    "title": "Life",
+    "reference": 2,
+    "h_scroll": false,
+    "cards": 8,
+    "dossier": 1
+   },
+   "systems": {
+    "title": "Star systems",
+    "reference": 2,
+    "h_scroll": false,
+    "chart": 1,
+    "systems": 33,
+    "arm_systems": 80
+   },
+   "discovery": {
+    "title": "Discovery",
+    "reference": 1,
+    "h_scroll": false,
+    "hits": 7
+   }
+  },
+  "active_hand_marked": true,
+  "page_errors": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "studio": true,
+  "old_header_gone": true,
+  "hands": 6,
+  "hands_labelled": true,
+  "h_scroll": false,
+  "key": 3,
+  "reference": 2,
+  "rows": 48,
+  "dossier": 1,
+  "imagined_badge": 1,
+  "room_box": [
+   1114,
+   636
+  ],
+  "small_targets": [],
+  "plates": 4,
+  "stage_img": 1,
+  "record_opens": true,
+  "dialogue_reply": true,
+  "views": {
+   "civilizations": {
+    "title": "Civilizations",
+    "reference": 2,
+    "h_scroll": false
+   },
+   "worlds": {
+    "title": "Worlds",
+    "reference": 2,
+    "h_scroll": false,
+    "cards": 8,
+    "dossier": 1
+   },
+   "technology": {
+    "title": "Technology",
+    "reference": 2,
+    "h_scroll": false,
+    "cards": 8,
+    "dossier": 1
+   },
+   "life": {
+    "title": "Life",
+    "reference": 2,
+    "h_scroll": false,
+    "cards": 8,
+    "dossier": 1
+   },
+   "systems": {
+    "title": "Star systems",
+    "reference": 2,
+    "h_scroll": false,
+    "chart": 1,
+    "systems": 33,
+    "arm_systems": 80
+   },
+   "discovery": {
+    "title": "Discovery",
+    "reference": 1,
+    "h_scroll": false,
+    "hits": 7
+   }
+  },
+  "active_hand_marked": true,
+  "page_errors": []
+ }
+]
