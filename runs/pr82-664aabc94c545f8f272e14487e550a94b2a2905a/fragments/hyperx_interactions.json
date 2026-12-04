@@ -1,0 +1,89 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "touch": true,
+  "input_found": true,
+  "input_visible_with_keyboard": true,
+  "has_table": 0,
+  "has_image": 0,
+  "albanian_present": true,
+  "split_words": false,
+  "touch_hit_ok": true,
+  "scroller_h": [
+   383,
+   1827
+  ],
+  "scroll_moved": true,
+  "panel": {
+   "panel": [
+    324,
+    586
+   ],
+   "plate": [
+    374,
+    667
+   ],
+   "ratio": 0.87,
+   "hscroll": false
+  }
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "touch": true,
+  "input_found": true,
+  "input_visible_with_keyboard": true,
+  "has_table": 0,
+  "has_image": 0,
+  "albanian_present": true,
+  "split_words": false,
+  "touch_hit_ok": true,
+  "scroller_h": [
+   421,
+   947
+  ],
+  "scroll_moved": true,
+  "panel": {
+   "panel": [
+    653,
+    629
+   ],
+   "plate": [
+    752,
+    742
+   ],
+   "ratio": 0.87,
+   "hscroll": false
+  }
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "touch": false,
+  "input_found": true,
+  "input_visible_with_keyboard": true,
+  "has_table": 0,
+  "has_image": 0,
+  "albanian_present": true,
+  "split_words": false,
+  "touch_hit_ok": true,
+  "scroller_h": [
+   529,
+   741
+  ],
+  "scroll_moved": true,
+  "panel": {
+   "panel": [
+    934,
+    691
+   ],
+   "plate": [
+    1060,
+    831
+   ],
+   "ratio": 0.88,
+   "hscroll": false
+  }
+ }
+]
