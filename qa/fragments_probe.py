@@ -1,3 +1,4 @@
+import json
 """Fragments probe: mosaic -> zoom into a piece -> typing still works -> back.
 Usage: python qa/fragments_probe.py BASE OUTDIR   (BASE may be a preview url)"""
 import sys, json, os
@@ -48,14 +49,37 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(800)
                 pg.screenshot(path=f"{out}/{w}-2-{pid}.png")
                 if pid == "hyperx":
-                    r["rail_stages"] = pg.locator('[data-testid="workspace-stage"]').count()
-                    if r["rail_stages"]:
-                        pg.locator('[data-testid="workspace-stage"]').nth(1).click(force=True)
-                        pg.wait_for_timeout(300)
-                        ta0 = pg.locator('[data-testid="portal-lens"] textarea, [data-testid="portal-lens"] input[type=text]').first
-                        r["rail_fills_draft"] = bool(ta0.count() and "evidence" in ta0.input_value().lower())
-                        pg.screenshot(path=f"{out}/{w}-2d-rail-hyperx.png")
-                        if ta0.count(): ta0.fill("")
+                    ANSWER = "[Established] Sleep consolidates memory in measurable ways.\n[Uncertain] The size of the effect varies between studies.\n[Speculative] Dreaming may rehearse threat responses."
+                    pg.route("**/api/transmission", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps({"transmission": ANSWER})))
+                    r["ws_present"] = pg.locator('[data-testid="crystal-workspace"]').count() == 1
+                    r["ws_facets"] = pg.locator('[data-testid="cw-facet"]').count()
+                    r["ws_old_rail_gone"] = pg.locator('[data-testid="workspace-rail"]').count() == 0
+                    r["ws_hub_in_view"] = pg.evaluate("""() => [...document.querySelectorAll('[data-testid="cw-facet"],[data-testid="cw-core"],[data-testid="cw-ask"]')].every(e=>{const b=e.getBoundingClientRect();return b.left>=-2&&b.right<=innerWidth+2&&b.top>=-2&&b.bottom<=innerHeight+2&&b.width>20})""")
+                    pg.screenshot(path=f"{out}/{w}-2d-hyperx-hub.png")
+                    pg.locator('[data-testid="cw-facet"][data-stage="evidence"]').click(force=True)
+                    pg.wait_for_selector('[data-testid="cw-panel"]', timeout=5000)
+                    pg.wait_for_timeout(700)
+                    pg.screenshot(path=f"{out}/{w}-2e-hyperx-stage-empty.png")
+                    pg.locator('[data-testid="cw-question"]').fill("Why do we dream?")
+                    pg.locator('[data-testid="cw-run"]').click()
+                    try:
+                        pg.wait_for_selector('[data-testid="cw-finding"]', timeout=8000)
+                    except Exception:
+                        pass
+                    pg.wait_for_timeout(500)
+                    r["ws_findings"] = pg.locator('[data-testid="cw-finding"]').count()
+                    pg.screenshot(path=f"{out}/{w}-2f-hyperx-stage-run.png")
+                    if r["ws_findings"]:
+                        pg.locator('[data-testid="cw-finding"] button:has-text("Carry")').first.click()
+                        pg.locator('[data-testid="cw-facet"][data-stage="hypotheses"]').click(force=True)
+                        pg.wait_for_timeout(500)
+                        pg.screenshot(path=f"{out}/{w}-2g-hyperx-carried.png")
+                    pg.locator('[data-testid="cw-core"]').click(force=True)
+                    pg.wait_for_timeout(900)
+                    r["ws_chat_mode"] = pg.locator('[data-testid="crystal-workspace"][data-mode="chat"]').count() == 1
+                    r["ws_chat_has_turn"] = pg.evaluate("document.body.innerText.includes('Sleep consolidates memory')")
+                    r["ws_strip_in_band"] = pg.evaluate("""() => [...document.querySelectorAll('[data-testid="cw-facet"],[data-testid="cw-core"]')].every(e=>{const b=e.getBoundingClientRect();return b.top>=40&&b.bottom<=102&&b.left>=-2&&b.right<=innerWidth+2})""")
+                    pg.screenshot(path=f"{out}/{w}-2h-hyperx-chat.png")
                 if pid == "interplanetary":
                     pg.wait_for_timeout(1200)
                     r["crystal_suggestions"] = pg.locator('[data-testid="crystal-suggestion"]').count()

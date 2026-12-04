@@ -107,3 +107,6 @@ export function frameDraft(starter: string, draft: string): string {
   const d = draft.trim();
   return d ? `${starter}${d}` : starter;
 }
+
+/** the workplaces already rebuilt as assembled crystals (the rest still wear the stage rail) */
+export const CRYSTAL_READY: Record<string, string> = { hyperx: "hyperx" };

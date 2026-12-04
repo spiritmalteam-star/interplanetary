@@ -15,10 +15,13 @@ import {
   localClipPath,
   zoomFactor,
   type FragmentDef,
+  type FragmentId,
 } from "@/lib/mirror/fragments";
 import { useT } from "@/lib/i18n";
 import { CrystalOverlayToggle, ScopeExit } from "./CrystalChrome";
 import WorkspaceRail from "./WorkspaceRail";
+import CrystalWorkspace from "@/components/mirror/workspace/CrystalWorkspace";
+import { CRYSTAL_READY } from "@/lib/mirror/crystal-workspaces";
 import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
 
 /* THE MIRROR'S FRAGMENTS — one crystal, fourteen pieces.
@@ -41,6 +44,24 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
   const [zoomId, setZoomId] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
   const reduced = useRef(false);
+  const landingScope = useMirror((s) => s.landingScope);
+
+  /* ONE IMPLEMENTATION OF A SCOPE: a workplace that is a crystal is a
+     crystal however the visitor arrived — through the mosaic or through
+     ordinary navigation. Arriving by scope adopts the fragment; leaving
+     the scope by ordinary navigation lets it go (the mosaic stays shut). */
+  useEffect(() => {
+    if (!enabled || zoomId) return;
+    const adopt = Object.keys(CRYSTAL_READY).find((id) => {
+      const e = FRAGMENT_BY_ID[id]?.entrance;
+      return e?.kind === "scope" && e.key === landingScope;
+    });
+    if (adopt && active !== adopt) useFragments.getState().enter(adopt as FragmentId, "mirror");
+    else if (!adopt && active && CRYSTAL_READY[active]) {
+      const e = FRAGMENT_BY_ID[active]?.entrance;
+      if (e?.kind === "scope" && e.key !== landingScope) useFragments.getState().release();
+    }
+  }, [enabled, landingScope, active, zoomId]);
 
   useEffect(() => {
     useFragments.getState().boot();
@@ -269,7 +290,11 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
             <span className="text-[13px] tracking-[0.14em]" style={{ color: frag.accent }}>{t(frag.label)}</span>
             <span className="text-[11px] opacity-70">{t(frag.alt)}</span>
           </div>
-          <WorkspaceRail fragmentId={frag.id} accent={frag.accent} crystal={wornView === "crystal"} />
+          {CRYSTAL_READY[frag.id] ? (
+            <CrystalWorkspace accent={frag.accent} crystal={wornView === "crystal"} />
+          ) : (
+            <WorkspaceRail fragmentId={frag.id} accent={frag.accent} crystal={wornView === "crystal"} />
+          )}
           <div className="absolute left-1.5 right-1.5 top-1 z-[7] flex items-center gap-1.5">
             <div data-testid="fragment-back" className="min-w-0">
               <ScopeExit label={t(frag.label)} onExit={back} color={frag.accent} compact />
