@@ -5880,7 +5880,7 @@ export function BranchCanopy({
       >
         <div
           className={cn(
-            "mx-auto flex w-full max-w-[760px] items-center gap-1 sm:gap-1.5",
+            "cs-wide mx-auto flex w-full max-w-[760px] items-center gap-1 sm:gap-1.5",
             /* THE CROWN'S SHARED BREATH — while the live channel streams
                the crown's own row carries pm-live, and every round
                button's halo (pm-breath) breathes in one synchronized
@@ -6929,7 +6929,7 @@ export function BranchCanopy({
             button inside the room; one touch continues the walk
             without ever leaving */}
         {zoom && (
-          <div className="pointer-events-none absolute inset-0 z-30 flex justify-center p-1 sm:p-2.5">
+          <div className="cs-zoomwrap pointer-events-none absolute inset-0 z-30 flex justify-center p-1 sm:p-2.5">
             <section
               ref={zoomSectionRef}
               data-testid={`${testIdPrefix}-zoom`}
@@ -7232,7 +7232,7 @@ export function BranchCanopy({
                   WebkitOverflowScrolling: "touch",
                 }}
               >
-                <div key={zoom.q} className="room-swap mx-auto max-w-[720px]">
+                <div key={zoom.q} className="room-swap cs-wide mx-auto max-w-[720px]">
                   {/* THE FIELD'S OWN TURN — the realm room now speaks the
                       visitor's own question too (the old realm room hid
                       it entirely — only the answer stood): the question

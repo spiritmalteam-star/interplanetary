@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Maximize2, Minimize2, ChevronsUpDown as Unfold, ChevronsDownUp as Fold } from "lucide-react";
+import { Maximize2, Minimize2 } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
 import { KITS, kitSrc, type KitId } from "@/lib/mirror/crystal-kit";
@@ -270,23 +270,13 @@ export default function CrystalStudio({
                     <header className="cs-wh">
                       <h2>{t(k?.name ?? "")}</h2>
                       <div className="cs-wh__hands">
-                        {mode === "settled" && (
-                          <button type="button" className="cs-hand" aria-label={t("Show all the fragments")} onClick={() => setMode("assembled")}>
-                            <Unfold />
-                          </button>
-                        )}
-                        {mode === "assembled" && items.length > 1 && (
-                          <button type="button" className="cs-hand" aria-label={t("Settle the fragments")} onClick={() => setMode("settled")}>
-                            <Fold />
-                          </button>
-                        )}
                         <button
                           type="button"
                           data-testid="cs-focus"
                           className="cs-hand"
                           aria-pressed={mode === "focus"}
                           aria-label={mode === "focus" ? t("Show the fragments") : t("Focus on the work")}
-                          onClick={() => setMode(mode === "focus" ? "settled" : "focus")}
+                          onClick={() => setMode(mode === "focus" ? "assembled" : "focus")}
                         >
                           {mode === "focus" ? <Minimize2 /> : <Maximize2 />}
                         </button>

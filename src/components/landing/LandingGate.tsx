@@ -831,8 +831,8 @@ export default function LandingGate() {
                   chat: the conversation never folds away. */}
               <Chamber
                 bare={bare}
-                {...(docked ? { onExpand: expandPortal } : {})}
-                {...(phase === "through" ? { onMinimize: minimize } : {})}
+                {...(docked && !(wornFragment && FRAGMENT_KIT[wornFragment]) ? { onExpand: expandPortal } : {})}
+                {...(phase === "through" && !(wornFragment && FRAGMENT_KIT[wornFragment]) ? { onMinimize: minimize } : {})}
               />
             </CrystalStudio>
 

@@ -7261,3 +7261,7 @@ html[data-perf="eco"] .gp-drift-slow {
 .cs-win .cw-panel__title h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 /* the old chat box's own wall and frame stand down inside the crystal */
 .cs-win .canopy-panel { background: transparent; border-color: transparent !important; box-shadow: none; max-width: none; border-radius: 0; }
+.cs-win .cs-wide { max-width: none; }
+.cs-win .cs-zoomwrap { padding: 0; }
+.cs-win .canopy-veil { background: transparent; }
+.cs-win .cs-room { overflow: hidden; }

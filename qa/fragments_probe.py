@@ -126,5 +126,83 @@ with sync_playwright() as p:
         res.append(r)
         ctx.close()
     b.close()
+
+# ---- HyperX geometry: real nested widths, long transmission, 8 widths -------
+LONG = "\n\n".join([
+    "[Established] The light from distant stars is bent by mass, a prediction confirmed during the 1919 eclipse and measured many times since with far greater precision than anyone imagined at the time."
+    " Nothing in this requires speculation: it is a plain consequence of how spacetime responds to matter.",
+    "[Interpretation] What the bending means for the shape of the universe depends on how much matter and energy it holds, and the experts do not agree on every detail of the accounting. Counterarguments, experiments and hypotheses all begin from here.",
+    "[Speculative] Dark matter could be a swarm of particles we have not yet detected, or it could point to a change in the law of gravity at the largest scales; Wirklichkeitsverständnis, 量子もつれ, and долгосрочность are all words people use for the same unease.",
+] * 3)
+GEO_VIEWS = [(320, 640), (360, 740), (390, 844), (430, 932), (768, 1024), (1024, 768), (1440, 900), (1920, 1080)]
+geo = []
+with sync_playwright() as p2:
+    b2 = p2.chromium.launch()
+    for w, h in GEO_VIEWS:
+        ctx = b2.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
+        pg = ctx.new_page()
+        g = {"w": w, "h": h}
+        try:
+            pg.goto(f"{base}/", wait_until="domcontentloaded", timeout=60000)
+            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
+            pg.wait_for_timeout(900)
+            body = "data: " + json.dumps({"t": LONG[:60]}) + "\n\n" + "data: " + json.dumps({"done": {"transmission": LONG}}) + "\n\n"
+            def _mock(route, _b=body):
+                pd = (route.request.post_data or "").replace(" ", "")
+                if '"stream":true' in pd:
+                    route.fulfill(status=200, headers={"content-type": "text/event-stream"}, body=_b)
+                else:
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps({"transmission": LONG}))
+            pg.route("**/api/transmission", _mock)
+            pg.click('[data-testid="fragment-hyperx"]', force=True)
+            pg.wait_for_selector('[data-testid="crystal-studio"]', timeout=8000)
+            pg.wait_for_timeout(1000)
+            JS = """() => {
+              const win = document.querySelector('.cs-item[data-primary="true"] .cs-win');
+              const plate = document.querySelector('.cs-item[data-primary="true"]');
+              if (!win || !plate) return {error: 'no window'};
+              const R = e => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; };
+              const wr = win.getBoundingClientRect(), pr = plate.getBoundingClientRect();
+              const alpha = c => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return 0; const p = m[1].split(/[ ,\\/]+/).filter(Boolean); return p.length > 3 ? parseFloat(p[3]) : 1; };
+              const out = {plate: R(plate), win: R(win), win_over_plate_w: +(wr.width / pr.width).toFixed(2)};
+              const inp = document.querySelector('[data-testid="realm-tree-ask-input"]') || win.querySelector('textarea, input[type=text]');
+              if (inp) {
+                const chain = []; let e = inp;
+                while (e && e !== win.parentElement) { const cs = getComputedStyle(e); const b = e.getBoundingClientRect();
+                  chain.push([e.tagName.toLowerCase(), (e.className && e.className.baseVal === undefined ? String(e.className) : '').slice(0, 50), Math.round(b.width), cs.maxWidth, cs.paddingLeft + '/' + cs.paddingRight, alpha(cs.backgroundColor).toFixed(2)]);
+                  e = e.parentElement; }
+                out.input_chain = chain; out.input_rect = R(inp);
+                out.input_inside_win = (() => { const b = inp.getBoundingClientRect(); return b.left >= wr.left - 1 && b.right <= wr.right + 1 && b.top >= wr.top - 1 && b.bottom <= wr.bottom + 1; })();
+                out.input_font = getComputedStyle(inp).fontSize;
+              }
+              const opaque = []; const area = wr.width * wr.height;
+              win.querySelectorAll('*').forEach(el => { const cs = getComputedStyle(el); const a = alpha(cs.backgroundColor); const b = el.getBoundingClientRect();
+                if (a > 0.5 && b.width * b.height > area * 0.25 && cs.visibility !== 'hidden') opaque.push([el.tagName.toLowerCase(), String(el.className || '').slice(0, 60), Math.round(b.width), Math.round(b.height), a]); });
+              out.opaque_big = opaque.slice(0, 8);
+              const tg = [...win.querySelectorAll('button, a, input, textarea, select, [role=button]')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
+              out.small_targets = tg.filter(e => { const b = e.getBoundingClientRect(); return b.width < 40 || b.height < 40; }).length;
+              let ov = 0; const rs = tg.map(e => e.getBoundingClientRect());
+              for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { if (tg[i].contains(tg[j]) || tg[j].contains(tg[i])) continue; const a = rs[i], c = rs[j]; if (a.left < c.right - 2 && c.left < a.right - 2 && a.top < c.bottom - 2 && c.top < a.bottom - 2) ov++; }
+              out.overlapping_targets = ov;
+              out.clipped_h = [...win.querySelectorAll('*')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.right > wr.right + 2 || b.left < wr.left - 2) && getComputedStyle(e).position !== 'fixed'; }).length;
+              out.hscroll_doc = document.documentElement.scrollWidth > innerWidth + 1;
+              out.scroller_ok = [...win.querySelectorAll('*')].some(e => e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY));
+              out.expansion_controls = [...document.querySelectorAll('[data-testid="crystal-studio"] button, [data-testid="fragments-fullscreen"], [data-testid="fragment-fullscreen"]')].filter(e => /expand|minimi[sz]e|fullscreen|full screen|focus|maximi/i.test(e.getAttribute('aria-label') || '')).map(e => e.getAttribute('aria-label'));
+              return out;
+            }"""
+            g["empty"] = pg.evaluate(JS)
+            pg.screenshot(path=f"{out}/{w}-7a-hx-empty.png")
+            ta = pg.locator('[data-testid="realm-tree-ask-input"]').first
+            if ta.count():
+                ta.click(); ta.fill("Why does light bend around mass?"); ta.press("Enter")
+                pg.wait_for_timeout(2500)
+            g["long"] = pg.evaluate(JS)
+            pg.screenshot(path=f"{out}/{w}-7b-hx-long.png")
+        except Exception as e3:
+            g["error"] = str(e3)[:300]
+        geo.append(g)
+        ctx.close()
+    b2.close()
+json.dump(geo, open(f"{out}/hyperx_geometry.json", "w"), indent=1)
 json.dump(res, open(f"{out}/result.json", "w"), indent=1)
 print(json.dumps(res, indent=1))
