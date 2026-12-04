@@ -7197,7 +7197,7 @@ html[data-perf="eco"] .gp-drift-slow {
 .cs-hit { position: absolute; inset: 0; z-index: 3; border: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cs-hit:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: -4px; background: color-mix(in srgb, var(--cs-accent) 14%, transparent); }
 .cs-win { position: absolute; display: none; flex-direction: column; min-height: 0; color: var(--foreground); }
-.cs-win[data-open="true"] { display: flex; z-index: 2; padding: 0 var(--cut, 0px); background: color-mix(in srgb, var(--cs-ground) 34%, transparent); animation: cw-in .35s cubic-bezier(.2,.8,.2,1); }
+.cs-win[data-open="true"] { display: flex; z-index: 2; padding: var(--py, 0px) var(--px, 0px); background: color-mix(in srgb, var(--cs-ground) 34%, transparent); animation: cw-in .35s cubic-bezier(.2,.8,.2,1); }
 /* item 0 keeps the chamber mounted even while a tool holds the plate */
 .cs-item:first-child .cs-win:not([data-open="true"]) { display: flex; visibility: hidden; pointer-events: none; inset: 0; }
 .cs-win[data-bare="true"] { display: flex; inset: 0; padding: 0; clip-path: none; background: transparent; animation: none; }
@@ -7259,3 +7259,5 @@ html[data-perf="eco"] .gp-drift-slow {
 .lens-frame[data-crystal="on"] > div[aria-hidden="true"]:not(.cs-root) { display: none; }
 .cs-win[data-open="true"] .paper-grain::after { display: none; }
 .cs-win .cw-panel__title h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* the old chat box's own wall and frame stand down inside the crystal */
+.cs-win .canopy-panel { background: transparent; border-color: transparent !important; box-shadow: none; max-width: none; border-radius: 0; }

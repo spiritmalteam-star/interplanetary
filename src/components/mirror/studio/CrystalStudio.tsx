@@ -45,10 +45,21 @@ function windowGeom(g: { w: number; h: number; inner: number[][] }, W: number, H
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const topXs = pts.filter((p) => p[1] - y0 < 3).map((p) => p[0]);
-  const cut = topXs.length ? Math.max(0, Math.min(...topXs) - x0) : 0;
+  // the largest rectangle inside the opening (content stands here; the glass fills the rest)
+  const inside = (x: number, y: number) => {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  const bw = x1 - x0, bh = y1 - y0;
+  let t = 0;
+  while (t < 0.45 && !([[x0 + t * bw, y0 + t * bh], [x1 - t * bw, y0 + t * bh], [x0 + t * bw, y1 - t * bh], [x1 - t * bw, y1 - t * bh]].every(([x, y]) => inside(x, y)))) t += 0.01;
+  const padX = Math.round(t * bw + 6), padY = Math.round(t * bh + 4);
   const clip = `polygon(${pts.map(([x, y]) => `${(x - x0).toFixed(1)}px ${(y - y0).toFixed(1)}px`).join(",")})`;
-  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, clip, cut: Math.round(cut) };
+  return { x: x0, y: y0, w: bw, h: bh, clip, padX, padY };
 }
 
 /** label size that keeps the longest word whole inside the fragment */
@@ -253,7 +264,7 @@ export default function CrystalStudio({
                   data-bare={k ? undefined : "true"}
                   data-open={isPrimary ? "true" : "false"}
                   aria-hidden={isPrimary ? undefined : true}
-                  style={wg ? ({ left: wg.x, top: wg.y, width: wg.w, height: wg.h, clipPath: wg.clip, "--cut": `${wg.cut}px` } as CSSProperties) : undefined}
+                  style={wg ? ({ left: wg.x, top: wg.y, width: wg.w, height: wg.h, clipPath: wg.clip, "--px": `${wg.padX}px`, "--py": `${wg.padY}px` } as CSSProperties) : undefined}
                 >
                   {isPrimary && k && (
                     <header className="cs-wh">
