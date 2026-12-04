@@ -140,3 +140,29 @@ test("gallery: the windows hang along a rail across the top, sagging like a garl
   const tall = compose({ W: 390, H: 800, aspects: asp, mode: "assembled", primary: 0, arrange: "gallery" });
   assert.ok(tall.slice(1).every((q) => q.show === 1 && q.y > tall[0].y));
 });
+
+test("compass: four stations stand at the rose's points, the plate keeps the centre", () => {
+  const asp = [2.0, 2.53, 2.94, 3.03, 2.91];
+  for (const mode of ["assembled", "settled"])
+    for (const [W, H] of [[1100, 560], [1440, 800], [1920, 1000], [1200, 900]]) {
+      const r = compose({ W, H, aspects: asp, mode, primary: 0, arrange: "compass" });
+      const plate = r[0];
+      assert.ok(plate.w >= W * 0.6 && plate.h >= (H - 8) * 0.6, `${mode} ${W}x${H}: the plate keeps most of both axes (${plate.w}x${plate.h})`);
+      assert.ok(plate.x >= 0 && plate.x + plate.w <= W + 1 && plate.y >= 0 && plate.y + plate.h <= H + 1);
+      const sats = r.slice(1);
+      sats.forEach((q, i) => {
+        assert.equal(q.show, 1);
+        // visual footprint (east/west arms are turned upright)
+        const upright = Math.abs(Math.abs(q.rot) - 90) < 5;
+        const fw = upright ? q.h : q.w, fh = upright ? q.w : q.h;
+        const cx = q.x + q.w / 2, cy = q.y + q.h / 2;
+        assert.ok(cx - fw / 2 >= -3 && cx + fw / 2 <= W + 3 && cy - fh / 2 >= -3 && cy + fh / 2 <= H + 3, `${mode} ${W}x${H} #${i + 1} stays inside: ${JSON.stringify(q)}`);
+        assert.ok(Math.min(fw, fh) >= 44, "an arm stays a finger-sized target");
+      });
+      const rots = sats.map((q) => Math.round(q.rot));
+      assert.ok(rots[1] > 80 && rots[3] < -80, "east stands upright to the right, west to the left");
+      assert.ok(r[1].y < plate.y && r[3].y + r[3].h > plate.y + plate.h, "north above the plate, south below it");
+    }
+  const tall = compose({ W: 390, H: 800, aspects: asp, mode: "assembled", primary: 0, arrange: "compass" });
+  assert.ok(tall.slice(1).every((q) => Math.abs(q.rot) < 5), "phones keep the vertical reassembly, no rose");
+});

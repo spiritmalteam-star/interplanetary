@@ -65,7 +65,7 @@ function satelliteSlots(n: number): number[] {
     they interlock with the working plate, edge to edge, the way the Mirror's own mosaic does. Each workplace arranges them its own way:
     "flank" (a sanctuary: the plate between two stacks), "spine" (a library: a column of spines beside a wide reader),
     "band" (a studio: a stage above, a row of pieces locked beneath it). */
-export type Arrange = "flank" | "spine" | "band" | "orbit" | "lab" | "gallery";
+export type Arrange = "flank" | "spine" | "band" | "orbit" | "lab" | "gallery" | "compass";
 
 export function isPetalSet(aspects: number[]): boolean {
   const t = aspects.slice(1);
@@ -295,6 +295,7 @@ export function compose({ W, H, aspects, mode, primary, arrange }: ComposeIn): R
   if (arrange === "orbit" && mode !== "focus" && !isTall(W, H) && aspects.length > 1) return composeOrbit({ W, H, aspects, mode, primary });
   if (arrange === "lab" && mode !== "focus" && !isTall(W, H) && aspects.length > 1) return composeLab({ W, H, aspects, mode, primary });
   if (arrange === "gallery" && mode !== "focus" && !isTall(W, H) && aspects.length > 1) return composeGallery({ W, H, aspects, mode, primary });
+  if (arrange === "compass" && mode !== "focus" && !isTall(W, H) && aspects.length > 1 && aspects.length <= 5) return composeCompass({ W, H, aspects, mode, primary });
   if (isPetalSet(aspects)) return composePetals({ W, H, aspects, mode, primary, arrange });
   const n = aspects.length - 1;
   const out: Rect[] = aspects.map(() => ({ x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 }));
@@ -379,5 +380,48 @@ export function compose({ W, H, aspects, mode, primary, arrange }: ComposeIn): R
     const cyy = areaTop + sh / 2 + row * rowStep;
     out[item] = { x: colX[col] - sw / 2, y: cyy - sh / 2, w: sw, h: sh, z: 2 + col, rot: (col - (cols - 1) / 2) * 1.6, show: 1 };
   }
+  return out;
+}
+
+/* THE COMPASS — a navigator's rose around the working plate: the stations stand at north, east, south and west like
+   the points of an instrument, the east and west ones turned upright so they read as the rose's own arms. The plate
+   keeps the centre and gives up only what each arm needs; the cycle reads clockwise from the north. */
+function composeCompass({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
+  const n = aspects.length - 1;
+  const out: Rect[] = aspects.map(() => ({ x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 }));
+  const items = [0, ...Array.from({ length: n }, (_, i) => i + 1)].filter((i) => i !== primary);
+  const m = items.length;
+  const AH = H - 8;
+  const TUCK = 0.34;
+  const settled = mode === "settled";
+  // clockwise from the north: 1 → N, 2 → N+S, 3 → N+E+S, 4 → N+E+S+W
+  const points = m === 1 ? ["N"] : m === 2 ? ["N", "S"] : m === 3 ? ["N", "E", "S"] : ["N", "E", "S", "W"];
+  const place = items.map((item, k) => ({ item, at: points[k] }));
+  const vertical = place.some((p) => p.at === "E" || p.at === "W");
+  let sw = Math.min(W * (settled ? 0.26 : 0.32), 400, AH * (vertical ? 0.5 : 0.7));
+  const hOf = (item: number) => sw / aspects[item];
+  const arm = (at: string) => {
+    const p = place.find((q) => q.at === at);
+    return p ? hOf(p.item) * (1 - TUCK) : 0;
+  };
+  // the plate must keep at least 60% of the window each way
+  for (let g = 0; g < 40 && (W - arm("E") - arm("W") < W * 0.6 || AH - arm("N") - arm("S") < AH * 0.6); g++) sw *= 0.93;
+  const insetN = arm("N"), insetS = arm("S"), insetE = arm("E"), insetW = arm("W");
+  const px = 2 + insetW;
+  const py = 4 + insetN;
+  const pw = W - 4 - insetW - insetE;
+  const ph = AH - insetN - insetS;
+  out[primary] = { x: px, y: py, w: pw, h: ph, z: 6, rot: 0, show: 1 };
+  const cx = px + pw / 2;
+  const cy = py + ph / 2;
+  place.forEach(({ item, at }, k) => {
+    const h = hOf(item);
+    const z = 2 + (k % 2);
+    const wobble = k % 2 ? 0.9 : -0.8;
+    if (at === "N") out[item] = { x: cx - sw / 2, y: 4, w: sw, h, z, rot: wobble, show: 1 };
+    else if (at === "S") out[item] = { x: cx - sw / 2, y: 4 + AH - h, w: sw, h, z, rot: -wobble, show: 1 };
+    else if (at === "E") out[item] = { x: W - 2 - h / 2 - sw / 2, y: cy - h / 2, w: sw, h, z, rot: 90 + wobble, show: 1 };
+    else out[item] = { x: 2 + h / 2 - sw / 2, y: cy - h / 2, w: sw, h, z, rot: -90 + wobble, show: 1 };
+  });
   return out;
 }
