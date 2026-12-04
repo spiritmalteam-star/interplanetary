@@ -1,0 +1,253 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "errors": {
+   "compose": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-generate\\\"]\")\n    - locator resolved to <button type=\"submit\" data-testid=\"lc-generate\" aria-label=\"Ask the Mirror to compose\" class=\"focus-glow flex h",
+   "play": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Locator.scroll_into_view_if_needed: Timeout 29995.180999999866ms exceeded.\nCall log:\n  - attempting scroll into view action\n    2 \u00d7 waiting for element to be stable\n      - element is not visible\n    - retrying scroll into view action\n    -"
+  },
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "compose",
+    null
+   ]
+  ],
+  "composition": {
+   "fill": [
+    95,
+    88
+   ]
+  },
+  "composition_targets": [],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "idea_calls": 1,
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": null,
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "engine_calls": {
+   "generate": 0,
+   "idea": 1,
+   "audio": 0
+  },
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "errors": {
+   "compose": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-generate\\\"]\")\n    - locator resolved to <button type=\"submit\" data-testid=\"lc-generate\" aria-label=\"Ask the Mirror to compose\" class=\"focus-glow flex h",
+   "play": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Locator.scroll_into_view_if_needed: Timeout 29995.295999999857ms exceeded.\nCall log:\n  - attempting scroll into view action\n    2 \u00d7 waiting for element to be stable\n      - element is not visible\n    - retrying scroll into view action\n    -"
+  },
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "compose",
+    null
+   ]
+  ],
+  "composition": {
+   "fill": [
+    95,
+    89
+   ]
+  },
+  "composition_targets": [],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "idea_calls": 1,
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": null,
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "engine_calls": {
+   "generate": 0,
+   "idea": 1,
+   "audio": 0
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1100,
+  "h": 700,
+  "errors": {
+   "compose": "Page.click: Element is not visible\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-generate\\\"]\")\n    - locator resolved to <button type=\"submit\" data-testid=\"lc-generate\" aria-label=\"Ask the Mirror to compose\" class=\"focus-glow flex h-",
+   "play": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Locator.scroll_into_view_if_needed: Timeout 29995.56299999985ms exceeded.\nCall log:\n  - attempting scroll into view action\n    2 \u00d7 waiting for element to be stable\n      - element is not visible\n    - retrying scroll into view action\n    - "
+  },
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "compose",
+    null
+   ]
+  ],
+  "composition": {
+   "fill": [
+    95,
+    86
+   ]
+  },
+  "composition_targets": [
+   "lc-genre-selector:281x36"
+  ],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "idea_calls": 1,
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": null,
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "engine_calls": {
+   "generate": 0,
+   "idea": 1,
+   "audio": 0
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "errors": {
+   "compose": "Page.click: Element is not visible\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-generate\\\"]\")\n    - locator resolved to <button type=\"submit\" data-testid=\"lc-generate\" aria-label=\"Ask the Mirror to compose\" class=\"focus-glow flex h-",
+   "play": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Locator.scroll_into_view_if_needed: Timeout 29995.169999999925ms exceeded.\nCall log:\n  - attempting scroll into view action\n    2 \u00d7 waiting for element to be stable\n      - element is not visible\n    - retrying scroll into view action\n    -"
+  },
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "compose",
+    null
+   ]
+  ],
+  "composition": {
+   "fill": [
+    95,
+    88
+   ]
+  },
+  "composition_targets": [
+   "lc-genre-selector:281x36"
+  ],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "idea_calls": 1,
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": null,
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "engine_calls": {
+   "generate": 0,
+   "idea": 1,
+   "audio": 0
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "errors": {
+   "compose": "Page.click: Element is not visible\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-generate\\\"]\")\n    - locator resolved to <button type=\"submit\" data-testid=\"lc-generate\" aria-label=\"Ask the Mirror to compose\" class=\"focus-glow flex h-",
+   "play": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Locator.scroll_into_view_if_needed: Timeout 29995.216999999946ms exceeded.\nCall log:\n  - attempting scroll into view action\n    2 \u00d7 waiting for element to be stable\n      - element is not visible\n    - retrying scroll into view action\n    -"
+  },
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "compose",
+    null
+   ]
+  ],
+  "composition": {
+   "fill": [
+    95,
+    91
+   ]
+  },
+  "composition_targets": [
+   "lc-genre-selector:281x36"
+  ],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "idea_calls": 1,
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": null,
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "engine_calls": {
+   "generate": 0,
+   "idea": 1,
+   "audio": 0
+  },
+  "page_errors": []
+ }
+]
