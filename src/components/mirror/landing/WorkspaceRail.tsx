@@ -2,6 +2,7 @@
 
 import { useMirror } from "@/lib/mirror-store";
 import { useT } from "@/lib/i18n";
+import { useBookBridge, type BookStage } from "@/lib/mirror/book-bridge";
 import { WORKSPACES, frameDraft, stageArt } from "@/lib/mirror/crystal-workspaces";
 
 /* THE STAGE RAIL — the fragment's working stages, on the kit's crystal
@@ -14,6 +15,7 @@ let flip = false;
 export default function WorkspaceRail({ fragmentId, accent, crystal }: { fragmentId: string; accent: string; crystal: boolean }) {
   const t = useT();
   const ws = WORKSPACES[fragmentId];
+  const bridged = useBookBridge((b) => b.actions);
   if (!ws) return null;
   const pick = (starter: string) => {
     /* the landing's whisper line takes a seed once; read what the visitor
@@ -45,7 +47,16 @@ export default function WorkspaceRail({ fragmentId, accent, crystal }: { fragmen
       <ol className="ws-rail__list">
         {ws.stages.map((s) => (
           <li key={s.file}>
-            <button type="button" data-testid="workspace-stage" className="ws-stage" onClick={() => pick(s.starter)}>
+            <button
+              type="button"
+              data-testid="workspace-stage"
+              className="ws-stage"
+              {...(ws.bridge && !bridged[s.key as BookStage] ? { "aria-disabled": true, "data-unavailable": "true", title: t("Not available here right now") } : {})}
+              onClick={() => {
+                if (!ws.bridge) return pick(s.starter);
+                bridged[s.key as BookStage]?.();
+              }}
+            >
               {crystal && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={stageArt(ws.kit, s.file, "frame")} alt="" aria-hidden="true" draggable={false} loading="lazy" className="ws-stage__frame" />
