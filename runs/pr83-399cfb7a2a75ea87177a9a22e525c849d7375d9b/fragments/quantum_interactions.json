@@ -1,0 +1,56 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "touch": true,
+  "input_found": true,
+  "input_visible_with_keyboard": true,
+  "has_table": 0,
+  "has_image": 0,
+  "albanian_present": true,
+  "split_words": false,
+  "touch_hit_ok": true,
+  "scroller_h": [
+   323,
+   1417
+  ],
+  "scroll_moved": true,
+  "error": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"cs-tool\\\"][data-tool=\\\"evidence\\\"]\")\n"
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "touch": true,
+  "input_found": true,
+  "input_visible_with_keyboard": true,
+  "has_table": 0,
+  "has_image": 0,
+  "albanian_present": true,
+  "split_words": false,
+  "touch_hit_ok": true,
+  "scroller_h": [
+   399,
+   882
+  ],
+  "scroll_moved": true,
+  "error": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"cs-tool\\\"][data-tool=\\\"evidence\\\"]\")\n"
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "touch": false,
+  "input_found": true,
+  "input_visible_with_keyboard": true,
+  "has_table": 0,
+  "has_image": 0,
+  "albanian_present": true,
+  "split_words": false,
+  "touch_hit_ok": true,
+  "scroller_h": [
+   534,
+   750
+  ],
+  "scroll_moved": true,
+  "error": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"cs-tool\\\"][data-tool=\\\"evidence\\\"]\")\n"
+ }
+]

@@ -1,0 +1,656 @@
+[
+ {
+  "w": 280,
+  "h": 600,
+  "kit": "books",
+  "plate": [
+   9,
+   52,
+   264,
+   400
+  ],
+  "win": [
+   24,
+   66,
+   229,
+   369
+  ],
+  "vw": 280,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "create-book",
+    "rect": [
+     9,
+     459,
+     128,
+     125
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "library",
+    "rect": [
+     145,
+     458,
+     128,
+     128
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "circle."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ },
+ {
+  "w": 320,
+  "h": 640,
+  "kit": "books",
+  "plate": [
+   9,
+   52,
+   304,
+   420
+  ],
+  "win": [
+   24,
+   66,
+   269,
+   389
+  ],
+  "vw": 320,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "create-book",
+    "rect": [
+     9,
+     480,
+     148,
+     144
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "library",
+    "rect": [
+     165,
+     478,
+     148,
+     148
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "circle.",
+   "circle."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ },
+ {
+  "w": 360,
+  "h": 740,
+  "kit": "books",
+  "plate": [
+   9,
+   52,
+   344,
+   500
+  ],
+  "win": [
+   24,
+   66,
+   308,
+   469
+  ],
+  "vw": 360,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "create-book",
+    "rect": [
+     9,
+     560,
+     168,
+     164
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "library",
+    "rect": [
+     185,
+     558,
+     168,
+     168
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "path."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "kit": "books",
+  "plate": [
+   9,
+   52,
+   374,
+   588
+  ],
+  "win": [
+   26,
+   67,
+   335,
+   555
+  ],
+  "vw": 390,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "create-book",
+    "rect": [
+     9,
+     649,
+     183,
+     178
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "library",
+    "rect": [
+     200,
+     646,
+     183,
+     184
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "path."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ },
+ {
+  "w": 430,
+  "h": 932,
+  "kit": "books",
+  "plate": [
+   9,
+   52,
+   414,
+   656
+  ],
+  "win": [
+   28,
+   69,
+   371,
+   619
+  ],
+  "vw": 430,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "create-book",
+    "rect": [
+     9,
+     717,
+     203,
+     198
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "library",
+    "rect": [
+     220,
+     714,
+     203,
+     204
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "path.",
+   "path."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ },
+ {
+  "w": 480,
+  "h": 900,
+  "kit": "books",
+  "plate": [
+   9,
+   52,
+   464,
+   617
+  ],
+  "win": [
+   30,
+   71,
+   416,
+   576
+  ],
+  "vw": 480,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "create-book",
+    "rect": [
+     27,
+     678,
+     210,
+     205
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "library",
+    "rect": [
+     245,
+     675,
+     210,
+     211
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "path."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "kit": "books",
+  "plate": [
+   9,
+   52,
+   752,
+   741
+  ],
+  "win": [
+   43,
+   83,
+   674,
+   674
+  ],
+  "vw": 768,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "create-book",
+    "rect": [
+     171,
+     802,
+     210,
+     205
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "library",
+    "rect": [
+     389,
+     799,
+     210,
+     211
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "kit": "books",
+  "plate": [
+   188,
+   52,
+   650,
+   708
+  ],
+  "win": [
+   217,
+   79,
+   583,
+   650
+  ],
+  "vw": 1024,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "create-book",
+    "rect": [
+     27,
+     324,
+     168,
+     163
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "library",
+    "rect": [
+     831,
+     322,
+     168,
+     168
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ },
+ {
+  "w": 1280,
+  "h": 800,
+  "kit": "books",
+  "plate": [
+   234,
+   52,
+   814,
+   740
+  ],
+  "win": [
+   271,
+   86,
+   730,
+   667
+  ],
+  "vw": 1280,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "create-book",
+    "rect": [
+     32,
+     320,
+     210,
+     205
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "library",
+    "rect": [
+     1040,
+     317,
+     210,
+     210
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "kit": "books",
+  "plate": [
+   263,
+   52,
+   916,
+   840
+  ],
+  "win": [
+   302,
+   88,
+   825,
+   761
+  ],
+  "vw": 1440,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "create-book",
+    "rect": [
+     36,
+     357,
+     236,
+     230
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "library",
+    "rect": [
+     1170,
+     354,
+     236,
+     237
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "kit": "books",
+  "plate": [
+   349,
+   52,
+   1224,
+   1020
+  ],
+  "win": [
+   389,
+   88,
+   1132,
+   941
+  ],
+  "vw": 1920,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "create-book",
+    "rect": [
+     61,
+     416,
+     300,
+     292
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "library",
+    "rect": [
+     1561,
+     412,
+     300,
+     301
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ },
+ {
+  "w": 2560,
+  "h": 1300,
+  "kit": "books",
+  "plate": [
+   464,
+   52,
+   1633,
+   1240
+  ],
+  "win": [
+   504,
+   88,
+   1542,
+   1161
+  ],
+  "vw": 2560,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "create-book",
+    "rect": [
+     176,
+     526,
+     300,
+     292
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "library",
+    "rect": [
+     2086,
+     522,
+     300,
+     301
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ }
+]

@@ -1,0 +1,954 @@
+[
+ {
+  "w": 280,
+  "h": 600,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   264,
+   469
+  ],
+  "win": [
+   24,
+   70,
+   227,
+   436
+  ],
+  "vw": 280,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     9,
+     528,
+     60,
+     58
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     77,
+     528,
+     60,
+     56
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     145,
+     527,
+     60,
+     58
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     213,
+     527,
+     60,
+     59
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "circle."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h",
+   "div.papyrus papyrus-frame relative mx-auto w"
+  ]
+ },
+ {
+  "w": 320,
+  "h": 640,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   304,
+   499
+  ],
+  "win": [
+   24,
+   70,
+   267,
+   466
+  ],
+  "vw": 320,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     9,
+     558,
+     70,
+     68
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     87,
+     559,
+     70,
+     66
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     165,
+     558,
+     70,
+     68
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     243,
+     557,
+     70,
+     69
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "circle.",
+   "circle."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h",
+   "div.papyrus papyrus-frame relative mx-auto w"
+  ]
+ },
+ {
+  "w": 360,
+  "h": 740,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   344,
+   589
+  ],
+  "win": [
+   24,
+   70,
+   307,
+   555
+  ],
+  "vw": 360,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     9,
+     648,
+     80,
+     77
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     97,
+     649,
+     80,
+     75
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     185,
+     648,
+     80,
+     78
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     273,
+     647,
+     80,
+     79
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "path."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h",
+   "div.papyrus papyrus-frame relative mx-auto w"
+  ]
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   374,
+   686
+  ],
+  "win": [
+   25,
+   72,
+   333,
+   649
+  ],
+  "vw": 390,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     9,
+     745,
+     88,
+     85
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     105,
+     746,
+     88,
+     82
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     200,
+     745,
+     88,
+     85
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     296,
+     744,
+     88,
+     86
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "path."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h",
+   "div.papyrus papyrus-frame relative mx-auto w"
+  ]
+ },
+ {
+  "w": 430,
+  "h": 932,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   414,
+   764
+  ],
+  "win": [
+   27,
+   74,
+   369,
+   723
+  ],
+  "vw": 430,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     9,
+     823,
+     98,
+     94
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     115,
+     824,
+     98,
+     91
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     220,
+     823,
+     98,
+     94
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     326,
+     822,
+     98,
+     96
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "path.",
+   "path."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h",
+   "div.papyrus papyrus-frame relative mx-auto w"
+  ]
+ },
+ {
+  "w": 480,
+  "h": 900,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   464,
+   720
+  ],
+  "win": [
+   29,
+   76,
+   414,
+   674
+  ],
+  "vw": 480,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     9,
+     779,
+     110,
+     106
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     127,
+     780,
+     110,
+     103
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     245,
+     779,
+     110,
+     107
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     363,
+     778,
+     110,
+     108
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "path."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h",
+   "div.papyrus papyrus-frame relative mx-auto w"
+  ]
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   752,
+   773
+  ],
+  "win": [
+   42,
+   92,
+   670,
+   699
+  ],
+  "vw": 768,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     9,
+     833,
+     182,
+     176
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     199,
+     835,
+     182,
+     171
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     389,
+     832,
+     182,
+     176
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     579,
+     831,
+     182,
+     179
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h",
+   "div.papyrus papyrus-frame relative mx-auto w"
+  ]
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "kit": "akashic",
+  "plate": [
+   188,
+   52,
+   650,
+   708
+  ],
+  "win": [
+   216,
+   86,
+   579,
+   644
+  ],
+  "vw": 1024,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     27,
+     238,
+     168,
+     162
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     27,
+     412,
+     168,
+     157
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     831,
+     238,
+     168,
+     162
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     831,
+     412,
+     168,
+     165
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h",
+   "div.papyrus papyrus-frame relative mx-auto w"
+  ]
+ },
+ {
+  "w": 1280,
+  "h": 800,
+  "kit": "akashic",
+  "plate": [
+   234,
+   52,
+   814,
+   740
+  ],
+  "win": [
+   269,
+   95,
+   726,
+   660
+  ],
+  "vw": 1280,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     32,
+     213,
+     210,
+     203
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     32,
+     428,
+     210,
+     197
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     1040,
+     213,
+     210,
+     203
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     1040,
+     428,
+     210,
+     206
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h",
+   "div.papyrus papyrus-frame relative mx-auto w"
+  ]
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "kit": "akashic",
+  "plate": [
+   263,
+   52,
+   916,
+   840
+  ],
+  "win": [
+   301,
+   98,
+   821,
+   753
+  ],
+  "vw": 1440,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     36,
+     238,
+     236,
+     228
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     36,
+     478,
+     236,
+     222
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     1170,
+     237,
+     236,
+     229
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     1170,
+     478,
+     236,
+     232
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h",
+   "div.papyrus papyrus-frame relative mx-auto w"
+  ]
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "kit": "akashic",
+  "plate": [
+   349,
+   52,
+   1224,
+   1020
+  ],
+  "win": [
+   387,
+   98,
+   1128,
+   933
+  ],
+  "vw": 1920,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     61,
+     266,
+     300,
+     290
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     61,
+     568,
+     300,
+     281
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     1561,
+     265,
+     300,
+     291
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     1561,
+     568,
+     300,
+     295
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ },
+ {
+  "w": 2560,
+  "h": 1300,
+  "kit": "akashic",
+  "plate": [
+   464,
+   52,
+   1633,
+   1240
+  ],
+  "win": [
+   503,
+   98,
+   1538,
+   1153
+  ],
+  "vw": 2560,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     176,
+     376,
+     300,
+     290
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     176,
+     678,
+     300,
+     281
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     2086,
+     375,
+     300,
+     291
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     2086,
+     678,
+     300,
+     295
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl",
+   "div.relative flex h-full flex-col overflow-h"
+  ]
+ }
+]
