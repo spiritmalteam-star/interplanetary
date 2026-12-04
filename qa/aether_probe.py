@@ -75,7 +75,7 @@ with sync_playwright() as p:
               return {fill: [Math.round(b.width / a.width * 100), Math.round(b.height / a.height * 100)]};
             }""")
             r[label + "_targets"] = pg.evaluate("""() => [...document.querySelectorAll('[data-crystal-room="aether"] button, [data-crystal-room="aether"] a, [data-crystal-room="aether"] input[type=range]')]
-              .filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && (b.height < 43.5 || b.width < 43.5); })
+              .filter(e => { const b = e.getBoundingClientRect(); const v = String(e.className).includes('after:-inset-2') ? 16 : 0; return b.width > 0 && b.height > 0 && (b.height + v < 43.5 || b.width + v < 43.5); })
               .map(e => (e.getAttribute('data-testid') || e.getAttribute('aria-label') || e.className || e.tagName).toString().slice(0, 44) + ':' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 14)""")
             r[label + "_hscroll"] = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
             # old-interface traces: the legacy classes still standing inside the palace

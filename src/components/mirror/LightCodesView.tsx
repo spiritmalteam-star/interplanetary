@@ -2,6 +2,7 @@
 
 import { usePublishActions } from "@/lib/mirror/workspace-actions";
 import { useCrystalKit } from "@/lib/mirror/crystal-context";
+import { AetherLibrary } from "./music/AetherLibrary";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -554,7 +555,7 @@ function TransmissionLoom({
   );
 }
 
-function PlayerBar() {
+function PlayerBar({ onLibrary, libraryOpen }: { onLibrary?: () => void; libraryOpen?: boolean } = {}) {
   /* inside the Aether crystal the stage is the palace's own dome, not a card */
   const musicCrystal = useCrystalKit() === "aether-music";
   const track = useMirror((s) => s.lcTrack);
@@ -724,7 +725,6 @@ function PlayerBar() {
     player: active
       ? { run: toggle, active: playing, disabled: !audioEl }
       : null,
-    library: history.length > 0 ? { run: () => setShelfOpen((v) => !v), active: shelfOpen } : null,
     studio: active ? { run: () => setMoreOpen(true), active: moreOpen } : null,
     export: active?.audioUrl
       ? {
@@ -824,8 +824,8 @@ function PlayerBar() {
               </div>
               <button
                 type="button"
-                onClick={() => setShelfOpen((v) => !v)}
-                aria-expanded={shelfOpen}
+                onClick={() => (musicCrystal && onLibrary ? onLibrary() : setShelfOpen((v) => !v))}
+                aria-expanded={musicCrystal && onLibrary ? Boolean(libraryOpen) : shelfOpen}
                 aria-label={`${t("My transmissions")} (${history.length})`}
                 data-testid="lc-shelf-hand"
                 className={cn(
@@ -1008,7 +1008,7 @@ function PlayerBar() {
 
               {/* THE QUIET MORE-HAND — the craft hands folded inside one
                   small dial, so the transport stays symmetric */}
-              <span className="relative">
+              <span className={cn("relative", musicCrystal && "ax-more")}>
                 <button
                   type="button"
                   onClick={() => setMoreOpen((v) => !v)}
@@ -1027,19 +1027,29 @@ function PlayerBar() {
                 </button>
                 {moreOpen && (
                   <>
-                    <span
-                      aria-hidden="true"
-                      className="fixed inset-0 z-30"
-                      onClick={() => setMoreOpen(false)}
-                    />
+                    {!musicCrystal && (
+                      <span
+                        aria-hidden="true"
+                        className="fixed inset-0 z-30"
+                        onClick={() => setMoreOpen(false)}
+                      />
+                    )}
                     <span
                       role="menu"
                       aria-label={t("More hands")}
-                      className="absolute bottom-[calc(100%+0.5rem)] left-1/2 z-40 flex w-[168px] -translate-x-1/2 flex-col gap-0.5 rounded-2xl border bg-background p-1.5 lift-lg"
-                      style={{
-                        borderColor:
-                          "color-mix(in srgb, var(--scope-a) 30%, transparent)",
-                      }}
+                      className={
+                        musicCrystal
+                          ? "ax-tray"
+                          : "absolute bottom-[calc(100%+0.5rem)] left-1/2 z-40 flex w-[168px] -translate-x-1/2 flex-col gap-0.5 rounded-2xl border bg-background p-1.5 lift-lg"
+                      }
+                      style={
+                        musicCrystal
+                          ? undefined
+                          : {
+                              borderColor:
+                                "color-mix(in srgb, var(--scope-a) 30%, transparent)",
+                            }
+                      }
                       data-testid="lc-more-menu"
                     >
                       <button
@@ -1357,10 +1367,16 @@ function PlayerBar() {
                 {t("The music player")}
               </p>
               <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">
-                {t(
-                  "Nothing woven yet — the sounds you weave will rest here, ready to listen."
-                )}
+                {history.length > 0 && musicCrystal
+                  ? t("Nothing is playing — open your library to hear a kept transmission.")
+                  : t("Nothing woven yet — the sounds you weave will rest here, ready to listen.")}
               </p>
+              {musicCrystal && onLibrary && history.length > 0 && (
+                <button type="button" onClick={onLibrary} className="rm-pill mt-2" data-testid="lc-open-library" aria-expanded={Boolean(libraryOpen)}>
+                  <ListMusic className="size-4" aria-hidden="true" />
+                  {t("My transmissions")} ({history.length})
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -1368,7 +1384,7 @@ function PlayerBar() {
         {/* THE SHELF — every sound this device still holds, one touch
             from the stage; the playing row wears the room's own light */}
         <AnimatePresence>
-          {shelfOpen && history.length > 0 && (
+          {shelfOpen && history.length > 0 && !(musicCrystal && onLibrary) && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
@@ -2263,7 +2279,12 @@ export function LightCodesView() {
   const musicCrystal = useCrystalKit() === "aether-music";
 
   /* the creation fragment: the same composer, brought to the hand (focus only — nothing is sent) */
+  /* THE GALLERY OF DISCS — the library stands in the room itself (not folded inside the player),
+     so every saved transmission is reachable before any sound is playing */
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const historyCount = useMirror((s) => s.lcHistory.length);
   usePublishActions("aether-music", {
+    library: historyCount > 0 ? { run: () => setLibraryOpen((v) => !v), active: libraryOpen } : null,
     compose: {
       run: () => document.querySelector<HTMLElement>('[data-testid="lc-intention"]')?.focus(),
       disabled: lcStatus === "interpreting" || lcStatus === "polling",
@@ -2336,6 +2357,10 @@ export function LightCodesView() {
 
   const mode = LC_MODES.find((m) => m.id === lcMode) ?? LC_MODES[0];
   const busy = lcStatus === "interpreting" || lcStatus === "polling";
+  /* a new weave begins: the gallery gives the dome back to the music being born */
+  useEffect(() => {
+    if (busy) setLibraryOpen(false);
+  }, [busy]);
 
   /* FOCUS THE CHANNELING — after the visitor sends their describe
      input, the room glides so the Mirror's brief stands CLOSEST TO
@@ -2423,12 +2448,18 @@ export function LightCodesView() {
 
       {/* THE STAGE — the room's media player rests above every
           bench, so the newest weave is always one glance away */}
-      <PlayerBar />
+      <PlayerBar onLibrary={() => setLibraryOpen((v) => !v)} libraryOpen={libraryOpen} />
+
+      {musicCrystal && libraryOpen && (
+        <div className="nice-scroll relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="lc-library-scroll">
+          <AetherLibrary onClose={() => setLibraryOpen(false)} onPlayed={() => setLibraryOpen(false)} />
+        </div>
+      )}
 
       {/* ---------- the chamber ---------- */}
       <div
         ref={chamberRef}
-        className="nice-scroll relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        className={cn("nice-scroll relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain", musicCrystal && libraryOpen && "hidden")}
         data-testid="light-codes"
       >
         <div className="mx-auto w-full max-w-[1020px] px-4 pb-10 pt-3 sm:px-6">
