@@ -83,7 +83,6 @@ import type { VoiceId } from "@/lib/i18n/core";
 import type { BookEstimate } from "@/lib/book-pricing";
 import type { BookLedger } from "@/lib/book-ledger";
 import { downloadBookPdf } from "@/lib/book-pdf";
-import { useBookBridge } from "@/lib/mirror/book-bridge";
 import { recordDownload } from "@/lib/downloads-log";
 import {
   startDownloadWork,
@@ -2710,20 +2709,6 @@ export function DreamBookView() {
     setRewriteOpen(false);
     toast(t("Your hand is upon the loom — the coming pages will bend to it."));
   }, [rewriteDraft, addRewrite, t]);
-
-  /* THE STAGE RAIL'S HANDS — the crystal workspace offers these real
-     actions; only the ones that can truly act right now are registered */
-  useEffect(() => {
-    const reading = stage === "reading" && pages.length > 0;
-    useBookBridge.getState().set({
-      ...(stage === "atelier"
-        ? { premise: () => document.querySelector<HTMLTextAreaElement | HTMLInputElement>('[data-testid="dream-topic-input"]')?.focus() }
-        : {}),
-      ...(reading ? { outline: () => setTocOpen(true), read: () => void narrate(), export: () => void downloadWhole() } : {}),
-      ...(reading && !wholeMode && currentPage ? { chapters: () => setInkDeskOpen(true) } : {}),
-    });
-    return () => useBookBridge.getState().clear();
-  }, [stage, pages.length, wholeMode, currentPage, narrate, downloadWhole]);
 
   /* the shared ink icon button — the same quiet circle as every chat */
   const inkIconBtn =
