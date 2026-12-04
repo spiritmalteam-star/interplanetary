@@ -7298,3 +7298,8 @@ html[data-perf="eco"] .gp-drift-slow {
   .cs-win .cw-panel__title { justify-content: flex-end; }
   .cs-win .cw-panel__body { padding: 4px 4px 8px; }
 }
+@container cs (max-width: 460px) {
+  .cs-win .composer-shell { flex-wrap: wrap; }
+  .cs-win .composer-shell > textarea { order: -1; flex: 1 1 100%; width: 100%; }
+  .cs-win .floor-doors { max-height: calc(var(--app-h, 506px) - 356px) !important; }
+}

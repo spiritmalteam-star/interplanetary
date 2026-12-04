@@ -1256,7 +1256,7 @@ function BareFloorDoors({
   return (
     <div className="pointer-events-none flex w-[min(600px,94%)] flex-col items-center gap-2">
       <div
-        className="nice-scroll flex flex-wrap content-start items-center justify-center gap-2 overflow-y-auto px-5"
+        className="floor-doors nice-scroll flex flex-wrap content-start items-center justify-center gap-2 overflow-y-auto px-5"
         style={{
           /* the doors' own sky — capped against the chamber's height
              (--app-h) so the five doors and the little hand beneath
