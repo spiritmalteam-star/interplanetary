@@ -32,6 +32,8 @@ export interface Kit {
   input: { w: number; h: number; widths: number[] };
   overlay: { w: number; h: number };
   tools: KitTool[];
+  /** the tools are finished jewels (art is the piece itself; a tool is an action on the open workplace) */
+  art?: boolean;
 }
 
 export const KITS: Record<KitId, Kit> = {
@@ -111,11 +113,12 @@ export const KITS: Record<KitId, Kit> = {
     crown: { w: 512, h: 255, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 507, h: 543 },
+    art: true,
     tools: [
-      { n: 1, id: "reflect", label: "Reflection", summary: "Explore a symbolic question", w: 689, h: 272, widths: [240, 480] },
-      { n: 2, id: "themes", label: "Themes", summary: "Trace recurring motifs", w: 706, h: 240, widths: [240, 480] },
-      { n: 3, id: "save", label: "Journal", summary: "Save a voluntary personal entry", w: 711, h: 235, widths: [240, 480] },
-      { n: 4, id: "list", label: "Archive", summary: "Review saved entries", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 1, id: "visualize", label: "Visualize", summary: "Receive an image of this record", w: 356, h: 344, widths: [160, 240, 320, 356] },
+      { n: 2, id: "copy", label: "Copy", summary: "Copy this record", w: 356, h: 334, widths: [160, 240, 320, 356] },
+      { n: 3, id: "share", label: "Share", summary: "Share this record", w: 355, h: 344, widths: [160, 240, 320, 355] },
+      { n: 4, id: "listen", label: "Listen", summary: "Hear the Librarian read", w: 354, h: 348, widths: [160, 240, 320, 354] },
     ],
   },
   "books": {
@@ -127,12 +130,14 @@ export const KITS: Record<KitId, Kit> = {
     crown: { w: 506, h: 243, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 529, h: 543 },
+    art: true,
     tools: [
-      { n: 1, id: "create", label: "Create book", summary: "Start a durable book project", w: 689, h: 272, widths: [240, 480] },
-      { n: 2, id: "outline", label: "Structure", summary: "Review outline and continuity", w: 706, h: 240, widths: [240, 480] },
-      { n: 3, id: "read", label: "Reader", summary: "Open the paginated reader", w: 711, h: 235, widths: [240, 480] },
-      { n: 4, id: "list", label: "Library", summary: "Find existing books", w: 728, h: 250, widths: [240, 480, 720] },
-      { n: 5, id: "narrate", label: "Narration", summary: "Open available narration", w: 726, h: 232, widths: [240, 480, 720] },
+      { n: 1, id: "reader", label: "Reader", summary: "Read the open book", w: 357, h: 352, widths: [160, 240, 320, 357] },
+      { n: 2, id: "create-book", label: "Create book", summary: "Begin a new book", w: 352, h: 343, widths: [160, 240, 320, 352] },
+      { n: 3, id: "library", label: "Library", summary: "Your books", w: 350, h: 351, widths: [160, 240, 320, 350] },
+      { n: 4, id: "narration", label: "Narration", summary: "Listen to the book", w: 349, h: 347, widths: [160, 240, 320, 349] },
+      { n: 5, id: "structure", label: "Structure", summary: "The book's chapters", w: 706, h: 240, widths: [160, 240, 320, 480, 706] },
+      { n: 6, id: "progress", label: "Progress", summary: "How the book is coming", w: 726, h: 232, widths: [160, 240, 320, 480, 720, 726] },
     ],
   },
   "codex": {
@@ -177,11 +182,13 @@ export const KITS: Record<KitId, Kit> = {
     crown: { w: 506, h: 244, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 500, h: 543 },
+    art: true,
     tools: [
-      { n: 1, id: "create", label: "Compose", summary: "Describe the composition and submit a creative job", w: 689, h: 272, widths: [240, 480] },
-      { n: 2, id: "arrange", label: "Arrangement", summary: "Develop sections and instrumentation", w: 706, h: 240, widths: [240, 480] },
-      { n: 3, id: "list", label: "Library", summary: "Play or review completed music", w: 711, h: 235, widths: [240, 480] },
-      { n: 4, id: "export", label: "Export", summary: "Download available audio and metadata", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 1, id: "compose", label: "Compose", summary: "Create a new piece", w: 349, h: 348, widths: [160, 240, 320, 349] },
+      { n: 2, id: "studio", label: "Track details", summary: "Look closer at a track", w: 355, h: 344, widths: [160, 240, 320, 355] },
+      { n: 3, id: "library", label: "Library", summary: "Your songs and playlists", w: 357, h: 349, widths: [160, 240, 320, 357] },
+      { n: 4, id: "player", label: "Player", summary: "Play and listen", w: 358, h: 349, widths: [160, 240, 320, 358] },
+      { n: 5, id: "export", label: "Export", summary: "Take a track with you", w: 728, h: 250, widths: [160, 240, 320, 480, 720, 728] },
     ],
   },
   "gathering": {

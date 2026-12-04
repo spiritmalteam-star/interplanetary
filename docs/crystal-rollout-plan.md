@@ -82,3 +82,10 @@ Source: four zips (HyperX/Mirror/Manifest/Scopes; Akashic/Art/Books/Codex/InDrea
 - **Profile** top-left is the approved exception to the untouched mosaic.
 - **Preserve** the latest Book engine, the Invisible Guardian and all working functionality.
 - **Delivery:** continue locally, consolidate, one coordinated push for verification when the next milestone is ready.
+
+### Crystal Workspace packs: Books, Akashic, Aether Music (2026-12-04 19:26; supersede earlier visual instructions for these three)
+Implemented on the verified mechanism, each as its own environment:
+- **Jewel pieces + petal geometry.** The finished jewel art (WebP only) is the fragment itself; outlines are measured from alpha (`scripts/gen-crystal-art.py` -> `crystal-art.ts`). `crystal-compose.ts` gained a petal arrangement: one row under the reading plate on phones, margins either side on wide screens, hidden in immersive mode; the plate keeps the rest. HyperX/Quantum geometry is untouched.
+- **Real actions only.** `workspace-actions.ts`: each workspace publishes its own existing handlers while open; a jewel appears only for a registered action; no handler, no fragment. Akashic: Visualize (same visualization engine, only on tap), Copy, Share, Listen. Books: Library (the shelf), Create book (focus the composer / back from the reader), Narration and Structure (reader only). Aether Music: Compose (focus the composer), Player (the one audio element), Library (the shelf), Track details (the more-menu), Export (the existing download). Reader and Progress (Books) stay hidden: there is no existing handler for them.
+- **Preserved:** Book engine, jobs, credits and Invisible Guardian untouched (UI handlers only); Akashic fair-use policy and routes; the one Aether audio owner; no hover playback. In-plate copy/share/listen duplicates hide under the crystal only.
+- **Gate:** the three kits are enabled on the verification branch only; production stays as deployed until CI and the founder's device review pass.

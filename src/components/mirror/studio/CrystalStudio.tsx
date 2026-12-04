@@ -6,6 +6,8 @@ import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
 import { KITS, kitSrc, type KitId } from "@/lib/mirror/crystal-kit";
 import { GEO } from "@/lib/mirror/crystal-geometry";
+import { ART_GEO } from "@/lib/mirror/crystal-art";
+import { usePublished } from "@/lib/mirror/workspace-actions";
 import { compose, isTall, type Rect } from "@/lib/mirror/crystal-compose";
 import { bindingOf, type Binding } from "@/lib/mirror/tool-board";
 import { useWorkspace } from "@/lib/mirror/workspace-store";
@@ -32,6 +34,9 @@ import { kitEnter, kitHover, kitTool } from "@/lib/mirror/glass-audio";
 
    The tree is the same with or without a kit — root, frame, item 0 (the
    room), so wearing or leaving a kit never remounts the chamber. */
+
+/** a piece's measured outline: finished jewels (art kits) have their own; plates and classic pieces use the kit's rim geometry */
+const pieceGeo = (kit: KitId, art: boolean, key: string) => (art && key !== "main" ? ART_GEO[kit]?.[key] : null) ?? GEO[kit][key];
 
 const poly = (p: number[][]) => `polygon(${p.map(([x, y]) => `${x}% ${y}%`).join(",")})`;
 
@@ -146,18 +151,23 @@ export default function CrystalStudio({
     return () => ro.disconnect();
   }, [k]);
 
+  // the real actions the open workplace has published: a jewel stands only for something that works
+  const published = usePublished(kit);
+  const isArt = Boolean(k?.art);
   const items: Item[] = useMemo(() => {
     if (!k || !kit) return [{ n: 0, binding: null, label: "" }];
     const list: Item[] = [{ n: 0, binding: null, label: k.name }];
     for (const tl of k.tools) {
       const b = bindingOf(kit, tl.n);
-      if (b && b.kind !== "room") list.push({ n: tl.n, binding: b, label: tl.label });
+      if (!b || b.kind === "room") continue;
+      if (b.kind === "action" && !published?.[b.id]) continue;
+      list.push({ n: tl.n, binding: b, label: tl.label });
     }
     return list;
-  }, [k, kit]);
+  }, [k, kit, published]);
 
   const primary = Math.max(0, items.findIndex((i) => i.n === (tool ?? 0)));
-  const aspects = useMemo(() => (kit ? items.map((i) => GEO[kit][i.n === 0 ? "main" : String(i.n)]).map((g) => g.w / g.h) : []), [kit, items]);
+  const aspects = useMemo(() => (kit ? items.map((i) => pieceGeo(kit, isArt, i.n === 0 ? "main" : String(i.n))).map((g) => g.w / g.h) : []), [kit, items, isArt]);
   const rects: Rect[] = useMemo(
     () => (k && size.W && size.H && items.length ? compose({ W: size.W, H: size.H, aspects, mode, primary }) : []),
     [k, size, aspects, mode, primary, items.length]
@@ -187,6 +197,7 @@ export default function CrystalStudio({
   const choose = (it: Item) => {
     if (kit) kitTool(kit, it.n);
     if (it.n === 0) pick(null);
+    else if (it.binding?.kind === "action") published?.[it.binding.id]?.run();
     else if (it.binding?.kind === "tab") {
       openToolTab(it.binding.key);
       pick(null);
@@ -231,14 +242,16 @@ export default function CrystalStudio({
           {items.map((it, i) => {
             const r = rects[i];
             const geoKey = it.n === 0 ? "main" : String(it.n);
-            const g = kit ? GEO[kit][geoKey] : null;
+            const g = kit ? pieceGeo(kit, isArt, geoKey) : null;
             const isPrimary = i === primary;
-            const rg = kit ? GEO[kit].main : null;
+            const rg = kit ? GEO[kit].main : null; // the working plate always wears the kit's own adaptive rim
             const sc = r ? rimScale(r) : 1;
             const wg = rg && r && isPrimary ? windowGeom(rg, r.w, r.h, sc) : null;
             const T = rg ? Math.round(rg.h * 0.4) : 0;
             const L = rg ? Math.round(rg.w * 0.2) : 0;
             const scene = it.n === 0 ? "main-plate-480.webp" : `tool-${it.n}-480.webp`;
+            const tl = it.n === 0 ? null : k?.tools[it.n - 1];
+            const act = it.binding?.kind === "action" ? published?.[it.binding.id] : undefined;
             const style: CSSProperties = !k
               ? { left: 0, top: 0, width: "100%", height: "100%" }
               : r
@@ -256,7 +269,21 @@ export default function CrystalStudio({
             return (
               <div key={it.n} className="cs-item" data-testid={i === 0 ? "cs-item-room" : "cs-item"} data-tool={it.n || undefined} data-primary={isPrimary ? "true" : "false"} style={style}>
                 {/* the fragment standing among the others: its own crystal */}
-                {kit && g && (
+                {kit && g && isArt && tl && (
+                  <div className="cs-sat cs-sat--jewel" aria-hidden="true" data-busy={act?.busy ? "true" : undefined} data-active={act?.active ? "true" : undefined} data-disabled={act?.disabled ? "true" : undefined}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={kitSrc(kit, `art/${tl.id}-${tl.widths[tl.widths.length - 1]}.webp`)}
+                      srcSet={tl.widths.map((w) => `${kitSrc(kit, `art/${tl.id}-${w}.webp`)} ${w}w`).join(", ")}
+                      sizes={r ? `${Math.round(r.w)}px` : "240px"}
+                      alt=""
+                      draggable={false}
+                      decoding="async"
+                    />
+                    <span className="cs-sat__label" style={r ? { fontSize: labelSize(t(it.label), r.w) } : undefined}>{t(it.label)}</span>
+                  </div>
+                )}
+                {kit && g && !isArt && (
                   <div className="cs-sat" aria-hidden="true">
                     <span className="cs-sat__scene" style={{ backgroundImage: `url(${kitSrc(kit, scene)})`, clipPath: poly(g.outer) }} />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -265,7 +292,7 @@ export default function CrystalStudio({
                   </div>
                 )}
                 {/* the same piece as the working plate: the kit's rim at this size, centre clear */}
-                {kit && rg && r && (
+                {kit && rg && r && (!isArt || it.n === 0) && (
                   <>
                     <span
                       className="cs-pl__scene"
@@ -293,7 +320,10 @@ export default function CrystalStudio({
                     data-tool={it.n === 0 ? "room" : (k?.tools[it.n - 1].id ?? "")}
                     aria-label={it.n === 0 ? t("Back to the conversation") : `${t(it.label)} — ${t(k?.tools[it.n - 1].summary ?? "")}`}
                     style={{ clipPath: poly(g.outer) }}
-                    onClick={() => choose(it)}
+                    aria-disabled={act?.disabled ? true : undefined}
+                    aria-busy={act?.busy ? true : undefined}
+                    aria-pressed={act && it.binding?.kind === "action" && act.active !== undefined ? act.active : undefined}
+                    onClick={() => { if (!act?.disabled) choose(it); }}
                     onPointerEnter={(e) => { if (kit && e.pointerType !== "touch") kitHover(kit, it.n); }}
                   />
                 )}

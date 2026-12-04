@@ -7279,6 +7279,15 @@ html[data-perf="eco"] .gp-drift-slow {
 /* the old chat box's own wall and frame stand down inside the crystal */
 .cs-win .canopy-panel { background: transparent; border-color: transparent !important; box-shadow: none; max-width: none; border-radius: 0; }
 .cs-win .cs-wide { max-width: none; }
+/* the actions that now stand as fragments are not repeated inside the plate (no duplicate controls) */
+.cs-win .cs-dup { display: none; }
+/* finished jewels: the piece is the art; scale to its slot, a quiet state when it cannot act yet */
+.cs-sat--jewel img { object-fit: contain; }
+.cs-sat--jewel { filter: drop-shadow(0 6px 14px rgb(20 8 40 / .28)); transition: opacity .3s, filter .3s; }
+.cs-sat--jewel[data-disabled="true"] { opacity: .5; filter: saturate(.7) drop-shadow(0 4px 10px rgb(20 8 40 / .2)); }
+.cs-sat--jewel[data-busy="true"] { filter: drop-shadow(0 0 14px rgb(255 220 150 / .55)); }
+.cs-sat--jewel[data-active="true"] { filter: drop-shadow(0 0 16px rgb(255 235 190 / .75)); }
+@media (prefers-reduced-motion: reduce) { .cs-sat--jewel { transition: none; } }
 .cs-win .cs-zoomwrap { padding: 0; }
 .cs-win .canopy-veil { background: transparent; }
 .cs-win .cs-room { overflow: hidden; }

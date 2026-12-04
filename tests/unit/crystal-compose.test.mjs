@@ -33,3 +33,29 @@ test("the chosen fragment takes the plate", () => {
 test("phones reassemble vertically", () => {
   assert.ok(isTall(390, 800) && !isTall(1440, 800));
 });
+
+import { isPetalSet } from "../../src/lib/mirror/crystal-compose.ts";
+
+test("petal sets (near-square action jewels) never starve the plate", () => {
+  const aspects = [2.01, 1.03, 0.97, 1.03, 1.02];
+  assert.ok(isPetalSet(aspects));
+  assert.ok(!isPetalSet([2.04, 2.5, 2.6, 2.7]));
+  for (const [W, H] of [[280, 560], [320, 640], [390, 800], [430, 900], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1300]]) {
+    const r = compose({ W, H, aspects, mode: "assembled", primary: 0 });
+    const plate = r[0];
+    assert.ok(plate.w * plate.h > W * H * 0.55, `plate ${W}x${H} ${Math.round((plate.w * plate.h) / (W * H) * 100)}%`);
+    for (let i = 1; i < r.length; i++) {
+      const p = r[i];
+      assert.ok(p.x >= -0.5 && p.x + p.w <= W + 0.5 && p.y >= -0.5 && p.y + p.h <= H + 0.5, `petal ${i} inside ${W}x${H}`);
+      assert.ok(p.w >= 44 && p.h >= 44, `petal ${i} >=44 at ${W}`);
+      // petals never overlap each other
+      for (let j = i + 1; j < r.length; j++) {
+        const q = r[j];
+        const ov = p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h;
+        assert.ok(!ov, `petals ${i}/${j} overlap at ${W}x${H}`);
+      }
+    }
+  }
+  const f = compose({ W: 390, H: 800, aspects, mode: "focus", primary: 0 });
+  assert.ok(f.slice(1).every((p) => p.show === 0), "immersive hides petals");
+});

@@ -25,6 +25,7 @@ import {
   speakWithBrowserVoice,
 } from "@/lib/browser-voice";
 import { cn } from "@/lib/utils";
+import { usePublishActions } from "@/lib/mirror/workspace-actions";
 import { detectVisualIntent, type VisualizationArtifact } from "@/lib/visualization";
 import { AttachmentChips, ChatInputExtras } from "./ChatInputExtras";
 import {
@@ -498,6 +499,28 @@ export function AkashicView() {
     [language, record]
   );
 
+  /* ---------- the hands the crystal's fragments reach for ----------
+     Each is this room's own handler — nothing here is new behaviour. A fragment
+     stands only while its action is real; Visualize asks the same visualization
+     engine, with the open record as its context, only when the visitor taps it. */
+  usePublishActions("akashic", {
+    visualize: {
+      run: () => {
+        if (record) void requestVisualization(`${t("Let me see")}: ${record.title}`);
+      },
+      disabled: !record || seeking || visual?.state === "pending",
+      busy: visual?.state === "pending",
+    },
+    copy: { run: () => void handleCopy(), disabled: !recordText },
+    share: { run: () => void handleShare(), disabled: !recordText },
+    listen: {
+      run: () => void handleListen(),
+      disabled: !record || voiceState === "loading",
+      busy: voiceState === "loading",
+      active: voiceState === "playing",
+    },
+  });
+
   /* ---------- the wish, once written ---------- */
 
   const sendText = (v: string) => {
@@ -783,7 +806,7 @@ export function AkashicView() {
                     onClick={() => void handleCopy()}
                     title={t("Copy")}
                     data-testid="akashic-copy"
-                    className="papyrus-btn focus-glow inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium tracking-[0.05em] sm:px-3.5"
+                    className="cs-dup papyrus-btn focus-glow inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium tracking-[0.05em] sm:px-3.5"
                   >
                     {copied ? (
                       <Check className="size-3.5 shrink-0" aria-hidden="true" />
@@ -799,7 +822,7 @@ export function AkashicView() {
                     onClick={() => void handleShare()}
                     title={t("Share")}
                     data-testid="akashic-share"
-                    className="papyrus-btn focus-glow inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium tracking-[0.05em] sm:px-3.5"
+                    className="cs-dup papyrus-btn focus-glow inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium tracking-[0.05em] sm:px-3.5"
                   >
                     <Share2 className="size-3.5 shrink-0" aria-hidden="true" />
                     <span className="hidden sm:inline">{t("Share")}</span>
@@ -851,7 +874,7 @@ export function AkashicView() {
                         : t("Listen to the Librarian's voice")
                     }
                     className={cn(
-                      "papyrus-btn focus-glow inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium tracking-[0.05em] sm:px-3.5",
+                      "cs-dup papyrus-btn focus-glow inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium tracking-[0.05em] sm:px-3.5",
                       listening &&
                         "bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)]"
                     )}

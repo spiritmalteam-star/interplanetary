@@ -17,6 +17,7 @@ import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { isPageHidden } from "@/lib/page-lifecycle";
 import PublishToGathering from "@/components/gathering/PublishToGathering";
+import { usePublishActions } from "@/lib/mirror/workspace-actions";
 import {
   ArrowLeft,
   AudioLines,
@@ -2682,6 +2683,26 @@ export function DreamBookView() {
     keepCurrent(); /* the volume rests on the shelf before the turn */
     setStage("atelier");
   };
+
+  /* ---------- the hands the crystal's fragments reach for ----------
+     Each is this room's own existing handler — the shelf button, the Back of the reader,
+     the narration voice, the table of contents. A fragment stands only while its action is
+     real. Nothing here touches the book engine, its jobs, credits or the Guardian. */
+  usePublishActions("books", {
+    library: { run: () => openShelf(), disabled: stage === "weaving" },
+    "create-book": {
+      run: () => {
+        if (stage === "reading") backFromReader();
+        else document.querySelector<HTMLElement>('[data-testid="dream-topic-input"]')?.focus();
+      },
+      disabled: stage === "weaving" || pendingOpen,
+    },
+    narration:
+      stage === "reading"
+        ? { run: () => void narrate(), active: narrating, disabled: pages.length === 0 }
+        : null,
+    structure: stage === "reading" && toc.length > 0 ? { run: () => setTocOpen(true) } : null,
+  });
 
   const readPageOf = meta ? Math.min(pageIdx, meta.totalPages) : 0;
   const progress = meta ? Math.min(1, readPageOf / meta.totalPages) : 0;

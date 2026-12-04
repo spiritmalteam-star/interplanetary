@@ -1,5 +1,6 @@
 "use client";
 
+import { usePublishActions } from "@/lib/mirror/workspace-actions";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -712,6 +713,29 @@ function PlayerBar() {
   const modeName = active
     ? LC_MODES.find((m) => m.id === active.mode)?.name ?? active.mode
     : "";
+
+  /* the hands the crystal's fragments reach for: this player's own play button, its shelf,
+     its more-door and its download link — the same handlers, published while a track stands.
+     Nothing plays by itself and hovering a fragment never plays anything. */
+  usePublishActions("aether-music", {
+    player: active
+      ? { run: toggle, active: playing, disabled: !audioEl }
+      : null,
+    library: history.length > 0 ? { run: () => setShelfOpen((v) => !v), active: shelfOpen } : null,
+    studio: active ? { run: () => setMoreOpen(true), active: moreOpen } : null,
+    export: active?.audioUrl
+      ? {
+          run: () => {
+            const a = document.createElement("a");
+            a.href = active.audioUrl;
+            a.download = `${active.title}.mp3`;
+            a.target = "_blank";
+            a.rel = "noreferrer";
+            a.click();
+          },
+        }
+      : null,
+  });
 
   return (
     <section
@@ -2226,6 +2250,15 @@ export function LightCodesView() {
   const reshapeLc = useMirror((s) => s.reshapeLc);
   const forgetLc = useMirror((s) => s.forgetLc);
   const t = useT();
+
+  /* the creation fragment: the same composer, brought to the hand (focus only — nothing is sent) */
+  usePublishActions("aether-music", {
+    compose: {
+      run: () => document.querySelector<HTMLElement>('[data-testid="lc-intention"]')?.focus(),
+      disabled: lcStatus === "interpreting" || lcStatus === "polling",
+      busy: lcStatus === "interpreting" || lcStatus === "polling",
+    },
+  });
 
   const [shapeOpen, setShapeOpen] = useState(false);
   /* THE STYLE DOOR — one dropdown button instead of the old rows of

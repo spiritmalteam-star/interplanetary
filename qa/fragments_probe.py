@@ -305,5 +305,53 @@ for KIT in [k for k in os.environ.get("CRYSTAL_KITS", "hyperx").split(",") if k]
         b3.close()
     json.dump(ia, open(f"{out}/{KIT}_interactions.json", "w"), indent=1)
 
+# ---- Crystal workspaces (Akashic, Books, Aether Music): plate, jewels, real taps, overflow, 12 widths ----
+# CRYSTAL_ART_KITS = "kit:fragment,..." (the fragment id that opens the workplace). Real touch/pointer only: no forced clicks.
+ART_VIEWS = [(280, 600), (320, 640), (360, 740), (390, 844), (430, 932), (480, 900), (768, 1024), (1024, 768), (1280, 800), (1440, 900), (1920, 1080), (2560, 1300)]
+for spec in [x for x in os.environ.get("CRYSTAL_ART_KITS", "").split(",") if x]:
+    KIT, FRAG = spec.split(":")
+    rows = []
+    with sync_playwright() as p4:
+        b4 = p4.chromium.launch()
+        for w, h in ART_VIEWS:
+            touch = w <= 768
+            ctx = b4.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, has_touch=touch, is_mobile=touch)
+            pg = ctx.new_page()
+            row = {"w": w, "h": h, "kit": KIT}
+            try:
+                pg.goto(f"{base}/", wait_until="domcontentloaded", timeout=60000)
+                pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
+                pg.wait_for_timeout(900)
+                (pg.tap if touch else pg.click)(f'[data-testid="fragment-{FRAG}"]')
+                pg.wait_for_selector('[data-testid="crystal-studio"]', timeout=10000)
+                pg.wait_for_timeout(1500)
+                row.update(pg.evaluate("""() => {
+                  const R = e => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; };
+                  const plate = document.querySelector('.cs-item[data-primary="true"]');
+                  const win = plate && plate.querySelector('.cs-win');
+                  const out = {plate: plate ? R(plate) : null, win: win ? R(win) : null};
+                  out.vw = innerWidth; out.hscroll = document.documentElement.scrollWidth > innerWidth + 1;
+                  const jewels = [...document.querySelectorAll('[data-testid="cs-tool"]')];
+                  out.jewels = jewels.map(j => {
+                    const b = j.getBoundingClientRect(); const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+                    const top = document.elementFromPoint(cx, cy);
+                    return {tool: j.dataset.tool, rect: [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)], reachable: top === j || j.contains(top), small: b.width < 44 || b.height < 44, disabled: j.getAttribute('aria-disabled') === 'true'};
+                  });
+                  const bad = [];
+                  for (const e of (win || document.body).querySelectorAll('*')) { const b = e.getBoundingClientRect(); if (b.width > 0 && (b.right > innerWidth + 2 || b.left < -2)) { bad.push(e.tagName.toLowerCase() + '.' + String(e.className && e.className.baseVal === undefined ? e.className : '').slice(0, 40)); if (bad.length > 5) break; } }
+                  out.overflow = bad;
+                  const opaque = [];
+                  for (const e of (win || document.body).querySelectorAll('*')) { const cs = getComputedStyle(e); const m = cs.backgroundColor.match(/[\\d.]+/g); if (m && (m.length < 4 || parseFloat(m[3]) > 0.85) && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') { const b = e.getBoundingClientRect(); if (win && b.width > win.getBoundingClientRect().width * 0.7 && b.height > 120) opaque.push(e.tagName.toLowerCase() + '.' + String(e.className && e.className.baseVal === undefined ? e.className : '').slice(0, 40)); } }
+                  out.opaque_walls = opaque.slice(0, 6);
+                  return out;
+                }"""))
+                pg.screenshot(path=f"{out}/{KIT}_{w}x{h}.png")
+            except Exception as ex:
+                row["error"] = str(ex)[:200]
+            rows.append(row)
+            ctx.close()
+        b4.close()
+    json.dump(rows, open(f"{out}/{KIT}_workspace.json", "w"), indent=1)
+
 json.dump(res, open(f"{out}/result.json", "w"), indent=1)
 print(json.dumps(res, indent=1))

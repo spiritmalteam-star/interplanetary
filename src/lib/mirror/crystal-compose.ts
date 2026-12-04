@@ -59,7 +59,69 @@ function satelliteSlots(n: number): number[] {
   return Array.from({ length: n }, (_, i) => i + 1);
 }
 
+/** Petal sets: compact, near-square jewels (the action pieces of reading and studio workplaces).
+    They never take reading room: below the plate in one row on a phone, beside it on a wide screen. */
+export function isPetalSet(aspects: number[]): boolean {
+  const t = aspects.slice(1);
+  return t.length > 0 && t.filter((v) => v < 1.4).length * 2 >= t.length;
+}
+
+function composePetals({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
+  const n = aspects.length - 1;
+  const out: Rect[] = aspects.map(() => ({ x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 }));
+  const hide = (i: number) => (out[i] = { x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 });
+  if (mode === "focus") {
+    out[primary] = { x: 4, y: 4, w: W - 8, h: H - 8, z: 6, rot: 0, show: 1 };
+    for (let i = 0; i <= n; i++) if (i !== primary) hide(i);
+    return out;
+  }
+  const tools = Array.from({ length: n }, (_, i) => i + 1);
+  const gap = 8;
+  if (isTall(W, H)) {
+    // plate first; the petals in one row (two when many) beneath it; the plate keeps everything else
+    const cols = n <= 5 ? Math.max(1, n) : Math.ceil(n / 2);
+    const rows = Math.ceil(n / cols);
+    const sw = Math.min((W - 8 - gap * (cols - 1)) / cols, 210);
+    const sh = sw / Math.min(...aspects.slice(1)); // a row is as tall as its tallest jewel, so rows never touch
+    const block = rows * sh + (rows - 1) * gap + 8;
+    const plateH = Math.max(240, H - block - 12);
+    out[primary] = { x: 4, y: 4, w: W - 8, h: plateH, z: 6, rot: 0, show: 1 };
+    const rowW = cols * sw + (cols - 1) * gap;
+    let k = 0;
+    for (const item of [0, ...tools]) {
+      if (item === primary) continue;
+      const col = k % cols, row = Math.floor(k / cols);
+      const a = aspects[item];
+      const h = sw / a;
+      out[item] = { x: (W - rowW) / 2 + col * (sw + gap), y: plateH + 10 + row * (sh + gap) + (sh - h) / 2, w: sw, h, z: 2, rot: 0, show: 1 };
+      k++;
+    }
+    return out;
+  }
+  // wide: the plate leads; the petals stand in the margins either side, a hair of rim between them
+  const settled = mode === "settled";
+  const pw = settled ? W * 0.8 : W * 0.64;
+  const ph = H - 8;
+  const sw = Math.min(settled ? W * 0.095 : W * 0.165, settled ? 170 : 300);
+  const px = W / 2 - pw / 2;
+  out[primary] = { x: px, y: 4, w: pw, h: ph, z: 6, rot: 0, show: 1 };
+  const others = [0, ...tools].filter((i) => i !== primary);
+  const L = Math.ceil(others.length / 2);
+  others.forEach((item, idx) => {
+    const left = idx < L;
+    const row = left ? idx : idx - L;
+    const rows = left ? L : others.length - L;
+    const sh = sw / aspects[item];
+    const stack = rows * sh + (rows - 1) * 12;
+    const top = H / 2 - stack / 2 + row * (sh + 12);
+    const x = left ? Math.max(0, px - sw + sw * 0.04) : Math.min(W - sw, px + pw - sw * 0.04);
+    out[item] = { x, y: top, w: sw, h: sh, z: 2, rot: 0, show: 1 };
+  });
+  return out;
+}
+
 export function compose({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
+  if (isPetalSet(aspects)) return composePetals({ W, H, aspects, mode, primary });
   const n = aspects.length - 1;
   const out: Rect[] = aspects.map(() => ({ x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 }));
   const plate = plateSize(W, H, mode, n);
