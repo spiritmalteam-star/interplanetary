@@ -1,0 +1,500 @@
+[
+ {
+  "w": 280,
+  "h": 600,
+  "kit": "aether-music",
+  "plate": [
+   9,
+   52,
+   264,
+   240
+  ],
+  "win": [
+   23,
+   66,
+   228,
+   212
+  ],
+  "vw": 280,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "compose",
+    "rect": [
+     -9,
+     298,
+     300,
+     299
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "circle."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl"
+  ]
+ },
+ {
+  "w": 320,
+  "h": 640,
+  "kit": "aether-music",
+  "plate": [
+   9,
+   52,
+   304,
+   269
+  ],
+  "win": [
+   23,
+   66,
+   268,
+   240
+  ],
+  "vw": 320,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "compose",
+    "rect": [
+     11,
+     327,
+     300,
+     299
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "circle.",
+   "circle."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl"
+  ]
+ },
+ {
+  "w": 360,
+  "h": 740,
+  "kit": "aether-music",
+  "plate": [
+   9,
+   52,
+   344,
+   369
+  ],
+  "win": [
+   23,
+   66,
+   307,
+   340
+  ],
+  "vw": 360,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "compose",
+    "rect": [
+     31,
+     427,
+     300,
+     299
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "path."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl"
+  ]
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "kit": "aether-music",
+  "plate": [
+   9,
+   52,
+   374,
+   473
+  ],
+  "win": [
+   24,
+   67,
+   334,
+   441
+  ],
+  "vw": 390,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "compose",
+    "rect": [
+     46,
+     531,
+     300,
+     299
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "path."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl"
+  ]
+ },
+ {
+  "w": 430,
+  "h": 932,
+  "kit": "aether-music",
+  "plate": [
+   9,
+   52,
+   414,
+   561
+  ],
+  "win": [
+   26,
+   69,
+   370,
+   526
+  ],
+  "vw": 430,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "compose",
+    "rect": [
+     66,
+     619,
+     300,
+     299
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "path.",
+   "path."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl"
+  ]
+ },
+ {
+  "w": 480,
+  "h": 900,
+  "kit": "aether-music",
+  "plate": [
+   9,
+   52,
+   464,
+   529
+  ],
+  "win": [
+   28,
+   71,
+   415,
+   490
+  ],
+  "vw": 480,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "compose",
+    "rect": [
+     91,
+     587,
+     300,
+     299
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 ",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "button.focus-glow flex shrink-0 items-center ga",
+   "svg.",
+   "path.",
+   "path."
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl"
+  ]
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "kit": "aether-music",
+  "plate": [
+   9,
+   52,
+   752,
+   653
+  ],
+  "win": [
+   40,
+   83,
+   672,
+   589
+  ],
+  "vw": 768,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "compose",
+    "rect": [
+     235,
+     711,
+     300,
+     299
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl"
+  ]
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "kit": "aether-music",
+  "plate": [
+   218,
+   52,
+   589,
+   708
+  ],
+  "win": [
+   243,
+   76,
+   527,
+   658
+  ],
+  "vw": 1024,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "compose",
+    "rect": [
+     14,
+     300,
+     213,
+     213
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl"
+  ]
+ },
+ {
+  "w": 1280,
+  "h": 800,
+  "kit": "aether-music",
+  "plate": [
+   272,
+   52,
+   738,
+   740
+  ],
+  "win": [
+   302,
+   82,
+   659,
+   677
+  ],
+  "vw": 1280,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "compose",
+    "rect": [
+     16,
+     289,
+     267,
+     266
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl"
+  ]
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "kit": "aether-music",
+  "plate": [
+   306,
+   52,
+   831,
+   840
+  ],
+  "win": [
+   340,
+   86,
+   742,
+   770
+  ],
+  "vw": 1440,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "compose",
+    "rect": [
+     17,
+     322,
+     301,
+     300
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl"
+  ]
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "kit": "aether-music",
+  "plate": [
+   407,
+   52,
+   1109,
+   1020
+  ],
+  "win": [
+   443,
+   88,
+   1015,
+   945
+  ],
+  "vw": 1920,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "compose",
+    "rect": [
+     23,
+     363,
+     400,
+     399
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl"
+  ]
+ },
+ {
+  "w": 2560,
+  "h": 1300,
+  "kit": "aether-music",
+  "plate": [
+   541,
+   52,
+   1480,
+   1240
+  ],
+  "win": [
+   577,
+   88,
+   1387,
+   1165
+  ],
+  "vw": 2560,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "compose",
+    "rect": [
+     157,
+     473,
+     400,
+     399
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": [
+   "div.pointer-events-auto flex flex-col overfl"
+  ]
+ }
+]
