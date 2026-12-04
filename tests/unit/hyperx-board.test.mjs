@@ -44,7 +44,7 @@ test("stagePrompt leads with the question and carries only the right stages", ()
   const x = stagePrompt("experiments", "q", carried);
   assert.match(x, /H1 text/);
   assert.doesNotMatch(x, /E1 text/);
-  assert.match(stagePrompt("evidence", "q", []), /never invent one/);
+  assert.match(stagePrompt("evidence", "q", []), /say that plainly/);
 });
 
 test("trailMarkdown is compiled from the board alone", () => {

@@ -178,6 +178,8 @@ export default function StagePanel({ stage, names, accent }: { stage: StageKey; 
                   <p className="cw-note" role="status">{t("HyperX is thinking…")}</p>
                 ) : a.failed ? (
                   <p className="cw-note" role="alert">{a.errMessage || t("That didn't go through.")}</p>
+                ) : !a.a.trim() ? (
+                  <p className="cw-note" role="alert">{t("No answer came back for this ask. Try it again.")}</p>
                 ) : findings.length ? (
                   <ul>{findings.map((f, i) => finding(f, `${r.id}:${i}`))}</ul>
                 ) : (

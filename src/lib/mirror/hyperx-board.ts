@@ -82,7 +82,7 @@ export function stagePrompt(stage: StageKey, question: string, carried: CarriedI
     case "question":
       return `[Question] Sharpen this into 3 precise, researchable questions, and for each say what would count as an answer. One per line: ${q}`;
     case "evidence":
-      return `[Evidence] What does the evidence say about: ${q}\n${TAGGING} Give the basis or source for each; if you do not know a source, say so — never invent one.`;
+      return `[Evidence] What does the evidence say about: ${q}\n${TAGGING} Name the basis for each, and where a basis is not known, say that plainly.`;
     case "hypotheses":
       return `[Hypotheses] Offer 3 to 5 competing hypotheses for: ${q}${carriedBlock(fromStage(carried, "evidence"), "Evidence carried forward")}\n${TAGGING}`;
     case "counterarguments":
