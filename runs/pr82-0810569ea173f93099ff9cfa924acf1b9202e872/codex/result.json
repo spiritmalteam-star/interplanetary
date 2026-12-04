@@ -1,0 +1,67 @@
+[
+ {
+  "w": 390,
+  "stage_text": "THE CHRONOSCOPE \u00b7 AN EXOBIOLOGICAL INSTRUMENT OF DISCOVERY\n\nCIV-0002 / 3,212\n\nPleiadian Taygetan Harmonists\n\nAncestral Hominid Cousins of the Seven Sisters\n\n444 LY\nType II (Stellar)\nCarbon-Water (Human-Kin)\n\nDRAG TO TRAVEL THE PROFILES \u00b7 TOUCH A PLATE TO OPEN ITS OWN PROFILE",
+  "chat_open": true,
+  "reply_shown": true,
+  "second_turn": true,
+  "escape_closes": true,
+  "calls": [
+   {
+    "has_record": true,
+    "id": "CIV-0002",
+    "n_history": 0
+   },
+   {
+    "has_record": true,
+    "id": "CIV-0002",
+    "n_history": 2
+   }
+  ],
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "stage_text": "THE CHRONOSCOPE \u00b7 AN EXOBIOLOGICAL INSTRUMENT OF DISCOVERY\n\n3,212 CIVILISATIONS \u00b7 8 HYPERSPACE \u00b7 8 FULLY ILLUSTRATED\n\nCIV-0012 / 3,212\n\nAethelgard Piezoelectric Silicates\n\nArchitects of the Crystalline Interferometer Spires\n\n42 LY\nType II (Stellar)\nSilicon-Silane\n\nDRAG TO TRAVEL THE PROFILES \u00b7 TOUCH",
+  "chat_open": true,
+  "reply_shown": true,
+  "second_turn": true,
+  "escape_closes": true,
+  "calls": [
+   {
+    "has_record": true,
+    "id": "CIV-0012",
+    "n_history": 0
+   },
+   {
+    "has_record": true,
+    "id": "CIV-0012",
+    "n_history": 2
+   }
+  ],
+  "triptych": true,
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "stage_text": "THE CHRONOSCOPE \u00b7 AN EXOBIOLOGICAL INSTRUMENT OF DISCOVERY\n\n3,212 CIVILISATIONS \u00b7 8 HYPERSPACE \u00b7 8 FULLY ILLUSTRATED\n\nCIV-0012 / 3,212\n\nAethelgard Piezoelectric Silicates\n\nArchitects of the Crystalline Interferometer Spires\n\n42 LY\nType II (Stellar)\nSilicon-Silane\n\nDRAG TO TRAVEL THE PROFILES \u00b7 TOUCH",
+  "chat_open": true,
+  "reply_shown": true,
+  "second_turn": true,
+  "escape_closes": true,
+  "calls": [
+   {
+    "has_record": true,
+    "id": "CIV-0012",
+    "n_history": 0
+   },
+   {
+    "has_record": true,
+    "id": "CIV-0012",
+    "n_history": 2
+   }
+  ],
+  "triptych": true,
+  "page_errors": []
+ }
+]
