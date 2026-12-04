@@ -56,8 +56,8 @@ function windowGeom(g: { w: number; h: number; inner: number[][] }, W: number, H
   const bw = x1 - x0, bh = y1 - y0;
   // the content stands as wide as the opening allows: the rim is a translucent glass edge, so the
   // corners may meet its slant by a hair (the clip below still follows the opening exactly)
-  const tolX = 0.035 * bw, tolY = 0.035 * bh;
-  const padX = Math.max(6, Math.round(0.03 * bw));
+  const tolX = 0.035 * bw, tolY = 0.07 * bh;
+  const padX = Math.max(4, Math.round(0.015 * bw));
   let ty = 0;
   while (
     ty < 0.45 &&

@@ -7197,12 +7197,12 @@ html[data-perf="eco"] .gp-drift-slow {
 .cs-hit { position: absolute; inset: 0; z-index: 3; border: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cs-hit:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: -4px; background: color-mix(in srgb, var(--cs-accent) 14%, transparent); }
 .cs-win { position: absolute; display: none; flex-direction: column; min-height: 0; color: var(--foreground); }
-.cs-win[data-open="true"] { display: flex; z-index: 2; padding: var(--py, 0px) var(--px, 0px); background: color-mix(in srgb, var(--cs-ground) 34%, transparent); animation: cw-in .35s cubic-bezier(.2,.8,.2,1); }
+.cs-win[data-open="true"] { display: flex; z-index: 2; padding: var(--py, 0px) var(--px, 0px); background: color-mix(in srgb, var(--cs-ground) 44%, transparent); animation: cw-in .35s cubic-bezier(.2,.8,.2,1); }
 /* item 0 keeps the chamber mounted even while a tool holds the plate */
 .cs-item:first-child .cs-win:not([data-open="true"]) { display: flex; visibility: hidden; pointer-events: none; inset: 0; }
 .cs-win[data-bare="true"] { display: flex; inset: 0; padding: 0; clip-path: none; background: transparent; animation: none; }
-.cs-wh { flex: none; display: flex; align-items: center; min-height: 30px; padding: 0 10px; }
-.cs-wh h2 { margin: 0; flex: 1; min-width: 0; font-size: 14px; font-weight: 500; letter-spacing: .14em; color: var(--cs-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-wh { flex: none; display: flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 10px; }
+.cs-wh h2 { margin: 0; flex: 0 1 auto; text-align: center; min-width: 0; font-size: 14px; font-weight: 500; letter-spacing: .14em; color: var(--cs-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-wh__hands { display: flex; gap: 6px; }
 .cs-room { position: relative; flex: 1; min-height: 0; }
 .cs-win[data-bare="true"] .cs-room { position: absolute; inset: 0; }
@@ -7286,3 +7286,4 @@ html[data-perf="eco"] .gp-drift-slow {
   .cs-win .composer-shell > div.flex-col { flex: 1 1 100%; order: -1; }
 }
 .cs-win .composer-shell { max-width: none; }
+.cs-win [class*="h-[85vh]"], .cs-win [class*="h-[75vh]"], .cs-win [class*="h-64"][class*="w-72"] { display: none; }

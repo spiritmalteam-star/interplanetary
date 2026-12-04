@@ -261,11 +261,13 @@ with sync_playwright() as p3:
                 g["albanian_present"] = "përkulet" in pg.locator('.cs-win').first.inner_text() or "Drita" in pg.locator('.cs-win').first.inner_text()
                 g["split_words"] = pg.evaluate("""() => { const el=document.querySelector('.cs-item[data-primary="true"] .cs-win'); const t=el?el.innerText:''; return /\\b(gjithëpërfshir|përgjegjë|ndërkombëtar)\\s*\\n\\s*\\w/.test(t); }""")
                 # touch scroll through the reading
-                sc = pg.evaluate("""() => { const w=document.querySelector('.cs-item[data-primary="true"] .cs-win'); const c=[...w.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+20&&/(auto|scroll)/.test(getComputedStyle(e).overflowY)); const e=c[c.length-1]; if(!e) return null; e.setAttribute('data-hx-scroll','1'); return e.scrollTop; }""")
+                sc = pg.evaluate("""() => { const w=document.querySelector('.cs-item[data-primary="true"] .cs-win'); const c=[...w.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+20&&/(auto|scroll)/.test(getComputedStyle(e).overflowY)).sort((a,b)=>b.clientHeight-a.clientHeight); const e=c[0]; if(!e) return null; e.setAttribute('data-hx-scroll','1'); return e.scrollTop; }""")
                 if sc is not None:
                     cdp = ctx.new_cdp_session(pg)
                     box = pg.locator('[data-hx-scroll="1"]').bounding_box()
                     if box:
+                        g["touch_hit_ok"] = pg.evaluate("([x,y]) => { const e=document.elementFromPoint(x,y); return !!(e && e.closest('.cs-win')); }", [int(box["x"] + box["width"] / 2), int(box["y"] + box["height"] * 0.7)])
+                        g["scroller_h"] = [round(box["height"]), pg.evaluate("document.querySelector('[data-hx-scroll=\\'1\\']').scrollHeight")]
                         cdp.send("Input.synthesizeScrollGesture", {"x": int(box["x"] + box["width"] / 2), "y": int(box["y"] + box["height"] * 0.7), "yDistance": -220, "gestureSourceType": "touch" if touch else "mouse"})
                         pg.wait_for_timeout(500)
                         g["scroll_moved"] = pg.evaluate("document.querySelector('[data-hx-scroll=\\'1\\']').scrollTop") > sc
