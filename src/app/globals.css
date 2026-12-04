@@ -7201,7 +7201,7 @@ html[data-perf="eco"] .gp-drift-slow {
 /* item 0 keeps the chamber mounted even while a tool holds the plate */
 .cs-item:first-child .cs-win:not([data-open="true"]) { display: flex; visibility: hidden; pointer-events: none; inset: 0; }
 .cs-win[data-bare="true"] { display: flex; inset: 0; padding: 0; clip-path: none; background: transparent; animation: none; }
-.cs-wh { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px 0 10px; }
+.cs-wh { flex: none; display: flex; align-items: center; min-height: 30px; padding: 0 10px; }
 .cs-wh h2 { margin: 0; flex: 1; min-width: 0; font-size: 14px; font-weight: 500; letter-spacing: .14em; color: var(--cs-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-wh__hands { display: flex; gap: 6px; }
 .cs-room { position: relative; flex: 1; min-height: 0; }

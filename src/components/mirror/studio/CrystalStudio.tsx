@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Maximize2, Minimize2 } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
 import { KITS, kitSrc, type KitId } from "@/lib/mirror/crystal-kit";
@@ -55,9 +54,16 @@ function windowGeom(g: { w: number; h: number; inner: number[][] }, W: number, H
     return c;
   };
   const bw = x1 - x0, bh = y1 - y0;
-  let t = 0;
-  while (t < 0.45 && !([[x0 + t * bw, y0 + t * bh], [x1 - t * bw, y0 + t * bh], [x0 + t * bw, y1 - t * bh], [x1 - t * bw, y1 - t * bh]].every(([x, y]) => inside(x, y)))) t += 0.01;
-  const padX = Math.round(t * bw + 6), padY = Math.round(t * bh + 4);
+  // widest content rectangle the opening holds: for each side inset, the least top/bottom inset that fits
+  let best = { tx: 0.45, ty: 0.45, area: -1 };
+  for (let tx = 0.01; tx <= 0.3; tx += 0.01) {
+    let ty = 0;
+    while (ty < 0.45 && !([[x0 + tx * bw, y0 + ty * bh], [x1 - tx * bw, y0 + ty * bh], [x0 + tx * bw, y1 - ty * bh], [x1 - tx * bw, y1 - ty * bh]].every(([x, y]) => inside(x, y)))) ty += 0.01;
+    const area = (1 - 2 * tx) * (1 - 2 * ty);
+    // wide wins: width counts double, so a tall narrow slot never beats a broad one
+    if (area * (1 - 2 * tx) > best.area) best = { tx, ty, area: area * (1 - 2 * tx) };
+  }
+  const padX = Math.round(best.tx * bw + 4), padY = Math.round(best.ty * bh + 2);
   const clip = `polygon(${pts.map(([x, y]) => `${(x - x0).toFixed(1)}px ${(y - y0).toFixed(1)}px`).join(",")})`;
   return { x: x0, y: y0, w: bw, h: bh, clip, padX, padY };
 }
@@ -269,18 +275,6 @@ export default function CrystalStudio({
                   {isPrimary && k && (
                     <header className="cs-wh">
                       <h2>{t(k?.name ?? "")}</h2>
-                      <div className="cs-wh__hands">
-                        <button
-                          type="button"
-                          data-testid="cs-focus"
-                          className="cs-hand"
-                          aria-pressed={mode === "focus"}
-                          aria-label={mode === "focus" ? t("Show the fragments") : t("Focus on the work")}
-                          onClick={() => setMode(mode === "focus" ? "assembled" : "focus")}
-                        >
-                          {mode === "focus" ? <Minimize2 /> : <Maximize2 />}
-                        </button>
-                      </div>
                     </header>
                   )}
                   {it.n === 0 ? (

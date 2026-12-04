@@ -147,7 +147,7 @@ with sync_playwright() as p2:
             pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
             pg.wait_for_timeout(900)
             body = "data: " + json.dumps({"t": LONG[:60]}) + "\n\n" + "data: " + json.dumps({"done": {"transmission": LONG}}) + "\n\n"
-            def _mock(route, _b=body):
+            def _mock(route, request=None, _b=body):
                 pd = (route.request.post_data or "").replace(" ", "")
                 if '"stream":true' in pd:
                     route.fulfill(status=200, headers={"content-type": "text/event-stream"}, body=_b)
@@ -177,13 +177,14 @@ with sync_playwright() as p2:
               }
               const opaque = []; const area = wr.width * wr.height;
               win.querySelectorAll('*').forEach(el => { const cs = getComputedStyle(el); const a = alpha(cs.backgroundColor); const b = el.getBoundingClientRect();
-                if (a > 0.5 && b.width * b.height > area * 0.25 && cs.visibility !== 'hidden') opaque.push([el.tagName.toLowerCase(), String(el.className || '').slice(0, 60), Math.round(b.width), Math.round(b.height), a]); });
+                const gi = cs.backgroundImage !== 'none'; if ((a > 0.5 || gi) && b.width * b.height > area * 0.2 && cs.visibility !== 'hidden') opaque.push([el.tagName.toLowerCase(), String(el.className || '').slice(0, 70), Math.round(b.width), Math.round(b.height), a, gi ? cs.backgroundImage.slice(0, 60) : '']); });
               out.opaque_big = opaque.slice(0, 8);
               const tg = [...win.querySelectorAll('button, a, input, textarea, select, [role=button]')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden'; });
               out.small_targets = tg.filter(e => { const b = e.getBoundingClientRect(); return b.width < 40 || b.height < 40; }).length;
               let ov = 0; const rs = tg.map(e => e.getBoundingClientRect());
-              for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { if (tg[i].contains(tg[j]) || tg[j].contains(tg[i])) continue; const a = rs[i], c = rs[j]; if (a.left < c.right - 2 && c.left < a.right - 2 && a.top < c.bottom - 2 && c.top < a.bottom - 2) ov++; }
+              for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { if (tg[i].contains(tg[j]) || tg[j].contains(tg[i])) continue; const a = rs[i], c = rs[j]; if (a.left < c.right - 2 && c.left < a.right - 2 && a.top < c.bottom - 2 && c.top < a.bottom - 2) { ov++; (out.overlap_pairs = out.overlap_pairs || []).push([(tg[i].getAttribute('aria-label') || tg[i].tagName) + ' ' + Math.round(a.width) + 'x' + Math.round(a.height), (tg[j].getAttribute('aria-label') || tg[j].tagName) + ' ' + Math.round(c.width) + 'x' + Math.round(c.height)]); } }
               out.overlapping_targets = ov;
+              out.small_list = tg.filter(e => { const b = e.getBoundingClientRect(); return b.width < 40 || b.height < 40; }).slice(0, 12).map(e => (e.getAttribute('aria-label') || e.getAttribute('data-testid') || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
               out.clipped_h = [...win.querySelectorAll('*')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.right > wr.right + 2 || b.left < wr.left - 2) && getComputedStyle(e).position !== 'fixed'; }).length;
               out.hscroll_doc = document.documentElement.scrollWidth > innerWidth + 1;
               out.scroller_ok = [...win.querySelectorAll('*')].some(e => e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY));
@@ -223,7 +224,7 @@ with sync_playwright() as p3:
             pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
             pg.wait_for_timeout(900)
             body = "data: " + json.dumps({"t": RICH[:40]}) + "\n\n" + "data: " + json.dumps({"done": {"transmission": RICH}}) + "\n\n"
-            def _mock(route, _b=body):
+            def _mock(route, request=None, _b=body):
                 pd = (route.request.post_data or "").replace(" ", "")
                 if '"stream":true' in pd:
                     route.fulfill(status=200, headers={"content-type": "text/event-stream"}, body=_b)
