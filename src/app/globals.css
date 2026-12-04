@@ -7197,7 +7197,7 @@ html[data-perf="eco"] .gp-drift-slow {
 .cs-hit { position: absolute; inset: 0; z-index: 3; border: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cs-hit:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: -4px; background: color-mix(in srgb, var(--cs-accent) 14%, transparent); }
 .cs-win { position: absolute; display: none; flex-direction: column; min-height: 0; color: var(--foreground); }
-.cs-win[data-open="true"] { display: flex; z-index: 2; padding: var(--py, 0px) var(--px, 0px); background: color-mix(in srgb, var(--cs-ground) 44%, transparent); animation: cw-in .35s cubic-bezier(.2,.8,.2,1); }
+.cs-win[data-open="true"] { display: flex; z-index: 2; padding: var(--py, 0px) var(--px, 0px) var(--pb, var(--py, 0px)); background: color-mix(in srgb, var(--cs-ground) 44%, transparent); animation: cw-in .35s cubic-bezier(.2,.8,.2,1); }
 /* item 0 keeps the chamber mounted even while a tool holds the plate */
 .cs-item:first-child .cs-win:not([data-open="true"]) { display: flex; visibility: hidden; pointer-events: none; inset: 0; }
 .cs-win[data-bare="true"] { display: flex; inset: 0; padding: 0; clip-path: none; background: transparent; animation: none; }
@@ -7302,4 +7302,8 @@ html[data-perf="eco"] .gp-drift-slow {
   .cs-win .composer-shell { flex-wrap: wrap; }
   .cs-win .composer-shell > textarea { order: -1; flex: 1 1 100%; width: 100%; }
   .cs-win .floor-doors { max-height: calc(var(--app-h, 506px) - 356px) !important; }
+}
+@container cs (max-width: 460px) {
+  .cs-win .cw-panel__head { display: flex; flex-direction: column; align-items: stretch; padding: 8px 12px 4px; }
+  .cs-win .cw-panel__body { padding: 4px 12px 10px; }
 }

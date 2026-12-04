@@ -65,8 +65,9 @@ function windowGeom(g: { w: number; h: number; inner: number[][] }, W: number, H
     !([[x0 + padX + tolX, y0 + ty * bh + tolY], [x1 - padX - tolX, y0 + ty * bh + tolY], [x0 + padX + tolX, y1 - ty * bh - tolY], [x1 - padX - tolX, y1 - ty * bh - tolY]].every(([x, y]) => inside(x, y)))
   ) ty += 0.01;
   const padY = Math.round(ty * bh + 2);
+  const padB = padY + Math.round(0.035 * bh);
   const clip = `polygon(${pts.map(([x, y]) => `${(x - x0).toFixed(1)}px ${(y - y0).toFixed(1)}px`).join(",")})`;
-  return { x: x0, y: y0, w: bw, h: bh, clip, padX, padY };
+  return { x: x0, y: y0, w: bw, h: bh, clip, padX, padY, padB };
 }
 
 /** label size that keeps the longest word whole inside the fragment */
@@ -296,7 +297,7 @@ export default function CrystalStudio({
                   data-bare={k ? undefined : "true"}
                   data-open={isPrimary ? "true" : "false"}
                   aria-hidden={isPrimary ? undefined : true}
-                  style={wg ? ({ left: wg.x, top: wg.y, width: wg.w, height: wg.h, clipPath: wg.clip, "--px": `${wg.padX}px`, "--py": `${wg.padY}px` } as CSSProperties) : undefined}
+                  style={wg ? ({ left: wg.x, top: wg.y, width: wg.w, height: wg.h, clipPath: wg.clip, "--px": `${wg.padX}px`, "--py": `${wg.padY}px`, "--pb": `${wg.padB}px` } as CSSProperties) : undefined}
                 >
                   {isPrimary && k && (
                     <header className="cs-wh">
