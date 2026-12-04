@@ -81,28 +81,34 @@ function composePetals({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
     // plate first; the petals in one row (two when many) beneath it; the plate keeps everything else
     const cols = n <= 5 ? Math.max(1, n) : Math.ceil(n / 2);
     const rows = Math.ceil(n / cols);
-    const sw = Math.min((W - 8 - gap * (cols - 1)) / cols, 210);
+    const step = (W - 8 - gap * (cols - 1)) / cols; // the jewels' silhouettes are irregular: neighbours may share a corner of air
+    const sw = Math.min(step * 1.16, 300);
     const sh = sw / Math.min(...aspects.slice(1)); // a row is as tall as its tallest jewel, so rows never touch
     const block = rows * sh + (rows - 1) * gap + 8;
     const plateH = Math.max(240, H - block - 12);
     out[primary] = { x: 4, y: 4, w: W - 8, h: plateH, z: 6, rot: 0, show: 1 };
-    const rowW = cols * sw + (cols - 1) * gap;
+    const pitch = Math.min(sw + gap, (W - 8 - sw) / Math.max(1, cols - 1));
+    const rowW = sw + (cols - 1) * pitch;
     let k = 0;
     for (const item of [0, ...tools]) {
       if (item === primary) continue;
       const col = k % cols, row = Math.floor(k / cols);
       const a = aspects[item];
       const h = sw / a;
-      out[item] = { x: (W - rowW) / 2 + col * (sw + gap), y: plateH + 10 + row * (sh + gap) + (sh - h) / 2, w: sw, h, z: 2, rot: 0, show: 1 };
+      out[item] = { x: (W - rowW) / 2 + col * pitch, y: plateH + 10 + row * (sh + gap) + (sh - h) / 2, w: sw, h, z: 2, rot: 0, show: 1 };
       k++;
     }
     return out;
   }
   // wide: the plate leads; the petals stand in the margins either side, a hair of rim between them
   const settled = mode === "settled";
-  const pw = settled ? W * 0.8 : W * 0.64;
+  const pw = settled ? W * 0.76 : W * 0.58;
   const ph = H - 8;
-  const sw = Math.min(settled ? W * 0.095 : W * 0.165, settled ? 170 : 300);
+  const others0 = aspects.length - 1 - (primary === 0 ? 0 : 0);
+  const Lmax = Math.max(1, Math.ceil(others0 / 2));
+  const minA = Math.min(...aspects.slice(1));
+  const byHeight = ((H - 16 - (Lmax - 1) * 12) / Lmax) * minA;
+  const sw = Math.min(settled ? W * 0.12 : W * 0.21, settled ? 220 : 400, byHeight);
   const px = W / 2 - pw / 2;
   out[primary] = { x: px, y: 4, w: pw, h: ph, z: 6, rot: 0, show: 1 };
   const others = [0, ...tools].filter((i) => i !== primary);

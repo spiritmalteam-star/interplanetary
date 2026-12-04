@@ -236,7 +236,7 @@ export default function CrystalStudio({
         data-kit={kit}
         data-mode={mode}
         data-primary={primary}
-        style={k ? ({ "--cs-accent": k.accent } as CSSProperties) : undefined}
+        style={k ? ({ "--cs-accent": k.accent, "--cs-outer": k.outer } as CSSProperties) : undefined}
       >
         <div ref={areaRef} className="cs-area">
           {items.map((it, i) => {

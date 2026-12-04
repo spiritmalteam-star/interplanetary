@@ -7179,22 +7179,19 @@ html[data-perf="eco"] .gp-drift-slow {
   --cs-ground: color-mix(in srgb, var(--cs-accent) 5%, var(--background));
   --cs-cut-r: 14px;
   /* luminous mist inside the plate: milky white in light mode, a faint lifted glass in dark mode (keeps AA contrast with each theme's ink) */
-  --cs-mist: linear-gradient(180deg, rgb(255 255 255 / .62), rgb(255 252 255 / .50));
+  --cs-mist: linear-gradient(180deg, rgb(255 255 255 / .94), rgb(255 252 255 / .90));
 }
-.dark .cs-frame[data-kit] { --cs-mist: linear-gradient(180deg, rgb(226 232 255 / .12), rgb(214 200 255 / .08)); }
-/* Atmosphere OUTSIDE the reading plate: a violet / iridescent crystal haze that lets the
-   background breathe through. Static (no animation), decorative only. The plate interior
-   (.cs-win) stays a clean luminous mist so transmissions read easily. */
+.dark .cs-frame[data-kit] { --cs-mist: linear-gradient(180deg, rgb(226 232 255 / .14), rgb(214 200 255 / .10)); }
+/* The category's own background fills the whole crystal around the reading plate (no empty frame):
+   its deep colour, lit by its accent. The plate interior stays a clean luminous mist so words read easily.
+   Static (no animation), decorative only. */
 .cs-frame[data-kit]::before {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  --cs-v1: rgb(139 92 246 / .34); --cs-v2: rgb(196 150 255 / .26); --cs-v3: rgb(110 190 255 / .18);
   background:
-    radial-gradient(120% 90% at 8% 4%, var(--cs-v1), transparent 58%),
-    radial-gradient(110% 90% at 96% 100%, var(--cs-v2), transparent 60%),
-    radial-gradient(90% 70% at 100% 0%, var(--cs-v3), transparent 62%),
-    linear-gradient(160deg, rgb(168 130 255 / .16), rgb(255 190 240 / .10) 46%, rgb(120 170 255 / .16));
+    radial-gradient(120% 90% at 8% 0%, color-mix(in srgb, var(--cs-accent) 26%, transparent), transparent 58%),
+    radial-gradient(110% 90% at 100% 100%, color-mix(in srgb, var(--cs-accent) 18%, transparent), transparent 62%),
+    linear-gradient(165deg, color-mix(in srgb, var(--cs-outer) 88%, #fff), var(--cs-outer) 55%, color-mix(in srgb, var(--cs-outer) 82%, #000));
 }
-.dark .cs-frame[data-kit]::before { --cs-v1: rgb(124 77 255 / .46); --cs-v2: rgb(176 120 255 / .34); --cs-v3: rgb(96 170 255 / .24); }
 .cs-area { position: absolute; inset: 0; z-index: 1; }
 .cs-frame[data-kit] .cs-area { top: 48px; left: 4px; right: 4px; bottom: 4px; }
 .cs-item { position: absolute; transform-origin: 50% 50%; }
@@ -7287,7 +7284,13 @@ html[data-perf="eco"] .gp-drift-slow {
 .cs-sat--jewel[data-disabled="true"] { opacity: .5; filter: saturate(.7) drop-shadow(0 4px 10px rgb(20 8 40 / .2)); }
 .cs-sat--jewel[data-busy="true"] { filter: drop-shadow(0 0 14px rgb(255 220 150 / .55)); }
 .cs-sat--jewel[data-active="true"] { filter: drop-shadow(0 0 16px rgb(255 235 190 / .75)); }
-@media (prefers-reduced-motion: reduce) { .cs-sat--jewel { transition: none; } }
+/* the jewels answer a finger or a pointer: they lift, turn a hair and glow; pressed they settle */
+.cs-sat--jewel { transform-origin: 50% 60%; transition: opacity .3s, filter .3s, transform .28s cubic-bezier(.2,.9,.25,1.2); }
+.cs-item:has(> .cs-hit:hover) > .cs-sat--jewel,
+.cs-item:has(> .cs-hit:focus-visible) > .cs-sat--jewel { transform: translateY(-7px) scale(1.07) rotate(-1.4deg); filter: drop-shadow(0 12px 22px rgb(10 4 30 / .42)) drop-shadow(0 0 14px color-mix(in srgb, var(--cs-accent) 70%, transparent)); }
+.cs-item:has(> .cs-hit:active) > .cs-sat--jewel { transform: translateY(0) scale(.95); }
+.cs-sat--jewel[data-disabled="true"] { transform: none !important; }
+@media (prefers-reduced-motion: reduce) { .cs-sat--jewel, .cs-item:has(> .cs-hit:hover) > .cs-sat--jewel { transition: none; transform: none; } }
 .cs-win .cs-zoomwrap { padding: 0; }
 .cs-win .canopy-veil { background: transparent; }
 .cs-win .cs-room { overflow: hidden; }

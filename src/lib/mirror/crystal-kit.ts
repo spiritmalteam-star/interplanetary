@@ -25,6 +25,8 @@ export interface KitTool {
 export interface Kit {
   name: string;
   accent: string;
+  /** the category's own deep background colour: it fills the whole crystal around the reading plate */
+  outer: string;
   theme: string;
   plate: string;
   layout: "conversation" | "canvas" | "reader";
@@ -39,6 +41,7 @@ export interface Kit {
 export const KITS: Record<KitId, Kit> = {
   "hyperx": {
     name: "HyperX",
+    outer: "#2a2250",
     accent: "#d5a7ff",
     theme: "amethyst gold",
     plate: "Transmission",
@@ -57,6 +60,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "manifest": {
     name: "Manifest",
+    outer: "#2b2a4d",
     accent: "#ffd28c",
     theme: "amber emerald",
     plate: "Intention and choices",
@@ -73,6 +77,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "mirror": {
     name: "Mirror",
+    outer: "#3a2a52",
     accent: "#bfa2ff",
     theme: "violet pearl",
     plate: "Conversation",
@@ -90,6 +95,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "scopes": {
     name: "Scopes",
+    outer: "#1f2a4a",
     accent: "#8ec9ff",
     theme: "celestial blue",
     plate: "Perspective studio",
@@ -106,6 +112,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "akashic": {
     name: "Akashic",
+    outer: "#302541",
     accent: "#f0d9bd",
     theme: "luminous ivory",
     plate: "Reflection and journal",
@@ -123,6 +130,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "books": {
     name: "Books",
+    outer: "#2e1c2c",
     accent: "#ffd798",
     theme: "antique amber",
     plate: "Book studio",
@@ -142,6 +150,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "codex": {
     name: "Codex Exobiologica",
+    outer: "#12342e",
     accent: "#8debc7",
     theme: "emerald sapphire",
     plate: "Species explorer",
@@ -159,6 +168,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "indream": {
     name: "InDream",
+    outer: "#2a2350",
     accent: "#d3b7ff",
     theme: "moonlit lilac",
     plate: "Creation canvas",
@@ -175,6 +185,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "aether-music": {
     name: "Aether Music",
+    outer: "#301b40",
     accent: "#f2a2ff",
     theme: "orchid rose",
     plate: "Composition studio",
@@ -193,6 +204,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "gathering": {
     name: "Gathering",
+    outer: "#3b2a22",
     accent: "#b9e5a1",
     theme: "garden gold",
     plate: "Co-creation room",
@@ -209,6 +221,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "invent": {
     name: "Invent",
+    outer: "#3a2416",
     accent: "#ffc18a",
     theme: "gold copper",
     plate: "Design studio",
@@ -225,6 +238,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "my-space": {
     name: "My Space",
+    outer: "#2f2840",
     accent: "#e9d7ff",
     theme: "soft pearl",
     plate: "Personal space",
@@ -243,6 +257,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "quantum": {
     name: "Quantum",
+    outer: "#142a52",
     accent: "#81d7ff",
     theme: "electric sapphire",
     plate: "Exploration laboratory",
