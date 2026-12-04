@@ -10,6 +10,9 @@ on:
       - 'qa/observatory_probe.py'
       - 'qa/invent_probe.py'
       - 'qa/atelier_probe.py'
+      - 'qa/books_probe.py'
+      - 'qa/akashic_probe.py'
+      - 'qa/aether_probe.py'
       - 'qa/codex_probe.py'
       - 'src/components/landing/**'
       - 'src/app/api/codex-chat/**'
@@ -17,7 +20,7 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     permissions:
       contents: write
     steps:
@@ -69,6 +72,15 @@ jobs:
       - name: Atelier (ArtX — six windows, studies, carry to the hall — /api/artx mocked, long saved thread)
         if: always()
         run: python qa/atelier_probe.py http://localhost:3000 captures/atelier
+      - name: Books (creation, weaving held open, library, long saved book, narration, contents, whole book, end — engines mocked)
+        if: always()
+        run: python qa/books_probe.py http://localhost:3000 captures/books
+      - name: Akashic (long transmission sanctuary — listen, copy, share, visualize — engines mocked)
+        if: always()
+        run: python qa/akashic_probe.py http://localhost:3000 captures/akashic
+      - name: Aether (composition, weaving held open, library, playing, lyrics, details, Ethermix — saved tracks, engines mocked)
+        if: always()
+        run: python qa/aether_probe.py http://localhost:3000 captures/aether
       - name: Codex (speak with a civilization, triptych)
         if: always()
         run: python qa/codex_probe.py http://localhost:3000 captures/codex
