@@ -7302,6 +7302,8 @@ html[data-perf="eco"] .gp-drift-slow {
 /* no opaque cards inside the crystal: surfaces are soft translucent glass of the same ivory */
 .cs-win [class*="bg-card"], .cs-win [class*="bg-muted"], .cs-win [class*="bg-secondary"], .cs-win .papyrus-card { background-color: var(--cs-soft) !important; }
 .cs-win .realm-crystal { background: none !important; }
+/* the lab deck of a scope sets its own solid wash inline; inside the crystal it is the same soft glass as every other surface */
+.cs-win [data-testid="scope-lab-deck"] { background: var(--cs-soft) !important; }
 .cs-win [class*="animate-drift"] { display: none; }
 /* native touch: reading, selecting, scrolling belong to the visitor (the docked page-yield stands down) */
 .lens-docked .cs-win, .cs-win { pointer-events: auto; }
