@@ -1,13 +1,13 @@
 "use client";
 
 import { Maximize2, Minimize2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
 import { KITS, kitSrc, type KitId } from "@/lib/mirror/crystal-kit";
 import { GEO } from "@/lib/mirror/crystal-geometry";
 import { ART_GEO } from "@/lib/mirror/crystal-art";
-import { CrystalKitContext } from "@/lib/mirror/crystal-context";
+import { CrystalHostContext, CrystalKitContext } from "@/lib/mirror/crystal-context";
 import { usePublished } from "@/lib/mirror/workspace-actions";
 import { usePublishedScenes } from "@/lib/mirror/scene-store";
 import { compose, isTall, type Rect } from "@/lib/mirror/crystal-compose";
@@ -105,7 +105,12 @@ export default function CrystalStudio({
   const t = useT();
   const k = kit ? KITS[kit] : null;
   const areaRef = useRef<HTMLDivElement>(null);
-  const roomRef = useRef<HTMLDivElement>(null);
+  const roomRef = useRef<HTMLDivElement | null>(null);
+  const [roomEl, setRoomEl] = useState<HTMLElement | null>(null);
+  const holdRoom = useCallback((el: HTMLDivElement | null) => {
+    roomRef.current = el;
+    setRoomEl(el);
+  }, []);
   const [size, setSize] = useState({ W: 0, H: 0 });
   const [h, setH] = useState(0);
   const { tool, mode: chosen, pick, setMode, boot } = useWorkspace();
@@ -359,13 +364,13 @@ export default function CrystalStudio({
                   )}
                   {it.n === 0 ? (
                     <div
-                      ref={roomRef}
+                      ref={holdRoom}
                       className="cs-room"
                       data-testid="cs-room"
                       data-covered={roomPrimary ? "false" : "true"}
                       style={h ? ({ "--app-h": `${h}px` } as CSSProperties) : undefined}
                     >
-                      <CrystalKitContext.Provider value={kit ?? null}>{children}</CrystalKitContext.Provider>
+                      <CrystalKitContext.Provider value={kit ?? null}><CrystalHostContext.Provider value={roomEl}>{children}</CrystalHostContext.Provider></CrystalKitContext.Provider>
                     </div>
                   ) : (
                     isPrimary && board && kit && <ToolBoardPanel kit={kit} n={it.n} binding={board} onClose={() => pick(null)} />

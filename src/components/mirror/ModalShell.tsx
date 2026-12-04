@@ -1,12 +1,123 @@
 "use client";
 
+import { useCallback, useEffect, useId, useRef, type CSSProperties, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { useCrystalHost, useCrystalKit } from "@/lib/mirror/crystal-context";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+
+/**
+ * THE ROOM SHEET — inside a crystal, a sheet is a faceted leaf of the room itself (laid into the
+ * crystal window, clipped by it), never a rectangle floating over the page. Same contract as the
+ * dialog (title, description, ESC, outside touch, focus kept and returned, Tab kept inside); only
+ * the body changes. Outside a crystal the shared dialog below stands exactly as before.
+ */
+function RoomSheet({
+  host,
+  open,
+  onOpenChange,
+  title,
+  description,
+  widthClass,
+  children,
+}: {
+  host: HTMLElement;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: string;
+  widthClass: string;
+  children: React.ReactNode;
+}) {
+  const t = useT();
+  const titleId = useId();
+  const descId = useId();
+  const sheetRef = useRef<HTMLElement | null>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    returnTo.current = (document.activeElement as HTMLElement | null) ?? null;
+    const raf = requestAnimationFrame(() => {
+      sheetRef.current?.querySelector<HTMLElement>("[data-rs-close]")?.focus({ preventScroll: true });
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      const back = returnTo.current;
+      if (back && document.contains(back)) back.focus({ preventScroll: true });
+    };
+  }, [open]);
+
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLElement>) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        onOpenChange(false);
+        return;
+      }
+      if (e.key !== "Tab" || !sheetRef.current) return;
+      const els = [...sheetRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(
+        (el) => el.offsetParent !== null
+      );
+      if (els.length === 0) return;
+      const first = els[0];
+      const last = els[els.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    },
+    [onOpenChange]
+  );
+
+  if (!open) return null;
+  /* the Tailwind max-width the caller names (sm:max-w-[420px]) becomes the leaf's own measure */
+  const m = /max-w-\[(\d+)px\]/.exec(widthClass);
+  const measure = m ? Number(m[1]) : 580;
+  return createPortal(
+    <div
+      className="rs-layer"
+      onPointerDown={(e) => {
+        if (e.target === e.currentTarget) onOpenChange(false);
+      }}
+      onKeyDown={onKeyDown}
+    >
+      <section
+        ref={sheetRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descId : undefined}
+        className="rs-gem"
+        style={{ "--rs-measure": `${measure}px` } as CSSProperties}
+        data-testid="room-sheet"
+      >
+        <div className="rs-gem__in">
+          <header className="rs-head">
+            <span aria-hidden="true" className="rs-orn">❖</span>
+            <h2 id={titleId} className="rs-title">{title}</h2>
+            <button type="button" data-rs-close className="rm-pill rm-pill--icon rs-close" onClick={() => onOpenChange(false)} aria-label={t("Close")}>
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          </header>
+          {description && <p id={descId} className="rs-desc">{description}</p>}
+          <div className="rs-body nice-scroll">{children}</div>
+        </div>
+      </section>
+    </div>,
+    host
+  );
+}
 
 /**
  * ModalShell — shared glassmorphic dialog shell.
@@ -28,6 +139,15 @@ export function ModalShell({
   widthClass?: string;
   children: React.ReactNode;
 }) {
+  const kit = useCrystalKit();
+  const host = useCrystalHost();
+  if (kit && host) {
+    return (
+      <RoomSheet host={host} open={open} onOpenChange={onOpenChange} title={title} description={description} widthClass={widthClass}>
+        {children}
+      </RoomSheet>
+    );
+  }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent

@@ -7367,7 +7367,7 @@ html[data-perf="eco"] .gp-drift-slow {
   --rm-field: rgb(255 255 255 / .05);
   --rm-line: color-mix(in srgb, var(--cs-accent, #d5a7ff) 55%, rgb(255 255 255 / .25));
 }
-[data-crystal-room] button { -webkit-tap-highlight-color: transparent; }
+[data-crystal-room] button, .rs-layer button { -webkit-tap-highlight-color: transparent; }
 @keyframes rm-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { [data-crystal-room] * { animation: none !important; transition: none !important; } }
 
@@ -8086,3 +8086,34 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 .cs-frame[data-kit="interplanetary"] .cs-wh:not(:has(.cs-hand)),
 .cs-frame[data-kit="invent"] .cs-wh:not(:has(.cs-hand)),
 .cs-frame[data-kit="indream"] .cs-wh:not(:has(.cs-hand)) { display: none; }
+
+
+/* ======================================================================
+   THE ROOM SHEET — a faceted leaf laid into the crystal window. It is the shared dialog's body when a
+   room stands inside a crystal: chamfered like a gem (an outline made of two clipped layers), glass
+   inside, clipped by the window itself. Reads its own ink so it is legible in every world's glass.
+   ====================================================================== */
+.rs-layer { --rm-glass: rgb(255 253 246 / .60); --rm-glass-hi: rgb(255 253 246 / .72); --rm-field: rgb(255 252 244 / .56); --rm-line: color-mix(in srgb, var(--cs-accent, #d5a7ff) 52%, rgb(60 40 90 / .55)); --rm-ink: var(--rs-ink); --rm-ink-soft: color-mix(in srgb, var(--rs-ink) 74%, transparent); --rm-glow: color-mix(in srgb, var(--cs-accent, #d5a7ff) 62%, transparent); }
+.dark .rs-layer { --rm-glass: rgb(255 255 255 / .08); --rm-glass-hi: rgb(255 255 255 / .14); --rm-field: rgb(255 255 255 / .05); --rm-line: color-mix(in srgb, var(--cs-accent, #d5a7ff) 55%, rgb(255 255 255 / .25)); }
+.rs-layer button { -webkit-tap-highlight-color: transparent; }
+.rs-layer { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: clamp(8px, 3cqw, 28px); background: radial-gradient(120% 100% at 50% 0%, rgb(20 12 40 / .34), rgb(10 6 24 / .55)); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: rs-fade .28s ease-out both;
+  --rs-bg: rgb(255 252 244 / .94); --rs-ink: #241838;
+  --foreground: var(--rs-ink); --muted-foreground: color-mix(in srgb, var(--rs-ink) 76%, transparent); --border: color-mix(in srgb, var(--rs-ink) 26%, transparent); --background: var(--rs-bg); --card: transparent; --hairline: color-mix(in srgb, var(--rs-ink) 22%, transparent); --glass-bg: transparent; --glass-bg-soft: transparent;
+  color: var(--rs-ink); }
+.dark .rs-layer { --rs-bg: rgb(26 18 44 / .94); --rs-ink: #f3ecff; }
+.cs-frame[data-kit="interplanetary"] .rs-layer, .cs-frame[data-kit="invent"] .rs-layer, .cs-frame[data-kit="indream"] .rs-layer,
+.dark .cs-frame[data-kit="interplanetary"] .rs-layer, .dark .cs-frame[data-kit="invent"] .rs-layer, .dark .cs-frame[data-kit="indream"] .rs-layer { --rs-bg: rgb(10 14 36 / .95); --rs-ink: var(--cs-ink, #e6eeff); }
+@keyframes rs-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rs-rise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+.rs-gem { --c: clamp(14px, 2.6cqw, 26px); position: relative; width: min(100%, var(--rs-measure, 580px)); max-height: 100%; display: flex; padding: 1.5px; clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); background: linear-gradient(135deg, color-mix(in srgb, var(--cs-accent, #d5a7ff) 95%, #fff), color-mix(in srgb, var(--cs-accent, #d5a7ff) 38%, transparent) 40%, color-mix(in srgb, var(--cs-accent, #d5a7ff) 90%, #fff)); animation: rs-rise .36s cubic-bezier(.22,1,.36,1) both; filter: drop-shadow(0 24px 50px rgb(8 4 24 / .5)); }
+.rs-gem__in { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; max-height: 100%; clip-path: polygon(calc(var(--c) - 1px) 0, calc(100% - var(--c) + 1px) 0, 100% calc(var(--c) - 1px), 100% calc(100% - var(--c) + 1px), calc(100% - var(--c) + 1px) 100%, calc(var(--c) - 1px) 100%, 0 calc(100% - var(--c) + 1px), 0 calc(var(--c) - 1px)); background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--cs-accent, #d5a7ff) 16%, transparent), transparent 70%), var(--rs-bg); }
+.rs-head { flex: none; display: flex; align-items: center; gap: .7rem; padding: .7rem .7rem .55rem 1.2rem; border-bottom: 1px solid color-mix(in srgb, var(--cs-accent, #d5a7ff) 40%, transparent); }
+.rs-orn { color: color-mix(in srgb, var(--cs-accent, #d5a7ff) 75%, var(--rs-ink)); font-size: 18px; line-height: 1; }
+.rs-title { margin: 0; flex: 1 1 auto; min-width: 0; font-family: var(--font-literata), Georgia, serif; font-size: clamp(18px, 1.05rem + .5cqw, 24px); line-height: 1.25; font-weight: 600; color: var(--rs-ink); overflow-wrap: anywhere; }
+.rs-close { flex: none; }
+.rs-desc { margin: 0; padding: .6rem 1.2rem 0; font-size: 15px; line-height: 1.6; color: color-mix(in srgb, var(--rs-ink) 78%, transparent); }
+.rs-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: .4rem; }
+.rs-body > [class*="max-h-"] { max-height: none !important; overflow: visible !important; }
+.rs-body button, .rs-body a, .rs-body [role="menuitem"], .rs-body input[type="range"] { min-height: 44px; }
+.rs-body input[type="range"] { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .rs-layer, .rs-gem { animation: none; } }
