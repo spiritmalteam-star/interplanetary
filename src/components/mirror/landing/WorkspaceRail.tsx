@@ -41,7 +41,7 @@ export default function WorkspaceRail({ fragmentId, accent, crystal }: { fragmen
       data-testid="workspace-rail"
       data-crystal={crystal ? "on" : "off"}
       aria-label={t("Working stages")}
-      className="ws-rail absolute inset-x-1.5 top-12 z-[6] lg:top-11"
+      className={`ws-rail absolute inset-x-1.5 z-[6] ${ws.place === "bottom" ? "bottom-2" : "top-12 lg:top-11"}`}
       style={{ ["--ws-accent" as string]: accent }}
     >
       <ol className="ws-rail__list">

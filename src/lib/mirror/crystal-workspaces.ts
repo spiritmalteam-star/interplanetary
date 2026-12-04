@@ -23,6 +23,8 @@ export interface WorkspaceDef {
   kit: string;
   /** stages are real actions of an existing room, registered by it (see book-bridge) */
   bridge?: "book";
+  /** where the rail rests; rooms with their own top bar take the bottom */
+  place?: "top" | "bottom";
   stages: WorkspaceStage[];
 }
 
@@ -30,6 +32,7 @@ export const WORKSPACES: Record<string, WorkspaceDef> = {
   "book-waver": {
     kit: "book-waver",
     bridge: "book",
+    place: "bottom",
     stages: [
       { file: "01-premise", label: "Premise", starter: "", key: "premise" },
       { file: "02-outline", label: "Outline", starter: "", key: "outline" },
