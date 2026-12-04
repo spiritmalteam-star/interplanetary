@@ -11,6 +11,7 @@ import { bindingOf, type Binding } from "@/lib/mirror/tool-board";
 import { useWorkspace } from "@/lib/mirror/workspace-store";
 import { useLandingBridge } from "@/lib/mirror/landing-bridge";
 import ToolBoardPanel from "./ToolBoardPanel";
+import { kitEnter, kitTool } from "@/lib/mirror/glass-audio";
 
 /* THE CRYSTAL STUDIO — one workplace, one crystal.
 
@@ -180,7 +181,11 @@ export default function CrystalStudio({
     return () => ro.disconnect();
   }, [k, primary, mode]);
 
+  // the workplace's own acoustic: a soft root-and-fifth on arrival, one scale step per piece (only after a tap, only if sound is on)
+  useEffect(() => { if (kit) kitEnter(kit); }, [kit]);
+
   const choose = (it: Item) => {
+    if (kit) kitTool(kit, it.n);
     if (it.n === 0) pick(null);
     else if (it.binding?.kind === "tab") {
       openToolTab(it.binding.key);
