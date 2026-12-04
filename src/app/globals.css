@@ -7184,3 +7184,4 @@ html[data-perf="eco"] .gp-drift-slow {
 .ws-rail[data-crystal="off"] .ws-stage{border-color:color-mix(in srgb,var(--ws-accent) 50%,transparent);background:color-mix(in srgb,var(--background) 70%,transparent)}
 @media(max-width:900px){.ws-rail__list{display:flex;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ws-rail__list li{flex:0 0 132px}.ws-stage{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.ws-stage{transition:none}}
+.ws-stage[data-unavailable="true"]{opacity:.45;cursor:default}

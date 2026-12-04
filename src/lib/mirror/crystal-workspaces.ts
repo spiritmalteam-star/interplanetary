@@ -13,16 +13,35 @@ export interface WorkspaceStage {
   /** file stem in the kit, e.g. "02-evidence" */
   file: string;
   label: string;
+  /** book bridge stage key, when the stage is a real action of the room */
+  key?: string;
   /** the framed beginning placed in the composer; the visitor's own words follow */
   starter: string;
 }
 
 export interface WorkspaceDef {
   kit: string;
+  /** stages are real actions of an existing room, registered by it (see book-bridge) */
+  bridge?: "book";
+  /** where the rail rests; rooms with their own top bar take the bottom */
+  place?: "top" | "bottom";
   stages: WorkspaceStage[];
 }
 
 export const WORKSPACES: Record<string, WorkspaceDef> = {
+  "book-waver": {
+    kit: "book-waver",
+    bridge: "book",
+    place: "bottom",
+    stages: [
+      { file: "01-premise", label: "Premise", starter: "", key: "premise" },
+      { file: "02-outline", label: "Outline", starter: "", key: "outline" },
+      { file: "03-chapters", label: "Chapters", starter: "", key: "chapters" },
+      { file: "04-continuity", label: "Continuity", starter: "", key: "continuity" },
+      { file: "05-read", label: "Read", starter: "", key: "read" },
+      { file: "06-export", label: "Export", starter: "", key: "export" },
+    ],
+  },
   hyperx: {
     kit: "hyperx",
     stages: [
