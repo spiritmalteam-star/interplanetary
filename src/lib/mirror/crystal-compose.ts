@@ -101,7 +101,7 @@ export function compose({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
     const settled = mode === "settled";
     const L = Math.ceil(n / 2);
     const R = n - L;
-    const sw = settled ? Math.min(W * 0.11, 190) : Math.min(W * 0.24, 520);
+    const sw = settled ? Math.min(W * 0.13, 240) : Math.min(W * 0.24, 520);
     const plateL = px - plate.w / 2;
     const plateR = px + plate.w / 2;
     for (const item of [0, ...slots]) {

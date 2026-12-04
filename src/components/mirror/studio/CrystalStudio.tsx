@@ -54,16 +54,16 @@ function windowGeom(g: { w: number; h: number; inner: number[][] }, W: number, H
     return c;
   };
   const bw = x1 - x0, bh = y1 - y0;
-  // widest content rectangle the opening holds: for each side inset, the least top/bottom inset that fits
-  let best = { tx: 0.45, ty: 0.45, area: -1 };
-  for (let tx = 0.01; tx <= 0.3; tx += 0.01) {
-    let ty = 0;
-    while (ty < 0.45 && !([[x0 + tx * bw, y0 + ty * bh], [x1 - tx * bw, y0 + ty * bh], [x0 + tx * bw, y1 - ty * bh], [x1 - tx * bw, y1 - ty * bh]].every(([x, y]) => inside(x, y)))) ty += 0.01;
-    const area = (1 - 2 * tx) * (1 - 2 * ty);
-    // wide wins: width counts double, so a tall narrow slot never beats a broad one
-    if (area * (1 - 2 * tx) > best.area) best = { tx, ty, area: area * (1 - 2 * tx) };
-  }
-  const padX = Math.round(best.tx * bw + 4), padY = Math.round(best.ty * bh + 2);
+  // the content stands as wide as the opening allows: the rim is a translucent glass edge, so the
+  // corners may meet its slant by a hair (the clip below still follows the opening exactly)
+  const tolX = 0.035 * bw, tolY = 0.035 * bh;
+  const padX = Math.max(6, Math.round(0.03 * bw));
+  let ty = 0;
+  while (
+    ty < 0.45 &&
+    !([[x0 + padX + tolX, y0 + ty * bh + tolY], [x1 - padX - tolX, y0 + ty * bh + tolY], [x0 + padX + tolX, y1 - ty * bh - tolY], [x1 - padX - tolX, y1 - ty * bh - tolY]].every(([x, y]) => inside(x, y)))
+  ) ty += 0.01;
+  const padY = Math.round(ty * bh + 2);
   const clip = `polygon(${pts.map(([x, y]) => `${(x - x0).toFixed(1)}px ${(y - y0).toFixed(1)}px`).join(",")})`;
   return { x: x0, y: y0, w: bw, h: bh, clip, padX, padY };
 }

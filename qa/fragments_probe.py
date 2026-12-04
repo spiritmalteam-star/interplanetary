@@ -163,7 +163,7 @@ with sync_playwright() as p2:
               if (!win || !plate) return {error: 'no window'};
               const R = e => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; };
               const wr = win.getBoundingClientRect(), pr = plate.getBoundingClientRect();
-              const alpha = c => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return 0; const p = m[1].split(/[ ,\\/]+/).filter(Boolean); return p.length > 3 ? parseFloat(p[3]) : 1; };
+              const alpha = c => { if (!c || c === 'transparent') return 0; const m = c.match(/\\(([^)]+)\\)/); if (!m) return 1; if (/\\//.test(m[1])) return parseFloat(m[1].split('/')[1]); const p = m[1].split(/[ ,]+/).filter(Boolean); return /^rgb/.test(c) && p.length > 3 ? parseFloat(p[3]) : 1; };
               const out = {plate: R(plate), win: R(win), win_over_plate_w: +(wr.width / pr.width).toFixed(2)};
               const inp = document.querySelector('[data-testid="realm-tree-ask-input"]') || win.querySelector('textarea, input[type=text]');
               if (inp) {

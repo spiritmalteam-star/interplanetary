@@ -7265,3 +7265,24 @@ html[data-perf="eco"] .gp-drift-slow {
 .cs-win .cs-zoomwrap { padding: 0; }
 .cs-win .canopy-veil { background: transparent; }
 .cs-win .cs-room { overflow: hidden; }
+
+/* ---- inside the crystal the old room is a transmission, not a box ------ */
+.cs-win [class*="bg-background/"], .cs-win header, .cs-win footer { background-color: transparent !important; }
+.cs-win .realm-crystal { background: none !important; }
+.cs-win [class*="animate-drift"] { display: none; }
+/* native touch: reading, selecting, scrolling belong to the visitor (the docked page-yield stands down) */
+.lens-docked .cs-win, .cs-win { pointer-events: auto; }
+.lens-docked .cs-win [data-chat-yield], .cs-win [data-chat-yield] { pointer-events: auto; }
+.lens-docked .cs-win [data-chat-yield] p, .lens-docked .cs-win [data-chat-yield] h1, .lens-docked .cs-win [data-chat-yield] h2, .lens-docked .cs-win [data-chat-yield] h3, .lens-docked .cs-win [data-chat-yield] h4, .lens-docked .cs-win [data-chat-yield] h5, .lens-docked .cs-win [data-chat-yield] h6, .lens-docked .cs-win [data-chat-yield] blockquote, .lens-docked .cs-win p, .lens-docked .cs-win blockquote { pointer-events: auto; }
+.cs-win .cs-zoomwrap { pointer-events: auto; }
+/* a finger gets 44px */
+@media (pointer: coarse) {
+  .cs-win button[class*="size-7"], .cs-win button[class*="size-8"], .cs-win button[class*="h-7"] { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .cs-win [data-testid="landing-suggestion"] { min-height: 44px; }
+}
+/* narrow crystal: the whisper line takes its own row, the hands stand beneath it */
+@container cs (max-width: 460px) {
+  .cs-win .composer-shell { flex-wrap: wrap; justify-content: space-between; }
+  .cs-win .composer-shell > div.flex-col { flex: 1 1 100%; order: -1; }
+}
+.cs-win .composer-shell { max-width: none; }
