@@ -56,8 +56,8 @@ function windowGeom(g: { w: number; h: number; inner: number[][] }, W: number, H
   const bw = x1 - x0, bh = y1 - y0;
   // the content stands as wide as the opening allows: the rim is a translucent glass edge, so the
   // corners may meet its slant by a hair (the clip below still follows the opening exactly)
-  const tolX = 0.035 * bw, tolY = 0.07 * bh;
-  const padX = Math.max(4, Math.round(0.015 * bw));
+  const tolX = 0.035 * bw, tolY = (bw / bh < 1.1 ? 0.16 : 0.07) * bh;
+  const padX = Math.max(8, Math.round(0.025 * bw));
   let ty = 0;
   while (
     ty < 0.45 &&
@@ -71,7 +71,7 @@ function windowGeom(g: { w: number; h: number; inner: number[][] }, W: number, H
 /** label size that keeps the longest word whole inside the fragment */
 function labelSize(text: string, w: number) {
   const longest = text.split(/\s+/).reduce((m, t) => Math.max(m, [...t].length), 1);
-  return Math.max(10.5, Math.min(15, w * 0.075, (w * 0.82) / (longest * 0.62)));
+  return Math.max(9.5, Math.min(15, w * 0.075, (w * 0.84) / (longest * 0.6)));
 }
 
 interface Item {

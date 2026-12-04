@@ -195,7 +195,7 @@ with sync_playwright() as p2:
             pg.screenshot(path=f"{out}/{w}-7a-hx-empty.png")
             ta = pg.locator('[data-testid="realm-tree-ask-input"]').first
             if ta.count():
-                ta.click(); ta.fill("Why does light bend around mass?"); ta.press("Enter")
+                ta.click(force=True); ta.fill("Why does light bend around mass?"); ta.press("Enter")
                 pg.wait_for_timeout(2500)
             g["long"] = pg.evaluate(JS)
             pg.screenshot(path=f"{out}/{w}-7b-hx-long.png")
@@ -268,8 +268,16 @@ with sync_playwright() as p3:
                     if box:
                         g["touch_hit_ok"] = pg.evaluate("([x,y]) => { const e=document.elementFromPoint(x,y); return !!(e && e.closest('.cs-win')); }", [int(box["x"] + box["width"] / 2), int(box["y"] + box["height"] * 0.7)])
                         g["scroller_h"] = [round(box["height"]), pg.evaluate("document.querySelector('[data-hx-scroll=\\'1\\']').scrollHeight")]
-                        cdp.send("Input.synthesizeScrollGesture", {"x": int(box["x"] + box["width"] / 2), "y": int(box["y"] + box["height"] * 0.7), "yDistance": -220, "gestureSourceType": "touch" if touch else "mouse"})
-                        pg.wait_for_timeout(500)
+                        cx, cy = int(box["x"] + box["width"] / 2), int(box["y"] + box["height"] * 0.8)
+                        if touch:
+                            cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": cx, "y": cy}]})
+                            for k2 in range(1, 9):
+                                cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": cx, "y": cy - k2 * 25}]})
+                                pg.wait_for_timeout(16)
+                            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                        else:
+                            cdp.send("Input.synthesizeScrollGesture", {"x": cx, "y": cy, "yDistance": -220, "gestureSourceType": "mouse"})
+                        pg.wait_for_timeout(600)
                         g["scroll_moved"] = pg.evaluate("document.querySelector('[data-hx-scroll=\\'1\\']').scrollTop") > sc
                 pg.screenshot(path=f"{out}/{w}-8c-hx-scrolled.png")
             # expanded fragment: Evidence takes the plate
