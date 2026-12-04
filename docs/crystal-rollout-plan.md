@@ -56,3 +56,19 @@ The plan is approved, with these principles (they override anything above that r
 6. **Performance and accessibility.** Native touch, readable translations, fast responses, stable scrolling, low resource use.
 7. **Deployment discipline.** Branch stays local; no pushes or deployments. After the Vercel limit resets: deploy verified HyperX (51e11290) first, founder tests it personally, and only after his approval does the consolidated rollout begin.
 The outside mosaic is preserved completely.
+
+## Visual Evolution packs 1-4 (received 2026-12-04 18:53) — how they change the plan
+Source: four zips (HyperX/Mirror/Manifest/Scopes; Akashic/Art/Books/Codex/InDream; Aether/Invent/Particle X/Quantum; Evolve Med/Gathering/Heal/My Space) plus shared Back, Profile, Core, Fusion, System art. They are visual-only and supersede the earlier kit art where they overlap.
+- **Same engine, different geometry per category** (confirmed). Giant illustrated shards form the surround; no row of icons, no tiny pills; supplied overlays are references, not certified nine-slices; measure the true alpha opening before adopting any replacement frame.
+- **Outside the plate:** continuous violet/iridescent background (done for the HyperX surround, 303f440d); interior stays luminous translucent white in light mode, appropriate in dark mode.
+- **Shared Back shard** replaces the circular utility buttons inside workplaces; audio, immersive, theme/overlay move to labelled tools or a utility-fragment menu. No capability removed, no duplicates, correct history/focus/unsaved state.
+- **New categories not yet in `KitId`:** Art (InDream's atelier; to be reconciled with the existing InDream kit), Particle X, Evolve Med, Heal. They get a kit only where a working feature exists; otherwise art waits ("commission matching artwork if required").
+- **Per-category layouts** (desktop / phone) are in each category README; e.g. Books reading plate 65-78% of width and hidden dock while reading; Manifest scrollable path-map with stacked path gates; Scopes one perspective at a time on phones; Codex swipe gallery with visible arrows; Heal botanical leaf/petal pieces (not hard crystals); My Space six facets (Library, Profile, Credits, Preferences, Subscription, Privacy).
+- **Acceptance widths expanded:** 280, 320, 360, 390, 430, 768, 1024, 1200, 1440, 1920, 2560, portrait and landscape, 200% zoom, keyboard, long Albanian/English/mixed-script content.
+- **Asset budget:** WebP variants total about 21 MB (PNG masters 39 MB are not committed). Ingest per category as it is built, use srcset by rendered width x DPR, no fake upscaling.
+- **Acoustic (requested by the founder):** each workplace has a synthesized voice (root, scale, timbre, decay) in `glass-audio.ts`: sapphire glass for HyperX/Scopes, electric lydian for Quantum, soft low hall for Akashic/Books, metallic coil for Invent, airy moonlit for InDream, plucked harmonic strings for Aether and Manifest, warm circle for Gathering, pearl for My Space. Plays only after the visitor's tap (arrival, piece chosen), only with the sound switch on, never loops or autoplays. Implemented in 35eaea5f with unit tests.
+
+### Open questions for the founder (do not block local work)
+1. The pack asks for a Profile shard at the top-left of the main mosaic. That touches the outside mosaic, which you asked to keep untouched. Keep it untouched, or allow only this one entrance?
+2. Fusion and System (desktop >= 1200px with a fine pointer): no existing backend for either. Treat as art-only placeholders hidden until a real feature exists, or define the feature first?
+3. Heal, Evolve Med, Particle X, Art: confirm each maps to an existing workspace (HealX, EvolveMed, ParticleX, InDream/ArtX) before art is adopted.
