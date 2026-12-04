@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import type { Carry } from "@/lib/mirror/tool-board";
+import type { Mode } from "@/lib/mirror/crystal-compose";
 
 /* THE STUDIO'S OWN MEMORY — which tool plate is open, the working
    question, which asks were made from which tool and which findings were
@@ -29,15 +30,13 @@ interface State {
   booted: boolean;
   /** the open tool's number in its kit, or null for the live room */
   tool: number | null;
-  sheet: boolean;
-  focus: boolean;
+  mode: Mode;
   question: string;
   runs: BoardRun[];
   carried: Carried[];
   boot: () => void;
   pick: (n: number | null) => void;
-  setSheet: (v: boolean) => void;
-  setFocus: (v: boolean) => void;
+  setMode: (m: Mode) => void;
   setQuestion: (q: string) => void;
   addRun: (r: BoardRun) => void;
   dropRun: (id: string) => void;
@@ -58,8 +57,7 @@ const persist = (s: State) => {
 export const useWorkspace = create<State>((set, get) => ({
   booted: false,
   tool: null,
-  sheet: false,
-  focus: false,
+  mode: "assembled",
   question: "",
   runs: [],
   carried: [],
@@ -85,9 +83,8 @@ export const useWorkspace = create<State>((set, get) => ({
     }
     set({ booted: true });
   },
-  pick: (tool) => set({ tool, sheet: false }),
-  setSheet: (sheet) => set({ sheet }),
-  setFocus: (focus) => set({ focus }),
+  pick: (tool) => set({ tool }),
+  setMode: (mode) => set({ mode }),
   setQuestion: (question) => {
     set({ question });
     persist(get());

@@ -50,22 +50,24 @@ with sync_playwright() as p:
                 st = {}
                 st["studio"] = pg.locator('[data-testid="crystal-studio"]').count() == 1
                 if st["studio"]:
-                    st["crown"] = pg.locator('[data-testid="cs-crown"]').count() == 1
                     st["tiles"] = pg.locator('[data-testid="cs-tool"]').count()
                     st["old_frame_gone"] = pg.locator('[data-testid="fragment-frame"]').count() == 0 and pg.locator('[data-testid="fragment-crest"]').count() == 0
                     st["layout_ok"] = pg.evaluate("""() => {
                       const r=document.querySelector('[data-testid="crystal-studio"]').getBoundingClientRect();
-                      const crown=document.querySelector('[data-testid="cs-crown"]').getBoundingClientRect();
                       const room=document.querySelector('[data-testid="cs-room"]').getBoundingClientRect();
                       const back=document.querySelector('[data-testid="scope-exit"]').getBoundingClientRect();
-                      return {crownBelowControls: crown.top >= back.bottom - 2, roomBelowCrown: room.top >= crown.bottom - 2, roomInside: room.left>=r.left-1 && room.right<=r.right+1 && room.bottom<=r.bottom+1, roomH: Math.round(room.height), roomW: Math.round(room.width), hscroll: document.documentElement.scrollWidth > innerWidth+1};
+                      const sats=[...document.querySelectorAll('[data-testid="cs-tool"]')].map(e=>e.getBoundingClientRect());
+                      const outside=sats.filter(b=>b.left<-2||b.right>innerWidth+2||b.bottom>innerHeight+2).length;
+                      return {roomBelowControls: room.top >= back.bottom - 2, roomInside: room.left>=r.left-1 && room.right<=r.right+1 && room.bottom<=r.bottom+1, roomH: Math.round(room.height), roomW: Math.round(room.width), satsOutside: outside, hscroll: document.documentElement.scrollWidth > innerWidth+1};
                     }""")
                     pg.screenshot(path=f"{out}/{w}-2s-studio-{pid}.png")
-                    sh = pg.locator('.cs-hand--tools')
-                    if st["tiles"] and sh.count() and sh.first.is_visible():
-                        sh.first.click(); pg.wait_for_timeout(250)
-                        pg.screenshot(path=f"{out}/{w}-2t-tools-{pid}.png")
-                        sh.first.click(); pg.wait_for_timeout(150)
+                    st["mode"] = pg.locator('.cs-frame').first.get_attribute("data-mode")
+                    fb = pg.locator('[data-testid="cs-focus"]')
+                    if fb.count():
+                        fb.first.click(); pg.wait_for_timeout(700)
+                        st["focus_hides_sats"] = pg.locator('.cs-item[data-primary="false"]').evaluate_all("els=>els.every(e=>getComputedStyle(e).opacity==='0')")
+                        pg.screenshot(path=f"{out}/{w}-2t-focus-{pid}.png")
+                        fb.first.click(); pg.wait_for_timeout(700)
                 r[f"studio_{pid}"] = st
                 if pid == "interplanetary":
                     pg.wait_for_timeout(1200)
@@ -80,9 +82,6 @@ with sync_playwright() as p:
                 if pid in ("hyperx", "quantum") and st.get("tiles"):
                     ANSWER = "[Established] Sleep consolidates memory in measurable ways.\n[Interpretation] The size of the effect varies between studies.\n[Speculative] Dreaming may rehearse threat responses."
                     pg.route("**/api/transmission", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps({"transmission": ANSWER})))
-                    sh = pg.locator('.cs-hand--tools')
-                    if sh.count() and sh.first.is_visible():
-                        sh.first.click(); pg.wait_for_timeout(200)
                     tool = "evidence" if pid == "hyperx" else "explain"
                     pg.locator(f'[data-testid="cs-tool"][data-tool="{tool}"]').first.click()
                     pg.wait_for_selector('[data-testid="cw-panel"]', timeout=5000)

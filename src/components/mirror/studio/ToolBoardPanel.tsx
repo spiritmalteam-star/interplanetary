@@ -96,13 +96,12 @@ export default function ToolBoardPanel({ kit, n, binding, onClose }: { kit: KitI
     <section data-testid="cw-panel" data-tool={toolKey} aria-label={t(tool.label)} className="cw-panel">
       <header className="cw-panel__head">
         <div className="cw-panel__title">
-          <h3>{t(tool.label)}</h3>
+          <p>{t(binding.purpose)}</p>
           <button type="button" className="cw-close" data-testid="cw-back" aria-label={t("Back to the conversation")} onClick={onClose}>
             <X className="h-4 w-4" aria-hidden="true" />
             <span>{t("Conversation")}</span>
           </button>
         </div>
-        <p>{t(binding.purpose)}</p>
         <label className="cw-q">
           <span>{t("Working question")}</span>
           <textarea data-testid="cw-question" rows={2} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={t("What are you trying to find out?")} maxLength={1200} />
