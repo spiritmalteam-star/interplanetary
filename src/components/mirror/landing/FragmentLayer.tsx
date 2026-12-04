@@ -34,7 +34,7 @@ import { wornKit } from "@/lib/mirror/crystal-ready";
 const ZOOM_MS = 560;
 
 /** pieces that wear a kit and are entered by a landing scope (the Mirror's own default scope is not one) */
-const ADOPTED: readonly FragmentId[] = ["hyperx"];
+const ADOPTED: readonly FragmentId[] = ["hyperx", "quantum"];
 
 export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () => void; onMinimize?: () => void }) {
   const t = useT();

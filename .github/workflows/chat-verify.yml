@@ -49,6 +49,8 @@ jobs:
         run: python qa/chat_probe.py http://localhost:3000 captures pr${{ github.event.pull_request.number }}
       - name: Fragments (mosaic, zoom, typing, way back)
         if: always()
+        env:
+          CRYSTAL_KITS: hyperx,quantum
         run: python qa/fragments_probe.py http://localhost:3000 captures/fragments
       - name: Codex (speak with a civilization, triptych)
         if: always()
