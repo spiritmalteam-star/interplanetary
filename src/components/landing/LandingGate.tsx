@@ -10,6 +10,8 @@ import { SCOPE_META } from "@/lib/mirror/workspaces";
 import { cn } from "@/lib/utils";
 import LandingPage from "./LandingPage";
 import FragmentLayer from "@/components/mirror/landing/FragmentLayer";
+import CrystalStudio from "@/components/mirror/studio/CrystalStudio";
+import { FRAGMENT_KIT } from "@/lib/mirror/crystal-kit";
 import { useFragments } from "@/lib/mirror/fragment-store";
 import { FRAGMENT_BY_ID, fragmentDress } from "@/lib/mirror/fragments";
 
@@ -626,6 +628,20 @@ export default function LandingGate() {
     expandPortal();
   }, [fragmentsOn, Chamber, geo, expandPortal]);
 
+  /* a workplace that wears a kit needs the room: on a small window it
+     opens full screen by itself, once for each time the piece is worn */
+  const fullFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!wornFragment || !FRAGMENT_KIT[wornFragment]) {
+      fullFor.current = null;
+      return;
+    }
+    if (!Chamber || !geo || fullFor.current === wornFragment) return;
+    if (phaseRef.current !== "landing") return;
+    fullFor.current = wornFragment;
+    if (geo.w < 700 || geo.h < 560) expandPortal();
+  }, [wornFragment, Chamber, geo, expandPortal]);
+
   /* an early ask to enter — honored the moment the chamber arrives */
   useEffect(() => {
     if (pendingRef.current && Chamber) {
@@ -784,8 +800,8 @@ export default function LandingGate() {
                 complete inside — nothing cut) and the keyboard's own
                 shift rests (the window itself never moves). Fullscreen,
                 the chamber takes the true viewport again. */}
-            <div
-              className="absolute inset-0 m-auto"
+            <CrystalStudio
+              kit={wornFragment ? FRAGMENT_KIT[wornFragment] : undefined}
               style={
                 fullscreen
                   ? ({
@@ -817,7 +833,7 @@ export default function LandingGate() {
                 {...(docked ? { onExpand: expandPortal } : {})}
                 {...(phase === "through" ? { onMinimize: minimize } : {})}
               />
-            </div>
+            </CrystalStudio>
 
             <FragmentLayer
               {...(docked ? { onExpand: expandPortal } : {})}

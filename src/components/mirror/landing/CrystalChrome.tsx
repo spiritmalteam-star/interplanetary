@@ -13,8 +13,11 @@ export function ScopeExit({
   color,
   className,
   compact,
+  iconOnly,
 }: {
   compact?: boolean;
+  /** the room's own title stands elsewhere; the way back is just the arrow */
+  iconOnly?: boolean;
   label: string;
   onExit: () => void;
   color?: string;
@@ -31,7 +34,7 @@ export function ScopeExit({
       style={color ? { borderColor: `color-mix(in srgb, ${color} 50%, transparent)`, color } : undefined}
     >
       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-      <span className={`truncate ${compact ? "hidden max-w-[22vw] min-[480px]:inline" : "max-w-[40vw]"}`}>{label}</span>
+      <span className={`truncate ${iconOnly ? "sr-only" : ""} ${compact ? "hidden max-w-[22vw] min-[480px]:inline" : "max-w-[40vw]"}`}>{label}</span>
     </button>
   );
 }

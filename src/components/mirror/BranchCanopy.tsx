@@ -1,5 +1,6 @@
 "use client";
 
+import { useLandingBridge } from "@/lib/mirror/landing-bridge";
 import { useTheme } from "next-themes";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -4812,6 +4813,29 @@ export function BranchCanopy({
   useEffect(() => {
     sendFromPanelRef.current = sendFromPanel;
   }, [sendFromPanel]);
+
+  /* THE WORKSPACE'S WINDOW ONTO THIS CONVERSATION — the landing chat
+     publishes its turns (read-only) and one hand to speak with, so the
+     crystal workspace around it works inside the very same thread. */
+  useEffect(() => {
+    if (!realm) return;
+    useLandingBridge.getState().publish({
+      scope: landingScope,
+      busy: landingBusy,
+      turns: landingThread.map((turn) => ({
+        q: turn.q,
+        a: turn.a,
+        loading: turn.loading,
+        failed: turn.failed,
+        errMessage: turn.errMessage,
+      })),
+    });
+  }, [realm, landingScope, landingBusy, landingThread]);
+  useEffect(() => {
+    if (!realm) return;
+    useLandingBridge.getState().setSpeak((text: string) => sendFromPanelRef.current?.(text, null));
+    return () => useLandingBridge.getState().setSpeak(null);
+  }, [realm]);
 
   /* the trail's own touch — RETURN to a previous branch: the walk
      session kept the room's transmission, so one touch re-opens that

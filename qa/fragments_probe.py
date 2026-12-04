@@ -1,12 +1,12 @@
 """Fragments probe: mosaic -> zoom into a piece -> typing still works -> back.
 Usage: python qa/fragments_probe.py BASE OUTDIR   (BASE may be a preview url)"""
-import sys, json, os
+import sys, json, os, re
 from playwright.sync_api import sync_playwright
 
 base, out = sys.argv[1].rstrip("/"), sys.argv[2]
 os.makedirs(out, exist_ok=True)
 VIEWS = [(320, 640), (375, 812), (390, 844), (768, 1024), (1024, 768), (1440, 900)]
-PIECES = ["hyperx", "akashic", "healing", "interplanetary"]
+PIECES = ["hyperx", "quantum", "interplanetary", "book-waver", "akashic", "invent", "manifest", "aether-melody", "artx", "mirror-core", "healing"]
 res = []
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -47,6 +47,26 @@ with sync_playwright() as p:
                 pg.wait_for_selector('[data-testid="fragment-back"]', timeout=5000)
                 pg.wait_for_timeout(800)
                 pg.screenshot(path=f"{out}/{w}-2-{pid}.png")
+                st = {}
+                st["studio"] = pg.locator('[data-testid="crystal-studio"]').count() == 1
+                if st["studio"]:
+                    st["crown"] = pg.locator('[data-testid="cs-crown"]').count() == 1
+                    st["tiles"] = pg.locator('[data-testid="cs-tool"]').count()
+                    st["old_frame_gone"] = pg.locator('[data-testid="fragment-frame"]').count() == 0 and pg.locator('[data-testid="fragment-crest"]').count() == 0
+                    st["layout_ok"] = pg.evaluate("""() => {
+                      const r=document.querySelector('[data-testid="crystal-studio"]').getBoundingClientRect();
+                      const crown=document.querySelector('[data-testid="cs-crown"]').getBoundingClientRect();
+                      const room=document.querySelector('[data-testid="cs-room"]').getBoundingClientRect();
+                      const back=document.querySelector('[data-testid="scope-exit"]').getBoundingClientRect();
+                      return {crownBelowControls: crown.top >= back.bottom - 2, roomBelowCrown: room.top >= crown.bottom - 2, roomInside: room.left>=r.left-1 && room.right<=r.right+1 && room.bottom<=r.bottom+1, roomH: Math.round(room.height), roomW: Math.round(room.width), hscroll: document.documentElement.scrollWidth > innerWidth+1};
+                    }""")
+                    pg.screenshot(path=f"{out}/{w}-2s-studio-{pid}.png")
+                    sh = pg.locator('.cs-hand--tools')
+                    if st["tiles"] and sh.count() and sh.first.is_visible():
+                        sh.first.click(); pg.wait_for_timeout(250)
+                        pg.screenshot(path=f"{out}/{w}-2t-tools-{pid}.png")
+                        sh.first.click(); pg.wait_for_timeout(150)
+                r[f"studio_{pid}"] = st
                 if pid == "interplanetary":
                     pg.wait_for_timeout(1200)
                     r["crystal_suggestions"] = pg.locator('[data-testid="crystal-suggestion"]').count()
@@ -57,6 +77,27 @@ with sync_playwright() as p:
                     r["normal_view_marks"] = pg.locator('[data-testid="crystal-suggestions"][data-crystal="off"]').count() > 0 or pg.locator('[data-testid="fragment-frame"][data-crystal="off"]').count() > 0
                     pg.screenshot(path=f"{out}/{w}-2c-normal-view.png")
                     tg.click(); pg.wait_for_timeout(300)
+                if pid in ("hyperx", "quantum") and st.get("tiles"):
+                    ANSWER = "[Established] Sleep consolidates memory in measurable ways.\n[Interpretation] The size of the effect varies between studies.\n[Speculative] Dreaming may rehearse threat responses."
+                    pg.route("**/api/transmission", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps({"transmission": ANSWER})))
+                    sh = pg.locator('.cs-hand--tools')
+                    if sh.count() and sh.first.is_visible():
+                        sh.first.click(); pg.wait_for_timeout(200)
+                    tool = "evidence" if pid == "hyperx" else "explain"
+                    pg.locator(f'[data-testid="cs-tool"][data-tool="{tool}"]').first.click()
+                    pg.wait_for_selector('[data-testid="cw-panel"]', timeout=5000)
+                    pg.locator('[data-testid="cw-question"]').fill("Why do we dream?")
+                    pg.screenshot(path=f"{out}/{w}-2u-{pid}-panel.png")
+                    pg.locator('[data-testid="cw-run"]').click()
+                    try:
+                        pg.wait_for_selector('[data-testid="cw-finding"]', timeout=9000)
+                    except Exception:
+                        pass
+                    pg.wait_for_timeout(400)
+                    r[f"findings_{pid}"] = pg.locator('[data-testid="cw-finding"]').count()
+                    pg.screenshot(path=f"{out}/{w}-2v-{pid}-run.png")
+                    pg.locator('[data-testid="cw-back"]').click(); pg.wait_for_timeout(300)
+                    r[f"room_back_{pid}"] = pg.locator('[data-testid="cs-room"][data-covered="false"]').count() == 1
                 ta = pg.locator('[data-testid="portal-lens"] textarea, [data-testid="portal-lens"] input[type=text]').first
                 if ta.count():
                     ta.fill("hello")

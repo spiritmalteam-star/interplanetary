@@ -15,10 +15,12 @@ import {
   localClipPath,
   zoomFactor,
   type FragmentDef,
+  type FragmentId,
 } from "@/lib/mirror/fragments";
 import { useT } from "@/lib/i18n";
 import { CrystalOverlayToggle, ScopeExit } from "./CrystalChrome";
 import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
+import { FRAGMENT_KIT } from "@/lib/mirror/crystal-kit";
 
 /* THE MIRROR'S FRAGMENTS — one crystal, fourteen pieces.
 
@@ -31,6 +33,9 @@ import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
 
 const ZOOM_MS = 560;
 
+/** pieces that wear a kit and are entered by a landing scope (the Mirror's own default scope is not one) */
+const ADOPTED: readonly FragmentId[] = ["hyperx", "quantum", "interplanetary", "artx"];
+
 export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () => void; onMinimize?: () => void }) {
   const t = useT();
   const [sound, setSound] = useState(true);
@@ -40,6 +45,24 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
   const [zoomId, setZoomId] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
   const reduced = useRef(false);
+  const landingScope = useMirror((s) => s.landingScope);
+
+  /* ONE IMPLEMENTATION OF A SCOPE: a workplace that wears a kit wears it
+     however the visitor arrived — through the mosaic or through ordinary
+     navigation. Arriving by scope adopts the piece; leaving the scope by
+     ordinary navigation lets it go (the mosaic stays shut). */
+  useEffect(() => {
+    if (!enabled || zoomId) return;
+    const adopt = ADOPTED.find((id) => {
+      const e = FRAGMENT_BY_ID[id]?.entrance;
+      return e?.kind === "scope" && e.key === landingScope;
+    });
+    if (adopt && active !== adopt) useFragments.getState().enter(adopt, "mirror");
+    else if (!adopt && active && (ADOPTED as readonly string[]).includes(active)) {
+      const e = FRAGMENT_BY_ID[active]?.entrance;
+      if (e?.kind === "scope" && e.key !== landingScope) useFragments.getState().release();
+    }
+  }, [enabled, landingScope, active, zoomId]);
 
   useEffect(() => {
     useFragments.getState().boot();
@@ -143,6 +166,9 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
     ) : null;
   const chip = "scope-exit flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/80 backdrop-blur-sm";
   const frag = active ? FRAGMENT_BY_ID[active] : null;
+  /* a piece with its own kit wears the studio instead of the old art:
+     no picture over the window, no wash, no crest — only the way back */
+  const kitted = frag ? Boolean(FRAGMENT_KIT[frag.id]) : false;
 
   return (
     <>
@@ -230,6 +256,7 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
       {/* the worn fragment — light, cut and the way back; the chat below is untouched */}
       {frag && (
         <>
+          {!kitted && (
           <div
             aria-hidden="true"
             data-testid="fragment-frame"
@@ -254,7 +281,9 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
               }}
             />
           </div>
+          )}
           {/* the crest: whose room this is, in the fragment's own light */}
+          {!kitted && (
           <div
             data-testid="fragment-crest"
             aria-hidden="true"
@@ -268,9 +297,10 @@ export default function FragmentLayer({ onExpand, onMinimize }: { onExpand?: () 
             <span className="text-[13px] tracking-[0.14em]" style={{ color: frag.accent }}>{t(frag.label)}</span>
             <span className="text-[11px] opacity-70">{t(frag.alt)}</span>
           </div>
+          )}
           <div className="absolute left-1.5 right-1.5 top-1 z-[7] flex items-center gap-1.5">
             <div data-testid="fragment-back" className="min-w-0">
-              <ScopeExit label={t(frag.label)} onExit={back} color={frag.accent} compact />
+              <ScopeExit label={t(frag.label)} onExit={back} color={frag.accent} compact iconOnly={kitted} />
             </div>
             <div className="ml-auto flex shrink-0 gap-1">
               {soundBtn(chip)}

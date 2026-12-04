@@ -1,0 +1,277 @@
+/* THE CRYSTAL KIT — the thirteen workplaces' own art, as data.
+
+   Generated from the supplied overlay packs (Parts 1-3). Each category
+   has a crown (its main plate), tool fragments (art tiles; the words
+   are real HTML), an input rim and a frame overlay. Art is decoration
+   only: pointer-events none, aria-hidden, never carrying text. Which
+   fragment of the mosaic wears which kit is the map below. */
+
+export const KIT_BASE = "/crystal-kit";
+
+export type KitId =
+  | "mirror" | "hyperx" | "manifest" | "scopes" | "akashic" | "books" | "codex"
+  | "indream" | "aether-music" | "gathering" | "invent" | "my-space" | "quantum";
+
+export interface KitTool {
+  n: number;
+  id: string;
+  label: string;
+  summary: string;
+  w: number;
+  h: number;
+  widths: number[];
+}
+
+export interface Kit {
+  name: string;
+  accent: string;
+  theme: string;
+  plate: string;
+  layout: "conversation" | "canvas" | "reader";
+  crown: { w: number; h: number; widths: number[] };
+  input: { w: number; h: number; widths: number[] };
+  overlay: { w: number; h: number };
+  tools: KitTool[];
+}
+
+export const KITS: Record<KitId, Kit> = {
+  "hyperx": {
+    name: "HyperX",
+    accent: "#d5a7ff",
+    theme: "amethyst gold",
+    plate: "Transmission",
+    layout: "conversation",
+    crown: { w: 501, h: 245, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 362, h: 342 },
+    tools: [
+      { n: 1, id: "question", label: "Question", summary: "Sharpen the inquiry", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "evidence", label: "Evidence", summary: "Gather and classify evidence", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "hypotheses", label: "Hypotheses", summary: "Compare competing explanations", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "counterarguments", label: "Counterarguments", summary: "Explore strongest objections", w: 722, h: 255, widths: [240, 480, 720] },
+      { n: 5, id: "experiments", label: "Experiments", summary: "Propose ways to test", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 6, id: "trail", label: "Research trail", summary: "Review findings and provenance", w: 726, h: 232, widths: [240, 480, 720] },
+    ],
+  },
+  "manifest": {
+    name: "Manifest",
+    accent: "#ffd28c",
+    theme: "amber emerald",
+    plate: "Intention and choices",
+    layout: "canvas",
+    crown: { w: 497, h: 256, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 507, h: 543 },
+    tools: [
+      { n: 1, id: "intention", label: "Intention", summary: "Clarify what you want to change", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "branches", label: "Branches", summary: "Compare possible choices and consequences", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "plan", label: "Action", summary: "Build a practical next-step plan", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "reflect", label: "Reflection", summary: "Review experience without promising outcomes", w: 728, h: 250, widths: [240, 480, 720] },
+    ],
+  },
+  "mirror": {
+    name: "Mirror",
+    accent: "#bfa2ff",
+    theme: "violet pearl",
+    plate: "Conversation",
+    layout: "conversation",
+    crown: { w: 491, h: 255, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 724, h: 543 },
+    tools: [
+      { n: 1, id: "send", label: "Transmission", summary: "Read and continue the conversation", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "perspective", label: "Perspective", summary: "Explore another interpretation", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "list", label: "Memory", summary: "Review explicitly saved context", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "route", label: "Create", summary: "Turn an idea into a creative request", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 5, id: "list", label: "Sessions", summary: "Resume a prior conversation", w: 726, h: 232, widths: [240, 480, 720] },
+    ],
+  },
+  "scopes": {
+    name: "Scopes",
+    accent: "#8ec9ff",
+    theme: "celestial blue",
+    plate: "Perspective studio",
+    layout: "conversation",
+    crown: { w: 512, h: 245, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 521, h: 543 },
+    tools: [
+      { n: 1, id: "select", label: "Select scope", summary: "Choose the analytical lens", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "compare", label: "Compare", summary: "Compare perspectives", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "sources", label: "Sources", summary: "Review supporting evidence", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "synthesize", label: "Synthesis", summary: "Bring perspectives together", w: 728, h: 250, widths: [240, 480, 720] },
+    ],
+  },
+  "akashic": {
+    name: "Akashic",
+    accent: "#f0d9bd",
+    theme: "luminous ivory",
+    plate: "Reflection and journal",
+    layout: "reader",
+    crown: { w: 512, h: 255, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 507, h: 543 },
+    tools: [
+      { n: 1, id: "reflect", label: "Reflection", summary: "Explore a symbolic question", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "themes", label: "Themes", summary: "Trace recurring motifs", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "save", label: "Journal", summary: "Save a voluntary personal entry", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "list", label: "Archive", summary: "Review saved entries", w: 728, h: 250, widths: [240, 480, 720] },
+    ],
+  },
+  "books": {
+    name: "Books",
+    accent: "#ffd798",
+    theme: "antique amber",
+    plate: "Book studio",
+    layout: "reader",
+    crown: { w: 506, h: 243, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 529, h: 543 },
+    tools: [
+      { n: 1, id: "create", label: "Create book", summary: "Start a durable book project", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "outline", label: "Structure", summary: "Review outline and continuity", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "read", label: "Reader", summary: "Open the paginated reader", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "list", label: "Library", summary: "Find existing books", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 5, id: "narrate", label: "Narration", summary: "Open available narration", w: 726, h: 232, widths: [240, 480, 720] },
+    ],
+  },
+  "codex": {
+    name: "Codex Exobiologica",
+    accent: "#8debc7",
+    theme: "emerald sapphire",
+    plate: "Species explorer",
+    layout: "canvas",
+    crown: { w: 508, h: 233, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 507, h: 543 },
+    tools: [
+      { n: 1, id: "list", label: "Species", summary: "Browse existing civilization profiles", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "world", label: "World", summary: "View the selected world and images", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "technology", label: "Technology", summary: "Explore fictional technology", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "life", label: "Life", summary: "Explore fictional daily life", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 5, id: "search", label: "Search", summary: "Search canonical records", w: 726, h: 232, widths: [240, 480, 720] },
+    ],
+  },
+  "indream": {
+    name: "InDream",
+    accent: "#d3b7ff",
+    theme: "moonlit lilac",
+    plate: "Creation canvas",
+    layout: "canvas",
+    crown: { w: 505, h: 245, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 514, h: 543 },
+    tools: [
+      { n: 1, id: "create", label: "Imagine", summary: "Submit a visual creation request", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "edit", label: "Refine", summary: "Edit a selected creation", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "save", label: "Dream journal", summary: "Record a dream voluntarily", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "list", label: "Gallery", summary: "Open completed visual jobs", w: 728, h: 250, widths: [240, 480, 720] },
+    ],
+  },
+  "aether-music": {
+    name: "Aether Music",
+    accent: "#f2a2ff",
+    theme: "orchid rose",
+    plate: "Composition studio",
+    layout: "canvas",
+    crown: { w: 506, h: 244, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 500, h: 543 },
+    tools: [
+      { n: 1, id: "create", label: "Compose", summary: "Describe the composition and submit a creative job", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "arrange", label: "Arrangement", summary: "Develop sections and instrumentation", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "list", label: "Library", summary: "Play or review completed music", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "export", label: "Export", summary: "Download available audio and metadata", w: 728, h: 250, widths: [240, 480, 720] },
+    ],
+  },
+  "gathering": {
+    name: "Gathering",
+    accent: "#b9e5a1",
+    theme: "garden gold",
+    plate: "Co-creation room",
+    layout: "canvas",
+    crown: { w: 508, h: 245, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 333, h: 370 },
+    tools: [
+      { n: 1, id: "list", label: "Rooms", summary: "Browse accessible rooms", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "create", label: "Co-create", summary: "Open a collaborative workspace", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "contributions", label: "Contributions", summary: "Review shared contributions", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "permissions", label: "Permissions", summary: "Manage visibility and membership", w: 728, h: 250, widths: [240, 480, 720] },
+    ],
+  },
+  "invent": {
+    name: "Invent",
+    accent: "#ffc18a",
+    theme: "gold copper",
+    plate: "Design studio",
+    layout: "canvas",
+    crown: { w: 500, h: 247, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 456, h: 543 },
+    tools: [
+      { n: 1, id: "blueprint", label: "Blueprint", summary: "Define the problem and design constraints", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "alternatives", label: "Alternatives", summary: "Compare solution concepts", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "prototype", label: "Prototype", summary: "Create a build specification", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "validation", label: "Validation", summary: "Plan tests and review risks", w: 728, h: 250, widths: [240, 480, 720] },
+    ],
+  },
+  "my-space": {
+    name: "My Space",
+    accent: "#e9d7ff",
+    theme: "soft pearl",
+    plate: "Personal space",
+    layout: "reader",
+    crown: { w: 512, h: 255, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 724, h: 543 },
+    tools: [
+      { n: 1, id: "list", label: "Library", summary: "Browse your saved creations", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "profile", label: "Profile", summary: "Manage your profile", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "balance", label: "Credits", summary: "Review actual balance and transactions", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "preferences", label: "Preferences", summary: "Change language and accessibility", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 5, id: "manage", label: "Subscription", summary: "Manage or cancel subscription easily", w: 726, h: 232, widths: [240, 480, 720] },
+      { n: 6, id: "privacy", label: "Privacy", summary: "Manage data and export options", w: 722, h: 255, widths: [240, 480, 720] },
+    ],
+  },
+  "quantum": {
+    name: "Quantum",
+    accent: "#81d7ff",
+    theme: "electric sapphire",
+    plate: "Exploration laboratory",
+    layout: "canvas",
+    crown: { w: 499, h: 241, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 507, h: 543 },
+    tools: [
+      { n: 1, id: "explain", label: "Concepts", summary: "Explain a quantum concept", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "model", label: "Models", summary: "Explore equations and models", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "experiment", label: "Experiments", summary: "Investigate published tests", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 4, id: "sources", label: "Sources", summary: "Check evidence and citations", w: 728, h: 250, widths: [240, 480, 720] },
+    ],
+  },
+};
+
+/** which mosaic piece wears which kit (pieces with no kit yet keep their own light) */
+export const FRAGMENT_KIT: Partial<Record<string, KitId>> = {
+  "mirror-core": "mirror",
+  hyperx: "hyperx",
+  manifest: "manifest",
+  "mirror-os": "manifest",
+  interplanetary: "codex",
+  "book-waver": "books",
+  akashic: "akashic",
+  invent: "invent",
+  "aether-melody": "aether-music",
+  quantum: "quantum",
+  artx: "indream",
+};
+
+export function kitSrc(kit: KitId, file: string): string {
+  return `${KIT_BASE}/${kit}/${file}`;
+}
+
+/** an srcset over the WebP widths the pack ships */
+export function kitSrcSet(kit: KitId, stem: string, widths: number[]): string {
+  return widths.map((w) => `${kitSrc(kit, `${stem}-${w}.webp`)} ${w}w`).join(", ");
+}
