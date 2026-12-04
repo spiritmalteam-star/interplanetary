@@ -1,0 +1,165 @@
+[
+ {
+  "w": 320,
+  "h": 640,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   320,
+   640
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "sound_toggles": true,
+  "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".cs-hand--tools\").first\n    - locator resolved to <button type=\"button\" aria-expanded=\"true\" aria-controls=\"cs-tools\" class=\"cs-hand cs-hand--tools\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be vi",
+  "page_errors": []
+ },
+ {
+  "w": 375,
+  "h": 812,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   375,
+   812
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "sound_toggles": true,
+  "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".cs-hand--tools\").first\n    - locator resolved to <button type=\"button\" aria-expanded=\"true\" aria-controls=\"cs-tools\" class=\"cs-hand cs-hand--tools\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be vi",
+  "page_errors": []
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   390,
+   844
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "sound_toggles": true,
+  "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\".cs-hand--tools\").first\n    - locator resolved to <button type=\"button\" aria-expanded=\"true\" aria-controls=\"cs-tools\" class=\"cs-hand cs-hand--tools\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be vi",
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   768,
+   1024
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "sound_toggles": true,
+  "studio_hyperx": {
+   "studio": true,
+   "crown": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "crownBelowControls": false,
+    "roomBelowCrown": true,
+    "roomInside": true,
+    "roomH": 911,
+    "roomW": 753,
+    "hscroll": false
+   }
+  },
+  "findings_hyperx": 3,
+  "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"cw-back\\\"]\")\n    - locator resolved to <button type=\"button\" class=\"cw-close\" data-testid=\"cw-back\" aria-label=\"Back to the conversation\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to b",
+  "page_errors": []
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   1024,
+   768
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "sound_toggles": true,
+  "studio_hyperx": {
+   "studio": true,
+   "crown": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "crownBelowControls": false,
+    "roomBelowCrown": true,
+    "roomInside": true,
+    "roomH": 655,
+    "roomW": 1009,
+    "hscroll": false
+   }
+  },
+  "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"cw-run\\\"]\")\n    - locator resolved to <button type=\"button\" class=\"cw-run\" data-testid=\"cw-run\">Gather the evidence</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and s",
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   1440,
+   900
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "sound_toggles": true,
+  "studio_hyperx": {
+   "studio": true,
+   "crown": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "crownBelowControls": false,
+    "roomBelowCrown": true,
+    "roomInside": true,
+    "roomH": 787,
+    "roomW": 1425,
+    "hscroll": false
+   }
+  },
+  "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"cw-run\\\"]\")\n    - locator resolved to <button type=\"button\" class=\"cw-run\" data-testid=\"cw-run\">Gather the evidence</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and s",
+  "page_errors": []
+ }
+]
