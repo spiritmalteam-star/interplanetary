@@ -84,6 +84,8 @@ with sync_playwright() as p:
             pg.screenshot(path=f"{out}/{w}-3-carry.png")
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(300)
+            # Escape closes the sheet — it must not also leave the room
+            r["escape_closes_sheet_only"] = pg.evaluate("!document.querySelector('[role=\"dialog\"][aria-modal=\"true\"]')") and pg.locator('[data-testid="crystal-studio"]').count() == 1
 
             # saved content: a LONG thread from the device's keep
             pg.evaluate("(v)=>window.localStorage.setItem('mirror:room-artx', JSON.stringify(v))", LONG)

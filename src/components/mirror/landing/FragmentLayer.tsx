@@ -120,7 +120,10 @@ export default function FragmentLayer({
   useEffect(() => {
     if (!open && !active) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      /* an open sheet or dialog owns the Escape key: it closes first and the way back stays (CI showed Escape on the hall's
+         publish sheet leaving the whole room) */
+      if (active && document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"]')) return;
       if (active) back();
       else useFragments.getState().closeMosaic();
     };

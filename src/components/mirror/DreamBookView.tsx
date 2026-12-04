@@ -4217,7 +4217,7 @@ export function DreamBookView() {
         {wholeMode ? (
           /* THE WHOLE BOOK — the title leaf, every woven page and the
              seal of closing in one quiet column */
-          <div className={cn("mx-auto w-full px-3 pb-24 pt-3 sm:px-8", focusRead ? "max-w-[920px]" : "max-w-[700px]")}>
+          <div className={cn("mx-auto w-full px-3 pb-24 pt-3 sm:px-8", focusRead ? "max-w-[920px]" : bookCrystal ? "max-w-[820px]" : "max-w-[700px]")}>
             <div
               className="dream-page dream-page-single mb-7 flex flex-col items-center px-6 py-12 text-center sm:px-12"
               data-testid="dream-whole-title"
@@ -4352,8 +4352,8 @@ export function DreamBookView() {
             </div>
           </div>
         ) : (
-          <div className={cn("mx-auto flex h-full w-full items-stretch justify-center px-3 pb-7 pt-3 sm:px-8 sm:pb-9", focusRead ? "max-w-[1100px]" : "max-w-[760px]")}>
-          <div className={cn("relative flex min-h-full w-full flex-col", focusRead ? "max-w-[880px]" : "max-w-[640px]")}>
+          <div className={cn("mx-auto flex h-full w-full items-stretch justify-center px-3 pb-7 pt-3 sm:px-8 sm:pb-9", focusRead || bookCrystal ? "max-w-[1100px]" : "max-w-[760px]")}>
+          <div className={cn("relative flex min-h-full w-full flex-col", focusRead ? "max-w-[880px]" : bookCrystal ? "max-w-[800px]" : "max-w-[640px]")}>
             {/* the slide buttons — desktop (the previous one rests while
                 the reading is immersed — only the next page remains) */}
             {canPrev && !immersed && (
@@ -4812,7 +4812,7 @@ export function DreamBookView() {
           className="relative z-20 shrink-0 px-4 pt-1.5"
           data-testid="dream-gen-status"
         >
-          <div className="mx-auto flex w-full max-w-[760px] flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-border/70 bg-card/50 px-3 py-1.5">
+          <div className={cn("mx-auto flex w-full max-w-[760px] flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-border/70 bg-card/50 px-3 py-1.5", bookCrystal && "bx-genstrip")}>
             <span className="flex shrink-0 items-center gap-1.5">
               {loomMode === "paused" ? (
                 <Pause className="size-3.5 text-muted-foreground" aria-hidden="true" />

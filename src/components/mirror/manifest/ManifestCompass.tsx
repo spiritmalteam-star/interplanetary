@@ -25,8 +25,6 @@ import { MANIFEST_CONFIG, ManifestRoom as ConversationRoom, useSimpleRoom, type 
 
 type Station = "intention" | "branches" | "plan" | "reflect";
 
-const ORDER: Station[] = ["intention", "branches", "plan", "reflect"];
-
 const GLYPH: Record<Station, string> = { intention: "N", branches: "E", plan: "S", reflect: "W" };
 
 /* how each station words its ask to the engine — plain, honest, no guarantees. The visitor's own words are what the turn keeps. */
@@ -101,11 +99,6 @@ function Rose({ station }: { station: Station }) {
       <circle r="58" />
       <path d="M0-92V92M-92 0H92" />
       <path d="M0-80l9 62 62 9-62 9-9 62-9-62-62-9 62-9z" className="mf-rose__star" />
-      {ORDER.map((s, i) => (
-        <text key={s} x={[0, 92, 0, -92][i]} y={[-90, 5, 100, 5][i]} textAnchor="middle" className={s === station ? "is-on" : undefined}>
-          {GLYPH[s]}
-        </text>
-      ))}
     </svg>
   );
 }
@@ -167,7 +160,7 @@ function IntentionStation({ turns, held, setHeld, onNext, onCarry, busy }: { tur
               <ListChecks className="h-4 w-4" aria-hidden="true" />
               {t("Make it a plan")}
             </button>
-            <ListenButton text={cur.turn.a} cacheKey={`mf-int-${cur.i}`} profile={voiceProfile("manifest")} />
+            <ListenButton text={cur.turn.a} cacheKey={`mf-int-${cur.i}`} profile={voiceProfile("manifest")} className="mf-listen" />
             <button type="button" className="rm-pill" data-testid="mf-carry" onClick={() => onCarry(cur.turn)}>
               <Send className="h-4 w-4" aria-hidden="true" />
               {t("Carry to the hall")}
@@ -243,7 +236,7 @@ function PlanStation({ turn, keyId, done, toggle, onCarry }: { turn: RoomTurn | 
             ))}
           </ul>
           <div className="mf-actions">
-            <ListenButton text={turn.a} cacheKey={`mf-plan-${keyId}`} profile={voiceProfile("manifest")} />
+            <ListenButton text={turn.a} cacheKey={`mf-plan-${keyId}`} profile={voiceProfile("manifest")} className="mf-listen" />
             <button type="button" className="rm-pill" onClick={() => onCarry(turn)}>
               <Send className="h-4 w-4" aria-hidden="true" />
               {t("Carry to the hall")}

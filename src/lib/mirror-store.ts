@@ -2086,7 +2086,21 @@ export const useMirror = create<MirrorState>()((set, get) => ({
        own path (sessionStorage, capped), so the history panel's trail
        room can hand any opened tool back with one touch. */
     recordMakerTrail(key);
+    /* THE MUSIC SHELF COMES WITH THE ROOM — whichever door opens the music chamber (the mosaic, an address, the crown, a
+       branch), the sounds this device keeps stand on its shelf. Only openLightCodes used to read them, so a visitor who
+       came in through the mosaic met an empty shelf — and the next woven track would have been written over the kept ones. */
+    let shelf: Partial<MirrorState> = {};
+    if (key === "lightcodes" && get().lcHistory.length === 0) {
+      try {
+        const raw = localStorage.getItem("mirror-lc-history");
+        const kept = raw ? (JSON.parse(raw) as unknown) : null;
+        if (Array.isArray(kept) && kept.length > 0) shelf = { lcHistory: kept as LcTrack[] };
+      } catch {
+        /* storage unavailable */
+      }
+    }
     return set((s) => ({
+      ...shelf,
       mobileNavOpen: false,
       modal: null,
       toolTabs: s.toolTabs.includes(key) ? s.toolTabs : [...s.toolTabs, key],
