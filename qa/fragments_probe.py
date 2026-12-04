@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 base, out = sys.argv[1].rstrip("/"), sys.argv[2]
 os.makedirs(out, exist_ok=True)
 VIEWS = [(320, 640), (375, 812), (390, 844), (768, 1024), (1024, 768), (1440, 900)]
-PIECES = ["hyperx", "akashic", "healing", "interplanetary"]
+PIECES = ["hyperx", "akashic", "healing", "interplanetary", "book-waver"]
 res = []
 with sync_playwright() as p:
     b = p.chromium.launch()
