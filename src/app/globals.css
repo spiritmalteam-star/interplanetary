@@ -7178,8 +7178,24 @@ html[data-perf="eco"] .gp-drift-slow {
   --cs-ink: color-mix(in srgb, var(--cs-accent) 42%, var(--foreground));
   --cs-ground: color-mix(in srgb, var(--cs-accent) 5%, var(--background));
   --cs-cut-r: 14px;
+  /* luminous mist inside the plate: milky white in light mode, a faint lifted glass in dark mode (keeps AA contrast with each theme's ink) */
+  --cs-mist: linear-gradient(180deg, rgb(255 255 255 / .62), rgb(255 252 255 / .50));
 }
-.cs-area { position: absolute; inset: 0; }
+.dark .cs-frame[data-kit] { --cs-mist: linear-gradient(180deg, rgb(226 232 255 / .12), rgb(214 200 255 / .08)); }
+/* Atmosphere OUTSIDE the reading plate: a violet / iridescent crystal haze that lets the
+   background breathe through. Static (no animation), decorative only. The plate interior
+   (.cs-win) stays a clean luminous mist so transmissions read easily. */
+.cs-frame[data-kit]::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  --cs-v1: rgb(139 92 246 / .34); --cs-v2: rgb(196 150 255 / .26); --cs-v3: rgb(110 190 255 / .18);
+  background:
+    radial-gradient(120% 90% at 8% 4%, var(--cs-v1), transparent 58%),
+    radial-gradient(110% 90% at 96% 100%, var(--cs-v2), transparent 60%),
+    radial-gradient(90% 70% at 100% 0%, var(--cs-v3), transparent 62%),
+    linear-gradient(160deg, rgb(168 130 255 / .16), rgb(255 190 240 / .10) 46%, rgb(120 170 255 / .16));
+}
+.dark .cs-frame[data-kit]::before { --cs-v1: rgb(124 77 255 / .46); --cs-v2: rgb(176 120 255 / .34); --cs-v3: rgb(96 170 255 / .24); }
+.cs-area { position: absolute; inset: 0; z-index: 1; }
 .cs-frame[data-kit] .cs-area { top: 48px; left: 4px; right: 4px; bottom: 4px; }
 .cs-item { position: absolute; transform-origin: 50% 50%; }
 .cs-frame[data-kit] .cs-item { transition: left .6s cubic-bezier(.2,.8,.2,1), top .6s cubic-bezier(.2,.8,.2,1), width .6s cubic-bezier(.2,.8,.2,1), height .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1), opacity .4s; }
@@ -7191,13 +7207,13 @@ html[data-perf="eco"] .gp-drift-slow {
 .cs-item[data-primary="true"] .cs-sat { opacity: 0; }
 .cs-pl__scene { background-size: cover; background-position: center; opacity: 0; transition: opacity .4s; }
 .cs-pl__rim { z-index: 4; border-style: solid; border-image-repeat: stretch; border-image-outset: 0; opacity: 0; transition: opacity .4s; }
-.cs-item[data-primary="true"] .cs-pl__scene { opacity: .3; }
+.cs-item[data-primary="true"] .cs-pl__scene { opacity: .14; }
 .cs-item[data-primary="true"] .cs-pl__rim { opacity: 1; }
 .cs-frame:not([data-kit]) .cs-pl__scene, .cs-frame:not([data-kit]) .cs-pl__rim { display: none; }
 .cs-hit { position: absolute; inset: 0; z-index: 3; border: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cs-hit:focus-visible { outline: 2px solid var(--cs-accent); outline-offset: -4px; background: color-mix(in srgb, var(--cs-accent) 14%, transparent); }
 .cs-win { position: absolute; display: none; flex-direction: column; min-height: 0; color: var(--foreground); }
-.cs-win[data-open="true"] { display: flex; z-index: 2; padding: var(--py, 0px) var(--px, 0px) var(--pb, var(--py, 0px)); background: color-mix(in srgb, var(--cs-ground) 44%, transparent); animation: cw-in .35s cubic-bezier(.2,.8,.2,1); }
+.cs-win[data-open="true"] { display: flex; z-index: 2; padding: var(--py, 0px) var(--px, 0px) var(--pb, var(--py, 0px)); background: var(--cs-mist); animation: cw-in .35s cubic-bezier(.2,.8,.2,1); }
 /* item 0 keeps the chamber mounted even while a tool holds the plate */
 .cs-item:first-child .cs-win:not([data-open="true"]) { display: flex; visibility: hidden; pointer-events: none; inset: 0; }
 .cs-win[data-bare="true"] { display: flex; inset: 0; padding: 0; clip-path: none; background: transparent; animation: none; }
