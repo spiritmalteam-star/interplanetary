@@ -9,6 +9,7 @@ on:
       - 'qa/entrance_probe.py'
       - 'qa/observatory_probe.py'
       - 'qa/invent_probe.py'
+      - 'qa/atelier_probe.py'
       - 'qa/codex_probe.py'
       - 'src/components/landing/**'
       - 'src/app/api/codex-chat/**'
@@ -65,6 +66,9 @@ jobs:
       - name: Invent laboratory (bench, blueprints, instruments, coil, publish — engines mocked, long saved bench)
         if: always()
         run: python qa/invent_probe.py http://localhost:3000 captures/invent
+      - name: Atelier (ArtX — six windows, studies, carry to the hall — /api/artx mocked, long saved thread)
+        if: always()
+        run: python qa/atelier_probe.py http://localhost:3000 captures/atelier
       - name: Codex (speak with a civilization, triptych)
         if: always()
         run: python qa/codex_probe.py http://localhost:3000 captures/codex

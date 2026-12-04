@@ -65,7 +65,7 @@ function satelliteSlots(n: number): number[] {
     they interlock with the working plate, edge to edge, the way the Mirror's own mosaic does. Each workplace arranges them its own way:
     "flank" (a sanctuary: the plate between two stacks), "spine" (a library: a column of spines beside a wide reader),
     "band" (a studio: a stage above, a row of pieces locked beneath it). */
-export type Arrange = "flank" | "spine" | "band" | "orbit" | "lab";
+export type Arrange = "flank" | "spine" | "band" | "orbit" | "lab" | "gallery";
 
 export function isPetalSet(aspects: number[]): boolean {
   const t = aspects.slice(1);
@@ -260,9 +260,41 @@ function composeLab({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
   return out;
 }
 
+/* THE GALLERY — the atelier hangs its windows like framed studies along a picture rail across the
+   top, sagging gently in the middle like a garland, each tilted a little further along the curve;
+   the canvas stands beneath them, taking everything the rail leaves. */
+function composeGallery({ W, H, aspects, mode, primary }: ComposeIn): Rect[] {
+  const n = aspects.length - 1;
+  const out: Rect[] = aspects.map(() => ({ x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 }));
+  const items = [0, ...Array.from({ length: n }, (_, i) => i + 1)].filter((i) => i !== primary);
+  const m = items.length;
+  const settled = mode === "settled";
+  const SAG = 0.24;
+  const TUCK_G = 0.2;
+  let sw = Math.min(W / (m * 0.9), settled ? 230 : 340);
+  const rail = () => {
+    const hs = items.map((i) => sw / aspects[i]);
+    return Math.max(...hs) * (1 + SAG) + 6;
+  };
+  while (sw > 90 && rail() > H * 0.3) sw *= 0.95;
+  const step = m > 1 ? (W - sw - 4) / (m - 1) : 0;
+  let bottom = 0;
+  items.forEach((item, k) => {
+    const t = m > 1 ? k / (m - 1) : 0.5;
+    const h = sw / aspects[item];
+    const y = 4 + Math.sin(Math.PI * t) * SAG * (sw / Math.min(...items.map((i) => aspects[i])));
+    out[item] = { x: 2 + (m > 1 ? k * step : (W - sw) / 2), y, w: sw, h, z: 2 + (k % 2), rot: (t - 0.5) * 6 + (k % 2 ? 0.8 : -0.8), show: 1 };
+    bottom = Math.max(bottom, y + h);
+  });
+  const top = Math.max(0, bottom - Math.max(...items.map((i) => sw / aspects[i])) * TUCK_G);
+  out[primary] = { x: 4, y: top, w: W - 8, h: H - top - 4, z: 6, rot: 0, show: 1 };
+  return out;
+}
+
 export function compose({ W, H, aspects, mode, primary, arrange }: ComposeIn): Rect[] {
   if (arrange === "orbit" && mode !== "focus" && !isTall(W, H) && aspects.length > 1) return composeOrbit({ W, H, aspects, mode, primary });
   if (arrange === "lab" && mode !== "focus" && !isTall(W, H) && aspects.length > 1) return composeLab({ W, H, aspects, mode, primary });
+  if (arrange === "gallery" && mode !== "focus" && !isTall(W, H) && aspects.length > 1) return composeGallery({ W, H, aspects, mode, primary });
   if (isPetalSet(aspects)) return composePetals({ W, H, aspects, mode, primary, arrange });
   const n = aspects.length - 1;
   const out: Rect[] = aspects.map(() => ({ x: W / 2, y: H / 2, w: 0, h: 0, z: 1, rot: 0, show: 0 }));

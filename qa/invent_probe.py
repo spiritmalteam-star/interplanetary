@@ -45,6 +45,7 @@ with sync_playwright() as p:
             tools = pg.evaluate("[...document.querySelectorAll('[data-testid=\"cs-tool\"]')].map(e=>e.getAttribute('data-tool'))")
             r["stones"] = tools
             r["stones_labelled"] = pg.evaluate("[...document.querySelectorAll('[data-testid=\"cs-tool\"]')].every(e=>(e.getAttribute('aria-label')||'').length>3)")
+            r["room_fill_pct"] = pg.evaluate("(()=>{const w=document.querySelector('.cs-win[data-open=\"true\"]').getBoundingClientRect();const e=document.querySelector('[data-testid=\"invent-lab\"]').getBoundingClientRect();return [Math.round(e.width/w.width*100),Math.round(e.height/w.height*100)]})()")
             r["h_scroll"] = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
             r["small_targets"] = pg.evaluate("""() => [...document.querySelectorAll('[data-testid="invent-lab"] button, [data-testid="invent-lab"] a')]
               .filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && (b.height < 43.5 || b.width < 43.5); })

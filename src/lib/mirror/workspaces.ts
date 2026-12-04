@@ -177,10 +177,10 @@ export const WORKSPACES: Record<ToolTabKey, WorkspaceDefinition> = {
     icon: Palette,
     theme: { accent: "#e879f9" },
     loader: () =>
-      import("@/components/mirror/SimpleMirrorRoom").then((m) => ({
+      import("@/components/mirror/atelier/ArtXAtelier").then((m) => ({
         default: m.ArtXRoom as ComponentType,
       })),
-    capabilities: ["atelier-conversation", "vision-crystallization", "thread-memory"],
+    capabilities: ["atelier-conversation", "six-windows", "vision-crystallization", "thread-memory"],
     preserveState: true,
     resourceProfile: "low",
     bridgeMode: "artx",

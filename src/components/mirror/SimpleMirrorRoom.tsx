@@ -44,6 +44,8 @@ import { cn } from "@/lib/utils";
 export type RoomTurn = {
   q: string;
   a: string;
+  /** which of a room's own windows the question was asked in (the atelier's six) */
+  tag?: string;
   loading?: boolean;
   failed?: boolean;
   energy?: boolean;
@@ -335,13 +337,13 @@ export function useSimpleRoom(config: SimpleRoomConfig) {
   }, [drawWhispers]);
 
   const send = useCallback(
-    async (raw: string) => {
+    async (raw: string, tag?: string) => {
       const q = raw.trim();
       if (!q || busy) return;
       setDraft("");
       setThread((cur) => [
         ...cur,
-        { q, a: "", loading: true },
+        { q, a: "", loading: true, ...(tag ? { tag } : {}) },
       ]);
       setBusy(true);
       try {

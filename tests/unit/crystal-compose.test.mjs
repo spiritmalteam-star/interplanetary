@@ -116,3 +116,27 @@ test("lab: the stations stand as a coil beside a wide drafting table, inside the
   const tall = compose({ W: 390, H: 800, aspects: asp, mode: "assembled", primary: 0, arrange: "lab" });
   assert.ok(tall.slice(1).every((q) => q.show === 1 && q.y > tall[0].y));
 });
+
+test("gallery: the windows hang along a rail across the top, sagging like a garland, with the canvas standing beneath", () => {
+  const asp = [2.06, 2.53, 2.94, 3.03, 2.91, 3.13, 3.13];
+  for (const mode of ["assembled", "settled"])
+    for (const [W, H] of [[1100, 560], [1440, 800], [1920, 1000], [1200, 900]]) {
+      const r = compose({ W, H, aspects: asp, mode, primary: 0, arrange: "gallery" });
+      const plate = r[0];
+      assert.ok(plate.h >= H * 0.6, `${W}x${H}: the canvas keeps most of the height (${plate.h})`);
+      assert.ok(plate.x >= 0 && plate.x + plate.w <= W + 1);
+      const sats = r.slice(1);
+      sats.forEach((q, i) => {
+        assert.equal(q.show, 1);
+        assert.ok(q.x >= -2 && q.y >= -2 && q.x + q.w <= W + 2 && q.y + q.h <= H + 2, `${mode} ${W}x${H} #${i + 1}: ${JSON.stringify(q)}`);
+        assert.ok(q.y + q.h <= plate.y + plate.h * 0.25, "a window hangs above the canvas, only tucking under its top edge");
+        assert.ok(q.h >= 44, "a window stays a finger-sized target");
+      });
+      const spread = Math.max(...sats.map((q) => q.x + q.w)) - Math.min(...sats.map((q) => q.x));
+      assert.ok(spread >= W * 0.9, "the rail runs across the whole width");
+      const ys = sats.map((q) => q.y);
+      assert.ok(ys[Math.floor(ys.length / 2)] > ys[0] && ys[Math.floor(ys.length / 2)] > ys[ys.length - 1], "the rail sags in the middle");
+    }
+  const tall = compose({ W: 390, H: 800, aspects: asp, mode: "assembled", primary: 0, arrange: "gallery" });
+  assert.ok(tall.slice(1).every((q) => q.show === 1 && q.y > tall[0].y));
+});

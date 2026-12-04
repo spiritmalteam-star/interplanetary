@@ -177,7 +177,7 @@ export const FRAGMENTS: readonly FragmentDef[] = [
     polygon: [[605, 665], [404, 1024], [0, 1024], [0, 804], [335, 690], [546, 553]],
     accent: "#cc7098",
     second: "#bfa27c",
-    entrance: { kind: "scope", key: "artx" },
+    entrance: { kind: "tab", key: "artx" },
   },
   {
     id: "evolvemed",

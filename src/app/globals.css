@@ -7670,6 +7670,7 @@ html[data-perf="eco"] .gp-drift-slow {
     rgb(9 13 40 / .9);
   font-family: var(--font-literata), Georgia, serif;
 }
+.ob-root[data-worn="true"] { background: none; }
 .ob-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 18px; padding: 12px 18px 8px; }
 .ob-title h3 { margin: 0; font-size: clamp(20px, 1rem + .9cqw, 27px); font-weight: 600; letter-spacing: .06em; line-height: 1.2; color: var(--ob-gold); text-wrap: balance; }
 .ob-title p { margin: 3px 0 0; font-size: 14px; line-height: 1.45; font-style: italic; color: var(--rm-ink-soft); max-width: 46rem; }
@@ -7864,10 +7865,7 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   font-family: var(--font-literata), Georgia, serif;
   background:
     linear-gradient(rgb(124 196 255 / .07) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, rgb(124 196 255 / .07) 1px, transparent 1px) 0 0 / 28px 28px,
-    radial-gradient(110% 70% at 82% -10%, rgb(60 120 255 / .3), transparent 62%),
-    radial-gradient(80% 60% at 0% 112%, rgb(255 150 70 / .16), transparent 60%),
-    rgb(9 20 42 / .94);
+    linear-gradient(90deg, rgb(124 196 255 / .07) 1px, transparent 1px) 0 0 / 28px 28px;
 }
 .in-root .rm-chip[aria-checked="true"] { background: color-mix(in srgb, var(--in-copper) 34%, var(--rm-glass-hi)); border-color: color-mix(in srgb, var(--in-copper) 92%, #fff); box-shadow: 0 0 18px -4px var(--rm-glow), inset 0 1px 0 rgb(255 255 255 / .5); font-weight: 600; }
 .in-head { flex: none; padding: 12px 20px 8px; }
@@ -7967,3 +7965,92 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   .in-plate { padding-left: 3.2rem; }
   .in-plate__no { width: 2.4rem; font-size: 20px; }
 }
+
+/* ======================================================================
+   ARTX · the atelier in the dream world's moonlit lilac and gilt. One quiet,
+   wide reading column of studies (verse keeps its breaks) under a rail of six windows.
+   ====================================================================== */
+.at-root[data-crystal-room] {
+  --cs-accent: #d3b7ff;
+  --at-gilt: #f3d9a0;
+  --at-lilac: #d3b7ff;
+  --at-ink: #f6f0ff;
+  --at-ink-soft: rgb(236 226 255 / .86);
+  --at-line: rgb(243 217 160 / .34);
+  --foreground: #f6f0ff;
+  --muted-foreground: rgb(236 226 255 / .8);
+  --background: #1d1840;
+  --hairline: rgb(243 217 160 / .3);
+  --glass-bg: rgb(255 255 255 / .06);
+  --scope-a: #d3b7ff;
+  --scope-b: #f3d9a0;
+  --rm-ink: var(--at-ink);
+  --rm-ink-soft: var(--at-ink-soft);
+  --rm-glass: rgb(255 255 255 / .08);
+  --rm-glass-hi: rgb(255 255 255 / .16);
+  --rm-field: rgb(255 255 255 / .07);
+  --rm-line: rgb(243 217 160 / .55);
+  --rm-glow: rgb(211 183 255 / .5);
+  container: atl / inline-size;
+  color: var(--at-ink);
+  font-family: var(--font-literata), Georgia, serif;
+}
+.at-head { position: relative; flex: none; text-align: center; padding: 12px 64px 8px; }
+.at-eyebrow { margin: 0; font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--at-gilt); }
+.at-head h3 { margin: 4px 0 0; font-size: clamp(22px, 1.05rem + 1cqw, 32px); font-weight: 600; letter-spacing: .05em; line-height: 1.2; color: var(--at-ink); text-shadow: 0 0 26px var(--rm-glow); text-wrap: balance; }
+.at-spirit { margin: 5px auto 0; max-width: 40rem; font-size: 14.5px; line-height: 1.5; font-style: italic; color: var(--at-ink-soft); }
+.at-clear { position: absolute; top: 10px; right: 14px; }
+.at-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px clamp(14px, 4cqw, 40px) 18px; scrollbar-width: thin; -webkit-mask-image: linear-gradient(180deg, transparent, #000 12px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(180deg, transparent, #000 12px, #000 calc(100% - 24px), transparent); }
+.at-page { width: 100%; max-width: 46rem; margin: 0 auto; }
+.at-study { animation: rm-in .6s cubic-bezier(.22,1,.36,1) both; }
+.at-study:not(:last-child)::after { content: "✦"; display: block; margin: 1.5rem 0 1.7rem; text-align: center; font-size: 15px; color: var(--at-gilt); text-shadow: 0 0 14px var(--rm-glow); }
+.at-study__head { display: flex; flex-direction: column; align-items: center; gap: .45rem; text-align: center; margin-bottom: 1.2rem; }
+.at-study__win { display: inline-block; padding: 2px 12px; border-radius: 999px; border: 1px solid var(--at-line); font-family: var(--font-mono, ui-monospace, monospace); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--at-gilt); }
+.at-study__brief { margin: 0; max-width: 36rem; font-size: 16.5px; font-style: italic; line-height: 1.55; color: var(--at-ink-soft); overflow-wrap: anywhere; }
+.at-line { margin: 0 0 1.1em; font-size: clamp(18px, 1.02rem + .3cqw, 21px); line-height: 1.88; color: var(--at-ink); white-space: pre-line; overflow-wrap: anywhere; hyphens: auto; }
+.at-line--first::first-letter { float: left; margin: .08em .12em 0 0; font-size: 3.3em; line-height: .78; font-weight: 600; color: var(--at-gilt); text-shadow: 0 0 22px var(--rm-glow); }
+.at-wait { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: .4rem 0; font-style: italic; color: var(--at-ink-soft); }
+.at-err { margin: 0; text-align: center; color: #ffc6d0; }
+.at-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem; margin-top: 1.4rem; }
+.at-next { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 1rem; }
+.at-invite { display: flex; flex-direction: column; align-items: center; gap: .9rem; text-align: center; padding: clamp(10px, 5cqh, 48px) 0 8px; max-width: 42rem; margin: 0 auto; }
+.at-invite__easel { width: min(7rem, 34%); height: auto; fill: none; stroke: color-mix(in srgb, var(--at-lilac) 80%, transparent); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.at-invite__stroke { stroke: var(--at-gilt); stroke-width: 2.2; filter: drop-shadow(0 0 4px var(--rm-glow)); }
+.at-lede { margin: 0; max-width: 32rem; font-size: clamp(17px, 1rem + .3cqw, 20px); line-height: 1.8; color: var(--at-ink); text-wrap: pretty; }
+.at-sparks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: .4rem; }
+.at-sparks .rm-chip { gap: .45rem; text-align: left; }
+.at-compose { flex: none; display: flex; align-items: flex-end; gap: 10px; width: 100%; max-width: 52rem; margin: 0 auto; padding: 8px clamp(14px, 4cqw, 40px) 14px; }
+.at-compose textarea { flex: 1; min-width: 0; min-height: 48px; max-height: 9rem; resize: none; field-sizing: content; padding: 12px 18px; border-radius: 26px; border: 1px solid var(--rm-line); background: var(--rm-field); color: var(--at-ink); font: inherit; font-size: 16.5px; line-height: 1.45; }
+.at-compose textarea::placeholder { color: rgb(236 226 255 / .66); }
+.at-compose textarea:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--at-gilt); }
+.at-send { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--rm-line); color: #2a1a46; background: radial-gradient(circle at 35% 30%, #fff3d8, var(--at-gilt) 60%, #c9a35f); box-shadow: 0 0 18px -4px var(--rm-glow), inset 0 1px 0 rgb(255 255 255 / .7); cursor: pointer; transition: transform .2s, opacity .2s; }
+.at-send:hover:not(:disabled), .at-send:focus-visible { transform: scale(1.06); outline: 2px solid var(--at-gilt); outline-offset: 3px; }
+.at-send:disabled { opacity: .42; cursor: not-allowed; }
+@container atl (max-width: 460px) {
+  .at-head { padding: 10px 52px 6px; }
+  .at-line--first::first-letter { font-size: 2.9em; }
+}
+
+/* ======================================================================
+   THE WORLDS' OWN GLASS — a window that belongs to its room. These three crystals hold a deep atmosphere (sapphire observatory,
+   blueprint laboratory, moonlit atelier) in both skies, so the room is the plate itself, never a dark box on a pale pane.
+   ====================================================================== */
+.cs-frame[data-kit="interplanetary"], .dark .cs-frame[data-kit="interplanetary"] {
+  --cs-ink: #d6e4ff;
+  --cs-soft: rgb(255 255 255 / .07);
+  --cs-mist: radial-gradient(110% 70% at 85% -10%, rgb(120 90 220 / .5), transparent 60%), radial-gradient(90% 60% at 0% 110%, rgb(40 100 200 / .42), transparent 60%), rgb(8 12 38 / .9);
+}
+.cs-frame[data-kit="invent"], .dark .cs-frame[data-kit="invent"] {
+  --cs-ink: #ffd9b0;
+  --cs-soft: rgb(255 255 255 / .07);
+  --cs-mist: radial-gradient(110% 70% at 82% -10%, rgb(60 120 255 / .36), transparent 62%), radial-gradient(80% 60% at 0% 112%, rgb(255 150 70 / .2), transparent 60%), rgb(8 19 40 / .92);
+}
+.cs-frame[data-kit="indream"], .dark .cs-frame[data-kit="indream"] {
+  --cs-ink: #efe4ff;
+  --cs-soft: rgb(255 255 255 / .07);
+  --cs-mist: radial-gradient(60% 46% at 86% -6%, rgb(233 214 255 / .38), transparent 66%), radial-gradient(80% 60% at 0% 112%, rgb(243 190 120 / .18), transparent 62%), radial-gradient(120% 80% at 50% 30%, rgb(86 62 170 / .36), transparent 70%), rgb(22 17 50 / .93);
+}
+/* these rooms carry their own title: the plate's small label only stays where it has a hand to hold (the phone's immersive toggle) */
+.cs-frame[data-kit="interplanetary"] .cs-wh:not(:has(.cs-hand)),
+.cs-frame[data-kit="invent"] .cs-wh:not(:has(.cs-hand)),
+.cs-frame[data-kit="indream"] .cs-wh:not(:has(.cs-hand)) { display: none; }

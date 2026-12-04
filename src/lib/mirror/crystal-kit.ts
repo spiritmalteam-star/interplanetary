@@ -37,7 +37,7 @@ export interface Kit {
   /** the tools are finished jewels (art is the piece itself; a tool is an action on the open workplace) */
   art?: boolean;
   /** how its jewels interlock with the working plate (art kits): a sanctuary, a library spine, a studio band */
-  arrange?: "flank" | "spine" | "band" | "orbit" | "lab";
+  arrange?: "flank" | "spine" | "band" | "orbit" | "lab" | "gallery";
 }
 
 export const KITS: Record<KitId, Kit> = {
@@ -171,20 +171,24 @@ export const KITS: Record<KitId, Kit> = {
     ],
   },
   "indream": {
-    name: "InDream",
+    name: "ArtX · InDream",
     outer: "#2a2350",
     accent: "#d3b7ff",
-    theme: "moonlit lilac",
-    plate: "Creation canvas",
+    theme: "moonlit lilac gilt",
+    plate: "Atelier",
     layout: "canvas",
     crown: { w: 505, h: 245, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 514, h: 543 },
+    /* the atelier hangs its six windows like framed studies along a picture rail */
+    arrange: "gallery",
     tools: [
-      { n: 1, id: "create", label: "Imagine", summary: "Submit a visual creation request", w: 689, h: 272, widths: [240, 480] },
-      { n: 2, id: "edit", label: "Refine", summary: "Edit a selected creation", w: 706, h: 240, widths: [240, 480] },
-      { n: 3, id: "save", label: "Dream journal", summary: "Record a dream voluntarily", w: 711, h: 235, widths: [240, 480] },
-      { n: 4, id: "list", label: "Gallery", summary: "Open completed visual jobs", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 1, id: "planetary", label: "Planetary canvases", summary: "The palettes, weathers and lights of other worlds", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "inner", label: "Inner gallery", summary: "Your own symbols, dreams and series", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "livinglight", label: "Living light", summary: "Bioluminescence, cymatics, gardens as paintings", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "xenomedia", label: "Impossible media", summary: "Materials that do not exist, and their honest cousins", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 5, id: "multi", label: "Higher forms", summary: "Four-space sculpture and non-Euclidean rooms", w: 726, h: 232, widths: [240, 480, 720] },
+      { n: 6, id: "interdimensional", label: "Thresholds", summary: "Art made across the veil", w: 726, h: 232, widths: [240, 480, 720] },
     ],
   },
   "aether-music": {
@@ -231,7 +235,7 @@ export const KITS: Record<KitId, Kit> = {
     theme: "copper brass electric blue",
     plate: "Invention canvas",
     layout: "canvas",
-    crown: { w: 500, h: 247, widths: [240, 480] },
+    crown: { w: 499, h: 241, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 456, h: 543 },
     /* a Tesla-inspired laboratory: a wide drafting table and a coil of stations beside it */
@@ -252,7 +256,7 @@ export const KITS: Record<KitId, Kit> = {
     theme: "sapphire violet gold",
     plate: "Observatory",
     layout: "canvas",
-    crown: { w: 508, h: 233, widths: [240, 480] },
+    crown: { w: 512, h: 245, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 507, h: 543 },
     /* the observatory's own geometry: the plate stands at the centre like a lens, the six views are bodies on either side of it */

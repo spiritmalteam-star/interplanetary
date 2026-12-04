@@ -26,7 +26,13 @@ with sync_playwright() as p:
             pg.wait_for_timeout(800)
             pg.click('[data-testid="fragment-interplanetary"]', force=True)
             pg.wait_for_selector('[data-testid="observatory"]', timeout=20000)
-            pg.wait_for_selector('[data-testid="ob-row"]', timeout=20000)
+            # the plate opens on a picture (the dossier); on a narrow plate the list stands behind a Back hand
+            pg.wait_for_selector('[data-testid="ob-dossier"]', timeout=20000)
+            r["opens_on_picture"] = pg.locator('[data-testid="ob-dossier"]').first.is_visible()
+            if not pg.locator('[data-testid="ob-row"]').first.is_visible():
+                r["list_behind_back"] = True
+                tap('[data-testid="ob-back-list"]')
+            pg.wait_for_selector('[data-testid="ob-row"]', state="visible", timeout=20000)
             pg.wait_for_timeout(900)
             r["studio"] = pg.locator('[data-testid="crystal-studio"]').count() == 1
             r["old_header_gone"] = pg.locator('[data-testid="tool-workspace"] [data-testid="workspace-tab"]').count() == 0
@@ -38,6 +44,7 @@ with sync_playwright() as p:
             r["rows"] = pg.locator('[data-testid="ob-row"]').count()
             r["dossier"] = pg.locator('[data-testid="ob-dossier"]').count()
             r["imagined_badge"] = pg.locator('[data-testid="ob-dossier"] [data-epi="imagined"]').count()
+            r["room_fill_pct"] = pg.evaluate("(()=>{const w=document.querySelector('.cs-win[data-open=\"true\"]').getBoundingClientRect();const e=document.querySelector('[data-testid=\"observatory\"]').getBoundingClientRect();return [Math.round(e.width/w.width*100),Math.round(e.height/w.height*100)]})()")
             r["room_box"] = pg.evaluate("(()=>{const b=document.querySelector('[data-testid=\"observatory\"]').getBoundingClientRect();return [Math.round(b.width),Math.round(b.height)]})()")
             # no tap target smaller than 44px among the room's own buttons
             r["small_targets"] = pg.evaluate("""() => [...document.querySelectorAll('[data-testid="observatory"] button, [data-testid="observatory"] a')]

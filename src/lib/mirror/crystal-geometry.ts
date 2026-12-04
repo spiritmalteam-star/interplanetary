@@ -108,7 +108,20 @@ export const GEO: Record<string, Record<string, PieceGeo>> = {
 
 /* THE OBSERVATORY'S OUTLINES — the codex crown and its five stones, with the sixth stone of the HyperX set
    (same rim family; every piece measured from its own transparency, so nothing here is guessed). */
-GEO["interplanetary"] = { ...GEO["codex"], "6": GEO["hyperx"]["6"] };
+GEO["interplanetary"] = { ...GEO["codex"], main: GEO["scopes"].main, "6": GEO["hyperx"]["6"] };
+/* THE OBSERVATORY'S PLATE RING — the Scopes ring: a wide, calm opening that gives the room almost all of its window
+   (the codex ring's slanted opening left a third of the window empty at the plate's real proportions). */
 /* THE LABORATORY'S FIFTH STONE — the strike: the codex fifth stone (same rim family, measured from its own transparency) */
+/* THE LABORATORY'S PLATE RING — the Quantum ring (electric blue starfield along its foot); its opening is wide enough that the
+   drafting table is used edge to edge. */
+GEO["invent"].main = GEO["quantum"].main;
 GEO["invent"]["5"] = GEO["codex"]["5"];
 GEO["invent"]["6"] = GEO["hyperx"]["6"];
+/* THE ATELIER'S FIFTH AND SIXTH STONES — the same rim family; the sixth is the fifth's mirror image
+   (silhouette and window both turned about the vertical), so the rail does not hang two of one shape in a row. */
+GEO["indream"]["5"] = GEO["hyperx"]["6"];
+GEO["indream"]["6"] = {
+  ...GEO["hyperx"]["6"],
+  outer: GEO["hyperx"]["6"].outer.map(([x, y]) => [Math.round((100 - x) * 10) / 10, y]),
+  inner: GEO["hyperx"]["6"].inner.map(([x, y]) => [Math.round((100 - x) * 10) / 10, y]),
+};
