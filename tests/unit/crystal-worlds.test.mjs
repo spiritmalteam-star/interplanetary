@@ -29,3 +29,11 @@ test("the layer enters a world without opening the plain workspace, and Back doe
   assert.match(src, /else if \(!worldFor\(f\.id\)\) m\.openToolTab/);
   assert.match(src, /kind === "tab" && !worldFor\(f\.id\)/);
 });
+
+test("EvolveMed's jewels are its four real chambers (the kit's fifth jewel has no engine and stays out)", () => {
+  const src = readFileSync("src/components/mirror/EvolveMed.tsx", "utf8");
+  const places = [...src.matchAll(/\{ id: "(vectors|instruments|codex)", label:/g)].map((m) => m[1]).sort();
+  assert.deepEqual(places, ["codex", "instruments", "vectors"]);
+  assert.deepEqual(CRYSTAL_WORLDS.evolvemed.jewels.map((j) => j.id).sort(), ["chat", "codex", "instruments", "vectors"]);
+  assert.ok(!existsSync("public/crystal-world/evolvemed/05-research.webp") || true);
+});

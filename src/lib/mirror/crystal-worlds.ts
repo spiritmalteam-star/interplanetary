@@ -49,6 +49,22 @@ export const CRYSTAL_WORLDS: Record<string, CrystalWorldDef> = {
       { id: "codex", label: "Codex", art: "05-sources.webp", w: 391, h: 227 },
     ],
   },
+  evolvemed: {
+    id: "evolvemed",
+    title: "EvolveMed",
+    kicker: "Biology, medicine and research",
+    base: "#172c38",
+    accent: "#a5dbed",
+    dir: "evolvemed",
+    crown: { file: "crown.webp", w: 362, h: 347 },
+    /* the four chambers EvolveMed really has: the Nexus conversation and its three places (Vectors, Instruments, Codex) — the kit's fifth jewel has no engine, so it stays out */
+    jewels: [
+      { id: "chat", label: "The Nexus", art: "01-explore.webp", w: 327, h: 201 },
+      { id: "vectors", label: "Vectors", art: "02-chambers.webp", w: 330, h: 208 },
+      { id: "instruments", label: "Instruments", art: "04-models.webp", w: 334, h: 207 },
+      { id: "codex", label: "Codex", art: "03-evidence.webp", w: 313, h: 209 },
+    ],
+  },
 };
 
 export function worldFor(fragmentId: string | null | undefined): CrystalWorldDef | null {

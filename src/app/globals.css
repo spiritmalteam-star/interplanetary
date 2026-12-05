@@ -8392,8 +8392,9 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 :root:not(.dark) .crystal-world {
   background:
     radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--cw-accent) 38%, transparent), transparent 64%),
-    linear-gradient(180deg, #f1ecfb, #e2dcf3);
+    linear-gradient(180deg, #f6f2fd, #e6e0f5);
 }
+:root:not(.dark) .cw-atmos { opacity: .2; }
 .cw-atmos { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .5; pointer-events: none; }
 .cw-grid {
   position: absolute; inset: 0; display: grid; gap: 8px; min-width: 0; min-height: 0;
@@ -8441,11 +8442,13 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 /* the composer wears the world's own input rim */
 .crystal-world .cw-composer { background: transparent; border-top: 0; padding-top: 0; }
 .crystal-world .cw-input { background: transparent; backdrop-filter: none; box-shadow: none; border-radius: 0; border-style: solid; border-width: 15px 26px; padding: 0 2px; border-image-source: var(--cw-input); border-image-slice: 60 90 fill; border-image-repeat: stretch; }
-.crystal-world .cw-input textarea { color: var(--foreground); }
+.crystal-world .cw-input textarea { color: #fff; }
+.crystal-world .cw-input textarea::placeholder { color: rgba(255,255,255,.72); }
+.crystal-world .cw-input button, .crystal-world .cw-input svg { color: #fff; }
 
 @media (min-width: 900px) and (min-height: 560px) {
   .crystal-world { --cw-rim: 24px; }
-  .cw-grid { grid-template-columns: minmax(176px, 21%) minmax(0, 1fr) minmax(176px, 21%); grid-template-rows: auto repeat(3, minmax(0, 1fr)); gap: 10px 14px; }
+  .cw-grid { grid-template-columns: minmax(168px, 18%) minmax(0, 1fr) minmax(168px, 18%); grid-template-rows: auto repeat(3, minmax(0, 1fr)); gap: 10px 14px; }
   .cw-head { grid-column: 1 / -1; min-height: 76px; }
   .cw-hand { width: 66px; height: 60px; }
   .cw-crown { height: 72px; }
@@ -8459,6 +8462,7 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   .cw-jewel:nth-child(3) { grid-column: 1; grid-row: 4; }
   .cw-jewel:nth-child(4) { grid-column: 3; grid-row: 2; }
   .cw-jewel:nth-child(5) { grid-column: 3; grid-row: 3; }
+  .cw-jewels[data-count="4"] .cw-jewel:nth-child(4) { grid-column: 3; grid-row: 2 / span 2; }
   .cw-spire { display: block; grid-column: 3; grid-row: 4; width: min(60%, 170px); justify-self: center; align-self: end; pointer-events: none; opacity: .9; }
   .cw-plate { grid-column: 2; grid-row: 2 / span 3; }
 }
