@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - 'scripts/vendor-fonts.py'
+      - 'qa/vendor_fonts.py'
       - '.github/workflows/vendor-fonts.yml'
 jobs:
   fetch:
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python scripts/vendor-fonts.py fonts-out
+      - run: python qa/vendor_fonts.py fonts-out
       - uses: actions/upload-artifact@v4
         with:
           name: vendored-fonts
