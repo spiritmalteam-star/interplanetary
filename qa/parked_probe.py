@@ -12,7 +12,8 @@ from collections import Counter
 from playwright.sync_api import sync_playwright
 
 base, out = sys.argv[1].rstrip("/"), sys.argv[2]
-rooms = sys.argv[3:] or ["books", "music", "interplanetary", "atelier", "mirroros", "invent", "akashic", "quantum", "healx", "codex", "library"]
+# the mosaic pieces (fragment ids), opened the way a visitor opens them: by the door, then 'back' lays the workplace down (parks it)
+rooms = sys.argv[3:] or ["hyperx", "quantum", "interplanetary", "book-waver", "akashic", "invent", "manifest", "aether-melody", "artx", "mirror-core", "healing"]
 os.makedirs(out, exist_ok=True)
 
 INIT = """
@@ -69,13 +70,18 @@ with sync_playwright() as p:
             ctx.add_init_script(INIT)
             pg = ctx.new_page(); cdp = ctx.new_cdp_session(pg); cdp.send("Performance.enable")
             try:
-                pg.goto(f"{base}/?room={room}", wait_until="domcontentloaded", timeout=60000)
-                pg.wait_for_selector('[data-testid="tool-workspace"]', timeout=30000)
+                pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+                pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
+                pg.wait_for_timeout(1500)
+                pg.click(f'[data-testid="fragment-{room}"]', force=True)
+                pg.wait_for_selector('[data-testid="fragment-back"]', timeout=15000)
                 pg.wait_for_timeout(4000)
+                row["has_workspace"] = pg.locator('[data-testid="tool-workspace"]').count() > 0
                 row["on_stage"] = window_cost(pg, cdp, 5)
-                pg.click('[data-testid="tool-workspace-back"]', force=True)
+                pg.click('[data-testid="fragment-back"] button', force=True)
+                pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=8000)
                 pg.wait_for_timeout(2500)
-                row["parked_frame_hidden"] = pg.evaluate("() => { const f = document.querySelector('[data-testid=\"tool-workspace\"]'); return !!f && (f.dataset.parked === 'true' || getComputedStyle(f).display === 'none' || f.offsetParent === null); }")
+                row["parked_frame_hidden"] = pg.evaluate("""() => { const f = document.querySelector('[data-testid="tool-workspace"]'); return !f ? null : (f.dataset.parked === 'true' && getComputedStyle(f).display === 'none'); }""")
                 row["parked"] = window_cost(pg, cdp, 5)
                 row["parked_over_baseline"] = {
                     k: round(row["parked"][k] - res["baseline"][k], 1)

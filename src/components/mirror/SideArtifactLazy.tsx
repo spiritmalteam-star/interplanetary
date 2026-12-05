@@ -18,22 +18,66 @@
 /*  state live in the store and on the server, not in this wrapper.    */
 /* ------------------------------------------------------------------ */
 
-import { lazy, Suspense, type ComponentProps } from "react";
+import { Component, lazy, Suspense, useState, type ComponentProps, type ReactNode } from "react";
+import { useT } from "@/lib/i18n";
 import type { SideArtifact as SideArtifactFull } from "./ChatArtifacts";
 
-const Renderer = lazy(() =>
-  import("./ChatArtifacts").then((m) => ({ default: m.SideArtifact }))
-);
+const load = () => import("./ChatArtifacts").then((m) => ({ default: m.SideArtifact }));
+const FirstRenderer = lazy(load);
+const retries = new Map<number, ReturnType<typeof lazy<typeof SideArtifactFull>>>();
+function retryRenderer(n: number) {
+  let r = retries.get(n);
+  if (!r) { r = lazy(load); retries.set(n, r); }
+  return r;
+}
 
 type Props = ComponentProps<typeof SideArtifactFull>;
 
+/* A chunk that cannot arrive (the visitor went offline, a deploy replaced the file) must never take the chat down with it:
+   the artifact's own frame stays, says so quietly, and offers to try again (a fresh request, not a remount of the chat). */
+class ArtifactBoundary extends Component<{ onRetry: () => void; children: ReactNode; kind: string }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <ArtifactFailed kind={this.props.kind} onRetry={() => { this.setState({ failed: false }); this.props.onRetry(); }} />;
+  }
+}
+
+function ArtifactFailed({ kind, onRetry }: { kind: string; onRetry: () => void }) {
+  const t = useT();
+  return (
+    <div className="mt-6 border-t hairline pt-5" data-testid={`chat-artifact-${kind}`} data-artifact-failed="true" role="status">
+      <p className="text-[13px] text-muted-foreground">{t("This part of the Mirror could not be brought in just now.")}</p>
+      <button type="button" onClick={onRetry} className="focus-glow mt-2 rounded-full border hairline px-3 py-1 text-[12px] text-foreground/85 hover:bg-foreground/5">
+        {t("Try again")}
+      </button>
+    </div>
+  );
+}
+
 export function SideArtifact(props: Props) {
+  /* the retry key forces React.lazy to be asked again: a rejected lazy stays rejected, so the renderer is re-created */
+  const [attempt, setAttempt] = useState(0);
+  const Renderer = attempt === 0 ? FirstRenderer : retryRenderer(attempt);
+  return (
+    <ArtifactBoundary kind={props.kind} onRetry={() => setAttempt((n) => n + 1)}>
+      <ArtifactSuspense kind={props.kind}>
+        <Renderer {...props} />
+      </ArtifactSuspense>
+    </ArtifactBoundary>
+  );
+}
+
+function ArtifactSuspense({ kind, children }: { kind: string; children: ReactNode }) {
   return (
     <Suspense
       fallback={
         <div
           className="mt-6 border-t hairline pt-5"
-          data-testid={`chat-artifact-${props.kind}`}
+          data-testid={`chat-artifact-${kind}`}
           data-artifact-loading="true"
           aria-busy="true"
         >
@@ -42,7 +86,7 @@ export function SideArtifact(props: Props) {
         </div>
       }
     >
-      <Renderer {...props} />
+      {children}
     </Suspense>
   );
 }

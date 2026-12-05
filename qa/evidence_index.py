@@ -9,7 +9,7 @@ IMPORTANT (learned the hard way): `git ls-tree -l` needs each blob's size, and i
 the whole 11 GB. So sizes come from GitHub's own tree API (one call, sizes included, nothing downloaded); plain `ls-tree` (no -l) is used
 only where sizes are not needed.
 Modes:
-  python qa/evidence_index.py index-api TREE_JSON OUTDIR [DATES_JSON]   TREE_JSON = `gh api repos/O/R/git/trees/qa-captures?recursive=1`
+  python qa/evidence_index.py index-api TREE_JSON OUTDIR [DATES_JSON]   TREE_JSON = the root tree + each run folder's recursive listing, assembled by the workflow (one recursive call for the whole 11 GB branch returns a broken body)
         DATES_JSON (optional) = {"<run label>": "<ISO date of the run's last commit>"}
   python qa/evidence_index.py index  REPO_DIR OUTDIR [REF]       (small repos only; uses ls-tree -l, see above)
   python qa/evidence_index.py verify REPO_DIR MANIFEST [TARGET_REF_OR_BUNDLE_REPO]

@@ -74,9 +74,14 @@ test("the heavy artifact renderer wakes only when a reply carries an artifact", 
     assert.match(src, /from "\.\/SideArtifactLazy"/, `${f} uses the lazy artifact door`);
   }
   const door = read("src/components/mirror/SideArtifactLazy.tsx");
-  assert.match(door, /lazy\(\(\) =>\s*import\("\.\/ChatArtifacts"\)/);
+  assert.match(door, /const load = \(\) =>\s*import\("\.\/ChatArtifacts"\)/);
+  assert.match(door, /lazy\(load\)/);
   assert.match(door, /import type \{ SideArtifact as SideArtifactFull \}/, "the full module is imported as a TYPE only");
-  assert.match(door, /data-testid=\{`chat-artifact-\$\{props\.kind\}`\}/, "the placeholder keeps the artifact's own test id");
+  assert.match(door, /data-testid=\{`chat-artifact-\$\{kind\}`\}/, "the placeholder keeps the artifact's own test id");
+  // a chunk that cannot arrive (offline, replaced by a deploy) must not take the chat down: a boundary offers a retry
+  assert.match(door, /getDerivedStateFromError/, "a failed chunk is caught by a boundary");
+  assert.match(door, /data-artifact-failed="true"/, "the failed frame keeps the artifact's test id and says so");
+  assert.match(door, /retryRenderer/, "retry asks for the chunk again (a rejected lazy stays rejected)");
 });
 
 test("the music taxonomy is read only where music is judged or chosen", () => {

@@ -1,5 +1,5 @@
 name: "QA evidence index (read-only inventory of qa-captures; nothing is downloaded)"
-# Builds manifest.tsv (path, blob sha, bytes) + index.json for the qa-captures branch from GitHub's own tree listing (one API call, sizes
+# Builds manifest.tsv (path, blob sha, bytes) + index.json for the qa-captures branch from GitHub's own tree listing (one call per run folder, sizes
 # included) - NOT from a clone: `git ls-tree -l` in a blobless clone fetches every blob to learn its size (the whole 11 GB), which is exactly
 # what this must never do. Nothing is written to any branch; the result is a workflow artifact (90 days).
 # This is Phase 0 of the evidence migration in docs/qa-evidence.md: the ledger a later copy is verified against.
@@ -22,10 +22,33 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: qa
-      - name: The branch's whole tree, one API call (sizes included)
+      - name: The branch's tree, read one run folder at a time (sizes included; nothing downloaded)
         run: |
-          gh api "repos/${{ github.repository }}/git/trees/qa-captures?recursive=1" > tree.json
-          python3 -c "import json;t=json.load(open('tree.json'));print('entries',len(t['tree']),'truncated',t.get('truncated'),'tip',t['sha'][:12])"
+          # the whole 11 GB branch is too large for one recursive call (the API answers with a broken body), so: the root, then each run folder's own recursive listing
+          python3 - <<'PY'
+          import json, subprocess, sys
+          def api(path):
+              r = subprocess.run(["gh", "api", f"repos/${{ github.repository }}/git/trees/{path}"], capture_output=True, text=True)
+              if r.returncode: raise SystemExit(f"gh api {path} failed: {r.stderr[:200]}")
+              return json.loads(r.stdout)
+          root = api("qa-captures")
+          entries, trunc = [], False
+          for e in root["tree"]:
+              if e["path"] != "runs":
+                  entries.append(e)            # README.md, vercel.json, ...
+                  continue
+              entries.append(e)
+              runs = api(e["sha"])
+              for r in runs["tree"]:
+                  entries.append({**r, "path": "runs/" + r["path"]})
+                  if r["type"] != "tree": continue
+                  sub = api(r["sha"] + "?recursive=1")
+                  trunc = trunc or bool(sub.get("truncated"))
+                  entries.extend({**x, "path": f"runs/{r['path']}/{x['path']}"} for x in sub["tree"])
+          json.dump({"sha": root["sha"], "truncated": trunc, "tree": entries}, open("tree.json", "w"))
+          print("entries", len(entries), "truncated", trunc, "tip", root["sha"][:12])
+          if trunc: sys.exit("a run folder's listing was truncated - split it further before trusting totals")
+          PY
       - name: Each run's last-commit date (one small call per run folder)
         run: |
           python3 - <<'PY' > runs.txt
