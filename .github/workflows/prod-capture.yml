@@ -19,6 +19,12 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - name: Fragments (what a fresh visitor sees)
         run: python qa/fragments_probe.py "${{ inputs.base }}" captures/fragments
+      - name: Entrance (first screen, Profile shard, House sheet — read-only)
+        if: always()
+        run: python qa/entrance_probe.py "${{ inputs.base }}" captures/entrance
+      - name: Interplanetary observatory (civilization chat mocked)
+        if: always()
+        run: python qa/observatory_probe.py "${{ inputs.base }}" captures/observatory
       - name: Codex
         if: always()
         run: python qa/codex_probe.py "${{ inputs.base }}" captures/codex
