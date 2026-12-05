@@ -2116,7 +2116,7 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
           </div>
 
           {/* the two decks */}
-          <div className="grid items-start gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
             {renderDeck("a")}
             {renderDeck("b")}
           </div>

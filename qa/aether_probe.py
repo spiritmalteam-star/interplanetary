@@ -214,6 +214,15 @@ with sync_playwright() as p:
             r["ethermix_subtitle_colour"] = pg.evaluate("(()=>{const e=[...document.querySelectorAll('[class*=\"z-[90]\"] [class*=\"text-muted-foreground\"]')].filter(x=>x.getBoundingClientRect().width>0); return e.slice(0,3).map(x=>getComputedStyle(x).color)})()")
             r["ethermix_fixed_overlay"] = pg.evaluate("(()=>{const e=[...document.querySelectorAll('div')].find(d=>getComputedStyle(d).position==='fixed' && d.className.toString().includes('z-[90]')); return !!e})()")
             r["ethermix_hscroll"] = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
+            # why a hand measures what it does: its own sizes, and every ancestor that scales, zooms or clips it
+            r["ethermix_diag"] = pg.evaluate("""() => {
+              const b = document.querySelector('[data-testid="ethermix-deck-a-play"]'); if (!b) return null;
+              const cs = getComputedStyle(b), rc = b.getBoundingClientRect();
+              const chain = []; let e = b.parentElement;
+              while (e && chain.length < 14) { const c = getComputedStyle(e); if ((c.transform && c.transform !== 'none') || (c.zoom && c.zoom !== '1') || c.perspective !== 'none' || c.overflowX !== 'visible' || c.contain !== 'none') chain.push([e.tagName.toLowerCase(), (e.getAttribute('data-testid') || String(e.className).slice(0, 38)), c.transform.slice(0, 40), c.zoom, c.overflowX, Math.round(e.getBoundingClientRect().width)]); e = e.parentElement; }
+              const deck = b.closest('.ex-palace'); const dr = deck ? deck.getBoundingClientRect() : null;
+              return { minH: cs.minHeight, h: cs.height, offsetH: b.offsetHeight, rectH: rc.height, rectW: rc.width, offsetW: b.offsetWidth, palace: dr ? [Math.round(dr.width), Math.round(dr.height)] : null, innerW: innerWidth, chain };
+            }""")
             r["ethermix_small_targets"] = pg.evaluate("""() => [...document.querySelectorAll('[class*="z-[90]"] button, [class*="z-[90]"] [role="button"], [class*="z-[90]"] input[type="range"], [class*="z-[90]"] select')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && (b.height < 43.5 || b.width < 43.5); }).slice(0, 14).map(e => { const b = e.getBoundingClientRect(); return [e.tagName.toLowerCase(), (e.getAttribute('data-testid') || e.getAttribute('aria-label') || e.className.toString().slice(0, 40)), Math.round(b.width), Math.round(b.height)]; })""")
             pg.screenshot(path=f"{out}/{w}-13-ethermix.png")
             pg.keyboard.press("Escape")
