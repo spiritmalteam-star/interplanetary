@@ -145,6 +145,9 @@ export function HouseIndex({ chipClass, labelled }: { chipClass: string; labelle
                 <button type="button" className="rm-pill" data-testid="house-gathering" onClick={act(() => st().openGatheringPortal())}>
                   {t("The Gathering")}
                 </button>
+                <button type="button" className="rm-pill" data-testid="house-system" onClick={act(() => st().openToolTab("system"))}>
+                  {t("System — how institutions and societies work")}
+                </button>
                 <button type="button" className="rm-pill" data-testid="house-about" onClick={act(() => st().openAbout())}>
                   {t("About us, privacy and terms")}
                 </button>

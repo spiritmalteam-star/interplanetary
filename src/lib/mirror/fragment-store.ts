@@ -22,13 +22,12 @@ interface FragmentState {
   release: () => void;
 }
 
-/* THE MIRROR IS THE DOOR — the surface is on and the mosaic stands open from
-   the very first render (the server's own HTML already carries it), so the
-   visitor's first sight is the Mirror itself. boot() still reads ?fragments=0 /
-   the stored choice and may rest it. */
+/* THE MIRROR'S CHAT IS THE DOOR — the visitor lands in the open Main Mirror chat and can begin at once; the mosaic of
+   worlds (the original entrance) stands one touch away behind the crystal at the corner, opens by ?mosaic=1, and is
+   where the way back from any world returns. boot() reads ?fragments=0 / the stored choice and may rest the surface. */
 export const useFragments = create<FragmentState>((set) => ({
   enabled: true,
-  open: true,
+  open: false,
   active: null,
   prior: { scope: null },
   boot: () => {
@@ -49,7 +48,8 @@ export const useFragments = create<FragmentState>((set) => ({
         /* nothing to keep */
       }
     }
-    set({ enabled: on });
+    /* ?mosaic=1 — the mosaic open on arrival (shared links, the way the QA probes walk in) */
+    set(/[?&]mosaic=1\b/.test(search) && on ? { enabled: on, open: true } : { enabled: on });
   },
   openMosaic: () => set({ open: true }),
   closeMosaic: () => set({ open: false }),

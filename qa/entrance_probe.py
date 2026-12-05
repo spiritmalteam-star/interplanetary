@@ -1,5 +1,5 @@
-"""Entrance probe: the Mirror is the door.
-/ shows the immersive Mirror at first paint (no landing page), the approved Profile shard opens the profile page,
+"""Entrance probe: the Main Mirror chat is the door.
+/ shows the open Main Mirror chat at first paint (no landing page, no extra tap to begin), the mosaic of worlds one touch away at the corner crystal (and open by ?mosaic=1), the approved Profile shard opens the profile page,
 the House index carries the ordinary rooms (real links, 44px targets), the semantic heading and metadata stay in
 the HTML, and /?landing=1 is still the long introduction.
 Usage: python qa/entrance_probe.py BASE OUTDIR"""
@@ -26,7 +26,19 @@ with sync_playwright() as p:
             r["html_has_meta_description"] = 'name="description"' in html
             r["html_has_jsonld"] = "application/ld+json" in html
             pg.wait_for_selector('[data-testid="portal-lens"]', timeout=45000)
-            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=20000)
+            # THE CHAT IS THE DOOR: the open Main Mirror chat stands at first paint, the mosaic does not cover it
+            pg.wait_for_selector('[data-testid="mirror-ask"]', timeout=30000)
+            pg.wait_for_timeout(900)
+            r["chat_open_first_paint"] = pg.locator('[data-testid="mirror-ask"]').first.is_visible()
+            r["mosaic_closed_first_paint"] = pg.locator('[data-testid="fragments-mosaic"]').count() == 0
+            r["launcher_present"] = pg.locator('[data-testid="fragments-launch"]').count() == 1
+            ib = pg.locator('[data-testid="mirror-ask"]').first.bounding_box()
+            r["chat_input_in_viewport"] = bool(ib and ib["y"] >= 0 and ib["y"] + ib["height"] <= h + 1)
+            pg.screenshot(path=f"{out}/{w}-0a-chat-first-paint.png")
+            # the mosaic of worlds, one touch away
+            tap('[data-testid="fragments-launch"]')
+            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=10000)
+            r["mosaic_opens_from_launcher"] = True
             pg.wait_for_timeout(900)
             r["landing_root_present"] = pg.locator('[data-testid="landing-root"]').count() > 0
             bb = pg.locator('[data-testid="portal-lens"]').bounding_box()
@@ -58,7 +70,7 @@ with sync_playwright() as p:
                     r["profile_opens"] = False
                     r["profile_err"] = str(e)[:120]
                 if pg.locator('[data-testid="profile-page"]').count():
-                    pg.goto(f"{base}/", wait_until="domcontentloaded")
+                    pg.goto(f"{base}/?mosaic=1", wait_until="domcontentloaded")
                     pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
                     pg.wait_for_timeout(600)
 

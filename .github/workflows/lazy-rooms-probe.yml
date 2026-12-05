@@ -11,6 +11,10 @@ on:
       - 'src/components/mirror/landing/FragmentLayer.tsx'
       - 'src/components/landing/LandingGate.tsx'
       - 'qa/lazy_rooms_probe.py'
+      - 'qa/categories_probe.py'
+      - 'src/lib/mirror/workspaces.ts'
+      - 'src/lib/mirror/fragment-store.ts'
+      - 'src/components/mirror/landing/HouseIndex.tsx'
       - '.github/workflows/lazy-rooms-probe.yml'
   workflow_dispatch:
     inputs:
@@ -22,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: read
+      contents: write   # only to publish the small categories captures to qa-captures (the evidence branch)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -57,9 +61,31 @@ jobs:
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - name: Probe (fails the job when a check fails; the full JSON is printed and kept)
         run: python qa/lazy_rooms_probe.py "${{ inputs.base || 'http://localhost:3000' }}" captures/lazy
+      - name: Categories (the chat is the door; every category's entrance opens with a working input; read-only, sends nothing)
+        if: always()
+        run: python qa/categories_probe.py "${{ inputs.base || 'http://localhost:3000' }}" captures/categories
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: lazy-rooms-${{ github.run_id }}
-          path: captures/lazy
+          path: captures
           retention-days: 30
+      - name: Publish the categories captures to qa-captures (small JPEGs; the evidence branch, never built by Vercel)
+        if: always() && inputs.base == ''
+        run: |
+          set -e
+          D="runs/categories-${{ github.event.pull_request.head.sha || github.sha }}"
+          [ -d captures/categories ] || exit 0
+          git config user.name qa-bot; git config user.email qa-bot@users.noreply.github.com
+          mkdir -p /tmp/out && cp -r captures/categories /tmp/out/categories
+          git fetch origin qa-captures
+          git checkout -B qa-captures origin/qa-captures
+          printf '{\n  "$schema": "https://openapi.vercel.sh/vercel.json",\n  "git": { "deploymentEnabled": false }\n}\n' > vercel.json
+          mkdir -p "$D" && cp -r /tmp/out/categories/* "$D"/
+          git add vercel.json "$D" && git commit -m "categories probe: ${{ github.event.pull_request.head.sha || github.sha }}" || true
+          for i in 1 2 3 4 5 6; do
+            git push origin qa-captures && break
+            [ "$i" = 6 ] && { echo "push failed after $i tries"; exit 1; }
+            sleep $((i * 3)); git fetch origin qa-captures
+            git rebase origin/qa-captures || { git rebase --abort; exit 1; }
+          done

@@ -31,7 +31,7 @@ with sync_playwright() as p:
         pg.route("**/api/invent-tool", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps({"result": TOOL})))
         try:
             # first visit: an empty bench (nothing saved)
-            pg.goto(f"{base}/", wait_until="domcontentloaded", timeout=60000)
+            pg.goto(f"{base}/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
             pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
             pg.evaluate("window.localStorage.removeItem('mirror:room-invent')")
             pg.wait_for_timeout(600)

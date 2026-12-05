@@ -59,7 +59,7 @@ with sync_playwright() as p:
         ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, has_touch=touch, is_mobile=touch)
         ctx.add_init_script(INIT)
         pg = ctx.new_page(); cdp = ctx.new_cdp_session(pg); cdp.send("Performance.enable")
-        pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+        pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
         pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
         pg.wait_for_timeout(4000)
         res["baseline"] = window_cost(pg, cdp, 5)
@@ -70,7 +70,7 @@ with sync_playwright() as p:
             ctx.add_init_script(INIT)
             pg = ctx.new_page(); cdp = ctx.new_cdp_session(pg); cdp.send("Performance.enable")
             try:
-                pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+                pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
                 pg.wait_for_timeout(1500)
                 pg.click(f'[data-testid="fragment-{room}"]', force=True)

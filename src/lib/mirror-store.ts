@@ -228,7 +228,8 @@ export type ToolTabKey =
   | "healx"
   | "artx"
   | "scopes"
-  | "spatial";
+  | "spatial"
+  | "system";
 
 /* THE GATHERING LIVES OUTSIDE THE CHAT — it is no longer a tool tab
    of the house's one chat. It is its own portal: the threshold's
@@ -4744,7 +4745,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
   openParticleX: () =>
     set({ view: "particlex", mobileNavOpen: false, modal: null }),
 
-  exitParticleX: () => set({ view: "observatory" }),
+  exitParticleX: () => set({ view: "observatory", activeToolTab: null }),
 
   /* ---------------- Art X — the atelier ---------------- */
 
@@ -4886,7 +4887,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
   openEvolveMed: () =>
     set({ view: "evolvemed", mobileNavOpen: false, modal: null }),
 
-  exitEvolveMed: () => set({ view: "observatory" }),
+  exitEvolveMed: () => set({ view: "observatory", activeToolTab: null }),
 
   setEmDraft: (v) => set({ emDraft: v }),
   setEmVector: (id) => set({ emVector: id }),

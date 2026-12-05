@@ -43,7 +43,7 @@ with sync_playwright() as p:
     def entrance(pg, tag, w, h, touch):
         r = {}
         try:
-            pg.goto(base + '/', wait_until='domcontentloaded', timeout=60000)
+            pg.goto(base + '/?mosaic=1', wait_until='domcontentloaded', timeout=60000)
             pg.wait_for_selector('[data-testid="portal-lens"]', timeout=45000)
             pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=20000); pg.wait_for_timeout(1500)
             bb = pg.locator('[data-testid="portal-lens"]').bounding_box()
