@@ -1,0 +1,746 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "errors": {
+   "quiet_error": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"cs-tool\\\"][data-tool=\\\"reflect\\\"]\")\n    - locator resolved to <button type=\"button\" class=\"cs-hit\" data-tool=\"reflect\" aria-pressed=\"false\" data-testid=\"c",
+   "fresh": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"mf-fresh\\\"]\")\n    - locator resolved to <button type=\"button\" data-testid=\"mf-fresh\" title=\"Begin a fresh compass\" aria-label=\"Begin a fresh compass\" clas"
+  },
+  "studio": true,
+  "stones": [
+   [
+    "intention",
+    null
+   ],
+   [
+    "branches",
+    null
+   ],
+   [
+    "plan",
+    null
+   ],
+   [
+    "reflect",
+    null
+   ]
+  ],
+  "invite": true,
+  "invitation": {
+   "fill": [
+    95,
+    88
+   ],
+   "station": "intention"
+  },
+  "invitation_targets": [],
+  "invitation_hscroll": false,
+  "invitation_body_overflow_x": false,
+  "invitation_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "statement": "\u2726\nI will give my mornings to the work that matters before I open anything that asks for my",
+  "intention": {
+   "fill": [
+    95,
+    88
+   ],
+   "station": "intention"
+  },
+  "intention_targets": [],
+  "intention_hscroll": false,
+  "intention_body_overflow_x": false,
+  "intention_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "branch_count": 3,
+  "branch_station": "branches",
+  "branches": {
+   "fill": [
+    95,
+    88
+   ],
+   "station": "branches"
+  },
+  "branches_targets": [],
+  "branches_hscroll": false,
+  "branches_body_overflow_x": false,
+  "branches_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "step_count": 5,
+  "progress_after_two": "2 of 5 steps taken",
+  "checked_after_two": [
+   "true",
+   "true",
+   "false",
+   "false",
+   "false"
+  ],
+  "plan": {
+   "fill": [
+    95,
+    88
+   ],
+   "station": "plan"
+  },
+  "plan_targets": [],
+  "plan_hscroll": false,
+  "plan_body_overflow_x": false,
+  "plan_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "restored_station": "intention",
+  "restored_thread": 3,
+  "plan_after_reload": 5,
+  "checked_after_reload": [
+   "true",
+   "true",
+   "false",
+   "false",
+   "false"
+  ],
+  "reflect_invite": true,
+  "journal_entries": 1,
+  "reflection": {
+   "fill": [
+    95,
+    88
+   ],
+   "station": "reflect"
+  },
+  "reflection_targets": [],
+  "reflection_hscroll": false,
+  "reflection_body_overflow_x": false,
+  "reflection_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "back_on_intention": true,
+  "hall_dialog": 1,
+  "engine_calls": {
+   "asks": 5,
+   "frames": [
+    "Help me shape this into one clear, honest intention in my ow",
+    "Lay out two or three genuinely different paths for this, eac",
+    "Turn this into a practical plan of five small steps, one per",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations"
+   ]
+  },
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "errors": {
+   "quiet_error": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"cs-tool\\\"][data-tool=\\\"reflect\\\"]\")\n    - locator resolved to <button type=\"button\" class=\"cs-hit\" data-tool=\"reflect\" aria-pressed=\"false\" data-testid=\"c",
+   "fresh": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"mf-fresh\\\"]\")\n    - locator resolved to <button type=\"button\" data-testid=\"mf-fresh\" title=\"Begin a fresh compass\" aria-label=\"Begin a fresh compass\" clas"
+  },
+  "studio": true,
+  "stones": [
+   [
+    "intention",
+    null
+   ],
+   [
+    "branches",
+    null
+   ],
+   [
+    "plan",
+    null
+   ],
+   [
+    "reflect",
+    null
+   ]
+  ],
+  "invite": true,
+  "invitation": {
+   "fill": [
+    95,
+    81
+   ],
+   "station": "intention"
+  },
+  "invitation_targets": [],
+  "invitation_hscroll": false,
+  "invitation_body_overflow_x": false,
+  "invitation_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "statement": "\u2726\nI will give my mornings to the work that matters before I open anything that asks for my",
+  "intention": {
+   "fill": [
+    95,
+    81
+   ],
+   "station": "intention"
+  },
+  "intention_targets": [],
+  "intention_hscroll": false,
+  "intention_body_overflow_x": false,
+  "intention_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "branch_count": 3,
+  "branch_station": "branches",
+  "branches": {
+   "fill": [
+    95,
+    81
+   ],
+   "station": "branches"
+  },
+  "branches_targets": [],
+  "branches_hscroll": false,
+  "branches_body_overflow_x": false,
+  "branches_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "step_count": 5,
+  "progress_after_two": "2 of 5 steps taken",
+  "checked_after_two": [
+   "true",
+   "true",
+   "false",
+   "false",
+   "false"
+  ],
+  "plan": {
+   "fill": [
+    95,
+    81
+   ],
+   "station": "plan"
+  },
+  "plan_targets": [],
+  "plan_hscroll": false,
+  "plan_body_overflow_x": false,
+  "plan_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "restored_station": "intention",
+  "restored_thread": 3,
+  "plan_after_reload": 5,
+  "checked_after_reload": [
+   "true",
+   "true",
+   "false",
+   "false",
+   "false"
+  ],
+  "reflect_invite": true,
+  "journal_entries": 1,
+  "reflection": {
+   "fill": [
+    95,
+    81
+   ],
+   "station": "reflect"
+  },
+  "reflection_targets": [],
+  "reflection_hscroll": false,
+  "reflection_body_overflow_x": false,
+  "reflection_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "back_on_intention": true,
+  "hall_dialog": 1,
+  "engine_calls": {
+   "asks": 5,
+   "frames": [
+    "Help me shape this into one clear, honest intention in my ow",
+    "Lay out two or three genuinely different paths for this, eac",
+    "Turn this into a practical plan of five small steps, one per",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations"
+   ]
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1100,
+  "h": 700,
+  "errors": {
+   "quiet_error": "Page.wait_for_selector: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"mf-reflect\\\"] .mf-err\") to be visible\n"
+  },
+  "studio": true,
+  "stones": [
+   [
+    "intention",
+    null
+   ],
+   [
+    "branches",
+    null
+   ],
+   [
+    "plan",
+    null
+   ],
+   [
+    "reflect",
+    null
+   ]
+  ],
+  "invite": true,
+  "invitation": {
+   "fill": [
+    95,
+    89
+   ],
+   "station": "intention"
+  },
+  "invitation_targets": [],
+  "invitation_hscroll": false,
+  "invitation_body_overflow_x": false,
+  "invitation_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "statement": "\u2726\nI will give my mornings to the work that matters before I open anything that asks for my",
+  "intention": {
+   "fill": [
+    95,
+    89
+   ],
+   "station": "intention"
+  },
+  "intention_targets": [],
+  "intention_hscroll": false,
+  "intention_body_overflow_x": false,
+  "intention_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "branch_count": 3,
+  "branch_station": "branches",
+  "branches": {
+   "fill": [
+    95,
+    89
+   ],
+   "station": "branches"
+  },
+  "branches_targets": [],
+  "branches_hscroll": false,
+  "branches_body_overflow_x": false,
+  "branches_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "step_count": 5,
+  "progress_after_two": "2 of 5 steps taken",
+  "checked_after_two": [
+   "true",
+   "true",
+   "false",
+   "false",
+   "false"
+  ],
+  "plan": {
+   "fill": [
+    95,
+    89
+   ],
+   "station": "plan"
+  },
+  "plan_targets": [],
+  "plan_hscroll": false,
+  "plan_body_overflow_x": false,
+  "plan_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "restored_station": "intention",
+  "restored_thread": 3,
+  "plan_after_reload": 5,
+  "checked_after_reload": [
+   "true",
+   "true",
+   "false",
+   "false",
+   "false"
+  ],
+  "reflect_invite": true,
+  "journal_entries": 1,
+  "reflection": {
+   "fill": [
+    95,
+    89
+   ],
+   "station": "reflect"
+  },
+  "reflection_targets": [],
+  "reflection_hscroll": false,
+  "reflection_body_overflow_x": false,
+  "reflection_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "back_on_intention": true,
+  "hall_dialog": 1,
+  "fresh_armed": true,
+  "after_fresh_thread": 0,
+  "after_fresh_invite": true,
+  "engine_calls": {
+   "asks": 6,
+   "frames": [
+    "Help me shape this into one clear, honest intention in my ow",
+    "Lay out two or three genuinely different paths for this, eac",
+    "Turn this into a practical plan of five small steps, one per",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations",
+    "Help me shape this into one clear, honest intention in my ow"
+   ]
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "errors": {
+   "quiet_error": "Page.wait_for_selector: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"mf-reflect\\\"] .mf-err\") to be visible\n"
+  },
+  "studio": true,
+  "stones": [
+   [
+    "intention",
+    null
+   ],
+   [
+    "branches",
+    null
+   ],
+   [
+    "plan",
+    null
+   ],
+   [
+    "reflect",
+    null
+   ]
+  ],
+  "invite": true,
+  "invitation": {
+   "fill": [
+    95,
+    90
+   ],
+   "station": "intention"
+  },
+  "invitation_targets": [],
+  "invitation_hscroll": false,
+  "invitation_body_overflow_x": false,
+  "invitation_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "statement": "\u2726\nI will give my mornings to the work that matters before I open anything that asks for my",
+  "intention": {
+   "fill": [
+    95,
+    90
+   ],
+   "station": "intention"
+  },
+  "intention_targets": [],
+  "intention_hscroll": false,
+  "intention_body_overflow_x": false,
+  "intention_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "branch_count": 3,
+  "branch_station": "branches",
+  "branches": {
+   "fill": [
+    95,
+    90
+   ],
+   "station": "branches"
+  },
+  "branches_targets": [],
+  "branches_hscroll": false,
+  "branches_body_overflow_x": false,
+  "branches_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "step_count": 5,
+  "progress_after_two": "2 of 5 steps taken",
+  "checked_after_two": [
+   "true",
+   "true",
+   "false",
+   "false",
+   "false"
+  ],
+  "plan": {
+   "fill": [
+    95,
+    90
+   ],
+   "station": "plan"
+  },
+  "plan_targets": [],
+  "plan_hscroll": false,
+  "plan_body_overflow_x": false,
+  "plan_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "restored_station": "intention",
+  "restored_thread": 3,
+  "plan_after_reload": 5,
+  "checked_after_reload": [
+   "true",
+   "true",
+   "false",
+   "false",
+   "false"
+  ],
+  "reflect_invite": true,
+  "journal_entries": 1,
+  "reflection": {
+   "fill": [
+    95,
+    90
+   ],
+   "station": "reflect"
+  },
+  "reflection_targets": [],
+  "reflection_hscroll": false,
+  "reflection_body_overflow_x": false,
+  "reflection_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "back_on_intention": true,
+  "hall_dialog": 1,
+  "fresh_armed": true,
+  "after_fresh_thread": 0,
+  "after_fresh_invite": true,
+  "engine_calls": {
+   "asks": 6,
+   "frames": [
+    "Help me shape this into one clear, honest intention in my ow",
+    "Lay out two or three genuinely different paths for this, eac",
+    "Turn this into a practical plan of five small steps, one per",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations",
+    "Help me shape this into one clear, honest intention in my ow"
+   ]
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "errors": {
+   "quiet_error": "Page.wait_for_selector: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"mf-reflect\\\"] .mf-err\") to be visible\n"
+  },
+  "studio": true,
+  "stones": [
+   [
+    "intention",
+    null
+   ],
+   [
+    "branches",
+    null
+   ],
+   [
+    "plan",
+    null
+   ],
+   [
+    "reflect",
+    null
+   ]
+  ],
+  "invite": true,
+  "invitation": {
+   "fill": [
+    95,
+    94
+   ],
+   "station": "intention"
+  },
+  "invitation_targets": [],
+  "invitation_hscroll": false,
+  "invitation_body_overflow_x": false,
+  "invitation_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "statement": "\u2726\nI will give my mornings to the work that matters before I open anything that asks for my",
+  "intention": {
+   "fill": [
+    95,
+    94
+   ],
+   "station": "intention"
+  },
+  "intention_targets": [],
+  "intention_hscroll": false,
+  "intention_body_overflow_x": false,
+  "intention_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "branch_count": 3,
+  "branch_station": "branches",
+  "branches": {
+   "fill": [
+    95,
+    94
+   ],
+   "station": "branches"
+  },
+  "branches_targets": [],
+  "branches_hscroll": false,
+  "branches_body_overflow_x": false,
+  "branches_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "step_count": 5,
+  "progress_after_two": "2 of 5 steps taken",
+  "checked_after_two": [
+   "true",
+   "true",
+   "false",
+   "false",
+   "false"
+  ],
+  "plan": {
+   "fill": [
+    95,
+    94
+   ],
+   "station": "plan"
+  },
+  "plan_targets": [],
+  "plan_hscroll": false,
+  "plan_body_overflow_x": false,
+  "plan_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "restored_station": "intention",
+  "restored_thread": 3,
+  "plan_after_reload": 5,
+  "checked_after_reload": [
+   "true",
+   "true",
+   "false",
+   "false",
+   "false"
+  ],
+  "reflect_invite": true,
+  "journal_entries": 1,
+  "reflection": {
+   "fill": [
+    95,
+    94
+   ],
+   "station": "reflect"
+  },
+  "reflection_targets": [],
+  "reflection_hscroll": false,
+  "reflection_body_overflow_x": false,
+  "reflection_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "back_on_intention": true,
+  "hall_dialog": 1,
+  "fresh_armed": true,
+  "after_fresh_thread": 0,
+  "after_fresh_invite": true,
+  "engine_calls": {
+   "asks": 6,
+   "frames": [
+    "Help me shape this into one clear, honest intention in my ow",
+    "Lay out two or three genuinely different paths for this, eac",
+    "Turn this into a practical plan of five small steps, one per",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations",
+    "Help me shape this into one clear, honest intention in my ow"
+   ]
+  },
+  "page_errors": []
+ }
+]
