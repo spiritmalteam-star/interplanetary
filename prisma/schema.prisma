@@ -1683,3 +1683,74 @@ model ShqipEvalCase {
 
   @@index([active, createdAt])
 }
+
+// ------------------- PayPal (DISABLED until the founder configures it) -------------------
+// Additive only. Every provider fact is keyed by the provider's own id so a replay
+// can never apply twice. Money is integer minor units; nothing here holds card data.
+model PaypalEvent {
+  eventId    String   @id // PayPal's event id: the dedupe key
+  eventType  String
+  resourceId String?
+  status     String   @default("received") // received | processed | ignored | failed
+  note       String?
+  payload    Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model PaypalCapture {
+  captureId String   @id
+  ledgerId  String   @unique
+  createdAt DateTime @default(now())
+}
+
+model PaypalRefund {
+  id               String   @id @default(cuid())
+  ledgerId         String
+  userId           String
+  captureId        String
+  providerRefundId String?  @unique
+  amountMinor      Int
+  currency         String
+  status           String   @default("requested") // requested | approved | rejected | pending_provider | completed | failed
+  origin           String   @default("user-request") // user-request | external-or-provider
+  idempotencyKey   String   @unique
+  reason           String?
+  decidedBy        String?
+  note             String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([ledgerId])
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model PaypalSubscription {
+  id                String    @id @default(cuid())
+  providerSubId     String    @unique
+  userId            String
+  planKey           String
+  planVersion       Int
+  priceMinor        Int
+  currency          String
+  creditsPerPeriod  Int
+  status            String    @default("approval_pending") // approval_pending | active | past_due | cancelled | expired
+  cancelAtPeriodEnd Boolean   @default(false)
+  currentPeriodEnd  DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([userId, status])
+}
+
+model PaypalPeriodGrant {
+  providerTxnId  String   @id // one allowance per billing transaction, ever
+  subscriptionId String
+  credits        Int
+  createdAt      DateTime @default(now())
+
+  @@index([subscriptionId])
+}

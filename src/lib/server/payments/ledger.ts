@@ -191,6 +191,19 @@ export async function captureEntry(
       };
     }
     paid = capture.completed === true;
+    /* the money that landed must be the money that was asked for: a capture
+       of any other amount never credits (the owner is already bound by the
+       ledger row that this order id belongs to) */
+    if (paid && typeof capture.amountCents === "number" && capture.amountCents !== row.amountCents) {
+      return { ok: false, reason: "provider_error" };
+    }
+    /* remember the capture id so a later refund/reversal event finds this row;
+       best effort — the table may not exist until the founder activates PayPal */
+    if (paid && capture.captureId && capture.captureId !== row.providerRef) {
+      try {
+        await (db as unknown as { paypalCapture: { upsert(a: unknown): Promise<unknown> } }).paypalCapture.upsert({ where: { captureId: capture.captureId }, create: { captureId: capture.captureId, ledgerId: row.id }, update: {} });
+      } catch { /* never blocks a verified payment */ }
+    }
   } else {
     const verify = await verifyCardSession(row.providerRef);
     if (!verify.ok) return { ok: false, reason: "provider_error" };
