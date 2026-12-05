@@ -1,0 +1,232 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "studio": true,
+  "old_header_gone": true,
+  "blank_sheet": true,
+  "sparks": 5,
+  "stones": [
+   "bench",
+   "archive",
+   "instruments",
+   "fresh",
+   "strike",
+   "publish"
+  ],
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   87
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "plate_reply": true,
+  "proceed_chips": 5,
+  "instrument_result": true,
+  "mystery_name": "The Lantern Loom",
+  "draft_figure": 1,
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "long_plates": 14,
+  "canvas": {
+   "w": 326,
+   "h": 273,
+   "scrollable": true
+  },
+  "reading_measure": {
+   "w": 246,
+   "font": 17,
+   "line": "30.6px"
+  },
+  "h_scroll_long": false,
+  "blueprints": 14,
+  "blueprint_opens_bench": true,
+  "publish_opens": true,
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "studio": true,
+  "old_header_gone": true,
+  "blank_sheet": true,
+  "sparks": 5,
+  "stones": [
+   "bench",
+   "archive",
+   "instruments",
+   "fresh",
+   "strike",
+   "publish"
+  ],
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   81
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "plate_reply": true,
+  "proceed_chips": 5,
+  "instrument_result": true,
+  "mystery_name": "The Lantern Loom",
+  "draft_figure": 1,
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "long_plates": 14,
+  "canvas": {
+   "w": 667,
+   "h": 171,
+   "scrollable": true
+  },
+  "reading_measure": {
+   "w": 565,
+   "font": 17.6679,
+   "line": "31.8022px"
+  },
+  "h_scroll_long": false,
+  "blueprints": 14,
+  "blueprint_opens_bench": true,
+  "publish_opens": true,
+  "page_errors": []
+ },
+ {
+  "w": 1100,
+  "h": 700,
+  "studio": true,
+  "old_header_gone": true,
+  "blank_sheet": true,
+  "sparks": 5,
+  "stones": [
+   "bench",
+   "archive",
+   "instruments",
+   "fresh",
+   "strike",
+   "publish"
+  ],
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   94
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "plate_reply": true,
+  "proceed_chips": 5,
+  "instrument_result": true,
+  "mystery_name": "The Lantern Loom",
+  "draft_figure": 1,
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "long_plates": 14,
+  "canvas": {
+   "w": 685,
+   "h": 373,
+   "scrollable": true
+  },
+  "reading_measure": {
+   "w": 583,
+   "font": 17.7122,
+   "line": "31.882px"
+  },
+  "h_scroll_long": false,
+  "blueprints": 14,
+  "blueprint_opens_bench": true,
+  "publish_opens": true,
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "studio": true,
+  "old_header_gone": true,
+  "blank_sheet": true,
+  "sparks": 5,
+  "stones": [
+   "bench",
+   "archive",
+   "instruments",
+   "fresh",
+   "strike",
+   "publish"
+  ],
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   96
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "plate_reply": true,
+  "proceed_chips": 5,
+  "instrument_result": true,
+  "mystery_name": "The Lantern Loom",
+  "draft_figure": 1,
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "long_plates": 14,
+  "canvas": {
+   "w": 909,
+   "h": 557,
+   "scrollable": true
+  },
+  "reading_measure": {
+   "w": 807,
+   "font": 18.2735,
+   "line": "32.8923px"
+  },
+  "h_scroll_long": false,
+  "blueprints": 14,
+  "blueprint_opens_bench": true,
+  "publish_opens": true,
+  "page_errors": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "studio": true,
+  "old_header_gone": true,
+  "blank_sheet": true,
+  "sparks": 5,
+  "stones": [
+   "bench",
+   "archive",
+   "instruments",
+   "fresh",
+   "strike",
+   "publish"
+  ],
+  "stones_labelled": true,
+  "room_fill_pct": [
+   95,
+   96
+  ],
+  "h_scroll": false,
+  "small_targets": [],
+  "plate_reply": true,
+  "proceed_chips": 5,
+  "instrument_result": true,
+  "mystery_name": "The Lantern Loom",
+  "draft_figure": 1,
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "long_plates": 14,
+  "canvas": {
+   "w": 1294,
+   "h": 727,
+   "scrollable": true
+  },
+  "reading_measure": {
+   "w": 930,
+   "font": 19.2356,
+   "line": "34.6241px"
+  },
+  "h_scroll_long": false,
+  "blueprints": 14,
+  "blueprint_opens_bench": true,
+  "publish_opens": true,
+  "page_errors": []
+ }
+]

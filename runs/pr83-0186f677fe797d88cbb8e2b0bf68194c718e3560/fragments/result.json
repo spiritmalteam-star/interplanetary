@@ -1,0 +1,914 @@
+[
+ {
+  "w": 320,
+  "h": 640,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   320,
+   640
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "corner_shapes": [
+   [
+    "mosaic-profile",
+    "0px",
+    81,
+    87
+   ],
+   [
+    "fragments-controls",
+    "0px",
+    54,
+    46
+   ],
+   [
+    "house-index",
+    "0px",
+    54,
+    46
+   ],
+   [
+    "fragments-close",
+    "0px",
+    54,
+    46
+   ]
+  ],
+  "tray_items": [
+   [
+    "fragments-sound",
+    268,
+    44
+   ]
+  ],
+  "sound_toggles": true,
+  "tray_escape_closes_tray_only": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 275,
+    "roomW": 259,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    54,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 333,
+    "roomW": 261,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    54,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 279,
+    "roomW": 254,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    54,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "observatory_open": true,
+  "observatory_hands": 6,
+  "error": "Locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"portal-lens\\\"] textarea, [data-testid=\\\"portal-lens\\\"] input[type=text]\").first\n    - locator resolved to <textarea rows=\"1\" autocorrect=\"on\" autocomplete=\"off\" id=\"realm-tree-ask\" enterkeyhint=\"send\" data-test",
+  "page_errors": []
+ },
+ {
+  "w": 375,
+  "h": 812,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   375,
+   812
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "corner_shapes": [
+   [
+    "mosaic-profile",
+    "0px",
+    103,
+    111
+   ],
+   [
+    "fragments-controls",
+    "0px",
+    54,
+    46
+   ],
+   [
+    "house-index",
+    "0px",
+    54,
+    46
+   ],
+   [
+    "fragments-close",
+    "0px",
+    54,
+    46
+   ]
+  ],
+  "tray_items": [
+   [
+    "fragments-sound",
+    268,
+    44
+   ]
+  ],
+  "sound_toggles": true,
+  "tray_escape_closes_tray_only": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 405,
+    "roomW": 312,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    54,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 472,
+    "roomW": 314,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    54,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 408,
+    "roomW": 306,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    54,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "observatory_open": true,
+  "observatory_hands": 6,
+  "error": "Locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"portal-lens\\\"] textarea, [data-testid=\\\"portal-lens\\\"] input[type=text]\").first\n    - locator resolved to <textarea rows=\"1\" autocorrect=\"on\" autocomplete=\"off\" id=\"realm-tree-ask\" enterkeyhint=\"send\" data-test",
+  "page_errors": []
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   390,
+   844
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "corner_shapes": [
+   [
+    "mosaic-profile",
+    "0px",
+    107,
+    115
+   ],
+   [
+    "fragments-controls",
+    "0px",
+    54,
+    46
+   ],
+   [
+    "house-index",
+    "0px",
+    54,
+    46
+   ],
+   [
+    "fragments-close",
+    "0px",
+    54,
+    46
+   ]
+  ],
+  "tray_items": [
+   [
+    "fragments-sound",
+    268,
+    44
+   ]
+  ],
+  "sound_toggles": true,
+  "tray_escape_closes_tray_only": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 425,
+    "roomW": 324,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    54,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 495,
+    "roomW": 326,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    54,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 430,
+    "roomW": 320,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    54,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "observatory_open": true,
+  "observatory_hands": 6,
+  "error": "Locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"portal-lens\\\"] textarea, [data-testid=\\\"portal-lens\\\"] input[type=text]\").first\n    - locator resolved to <textarea rows=\"1\" autocorrect=\"on\" autocomplete=\"off\" id=\"realm-tree-ask\" enterkeyhint=\"send\" data-test",
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   768,
+   1024
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "corner_shapes": [
+   [
+    "mosaic-profile",
+    "0px",
+    130,
+    140
+   ],
+   [
+    "fragments-controls",
+    "0px",
+    117,
+    46
+   ],
+   [
+    "house-index",
+    "0px",
+    127,
+    46
+   ],
+   [
+    "fragments-close",
+    "0px",
+    93,
+    46
+   ]
+  ],
+  "tray_items": [
+   [
+    "fragments-sound",
+    268,
+    44
+   ]
+  ],
+  "sound_toggles": true,
+  "tray_escape_closes_tray_only": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 311,
+    "roomW": 665,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    96,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 447,
+    "roomW": 657,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    96,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 334,
+    "roomW": 656,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    96,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "observatory_open": true,
+  "observatory_hands": 6,
+  "error": "Locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"portal-lens\\\"] textarea, [data-testid=\\\"portal-lens\\\"] input[type=text]\").first\n    - locator resolved to <textarea rows=\"1\" autocorrect=\"on\" autocomplete=\"off\" id=\"realm-tree-ask\" enterkeyhint=\"send\" data-test",
+  "page_errors": []
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   1024,
+   768
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "corner_shapes": [
+   [
+    "mosaic-profile",
+    "0px",
+    97,
+    105
+   ],
+   [
+    "fragments-controls",
+    "0px",
+    117,
+    46
+   ],
+   [
+    "house-index",
+    "0px",
+    127,
+    46
+   ],
+   [
+    "fragments-close",
+    "0px",
+    93,
+    46
+   ]
+  ],
+  "tray_items": [
+   [
+    "fragments-sound",
+    268,
+    44
+   ]
+  ],
+  "sound_toggles": true,
+  "tray_escape_closes_tray_only": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 588,
+    "roomW": 494,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    96,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 590,
+    "roomW": 497,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    96,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 626,
+    "roomW": 540,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    96,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "observatory_open": true,
+  "observatory_hands": 6,
+  "error": "Locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"portal-lens\\\"] textarea, [data-testid=\\\"portal-lens\\\"] input[type=text]\").first\n    - locator resolved to <textarea rows=\"1\" autocorrect=\"on\" autocomplete=\"off\" id=\"realm-tree-ask\" enterkeyhint=\"send\" data-test",
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   1440,
+   900
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "corner_shapes": [
+   [
+    "mosaic-profile",
+    "0px",
+    122,
+    131
+   ],
+   [
+    "fragments-controls",
+    "0px",
+    117,
+    46
+   ],
+   [
+    "house-index",
+    "0px",
+    127,
+    46
+   ],
+   [
+    "fragments-close",
+    "0px",
+    93,
+    46
+   ]
+  ],
+  "tray_items": [
+   [
+    "fragments-sound",
+    268,
+    44
+   ]
+  ],
+  "sound_toggles": true,
+  "tray_escape_closes_tray_only": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 693,
+    "roomW": 697,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    96,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 695,
+    "roomW": 701,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    96,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 732,
+    "roomW": 761,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "assembled",
+   "back_shape": [
+    "0px",
+    96,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "observatory_open": true,
+  "observatory_hands": 6,
+  "error": "Locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"portal-lens\\\"] textarea, [data-testid=\\\"portal-lens\\\"] input[type=text]\").first\n    - locator resolved to <textarea rows=\"1\" autocorrect=\"on\" autocomplete=\"off\" id=\"realm-tree-ask\" enterkeyhint=\"send\" data-test",
+  "page_errors": []
+ }
+]
