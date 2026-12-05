@@ -221,7 +221,13 @@ with sync_playwright() as p:
             pg.wait_for_selector('[data-testid="dream-more-menu"]', timeout=5000)
             tap('[data-testid="dream-menu-whole"]')
             try:
-                pg.wait_for_selector('[data-testid="dream-whole-title"]', timeout=8000)
+                # the loom is held open here, so the reveal shows its channeling veil first — legible, with its hand to let the loom rest
+                pg.wait_for_selector('[data-testid="dream-whole-overlay"]', timeout=8000)
+                pg.wait_for_timeout(1500)
+                r["whole_veil"] = pg.evaluate("(()=>{const e=document.querySelector('[data-testid=\"dream-whole-overlay\"]'); if(!e) return null; const c=getComputedStyle(e).backgroundColor; return c})()")
+                pg.screenshot(path=f"{out}/{w}-13b-whole-channeling.png")
+                tap('[data-testid="dream-whole-cancel"]')
+                pg.wait_for_selector('[data-testid="dream-whole-title"]', timeout=12000)
                 pg.wait_for_timeout(900)
                 pg.screenshot(path=f"{out}/{w}-14-whole.png")
                 pg.evaluate("(()=>{const s=document.querySelector('[data-testid=\"dream-whole-title\"]').closest('.overflow-y-auto'); if(s) s.scrollTop = 1e7;})()")

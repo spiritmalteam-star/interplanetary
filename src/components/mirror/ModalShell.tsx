@@ -55,13 +55,22 @@ function RoomSheet({
     };
   }, [open]);
 
+  /* ESCAPE IS HEARD ON THE WINDOW, not only inside the sheet — a menu that handed the sheet its door returns focus to its
+     own trigger, outside the sheet, and the key would otherwise go nowhere. Capture phase, so it speaks before the room's way back. */
+  useEffect(() => {
+    if (!open) return;
+    const onEscape = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      onOpenChange(false);
+    };
+    window.addEventListener("keydown", onEscape, true);
+    return () => window.removeEventListener("keydown", onEscape, true);
+  }, [open, onOpenChange]);
+
   const onKeyDown = useCallback(
     (e: KeyboardEvent<HTMLElement>) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onOpenChange(false);
-        return;
-      }
       if (e.key !== "Tab" || !sheetRef.current) return;
       const els = [...sheetRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(
         (el) => el.offsetParent !== null

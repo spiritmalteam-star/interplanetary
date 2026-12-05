@@ -7543,7 +7543,6 @@ html[data-perf="eco"] .gp-drift-slow {
 .dream-reader.bx-root[data-tone="dark"] .dream-page { background: linear-gradient(178deg, rgb(30 20 46 / .80), rgb(18 12 30 / .74)); border-color: color-mix(in srgb, var(--bx-gild) 55%, transparent); }
 .dream-reader.bx-root .dream-drop::first-letter { font-size: 3.7em; line-height: .8; padding: .04em .1em 0 0; font-weight: 600; color: color-mix(in srgb, var(--cs-accent, #ffd28c) 46%, var(--dream-ink)); text-shadow: 0 0 20px var(--rm-glow); }
 /* the menu and the wide page speak the same glass */
-.bx-menu { background: var(--rm-glass-hi) !important; -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); border-color: var(--rm-line) !important; color: var(--rm-ink) !important; }
 .bx-menu [role="menuitem"] { min-height: 44px; }
 .bx-zoom { background: linear-gradient(178deg, rgb(255 252 244 / .62), rgb(247 240 224 / .54)) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #211a2e; }
 .dark .bx-zoom { background: linear-gradient(178deg, rgb(30 20 46 / .84), rgb(16 10 28 / .80)) !important; color: var(--rm-ink); }
@@ -8287,3 +8286,17 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 
 /* THE HANDS BESIDE ANY CRYSTAL ROOM'S VOICE — the clip and the call keep a finger's width wherever they stand */
 [data-crystal-room] [data-testid^="chat-attach-"], [data-crystal-room] [data-testid^="chat-call-"] { min-width: 44px; min-height: 44px; }
+
+/* a sheet laid into a room whose own window is covered by a tool board still shows — the layer speaks for itself */
+.rs-layer { visibility: visible; }
+
+/* THE BOOK'S MENUS AND VEILS — portaled out of the room, so they carry their own ground (the room's tokens do not reach them) */
+.bx-menu { background: rgb(255 252 244 / .98) !important; color: #2b2040 !important; border: 1px solid color-mix(in srgb, #d6a85a 55%, #8a6f9a) !important; border-radius: 18px !important; box-shadow: 0 22px 50px -24px rgb(24 12 48 / .55), inset 0 1px 0 #fff !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bx-menu [role="menuitem"] { color: #2b2040; }
+.bx-menu [role="menuitem"] svg { color: #8a6f46; }
+.bx-menu [role="menuitem"][data-highlighted] { background: rgb(214 168 90 / .2) !important; color: #2b2040 !important; }
+.bx-menu [role="menuitem"][data-disabled] { opacity: .5; }
+.bx-veil { background: rgb(251 247 238 / .985) !important; color: #2a2038; }
+
+/* THE READER'S ONE-LINE VOICE — a long invitation never wraps into a clipped second line; it ends in an ellipsis */
+[data-crystal-room] textarea[rows="1"]::placeholder { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }

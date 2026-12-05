@@ -4977,7 +4977,7 @@ export function DreamBookView() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
             data-testid="dream-whole-overlay"
-            className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-[color-mix(in_srgb,var(--background)_94%,transparent)] px-6 backdrop-blur-[3px]"
+            className={cn("absolute inset-0 z-40 flex flex-col items-center justify-center bg-[color-mix(in_srgb,var(--background)_94%,transparent)] px-6 backdrop-blur-[3px]", bookCrystal && "bx-veil")}
             role="status"
             aria-live="polite"
           >
@@ -4990,7 +4990,7 @@ export function DreamBookView() {
               aria-label={t("Let the loom rest")}
               title={t("Let the loom rest")}
               data-testid="dream-whole-cancel"
-              className="focus-glow absolute right-4 top-4 flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-all duration-300 hover:border-foreground/40 hover:text-foreground sm:right-6 sm:top-6"
+              className="focus-glow absolute right-4 top-4 flex size-11 items-center justify-center rounded-full border border-border text-muted-foreground transition-all duration-300 hover:border-foreground/40 hover:text-foreground sm:right-6 sm:top-6"
             >
               <X className="size-4" aria-hidden="true" />
             </button>

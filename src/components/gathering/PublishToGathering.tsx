@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import {
   BookOpen,
@@ -15,6 +15,7 @@ import {
   Users2,
   X,
 } from "lucide-react";
+import { useCrystalHost, useCrystalKit } from "@/lib/mirror/crystal-context";
 import { GP_CARD, GP_HAND, GP_GHOST, GP_INPUT, netFetch, type CircleCard } from "./shared";
 import type { LucideIcon } from "lucide-react";
 
@@ -122,6 +123,24 @@ export default function PublishToGathering({
   );
   const typeLabel = payload?.contentTypeLabel ?? "Reflection / Transmission";
 
+  /* INSIDE A CRYSTAL THE PANEL IS A LEAF OF THE ROOM — laid into the window, clipped by it, never a rectangle over the page */
+  const kit = useCrystalKit();
+  const host = useCrystalHost();
+  const inCrystal = Boolean(kit && host);
+
+  /* ESCAPE CLOSES THE PANEL (and only the panel — the room's way back must not also fire) */
+  useEffect(() => {
+    if (!open || !payload) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || busy) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, payload, busy, onClose]);
+
   if (!open || !payload || typeof document === "undefined") return null;
 
   const publish = async () => {
@@ -174,23 +193,10 @@ export default function PublishToGathering({
     }
   };
 
-  return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Publish to the Gathering"
-      data-testid="publication-panel"
-      className="fixed inset-0 z-[96] flex items-end justify-center bg-[rgba(46,38,24,0.32)] p-0 backdrop-blur-[3px] sm:items-center sm:p-6"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !busy) onClose();
-      }}
-    >
-      <div
-        className={`gp-scroll max-h-[92vh] w-full max-w-[560px] overflow-y-auto rounded-t-[26px] border border-white/85 p-5 shadow-[0_30px_80px_-30px_rgba(60,48,26,0.5)] sm:rounded-[26px] sm:p-6 ${GP_CARD}`}
-        style={{ background: "var(--gath-sheet)" }}
-      >
-        {/* the crown */}
-        <div className="flex items-start justify-between gap-3">
+  const content = (
+    <>
+      {/* the crown */}
+      <div className="flex items-start justify-between gap-3">
           <div>
             <p className="font-[family-name:var(--font-cinzel)] text-[16px] font-semibold tracking-wide text-[#3d3428]">
               Publish to the Gathering
@@ -206,7 +212,7 @@ export default function PublishToGathering({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="focus-glow flex size-8 shrink-0 items-center justify-center rounded-full border border-[#e4d9bd] bg-white/70 text-[#7c715f] transition-colors hover:text-[#3d3428]"
+            className="focus-glow flex size-11 shrink-0 items-center justify-center rounded-full border border-[#e4d9bd] bg-white/70 text-[#7c715f] transition-colors hover:text-[#3d3428]"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -426,6 +432,51 @@ export default function PublishToGathering({
             </div>
           </>
         )}
+    </>
+  );
+
+  if (inCrystal && host) {
+    return createPortal(
+      <div
+        className="rs-layer"
+        style={{ "--rs-bg": "#fbf6e9", "--rs-ink": "#3d3428" } as CSSProperties}
+        onPointerDown={(e) => {
+          if (e.target === e.currentTarget && !busy) onClose();
+        }}
+      >
+        <section
+          role="dialog"
+          aria-modal="true"
+          aria-label="Publish to the Gathering"
+          data-testid="publication-panel"
+          className="rs-gem"
+          style={{ "--rs-measure": "560px" } as CSSProperties}
+        >
+          <div className="rs-gem__in">
+            <div className="rs-body nice-scroll gp-scroll p-5 sm:p-6">{content}</div>
+          </div>
+        </section>
+      </div>,
+      host
+    );
+  }
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Publish to the Gathering"
+      data-testid="publication-panel"
+      className="fixed inset-0 z-[96] flex items-end justify-center bg-[rgba(46,38,24,0.32)] p-0 backdrop-blur-[3px] sm:items-center sm:p-6"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !busy) onClose();
+      }}
+    >
+      <div
+        className={`gp-scroll max-h-[92vh] w-full max-w-[560px] overflow-y-auto rounded-t-[26px] border border-white/85 p-5 shadow-[0_30px_80px_-30px_rgba(60,48,26,0.5)] sm:rounded-[26px] sm:p-6 ${GP_CARD}`}
+        style={{ background: "var(--gath-sheet, linear-gradient(168deg, #fffdf8 0%, #faf5e8 60%, #f4ecda 100%))" }}
+      >
+        {content}
       </div>
     </div>,
     document.body

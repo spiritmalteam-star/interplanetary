@@ -2297,6 +2297,19 @@ export function LightCodesView() {
      chips: compact, symmetric, and closed by default (the visitor's
      own words carry the ask — the creativity leads). */
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
+  /* ESCAPE CLOSES THE OPEN STYLE MENU FIRST — it is an inline door, not a dialog, so without this the same key would carry
+     the visitor out of the whole palace (the room's way back listens on the window). Capture phase, so it speaks first. */
+  useEffect(() => {
+    if (!styleMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      setStyleMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [styleMenuOpen]);
   /* THE DEEPENING HAND — the small wand that turns the visitor's own
      idea into a more advanced telling, relying on the core idea: the
      refined words land in the input, the visitor's hand sends them. */
