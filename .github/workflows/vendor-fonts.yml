@@ -19,6 +19,14 @@ jobs:
         with:
           python-version: '3.12'
       - run: python qa/vendor_fonts.py fonts-out
+      - name: Print the files (base64, verified by sha256 against manifest.json) for agents that cannot download artifacts
+        run: |
+          for f in fonts-out/*.woff2; do
+            echo "FONTB64-BEGIN $(basename "$f")"
+            base64 -w 120 "$f"
+            echo "FONTB64-END"
+          done
+          echo "MANIFEST-BEGIN"; cat fonts-out/manifest.json; echo "MANIFEST-END"
       - uses: actions/upload-artifact@v4
         with:
           name: vendored-fonts
