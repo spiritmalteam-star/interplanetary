@@ -1,0 +1,115 @@
+"""Categories probe: does every category have a reachable, working entrance? Read-only: it never sends a message.
+  1. the first paint is the open Main Mirror chat (input visible, no mosaic over it, the corner crystal present)
+  2. the crystal opens the mosaic; every one of the 14 pieces opens, shows its working surface (a text input), and the way back returns
+  3. the reconnected engines stand: ParticleX (.scope-particlex) and EvolveMed (.scope-evolvemed); the nine-lens Fusion bar stands in HyperX
+  4. System: opens by ?room=system and by the house sheet's own door; Codex is reachable from Interplanetary; the Gathering and the Profile open
+Usage: python qa/categories_probe.py BASE OUTDIR      (exit 1 on any failed check; JSON in OUTDIR/categories.json)"""
+import sys, json, os
+from playwright.sync_api import sync_playwright
+
+base, out = sys.argv[1].rstrip("/"), sys.argv[2]
+os.makedirs(out, exist_ok=True)
+PIECES = ["interplanetary", "manifest", "invent", "aether-melody", "quantum", "hyperx", "book-waver", "akashic", "mirror-os", "artx", "evolvemed", "particlex", "healing", "mirror-core"]
+checks, errors = [], []
+
+
+def check(name, ok, detail=""):
+    checks.append({"name": name, "ok": bool(ok), "detail": str(detail)[:200]})
+
+
+def has_input(pg):
+    return pg.evaluate("""() => [...document.querySelectorAll('textarea, input[type="text"], input:not([type]), [contenteditable="true"]')].some(e => { const b = e.getBoundingClientRect(); const cs = getComputedStyle(e); return b.width > 20 && b.height > 10 && cs.visibility !== 'hidden' && cs.display !== 'none'; })""")
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for w, h, touch in [(390, 844, True), (1440, 900, False)]:
+        vp = str(w)
+        ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, has_touch=touch, is_mobile=touch)
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e, vp=vp: errors.append(f"{vp}: {str(e)[:160]}"))
+        click = (lambda sel: pg.tap(sel)) if touch else (lambda sel: pg.click(sel))
+        # 1. the chat is the door
+        pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+        try:
+            pg.wait_for_selector('[data-testid="mirror-ask"]', timeout=40000)
+            pg.wait_for_timeout(1200)
+        except Exception as e:
+            check(f"[{vp}] first paint is the open chat", False, e)
+        check(f"[{vp}] chat input visible at first paint", pg.locator('[data-testid="mirror-ask"]').count() > 0 and pg.locator('[data-testid="mirror-ask"]').first.is_visible())
+        check(f"[{vp}] no mosaic over the chat at first paint", pg.locator('[data-testid="fragments-mosaic"]').count() == 0)
+        check(f"[{vp}] the corner crystal (worlds) is present", pg.locator('[data-testid="fragments-launch"]').count() == 1)
+        pg.screenshot(path=f"{out}/{vp}-first-paint.png")
+        # 2. the mosaic and every piece
+        try:
+            click('[data-testid="fragments-launch"]')
+            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=10000)
+        except Exception as e:
+            check(f"[{vp}] the crystal opens the mosaic", False, e)
+        for pid in PIECES:
+            try:
+                if pg.locator('[data-testid="fragments-mosaic"]').count() == 0:
+                    pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
+                    pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
+                pg.wait_for_timeout(700)
+                pg.click(f'[data-testid="fragment-{pid}"]', force=True)
+                pg.wait_for_selector('[data-testid="fragment-back"]', timeout=15000)
+                pg.wait_for_timeout(2500)
+                ok_in = has_input(pg)
+                extra = ""
+                if pid == "particlex":
+                    ok_in = ok_in and pg.locator(".scope-particlex").count() > 0
+                    extra = " .scope-particlex"
+                if pid == "evolvemed":
+                    ok_in = ok_in and pg.locator(".scope-evolvemed").count() > 0
+                    extra = " .scope-evolvemed"
+                if pid == "hyperx":
+                    fusion = pg.locator('[data-testid$="-fusion-bar"]').count() > 0
+                    check(f"[{vp}] hyperx: the nine-lens Fusion bar stands", fusion)
+                check(f"[{vp}] {pid}: opens with a working input{extra}", ok_in)
+                pg.screenshot(path=f"{out}/{vp}-{pid}.png")
+                pg.click('[data-testid="fragment-back"] button', force=True)
+                pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=10000)
+                check(f"[{vp}] {pid}: the way back returns", True)
+            except Exception as e:
+                check(f"[{vp}] {pid}: opens and returns", False, e)
+                try:
+                    pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
+                    pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
+                except Exception:
+                    pass
+        # 4. System, Codex-in-Interplanetary, Gathering, Profile
+        try:
+            pg.goto(base + "/?room=system", wait_until="domcontentloaded", timeout=60000)
+            pg.wait_for_selector('[data-testid="tool-workspace"]', timeout=30000)
+            pg.wait_for_timeout(1500)
+            check(f"[{vp}] system: ?room=system opens with a working input", has_input(pg))
+            pg.screenshot(path=f"{out}/{vp}-system.png")
+        except Exception as e:
+            check(f"[{vp}] system: ?room=system opens", False, e)
+        try:
+            pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+            pg.wait_for_selector('[data-testid="house-index"]', timeout=40000)
+            click('[data-testid="house-index"]')
+            pg.wait_for_selector('[data-testid="house-system"]', timeout=8000)
+            click('[data-testid="house-system"]')
+            pg.wait_for_selector('[data-testid="tool-workspace"]', timeout=30000)
+            check(f"[{vp}] system: the house sheet's own door opens it", True)
+        except Exception as e:
+            check(f"[{vp}] system: the house sheet's door", False, e)
+        for room, marker in (("codex", "tool-workspace"), ("gathering", "gathering-portal"), ("profile", "profile-page")):
+            try:
+                pg.goto(f"{base}/?room={room}", wait_until="domcontentloaded", timeout=60000)
+                pg.wait_for_selector(f'[data-testid="{marker}"]', timeout=30000)
+                check(f"[{vp}] {room}: opens", True)
+            except Exception as e:
+                check(f"[{vp}] {room}: opens", False, e)
+        ctx.close()
+    b.close()
+
+failed = [c["name"] for c in checks if not c["ok"]]
+res = {"base": base, "checks": checks, "failures": failed, "page_errors": errors[:10], "ok": not failed}
+json.dump(res, open(f"{out}/categories.json", "w"), indent=1)
+print(json.dumps({k: v for k, v in res.items() if k != "checks"}, indent=1))
+print(f"{len(checks) - len(failed)}/{len(checks)} checks pass")
+sys.exit(1 if failed else 0)

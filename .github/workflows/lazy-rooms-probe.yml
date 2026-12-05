@@ -11,6 +11,10 @@ on:
       - 'src/components/mirror/landing/FragmentLayer.tsx'
       - 'src/components/landing/LandingGate.tsx'
       - 'qa/lazy_rooms_probe.py'
+      - 'qa/categories_probe.py'
+      - 'src/lib/mirror/workspaces.ts'
+      - 'src/lib/mirror/fragment-store.ts'
+      - 'src/components/mirror/landing/HouseIndex.tsx'
       - '.github/workflows/lazy-rooms-probe.yml'
   workflow_dispatch:
     inputs:
@@ -57,9 +61,12 @@ jobs:
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - name: Probe (fails the job when a check fails; the full JSON is printed and kept)
         run: python qa/lazy_rooms_probe.py "${{ inputs.base || 'http://localhost:3000' }}" captures/lazy
+      - name: Categories (the chat is the door; every category's entrance opens with a working input; read-only, sends nothing)
+        if: always()
+        run: python qa/categories_probe.py "${{ inputs.base || 'http://localhost:3000' }}" captures/categories
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: lazy-rooms-${{ github.run_id }}
-          path: captures/lazy
+          path: captures
           retention-days: 30
