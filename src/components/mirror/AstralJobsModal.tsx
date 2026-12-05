@@ -23,7 +23,7 @@ import {
   domainProfiles,
   professionProfiles,
 } from "@/lib/profession-profiles";
-import { sectionImage } from "@/lib/entity-utils";
+import { sectionImage } from "@/lib/entity-theme";
 import { sceneImageFor, slugify } from "@/lib/profile-visuals";
 import { distinctChains, ProfileFigure } from "./ProfileBits";
 import { ModalShell } from "./ModalShell";

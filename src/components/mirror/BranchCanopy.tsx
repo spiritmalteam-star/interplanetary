@@ -168,7 +168,7 @@ import { LiveCall } from "./LiveCall";
 import { ChatInputExtras, AttachmentChips } from "./ChatInputExtras";
 import { CreationReveal } from "./CreationReveal";
 import { ExchangeVisual } from "./TransmissionView";
-import { SideArtifact } from "./ChatArtifacts";
+import { SideArtifact } from "./SideArtifactLazy";
 import type { ChatMessage, LandingScopeKey, ToolTabKey } from "@/lib/mirror-store";
 import type { LiveScopeKey } from "@/lib/live-scopes";
 import { LANDING_SCOPE_CATEGORY, SCOPE_META } from "@/lib/mirror/workspaces";

@@ -72,7 +72,6 @@ import type {
 } from "@/lib/data/light-codes";
 import { LC_DEFAULT_SHAPE, LC_DEFAULT_STUDIO } from "@/lib/data/light-codes";
 import type { QualityReport } from "@/lib/audio/analyze";
-import { effectsTolerant } from "@/lib/data/music-genres";
 import {
   base64ToBytes,
   lcAudioDelete,
@@ -2863,7 +2862,12 @@ export const useMirror = create<MirrorState>()((set, get) => ({
     const track = get().lcTrack;
     if (!track?.audioUrl || typeof window === "undefined") return;
     try {
-      const { analyzeTrackAudio } = await import("@/lib/audio/analyze");
+      /* the music taxonomy and the ear's analyser wake together, only when a
+         track is actually being judged — the frame's first bundle carries neither */
+      const [{ analyzeTrackAudio }, { effectsTolerant }] = await Promise.all([
+        import("@/lib/audio/analyze"),
+        import("@/lib/data/music-genres"),
+      ]);
       const report = await analyzeTrackAudio(track.audioUrl, {
         effectsTolerant: effectsTolerant(track.genres ?? []),
         durationLimitSec: 480,

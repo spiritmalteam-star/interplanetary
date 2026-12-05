@@ -65,3 +65,42 @@ test("the chamber mounts every lazy room on its door's first opening, not at the
   assert.match(src, /<UrlRoomsLazy \/>/);
   assert.match(src, /<DownloadWorksTray \/>/);
 });
+
+test("the heavy artifact renderer wakes only when a reply carries an artifact", () => {
+  // ChatArtifacts (~400 KB: the book-weaving instrument, reader, letters, forge, nexus reveals) must not be a static import of the chamber.
+  for (const f of ["src/components/mirror/TransmissionView.tsx", "src/components/mirror/BranchCanopy.tsx"]) {
+    const src = read(f);
+    assert.equal(/from "\.\/ChatArtifacts"/.test(src), false, `${f} must not statically import ChatArtifacts`);
+    assert.match(src, /from "\.\/SideArtifactLazy"/, `${f} uses the lazy artifact door`);
+  }
+  const door = read("src/components/mirror/SideArtifactLazy.tsx");
+  assert.match(door, /lazy\(\(\) =>\s*import\("\.\/ChatArtifacts"\)/);
+  assert.match(door, /import type \{ SideArtifact as SideArtifactFull \}/, "the full module is imported as a TYPE only");
+  assert.match(door, /data-testid=\{`chat-artifact-\$\{props\.kind\}`\}/, "the placeholder keeps the artifact's own test id");
+});
+
+test("the music taxonomy is read only where music is judged or chosen", () => {
+  const store = read("src/lib/mirror-store.ts");
+  assert.equal(store.includes('from "@/lib/data/music-genres"'), false, "no static import of music-genres in the store");
+  assert.match(store, /import\("@\/lib\/data\/music-genres"\)/, "the store loads it on demand, with the analyser");
+});
+
+test("the transmission view reads entity theme, not the entity archives", () => {
+  for (const f of [
+    "src/components/mirror/TransmissionView.tsx", "src/components/mirror/MirrorOSForge.tsx",
+    "src/components/mirror/AstralJobsModal.tsx", "src/components/mirror/FederationModal.tsx",
+  ]) {
+    assert.equal(read(f).includes('from "@/lib/entity-utils"'), false, `${f} must import the light entity-theme`);
+  }
+  const theme = read("src/lib/entity-theme.ts");
+  assert.equal(/entities-civ|entities-interdim/.test(theme), false, "entity-theme never imports the archives");
+  const utils = read("src/lib/entity-utils.ts");
+  assert.match(utils, /export \{ entityImage, groupImage, sectionImage, SCOPE_META \} from "\.\/entity-theme"/, "old imports keep working");
+});
+
+test("rooms that handle a deep-link/auth return at mount stay mounted", () => {
+  // AuthModal reads the reset/verify keys from the address at mount; gating it would drop a letter's link.
+  const src = read("src/components/mirror/AppShell.tsx");
+  assert.match(src, /<AuthModal \/>/);
+  assert.equal(/<OnFirstOpening[^>]*>\s*<AuthModal/.test(src), false);
+});
