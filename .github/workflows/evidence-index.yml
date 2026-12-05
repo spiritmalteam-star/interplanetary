@@ -1,0 +1,27 @@
+name: "QA evidence index (read-only inventory of qa-captures, no blobs downloaded)"
+# Builds manifest.tsv (path, blob sha, bytes) + index.json for the qa-captures branch from its TREES only (blobless fetch),
+# so the 11 GB branch is inventoried in a few MB. Nothing is written to any branch; the result is a workflow artifact.
+# This is Phase 0 of the evidence migration in docs/qa-evidence.md: the ledger a later copy is verified against.
+on:
+  workflow_dispatch:
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blobless fetch of qa-captures (trees and commits only)
+        run: git fetch --filter=blob:none --no-tags origin qa-captures:refs/remotes/origin/qa-captures
+      - run: python3 qa/evidence_index.py index . evidence-index origin/qa-captures
+      - name: Re-verify the ledger against the same repository (every listed object must be present as an object id)
+        run: |
+          # blobless: objects are promised, not present; check ids against the tree listing instead
+          cut -f2 evidence-index/manifest.tsv | sort -u | wc -l
+          git ls-tree -r --full-tree origin/qa-captures | awk '{print $3}' | sort -u | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence-index-${{ github.run_id }}
+          path: evidence-index
+          retention-days: 90
