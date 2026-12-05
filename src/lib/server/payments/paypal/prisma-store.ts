@@ -81,3 +81,25 @@ export function prismaPaypalStore(): PaypalStore {
     },
   };
 }
+
+/* ---- the refund desk's store ---- */
+import type { RefundRow, RefundStore } from "./refunds";
+
+export function prismaRefundStore(): RefundStore {
+  return {
+    async get(id) {
+      const r = await D.paypalRefund.findUnique({ where: { id } });
+      return r ? (r as RefundRow) : null;
+    },
+    async update(id, patch) {
+      const { providerRefundId, decidedBy, note, status } = patch;
+      await D.paypalRefund.update({ where: { id }, data: { ...(status ? { status } : {}), ...(providerRefundId ? { providerRefundId } : {}), ...(decidedBy ? { decidedBy } : {}), ...(note !== undefined ? { note } : {}) } });
+    },
+    async ledgerTotals(ledgerId) {
+      const l = await D.paymentLedger.findUnique({ where: { id: ledgerId } });
+      const rows = await D.paypalRefund.findMany({ where: { ledgerId }, select: { amountMinor: true, status: true } });
+      const sum = (f: (s: string) => boolean) => rows.filter((r: { status: string }) => f(r.status)).reduce((a: number, r: { amountMinor: number }) => a + r.amountMinor, 0);
+      return { purchaseMinor: Number(l?.amountCents ?? 0), refundedMinor: sum((s) => s === "completed"), pendingMinor: sum((s) => s === "requested" || s === "approved" || s === "pending_provider") };
+    },
+  };
+}
