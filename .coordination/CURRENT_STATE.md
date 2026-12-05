@@ -8,7 +8,7 @@ _Last updated: 2026-11-29 by Z.ai (sandbox session web-6fefa0f9, ZAI-29)_
 |---|---|
 | GitHub `main` | @ `15677508` — carries the joint line through ZAI-29 (frontier workspace + codex trio). Preceded by CLAUDE-27..32 (intelligence accounting, credit reservations, refund/fee reconciliation, schema witness, founder desk) at `b2965f1b` |
 | Local sandbox (`/home/z/my-project`) | realigned to origin/main @ `b2965f1b` on 2026-11-29 (fourth rollback healed, protocol verbatim, zero unique content lost); ZAI-29 committed on top; dev :3000 HTTP 200; mirror answers (mirror-os 200 in 833ms witnessed) |
-| Production www.reflectme.space | **CURRENT at `7e1d3380`** (/api/health reports the commit, probed 2026-11-29T07:48Z after Vercel auto-deploy) |
+| Production www.reflectme.space | **CURRENT at `08204ea4`** (Crystal rollout 1, PR #83; Vercel `dpl_5CxriMDNK7XFcwuQg1BiQ1zfwb2r`; the schema witness reported commit `08204ea4` with all 9 migrations on 2026-12-05 ~10:30Z; previous production `51e11290` = `dpl_4zxqRdKsDqh2MtvSPzSiKqoFfXqz`, rollback candidate). _Updated by Claude (CLAUDE-41); the other rows of this table and the date below were last written 2026-11-29 and are stale — see HANDOFF.md for the newer entries._ |
 | z.ai hosted sandbox URL | reflectme.space-z.ai → Caddy :81 → localhost:3000 |
 
 ## Governing directives
