@@ -31,6 +31,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { watchSeen } from "@/lib/page-lifecycle";
 import {
   HealxInstruments,
   InterplanetaryInstruments,
@@ -1177,9 +1178,19 @@ function SignalDecoder({ accent, disabled, addXp, onAsk }: {
     const canvas = canvasRef.current;
     if (!canvas) return;
     let raf = 0;
+    let poll = 0;
     let alive = true;
+    const seen = watchSeen(canvas);
     const loop = () => {
       if (!alive) return;
+      if (!seen.current) {
+        /* the room is parked (display:none) or scrolled away — nobody sees this waveform: a slow look for the return, no frame clock */
+        poll = window.setTimeout(() => {
+          poll = 0;
+          if (alive) raf = window.requestAnimationFrame(loop);
+        }, 500);
+        return;
+      }
       if (document.visibilityState === "visible") drawSignal(canvas, tunedRef.current, accent);
       raf = window.requestAnimationFrame(loop);
     };
@@ -1187,6 +1198,8 @@ function SignalDecoder({ accent, disabled, addXp, onAsk }: {
     return () => {
       alive = false;
       window.cancelAnimationFrame(raf);
+      if (poll) window.clearTimeout(poll);
+      seen.stop();
     };
   }, [reduced, accent]);
 
