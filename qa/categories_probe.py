@@ -14,7 +14,7 @@ checks, errors = [], []
 
 
 def check(name, ok, detail=""):
-    checks.append({"name": name, "ok": bool(ok), "detail": str(detail)[:200]})
+    checks.append({"name": name, "ok": bool(ok), "detail": str(detail)[:700]})
 
 
 def has_input(pg):
@@ -87,7 +87,13 @@ with sync_playwright() as p:
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=10000)
                 check(f"[{vp}] {pid}: the way back returns", True)
             except Exception as e:
-                check(f"[{vp}] {pid}: opens and returns", False, e)
+                state = ""
+                try:
+                    state = pg.evaluate("() => JSON.stringify({ids: [...new Set([...document.querySelectorAll('[data-testid]')].map(x => x.getAttribute('data-testid')))].slice(0, 40), text: document.body.innerText.slice(0, 160)})")
+                    pg.screenshot(path=f"{out}/{vp}-{pid}-FAILED.jpg", type="jpeg", quality=55)
+                except Exception:
+                    pass
+                check(f"[{vp}] {pid}: opens and returns", False, f"{str(e)[:60]} | {state}")
                 try:
                     pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
                     pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
