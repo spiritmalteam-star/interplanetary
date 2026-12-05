@@ -122,10 +122,14 @@ with sync_playwright() as p:
                     pg.locator('[data-testid="cw-back"]').click(); pg.wait_for_timeout(300)
                     r[f"room_back_{pid}"] = pg.locator('[data-testid="cs-room"][data-covered="false"]').count() == 1
                 ta = pg.locator('[data-testid="portal-lens"] textarea, [data-testid="portal-lens"] input[type=text]').first
-                if ta.count():
-                    ta.fill("hello")
+                # a workplace with its own window (the observatory) hides the lens field: only type where the field is on screen,
+                # and never let one room's field end the walk through the remaining pieces
+                if ta.count() and ta.is_visible():
+                    ta.fill("hello", timeout=4000)
                     r[f"typing_{pid}"] = ta.input_value() == "hello"
-                    ta.fill("")
+                    ta.fill("", timeout=4000)
+                else:
+                    r[f"typing_{pid}"] = "no lens field on screen (the room has its own)"
                 pg.click('[data-testid="fragment-back"]')
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=5000)
                 pg.wait_for_timeout(600)
