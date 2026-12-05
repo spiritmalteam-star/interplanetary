@@ -8530,8 +8530,9 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 /* ======== THE LIVING CRYSTAL CHAMBER (the Main Mirror's room) ======== */
 .rc-room { --rc-ink: #f4efff; --rc-muted: #cfc6e6; --rc-plate: rgba(22,17,46,.9); --rc-line: rgba(214,190,255,.5); --rc-accent: #d9c6ff;
   position: absolute; inset: 0; z-index: 9; overflow: hidden; isolation: isolate; color: var(--rc-ink); background: #1c1833;
-  display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px;
-  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  --cw-rim: 18px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px;
+  padding: calc(var(--cw-rim) + env(safe-area-inset-top)) calc(var(--cw-rim) + env(safe-area-inset-right)) calc(var(--cw-rim) + env(safe-area-inset-bottom)) calc(var(--cw-rim) + env(safe-area-inset-left)); }
+.rc-rim { z-index: 6; }
 :root:not(.dark) .rc-room { --rc-ink: #261f3d; --rc-muted: #4e4764; --rc-plate: rgba(250,247,255,.94); --rc-line: rgba(90,66,133,.5); --rc-accent: #533782; }
 .rc-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: -2; }
 .rc-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(80% 70% at 50% 50%, rgba(18,14,38,.28), rgba(18,14,38,.62)); }
@@ -8594,7 +8595,8 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 .rc-track { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rc-vol input { width: 100%; min-height: 44px; accent-color: var(--rc-accent); }
 @media (min-width: 900px) and (min-height: 560px) {
-  .rc-body { grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .rc-room { --cw-rim: 24px; }
+  .rc-body { grid-template-columns: minmax(0, 2.3fr) minmax(300px, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
   .rc-mirror { background-image: url(/crystal-world/reflect/mirror-wide-night.webp); padding: 8% 8.5% 9%; }
   :root:not(.dark) .rc-mirror { background-image: url(/crystal-world/reflect/mirror-wide-pearl.webp); }
   .rc-stone { align-content: end; }
@@ -8607,3 +8609,15 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   .rc-stone-form textarea { min-height: 44px; max-height: 80px; } .rc-title h1 { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .rc-btn, .rc-object { transition: none; } .rc-btn:hover, .rc-object:hover { transform: none; } }
+
+.cw-hands { display: flex; align-items: center; gap: 6px; }
+.cw-tool, .cw-hands > button:not(.cw-config-jewel) { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 14px; cursor: pointer; color: #fff; background: rgba(20,15,42,.66); border: 1px solid color-mix(in srgb, var(--cw-accent, #d9c6ff) 55%, transparent); }
+.cw-tool:focus-visible { outline: 2px solid var(--cw-accent, #d9c6ff); outline-offset: 2px; }
+.rc-live { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--rc-line); border-radius: 14px; background: color-mix(in srgb, var(--rc-plate) 80%, transparent); }
+.rc-avatar { width: 88px; aspect-ratio: 360 / 370; } .rc-avatar .me-avatar { width: 100%; height: 100%; overflow: visible; }
+.me-facet { transform: translate(calc(var(--energy, 0) * var(--dx)), calc(var(--energy, 0) * var(--dy))); transition: transform 110ms ease-out; }
+.me-mouth { transform-box: fill-box; transform-origin: center; transform: scaleY(calc(1 + 1.3 * var(--energy, 0))); transition: transform 100ms ease-out; }
+.rc-live-side { display: grid; gap: 6px; min-width: 0; }
+.rc-partial { margin: 0; font-size: 14.5px; line-height: 1.45; min-height: 2.9em; overflow-wrap: anywhere; opacity: .92; }
+.rc-check { display: flex; gap: 8px; align-items: center; min-height: 32px; font-size: 13.5px; } .rc-check input { width: 18px; height: 18px; accent-color: var(--rc-accent); }
+@media (prefers-reduced-motion: reduce) { .me-facet, .me-mouth { transform: none; transition: none; } }

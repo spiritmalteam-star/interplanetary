@@ -8,6 +8,7 @@ import { CrystalWorld } from "./CrystalWorld";
 import { ParticleX, type PxPlace } from "../ParticleX";
 import { EvolveMed, type EmPlace } from "../EvolveMed";
 import { HealxPlace } from "../ScopeLabDeck";
+import { WorldHands } from "./WorldHands";
 import ScopeChannelPlate from "./ScopeChannelPlate";
 import { useMirror } from "@/lib/mirror-store";
 import type { CrystalWorldDef } from "@/lib/mirror/crystal-worlds";
@@ -28,7 +29,7 @@ export default function CrystalWorldHost({ def, onBack, controls }: { def: Cryst
   }
   if (!body) return null;
   return (
-    <CrystalWorld def={def} active={place} onPick={setPlace} onBack={onBack} controls={controls}>
+    <CrystalWorld def={def} active={place} onPick={setPlace} onBack={onBack} controls={<WorldHands surface={def.id === "healing" ? "healing" : undefined}>{controls}</WorldHands>}>
       {body}
     </CrystalWorld>
   );

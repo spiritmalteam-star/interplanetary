@@ -5,9 +5,9 @@
    The conversation is the existing channel engine; the voice is the existing live call; the music is the existing Aether engine.
    Default is veiled: no microphone, no sound, until the visitor chooses. */
 
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { Feather } from "lucide-react";
+import { Feather, Mic, MicOff } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
 import { TransmissionView } from "../TransmissionView";
@@ -15,12 +15,13 @@ import { AttachmentChips, ChatInputExtras } from "../ChatInputExtras";
 import { hasPendingAttachments, type ChatAttachment } from "../attachments";
 import { ReturnToLatest } from "./CrystalEmpty";
 import { sharedArt } from "@/lib/mirror/crystal-worlds";
+import { WorldHands } from "./WorldHands";
+import { useChamberVoice, type Line } from "./useChamberVoice";
 
-const LiveCall = dynamic(() => import("../LiveCall").then((m) => m.LiveCall), { ssr: false });
+const LiveAvatar = dynamic(() => import("./LiveAvatar").then((m) => m.LiveAvatar), { ssr: false });
 const MusicSanctuary = dynamic(() => import("./MusicSanctuary"), { ssr: false });
 
 const ART = "/crystal-world/reflect";
-type Voice = "veiled" | "bridge";
 
 export default function ReflectChamber({ onBack, controls }: { onBack: () => void; controls: ReactNode }) {
   const t = useT();
@@ -28,7 +29,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const draft = session.draft;
   const setDraft = useMirror((s) => s.setDraft);
   const askMirror = useMirror((s) => s.askMirror);
-  const [voice, setVoice] = useState<Voice>("veiled");
   const [harp, setHarp] = useState(false);
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
   const [composing, setComposing] = useState(false);
@@ -52,13 +52,45 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     setDraft("");
   }, [askMirror, attachments, setDraft]);
 
-  /* the Veil: the voice line closes (its microphone is released as it unmounts); the chamber, the words, the draft and any playing music stay */
+  /* the voice line: the Bridge opens it on the visitor's tap; a final phrase of the real transcription lands in the stone (editable, never auto-sent unless chosen) */
+  const [auto, setAuto] = useState(false);
+  const autoRef = useRef(false);
+  autoRef.current = auto;
+  const lang = useMirror((s) => s.language);
+  const voice = useChamberVoice({
+    lang,
+    reflecting: loading,
+    onFinal: (text) => {
+      const m = useMirror.getState();
+      const cur = m.sessions.interplanetary.draft;
+      m.setDraft(cur ? `${cur} ${text}` : text);
+      if (autoRef.current) window.setTimeout(send, 0);
+    },
+  });
   const veil = () => {
-    setVoice("veiled");
+    voice.veil();
     bridgeBtn.current?.focus();
   };
+  /* while the line is open the Mirror's new reply is read aloud in the house voice (its real output drives the avatar) */
+  const lastReply = useRef(session.messages.at(-1)?.id ?? "");
+  useEffect(() => {
+    const m = session.messages.at(-1);
+    if (!m || m.id === lastReply.current) return;
+    lastReply.current = m.id;
+    if (voice.open && !m.failed && m.text.trim()) void voice.speak(m.text);
+  }, [session.messages, voice]);
 
-  const status = voice === "bridge" ? t("Bridge open · the call shows its own microphone state") : t("Veiled · microphone off");
+  const LABEL: Record<Line, string> = {
+    veiled: t("Veiled · microphone off"),
+    requesting: t("Asking for the microphone…"),
+    listening: t("Listening"),
+    "speaking-user": t("You are speaking"),
+    muted: t("Muted · microphone paused"),
+    reflecting: t("The Mirror is reflecting"),
+    speaking: t("The Mirror is speaking"),
+    error: t("Voice line unavailable · the stone is open"),
+  };
+  const status = LABEL[voice.line];
   const sessionStatus = loading ? t("The mirror is reflecting…") : session.status === "error" ? t("The reflection could not finish.") : "";
 
   return (
@@ -75,6 +107,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       </picture>
       <div className="rc-shade" aria-hidden="true" />
 
+      <div className="cw-rim rc-rim" aria-hidden="true" style={{ borderImageSource: "url(/crystal-world/particlex/frame.webp)" }} />
       <header className="rc-head">
         <button type="button" className="cw-hand" onClick={onBack} aria-label={t("Back to the mirror's fragments")} data-testid="rc-back">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -82,12 +115,12 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         </button>
         <div className="rc-title">
           <h1>{t("The Living Mirror")}</h1>
-          <p className="rc-pill" role="status" data-testid="rc-voice-state" data-voice={voice}>
+          <p className="rc-pill" role="status" data-testid="rc-voice-state" data-voice={voice.open ? "bridge" : voice.line === "requesting" ? "requesting" : "veiled"} data-line={voice.line}>
             <span className="rc-dot" aria-hidden="true" />
             {status}
           </p>
         </div>
-        <div className="cw-config">{controls}</div>
+        <div className="cw-config"><WorldHands surface="interplanetary">{controls}</WorldHands></div>
       </header>
 
       <main className="rc-body">
@@ -143,22 +176,43 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               </button>
               <ChatInputExtras scope="communion" size="2xs" withCall={false} disabled={loading} attachments={attachments} onAttachmentsChange={setAttachments} />
             </div>
+            {voice.open && (
+              <div className="rc-live" data-testid="rc-live">
+                <div className="rc-avatar" data-level={voice.level.toFixed(2)}>
+                  <LiveAvatar state={voice.line === "speaking" ? "speaking" : voice.line === "reflecting" ? "reflecting" : voice.line === "muted" ? "paused" : "listening"} level={voice.line === "speaking" || voice.line === "speaking-user" || voice.line === "listening" ? voice.level : 0} />
+                </div>
+                <div className="rc-live-side">
+                  <p className="rc-partial" aria-live="off" data-testid="rc-partial">
+                    {voice.earOk ? (voice.partial || t("Live transcription appears here as you speak.")) : t("Live transcription is not available in this browser — your voice level still shows; write on the stone.")}
+                  </p>
+                  <div className="rc-row">
+                    <button type="button" className="rc-btn" onClick={voice.toggleMute} aria-pressed={voice.line === "muted"} data-testid="rc-mute">
+                      {voice.line === "muted" ? <MicOff className="size-4" aria-hidden="true" /> : <Mic className="size-4" aria-hidden="true" />}
+                      {voice.line === "muted" ? t("Unmute") : t("Mute")}
+                    </button>
+                    <button type="button" className="rc-btn" onClick={veil} data-testid="rc-end">{t("End")}</button>
+                  </div>
+                  <label className="rc-check"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> {t("Send each phrase automatically")}</label>
+                </div>
+              </div>
+            )}
+            {voice.error && <p className="rc-error" role="alert">{t(voice.error)}</p>}
             <p className="rc-sr" aria-live="polite">{sessionStatus}</p>
             {sessionStatus && <p className="rc-note" aria-hidden="true">{sessionStatus}</p>}
           </form>
 
           <nav className="rc-objects" aria-label={t("The chamber's instruments")}>
-            <button ref={bridgeBtn} type="button" className="rc-object" aria-pressed={voice === "bridge"} onClick={() => setVoice("bridge")} data-testid="rc-bridge">
+            <button ref={bridgeBtn} type="button" className="rc-object" aria-pressed={voice.open} onClick={() => void voice.bridge()} disabled={voice.open || voice.line === "requesting"} data-testid="rc-bridge">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`${ART}/bridge.webp`} alt="" aria-hidden="true" draggable={false} />
               <b>{t("Bridge")}</b>
               <small>{t("Open a voice line")}</small>
             </button>
-            <button type="button" className="rc-object" onClick={veil} disabled={voice === "veiled"} data-testid="rc-veil">
+            <button type="button" className="rc-object" onClick={veil} disabled={voice.line === "veiled" || voice.line === "error"} data-testid="rc-veil">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`${ART}/veil.webp`} alt="" aria-hidden="true" draggable={false} />
               <b>{t("Veil")}</b>
-              <small>{voice === "veiled" ? t("Already veiled") : t("Close the line, stay")}</small>
+              <small>{voice.open ? t("Mic off, stay here") : t("Already veiled")}</small>
             </button>
             <button type="button" className="rc-object" aria-pressed={harp} onClick={() => setHarp((v) => !v)} data-testid="rc-harp">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -171,8 +225,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       </main>
 
       {harp && <MusicSanctuary onClose={() => setHarp(false)} />}
-      {/* the voice line mounts only when the visitor opens the Bridge; the call opens no microphone until its own orb is held, and releases it on close */}
-      {voice === "bridge" && <LiveCall scope="communion" onClose={veil} />}
+
     </div>
   );
 }

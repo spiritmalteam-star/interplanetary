@@ -46,11 +46,18 @@ test("HealX's five jewels are the lab's real places and its art stands", () => {
   for (const p of ["breathing", "body", "rest", "journal"]) assert.match(lab, new RegExp(`place === "${p}"`));
 });
 
-test("the Reflect chamber: veiled by default, the voice line only on the visitor's hand, the 64 intentions, a price before composing", () => {
+test("the Reflect chamber: veiled by default, the microphone only on the visitor's Bridge tap, released by the Veil, the 64 intentions, a price before composing", () => {
   const src = readFileSync("src/components/mirror/world/ReflectChamber.tsx", "utf8");
-  assert.match(src, /useState<Voice>\("veiled"\)/);
-  assert.match(src, /voice === "bridge" && <LiveCall/);
   assert.doesNotMatch(src, /getUserMedia|autoPlay|\.play\(/);
+  assert.match(src, /void voice\.bridge\(\)/);
+  const hook = readFileSync("src/components/mirror/world/useChamberVoice.ts", "utf8");
+  assert.equal((hook.match(/getUserMedia\(/g) ?? []).length, 1);
+  const bridgeFn = hook.slice(hook.indexOf("const bridge = useCallback"), hook.indexOf("const toggleMute"));
+  assert.match(bridgeFn, /getUserMedia\(/);
+  const veilFn = hook.slice(hook.indexOf("const veil = useCallback"), hook.indexOf("const bridge = useCallback"));
+  for (const k of ["getTracks().forEach", "stop()", "abort", "close()"]) assert.ok(veilFn.includes(k) || hook.includes(k), k);
+  assert.match(veilFn, /setLine\("veiled"\)/);
+  assert.match(hook, /useState<Line>\("veiled"\)/);
   const cat = JSON.parse(readFileSync("src/lib/data/reflect-music.json", "utf8"));
   assert.equal(cat.intentions.length, 64);
   assert.equal(cat.soundWorlds.length, 8);

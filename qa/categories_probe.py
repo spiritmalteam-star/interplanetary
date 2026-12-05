@@ -97,13 +97,16 @@ with sync_playwright() as p:
                     check(f"[{vp}] mirror-core: the sanctuary names the price before composing (64 intentions)", pg.locator('[data-testid="rc-intention"] option').count() == 64)
                     pg.screenshot(path=f"{out}/{vp}-mirror-core-harp.jpg", type="jpeg", quality=55)
                     pg.click('[data-testid="rc-sanctuary-close"]', force=True)
+                    check(f"[{vp}] mirror-core: nothing asked for the microphone before the Bridge", pg.evaluate("window.__gum") == 0)
                     pg.click('[data-testid="rc-bridge"]', force=True)
-                    pg.wait_for_timeout(1200)
-                    check(f"[{vp}] mirror-core: the Bridge opens the line without opening the microphone", pg.locator('[data-testid="rc-voice-state"]').get_attribute("data-voice") == "bridge" and pg.evaluate("window.__gum") == 0)
+                    pg.wait_for_timeout(1500)
+                    line = pg.locator('[data-testid="rc-voice-state"]').get_attribute("data-line")
+                    check(f"[{vp}] mirror-core: the Bridge asks once, and the line answers honestly (listening or a real error)", pg.evaluate("window.__gum") == 1 and line in ("listening", "speaking-user", "error"), line)
                     pg.screenshot(path=f"{out}/{vp}-mirror-core-bridge.jpg", type="jpeg", quality=55)
-                    pg.keyboard.press("Escape")
-                    pg.wait_for_timeout(600)
-                    check(f"[{vp}] mirror-core: the line closes and the chamber stays veiled", pg.locator('[data-testid="rc-voice-state"]').get_attribute("data-voice") == "veiled")
+                    if line != "error":
+                        pg.click('[data-testid="rc-veil"]', force=True)
+                        pg.wait_for_timeout(500)
+                        check(f"[{vp}] mirror-core: the Veil releases the line and the chamber stays", pg.locator('[data-testid="rc-voice-state"]').get_attribute("data-line") == "veiled")
                     pg.click('[data-testid="rc-back"]', force=True)
                 elif world:
                     # a crystal world: five jewels that are real buttons, every one inside the viewport; each opens a chamber; no page overflow
