@@ -54,8 +54,13 @@ def index(repo, out, ref):
         out_runs.append({"run": label, "family": fam, "last_commit": d, **r})
     out_runs.sort(key=lambda r: r["last_commit"])
     total_bytes = sum(n for _, _, n in rows)
+    uniq = {}
+    for _, sha, n in rows:
+        uniq[sha] = n
+    unique_bytes = sum(uniq.values())   # git stores identical files once: this is what a copy of the branch really has to carry
     res = {
         "ref": ref, "files": len(rows), "bytes": total_bytes, "gb": round(total_bytes / 1e9, 2),
+        "unique_blobs": len(uniq), "unique_bytes": unique_bytes, "unique_gb": round(unique_bytes / 1e9, 2),
         "top_level": {k: v for k, v in sorted(top.items(), key=lambda kv: -kv[1]["bytes"])[:12]},
         "runs": len(out_runs),
         "bytes_by_kind": {"images": sum(r["png"] for r in out_runs), "json_files": sum(r["json"] for r in out_runs)},
@@ -97,9 +102,14 @@ def _finish(rows, out, ref, date_of):
         out_runs.append({"run": label, "last_commit": date_of(label), **r})
     out_runs.sort(key=lambda r: (r["last_commit"], r["run"]))
     total_bytes = sum(n for _, _, n in rows)
+    uniq = {}
+    for _, sha, n in rows:
+        uniq[sha] = n
+    unique_bytes = sum(uniq.values())   # git stores identical files once: this is what a copy of the branch really has to carry
     img_bytes = sum(n for p, s, n in rows if p.rsplit(".", 1)[-1].lower() in ("png", "jpg", "jpeg", "webp"))
     res = {
         "ref": ref, "files": len(rows), "bytes": total_bytes, "gb": round(total_bytes / 1e9, 2),
+        "unique_blobs": len(uniq), "unique_bytes": unique_bytes, "unique_gb": round(unique_bytes / 1e9, 2),
         "image_bytes": img_bytes, "image_share": round(img_bytes / total_bytes, 3) if total_bytes else 0,
         "top_level": {k: v for k, v in sorted(top.items(), key=lambda kv: -kv[1]["bytes"])[:12]},
         "runs": len(out_runs),

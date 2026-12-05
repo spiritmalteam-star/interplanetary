@@ -22,13 +22,24 @@ import { Component, lazy, Suspense, useState, type ComponentProps, type ReactNod
 import { useT } from "@/lib/i18n";
 import type { SideArtifact as SideArtifactFull } from "./ChatArtifacts";
 
-const load = () => import("./ChatArtifacts").then((m) => ({ default: m.SideArtifact }));
-const FirstRenderer = lazy(load);
-const retries = new Map<number, ReturnType<typeof lazy<typeof SideArtifactFull>>>();
-function retryRenderer(n: number) {
-  let r = retries.get(n);
-  if (!r) { r = lazy(load); retries.set(n, r); }
-  return r;
+/* One shared renderer for the whole thread: every artifact asks the same lazy component, so the chunk is requested once. If that request
+   fails (a rejected lazy stays rejected), the next asker — a retry, or an artifact that mounts later — gets a fresh one. */
+let lastRequestFailed = false;
+const load = () =>
+  import("./ChatArtifacts").then(
+    (m) => ({ default: m.SideArtifact }),
+    (err) => {
+      lastRequestFailed = true;
+      throw err;
+    }
+  );
+let shared = lazy(load);
+function renderer() {
+  if (lastRequestFailed) {
+    lastRequestFailed = false;
+    shared = lazy(load);
+  }
+  return shared;
 }
 
 type Props = ComponentProps<typeof SideArtifactFull>;
@@ -59,11 +70,10 @@ function ArtifactFailed({ kind, onRetry }: { kind: string; onRetry: () => void }
 }
 
 export function SideArtifact(props: Props) {
-  /* the retry key forces React.lazy to be asked again: a rejected lazy stays rejected, so the renderer is re-created */
-  const [attempt, setAttempt] = useState(0);
-  const Renderer = attempt === 0 ? FirstRenderer : retryRenderer(attempt);
+  /* a retry (or a fresh mount after a failure) asks again; a rejected lazy would answer with the same rejection */
+  const [Renderer, setRenderer] = useState(() => renderer());
   return (
-    <ArtifactBoundary kind={props.kind} onRetry={() => setAttempt((n) => n + 1)}>
+    <ArtifactBoundary kind={props.kind} onRetry={() => setRenderer(() => renderer())}>
       <ArtifactSuspense kind={props.kind}>
         <Renderer {...props} />
       </ArtifactSuspense>

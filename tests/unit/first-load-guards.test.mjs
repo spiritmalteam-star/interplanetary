@@ -81,7 +81,7 @@ test("the heavy artifact renderer wakes only when a reply carries an artifact", 
   // a chunk that cannot arrive (offline, replaced by a deploy) must not take the chat down: a boundary offers a retry
   assert.match(door, /getDerivedStateFromError/, "a failed chunk is caught by a boundary");
   assert.match(door, /data-artifact-failed="true"/, "the failed frame keeps the artifact's test id and says so");
-  assert.match(door, /retryRenderer/, "retry asks for the chunk again (a rejected lazy stays rejected)");
+  assert.match(door, /lastRequestFailed/, "a failed request is remembered so the next asker gets a fresh lazy (a rejected lazy stays rejected)");
 });
 
 test("the music taxonomy is read only where music is judged or chosen", () => {
