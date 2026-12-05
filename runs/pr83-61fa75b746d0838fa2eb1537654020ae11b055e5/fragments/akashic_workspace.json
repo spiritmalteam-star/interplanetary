@@ -1,0 +1,878 @@
+[
+ {
+  "w": 280,
+  "h": 600,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   264,
+   394
+  ],
+  "win": [
+   24,
+   70,
+   227,
+   361
+  ],
+  "vw": 280,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     64,
+     439,
+     82,
+     80
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     135,
+     440,
+     82,
+     77
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     64,
+     512,
+     82,
+     80
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     135,
+     511,
+     82,
+     81
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 320,
+  "h": 640,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   304,
+   505
+  ],
+  "win": [
+   24,
+   70,
+   267,
+   472
+  ],
+  "vw": 320,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     9,
+     549,
+     85,
+     82
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     82,
+     550,
+     85,
+     80
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     155,
+     549,
+     85,
+     82
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     228,
+     549,
+     85,
+     83
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 360,
+  "h": 740,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   344,
+   595
+  ],
+  "win": [
+   24,
+   70,
+   307,
+   561
+  ],
+  "vw": 360,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     9,
+     638,
+     96,
+     93
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     92,
+     640,
+     96,
+     90
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     174,
+     638,
+     96,
+     93
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     257,
+     638,
+     96,
+     94
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   374,
+   692
+  ],
+  "win": [
+   25,
+   72,
+   333,
+   655
+  ],
+  "vw": 390,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     9,
+     734,
+     104,
+     101
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     99,
+     736,
+     104,
+     98
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     189,
+     734,
+     104,
+     101
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     279,
+     733,
+     104,
+     103
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 430,
+  "h": 932,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   414,
+   770
+  ],
+  "win": [
+   27,
+   74,
+   369,
+   729
+  ],
+  "vw": 430,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     9,
+     811,
+     116,
+     112
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     108,
+     813,
+     116,
+     108
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     208,
+     811,
+     116,
+     112
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     307,
+     810,
+     116,
+     114
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 480,
+  "h": 900,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   464,
+   725
+  ],
+  "win": [
+   29,
+   76,
+   414,
+   679
+  ],
+  "vw": 480,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     9,
+     766,
+     130,
+     125
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     120,
+     767,
+     130,
+     122
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     232,
+     765,
+     130,
+     126
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     343,
+     765,
+     130,
+     127
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "kit": "akashic",
+  "plate": [
+   9,
+   52,
+   752,
+   778
+  ],
+  "win": [
+   42,
+   92,
+   670,
+   704
+  ],
+  "vw": 768,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     9,
+     811,
+     210,
+     203
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     190,
+     814,
+     210,
+     197
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     370,
+     811,
+     210,
+     204
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     551,
+     810,
+     210,
+     206
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "kit": "akashic",
+  "plate": [
+   243,
+   52,
+   541,
+   708
+  ],
+  "win": [
+   266,
+   80,
+   482,
+   655
+  ],
+  "vw": 1024,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     5,
+     124,
+     305,
+     295
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     5,
+     401,
+     305,
+     286
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     716,
+     117,
+     305,
+     295
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     716,
+     395,
+     305,
+     300
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 1280,
+  "h": 800,
+  "kit": "akashic",
+  "plate": [
+   303,
+   52,
+   677,
+   740
+  ],
+  "win": [
+   332,
+   88,
+   603,
+   673
+  ],
+  "vw": 1280,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     5,
+     69,
+     382,
+     369
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     5,
+     416,
+     382,
+     358
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     895,
+     61,
+     382,
+     370
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     895,
+     408,
+     382,
+     375
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "kit": "akashic",
+  "plate": [
+   340,
+   52,
+   762,
+   840
+  ],
+  "win": [
+   373,
+   92,
+   679,
+   765
+  ],
+  "vw": 1440,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     5,
+     75,
+     430,
+     415
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     5,
+     465,
+     430,
+     403
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     1007,
+     65,
+     430,
+     416
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     1007,
+     456,
+     430,
+     422
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "kit": "akashic",
+  "plate": [
+   379,
+   52,
+   1163,
+   1020
+  ],
+  "win": [
+   418,
+   98,
+   1067,
+   933
+  ],
+  "vw": 1920,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     5,
+     118,
+     480,
+     464
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     5,
+     554,
+     480,
+     450
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     1437,
+     107,
+     480,
+     465
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     1437,
+     545,
+     480,
+     472
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 2560,
+  "h": 1300,
+  "kit": "akashic",
+  "plate": [
+   379,
+   52,
+   1803,
+   1240
+  ],
+  "win": [
+   418,
+   98,
+   1707,
+   1153
+  ],
+  "vw": 2560,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     5,
+     228,
+     480,
+     464
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     5,
+     664,
+     480,
+     450
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     2077,
+     217,
+     480,
+     465
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     2077,
+     655,
+     480,
+     472
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ }
+]
