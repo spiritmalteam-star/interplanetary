@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { Gem, Maximize2, Minimize2, Volume2, VolumeX, X } from "lucide-react";
+import { Gem, X } from "lucide-react";
 import { bootSound, glassBack, glassClick, glassHover, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
 import { useMirror } from "@/lib/mirror-store";
 import { useFragments } from "@/lib/mirror/fragment-store";
@@ -21,7 +21,7 @@ import {
   type FragmentId,
 } from "@/lib/mirror/fragments";
 import { useT } from "@/lib/i18n";
-import { CrystalOverlayToggle, ScopeExit } from "./CrystalChrome";
+import { ControlsShard, ScopeExit } from "./CrystalChrome";
 import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
 import { wornKit } from "@/lib/mirror/crystal-ready";
 import { HouseIndex } from "./HouseIndex";
@@ -156,31 +156,18 @@ export default function FragmentLayer({
     setSound(next);
     if (next) glassClick(3);
   };
-  const soundBtn = (cls: string) => (
-    <button
-      type="button"
-      data-testid="fragments-sound"
-      aria-pressed={sound}
-      aria-label={sound ? t("Glass sound: on") : t("Glass sound: off")}
-      onClick={toggleSound}
-      className={cls}
-    >
-      {sound ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4" aria-hidden="true" />}
-    </button>
+  /* ONE CONTROLS SHARD holds the glass sound, the full screen and (inside a worn fragment) the crystal/normal view */
+  const controls = (crystalScope?: string, accent?: string) => (
+    <ControlsShard
+      accent={accent}
+      sound={sound}
+      onSound={toggleSound}
+      fullOn={onExpand || onMinimize ? Boolean(onMinimize) : undefined}
+      onFull={onExpand || onMinimize ? () => (onMinimize ? onMinimize() : onExpand?.()) : undefined}
+      crystalScope={crystalScope}
+    />
   );
-  const fullBtn = (cls: string) =>
-    onExpand || onMinimize ? (
-      <button
-        type="button"
-        data-testid="fragments-fullscreen"
-        aria-label={onMinimize ? t("Leave full screen") : t("Full screen")}
-        onClick={() => (onMinimize ? onMinimize() : onExpand?.())}
-        className={cls}
-      >
-        {onMinimize ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
-      </button>
-    ) : null;
-  const chip = `scope-exit flex items-center justify-center rounded-full border border-white/20 bg-black/40 text-white/80 backdrop-blur-sm ${immersive ? "h-11 w-11" : "h-9 w-9"}`;
+  const chip = "sh-shard sh-shard--tool";
   const frag = active ? FRAGMENT_BY_ID[active] : null;
   /* a piece with its own kit wears the studio instead of the old art:
      no picture over the window, no wash, no crest — only the way back */
@@ -195,16 +182,16 @@ export default function FragmentLayer({
           data-testid="fragments-launch"
           aria-label={t("Open the Mirror's fragments")}
           onClick={() => useFragments.getState().openMosaic()}
-          className={`absolute left-2 top-2 z-[6] flex items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--scope-a,#d8b571)_40%,transparent)] bg-background/70 text-[var(--scope-a,#d8b571)] backdrop-blur-sm transition-transform active:scale-95 ${immersive ? "h-11 w-11" : "h-9 w-9"}`}
+          style={{ "--sh-accent": "var(--scope-a, #d8b571)" } as CSSProperties}
+          className="sh-shard sh-shard--gem absolute left-2 top-2 z-[6]"
         >
           <Gem className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
       {!open && !frag && (
-        <div className={`absolute top-2 z-[6] flex gap-1.5 ${immersive ? "left-14" : "left-12"}`}>
-          {soundBtn(chip)}
-          {fullBtn(chip)}
-          {immersive && <HouseIndex chipClass={chip} />}
+        <div className="absolute left-[4.25rem] top-2 z-[6] flex items-center gap-2">
+          {controls()}
+          {immersive && <HouseIndex chipClass={chip} labelled />}
         </div>
       )}
 
@@ -293,12 +280,12 @@ export default function FragmentLayer({
             </button>
           </div>
           </div>
-          <div className="absolute right-2 top-2 z-[2] flex gap-1.5">
-            {soundBtn(chip)}
-            {fullBtn(chip)}
-            {immersive && <HouseIndex chipClass={chip} />}
+          <div className="absolute right-2 top-2 z-[2] flex items-center gap-2">
+            {controls()}
+            {immersive && <HouseIndex chipClass={chip} labelled />}
             <button type="button" data-testid="fragments-close" aria-label={t("Close")} onClick={() => useFragments.getState().closeMosaic()} className={chip}>
               <X className="h-4 w-4" aria-hidden="true" />
+              <span className="sh-label">{t("Close")}</span>
             </button>
           </div>
         </div>
@@ -349,15 +336,11 @@ export default function FragmentLayer({
             <span className="text-[11px] opacity-70">{t(frag.alt)}</span>
           </div>
           )}
-          <div className="absolute left-1.5 right-1.5 top-1 z-[7] flex items-center gap-1.5">
+          <div className="absolute left-2 right-2 top-1.5 z-[7] flex items-center gap-2">
             <div data-testid="fragment-back" className="min-w-0">
               <ScopeExit label={t(frag.label)} onExit={back} color={frag.accent} compact iconOnly={kitted} />
             </div>
-            <div className="ml-auto flex shrink-0 gap-1">
-              {soundBtn(chip)}
-              {fullBtn(chip)}
-              <CrystalOverlayToggle scope={frag.id} className="h-9 w-9" />
-            </div>
+            <div className="ml-auto flex shrink-0 items-center gap-2">{controls(frag.id, frag.accent)}</div>
           </div>
         </>
       )}

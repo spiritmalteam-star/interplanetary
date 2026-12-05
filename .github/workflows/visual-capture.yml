@@ -42,5 +42,7 @@ jobs:
           git fetch origin qa-captures || true
           if git rev-parse --verify origin/qa-captures >/dev/null 2>&1; then git checkout -B qa-captures origin/qa-captures; else git checkout --orphan qa-captures; git rm -rf . >/dev/null 2>&1 || true; fi
           mkdir -p "$D" && rm -rf "$D"/* && cp -r /tmp/out/captures/* "$D"/
-          git add "$D" && git commit -m "captures: ${{ inputs.label }} of ${{ inputs.base }}" || true
+          # Vercel must never build this evidence branch (no app here): keep the root guard on every commit
+          printf '{\n  "$schema": "https://openapi.vercel.sh/vercel.json",\n  "git": { "deploymentEnabled": false }\n}\n' > vercel.json
+          git add vercel.json "$D" && git commit -m "captures: ${{ inputs.label }} of ${{ inputs.base }}" || true
           git push origin qa-captures

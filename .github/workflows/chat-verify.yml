@@ -88,6 +88,16 @@ jobs:
       - name: Codex (speak with a civilization, triptych)
         if: always()
         run: python qa/codex_probe.py http://localhost:3000 captures/codex
+      - name: Keep the full capture set as a workflow artifact (30 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chat-verify-pr${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+          path: |
+            captures/
+            server.log
+          retention-days: 30
+          if-no-files-found: ignore
       - name: Publish captures to qa-captures
         if: always()
         run: |
@@ -97,6 +107,8 @@ jobs:
           mkdir -p /tmp/out && cp -r captures /tmp/out/captures; cp server.log /tmp/out/captures/ 2>/dev/null || true
           git fetch origin qa-captures
           git checkout -B qa-captures origin/qa-captures
+          # Vercel must never build this evidence branch (no app here): keep the root guard on every commit
+          printf '{\n  "$schema": "https://openapi.vercel.sh/vercel.json",\n  "git": { "deploymentEnabled": false }\n}\n' > vercel.json
           mkdir -p "$D" && cp -r /tmp/out/captures/* "$D"/
-          git add "$D" && git commit -m "chat-verify: PR ${{ github.event.pull_request.number }}" || true
+          git add vercel.json "$D" && git commit -m "chat-verify: PR ${{ github.event.pull_request.number }}" || true
           git push origin qa-captures

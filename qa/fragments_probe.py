@@ -37,11 +37,21 @@ with sync_playwright() as p:
             r["names_listed"] = pg.locator('[data-testid^="fragment-name-"]:visible').count()
             pg.screenshot(path=f"{out}/{w}-1-mosaic.png")
             r["old_nav_visible"] = pg.locator('[data-testid="landing-nav-indream"]').is_visible()
+            # THE CORNER SHARDS: no round discs; one Controls shard holds the sound, the full screen and the view
+            r["corner_shapes"] = pg.evaluate("""() => [...document.querySelectorAll('[data-testid="fragments-controls"],[data-testid="fragments-close"],[data-testid="house-index"],[data-testid="mosaic-profile"]')].map(e => { const b = e.getBoundingClientRect(); return [e.getAttribute('data-testid'), getComputedStyle(e).borderRadius, Math.round(b.width), Math.round(b.height)]; })""")
+            pg.locator('[data-testid="fragments-controls"]').first.click()
+            pg.wait_for_selector('[data-testid="fragments-tray"]', timeout=4000)
+            pg.wait_for_timeout(450)
+            r["tray_items"] = pg.evaluate("[...document.querySelectorAll('[data-testid=\"fragments-tray\"] button')].map(e => [e.getAttribute('data-testid'), Math.round(e.getBoundingClientRect().width), Math.round(e.getBoundingClientRect().height)])")
+            pg.screenshot(path=f"{out}/{w}-1b-controls-tray.png")
             sb = pg.locator('[data-testid="fragments-sound"]').first
             before = sb.get_attribute("aria-pressed")
             sb.click()
             r["sound_toggles"] = sb.get_attribute("aria-pressed") != before
             sb.click()
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(300)
+            r["tray_escape_closes_tray_only"] = pg.locator('[data-testid="fragments-tray"]').count() == 0 and pg.locator('[data-testid="fragments-mosaic"]').count() == 1
             for pid in PIECES:
                 pg.click(f'[data-testid="fragment-{pid}"]', force=True)
                 pg.wait_for_selector('[data-testid="fragment-back"]', timeout=5000)
@@ -68,6 +78,21 @@ with sync_playwright() as p:
                         st["focus_hides_sats"] = pg.locator('.cs-item[data-primary="false"]').evaluate_all("els=>els.every(e=>getComputedStyle(e).opacity==='0')")
                         pg.screenshot(path=f"{out}/{w}-2t-focus-{pid}.png")
                         fb.first.click(); pg.wait_for_timeout(700)
+                # the worn fragment's own corner: a Back shard and a Controls shard (sound, full screen, crystal view)
+                try:
+                    st["back_shape"] = pg.evaluate("(()=>{const e=document.querySelector('[data-testid=\"scope-exit\"]'); if(!e) return null; const b=e.getBoundingClientRect(); return [getComputedStyle(e).borderRadius, Math.round(b.width), Math.round(b.height)]})()")
+                    ct = pg.locator('[data-testid="fragments-controls"]').first
+                    ct.click()
+                    pg.wait_for_selector('[data-testid="fragments-tray"]', timeout=3000)
+                    pg.wait_for_timeout(450)
+                    st["tray_items"] = pg.evaluate("[...document.querySelectorAll('[data-testid=\"fragments-tray\"] button')].map(e => [e.getAttribute('data-testid'), Math.round(e.getBoundingClientRect().height)])")
+                    if pid in ("invent", "aether-melody", "hyperx"):
+                        pg.screenshot(path=f"{out}/{w}-2w-controls-{pid}.png")
+                    pg.keyboard.press("Escape")
+                    pg.wait_for_timeout(300)
+                    st["tray_escape_keeps_room"] = pg.locator('[data-testid="fragments-tray"]').count() == 0 and pg.locator('[data-testid="fragment-back"]').count() == 1
+                except Exception as e_tray:
+                    st["tray_error"] = str(e_tray)[:160]
                 r[f"studio_{pid}"] = st
                 if pid == "interplanetary":
                     # the piece opens the observatory (a workplace of its own), not the old suggestion crystal

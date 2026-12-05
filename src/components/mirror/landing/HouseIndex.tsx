@@ -55,7 +55,7 @@ export function HouseSemantic() {
 }
 
 /** the corner entrance and its sheet */
-export function HouseIndex({ chipClass }: { chipClass: string }) {
+export function HouseIndex({ chipClass, labelled }: { chipClass: string; labelled?: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const chip = useRef<HTMLButtonElement>(null);
@@ -100,6 +100,7 @@ export function HouseIndex({ chipClass }: { chipClass: string }) {
         className={chipClass}
       >
         <Compass className="h-4 w-4" aria-hidden="true" />
+        {labelled && <span className="sh-label">{t("The house")}</span>}
       </button>
       {open && (
         <>

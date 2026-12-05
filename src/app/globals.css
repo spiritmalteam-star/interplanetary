@@ -8260,7 +8260,7 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 [data-crystal-room] .ex-palace [class*="text-muted-foreground"], .ex-palace [class*="text-muted-foreground"] { color: rgb(240 228 255 / .86) !important; }
 [data-crystal-room] .ex-palace [class*="placeholder:text-muted-foreground"]::placeholder, .ex-palace [class*="placeholder:text-muted-foreground"]::placeholder { color: rgb(240 228 255 / .62) !important; }
 /* every hand in the deck keeps a full finger even where the window is scaled down a little */
-.ex-palace button:not(.ex-back), .ex-palace select, .ex-palace [role="tab"], .ex-palace input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) { min-height: 46px; }
+.ex-palace button:not(.ex-back), .ex-palace select, .ex-palace [role="tab"], .ex-palace input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) { min-height: 50px; }
 .ex-field { background: rgb(255 255 255 / .08); border: 1px solid rgb(232 217 176 / .45); border-radius: 12px; color: var(--foreground); }
 .ex-head { background: linear-gradient(180deg, rgb(255 255 255 / .1), rgb(255 255 255 / .02)); box-shadow: inset 0 -1px 0 rgb(232 217 176 / .38); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px)); padding-bottom: 20px; }
 .ex-back { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--foreground); background: radial-gradient(circle at 35% 28%, rgb(255 255 255 / .35), transparent 55%), rgb(255 255 255 / .1); border: 1px solid rgb(232 217 176 / .6); box-shadow: 0 0 24px -6px rgb(183 140 255 / .7); transition: transform .25s; }
@@ -8318,3 +8318,58 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   .ax-head > [data-testid="lc-shelf-hand"] { margin-left: auto; }
   .ax-head h3 { white-space: normal; overflow: visible; text-overflow: clip; }
 }
+
+/* ======================================================================
+   THE CORNER SHARDS — the Back shard and the Controls shard every world wears.
+   Faceted fragments of the crystal (chamfered, gold-and-violet rim, dark glass, ivory ink), not round discs.
+   The shape is drawn behind the content (pseudo-elements), so focus rings, labels and the tray are never clipped.
+   ====================================================================== */
+.sh-shard {
+  --sh-poly: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  position: relative; isolation: isolate; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  min-height: 46px; min-width: 54px; padding: 0 .95rem; border: 0; background: none; cursor: pointer;
+  color: #fbf4e4; font-family: var(--font-literata), Georgia, serif; font-size: 13px; font-weight: 600; letter-spacing: .05em; line-height: 1; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .22s cubic-bezier(.2,.9,.25,1.2), filter .22s;
+  filter: drop-shadow(0 6px 14px rgb(8 4 24 / .5));
+}
+.sh-shard::before, .sh-shard::after { content: ""; position: absolute; z-index: -1; pointer-events: none; clip-path: var(--sh-poly); }
+.sh-shard::before { inset: 0; background: linear-gradient(150deg, color-mix(in srgb, var(--sh-accent, #e8d9b0) 90%, #fff), rgb(183 140 255 / .75) 52%, color-mix(in srgb, var(--sh-accent, #e8d9b0) 80%, #fff)); }
+.sh-shard::after { inset: 1.5px; background: linear-gradient(165deg, rgb(255 255 255 / .24), rgb(255 255 255 / .04) 48%), rgb(26 16 50 / .86); }
+.sh-shard:hover, .sh-shard:focus-visible { transform: translateY(-1px) scale(1.03); filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--sh-accent, #e8d9b0) 55%, transparent)); }
+.sh-shard:focus-visible { outline: 2px solid var(--sh-accent, #e8d9b0); outline-offset: 3px; }
+.sh-shard:active { transform: scale(.96); }
+.sh-shard > svg { flex: none; color: color-mix(in srgb, var(--sh-accent, #e8d9b0) 70%, #fff); }
+/* the way back points: a left-leaning shard */
+.sh-shard--back { --sh-poly: polygon(0 50%, 17px 0, 100% 0, calc(100% - 10px) 100%, 17px 100%); padding: 0 1.05rem 0 1.25rem; }
+/* the launcher: a hex gem */
+.sh-shard--gem { --sh-poly: polygon(24% 0, 76% 0, 100% 50%, 76% 100%, 24% 100%, 0 50%); min-width: 56px; padding: 0; }
+.sh-label { display: none; }
+@media (min-width: 640px) { .sh-label { display: inline; } }
+/* a worn fragment's header holds the words "Back" / "Controls" on phones too when there is room */
+@media (max-width: 639px) { .sh-shard--back, .sh-shard--tool { padding: 0 .8rem; } }
+.sh-wrap { position: relative; z-index: 31; }
+.sh-scrim { position: fixed; inset: 0; z-index: 29; border: 0; padding: 0; background: transparent; cursor: default; }
+/* the tray: a faceted leaf of dark amethyst glass with the same gold-and-violet outline as the house sheet */
+.sh-tray[data-crystal-room] {
+  --cs-accent: #e8c98c;
+  --rm-ink: #f7f0e1;
+  --rm-ink-soft: rgb(247 240 225 / .78);
+  --rm-glass: rgb(255 255 255 / .09);
+  --rm-glass-hi: rgb(255 255 255 / .17);
+  --rm-line: rgb(232 201 140 / .6);
+  --rm-glow: rgb(232 201 140 / .5);
+  position: absolute; z-index: 30; right: 0; top: calc(100% + 8px); width: min(18.5rem, calc(100vw - 16px));
+  display: flex; flex-direction: column; gap: 8px; padding: 16px 14px 18px; isolation: isolate;
+  height: auto; max-height: calc(var(--vh-safe, 100vh) - 90px); overflow-y: auto; overscroll-behavior: contain;
+  filter: drop-shadow(0 18px 40px rgb(0 0 0 / .55));
+  animation: rm-in .3s cubic-bezier(.22,1,.36,1) both;
+}
+.sh-tray[data-crystal-room]::before, .sh-tray[data-crystal-room]::after { content: ""; position: absolute; z-index: -1; pointer-events: none; clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px); }
+.sh-tray[data-crystal-room]::before { inset: 0; background: linear-gradient(150deg, #ffe9b8, #c5a6ff 38%, #fff 52%, #ffd08a 78%, #b99bff); }
+.sh-tray[data-crystal-room]::after { inset: 1.5px; background: radial-gradient(120% 80% at 80% 0%, rgb(120 90 200 / .38), transparent 60%), linear-gradient(160deg, rgb(34 25 66 / .97), rgb(18 13 40 / .98)); }
+.sh-item { width: 100%; justify-content: flex-start; text-align: left; }
+.sh-item > span:first-of-type { flex: 1 1 auto; text-align: left; }
+.sh-state { margin-left: auto; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .sh-shard, .sh-tray { transition: none; animation: none; } }
