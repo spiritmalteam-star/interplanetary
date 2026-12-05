@@ -594,6 +594,19 @@ function PlayerBar({ onLibrary, libraryOpen }: { onLibrary?: () => void; library
      download, translation) rest folded inside one more-hand, so
      the transport stays small, symmetric and uncluttered */
   const [moreOpen, setMoreOpen] = useState(false);
+  /* ESCAPE CLOSES THE OPEN DETAILS TRAY FIRST — an inline door like the style menu: the same key must not also carry the
+     visitor out of the palace (the room's way back listens on the window). Capture phase, so it speaks first. */
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      setMoreOpen(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [moreOpen]);
   /* THE PUBLICATION HAND — the finished composition carried to the hall */
   const [publishTrack, setPublishTrack] = useState<LcTrack | null>(null);
   /* MUSIC ENGINE 2.0 — the real-audio visualizer and the QA ear:

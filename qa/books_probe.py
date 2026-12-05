@@ -93,7 +93,7 @@ with sync_playwright() as p:
         def turn(label="Next page"):
             loc = pg.get_by_label(label, exact=True)
             for i in range(loc.count()):
-                if loc.nth(i).is_visible():
+                if loc.nth(i).is_visible() and loc.nth(i).is_enabled():
                     (loc.nth(i).tap() if touch else loc.nth(i).click(force=True))
                     pg.wait_for_timeout(450)
                     return True
@@ -200,6 +200,7 @@ with sync_playwright() as p:
             # the more-menu and the reading appearance
             tap('[data-testid="dream-more"]')
             pg.wait_for_selector('[data-testid="dream-more-menu"]', timeout=5000)
+            pg.wait_for_timeout(700)  # let the menu finish opening before it is photographed
             pg.screenshot(path=f"{out}/{w}-11-more.png")
             tap('[data-testid="dream-menu-appearance"]')
             pg.wait_for_timeout(700)

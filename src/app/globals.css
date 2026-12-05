@@ -8300,3 +8300,7 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 
 /* THE READER'S ONE-LINE VOICE — a long invitation never wraps into a clipped second line; it ends in an ellipsis */
 [data-crystal-room] textarea[rows="1"]::placeholder { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+
+/* THE ROOM'S NAME ON A LIGHT PLATE — carried by the page's own ink (not a pale tint of the accent) so it reads at AA in both themes;
+   the deep-world kits keep their own luminous inks */
+.cs-frame:not([data-kit="interplanetary"]):not([data-kit="invent"]):not([data-kit="indream"]):not([data-kit="manifest"]) .cs-wh h2 { color: color-mix(in srgb, var(--cs-accent) 16%, var(--foreground)); font-weight: 600; }
