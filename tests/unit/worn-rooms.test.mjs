@@ -21,3 +21,9 @@ test("the reconnected engines and System are doors of the workspace registry", (
   const order = ws.match(/WORKSPACE_ORDER[^=]*=\s*\[([\s\S]*?)\]/);
   assert.ok(order && /"system"/.test(order[1]), "System stands in WORKSPACE_ORDER");
 });
+
+test("a tab piece that IS the opened room keeps its frame, kitted or not", () => {
+  const src = readFileSync(new URL("../../src/components/mirror/UrlRooms.tsx", import.meta.url), "utf8");
+  assert.match(src, /cur\.entrance\.key === tab\) return;/);
+  assert.doesNotMatch(src, /cur\.entrance\.key === tab && wornKit\(cur\.id\)\) return;/);
+});
