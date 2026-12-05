@@ -34,6 +34,8 @@ document.addEventListener('securitypolicyviolation', e => {
 found = []          # (viewport, where, violation)
 errs = []
 headers = {}
+font_hosts = {}     # host -> count of font-file requests (self-hosted type means only our own host appears)
+fonts_loaded = []   # document.fonts after load: [family, weight, style, status]
 
 
 def drain(pg, vp, where):
@@ -52,6 +54,7 @@ with sync_playwright() as p:
         ctx.add_init_script(INIT)
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        pg.on("request", lambda r: font_hosts.__setitem__(r.url.split("/")[2], font_hosts.get(r.url.split("/")[2], 0) + 1) if r.resource_type == "font" else None)
         for route in ROUTES:
             try:
                 resp = pg.goto(base + route, wait_until="domcontentloaded", timeout=60000)
@@ -64,6 +67,8 @@ with sync_playwright() as p:
                     pass
                 pg.wait_for_timeout(1500)
                 drain(pg, vp, route)
+                if route == "/?landing=1" and not fonts_loaded:
+                    fonts_loaded.extend(pg.evaluate("() => [...document.fonts].map(f => [f.family, f.weight, f.style, f.status])"))
             except Exception as e:
                 errs.append(f"{route}: {str(e)[:100]}")
         # every mosaic piece, as a visitor opens it (no typing, no sending)
@@ -117,6 +122,8 @@ res = {
     "trial_noeval_violations": sum(r["count"] for r in rows if r["policy"] == "noeval"),
     "trial_eval_violations": sum(r["count"] for r in rows if r["policy"] == "eval"),
     "distinct": rows,
+    "font_request_hosts": font_hosts,
+    "fonts_loaded": sorted(fonts_loaded),
     "page_errors": errs[:20],
 }
 json.dump(res, open(f"{out}/csp.json", "w"), indent=1)
