@@ -8646,3 +8646,8 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 }
 .crystal-world { --cw-ink-accent: var(--cw-accent); }
 :root:not(.dark) .crystal-world { --cw-ink-accent: color-mix(in srgb, var(--cw-accent) 28%, #1b3d2e); }
+
+/* chamber polish: words sit inside the plate's bevel, the sanctuary tray clears the hands */
+@media (min-width: 900px) and (min-height: 560px) { .rc-mirror { padding: 9% 10% 10% 10.5%; } }
+.rc-tray { top: max(96px, calc(env(safe-area-inset-top) + 84px)); }
+.rc-stone-title { padding-left: 10px; }
