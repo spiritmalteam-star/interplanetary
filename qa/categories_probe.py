@@ -1,7 +1,7 @@
 """Categories probe: does every category have a reachable, working entrance? Read-only: it never sends a message.
   1. the first paint is the open Main Mirror chat (input visible, no mosaic over it, the corner crystal present)
   2. the crystal opens the mosaic; every one of the 14 pieces opens, shows its working surface (a text input), and the way back returns
-  3. the reconnected engines stand: ParticleX (.scope-particlex) and EvolveMed (.scope-evolvemed); the nine-lens Fusion bar stands in HyperX
+  3. the reconnected engines stand: ParticleX (.scope-particlex) and EvolveMed (.scope-evolvemed); the Fusion hand opens the nine-lens picker in HyperX
   4. System: opens by ?room=system and by the house sheet's own door; Codex is reachable from Interplanetary; the Gathering and the Profile open
 Usage: python qa/categories_probe.py BASE OUTDIR      (exit 1 on any failed check; JSON in OUTDIR/categories.json)"""
 import sys, json, os
@@ -39,7 +39,7 @@ with sync_playwright() as p:
         check(f"[{vp}] chat input visible at first paint", pg.locator('[data-testid="mirror-ask"]').count() > 0 and pg.locator('[data-testid="mirror-ask"]').first.is_visible())
         check(f"[{vp}] no mosaic over the chat at first paint", pg.locator('[data-testid="fragments-mosaic"]').count() == 0)
         check(f"[{vp}] the corner crystal (worlds) is present", pg.locator('[data-testid="fragments-launch"]').count() == 1)
-        pg.screenshot(path=f"{out}/{vp}-first-paint.png")
+        pg.screenshot(path=f"{out}/{vp}-first-paint.jpg", type="jpeg", quality=55)
         # 2. the mosaic and every piece
         try:
             click('[data-testid="fragments-launch"]')
@@ -57,6 +57,10 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(2500)
                 ok_in = has_input(pg)
                 extra = ""
+                if pid == "interplanetary":
+                    # the observatory is a reading room (its conversation opens from a record — qa/observatory_probe.py); its surface is the plate
+                    ok_in = pg.locator('[data-testid="observatory"]').count() > 0 and pg.locator('[data-testid="ob-dossier"], [data-testid="ob-row"]').count() > 0
+                    extra = " observatory"
                 if pid == "particlex":
                     ok_in = ok_in and pg.locator(".scope-particlex").count() > 0
                     extra = " .scope-particlex"
@@ -64,10 +68,15 @@ with sync_playwright() as p:
                     ok_in = ok_in and pg.locator(".scope-evolvemed").count() > 0
                     extra = " .scope-evolvemed"
                 if pid == "hyperx":
-                    fusion = pg.locator('[data-testid$="-fusion-bar"]').count() > 0
-                    check(f"[{vp}] hyperx: the nine-lens Fusion bar stands", fusion)
+                    try:
+                        pg.click('[data-testid$="-ask-fusion"]', force=True)
+                        pg.wait_for_selector('[data-testid$="-fusion-picker"]', timeout=8000)
+                        lenses = pg.locator('[data-testid*="-fusion-lens-"]').count()
+                    except Exception as e:
+                        lenses = f"0 ({str(e)[:80]})"
+                    check(f"[{vp}] hyperx: the Fusion hand opens the picker with the nine lenses", lenses == 9, lenses)
                 check(f"[{vp}] {pid}: opens with a working input{extra}", ok_in)
-                pg.screenshot(path=f"{out}/{vp}-{pid}.png")
+                pg.screenshot(path=f"{out}/{vp}-{pid}.jpg", type="jpeg", quality=55)
                 pg.click('[data-testid="fragment-back"] button', force=True)
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=10000)
                 check(f"[{vp}] {pid}: the way back returns", True)
@@ -84,7 +93,7 @@ with sync_playwright() as p:
             pg.wait_for_selector('[data-testid="tool-workspace"]', timeout=30000)
             pg.wait_for_timeout(1500)
             check(f"[{vp}] system: ?room=system opens with a working input", has_input(pg))
-            pg.screenshot(path=f"{out}/{vp}-system.png")
+            pg.screenshot(path=f"{out}/{vp}-system.jpg", type="jpeg", quality=55)
         except Exception as e:
             check(f"[{vp}] system: ?room=system opens", False, e)
         try:
@@ -107,7 +116,7 @@ with sync_playwright() as p:
         ctx.close()
     b.close()
 
-failed = [c["name"] for c in checks if not c["ok"]]
+failed = [c["name"] + (" :: " + c["detail"] if c["detail"] else "") for c in checks if not c["ok"]]
 res = {"base": base, "checks": checks, "failures": failed, "page_errors": errors[:10], "ok": not failed}
 json.dump(res, open(f"{out}/categories.json", "w"), indent=1)
 print(json.dumps({k: v for k, v in res.items() if k != "checks"}, indent=1))

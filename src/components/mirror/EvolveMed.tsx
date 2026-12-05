@@ -39,6 +39,7 @@ import { ScopeNotes } from "./ScopeNotes";
 import { WorldNewChat } from "./WorldNewChat";
 import { ChatHistoryPanel } from "./ChatHistoryPanel";
 import { WindowSelect } from "./WindowSelect";
+import { useFragments } from "@/lib/mirror/fragment-store";
 import { AttachmentChips, ChatInputExtras } from "./ChatInputExtras";
 import {
   hasPendingAttachments,
@@ -876,6 +877,8 @@ function EvolveMedChat() {
 
 export function EvolveMed({ compact = false }: { compact?: boolean }) {
   const exitEvolveMed = useMirror((s) => s.exitEvolveMed);
+  /* worn through the mosaic, the piece's own frame already holds the way back (one Back, not two stacked on each other); the room then stands below the frame's own hands (Back left, Controls right) so nothing of it is covered */
+  const wornByPiece = useFragments((s) => s.active !== null);
   const setEmVector = useMirror((s) => s.setEmVector);
   const pinEmNotes = useMirror((s) => s.pinEmNotes);
   const [place, setPlace] = useState<EmPlace>("chat");
@@ -888,15 +891,18 @@ export function EvolveMed({ compact = false }: { compact?: boolean }) {
   return (
     <div
       ref={worldRootRef}
-      className="scope-evolvemed relative flex h-full flex-col"
+      className={cn("scope-evolvemed relative flex h-full flex-col", wornByPiece && "pt-14")}
     >
       {/* ---------- the world's quiet hands — the old auto-appearing
           top bar is gone (no strip, no gradient, nothing rising while
           the visitor works): one small corner row in the crown's own
           style — the exit hand, the chambers behind one chip, the
           visitor's own hands ---------- */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-30">
+      <div className={cn("pointer-events-none absolute inset-x-0 z-30", wornByPiece ? "top-14" : "top-0")}>
         <div className="bar-safe flex items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5">
+          {wornByPiece ? (
+            <span aria-hidden="true" className="h-9 w-9 shrink-0" />
+          ) : (
           <button
             type="button"
             onClick={exitEvolveMed}
@@ -909,6 +915,7 @@ export function EvolveMed({ compact = false }: { compact?: boolean }) {
             <span className="hidden sm:inline">{t("Back to the wall")}</span>
             <span className="sm:hidden">{t("Back")}</span>
           </button>
+          )}
 
           {/* every tool in one button */}
           <div className="pointer-events-auto flex min-w-0 items-center">
