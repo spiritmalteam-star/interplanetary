@@ -59,7 +59,8 @@ with sync_playwright() as p:
                 if pt is None:
                     raise Exception("no visible pixel of this piece to tap")
                 pg.mouse.click(pt[0], pt[1])
-                pg.wait_for_selector('[data-testid="fragment-back"]', timeout=15000)
+                world = pid == "particlex"
+                pg.wait_for_selector('[data-testid="cw-back"]' if world else '[data-testid="fragment-back"]', timeout=15000)
                 pg.wait_for_timeout(2500)
                 ok_in = has_input(pg)
                 extra = ""
@@ -83,7 +84,21 @@ with sync_playwright() as p:
                     check(f"[{vp}] hyperx: the Fusion hand opens the picker with the nine lenses", lenses == 9, lenses)
                 check(f"[{vp}] {pid}: opens with a working input{extra}", ok_in)
                 pg.screenshot(path=f"{out}/{vp}-{pid}.jpg", type="jpeg", quality=55)
-                pg.click('[data-testid="fragment-back"] button', force=True)
+                if world:
+                    # a crystal world: five jewels that are real buttons, every one inside the viewport; each opens a chamber; no page overflow
+                    n = pg.locator('[data-testid^="cw-jewel-"]').count()
+                    check(f"[{vp}] {pid}: five jewels stand", n == 5, n)
+                    check(f"[{vp}] {pid}: no horizontal page overflow", not pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"))
+                    for jid in ("scopes", "tools", "biomech", "codex", "chat"):
+                        pg.click(f'[data-testid="cw-jewel-{jid}"]', force=True)
+                        pg.wait_for_timeout(700)
+                        check(f"[{vp}] {pid}: jewel {jid} is pressed and opens its chamber", pg.locator(f'[data-testid="cw-jewel-{jid}"]').get_attribute("aria-pressed") == "true")
+                        if jid in ("tools", "codex"):
+                            pg.screenshot(path=f"{out}/{vp}-{pid}-{jid}.jpg", type="jpeg", quality=55)
+                    check(f"[{vp}] {pid}: composer returns with the core", pg.locator('#px-query').count() == 1)
+                    pg.click('[data-testid="cw-back"]', force=True)
+                else:
+                    pg.click('[data-testid="fragment-back"] button', force=True)
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=10000)
                 check(f"[{vp}] {pid}: the way back returns", True)
             except Exception as e:

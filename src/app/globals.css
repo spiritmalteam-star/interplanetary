@@ -8373,3 +8373,103 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 .sh-item > span:first-of-type { flex: 1 1 auto; text-align: left; }
 .sh-state { margin-left: auto; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
 @media (prefers-reduced-motion: reduce) { .sh-shard, .sh-tray { transition: none; animation: none; } }
+
+/* ===================================================================
+   THE CRYSTAL WORLD — the crystal is the interface (ParticleX first).
+   One continuous rim over the whole viewport; Back, Configuration, the
+   jewels (the real tool buttons), the plate and the composer all stand
+   inside it. Decoration never takes a touch. Phone: the jewels are one
+   reachable tray under the crown; desktop: they stand along the inner
+   edges; short landscape: a compact vertical rail.
+   =================================================================== */
+.crystal-world {
+  --cw-rim: 18px;
+  position: absolute; inset: 0; z-index: 9; overflow: hidden; color: var(--foreground);
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--cw-accent) 24%, transparent), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--cw-base) 94%, #000), color-mix(in srgb, var(--cw-base) 72%, #000));
+}
+:root:not(.dark) .crystal-world {
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--cw-accent) 38%, transparent), transparent 64%),
+    linear-gradient(180deg, #f1ecfb, #e2dcf3);
+}
+.cw-atmos { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .5; pointer-events: none; }
+.cw-grid {
+  position: absolute; inset: 0; display: grid; gap: 8px; min-width: 0; min-height: 0;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
+  padding: calc(var(--cw-rim) + env(safe-area-inset-top)) calc(var(--cw-rim) + env(safe-area-inset-right)) calc(var(--cw-rim) + env(safe-area-inset-bottom)) calc(var(--cw-rim) + env(safe-area-inset-left));
+}
+.cw-head { display: flex; align-items: center; gap: 8px; min-height: 52px; min-width: 0; }
+.cw-hand { flex: none; width: 52px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .2s, filter .2s; -webkit-tap-highlight-color: transparent; }
+.cw-hand img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+.cw-hand:hover { transform: scale(1.06); filter: brightness(1.12); }
+.cw-hand:focus-visible, .cw-jewel:focus-visible { outline: 2px solid var(--cw-accent); outline-offset: 3px; border-radius: 12px; }
+.cw-title { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.cw-crown { height: 54px; width: auto; pointer-events: none; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--cw-accent) 60%, transparent)); }
+.cw-title-words { min-width: 0; }
+.cw-title-words h1 { margin: 0; font-size: 19px; line-height: 1.1; font-weight: 650; letter-spacing: .05em; color: var(--foreground); }
+.cw-title-words p { margin: 2px 0 0; font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: color-mix(in srgb, var(--foreground) 66%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 400px) { .cw-title-words p { display: none; } }
+.cw-config { flex: none; display: flex; align-items: center; min-width: 44px; }
+.cw-jewels { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; padding: 2px 2px 4px; min-width: 0; }
+.cw-jewels::-webkit-scrollbar { display: none; }
+.cw-spire { display: none; }
+.cw-jewel {
+  position: relative; display: block; flex: 0 0 116px; padding: 0; border: 0; background: none; cursor: pointer;
+  min-width: 44px; min-height: 44px; scroll-snap-align: start; transition: transform .2s; -webkit-tap-highlight-color: transparent;
+}
+.cw-jewel img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: filter .25s; filter: drop-shadow(0 6px 12px rgba(0,0,0,.45)) brightness(.88); }
+.cw-jewel:hover { transform: translateY(-2px) scale(1.03); }
+.cw-jewel:hover img { filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)) brightness(1.05); }
+.cw-jewel[aria-pressed="true"] img { filter: drop-shadow(0 0 14px var(--cw-accent)) drop-shadow(0 0 3px rgba(255,255,255,.55)) brightness(1.18) saturate(1.15); }
+.cw-jewel-label {
+  position: absolute; left: 6%; right: 6%; bottom: 12%; text-align: center; pointer-events: none;
+  font-size: 11px; line-height: 1.1; font-weight: 650; letter-spacing: .05em; color: #fff;
+  text-shadow: 0 1px 5px #000, 0 0 10px rgba(0,0,0,.9);
+}
+.cw-plate {
+  position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--cw-accent) 40%, transparent);
+  background: color-mix(in srgb, #0c0a1e 66%, transparent); backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 0 44px -20px var(--cw-accent);
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+}
+:root:not(.dark) .cw-plate { background: rgba(255,255,255,.74); }
+.cw-plate > * { flex: 1 1 auto; min-height: 0; }
+.cw-rim { position: absolute; inset: 0; z-index: 6; pointer-events: none; border: var(--cw-rim) solid transparent; border-image-slice: 46; border-image-repeat: stretch; }
+/* the composer wears the world's own input rim */
+.crystal-world .cw-composer { background: transparent; border-top: 0; padding-top: 0; }
+.crystal-world .cw-input { background: transparent; backdrop-filter: none; box-shadow: none; border-radius: 0; border-style: solid; border-width: 15px 26px; padding: 0 2px; border-image-source: var(--cw-input); border-image-slice: 60 90 fill; border-image-repeat: stretch; }
+.crystal-world .cw-input textarea { color: var(--foreground); }
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .crystal-world { --cw-rim: 24px; }
+  .cw-grid { grid-template-columns: minmax(176px, 21%) minmax(0, 1fr) minmax(176px, 21%); grid-template-rows: auto repeat(3, minmax(0, 1fr)); gap: 10px 14px; }
+  .cw-head { grid-column: 1 / -1; min-height: 76px; }
+  .cw-hand { width: 66px; height: 60px; }
+  .cw-crown { height: 72px; }
+  .cw-title-words h1 { font-size: 24px; }
+  .cw-title-words p { font-size: 11px; }
+  .cw-jewels { display: contents; }
+  .cw-jewel { flex: none; width: min(100%, 300px); height: auto; align-self: center; justify-self: center; }
+  .cw-jewel-label { font-size: 15px; bottom: 14%; }
+  .cw-jewel:nth-child(1) { grid-column: 1; grid-row: 2; }
+  .cw-jewel:nth-child(2) { grid-column: 1; grid-row: 3; }
+  .cw-jewel:nth-child(3) { grid-column: 1; grid-row: 4; }
+  .cw-jewel:nth-child(4) { grid-column: 3; grid-row: 2; }
+  .cw-jewel:nth-child(5) { grid-column: 3; grid-row: 3; }
+  .cw-spire { display: block; grid-column: 3; grid-row: 4; width: min(60%, 170px); justify-self: center; align-self: end; pointer-events: none; opacity: .9; }
+  .cw-plate { grid-column: 2; grid-row: 2 / span 3; }
+}
+@media (max-height: 520px) and (min-width: 600px) {
+  .crystal-world { --cw-rim: 16px; }
+  .cw-grid { grid-template-columns: 100px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .cw-head { grid-column: 1 / -1; min-height: 44px; }
+  .cw-crown { height: 40px; }
+  .cw-title-words p { display: none; }
+  .cw-jewels { flex-direction: column; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y proximity; }
+  .cw-jewel { flex: none; width: 92px; }
+  .cw-jewel-label { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .cw-jewel, .cw-jewel img, .cw-hand { transition: none; } .cw-jewel:hover { transform: none; } }
