@@ -11,6 +11,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
+  ArrowLeft,
   ChevronDown,
   Disc3,
   Download,
@@ -22,7 +23,6 @@ import {
   SlidersHorizontal,
   Trash2,
   Waves,
-  X,
   Zap,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -165,7 +165,7 @@ const DEMO_TONE_STEPS = [0, -1, 7, -1, 3, -1, 10, -1, 5, -1, 12, -1, 7, -1, 15, 
 /* ------------------------- the crystal dress ----------------------- */
 
 const CRYSTAL_PANEL =
-  "relative rounded-2xl border bg-gradient-to-b from-white/50 to-white/20 dark:from-white/[0.07] dark:to-white/[0.02] " +
+  "ex-gem relative " +
   "shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_30px_80px_-30px_color-mix(in_srgb,var(--scope-a)_45%,transparent)] " +
   "transition-transform duration-300 [transform:rotateX(4deg)] hover:[transform:rotateX(0deg)] focus-within:[transform:rotateX(0deg)]";
 const CRYSTAL_BORDER: CSSProperties = {
@@ -1737,7 +1737,7 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
             </button>
             {pickerOpen === id && (
               <div
-                className="nice-scroll absolute inset-x-0 z-20 mt-1 max-h-48 overflow-y-auto rounded-xl border bg-background/95 p-1 shadow-xl backdrop-blur-xl"
+                className="nice-scroll absolute inset-x-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-[rgb(232_217_176/.5)] bg-[#1b1033] p-1 shadow-xl"
                 style={CRYSTAL_BORDER}
                 role="listbox"
                 aria-label={t("Your woven tracks")}
@@ -1749,7 +1749,7 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
                     role="option"
                     aria-selected={tr.id === ui.trackId}
                     onClick={() => loadTrack(id, tr)}
-                    className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] hover:bg-foreground/5"
+                    className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-[13px] hover:bg-white/10"
                   >
                     <span className="min-w-0 truncate">{tr.title}</span>
                     <span className="shrink-0 text-[10.5px] text-muted-foreground">
@@ -1902,7 +1902,7 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
                       synced: false,
                     });
                   }}
-                  className="h-8 w-16 rounded-lg border bg-transparent px-2 text-center text-[12px] tabular-nums outline-none focus-glow"
+                  className="ex-field h-11 w-16 text-center text-[13px] tabular-nums outline-none focus-glow"
                   style={CRYSTAL_BORDER}
                   aria-label={t("Deck {id} tempo in BPM", { id: id.toUpperCase() })}
                 />
@@ -1911,7 +1911,7 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
                   onClick={() => cycleLoop(id)}
                   disabled={!playable || isDemo}
                   aria-pressed={ui.loop > 0}
-                  className="btn-chip h-8 px-2.5 text-[11px] disabled:opacity-40"
+                  className="btn-chip h-11 min-w-11 px-3 text-[12px] disabled:opacity-40"
                 >
                   <Repeat className="size-3.5" aria-hidden="true" />
                   {ui.loop > 0 ? `${ui.loop}` : t("Loop")}
@@ -2003,23 +2003,27 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
       aria-modal="true"
       aria-label={t("The Ethermix deck")}
       data-testid="ethermix-deck"
-      className="fixed inset-0 z-[90] flex flex-col bg-[color-mix(in_srgb,var(--background)_88%,transparent)] backdrop-blur-2xl"
+      className="ex-palace fixed inset-0 z-[90] flex flex-col"
     >
       <style>{ETHERMIX_CSS}</style>
 
       {/* ------------------------- the header ------------------------- */}
-      <header
-        className="relative shrink-0 border-b hairline px-4 pb-3 pt-3 sm:px-6"
-        style={{
-          borderColor:
-            "color-mix(in srgb, var(--scope-a) 24%, transparent)",
-        }}
-      >
+      <header className="ex-head relative shrink-0 px-4 pb-3 pt-3 sm:px-6">
         <div
           aria-hidden="true"
           className={cn("absolute inset-x-0 top-0 h-px", PRISM_EDGE)}
         />
         <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center gap-3">
+          <button
+            type="button"
+            data-testid="ethermix-close"
+            onClick={onClose}
+            aria-label={t("Back to the palace")}
+            title={t("Back to the palace")}
+            className="ex-back"
+          >
+            <ArrowLeft className="size-5" aria-hidden="true" />
+          </button>
           <span
             aria-hidden="true"
             className="size-3 shrink-0 rotate-45 bg-[linear-gradient(135deg,rgba(255,255,255,0.9),rgba(168,85,247,0.7),rgba(232,217,176,0.85))] shadow-[0_0_12px_color-mix(in_srgb,var(--scope-a)_60%,transparent)]"
@@ -2037,7 +2041,7 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
                   data-testid="ethermix-recording"
                   href={recResult.url}
                   download={recResult.name}
-                  className="btn-chip flex h-9 items-center gap-1.5 px-3 text-[12px]"
+                  className="btn-chip flex h-11 items-center gap-1.5 px-4 text-[12.5px]"
                   style={{
                     backgroundColor:
                       "color-mix(in srgb, var(--scope-a) 14%, transparent)",
@@ -2051,7 +2055,7 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
                   type="button"
                   onClick={discardRec}
                   aria-label={t("Discard the recording")}
-                  className="btn-chip flex h-9 w-9 items-center justify-center"
+                  className="btn-chip flex h-11 w-11 items-center justify-center"
                 >
                   <Trash2 className="size-4" aria-hidden="true" />
                 </button>
@@ -2062,7 +2066,7 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
                 data-testid="ethermix-rec"
                 onClick={() => (recActive ? stopRec() : startRec())}
                 aria-pressed={recActive}
-                className="btn-chip flex h-9 items-center gap-2 px-3 text-[12px]"
+                className="btn-chip flex h-11 items-center gap-2 px-4 text-[12.5px]"
                 style={
                   recActive
                     ? {
@@ -2085,15 +2089,6 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
                   : t("Record the set")}
               </button>
             )}
-            <button
-              type="button"
-              data-testid="ethermix-close"
-              onClick={onClose}
-              aria-label={t("Close the deck")}
-              className="btn-chip flex h-9 w-9 items-center justify-center"
-            >
-              <X className="size-4" aria-hidden="true" />
-            </button>
           </div>
         </div>
         {anon && (
@@ -2121,7 +2116,7 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
           </div>
 
           {/* the two decks */}
-          <div className="grid items-start gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
             {renderDeck("a")}
             {renderDeck("b")}
           </div>
@@ -2169,7 +2164,7 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
                 aria-pressed={autoPilot}
                 aria-label={t("The auto-pilot — the deck carries the set")}
                 title={t("The auto-pilot — the deck carries the set")}
-                className="btn-chip flex h-9 shrink-0 items-center gap-2 px-3 text-[12px]"
+                className="btn-chip flex h-11 shrink-0 items-center gap-2 px-4 text-[12.5px]"
                 style={
                   autoPilot
                     ? {
@@ -2236,7 +2231,7 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
                     value={synthWave}
                     onChange={(e) => setSynthWave(e.target.value as SynthWave)}
                     aria-label={t("Waveform")}
-                    className="h-9 rounded-lg border bg-transparent px-2 text-[12px] outline-none focus-glow"
+                    className="ex-field h-11 px-3 text-[13px] outline-none focus-glow"
                     style={CRYSTAL_BORDER}
                   >
                     <option value="sine">{t("Sine")}</option>
@@ -2249,7 +2244,7 @@ export function EthermixDeck({ onClose }: { onClose: () => void }) {
                     onClick={() => setSynthDetune((d) => !d)}
                     aria-pressed={synthDetune}
                     className={cn(
-                      "btn-chip h-9 px-3 text-[11.5px]",
+                      "btn-chip h-11 px-4 text-[12px]",
                       !synthDetune && "opacity-55"
                     )}
                   >

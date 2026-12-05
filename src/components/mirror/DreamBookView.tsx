@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type FormEvent,
   type TouchEvent as ReactTouchEvent,
   type UIEvent as ReactUIEvent,
@@ -17,6 +18,8 @@ import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { isPageHidden } from "@/lib/page-lifecycle";
 import PublishToGathering from "@/components/gathering/PublishToGathering";
+import { usePublishActions } from "@/lib/mirror/workspace-actions";
+import { useCrystalKit } from "@/lib/mirror/crystal-context";
 import {
   ArrowLeft,
   AudioLines,
@@ -328,6 +331,8 @@ export function DreamBookView() {
   const language = useMirror((s) => s.language);
   const me = useMirror((s) => s.me);
   const t = useT();
+  /* inside the Books crystal every stage is a native manuscript room (same engine, new body) */
+  const bookCrystal = useCrystalKit() === "books";
 
   const [stage, setStage] = useState<"atelier" | "weaving" | "reading">(
     "atelier"
@@ -2683,6 +2688,27 @@ export function DreamBookView() {
     setStage("atelier");
   };
 
+  /* ---------- the hands the crystal's fragments reach for ----------
+     Each is this room's own existing handler — the shelf button, the Back of the reader,
+     the narration voice, the table of contents. A fragment stands only while its action is
+     real. Nothing here touches the book engine, its jobs, credits or the Guardian. */
+  usePublishActions("books", {
+    library: { run: () => openShelf(), disabled: stage === "weaving" },
+    "create-book": {
+      run: () => {
+        if (shelfOpen) setShelfOpen(false);
+        else if (stage === "reading") backFromReader();
+        else document.querySelector<HTMLElement>('[data-testid="dream-topic-input"]')?.focus();
+      },
+      disabled: stage === "weaving" || pendingOpen,
+    },
+    narration:
+      stage === "reading"
+        ? { run: () => void narrate(), active: narrating, disabled: pages.length === 0 }
+        : null,
+    structure: stage === "reading" && toc.length > 0 ? { run: () => setTocOpen(true) } : null,
+  });
+
   const readPageOf = meta ? Math.min(pageIdx, meta.totalPages) : 0;
   const progress = meta ? Math.min(1, readPageOf / meta.totalPages) : 0;
 
@@ -2713,6 +2739,402 @@ export function DreamBookView() {
   /* the shared ink icon button — the same quiet circle as every chat */
   const inkIconBtn =
     "focus-glow flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-all duration-300 hover:border-foreground/40 hover:text-foreground sm:size-9";
+
+  /* the wide page — shared by the classic atelier and the scriptorium */
+  /* THE ZOOMED PAGE — the input opened wide: a full-room sheet where
+     the thousand words can be seen, changed and arranged with
+     ease. Enter makes a new line here (the sending waits for its
+     button), and the minimize lays everything back into the quiet
+     standing bar, exactly as it was left. */
+  const zoomOverlay = (
+    <AnimatePresence>
+      {zoomOpen && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.985 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.985 }}
+          transition={{ duration: 0.28, ease: "easeOut" }}
+          className={cn("fixed inset-0 z-[80] flex flex-col", bookCrystal ? "bx-zoom" : "bg-background/[0.985] backdrop-blur-md")}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("The zoomed page")}
+          data-testid="dream-zoom-overlay"
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-border/70 px-4 py-3 sm:px-6">
+            <p className="font-[family-name(var(--font-literata))] text-[15px] italic text-foreground/90">
+              {t("The zoomed page")}
+            </p>
+            <div className="flex items-center gap-2.5">
+              <span
+                className={cn(
+                  "mono-label text-[10px] tabular-nums tracking-[0.14em] transition-colors duration-300",
+                  countWords(topicDraft) >= WORD_LIMIT
+                    ? "text-rose-500/90"
+                    : countWords(topicDraft) >= WORD_LIMIT - 40
+                      ? "text-amber-600/90"
+                      : "text-muted-foreground/70"
+                )}
+                data-testid="dream-zoom-wordcount"
+              >
+                {countWords(topicDraft)}/{WORD_LIMIT}
+              </span>
+              <button
+                type="button"
+                onClick={() => setZoomOpen(false)}
+                title={t("Back to the quiet bar")}
+                aria-label={t("Back to the quiet bar")}
+                data-testid="dream-zoom-minimize"
+                className="focus-glow flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-all duration-300 hover:border-foreground/40 hover:text-foreground"
+              >
+                <Minimize2 className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className="mx-auto flex w-full max-w-[880px] flex-1 flex-col overflow-hidden px-4 py-4 sm:px-6">
+            <label htmlFor="dream-zoom-input" className="sr-only">
+              {t("Speak anything — a subject, a wish, a whole world…")}
+            </label>
+            <textarea
+              id="dream-zoom-input"
+              value={topicDraft}
+              onChange={(e) => setTopicDraft(clampWords(e.target.value))}
+              autoFocus
+              placeholder={t(
+                "The page is wide now — write the whole world: its people, its places, how it begins and how it ends…"
+              )}
+              data-testid="dream-zoom-input"
+              className="nice-scroll flex-1 resize-none bg-transparent font-[family-name(var(--font-literata))] text-[16.5px] italic leading-[1.85] text-foreground outline-none placeholder:font-[family-name(var(--font-sans))] placeholder:not-italic placeholder:text-muted-foreground/50"
+            />
+
+            {sketch && (
+              <div className="mt-2 flex items-center gap-2.5 rounded-xl border border-border/80 bg-card/50 px-3 py-2">
+                <span
+                  aria-hidden="true"
+                  className="size-10 shrink-0 rounded-lg border border-border/70 bg-cover bg-center"
+                  style={{ backgroundImage: `url(${sketch})` }}
+                />
+                <p className="min-w-0 flex-1 font-[family-name(var(--font-literata))] text-[13px] italic text-foreground/80">
+                  {t("The drawing rides with the words — the book will be born from both.")}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSketch(null);
+                    setSketchMeta(null);
+                    sketchRef.current = null;
+                    sketchMetaRef.current = null;
+                  }}
+                  aria-label={t("Let the drawing go")}
+                  title={t("Let the drawing go")}
+                  className="focus-glow flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+
+            <div className="mt-3 flex items-center justify-between gap-3 border-t border-border/60 pt-3">
+              <p className="hidden text-[12px] italic text-muted-foreground/80 sm:block">
+                {t("Enter makes a new line — the sending waits for its button.")}
+              </p>
+              <button
+                type="submit"
+                form="dream-composer-form"
+                disabled={(!topicDraft.trim() && !sketch) || undefined}
+                data-testid="dream-zoom-send"
+                className="akashic-btn focus-glow ml-auto flex h-10 items-center gap-2 rounded-full px-6 text-[14px] font-medium disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <Waves className="size-4" aria-hidden="true" />
+                {t("Channel the book")}
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
+  /* ================================================================ */
+  /*  THE SCRIPTORIUM — the atelier as a living illuminated leaf.       */
+  /*  Same state, same handlers, same test-ids; a new body: an          */
+  /*  illuminated initial, one question set large, a vellum to write    */
+  /*  on, the two veins as seals, the binding folded in a drawer and    */
+  /*  the whole ask carried by one gem. No form chrome, no header bar.  */
+  /* ================================================================ */
+  const atelierCrystal = (
+    <>
+    <div className="bx-root" data-crystal-room="books" data-stage="atelier">
+      <div className="bx-scroll nice-scroll">
+        <div className="bx-leaf">
+          <header className="bx-illum">
+            <span className="bx-initial" aria-hidden="true">❧</span>
+            <p className="bx-kicker">{t("Dream Book")}</p>
+          </header>
+
+          <form id="dream-composer-form" onSubmit={channelBook} data-testid="dream-composer" className="bx-script">
+            <label htmlFor="dream-topic" className="bx-ask">
+              {t("What would you like to create?")}
+            </label>
+            <div className="bx-vellum">
+              <textarea
+                id="dream-topic"
+                value={topicDraft}
+                onChange={(e) => setTopicDraft(clampWords(e.target.value))}
+                rows={5}
+                placeholder={t("Describe your book naturally — a subject, a wish, a whole world…")}
+                data-testid="dream-topic-input"
+                className="bx-text nice-scroll"
+              />
+              <div className="bx-margin">
+                <button
+                  type="button"
+                  onClick={() => setDrawOpen((s) => !s)}
+                  aria-pressed={drawOpen}
+                  aria-expanded={drawOpen}
+                  title={t("Draw the book into existence")}
+                  data-testid="dream-draw-toggle"
+                  className="rm-pill"
+                >
+                  <PenTool className="size-4" aria-hidden="true" />
+                  {t("Draw")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoomOpen(true)}
+                  title={t("Open the page wide")}
+                  aria-label={t("Open the page wide")}
+                  data-testid="dream-zoom-open"
+                  className="rm-pill rm-pill--icon"
+                >
+                  <Maximize2 className="size-4" aria-hidden="true" />
+                </button>
+                {sketch && (
+                  <span className="bx-sketch-chip" data-testid="dream-sketch-chip" title={t("A drawing rides with the words")}>
+                    <span aria-hidden="true" className="bx-sketch-chip__img" style={{ backgroundImage: `url(${sketch})` }} />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSketch(null);
+                        setSketchMeta(null);
+                        sketchRef.current = null;
+                        sketchMetaRef.current = null;
+                      }}
+                      aria-label={t("Let the drawing go")}
+                      title={t("Let the drawing go")}
+                      data-testid="dream-sketch-remove"
+                      className="bx-sketch-chip__x"
+                    >
+                      <X className="size-4" aria-hidden="true" />
+                    </button>
+                  </span>
+                )}
+                <span
+                  className="bx-count"
+                  data-level={countWords(topicDraft) >= WORD_LIMIT ? "limit" : countWords(topicDraft) >= WORD_LIMIT - 40 ? "near" : "ok"}
+                  data-testid="dream-wordcount-input"
+                >
+                  {countWords(topicDraft)}/{WORD_LIMIT}
+                </span>
+              </div>
+            </div>
+            <AnimatePresence initial={false}>
+              {drawOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.32, ease: "easeOut" }}
+                  className="overflow-hidden"
+                >
+                  <div className="bx-sketch nice-scroll" data-testid="dream-sketch-zone">
+                    <SketchPad
+                      onDone={(dataUrl, meta) => {
+                        sketchRef.current = dataUrl;
+                        sketchMetaRef.current = meta;
+                        setSketch(dataUrl);
+                        setSketchMeta(meta);
+                        setDrawOpen(false);
+                      }}
+                      onCancel={() => setDrawOpen(false)}
+                    />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            {sketchSubjects.length > 0 && (
+              <div className="bx-seen" data-testid="dream-perception">
+                <Sparkles className="size-4 shrink-0" aria-hidden="true" />
+                <span className="bx-seen__lead">{t("We saw in your drawing:")}</span>
+                {sketchSubjects.map((s, i) => (
+                  <span key={`${i}-${s}`} className="bx-seen__tag">{s}</span>
+                ))}
+              </div>
+            )}
+          </form>
+
+          {/* the two veins — two seals pressed into the leaf */}
+          <div className="bx-veins" role="radiogroup" aria-label={t("The vein of the book")} data-testid="dream-vein">
+            {(
+              [
+                { id: "ephemeral" as const, glyph: "☾", label: t("The Eternal Dreamer"), hint: t("Metaphysical · mystique — omens, symbols and the invisible breathing through the tale") },
+                { id: "ground" as const, glyph: "❧", label: t("Ground"), hint: t("A normal book — grounded people, real places, cause and consequence you can touch") },
+              ]
+            ).map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                role="radio"
+                aria-checked={vein === v.id}
+                onClick={() => setVein(v.id)}
+                data-testid={`dream-vein-${v.id}`}
+                title={v.hint}
+                aria-label={`${v.label} — ${v.hint}`}
+                className="rm-pill"
+              >
+                <span aria-hidden="true">{v.glyph}</span>
+                {chipFace(v.label)}
+              </button>
+            ))}
+          </div>
+
+          {/* the binding — the secondary shapes of the book, folded in one drawer */}
+          <button
+            type="button"
+            onClick={() => setAdvancedOpen((v) => !v)}
+            aria-expanded={advancedOpen}
+            data-testid="dream-advanced-toggle"
+            className="rm-pill bx-binding-toggle"
+          >
+            {t("Advanced options")}
+            <ChevronsUpDown className={cn("size-4 transition-transform duration-300", advancedOpen && "rotate-180")} aria-hidden="true" />
+          </button>
+          <AnimatePresence initial={false}>
+            {advancedOpen && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.32, ease: "easeOut" }}
+                className="overflow-hidden"
+              >
+                <div className="bx-binding">
+                  <ShapeRow crystal label={t("The reader")} options={READERS} active={age} onPick={(id) => choose("reader", id)} testIdPrefix="dream-reader" />
+                  <ShapeRow crystal label={t("The tale")} options={TALES} active={tale} onPick={(id) => choose("tale", id)} testIdPrefix="tale-option" />
+                  <ShapeRow crystal label={t("The book")} options={VOLUMES} active={volume} onPick={(id) => choose("volume", id)} testIdPrefix="dream-volume" />
+
+                  <div className="bx-gems" data-testid="dream-depth-bar">
+                    <p className="bx-label">{t("The depth of the telling")}</p>
+                    <div className="bx-gems__row">
+                      {BOOK_DEPTHS.map((lv, i) => (
+                        <button
+                          key={lv.id}
+                          type="button"
+                          onClick={() => choose("level", lv.id)}
+                          aria-pressed={level === lv.id}
+                          aria-label={`${t(lv.label)} — depth ${lv.numeral}`}
+                          data-testid={`dream-depth-${lv.id}`}
+                          title={t(lv.label)}
+                          className="bx-gem-step"
+                          style={{ "--i": i } as CSSProperties}
+                        >
+                          {lv.numeral}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="bx-gems__name" aria-live="polite">
+                      {levelMeta && (
+                        <span data-testid="dream-depth-name">{levelMeta.numeral} · {t(levelMeta.label)}</span>
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="bx-pages" data-testid="dream-pages">
+                    <div className="bx-pages__head">
+                      <p className="bx-label">{t("The pages")}</p>
+                      <p className="bx-pages__value" data-testid="dream-pages-value">
+                        {pageCount > 0 ? t("{n} pages", { n: pageCount }) : t("the loom chooses")}
+                      </p>
+                    </div>
+                    <div className="bx-pages__row">
+                      <input
+                        type="range"
+                        min={20}
+                        max={300}
+                        step={20}
+                        value={pageCount > 0 ? pageCount : 20}
+                        onChange={(e) => setPageCount(Number(e.target.value))}
+                        aria-label={t("The pages")}
+                        data-testid="dream-pages-range"
+                        className="bx-range"
+                      />
+                      {pageCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setPageCount(0)}
+                          aria-label={t("Let the loom choose the length")}
+                          title={t("Let the loom choose the length")}
+                          className="rm-pill rm-pill--icon"
+                        >
+                          <X className="size-4" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {pricingEnforced && estimate && (
+            <div className="bx-ledger" data-testid="dream-estimate">
+              <p className="bx-ledger__line">
+                <Sparkles className="size-4" aria-hidden="true" />
+                <span className="bx-ledger__main">
+                  {estimate.creditsMin === estimate.creditsMax
+                    ? t("≈ {n} credits", { n: estimate.creditsMin })
+                    : t("≈ {min}–{max} credits", { min: estimate.creditsMin, max: estimate.creditsMax })}
+                </span>
+                <span>
+                  {estimate.pagesMin === estimate.pagesMax
+                    ? t("{pages} pages · depth {depth}", { pages: estimate.pagesMin, depth: estimate.depthKey })
+                    : t("{min}–{max} pages · depth {depth}", { min: estimate.pagesMin, max: estimate.pagesMax, depth: estimate.depthKey })}
+                </span>
+                {typeof spendable === "number" && (
+                  <span className={cn("bx-ledger__purse", spendable < estimate.creditsMin && "bx-ledger__purse--short")}>
+                    {t("Your purse: {n} credits", { n: spendable })}
+                  </span>
+                )}
+              </p>
+              <p className="bx-ledger__note">
+                {t("Weighed page by page as the loom weaves — pause or let it rest anytime, and the unwoven pages never leave your purse.")}
+              </p>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => channelBook()}
+            disabled={(!topicDraft.trim() && !sketch) || undefined}
+            data-testid="dream-channel-send"
+            className="bx-create"
+          >
+            <Feather className="size-5" aria-hidden="true" />
+            <span>{t("Create book")}</span>
+            {pricingEnforced && estimate && (
+              <span className="bx-create__cost">
+                {estimate.creditsMin === estimate.creditsMax
+                  ? `· ${t("≈ {n} credits", { n: estimate.creditsMin })}`
+                  : `· ${t("≈ {min}–{max} credits", { min: estimate.creditsMin, max: estimate.creditsMax })}`}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+    {zoomOverlay}
+    </>
+  );
 
   /* ================================================================ */
   /*  THE ATELIER                                                      */
@@ -2809,6 +3231,7 @@ export function DreamBookView() {
               draw atelier and the wide page rest inside the field;
               the advanced shapes fold away beneath it. */}
           <form
+            id="dream-composer-form"
             onSubmit={channelBook}
             data-testid="dream-composer"
             className="mt-4 rounded-2xl border px-4 py-4"
@@ -3289,117 +3712,7 @@ export function DreamBookView() {
 
     </div>
 
-    {/* THE ZOOMED PAGE — the input opened wide: a full-room sheet where
-        the thousand words can be seen, changed and arranged with
-        ease. Enter makes a new line here (the sending waits for its
-        button), and the minimize lays everything back into the quiet
-        standing bar, exactly as it was left. */}
-    <AnimatePresence>
-      {zoomOpen && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.985 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.985 }}
-          transition={{ duration: 0.28, ease: "easeOut" }}
-          className="fixed inset-0 z-[80] flex flex-col bg-background/[0.985] backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("The zoomed page")}
-          data-testid="dream-zoom-overlay"
-        >
-          <div className="flex items-center justify-between gap-3 border-b border-border/70 px-4 py-3 sm:px-6">
-            <p className="font-[family-name(var(--font-literata))] text-[15px] italic text-foreground/90">
-              {t("The zoomed page")}
-            </p>
-            <div className="flex items-center gap-2.5">
-              <span
-                className={cn(
-                  "mono-label text-[10px] tabular-nums tracking-[0.14em] transition-colors duration-300",
-                  countWords(topicDraft) >= WORD_LIMIT
-                    ? "text-rose-500/90"
-                    : countWords(topicDraft) >= WORD_LIMIT - 40
-                      ? "text-amber-600/90"
-                      : "text-muted-foreground/70"
-                )}
-                data-testid="dream-zoom-wordcount"
-              >
-                {countWords(topicDraft)}/{WORD_LIMIT}
-              </span>
-              <button
-                type="button"
-                onClick={() => setZoomOpen(false)}
-                title={t("Back to the quiet bar")}
-                aria-label={t("Back to the quiet bar")}
-                data-testid="dream-zoom-minimize"
-                className="focus-glow flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-all duration-300 hover:border-foreground/40 hover:text-foreground"
-              >
-                <Minimize2 className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div className="mx-auto flex w-full max-w-[880px] flex-1 flex-col overflow-hidden px-4 py-4 sm:px-6">
-            <label htmlFor="dream-zoom-input" className="sr-only">
-              {t("Speak anything — a subject, a wish, a whole world…")}
-            </label>
-            <textarea
-              id="dream-zoom-input"
-              value={topicDraft}
-              onChange={(e) => setTopicDraft(clampWords(e.target.value))}
-              autoFocus
-              placeholder={t(
-                "The page is wide now — write the whole world: its people, its places, how it begins and how it ends…"
-              )}
-              data-testid="dream-zoom-input"
-              className="nice-scroll flex-1 resize-none bg-transparent font-[family-name(var(--font-literata))] text-[16.5px] italic leading-[1.85] text-foreground outline-none placeholder:font-[family-name(var(--font-sans))] placeholder:not-italic placeholder:text-muted-foreground/50"
-            />
-
-            {sketch && (
-              <div className="mt-2 flex items-center gap-2.5 rounded-xl border border-border/80 bg-card/50 px-3 py-2">
-                <span
-                  aria-hidden="true"
-                  className="size-10 shrink-0 rounded-lg border border-border/70 bg-cover bg-center"
-                  style={{ backgroundImage: `url(${sketch})` }}
-                />
-                <p className="min-w-0 flex-1 font-[family-name(var(--font-literata))] text-[13px] italic text-foreground/80">
-                  {t("The drawing rides with the words — the book will be born from both.")}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSketch(null);
-                    setSketchMeta(null);
-                    sketchRef.current = null;
-                    sketchMetaRef.current = null;
-                  }}
-                  aria-label={t("Let the drawing go")}
-                  title={t("Let the drawing go")}
-                  className="focus-glow flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  <X className="size-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            )}
-
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-border/60 pt-3">
-              <p className="hidden text-[12px] italic text-muted-foreground/80 sm:block">
-                {t("Enter makes a new line — the sending waits for its button.")}
-              </p>
-              <button
-                type="submit"
-                form="dream-composer-form"
-                disabled={(!topicDraft.trim() && !sketch) || undefined}
-                data-testid="dream-zoom-send"
-                className="akashic-btn focus-glow ml-auto flex h-10 items-center gap-2 rounded-full px-6 text-[14px] font-medium disabled:cursor-not-allowed disabled:opacity-35"
-              >
-                <Waves className="size-4" aria-hidden="true" />
-                {t("Channel the book")}
-              </button>
-            </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    {zoomOverlay}
     </>
   );
 
@@ -3408,7 +3721,13 @@ export function DreamBookView() {
   /* ================================================================ */
 
   const weaving = (
-    <div className="relative flex h-full flex-col items-center justify-center overflow-hidden bg-background px-6 text-foreground">
+    <div
+      className={cn(
+        "relative flex h-full flex-col items-center justify-center overflow-hidden px-6 text-foreground",
+        bookCrystal ? "bx-root bx-loom" : "bg-background"
+      )}
+      {...(bookCrystal ? { "data-crystal-room": "books", "data-stage": "weaving" } : {})}
+    >
       {/* THE X OF THE CHANNELING — one press asks, a second confirms:
           the weaving is never ended by a stray touch. Confirmed, the
           loom rests and the atelier receives the visitor back; the
@@ -3421,9 +3740,14 @@ export function DreamBookView() {
           title={t("Cancel the channeling")}
           data-testid="dream-weaving-cancel"
           disabled={cancelArmed}
-          className="focus-glow absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-all duration-300 hover:border-foreground/40 hover:text-foreground disabled:opacity-40 sm:right-6"
+          className={
+            bookCrystal
+              ? "rm-pill bx-loom__cancel"
+              : "focus-glow absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-all duration-300 hover:border-foreground/40 hover:text-foreground disabled:opacity-40 sm:right-6"
+          }
         >
           <X className="size-4" aria-hidden="true" />
+          {bookCrystal && <span>{t("Cancel the channeling")}</span>}
         </button>
       )}
       {/* the confirmation — small, honest, unhurried (portaled so the
@@ -3525,7 +3849,10 @@ export function DreamBookView() {
                 watching the book come into being breath by breath */}
             {weaveInk && (
               <div
-                className="nice-scroll mt-7 max-h-[40vh] w-full max-w-[620px] overflow-y-auto rounded-2xl border hairline px-5 py-4"
+                className={cn(
+                  "nice-scroll mt-7 max-h-[40vh] w-full max-w-[620px] overflow-y-auto px-5 py-4",
+                  bookCrystal ? "bx-vellum bx-vellum--ink" : "rounded-2xl border hairline"
+                )}
                 data-testid="dream-weave-ink"
               >
                 <p className="ink-hand whitespace-pre-wrap text-left text-[14.5px] leading-[1.9] text-foreground/88">
@@ -3645,11 +3972,16 @@ export function DreamBookView() {
   const reader = (
     <div
       data-tone={tone}
-      className="dream-reader relative flex h-full flex-col overflow-hidden bg-background text-foreground"
+      className={cn(
+        "dream-reader relative flex h-full flex-col overflow-hidden text-foreground",
+        bookCrystal ? "bx-root" : "bg-background"
+      )}
+      {...(bookCrystal ? { "data-crystal-room": "books", "data-stage": "reading" } : {})}
     >
       <header
         className={cn(
-          "relative z-20 shrink-0 overflow-hidden px-3 transition-all duration-500 sm:px-5",
+          bookCrystal ? "bx-runhead" : "px-3 sm:px-5",
+          "relative z-20 shrink-0 overflow-hidden transition-all duration-500",
           immersed
             ? "pointer-events-none max-h-0 -translate-y-5 opacity-0"
             : "max-h-44 translate-y-0 pt-[max(0.75rem,env(safe-area-inset-top))] opacity-100"
@@ -3659,18 +3991,27 @@ export function DreamBookView() {
             the close hand and the reading's own instruments. Every
             other action lives inside the More menu — the page alone
             fills the room. */}
-        <div className="flex items-center gap-1.5 pb-1 sm:gap-2">
+        <div className={cn("flex items-center gap-1.5 pb-1 sm:gap-2", bookCrystal && "bx-runhead__row")}>
           <button
             type="button"
             onClick={exitTheBook}
             aria-label={t("Close the book")}
             title={t("Close the book")}
             data-testid="dream-reader-close"
-            className={inkIconBtn}
+            className={cn(inkIconBtn, bookCrystal && "cs-dup")}
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
           </button>
-          <h1 className="ink-hand min-w-0 flex-1 truncate text-center text-[15px] text-foreground/85 sm:text-[17px]">
+          {bookCrystal && (
+            <span aria-hidden="true" className="bx-runhead__orn">❧</span>
+          )}
+          <h1
+            className={
+              bookCrystal
+                ? "bx-runhead__title"
+                : "ink-hand min-w-0 flex-1 truncate text-center text-[15px] text-foreground/85 sm:text-[17px]"
+            }
+          >
             {meta?.title ?? ""}
           </h1>
           {/* THE NARRATION SHORTCUT — one quiet icon; the compact
@@ -3683,6 +4024,7 @@ export function DreamBookView() {
             data-testid="dream-narrate"
             className={cn(
               inkIconBtn,
+              bookCrystal && "cs-dup",
               (narrating || narrLoading) &&
                 "border-transparent bg-foreground text-background hover:opacity-90"
             )}
@@ -3705,12 +4047,13 @@ export function DreamBookView() {
                 aria-label={t("More options")}
                 title={t("More options")}
                 data-testid="dream-more"
-                className={inkIconBtn}
+                className={bookCrystal ? "rm-pill bx-more" : inkIconBtn}
               >
                 <MoreVertical className="size-4" aria-hidden="true" />
+                {bookCrystal && <span>{t("More options")}</span>}
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64" data-testid="dream-more-menu">
+            <DropdownMenuContent align="end" className={cn("w-64", bookCrystal && "bx-menu")} data-testid="dream-more-menu">
               <DropdownMenuItem
                 onClick={() => { setMoreOpen(false); setDetailsOpen(true); }}
                 data-testid="dream-menu-details"
@@ -3874,7 +4217,7 @@ export function DreamBookView() {
         {wholeMode ? (
           /* THE WHOLE BOOK — the title leaf, every woven page and the
              seal of closing in one quiet column */
-          <div className={cn("mx-auto w-full px-3 pb-24 pt-3 sm:px-8", focusRead ? "max-w-[920px]" : "max-w-[700px]")}>
+          <div className={cn("mx-auto w-full px-3 pb-24 pt-3 sm:px-8", focusRead ? "max-w-[920px]" : bookCrystal ? "max-w-[820px]" : "max-w-[700px]")}>
             <div
               className="dream-page dream-page-single mb-7 flex flex-col items-center px-6 py-12 text-center sm:px-12"
               data-testid="dream-whole-title"
@@ -4009,8 +4352,8 @@ export function DreamBookView() {
             </div>
           </div>
         ) : (
-          <div className={cn("mx-auto flex h-full w-full items-stretch justify-center px-3 pb-7 pt-3 sm:px-8 sm:pb-9", focusRead ? "max-w-[1100px]" : "max-w-[760px]")}>
-          <div className={cn("relative flex min-h-full w-full flex-col", focusRead ? "max-w-[880px]" : "max-w-[640px]")}>
+          <div className={cn("mx-auto flex h-full w-full items-stretch justify-center px-3 pb-7 pt-3 sm:px-8 sm:pb-9", focusRead || bookCrystal ? "max-w-[1100px]" : "max-w-[760px]")}>
+          <div className={cn("relative flex min-h-full w-full flex-col", focusRead ? "max-w-[880px]" : bookCrystal ? "max-w-[800px]" : "max-w-[640px]")}>
             {/* the slide buttons — desktop (the previous one rests while
                 the reading is immersed — only the next page remains) */}
             {canPrev && !immersed && (
@@ -4469,7 +4812,7 @@ export function DreamBookView() {
           className="relative z-20 shrink-0 px-4 pt-1.5"
           data-testid="dream-gen-status"
         >
-          <div className="mx-auto flex w-full max-w-[760px] flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-border/70 bg-card/50 px-3 py-1.5">
+          <div className={cn("mx-auto flex w-full max-w-[760px] flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full border border-border/70 bg-card/50 px-3 py-1.5", bookCrystal && "bx-genstrip")}>
             <span className="flex shrink-0 items-center gap-1.5">
               {loomMode === "paused" ? (
                 <Pause className="size-3.5 text-muted-foreground" aria-hidden="true" />
@@ -4553,6 +4896,7 @@ export function DreamBookView() {
       {!wholeMode && (
       <footer
         className={cn(
+          bookCrystal && "bx-foot",
           "relative z-20 shrink-0 overflow-hidden px-4 transition-all duration-500",
           immersed
             ? "pointer-events-none max-h-0 translate-y-5 pb-0 pt-0 opacity-0"
@@ -4633,7 +4977,7 @@ export function DreamBookView() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
             data-testid="dream-whole-overlay"
-            className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-[color-mix(in_srgb,var(--background)_94%,transparent)] px-6 backdrop-blur-[3px]"
+            className={cn("absolute inset-0 z-40 flex flex-col items-center justify-center bg-[color-mix(in_srgb,var(--background)_94%,transparent)] px-6 backdrop-blur-[3px]", bookCrystal && "bx-veil")}
             role="status"
             aria-live="polite"
           >
@@ -4646,7 +4990,7 @@ export function DreamBookView() {
               aria-label={t("Let the loom rest")}
               title={t("Let the loom rest")}
               data-testid="dream-whole-cancel"
-              className="focus-glow absolute right-4 top-4 flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-all duration-300 hover:border-foreground/40 hover:text-foreground sm:right-6 sm:top-6"
+              className="focus-glow absolute right-4 top-4 flex size-11 items-center justify-center rounded-full border border-border text-muted-foreground transition-all duration-300 hover:border-foreground/40 hover:text-foreground sm:right-6 sm:top-6"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
@@ -5082,7 +5426,10 @@ export function DreamBookView() {
   const shelfRow = (v: ShelfVolume, local: boolean) => (
     <div
       key={`${local ? "local" : "lib"}-${v.bookId}-${v.savedAt}`}
-      className="flex items-stretch gap-3 rounded-xl border border-border/80 bg-card/40 p-3"
+      className={cn(
+        "flex items-stretch gap-3",
+        bookCrystal ? "bx-volume" : "rounded-xl border border-border/80 bg-card/40 p-3"
+      )}
       data-testid={local ? "shelf-volume-local" : "shelf-volume-library"}
     >
       {/* THE COVER-LED CARD — a fixed-ratio cover leads every card
@@ -5137,6 +5484,70 @@ export function DreamBookView() {
           >
             <Feather className="size-3" aria-hidden="true" />
             {v.ended ? t("Read again") : t("Continue the story")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  /* THE STACKS — inside the Books crystal the kept volumes are not a modal: the library
+     opens as the room itself (same shelf data, same continue / forget hands). */
+  const libraryCrystal = (
+    <div className="bx-root" data-crystal-room="books" data-stage="library">
+      <div className="bx-scroll nice-scroll">
+        <div className="bx-leaf bx-leaf--stacks">
+          <header className="bx-illum">
+            <span className="bx-initial" aria-hidden="true">❦</span>
+            <h2 className="bx-ask">{t("The kept volumes")}</h2>
+            <p className="bx-note">
+              {t("Every volume you weave is kept here — on this device, and in your library when you are signed in.")}
+            </p>
+          </header>
+          <div className="bx-stacks">
+            {shelfLoading && libraryVolumes === null ? (
+              <div aria-busy="true" aria-live="polite" className="bx-stacks__grid">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="bx-volume">
+                    <Skeleton className="aspect-[3/4] w-20 shrink-0 rounded-lg sm:w-24" />
+                    <div className="min-w-0 flex-1">
+                      <Skeleton className="h-3.5 w-2/5" />
+                      <Skeleton className="mt-2 h-3 w-4/5" />
+                      <Skeleton className="mt-1.5 h-2.5 w-1/3" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <>
+                {localShelf.length > 0 && (
+                  <section>
+                    <p className="bx-label">{t("On this device")}</p>
+                    <div className="bx-stacks__grid" data-testid="shelf-local-list">
+                      {localShelf.map((v) => shelfRow(v, true))}
+                    </div>
+                  </section>
+                )}
+                {libraryVolumes !== null && libraryVolumes.length > 0 && (
+                  <section>
+                    <p className="bx-label">{t("In your library")}</p>
+                    <div className="bx-stacks__grid" data-testid="shelf-library-list">
+                      {libraryVolumes
+                        .filter((v) => !localShelf.some((l) => l.bookId && l.bookId === v.bookId))
+                        .map((v) => shelfRow(v, false))}
+                    </div>
+                  </section>
+                )}
+                {localShelf.length === 0 && (libraryVolumes === null || libraryVolumes.length === 0) && (
+                  <p className="bx-note" data-testid="shelf-empty">
+                    {t("The shelf rests empty — your first volume will keep itself here.")}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+          <button type="button" onClick={() => setShelfOpen(false)} data-testid="shelf-close" className="rm-pill bx-stacks__back">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            {t("Back")}
           </button>
         </div>
       </div>
@@ -5239,11 +5650,19 @@ export function DreamBookView() {
     />
   );
 
+  /* in the Books crystal the library is a room of its own, standing where the stage stood */
+  if (bookCrystal && shelfOpen)
+    return (
+      <>
+        {libraryCrystal}
+        {publishPanel}
+      </>
+    );
   if (stage === "weaving")
     return (
       <>
         {weaving}
-        {shelfPanel}
+        {bookCrystal ? null : shelfPanel}
         {publishPanel}
       </>
     );
@@ -5251,14 +5670,14 @@ export function DreamBookView() {
     return (
       <>
         {reader}
-        {shelfPanel}
+        {bookCrystal ? null : shelfPanel}
         {publishPanel}
       </>
     );
   return (
     <>
-      {atelier}
-      {shelfPanel}
+      {bookCrystal ? atelierCrystal : atelier}
+      {bookCrystal ? null : shelfPanel}
       {publishPanel}
     </>
   );
@@ -5390,20 +5809,22 @@ function ShapeRow({
   active,
   onPick,
   testIdPrefix,
+  crystal = false,
 }: {
   label: string;
   options: { id: string; label: string }[];
   active: string;
   onPick: (id: string) => void;
   testIdPrefix: string;
+  crystal?: boolean;
 }) {
   const t = useT();
   return (
-    <div role="group" aria-label={label}>
-      <p className="mono-label mb-1.5 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+    <div role="group" aria-label={label} className={crystal ? "bx-shape" : undefined}>
+      <p className={crystal ? "bx-label" : "mono-label mb-1.5 text-[10px] uppercase tracking-[0.2em] text-muted-foreground"}>
         {label}
       </p>
-      <div className="flex flex-wrap gap-1.5">
+      <div className={crystal ? "bx-shape__row" : "flex flex-wrap gap-1.5"}>
         {options.map((o) => {
           const isActive = o.id === active;
           return (
@@ -5415,10 +5836,11 @@ function ShapeRow({
               aria-label={t(o.label)}
               title={t(o.label)}
               data-testid={`${testIdPrefix}-${o.id}`}
-              className={cn(
-                "btn-chip h-7 text-[12px]",
-                isActive && "btn-chip-active"
-              )}
+              className={
+                crystal
+                  ? "rm-chip"
+                  : cn("btn-chip h-7 text-[12px]", isActive && "btn-chip-active")
+              }
             >
               {t(chipFace(o.label))}
             </button>

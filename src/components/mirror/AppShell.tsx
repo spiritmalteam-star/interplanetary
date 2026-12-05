@@ -394,7 +394,12 @@ function AppShellViews({
     <div
       className={`relative h-[var(--app-h,var(--vh-safe))] overflow-hidden ${workspaceZoomed ? "" : FRAME_LIFT}`}
       data-zoomed-sky={workspaceZoomed || undefined}
+      data-chamber="true"
     >
+      {/* the chat's own layers (backdrop, stars, canopy, reply branches) are one box-less group,
+          so a crystal room that stands over the chat can lay the whole chat down at once
+          (see [data-chat-layer] in globals.css) — no layout of its own */}
+      <div className="contents" data-chat-layer="true">
       <CosmicBackdrop />
       <StarField />
       <BranchCanopy
@@ -461,6 +466,7 @@ function AppShellViews({
           onPick={() => {}}
         />
       )}
+      </div>
 
       {/* THE WORKSPACE — the tools' own room: every open tool stands
           as a tab over the chat at the chat's own exact size; the chat

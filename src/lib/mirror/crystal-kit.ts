@@ -10,7 +10,7 @@ export const KIT_BASE = "/crystal-kit";
 
 export type KitId =
   | "mirror" | "hyperx" | "manifest" | "scopes" | "akashic" | "books" | "codex"
-  | "indream" | "aether-music" | "gathering" | "invent" | "my-space" | "quantum";
+  | "indream" | "aether-music" | "gathering" | "invent" | "my-space" | "quantum" | "interplanetary";
 
 export interface KitTool {
   n: number;
@@ -25,6 +25,8 @@ export interface KitTool {
 export interface Kit {
   name: string;
   accent: string;
+  /** the category's own deep background colour: it fills the whole crystal around the reading plate */
+  outer: string;
   theme: string;
   plate: string;
   layout: "conversation" | "canvas" | "reader";
@@ -32,11 +34,16 @@ export interface Kit {
   input: { w: number; h: number; widths: number[] };
   overlay: { w: number; h: number };
   tools: KitTool[];
+  /** the tools are finished jewels (art is the piece itself; a tool is an action on the open workplace) */
+  art?: boolean;
+  /** how its jewels interlock with the working plate (art kits): a sanctuary, a library spine, a studio band */
+  arrange?: "flank" | "spine" | "band" | "orbit" | "lab" | "gallery" | "compass";
 }
 
 export const KITS: Record<KitId, Kit> = {
   "hyperx": {
     name: "HyperX",
+    outer: "#2a2250",
     accent: "#d5a7ff",
     theme: "amethyst gold",
     plate: "Transmission",
@@ -55,10 +62,12 @@ export const KITS: Record<KitId, Kit> = {
   },
   "manifest": {
     name: "Manifest",
+    outer: "#2b2a4d",
     accent: "#ffd28c",
     theme: "amber emerald",
     plate: "Intention and choices",
     layout: "canvas",
+    arrange: "compass",
     crown: { w: 497, h: 256, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 507, h: 543 },
@@ -71,6 +80,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "mirror": {
     name: "Mirror",
+    outer: "#3a2a52",
     accent: "#bfa2ff",
     theme: "violet pearl",
     plate: "Conversation",
@@ -88,6 +98,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "scopes": {
     name: "Scopes",
+    outer: "#1f2a4a",
     accent: "#8ec9ff",
     theme: "celestial blue",
     plate: "Perspective studio",
@@ -104,6 +115,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "akashic": {
     name: "Akashic",
+    outer: "#302541",
     accent: "#f0d9bd",
     theme: "luminous ivory",
     plate: "Reflection and journal",
@@ -111,15 +123,18 @@ export const KITS: Record<KitId, Kit> = {
     crown: { w: 512, h: 255, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 507, h: 543 },
+    art: true,
+    arrange: "flank",
     tools: [
-      { n: 1, id: "reflect", label: "Reflection", summary: "Explore a symbolic question", w: 689, h: 272, widths: [240, 480] },
-      { n: 2, id: "themes", label: "Themes", summary: "Trace recurring motifs", w: 706, h: 240, widths: [240, 480] },
-      { n: 3, id: "save", label: "Journal", summary: "Save a voluntary personal entry", w: 711, h: 235, widths: [240, 480] },
-      { n: 4, id: "list", label: "Archive", summary: "Review saved entries", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 1, id: "visualize", label: "Visualize", summary: "Receive an image of this record", w: 356, h: 344, widths: [160, 240, 320, 356] },
+      { n: 2, id: "copy", label: "Copy", summary: "Copy this record", w: 356, h: 334, widths: [160, 240, 320, 356] },
+      { n: 3, id: "share", label: "Share", summary: "Share this record", w: 355, h: 344, widths: [160, 240, 320, 355] },
+      { n: 4, id: "listen", label: "Listen", summary: "Hear the Librarian read", w: 354, h: 348, widths: [160, 240, 320, 354] },
     ],
   },
   "books": {
     name: "Books",
+    outer: "#2e1c2c",
     accent: "#ffd798",
     theme: "antique amber",
     plate: "Book studio",
@@ -127,16 +142,20 @@ export const KITS: Record<KitId, Kit> = {
     crown: { w: 506, h: 243, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 529, h: 543 },
+    art: true,
+    arrange: "spine",
     tools: [
-      { n: 1, id: "create", label: "Create book", summary: "Start a durable book project", w: 689, h: 272, widths: [240, 480] },
-      { n: 2, id: "outline", label: "Structure", summary: "Review outline and continuity", w: 706, h: 240, widths: [240, 480] },
-      { n: 3, id: "read", label: "Reader", summary: "Open the paginated reader", w: 711, h: 235, widths: [240, 480] },
-      { n: 4, id: "list", label: "Library", summary: "Find existing books", w: 728, h: 250, widths: [240, 480, 720] },
-      { n: 5, id: "narrate", label: "Narration", summary: "Open available narration", w: 726, h: 232, widths: [240, 480, 720] },
+      { n: 1, id: "reader", label: "Reader", summary: "Read the open book", w: 357, h: 352, widths: [160, 240, 320, 357] },
+      { n: 2, id: "create-book", label: "Create book", summary: "Begin a new book", w: 352, h: 343, widths: [160, 240, 320, 352] },
+      { n: 3, id: "library", label: "Library", summary: "Your books", w: 350, h: 351, widths: [160, 240, 320, 350] },
+      { n: 4, id: "narration", label: "Narration", summary: "Listen to the book", w: 349, h: 347, widths: [160, 240, 320, 349] },
+      { n: 5, id: "structure", label: "Structure", summary: "The book's chapters", w: 706, h: 240, widths: [160, 240, 320, 480, 706] },
+      { n: 6, id: "progress", label: "Progress", summary: "How the book is coming", w: 726, h: 232, widths: [160, 240, 320, 480, 720, 726] },
     ],
   },
   "codex": {
     name: "Codex Exobiologica",
+    outer: "#12342e",
     accent: "#8debc7",
     theme: "emerald sapphire",
     plate: "Species explorer",
@@ -153,23 +172,29 @@ export const KITS: Record<KitId, Kit> = {
     ],
   },
   "indream": {
-    name: "InDream",
+    name: "ArtX · InDream",
+    outer: "#2a2350",
     accent: "#d3b7ff",
-    theme: "moonlit lilac",
-    plate: "Creation canvas",
+    theme: "moonlit lilac gilt",
+    plate: "Atelier",
     layout: "canvas",
     crown: { w: 505, h: 245, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 514, h: 543 },
+    /* the atelier hangs its six windows like framed studies along a picture rail */
+    arrange: "gallery",
     tools: [
-      { n: 1, id: "create", label: "Imagine", summary: "Submit a visual creation request", w: 689, h: 272, widths: [240, 480] },
-      { n: 2, id: "edit", label: "Refine", summary: "Edit a selected creation", w: 706, h: 240, widths: [240, 480] },
-      { n: 3, id: "save", label: "Dream journal", summary: "Record a dream voluntarily", w: 711, h: 235, widths: [240, 480] },
-      { n: 4, id: "list", label: "Gallery", summary: "Open completed visual jobs", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 1, id: "planetary", label: "Planetary canvases", summary: "The palettes, weathers and lights of other worlds", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "inner", label: "Inner gallery", summary: "Your own symbols, dreams and series", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "livinglight", label: "Living light", summary: "Bioluminescence, cymatics, gardens as paintings", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "xenomedia", label: "Impossible media", summary: "Materials that do not exist, and their honest cousins", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 5, id: "multi", label: "Higher forms", summary: "Four-space sculpture and non-Euclidean rooms", w: 726, h: 232, widths: [240, 480, 720] },
+      { n: 6, id: "interdimensional", label: "Thresholds", summary: "Art made across the veil", w: 726, h: 232, widths: [240, 480, 720] },
     ],
   },
   "aether-music": {
     name: "Aether Music",
+    outer: "#301b40",
     accent: "#f2a2ff",
     theme: "orchid rose",
     plate: "Composition studio",
@@ -177,15 +202,19 @@ export const KITS: Record<KitId, Kit> = {
     crown: { w: 506, h: 244, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 500, h: 543 },
+    art: true,
+    arrange: "band",
     tools: [
-      { n: 1, id: "create", label: "Compose", summary: "Describe the composition and submit a creative job", w: 689, h: 272, widths: [240, 480] },
-      { n: 2, id: "arrange", label: "Arrangement", summary: "Develop sections and instrumentation", w: 706, h: 240, widths: [240, 480] },
-      { n: 3, id: "list", label: "Library", summary: "Play or review completed music", w: 711, h: 235, widths: [240, 480] },
-      { n: 4, id: "export", label: "Export", summary: "Download available audio and metadata", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 1, id: "compose", label: "Compose", summary: "Create a new piece", w: 349, h: 348, widths: [160, 240, 320, 349] },
+      { n: 2, id: "studio", label: "Track details", summary: "Look closer at a track", w: 355, h: 344, widths: [160, 240, 320, 355] },
+      { n: 3, id: "library", label: "Library", summary: "Your songs and playlists", w: 357, h: 349, widths: [160, 240, 320, 357] },
+      { n: 4, id: "player", label: "Player", summary: "Play and listen", w: 358, h: 349, widths: [160, 240, 320, 358] },
+      { n: 5, id: "export", label: "Export", summary: "Take a track with you", w: 728, h: 250, widths: [160, 240, 320, 480, 720, 728] },
     ],
   },
   "gathering": {
     name: "Gathering",
+    outer: "#3b2a22",
     accent: "#b9e5a1",
     theme: "garden gold",
     plate: "Co-creation room",
@@ -202,22 +231,49 @@ export const KITS: Record<KitId, Kit> = {
   },
   "invent": {
     name: "Invent",
+    outer: "#14202f",
     accent: "#ffc18a",
-    theme: "gold copper",
-    plate: "Design studio",
+    theme: "copper brass electric blue",
+    plate: "Invention canvas",
     layout: "canvas",
-    crown: { w: 500, h: 247, widths: [240, 480] },
+    crown: { w: 499, h: 241, widths: [240, 480] },
     input: { w: 745, h: 158, widths: [240, 480, 720] },
     overlay: { w: 456, h: 543 },
+    /* a Tesla-inspired laboratory: a wide drafting table and a coil of stations beside it */
+    arrange: "lab",
     tools: [
-      { n: 1, id: "blueprint", label: "Blueprint", summary: "Define the problem and design constraints", w: 689, h: 272, widths: [240, 480] },
-      { n: 2, id: "alternatives", label: "Alternatives", summary: "Compare solution concepts", w: 706, h: 240, widths: [240, 480] },
-      { n: 3, id: "prototype", label: "Prototype", summary: "Create a build specification", w: 711, h: 235, widths: [240, 480] },
-      { n: 4, id: "validation", label: "Validation", summary: "Plan tests and review risks", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 1, id: "bench", label: "The bench", summary: "Think the invention through on the canvas", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "archive", label: "Blueprints", summary: "Every plate you have drawn, to return to", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "instruments", label: "Instruments", summary: "Set a laboratory instrument to work", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "fresh", label: "New idea", summary: "Begin a fresh canvas", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 5, id: "strike", label: "Strike", summary: "Turn the dials and strike the coil", w: 726, h: 232, widths: [240, 480, 720] },
+      { n: 6, id: "publish", label: "Publish", summary: "Carry the finished idea to the hall", w: 726, h: 232, widths: [240, 480, 720] },
+    ],
+  },
+  "interplanetary": {
+    name: "Interplanetary",
+    outer: "#0d1233",
+    accent: "#9fc2ff",
+    theme: "sapphire violet gold",
+    plate: "Observatory",
+    layout: "canvas",
+    crown: { w: 512, h: 245, widths: [240, 480] },
+    input: { w: 745, h: 158, widths: [240, 480, 720] },
+    overlay: { w: 507, h: 543 },
+    /* the observatory's own geometry: the plate stands at the centre like a lens, the six views are bodies on either side of it */
+    arrange: "orbit",
+    tools: [
+      { n: 1, id: "civilizations", label: "Civilizations", summary: "Browse the archive of civilization profiles", w: 689, h: 272, widths: [240, 480] },
+      { n: 2, id: "worlds", label: "Worlds", summary: "Homeworlds and their skies", w: 706, h: 240, widths: [240, 480] },
+      { n: 3, id: "technology", label: "Technology", summary: "Signature technologies, kept apart from real science", w: 711, h: 235, widths: [240, 480] },
+      { n: 4, id: "life", label: "Life", summary: "Native life and daily life", w: 728, h: 250, widths: [240, 480, 720] },
+      { n: 5, id: "systems", label: "Star systems", summary: "Where the profiles sit among the stars", w: 726, h: 232, widths: [240, 480, 720] },
+      { n: 6, id: "discovery", label: "Discovery", summary: "Search, and see what science really knows", w: 726, h: 232, widths: [240, 480, 720] },
     ],
   },
   "my-space": {
     name: "My Space",
+    outer: "#2f2840",
     accent: "#e9d7ff",
     theme: "soft pearl",
     plate: "Personal space",
@@ -236,6 +292,7 @@ export const KITS: Record<KitId, Kit> = {
   },
   "quantum": {
     name: "Quantum",
+    outer: "#142a52",
     accent: "#81d7ff",
     theme: "electric sapphire",
     plate: "Exploration laboratory",
@@ -258,7 +315,7 @@ export const FRAGMENT_KIT: Partial<Record<string, KitId>> = {
   hyperx: "hyperx",
   manifest: "manifest",
   "mirror-os": "manifest",
-  interplanetary: "codex",
+  interplanetary: "interplanetary",
   "book-waver": "books",
   akashic: "akashic",
   invent: "invent",

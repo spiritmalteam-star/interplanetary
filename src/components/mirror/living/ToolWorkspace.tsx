@@ -18,6 +18,7 @@ import { WORKSPACES, WORKSPACE_ORDER } from "@/lib/mirror/workspaces";
 import { runWorkspaceCleanup } from "@/lib/mirror/workspace-lifecycle";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { useCrystalKit } from "@/lib/mirror/crystal-context";
 
 /* ------------------------------------------------------------------ */
 /*  THE LAZY PAGES — every room rides its own chunk through the        */
@@ -209,6 +210,8 @@ function ToolWorkspaceImpl({ bare = false }: { bare?: boolean }) {
   const activateToolTab = useMirror((s) => s.activateToolTab);
   const openToolTab = useMirror((s) => s.openToolTab);
   const closeWorkspace = useMirror((s) => s.closeWorkspace);
+  /* inside a crystal the room stands in its own crystalline form: no old header, rail, zoom, strip or shell */
+  const worn = useCrystalKit() !== null;
   /* THE ROOM'S OWN ZOOM — the persistence law, and THE ONE TREE LAW:
      the zoom lives in the store so the chamber's root can lay its own
      transform down while a room stands zoomed (a transform would
@@ -360,6 +363,7 @@ function ToolWorkspaceImpl({ bare = false }: { bare?: boolean }) {
       data-workplace="true"
       data-zoomed={zoomed || undefined}
       data-parked={parked || undefined}
+      data-room-open={(worn && !parked) || undefined}
       data-resource-profile={activeMeta?.resourceProfile ?? undefined}
       /* THE WORKPLACE'S OWN TOUCH — while a room (the codex, the book,
          the forge) stands open inside the docked lens, the whole window
@@ -368,12 +372,13 @@ function ToolWorkspaceImpl({ bare = false }: { bare?: boolean }) {
          yields as always. */
       data-touch-keep="true"
       className={cn(
-        "pointer-events-auto flex flex-col overflow-hidden border bg-background shadow-[0_24px_70px_-30px_rgba(0,0,0,0.6)]",
+        "pointer-events-auto flex flex-col overflow-hidden",
+        !worn && "border bg-background shadow-[0_24px_70px_-30px_rgba(0,0,0,0.6)]",
         parked
           ? /* parked: the very same frame rests hidden — mounted, warm,
                unseen (the rooms keep working beneath) */
             "hidden"
-          : zoomed
+          : zoomed && !worn
             ? /* THE ROOM'S OWN ZOOM — the same frame, the same tree, the
                  same work: only its POSITION changes (fixed to the sky).
                  One element, never a portal, never a re-parent — so the
@@ -392,6 +397,7 @@ function ToolWorkspaceImpl({ bare = false }: { bare?: boolean }) {
           makers lift the workplace exactly where it was. Beside it,
           THE STANDING RAIL — the makers as horizontal tab buttons,
           every one always present, none carrying a close hand. */}
+      {!worn && (
       <div className="relative z-10 flex h-9 shrink-0 items-center gap-1 overflow-x-auto px-1">
         {/* THE ONE BACK HAND — the single return every tool and every
             room shares: leftmost, always the same place */}
@@ -438,11 +444,13 @@ function ToolWorkspaceImpl({ bare = false }: { bare?: boolean }) {
           )}
         </button>
       </div>
+      )}
 
       {/* THE WORKPLACE IDENTITY STRIP — one slim line of the house's
           light under the rooms: the tint flows from the doors and fades
           across the frame, so the window reads as a workplace of this
           scope, not a floating sheet. */}
+      {!worn && (
       <div
         aria-hidden="true"
         className="h-px shrink-0"
@@ -451,6 +459,7 @@ function ToolWorkspaceImpl({ bare = false }: { bare?: boolean }) {
             "linear-gradient(90deg, color-mix(in srgb, var(--scope-a,var(--gd)) 45%, transparent), color-mix(in srgb, var(--scope-a,var(--gd)) 18%, transparent) 42%, transparent 100%)",
         }}
       />
+      )}
 
       {/* THE BODY — the persistence law's own room: EVERY open room
           stays mounted here, the active one on the stage, the others
@@ -465,6 +474,7 @@ function ToolWorkspaceImpl({ bare = false }: { bare?: boolean }) {
             enlarged room reads as one flat blue sheet laid over
             everything — the mask the visitor named on the desktop.
             Still, composited once, zero paint cost. */}
+        {!worn && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0"
@@ -474,6 +484,7 @@ function ToolWorkspaceImpl({ bare = false }: { bare?: boolean }) {
               "radial-gradient(ellipse 90% 60% at 18% -12%, color-mix(in srgb, var(--scope-a,var(--gd)) 13%, transparent), transparent 62%), radial-gradient(ellipse 80% 55% at 88% 112%, color-mix(in srgb, var(--scope-b,#7dd3fc) 9%, transparent), transparent 58%), radial-gradient(ellipse 60% 40% at 70% 8%, color-mix(in srgb, var(--scope-a,var(--gd)) 6%, transparent), transparent 60%)",
           }}
         />
+        )}
         {openRoomTabs.map((key) => {
           const RoomView = PAGE_VIEWS[key];
           if (!RoomView) return null;
@@ -491,7 +502,7 @@ function ToolWorkspaceImpl({ bare = false }: { bare?: boolean }) {
             </div>
           );
         })}
-        {!parked && (
+        {!parked && !worn && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[90px]"

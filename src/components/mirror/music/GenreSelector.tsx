@@ -67,7 +67,7 @@ export default function GenreSelector({ selected, onChange, testId }: Props) {
               aria-expanded={open}
               data-testid={testId}
               className={cn(
-                "focus-glow flex h-9 items-center gap-2 rounded-full border px-3.5 text-[13px] transition-all duration-300",
+                "focus-glow flex h-11 items-center gap-2 rounded-full border px-3.5 text-[13px] transition-all duration-300",
                 selected.length > 0
                   ? "border-[color-mix(in_srgb,var(--scope-a)_55%,transparent)] bg-[color-mix(in_srgb,var(--scope-a)_10%,transparent)] text-[var(--scope-a)]"
                   : "border-[color-mix(in_srgb,var(--hairline)_80%,transparent)] bg-[var(--glass-bg-soft)] text-muted-foreground hover:border-[var(--hairline-hover)] hover:text-foreground"
@@ -120,7 +120,7 @@ export default function GenreSelector({ selected, onChange, testId }: Props) {
                           aria-selected={active}
                           disabled={full}
                           onClick={() => toggle(genre.id)}
-                          className="focus-glow flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] text-foreground/90 transition-colors hover:bg-[color-mix(in_srgb,var(--scope-a)_8%,transparent)] disabled:opacity-40"
+                          className="focus-glow flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] text-foreground/90 transition-colors hover:bg-[color-mix(in_srgb,var(--scope-a)_8%,transparent)] disabled:opacity-40"
                         >
                           <span
                             aria-hidden="true"
@@ -157,7 +157,7 @@ export default function GenreSelector({ selected, onChange, testId }: Props) {
               onClick={() => toggle(id)}
               aria-label={`${t("Remove")} ${hit?.name ?? id}`}
               data-testid={`genre-chip-${id}`}
-              className="focus-glow group flex h-9 items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--scope-a)_40%,transparent)] bg-[color-mix(in_srgb,var(--scope-a)_8%,transparent)] px-3 text-[12.5px] text-[var(--scope-a)] transition-all duration-300 hover:bg-[color-mix(in_srgb,var(--scope-a)_14%,transparent)]"
+              className="focus-glow group flex h-11 items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--scope-a)_40%,transparent)] bg-[color-mix(in_srgb,var(--scope-a)_8%,transparent)] px-3 text-[12.5px] text-[var(--scope-a)] transition-all duration-300 hover:bg-[color-mix(in_srgb,var(--scope-a)_14%,transparent)]"
             >
               <span className="max-w-[130px] truncate">{t(hit?.name ?? id)}</span>
               <X className="size-3 opacity-60 transition-opacity group-hover:opacity-100" aria-hidden="true" />

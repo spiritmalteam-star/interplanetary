@@ -6,6 +6,14 @@ on:
       - 'src/app/globals.css'
       - 'qa/chat_probe.py'
       - 'qa/fragments_probe.py'
+      - 'qa/entrance_probe.py'
+      - 'qa/observatory_probe.py'
+      - 'qa/invent_probe.py'
+      - 'qa/atelier_probe.py'
+      - 'qa/books_probe.py'
+      - 'qa/akashic_probe.py'
+      - 'qa/aether_probe.py'
+      - 'qa/manifest_probe.py'
       - 'qa/codex_probe.py'
       - 'src/components/landing/**'
       - 'src/app/api/codex-chat/**'
@@ -13,7 +21,7 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     permissions:
       contents: write
     steps:
@@ -49,10 +57,47 @@ jobs:
         run: python qa/chat_probe.py http://localhost:3000 captures pr${{ github.event.pull_request.number }}
       - name: Fragments (mosaic, zoom, typing, way back)
         if: always()
+        env:
+          CRYSTAL_KITS: hyperx,quantum
+          CRYSTAL_ART_KITS: akashic:akashic,books:book-waver,aether-music:aether-melody,manifest:manifest
         run: python qa/fragments_probe.py http://localhost:3000 captures/fragments
+      - name: Entrance (the Mirror is the door)
+        if: always()
+        run: python qa/entrance_probe.py http://localhost:3000 captures/entrance
+      - name: Observatory (Interplanetary — six views, real archive, civilization dialogue mocked)
+        if: always()
+        run: python qa/observatory_probe.py http://localhost:3000 captures/observatory
+      - name: Invent laboratory (bench, blueprints, instruments, coil, publish — engines mocked, long saved bench)
+        if: always()
+        run: python qa/invent_probe.py http://localhost:3000 captures/invent
+      - name: Atelier (ArtX — six windows, studies, carry to the hall — /api/artx mocked, long saved thread)
+        if: always()
+        run: python qa/atelier_probe.py http://localhost:3000 captures/atelier
+      - name: Books (creation, weaving held open, library, long saved book, narration, contents, whole book, end — engines mocked)
+        if: always()
+        run: python qa/books_probe.py http://localhost:3000 captures/books
+      - name: Akashic (long transmission sanctuary — listen, copy, share, visualize — engines mocked)
+        if: always()
+        run: python qa/akashic_probe.py http://localhost:3000 captures/akashic
+      - name: Aether (composition, weaving held open, library, playing, lyrics, details, Ethermix — saved tracks, engines mocked)
+        if: always()
+        run: python qa/aether_probe.py http://localhost:3000 captures/aether
+      - name: Manifest (compass — intention, branches, action with ticked steps, reflection, hall, quiet error, fresh — /api/mirror-os mocked)
+        if: always()
+        run: python qa/manifest_probe.py http://localhost:3000 captures/manifest
       - name: Codex (speak with a civilization, triptych)
         if: always()
         run: python qa/codex_probe.py http://localhost:3000 captures/codex
+      - name: Keep the full capture set as a workflow artifact (30 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chat-verify-pr${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+          path: |
+            captures/
+            server.log
+          retention-days: 30
+          if-no-files-found: ignore
       - name: Publish captures to qa-captures
         if: always()
         run: |
@@ -62,6 +107,13 @@ jobs:
           mkdir -p /tmp/out && cp -r captures /tmp/out/captures; cp server.log /tmp/out/captures/ 2>/dev/null || true
           git fetch origin qa-captures
           git checkout -B qa-captures origin/qa-captures
+          # Vercel must never build this evidence branch (no app here): keep the root guard on every commit
+          printf '{\n  "$schema": "https://openapi.vercel.sh/vercel.json",\n  "git": { "deploymentEnabled": false }\n}\n' > vercel.json
           mkdir -p "$D" && cp -r /tmp/out/captures/* "$D"/
-          git add "$D" && git commit -m "chat-verify: PR ${{ github.event.pull_request.number }}" || true
-          git push origin qa-captures
+          git add vercel.json "$D" && git commit -m "chat-verify: PR ${{ github.event.pull_request.number }}" || true
+          for i in 1 2 3 4 5 6; do
+            git push origin qa-captures && break
+            [ "$i" = 6 ] && { echo "push failed after $i tries"; exit 1; }
+            sleep $((i * 3)); git fetch origin qa-captures
+            git rebase origin/qa-captures || { git rebase --abort; exit 1; }
+          done

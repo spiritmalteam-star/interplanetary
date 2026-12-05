@@ -31,6 +31,7 @@ import {
   Library,
   Music,
   NotebookPen,
+  Orbit,
   Palette,
   ScrollText,
   Sparkles,
@@ -92,6 +93,7 @@ export type WorkspaceDefinition = {
 /* ------------------------------------------------------------------ */
 
 export const WORKSPACE_ORDER: ToolTabKey[] = [
+  "interplanetary",
   "dreambook",
   "lightcodes",
   "akashic",
@@ -108,6 +110,21 @@ export const WORKSPACE_ORDER: ToolTabKey[] = [
 ];
 
 export const WORKSPACES: Record<ToolTabKey, WorkspaceDefinition> = {
+  interplanetary: {
+    id: "interplanetary",
+    title: "Interplanetary",
+    category: "atlas",
+    icon: Orbit,
+    theme: { accent: "#9fc2ff" },
+    loader: () =>
+      import("@/components/mirror/codex/Observatory").then((m) => ({
+        default: m.Observatory as ComponentType,
+      })),
+    capabilities: ["civilization-archive", "world-atlas", "star-systems", "evidence-and-speculation-kept-apart", "civilization-dialogue"],
+    preserveState: true,
+    resourceProfile: "medium",
+    bridgeMode: "interplanetary",
+  },
   dreambook: {
     id: "dreambook",
     title: "Book",
@@ -160,10 +177,10 @@ export const WORKSPACES: Record<ToolTabKey, WorkspaceDefinition> = {
     icon: Palette,
     theme: { accent: "#e879f9" },
     loader: () =>
-      import("@/components/mirror/SimpleMirrorRoom").then((m) => ({
+      import("@/components/mirror/atelier/ArtXAtelier").then((m) => ({
         default: m.ArtXRoom as ComponentType,
       })),
-    capabilities: ["atelier-conversation", "vision-crystallization", "thread-memory"],
+    capabilities: ["atelier-conversation", "six-windows", "vision-crystallization", "thread-memory"],
     preserveState: true,
     resourceProfile: "low",
     bridgeMode: "artx",
@@ -205,7 +222,7 @@ export const WORKSPACES: Record<ToolTabKey, WorkspaceDefinition> = {
     icon: Sparkles,
     theme: { accent: "#be185d" },
     loader: () =>
-      import("@/components/mirror/SimpleMirrorRoom").then((m) => ({
+      import("@/components/mirror/manifest/ManifestCompass").then((m) => ({
         default: m.ManifestRoom as ComponentType,
       })),
     capabilities: ["mirror-conversation", "intention-shaping", "thread-memory"],
@@ -220,10 +237,10 @@ export const WORKSPACES: Record<ToolTabKey, WorkspaceDefinition> = {
     icon: Hammer,
     theme: { accent: "#1d4ed8" },
     loader: () =>
-      import("@/components/mirror/SimpleMirrorRoom").then((m) => ({
+      import("@/components/mirror/invent/InventLab").then((m) => ({
         default: m.InventRoom as ComponentType,
       })),
-    capabilities: ["mirror-conversation", "invention-forging", "thread-memory"],
+    capabilities: ["mirror-conversation", "invention-forging", "thread-memory", "tool-bench", "mystery-forge"],
     preserveState: true,
     resourceProfile: "low",
     bridgeMode: "forge",

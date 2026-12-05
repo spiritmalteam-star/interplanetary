@@ -6,7 +6,7 @@ import {
 } from "../../src/lib/mirror/fragments.ts";
 
 const SCOPES = ["omni", "mirror", "interplanetary", "quantum", "healing", "artx", "hyperx"];
-const TABS = ["akashic","invent","dreambook","lightcodes","video","register","mirroros","library","quantum","healx","artx","scopes","spatial"];
+const TABS = ["interplanetary","akashic","invent","dreambook","lightcodes","video","register","mirroros","library","quantum","healx","artx","scopes","spatial"];
 
 test("fourteen fragments, unique ids and positions 1..14", () => {
   assert.equal(FRAGMENTS.length, 14);
@@ -51,4 +51,19 @@ test("glass voice: notes wrap on the ladder, sound defaults on and obeys the swi
   assert.equal(readSoundPref(null), true);
   assert.equal(readSoundPref("on"), true);
   assert.equal(readSoundPref("off"), false);
+});
+
+import { PROFILE_SHARD, profileClipPath, profileShardSrc } from "../../src/lib/mirror/fragments.ts";
+test("the profile shard: artwork exists, sits in the top-left corner inside the canvas, never replaces a piece", () => {
+  const files = new Set(readdirSync("public/mirror-fragments/v1"));
+  assert.ok(files.has(PROFILE_SHARD.file) && files.has(PROFILE_SHARD.file240));
+  const b = PROFILE_SHARD.bounds;
+  assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.width <= FRAGMENT_CANVAS.width && b.y + b.height <= FRAGMENT_CANVAS.height);
+  assert.ok(b.x + b.width < 215, "stays left of the Interplanetary piece");
+  assert.ok(b.y + b.height < 160, "stays in the corner");
+  assert.ok(PROFILE_SHARD.polygon.length >= 3 && PROFILE_SHARD.polygon.every(([x, y]) => x >= 0 && x <= 100 && y >= 0 && y <= 100));
+  assert.match(profileClipPath(), /^polygon\(/);
+  assert.match(profileShardSrc(true), /profile-240\.webp$/);
+  assert.equal(FRAGMENTS.length, 14);
+  assert.ok(!FRAGMENTS.some((f) => f.id === "profile"), "the shard is not a fragment");
 });

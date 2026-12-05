@@ -1,5 +1,8 @@
 "use client";
 
+import { usePublishActions } from "@/lib/mirror/workspace-actions";
+import { useCrystalKit } from "@/lib/mirror/crystal-context";
+import { AetherLibrary } from "./music/AetherLibrary";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -552,7 +555,9 @@ function TransmissionLoom({
   );
 }
 
-function PlayerBar() {
+function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: () => void; libraryOpen?: boolean; deckOpen?: boolean; onDeck?: () => void } = {}) {
+  /* inside the Aether crystal the stage is the palace's own dome, not a card */
+  const musicCrystal = useCrystalKit() === "aether-music";
   const track = useMirror((s) => s.lcTrack);
   const status = useMirror((s) => s.lcStatus);
   const lcRenderProgress = useMirror((s) => s.lcRenderProgress);
@@ -589,6 +594,19 @@ function PlayerBar() {
      download, translation) rest folded inside one more-hand, so
      the transport stays small, symmetric and uncluttered */
   const [moreOpen, setMoreOpen] = useState(false);
+  /* ESCAPE CLOSES THE OPEN DETAILS TRAY FIRST — an inline door like the style menu: the same key must not also carry the
+     visitor out of the palace (the room's way back listens on the window). Capture phase, so it speaks first. */
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      setMoreOpen(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [moreOpen]);
   /* THE PUBLICATION HAND — the finished composition carried to the hall */
   const [publishTrack, setPublishTrack] = useState<LcTrack | null>(null);
   /* MUSIC ENGINE 2.0 — the real-audio visualizer and the QA ear:
@@ -713,16 +731,48 @@ function PlayerBar() {
     ? LC_MODES.find((m) => m.id === active.mode)?.name ?? active.mode
     : "";
 
+  /* the hands the crystal's fragments reach for: this player's own play button, its shelf,
+     its more-door and its download link — the same handlers, published while a track stands.
+     Nothing plays by itself and hovering a fragment never plays anything. */
+  usePublishActions("aether-music", {
+    player: active
+      ? { run: toggle, active: playing, disabled: !audioEl }
+      : null,
+    studio: active ? { run: () => setMoreOpen(true), active: moreOpen } : null,
+    export: active?.audioUrl
+      ? {
+          run: () => {
+            const a = document.createElement("a");
+            a.href = active.audioUrl;
+            a.download = `${active.title}.mp3`;
+            a.target = "_blank";
+            a.rel = "noreferrer";
+            a.click();
+          },
+        }
+      : null,
+  });
+
   return (
     <section
-      className="relative z-10 mx-auto w-full max-w-[1020px] shrink-0 px-4 pt-3 sm:px-6"
+      className={cn(
+        "relative z-10 mx-auto w-full max-w-[1020px] shrink-0 px-4 pt-3 sm:px-6",
+        musicCrystal && "ax-nave",
+        /* the shelf open and nothing playing: the idle stage steps aside so the discs have the whole window */
+        musicCrystal && libraryOpen && !(live && active) && "hidden",
+        /* the Ethermix set takes the whole window (the audio element stays mounted: display:none never stops a playing track) */
+        musicCrystal && deckOpen && "hidden"
+      )}
       data-testid="lc-player-bar"
     >
       <div
         ref={stageRef}
         tabIndex={-1}
         aria-label={t("The music player")}
-        className="scope-frame-card relative rounded-2xl p-3.5 outline-none sm:p-4"
+        className={cn(
+          "relative p-3.5 outline-none sm:p-4",
+          musicCrystal ? "ax-dome" : "scope-frame-card rounded-2xl"
+        )}
         data-testid="lc-player"
       >
         {live && active ? (
@@ -760,7 +810,7 @@ function PlayerBar() {
                 }
               }}
             />
-            <div className="flex items-center gap-3">
+            <div className={cn("flex items-center gap-3", musicCrystal && "ax-head")}>
               {/* THE PLATE — the transmission's own disc, at rest */}
               <div
                 aria-hidden="true"
@@ -791,8 +841,8 @@ function PlayerBar() {
               </div>
               <button
                 type="button"
-                onClick={() => setShelfOpen((v) => !v)}
-                aria-expanded={shelfOpen}
+                onClick={() => (musicCrystal && onLibrary ? onLibrary() : setShelfOpen((v) => !v))}
+                aria-expanded={musicCrystal && onLibrary ? Boolean(libraryOpen) : shelfOpen}
                 aria-label={`${t("My transmissions")} (${history.length})`}
                 data-testid="lc-shelf-hand"
                 className={cn(
@@ -975,7 +1025,7 @@ function PlayerBar() {
 
               {/* THE QUIET MORE-HAND — the craft hands folded inside one
                   small dial, so the transport stays symmetric */}
-              <span className="relative">
+              <span className={cn("relative", musicCrystal && "ax-more")}>
                 <button
                   type="button"
                   onClick={() => setMoreOpen((v) => !v)}
@@ -994,19 +1044,29 @@ function PlayerBar() {
                 </button>
                 {moreOpen && (
                   <>
-                    <span
-                      aria-hidden="true"
-                      className="fixed inset-0 z-30"
-                      onClick={() => setMoreOpen(false)}
-                    />
+                    {!musicCrystal && (
+                      <span
+                        aria-hidden="true"
+                        className="fixed inset-0 z-30"
+                        onClick={() => setMoreOpen(false)}
+                      />
+                    )}
                     <span
                       role="menu"
                       aria-label={t("More hands")}
-                      className="absolute bottom-[calc(100%+0.5rem)] left-1/2 z-40 flex w-[168px] -translate-x-1/2 flex-col gap-0.5 rounded-2xl border bg-background p-1.5 lift-lg"
-                      style={{
-                        borderColor:
-                          "color-mix(in srgb, var(--scope-a) 30%, transparent)",
-                      }}
+                      className={
+                        musicCrystal
+                          ? "ax-tray"
+                          : "absolute bottom-[calc(100%+0.5rem)] left-1/2 z-40 flex w-[168px] -translate-x-1/2 flex-col gap-0.5 rounded-2xl border bg-background p-1.5 lift-lg"
+                      }
+                      style={
+                        musicCrystal
+                          ? undefined
+                          : {
+                              borderColor:
+                                "color-mix(in srgb, var(--scope-a) 30%, transparent)",
+                            }
+                      }
                       data-testid="lc-more-menu"
                     >
                       <button
@@ -1125,6 +1185,22 @@ function PlayerBar() {
                               ? t("Studio flag")
                               : t("The listening ear")}
                       </button>
+                      {/* the Ethermix set's own hand — the full-screen two-deck studio, reachable while a transmission plays */}
+                      {musicCrystal && onDeck && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMoreOpen(false);
+                            onDeck();
+                          }}
+                          data-testid="lc-open-ethermix"
+                          className="focus-glow flex items-center gap-2 rounded-xl px-2 py-1.5 text-left text-[12.5px] text-foreground transition-colors duration-300 hover:bg-[color-mix(in_srgb,var(--scope-a)_8%,transparent)]"
+                        >
+                          <Disc3 className="size-3.5 text-[var(--scope-a)]" aria-hidden="true" />
+                          {t("The Ethermix set")}
+                        </button>
+                      )}
                     </span>
                   </>
                 )}
@@ -1324,10 +1400,26 @@ function PlayerBar() {
                 {t("The music player")}
               </p>
               <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">
-                {t(
-                  "Nothing woven yet — the sounds you weave will rest here, ready to listen."
-                )}
+                {history.length > 0 && musicCrystal
+                  ? t("Nothing is playing — open your library to hear a kept transmission.")
+                  : t("Nothing woven yet — the sounds you weave will rest here, ready to listen.")}
               </p>
+              {musicCrystal && ((onLibrary && history.length > 0) || onDeck) && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {onLibrary && history.length > 0 && (
+                    <button type="button" onClick={onLibrary} className="rm-pill" data-testid="lc-open-library" aria-expanded={Boolean(libraryOpen)}>
+                      <ListMusic className="size-4" aria-hidden="true" />
+                      {t("My transmissions")} ({history.length})
+                    </button>
+                  )}
+                  {onDeck && (
+                    <button type="button" onClick={onDeck} className="rm-pill" data-testid="lc-open-ethermix-idle">
+                      <Disc3 className="size-4" aria-hidden="true" />
+                      {t("The Ethermix set")}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1335,7 +1427,7 @@ function PlayerBar() {
         {/* THE SHELF — every sound this device still holds, one touch
             from the stage; the playing row wears the room's own light */}
         <AnimatePresence>
-          {shelfOpen && history.length > 0 && (
+          {shelfOpen && history.length > 0 && !(musicCrystal && onLibrary) && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
@@ -2226,12 +2318,45 @@ export function LightCodesView() {
   const reshapeLc = useMirror((s) => s.reshapeLc);
   const forgetLc = useMirror((s) => s.forgetLc);
   const t = useT();
+  /* inside the Aether crystal the room is a celestial melody palace — same engine, new body */
+  const musicCrystal = useCrystalKit() === "aether-music";
+
+  /* the creation fragment: the same composer, brought to the hand (focus only — nothing is sent) */
+  /* THE GALLERY OF DISCS — the library stands in the room itself (not folded inside the player),
+     so every saved transmission is reachable before any sound is playing */
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const historyCount = useMirror((s) => s.lcHistory.length);
+  usePublishActions("aether-music", {
+    library: historyCount > 0 ? { run: () => setLibraryOpen((v) => !v), active: libraryOpen } : null,
+    compose: {
+      run: () => {
+        /* coming back from the shelf first lays it down, so the composer is there to take the hand */
+        setLibraryOpen(false);
+        window.setTimeout(() => document.querySelector<HTMLElement>('[data-testid="lc-intention"]')?.focus(), 60);
+      },
+      disabled: lcStatus === "interpreting" || lcStatus === "polling",
+      busy: lcStatus === "interpreting" || lcStatus === "polling",
+    },
+  });
 
   const [shapeOpen, setShapeOpen] = useState(false);
   /* THE STYLE DOOR — one dropdown button instead of the old rows of
      chips: compact, symmetric, and closed by default (the visitor's
      own words carry the ask — the creativity leads). */
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
+  /* ESCAPE CLOSES THE OPEN STYLE MENU FIRST — it is an inline door, not a dialog, so without this the same key would carry
+     the visitor out of the whole palace (the room's way back listens on the window). Capture phase, so it speaks first. */
+  useEffect(() => {
+    if (!styleMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      setStyleMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [styleMenuOpen]);
   /* THE DEEPENING HAND — the small wand that turns the visitor's own
      idea into a more advanced telling, relying on the core idea: the
      refined words land in the input, the visitor's hand sends them. */
@@ -2292,6 +2417,10 @@ export function LightCodesView() {
 
   const mode = LC_MODES.find((m) => m.id === lcMode) ?? LC_MODES[0];
   const busy = lcStatus === "interpreting" || lcStatus === "polling";
+  /* a new weave begins: the gallery gives the dome back to the music being born */
+  useEffect(() => {
+    if (busy) setLibraryOpen(false);
+  }, [busy]);
 
   /* FOCUS THE CHANNELING — after the visitor sends their describe
      input, the room glides so the Mirror's brief stands CLOSEST TO
@@ -2343,13 +2472,17 @@ export function LightCodesView() {
   }, [lcStatus]);
 
   return (
-    <div className="scope-lightcodes relative flex h-full flex-col">
+    <div
+      className={cn("scope-lightcodes relative flex h-full flex-col", musicCrystal && "ax-root")}
+      {...(musicCrystal ? { "data-crystal-room": "aether" } : {})}
+    >
       {/* THE THICK LIQUID — the room's signature atmosphere: one layered
           wash of radial and conic purple light over the glass, and
           three rarely-sung light-language seals in the empty corners.
           (The drifting blurred blobs are gone — pure paint cost, no
           meaning.) Decoration never takes a touch and never covers a
           control. */}
+      {!musicCrystal && (
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
@@ -2371,15 +2504,22 @@ export function LightCodesView() {
           className="-bottom-10 -right-8 size-[clamp(140px,24vw,260px)] [transform:rotate(9deg)] opacity-[0.13] sm:-right-5 dark:opacity-[0.16] dark:[filter:drop-shadow(0_0_18px_color-mix(in_srgb,var(--scope-b)_60%,transparent))]"
         />
       </div>
+      )}
 
       {/* THE STAGE — the room's media player rests above every
           bench, so the newest weave is always one glance away */}
-      <PlayerBar />
+      <PlayerBar onLibrary={() => setLibraryOpen((v) => !v)} libraryOpen={libraryOpen} deckOpen={deckOpen} onDeck={() => { setLibraryOpen(false); setDeckOpen(true); }} />
+
+      {musicCrystal && libraryOpen && (
+        <div className="nice-scroll relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="lc-library-scroll">
+          <AetherLibrary onClose={() => setLibraryOpen(false)} onPlayed={() => setLibraryOpen(false)} />
+        </div>
+      )}
 
       {/* ---------- the chamber ---------- */}
       <div
         ref={chamberRef}
-        className="nice-scroll relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        className={cn("nice-scroll relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain", musicCrystal && libraryOpen && "hidden")}
         data-testid="light-codes"
       >
         <div className="mx-auto w-full max-w-[1020px] px-4 pb-10 pt-3 sm:px-6">
@@ -2395,11 +2535,18 @@ export function LightCodesView() {
           {!deckOpen && (
             <div className="relative mx-auto mt-4 max-w-[720px]">
               <div
-                className="relative overflow-hidden rounded-2xl border hairline shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
-                style={{
-                  background:
-                    "linear-gradient(to bottom, color-mix(in srgb, var(--scope-a) 10%, transparent), transparent 70%), var(--glass-bg-soft)",
-                }}
+                className={cn(
+                  "relative overflow-hidden",
+                  musicCrystal ? "ax-card" : "rounded-2xl border hairline shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
+                )}
+                style={
+                  musicCrystal
+                    ? undefined
+                    : {
+                        background:
+                          "linear-gradient(to bottom, color-mix(in srgb, var(--scope-a) 10%, transparent), transparent 70%), var(--glass-bg-soft)",
+                      }
+                }
               >
                 {/* the prismatic top edge */}
                 <div
@@ -2836,11 +2983,20 @@ export function LightCodesView() {
           words are always one glance away — never a scroll down. */}
       {!deckOpen && (
         <div
-          className="relative z-10 shrink-0 border-t bg-background/75 backdrop-blur-md"
-          style={{
-            borderColor:
-              "color-mix(in srgb, var(--scope-a) 22%, var(--hairline))",
-          }}
+          className={cn(
+            "relative z-10 shrink-0",
+            musicCrystal ? "ax-floor" : "border-t bg-background/75 backdrop-blur-md",
+            /* the shelf is the whole window while it is open — the composer returns with the compose stone */
+            musicCrystal && libraryOpen && "hidden"
+          )}
+          style={
+            musicCrystal
+              ? undefined
+              : {
+                  borderColor:
+                    "color-mix(in srgb, var(--scope-a) 22%, var(--hairline))",
+                }
+          }
         >
           <div className="mx-auto w-full max-w-[1020px] px-4 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5 sm:px-6">
             {/* MUSIC ENGINE 2.0 — THE MUSICAL STYLE: the searchable genre
@@ -2858,7 +3014,10 @@ export function LightCodesView() {
                     e.preventDefault();
                     sendDescribe();
                   }}
-                  className="relative rounded-2xl border hairline bg-card/85 p-2 shadow-[0_18px_48px_-30px_rgba(0,0,0,0.55)] backdrop-blur-md"
+                  className={cn(
+                    "relative",
+                    musicCrystal ? "ax-string" : "rounded-2xl border hairline bg-card/85 p-2 shadow-[0_18px_48px_-30px_rgba(0,0,0,0.55)] backdrop-blur-md"
+                  )}
                   data-testid="lc-composer"
                 >
                   <div className="flex items-center gap-1.5">
@@ -2887,7 +3046,12 @@ export function LightCodesView() {
                       }
                       maxLength={600}
                       data-testid="lc-intention"
-                      className="focus-glow h-9 min-w-0 flex-1 rounded-full border hairline bg-background/70 px-3.5 text-[14.5px] text-foreground placeholder:text-muted-foreground/60 transition-all duration-300"
+                      className={cn(
+                        "min-w-0 flex-1 text-foreground placeholder:text-muted-foreground/60 transition-all duration-300",
+                        musicCrystal
+                          ? "ax-input"
+                          : "focus-glow h-9 rounded-full border hairline bg-background/70 px-3.5 text-[14.5px]"
+                      )}
                     />
                     {/* THE DEEPENING HAND — while the visitor's own idea
                         stands in the input, one small wand turns it into
@@ -2920,8 +3084,10 @@ export function LightCodesView() {
                       }
                       data-testid="lc-generate"
                       className={cn(
-                        "focus-glow flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[var(--scope-a)] to-[color-mix(in_srgb,var(--scope-b)_80%,var(--scope-a))] px-3.5 text-[12.5px] font-semibold text-[#f6f4ef] shadow-[0_6px_28px_-10px_color-mix(in_srgb,var(--scope-a)_75%,transparent)] transition-all duration-300 hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-35",
-                        TOUCH_VEIL
+                        musicCrystal
+                          ? "ax-compose"
+                          : "focus-glow flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[var(--scope-a)] to-[color-mix(in_srgb,var(--scope-b)_80%,var(--scope-a))] px-3.5 text-[12.5px] font-semibold text-[#f6f4ef] shadow-[0_6px_28px_-10px_color-mix(in_srgb,var(--scope-a)_75%,transparent)] transition-all duration-300 hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-35",
+                        !musicCrystal && TOUCH_VEIL
                       )}
                     >
                       <Sparkles className="size-3.5" aria-hidden="true" />

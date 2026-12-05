@@ -25,6 +25,8 @@ export interface Carry {
 export type Binding =
   | { kind: "room" }
   | { kind: "tab"; key: ToolTabKey }
+  /** a real action of the open workplace, published through workspace-actions; no handler, no fragment */
+  | { kind: "action"; id: string }
   | {
       kind: "board";
       purpose: string;
@@ -126,8 +128,17 @@ const mirror: Record<number, Binding> = {
   4: { kind: "tab", key: "dreambook" },
 };
 
+const actions = (ids: string[]): Record<number, Binding> => Object.fromEntries(ids.map((id, i) => [i + 1, { kind: "action", id } as Binding]));
+const akashic = actions(["visualize", "copy", "share", "listen"]);
+const books = actions(["reader", "create-book", "library", "narration", "structure", "progress"]);
+const aetherMusic = actions(["compose", "studio", "library", "player", "export"]);
+const invent = actions(["bench", "archive", "instruments", "fresh", "strike", "publish"]);
+const indream = actions(["planetary", "inner", "livinglight", "xenomedia", "multi", "interdimensional"]);
+const manifest = actions(["intention", "branches", "plan", "reflect"]);
+const interplanetary = actions(["civilizations", "worlds", "technology", "life", "systems", "discovery"]);
+
 /** tool number (1-based, as in the kit) → what it does. Missing = not shown. */
-export const BINDINGS: Partial<Record<KitId, Record<number, Binding>>> = { hyperx, quantum, codex, mirror };
+export const BINDINGS: Partial<Record<KitId, Record<number, Binding>>> = { hyperx, quantum, codex, mirror, akashic, books, "aether-music": aetherMusic, interplanetary, invent, indream, manifest };
 
 export function bindingOf(kit: KitId, n: number): Binding | null {
   return BINDINGS[kit]?.[n] ?? null;
