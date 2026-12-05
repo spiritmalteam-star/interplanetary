@@ -25,7 +25,7 @@ export default function CrystalWorldHost({ def, onBack, controls }: { def: Cryst
       void useMirror.getState().askMirror(q, undefined, "healing");
       setPlace("chat");
     };
-    body = place === "chat" ? <ScopeChannelPlate mode="healing" worldId="healing" /> : <div className="cc-scroll nice-scroll"><HealxPlace place={place as "breathing" | "body" | "rest" | "journal"} accent={def.accent} onAsk={ask} /></div>;
+    body = place === "chat" ? <ScopeChannelPlate mode="healing" worldId="healing" /> : <div className="cc-scroll nice-scroll"><HealxPlace place={place as "breathing" | "body" | "rest" | "journal"} accent="var(--cw-ink-accent)" onAsk={ask} /></div>;
   }
   if (!body) return null;
   return (
