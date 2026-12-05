@@ -1,0 +1,596 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "errors": {
+   "ethermix": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ethermix-open\\\"]\")\n    - locator resolved to <button type=\"button\" data-testid=\"ethermix-open\" class=\"btn-chip h-9 shrink-0 px-4 text-[12.5px]\">\u2026</button>"
+  },
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "compose",
+    null
+   ],
+   [
+    "library",
+    null
+   ]
+  ],
+  "composition": {
+   "fill": [
+    95,
+    88
+   ]
+  },
+  "composition_targets": [],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "idea_calls": 1,
+  "generate_calls": 1,
+  "weaving": {
+   "fill": [
+    95,
+    88
+   ]
+  },
+  "weaving_targets": [],
+  "weaving_hscroll": false,
+  "weaving_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "library_stone_before_play": 1,
+  "library_rows": 3,
+  "library": {
+   "fill": [
+    95,
+    88
+   ]
+  },
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 2
+  },
+  "audio_calls": 2,
+  "player": {
+   "fill": [
+    95,
+    88
+   ]
+  },
+  "player_targets": [],
+  "player_hscroll": false,
+  "player_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 7,
+   "roundedXlBorders": 0
+  },
+  "playing": {
+   "paused": false,
+   "t": 2.5,
+   "d": 24
+  },
+  "stones_playing": [
+   [
+    "compose",
+    null
+   ],
+   [
+    "studio",
+    "false"
+   ],
+   [
+    "library",
+    "false"
+   ],
+   [
+    "player",
+    "true"
+   ],
+   [
+    "export",
+    null
+   ]
+  ],
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 1,
+  "karaoke_open": true,
+  "more_menu": 1,
+  "more_in_dialog": true,
+  "engine_calls": {
+   "generate": 1,
+   "idea": 1,
+   "audio": 4
+  },
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "errors": {},
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "compose",
+    null
+   ],
+   [
+    "library",
+    null
+   ]
+  ],
+  "composition": {
+   "fill": [
+    95,
+    89
+   ]
+  },
+  "composition_targets": [],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "idea_calls": 1,
+  "generate_calls": 1,
+  "weaving": {
+   "fill": [
+    95,
+    89
+   ]
+  },
+  "weaving_targets": [],
+  "weaving_hscroll": false,
+  "weaving_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "library_stone_before_play": 1,
+  "library_rows": 3,
+  "library": {
+   "fill": [
+    95,
+    89
+   ]
+  },
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 2
+  },
+  "audio_calls": 2,
+  "player": {
+   "fill": [
+    95,
+    90
+   ]
+  },
+  "player_targets": [],
+  "player_hscroll": false,
+  "player_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 7,
+   "roundedXlBorders": 0
+  },
+  "playing": {
+   "paused": false,
+   "t": 2.5,
+   "d": 24
+  },
+  "stones_playing": [
+   [
+    "compose",
+    null
+   ],
+   [
+    "studio",
+    "false"
+   ],
+   [
+    "library",
+    "false"
+   ],
+   [
+    "player",
+    "true"
+   ],
+   [
+    "export",
+    null
+   ]
+  ],
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 1,
+  "karaoke_open": true,
+  "more_menu": 1,
+  "more_in_dialog": true,
+  "ethermix_fixed_overlay": true,
+  "ethermix_hscroll": false,
+  "ethermix_small_targets": 9,
+  "engine_calls": {
+   "generate": 1,
+   "idea": 1,
+   "audio": 2
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1100,
+  "h": 700,
+  "errors": {},
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "compose",
+    null
+   ],
+   [
+    "library",
+    null
+   ]
+  ],
+  "composition": {
+   "fill": [
+    95,
+    86
+   ]
+  },
+  "composition_targets": [],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "idea_calls": 1,
+  "generate_calls": 1,
+  "weaving": {
+   "fill": [
+    95,
+    86
+   ]
+  },
+  "weaving_targets": [],
+  "weaving_hscroll": false,
+  "weaving_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "library_stone_before_play": 1,
+  "library_rows": 3,
+  "library": {
+   "fill": [
+    95,
+    86
+   ]
+  },
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 2
+  },
+  "audio_calls": 2,
+  "player": {
+   "fill": [
+    95,
+    86
+   ]
+  },
+  "player_targets": [],
+  "player_hscroll": false,
+  "player_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 7,
+   "roundedXlBorders": 0
+  },
+  "playing": {
+   "paused": false,
+   "t": 2.5,
+   "d": 24
+  },
+  "stones_playing": [
+   [
+    "compose",
+    null
+   ],
+   [
+    "studio",
+    "false"
+   ],
+   [
+    "library",
+    "false"
+   ],
+   [
+    "player",
+    "true"
+   ],
+   [
+    "export",
+    null
+   ]
+  ],
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 1,
+  "karaoke_open": true,
+  "more_menu": 1,
+  "more_in_dialog": true,
+  "ethermix_fixed_overlay": false,
+  "ethermix_hscroll": false,
+  "ethermix_small_targets": 0,
+  "engine_calls": {
+   "generate": 1,
+   "idea": 1,
+   "audio": 2
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "errors": {},
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "compose",
+    null
+   ],
+   [
+    "library",
+    null
+   ]
+  ],
+  "composition": {
+   "fill": [
+    95,
+    88
+   ]
+  },
+  "composition_targets": [],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "idea_calls": 1,
+  "generate_calls": 1,
+  "weaving": {
+   "fill": [
+    95,
+    88
+   ]
+  },
+  "weaving_targets": [],
+  "weaving_hscroll": false,
+  "weaving_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "library_stone_before_play": 1,
+  "library_rows": 3,
+  "library": {
+   "fill": [
+    95,
+    88
+   ]
+  },
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 2
+  },
+  "audio_calls": 2,
+  "player": {
+   "fill": [
+    95,
+    88
+   ]
+  },
+  "player_targets": [],
+  "player_hscroll": false,
+  "player_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 7,
+   "roundedXlBorders": 0
+  },
+  "playing": {
+   "paused": false,
+   "t": 2.5,
+   "d": 24
+  },
+  "stones_playing": [
+   [
+    "compose",
+    null
+   ],
+   [
+    "studio",
+    "false"
+   ],
+   [
+    "library",
+    "false"
+   ],
+   [
+    "player",
+    "true"
+   ],
+   [
+    "export",
+    null
+   ]
+  ],
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 1,
+  "karaoke_open": true,
+  "more_menu": 1,
+  "more_in_dialog": true,
+  "ethermix_fixed_overlay": true,
+  "ethermix_hscroll": false,
+  "ethermix_small_targets": 5,
+  "engine_calls": {
+   "generate": 1,
+   "idea": 1,
+   "audio": 2
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "errors": {},
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "compose",
+    null
+   ],
+   [
+    "library",
+    null
+   ]
+  ],
+  "composition": {
+   "fill": [
+    95,
+    91
+   ]
+  },
+  "composition_targets": [],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "idea_calls": 1,
+  "generate_calls": 1,
+  "weaving": {
+   "fill": [
+    95,
+    91
+   ]
+  },
+  "weaving_targets": [],
+  "weaving_hscroll": false,
+  "weaving_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "library_stone_before_play": 1,
+  "library_rows": 3,
+  "library": {
+   "fill": [
+    95,
+    91
+   ]
+  },
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 2
+  },
+  "audio_calls": 2,
+  "player": {
+   "fill": [
+    95,
+    91
+   ]
+  },
+  "player_targets": [],
+  "player_hscroll": false,
+  "player_legacy": {
+   "hairlineBoxes": 1,
+   "scopeFrameCards": 0,
+   "btnChips": 7,
+   "roundedXlBorders": 0
+  },
+  "playing": {
+   "paused": false,
+   "t": 2.5,
+   "d": 24
+  },
+  "stones_playing": [
+   [
+    "compose",
+    null
+   ],
+   [
+    "studio",
+    "false"
+   ],
+   [
+    "library",
+    "false"
+   ],
+   [
+    "player",
+    "true"
+   ],
+   [
+    "export",
+    null
+   ]
+  ],
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 1,
+  "karaoke_open": true,
+  "more_menu": 1,
+  "more_in_dialog": true,
+  "ethermix_fixed_overlay": true,
+  "ethermix_hscroll": false,
+  "ethermix_small_targets": 5,
+  "engine_calls": {
+   "generate": 1,
+   "idea": 1,
+   "audio": 2
+  },
+  "page_errors": []
+ }
+]
