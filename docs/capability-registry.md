@@ -22,7 +22,7 @@ Legend: **Done** = built, merged, verified live as described · **Partial** = wo
 
 | Category | State | Gap |
 | --- | --- | --- |
-| HyperX | **Done** (crystal room) | DIF integration pending (engine is **Local**) |
+| HyperX | **Done** (crystal room) | further capability pending (held privately, see below) |
 | Quantum | **Partial** | four satellites reuse HyperX art (compass / library / lab; Experiments = Sources) — needs its own scientific identity |
 | Interplanetary / Codex Exobiologica | **Done** | observatory + codex probes; civilization archive preserved |
 | Book Waver, Akashic, Invent, Manifest, Aether Melody, ArtX | **Done** (crystal rooms) | Ethermix deck hands measure 43.3 px against a 44 px rule (specificity) |
@@ -43,14 +43,10 @@ the rollout or by the hardening branch. Credit/financial integrity was re-checke
 destructive-money paths are covered by the unit tests in CI (`economics-core`, `pricing-engine`, `refund-recovery`,
 `stripe-financial-events`).
 
-## DIF — the Dynamic Information Fragment engine
+## Held privately
 
-| Piece | State |
-| --- | --- |
-| Validated schemas, bounded math, trusted renderers (never executes generated code), 73 unit tests, `docs/dif-engine.md` | **Local** — commit `e981fafb`, bundle delivered privately; branch push waits for the repository to be made private |
-| Wiring into HyperX (server law behind a flag, extraction before crystal splitting, fragment stack under the anchored paragraph, mode switch, probe) | **Pending** |
-| Extension through Quantum, ParticleX, Invent, Manifest, Fusion, System | **Pending** |
-| Rule | procedural crystalline artwork is for contextual support (simulations, diagrams, dynamic fragments) — never the permanent category mosaics |
+One engine under development is deliberately **not** described here and is not on any public branch of this repository; its
+status, backups and integration plan are tracked in the founder's private notes. Nothing in production depends on it.
 
 ## Hardening (branch `agent/claude/hardening-1`, PR #84 — not merged)
 
