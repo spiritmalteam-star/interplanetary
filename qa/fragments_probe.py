@@ -17,7 +17,7 @@ with sync_playwright() as p:
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         r = {"w": w, "h": h}
         try:
-            resp = pg.goto(f"{base}/", wait_until="domcontentloaded", timeout=60000)
+            resp = pg.goto(f"{base}/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
             r["status"] = resp.status if resp else None
             r["title"] = pg.title()[:80]
             pg.wait_for_selector('[data-testid="portal-lens"]', timeout=45000)
@@ -175,7 +175,7 @@ for KIT in [k for k in os.environ.get("CRYSTAL_KITS", "hyperx").split(",") if k]
             pg = ctx.new_page()
             g = {"w": w, "h": h}
             try:
-                pg.goto(f"{base}/", wait_until="domcontentloaded", timeout=60000)
+                pg.goto(f"{base}/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
                 pg.wait_for_timeout(900)
                 body = "data: " + json.dumps({"t": LONG[:60]}) + "\n\n" + "data: " + json.dumps({"done": {"transmission": LONG}}) + "\n\n"
@@ -252,7 +252,7 @@ for KIT in [k for k in os.environ.get("CRYSTAL_KITS", "hyperx").split(",") if k]
             g = {"w": w, "h": h, "touch": touch}
             tap = (lambda sel, _pg=pg, _t=touch: _pg.tap(sel) if _t else _pg.click(sel))
             try:
-                pg.goto(f"{base}/", wait_until="domcontentloaded", timeout=60000)
+                pg.goto(f"{base}/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
                 pg.wait_for_timeout(900)
                 body = "data: " + json.dumps({"t": RICH[:40]}) + "\n\n" + "data: " + json.dumps({"done": {"transmission": RICH}}) + "\n\n"
@@ -347,7 +347,7 @@ for spec in [x for x in os.environ.get("CRYSTAL_ART_KITS", "").split(",") if x]:
             pg = ctx.new_page()
             row = {"w": w, "h": h, "kit": KIT}
             try:
-                pg.goto(f"{base}/", wait_until="domcontentloaded", timeout=60000)
+                pg.goto(f"{base}/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
                 pg.wait_for_timeout(900)
                 (pg.tap if touch else pg.click)(f'[data-testid="fragment-{FRAG}"]')

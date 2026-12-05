@@ -21,7 +21,7 @@ with sync_playwright() as p:
         # the civilization conversation never leaves the browser
         pg.route("**/api/codex-chat", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps({"reply": "We keep the quiet between stars as our oldest hymn."})))
         try:
-            pg.goto(f"{base}/", wait_until="domcontentloaded", timeout=60000)
+            pg.goto(f"{base}/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
             pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
             pg.wait_for_timeout(800)
             pg.click('[data-testid="fragment-interplanetary"]', force=True)

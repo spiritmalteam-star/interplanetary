@@ -73,7 +73,7 @@ with sync_playwright() as p:
                 errs.append(f"{route}: {str(e)[:100]}")
         # every mosaic piece, as a visitor opens it (no typing, no sending)
         try:
-            pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+            pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
             pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
             pg.wait_for_timeout(1200)
             for pid in PIECES:
@@ -87,7 +87,7 @@ with sync_playwright() as p:
                 except Exception as e:
                     errs.append(f"piece {pid}@{w}: {str(e)[:90]}")
                     try:
-                        pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+                        pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
                         pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
                     except Exception:
                         pass

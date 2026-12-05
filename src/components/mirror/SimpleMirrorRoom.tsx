@@ -222,6 +222,36 @@ export const HEALX_CONFIG: SimpleRoomConfig = {
   publish: { portal: "channeling", sector: "observatory", generic: true, typeLabel: "Reflection / Transmission" },
 };
 
+/* THE SYSTEM — first version: how institutions, economies, governance, organisations, education and societies work. The same
+   honest transmission the other rooms use (mode "system"); its law (labelled facts, analysis and scenarios; neutrality) lives
+   in the server's mode line, so a reply always says what is established, what is contested, what is a model and what is speculation. */
+export const SYSTEM_CONFIG: SimpleRoomConfig = {
+  storageKey: "mirror:room-system",
+  spiritKey:
+    "How institutions, economies and societies really work — what is established, what is analysis, and what is only a scenario, kept apart.",
+  placeholderKey: "Describe a system to explore…",
+  seeds: [
+    "Map how a city council, its budget and its voters actually fit together",
+    "Compare two ways a school system could be organised, with the trade-offs of each",
+    "What would change in a town if its main employer left? Give me scenarios and their assumptions",
+  ],
+  proceed: ["Who gains and who bears the cost?", "Show me a second, different structure", "What would prove this wrong?"],
+  ask: (q, thread, language, image) =>
+    speakReplyGift(
+      "/api/transmission",
+      {
+        query: q,
+        mode: "system",
+        language,
+        walk: [],
+        history: thread.slice(-6).map((t) => ({ q: t.q, a: t.a })),
+        ...(image ? { image } : {}),
+      },
+      "transmission",
+      "The field is quiet"
+    ),
+};
+
 /* THE ARTX — the atelier of visions (the artx voice): speak the
    vision, and the Mirror answers it in words — the atelier speaks
    the house's honest rest law now: no picture is painted, the word
@@ -836,4 +866,10 @@ export function HealXRoom() {
     reply's end, the "/" style picker, three small ways onward. */
 export function ArtXRoom() {
   return <SimpleMirrorRoom config={ARTX_CONFIG} />;
+}
+
+/** THE SYSTEM — the first version of the systems room: governance, institutions, economics, organisations, education and
+    societal structures, answered with facts, analysis and scenarios clearly told apart. */
+export function SystemRoom() {
+  return <SimpleMirrorRoom config={SYSTEM_CONFIG} />;
 }

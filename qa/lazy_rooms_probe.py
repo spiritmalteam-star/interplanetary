@@ -79,7 +79,7 @@ with sync_playwright() as p:
     for w, h, touch, vp in [(390, 844, True, "390"), (1440, 900, False, "1440")]:
         # ---- A. cold first load carries no closed room ---------------------------------------------------------
         ctx, pg, st = new_page(b, w, h, touch)
-        pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+        pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
         try:
             pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
         except Exception as e:
@@ -159,7 +159,7 @@ with sync_playwright() as p:
         except Exception as e:
             check(f"D[{vp}] refresh keeps the room", False, e)
         try:
-            pg.goto(f"{base}/", wait_until="domcontentloaded", timeout=60000)
+            pg.goto(f"{base}/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
             pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
             pg.wait_for_timeout(1200)
             pg.click('[data-testid="mosaic-profile"]', force=True)

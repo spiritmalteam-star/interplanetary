@@ -30,6 +30,7 @@ import {
   Layers,
   Library,
   Music,
+  Network,
   NotebookPen,
   Orbit,
   Palette,
@@ -100,6 +101,7 @@ export const WORKSPACE_ORDER: ToolTabKey[] = [
   "artx",
   "quantum",
   "healx",
+  "system",
   "invent",
   "mirroros",
   "video",
@@ -187,13 +189,13 @@ export const WORKSPACES: Record<ToolTabKey, WorkspaceDefinition> = {
   },
   quantum: {
     id: "quantum",
-    title: "Quantum",
+    title: "ParticleX",
     category: "laboratory",
     icon: Atom,
     theme: { accent: "#a78bfa" },
     loader: () =>
-      import("@/components/mirror/SimpleMirrorRoom").then((m) => ({
-        default: m.QuantumRoom as ComponentType,
+      import("@/components/mirror/ParticleX").then((m) => ({
+        default: m.ParticleX as ComponentType,
       })),
     capabilities: ["mirror-conversation", "vision-crystallization", "thread-memory"],
     preserveState: true,
@@ -202,18 +204,33 @@ export const WORKSPACES: Record<ToolTabKey, WorkspaceDefinition> = {
   },
   healx: {
     id: "healx",
-    title: "HealX",
+    title: "EvolveMed",
     category: "laboratory",
     icon: HeartPulse,
     theme: { accent: "#2dd4bf" },
     loader: () =>
-      import("@/components/mirror/SimpleMirrorRoom").then((m) => ({
-        default: m.HealXRoom as ComponentType,
+      import("@/components/mirror/EvolveMed").then((m) => ({
+        default: m.EvolveMed as ComponentType,
       })),
     capabilities: ["evolved-medical-paths", "mirror-conversation", "vision-crystallization", "thread-memory"],
     preserveState: true,
     resourceProfile: "low",
     bridgeMode: "healx",
+  },
+  system: {
+    id: "system",
+    title: "System",
+    category: "knowledge",
+    icon: Network,
+    theme: { accent: "#7c9cc4" },
+    loader: () =>
+      import("@/components/mirror/SimpleMirrorRoom").then((m) => ({
+        default: m.SystemRoom as ComponentType,
+      })),
+    capabilities: ["mirror-conversation", "systems-analysis", "labelled-evidence", "thread-memory"],
+    preserveState: true,
+    resourceProfile: "low",
+    bridgeMode: "system",
   },
   mirroros: {
     id: "mirroros",

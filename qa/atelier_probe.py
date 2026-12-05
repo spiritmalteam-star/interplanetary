@@ -34,7 +34,7 @@ with sync_playwright() as p:
 
         pg.route("**/api/artx", artx)
         try:
-            pg.goto(f"{base}/", wait_until="domcontentloaded", timeout=60000)
+            pg.goto(f"{base}/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
             pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=45000)
             pg.evaluate("window.localStorage.removeItem('mirror:room-artx')")
             pg.wait_for_timeout(600)

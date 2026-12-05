@@ -131,17 +131,7 @@ export default function FragmentLayer({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, active, back]);
 
-  /* the mosaic is the front door: it stands open on the visit's first full-screen */
-  useEffect(() => {
-    if (!enabled || !onMinimize || active) return;
-    try {
-      if (window.sessionStorage.getItem("mirror:fragments-auto-open") === "1") return;
-      window.sessionStorage.setItem("mirror:fragments-auto-open", "1");
-    } catch {
-      /* once per load then */
-    }
-    useFragments.getState().openMosaic();
-  }, [enabled, onMinimize, active]);
+
 
   useEffect(() => {
     if (!open) return;

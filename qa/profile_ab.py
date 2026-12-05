@@ -34,7 +34,7 @@ def measure(b, base):
     cdp.on("Network.loadingFinished", fin)
     row = {}
     try:
-        pg.goto(base + "/", wait_until="domcontentloaded", timeout=90000)
+        pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=90000)
         pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=60000)
         row["mosaic_ms"] = pg.evaluate("() => Math.round(performance.now())")
         pg.wait_for_timeout(4000)
