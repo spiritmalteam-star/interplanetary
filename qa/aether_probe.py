@@ -187,12 +187,15 @@ with sync_playwright() as p:
 
         def ethermix():
             sel = '[data-testid="ethermix-open"]'
-            pg.locator(sel).first.scroll_into_view_if_needed()
+            # the card stands at the foot of the chamber: scroll the chamber itself (never the room's hidden containers)
+            pg.evaluate("(()=>{const c=document.querySelector('[data-testid=\"light-codes\"]'); if(c) c.scrollTop=c.scrollHeight;})()")
+            pg.wait_for_timeout(500)
+            r["ethermix_card_in_view"] = pg.evaluate("(()=>{const b=document.querySelector('[data-testid=\"ethermix-open\"]'); if(!b) return null; const r=b.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2, r.y+r.height/2); return !!e && (e===b || b.contains(e))})()")
             tap(sel)
             pg.wait_for_timeout(2000)
             r["ethermix_fixed_overlay"] = pg.evaluate("(()=>{const e=[...document.querySelectorAll('div')].find(d=>getComputedStyle(d).position==='fixed' && d.className.toString().includes('z-[90]')); return !!e})()")
             r["ethermix_hscroll"] = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
-            r["ethermix_small_targets"] = pg.evaluate("""() => [...document.querySelectorAll('[class*="z-[90]"] button')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && (b.height < 43.5 || b.width < 43.5); }).length""")
+            r["ethermix_small_targets"] = pg.evaluate("""() => [...document.querySelectorAll('[class*="z-[90]"] button, [class*="z-[90]"] [role="button"], [class*="z-[90]"] input[type="range"], [class*="z-[90]"] select')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && (b.height < 43.5 || b.width < 43.5); }).slice(0, 14).map(e => { const b = e.getBoundingClientRect(); return [e.tagName.toLowerCase(), (e.getAttribute('data-testid') || e.getAttribute('aria-label') || e.className.toString().slice(0, 40)), Math.round(b.width), Math.round(b.height)]; })""")
             pg.screenshot(path=f"{out}/{w}-13-ethermix.png")
             pg.keyboard.press("Escape")
 

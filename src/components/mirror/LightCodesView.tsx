@@ -555,7 +555,7 @@ function TransmissionLoom({
   );
 }
 
-function PlayerBar({ onLibrary, libraryOpen }: { onLibrary?: () => void; libraryOpen?: boolean } = {}) {
+function PlayerBar({ onLibrary, libraryOpen, deckOpen }: { onLibrary?: () => void; libraryOpen?: boolean; deckOpen?: boolean } = {}) {
   /* inside the Aether crystal the stage is the palace's own dome, not a card */
   const musicCrystal = useCrystalKit() === "aether-music";
   const track = useMirror((s) => s.lcTrack);
@@ -759,7 +759,9 @@ function PlayerBar({ onLibrary, libraryOpen }: { onLibrary?: () => void; library
         "relative z-10 mx-auto w-full max-w-[1020px] shrink-0 px-4 pt-3 sm:px-6",
         musicCrystal && "ax-nave",
         /* the shelf open and nothing playing: the idle stage steps aside so the discs have the whole window */
-        musicCrystal && libraryOpen && !(live && active) && "hidden"
+        musicCrystal && libraryOpen && !(live && active) && "hidden",
+        /* the Ethermix set takes the whole window (the audio element stays mounted: display:none never stops a playing track) */
+        musicCrystal && deckOpen && "hidden"
       )}
       data-testid="lc-player-bar"
     >
@@ -2480,7 +2482,7 @@ export function LightCodesView() {
 
       {/* THE STAGE — the room's media player rests above every
           bench, so the newest weave is always one glance away */}
-      <PlayerBar onLibrary={() => setLibraryOpen((v) => !v)} libraryOpen={libraryOpen} />
+      <PlayerBar onLibrary={() => setLibraryOpen((v) => !v)} libraryOpen={libraryOpen} deckOpen={deckOpen} />
 
       {musicCrystal && libraryOpen && (
         <div className="nice-scroll relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="lc-library-scroll">
