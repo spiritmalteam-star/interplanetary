@@ -52,7 +52,13 @@ with sync_playwright() as p:
                     pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
                     pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
                 pg.wait_for_timeout(700)
-                pg.click(f'[data-testid="fragment-{pid}"]', force=True)
+                # tap a pixel that really belongs to this piece (the pieces' boxes overlap; only the cut shape answers)
+                pt = pg.evaluate('''(id) => { const el = document.querySelector('[data-testid="fragment-' + id + '"]'); if (!el) return null; el.scrollIntoView({block: 'center', inline: 'center'}); const r = el.getBoundingClientRect();
+                  for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const x = r.left + r.width * i / 12, y = r.top + r.height * j / 12; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue; const t = document.elementFromPoint(x, y); if (t && el.contains(t)) return [x, y]; }
+                  return null; }''', pid)
+                if pt is None:
+                    raise Exception("no visible pixel of this piece to tap")
+                pg.mouse.click(pt[0], pt[1])
                 pg.wait_for_selector('[data-testid="fragment-back"]', timeout=15000)
                 pg.wait_for_timeout(2500)
                 ok_in = has_input(pg)
