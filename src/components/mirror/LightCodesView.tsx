@@ -555,7 +555,7 @@ function TransmissionLoom({
   );
 }
 
-function PlayerBar({ onLibrary, libraryOpen, deckOpen }: { onLibrary?: () => void; libraryOpen?: boolean; deckOpen?: boolean } = {}) {
+function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: () => void; libraryOpen?: boolean; deckOpen?: boolean; onDeck?: () => void } = {}) {
   /* inside the Aether crystal the stage is the palace's own dome, not a card */
   const musicCrystal = useCrystalKit() === "aether-music";
   const track = useMirror((s) => s.lcTrack);
@@ -1185,6 +1185,22 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen }: { onLibrary?: () => voi
                               ? t("Studio flag")
                               : t("The listening ear")}
                       </button>
+                      {/* the Ethermix set's own hand — the full-screen two-deck studio, reachable while a transmission plays */}
+                      {musicCrystal && onDeck && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMoreOpen(false);
+                            onDeck();
+                          }}
+                          data-testid="lc-open-ethermix"
+                          className="focus-glow flex items-center gap-2 rounded-xl px-2 py-1.5 text-left text-[12.5px] text-foreground transition-colors duration-300 hover:bg-[color-mix(in_srgb,var(--scope-a)_8%,transparent)]"
+                        >
+                          <Disc3 className="size-3.5 text-[var(--scope-a)]" aria-hidden="true" />
+                          {t("The Ethermix set")}
+                        </button>
+                      )}
                     </span>
                   </>
                 )}
@@ -1388,11 +1404,21 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen }: { onLibrary?: () => voi
                   ? t("Nothing is playing — open your library to hear a kept transmission.")
                   : t("Nothing woven yet — the sounds you weave will rest here, ready to listen.")}
               </p>
-              {musicCrystal && onLibrary && history.length > 0 && (
-                <button type="button" onClick={onLibrary} className="rm-pill mt-2" data-testid="lc-open-library" aria-expanded={Boolean(libraryOpen)}>
-                  <ListMusic className="size-4" aria-hidden="true" />
-                  {t("My transmissions")} ({history.length})
-                </button>
+              {musicCrystal && ((onLibrary && history.length > 0) || onDeck) && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {onLibrary && history.length > 0 && (
+                    <button type="button" onClick={onLibrary} className="rm-pill" data-testid="lc-open-library" aria-expanded={Boolean(libraryOpen)}>
+                      <ListMusic className="size-4" aria-hidden="true" />
+                      {t("My transmissions")} ({history.length})
+                    </button>
+                  )}
+                  {onDeck && (
+                    <button type="button" onClick={onDeck} className="rm-pill" data-testid="lc-open-ethermix-idle">
+                      <Disc3 className="size-4" aria-hidden="true" />
+                      {t("The Ethermix set")}
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -2482,7 +2508,7 @@ export function LightCodesView() {
 
       {/* THE STAGE — the room's media player rests above every
           bench, so the newest weave is always one glance away */}
-      <PlayerBar onLibrary={() => setLibraryOpen((v) => !v)} libraryOpen={libraryOpen} deckOpen={deckOpen} />
+      <PlayerBar onLibrary={() => setLibraryOpen((v) => !v)} libraryOpen={libraryOpen} deckOpen={deckOpen} onDeck={() => { setLibraryOpen(false); setDeckOpen(true); }} />
 
       {musicCrystal && libraryOpen && (
         <div className="nice-scroll relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="lc-library-scroll">

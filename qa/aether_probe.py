@@ -186,18 +186,40 @@ with sync_playwright() as p:
             pg.wait_for_timeout(400)
 
         def ethermix():
-            sel = '[data-testid="ethermix-open"]'
-            # the card stands at the foot of the chamber: scroll the chamber itself (never the room's hidden containers)
-            pg.evaluate("(()=>{const c=document.querySelector('[data-testid=\"light-codes\"]'); if(c) c.scrollTop=c.scrollHeight;})()")
-            pg.wait_for_timeout(500)
-            r["ethermix_card_in_view"] = pg.evaluate("(()=>{const b=document.querySelector('[data-testid=\"ethermix-open\"]'); if(!b) return null; const r=b.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2, r.y+r.height/2); return !!e && (e===b || b.contains(e))})()")
+            # the real hands first: the details tray's own "The Ethermix set", then the idle stage's pill, then the card at the chamber's foot
+            hand = None
+            if pg.locator('[data-testid="cs-tool"][data-tool="studio"]').count():
+                tap('[data-testid="cs-tool"][data-tool="studio"]')
+            elif pg.locator('[data-testid="lc-more"]').count():
+                tap('[data-testid="lc-more"]')
+            pg.wait_for_timeout(700)
+            if pg.locator('[data-testid="lc-open-ethermix"]').count() and pg.locator('[data-testid="lc-open-ethermix"]').first.is_visible():
+                hand = "tray"
+                sel = '[data-testid="lc-open-ethermix"]'
+            elif pg.locator('[data-testid="lc-open-ethermix-idle"]').count() and pg.locator('[data-testid="lc-open-ethermix-idle"]').first.is_visible():
+                hand = "idle-pill"
+                sel = '[data-testid="lc-open-ethermix-idle"]'
+            else:
+                hand = "card"
+                sel = '[data-testid="ethermix-open"]'
+                pg.keyboard.press("Escape")
+                pg.wait_for_timeout(300)
+                # the card stands at the foot of the chamber: scroll the chamber itself (never the room's hidden containers)
+                pg.evaluate("(()=>{const c=document.querySelector('[data-testid=\"light-codes\"]'); if(c) c.scrollTop=c.scrollHeight;})()")
+                pg.wait_for_timeout(500)
+            r["ethermix_hand"] = hand
+            r["ethermix_hand_h"] = pg.evaluate("(s)=>{const b=document.querySelector(s); if(!b) return null; const r=b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]}", sel)
             tap(sel)
             pg.wait_for_timeout(2000)
+            r["ethermix_subtitle_colour"] = pg.evaluate("(()=>{const e=[...document.querySelectorAll('[class*=\"z-[90]\"] [class*=\"text-muted-foreground\"]')].filter(x=>x.getBoundingClientRect().width>0); return e.slice(0,3).map(x=>getComputedStyle(x).color)})()")
             r["ethermix_fixed_overlay"] = pg.evaluate("(()=>{const e=[...document.querySelectorAll('div')].find(d=>getComputedStyle(d).position==='fixed' && d.className.toString().includes('z-[90]')); return !!e})()")
             r["ethermix_hscroll"] = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
             r["ethermix_small_targets"] = pg.evaluate("""() => [...document.querySelectorAll('[class*="z-[90]"] button, [class*="z-[90]"] [role="button"], [class*="z-[90]"] input[type="range"], [class*="z-[90]"] select')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && (b.height < 43.5 || b.width < 43.5); }).slice(0, 14).map(e => { const b = e.getBoundingClientRect(); return [e.tagName.toLowerCase(), (e.getAttribute('data-testid') || e.getAttribute('aria-label') || e.className.toString().slice(0, 40)), Math.round(b.width), Math.round(b.height)]; })""")
             pg.screenshot(path=f"{out}/{w}-13-ethermix.png")
             pg.keyboard.press("Escape")
+            pg.wait_for_timeout(700)
+            r["ethermix_closed_by_escape"] = pg.evaluate("!([...document.querySelectorAll('div')].find(d=>getComputedStyle(d).position==='fixed' && d.className.toString().includes('z-[90]')))")
+            r["room_still_open_after_deck"] = pg.evaluate("!!document.querySelector('.cs-root')")
 
         step("open", open_room)
         step("compose", compose)
