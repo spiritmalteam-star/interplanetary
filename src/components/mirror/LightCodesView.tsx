@@ -757,7 +757,9 @@ function PlayerBar({ onLibrary, libraryOpen }: { onLibrary?: () => void; library
     <section
       className={cn(
         "relative z-10 mx-auto w-full max-w-[1020px] shrink-0 px-4 pt-3 sm:px-6",
-        musicCrystal && "ax-nave"
+        musicCrystal && "ax-nave",
+        /* the shelf open and nothing playing: the idle stage steps aside so the discs have the whole window */
+        musicCrystal && libraryOpen && !(live && active) && "hidden"
       )}
       data-testid="lc-player-bar"
     >
@@ -806,7 +808,7 @@ function PlayerBar({ onLibrary, libraryOpen }: { onLibrary?: () => void; library
                 }
               }}
             />
-            <div className="flex items-center gap-3">
+            <div className={cn("flex items-center gap-3", musicCrystal && "ax-head")}>
               {/* THE PLATE — the transmission's own disc, at rest */}
               <div
                 aria-hidden="true"
@@ -2299,7 +2301,11 @@ export function LightCodesView() {
   usePublishActions("aether-music", {
     library: historyCount > 0 ? { run: () => setLibraryOpen((v) => !v), active: libraryOpen } : null,
     compose: {
-      run: () => document.querySelector<HTMLElement>('[data-testid="lc-intention"]')?.focus(),
+      run: () => {
+        /* coming back from the shelf first lays it down, so the composer is there to take the hand */
+        setLibraryOpen(false);
+        window.setTimeout(() => document.querySelector<HTMLElement>('[data-testid="lc-intention"]')?.focus(), 60);
+      },
       disabled: lcStatus === "interpreting" || lcStatus === "polling",
       busy: lcStatus === "interpreting" || lcStatus === "polling",
     },
@@ -2951,7 +2957,9 @@ export function LightCodesView() {
         <div
           className={cn(
             "relative z-10 shrink-0",
-            musicCrystal ? "ax-floor" : "border-t bg-background/75 backdrop-blur-md"
+            musicCrystal ? "ax-floor" : "border-t bg-background/75 backdrop-blur-md",
+            /* the shelf is the whole window while it is open — the composer returns with the compose stone */
+            musicCrystal && libraryOpen && "hidden"
           )}
           style={
             musicCrystal

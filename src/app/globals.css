@@ -8304,3 +8304,12 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 /* THE ROOM'S NAME ON A LIGHT PLATE — carried by the page's own ink (not a pale tint of the accent) so it reads at AA in both themes;
    the deep-world kits keep their own luminous inks */
 .cs-frame:not([data-kit="interplanetary"]):not([data-kit="invent"]):not([data-kit="indream"]):not([data-kit="manifest"]) .cs-wh h2 { color: color-mix(in srgb, var(--cs-accent) 16%, var(--foreground)); font-weight: 600; }
+
+/* THE TRACK'S NAME COMES FIRST — on a narrow dome the shelf chip and the close hand drop to their own line
+   instead of squeezing the title down to two letters */
+@container cs (max-width: 560px) {
+  .ax-head { flex-wrap: wrap; row-gap: 6px; }
+  .ax-head > .min-w-0 { flex: 1 1 calc(100% - 64px); }
+  .ax-head > [data-testid="lc-shelf-hand"] { margin-left: auto; }
+  .ax-head h3 { white-space: normal; overflow: visible; text-overflow: clip; }
+}
