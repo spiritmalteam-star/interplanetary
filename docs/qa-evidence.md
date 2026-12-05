@@ -55,3 +55,7 @@ repository (and GitHub keeps the objects reachable from the old tip until a re-c
 
 What the probes already emit as small JSON (the evidence worth keeping on the branch): `profile.json`, `csp.json`,
 `auth_e2e` results, `observatory`/`codex`/`seo`/`perf` summaries. The PNGs they refer to are the bulk.
+
+## Phase 0 result (2026-12-05, workflow run 47520081852 and later)
+
+Read-only inventory of `qa-captures` through GitHub's tree API, one recursive call per run folder (one call for the whole branch returns a broken body): **118 run folders, 16,627 files, 13.63 GB; 10,273 distinct files, 8.76 GB** (identical screenshots are one blob in git); 99.8 % of the bytes are images. The largest runs are ≈717 MB each (693 files). The manifest (`manifest.tsv`: path, blob SHA, bytes) and `index.json` are the run's workflow artifact (kept 90 days). Nothing was downloaded, deleted or rewritten. The self-check compares distinct blob ids in the ledger with distinct blob ids in the listing (equal: 10,273).

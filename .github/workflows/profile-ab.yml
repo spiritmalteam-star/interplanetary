@@ -3,10 +3,6 @@ name: "Profile A/B (same machine: first load of two refs, alternating, read-only
 # the dispatched ref), serves both side by side on throwaway SQLite databases (no production data or keys) and alternates cold loads
 # A,B,B,A,A,B... (mobile 390x844, CPU x4). The result is the per-side median and the paired difference. Artifact + log only; nothing is written anywhere.
 on:
-  pull_request:
-    paths:
-      - 'qa/profile_ab.py'
-      - '.github/workflows/profile-ab.yml'
   workflow_dispatch:
     inputs:
       ref_a:

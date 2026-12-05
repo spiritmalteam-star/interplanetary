@@ -5,11 +5,6 @@ name: "QA evidence index (read-only inventory of qa-captures; nothing is downloa
 # This is Phase 0 of the evidence migration in docs/qa-evidence.md: the ledger a later copy is verified against.
 on:
   workflow_dispatch:
-  # also runs when its own files change (registers a dispatch-only workflow that is not on main yet); remove before the PR merges
-  pull_request:
-    paths:
-      - 'qa/evidence_index.py'
-      - '.github/workflows/evidence-index.yml'
 jobs:
   index:
     runs-on: ubuntu-latest
