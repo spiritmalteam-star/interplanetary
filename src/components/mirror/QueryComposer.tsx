@@ -20,7 +20,7 @@ import {
 } from "@/components/mirror/attachments";
 import type { LiveScopeKey } from "@/lib/live-scopes";
 
-export function QueryComposer() {
+export function QueryComposer({ canopyOpen, onCanopyToggle }: { canopyOpen?: boolean; onCanopyToggle?: () => void } = {}) {
   const activeMode = useMirror((s) => s.activeMode);
   const draft = useMirror((s) => s.sessions[s.activeMode].draft);
   const setDraft = useMirror((s) => s.setDraft);
@@ -99,7 +99,7 @@ export function QueryComposer() {
 
   return (
     <div
-      className="shrink-0 border-t hairline bg-[var(--glass-bg)] px-3 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl sm:px-6 sm:pb-2"
+      className="cw-composer shrink-0 border-t hairline bg-[var(--glass-bg)] px-3 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl sm:px-6 sm:pb-2"
       role="search"
       aria-label={t("Ask the mirror")}
     >
@@ -121,13 +121,13 @@ export function QueryComposer() {
           testId="composer-attachments"
         />
         <div
-          className={`glass-strong flex items-end gap-1 rounded-[16px] p-1.5 pl-2 transition-all duration-300 focus-within:border-[color-mix(in_srgb,var(--cy)_38%,transparent)] sm:gap-1 sm:p-1 sm:pl-2 ${
+          className={`cw-input glass-strong flex items-end gap-1 rounded-[16px] p-1.5 pl-2 transition-all duration-300 focus-within:border-[color-mix(in_srgb,var(--cy)_38%,transparent)] sm:gap-1 sm:p-1 sm:pl-2 ${
             status === "loading" ? "opacity-80" : ""
           }`}
         >
           <CanopySummonButton
-            open={canopySummoned}
-            onToggle={() => setCanopySummoned((v) => !v)}
+            open={canopyOpen ?? canopySummoned}
+            onToggle={onCanopyToggle ?? (() => setCanopySummoned((v) => !v))}
             disabled={status === "loading"}
             testIdPrefix="composer"
           />

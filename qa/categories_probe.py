@@ -59,7 +59,9 @@ with sync_playwright() as p:
                 if pt is None:
                     raise Exception("no visible pixel of this piece to tap")
                 pg.mouse.click(pt[0], pt[1])
-                pg.wait_for_selector('[data-testid="fragment-back"]', timeout=15000)
+                world = pid in ("particlex", "evolvemed", "healing")
+                chamber = pid == "mirror-core"
+                pg.wait_for_selector('[data-testid="cw-back"]' if world else ('[data-testid="rc-back"]' if chamber else '[data-testid="fragment-back"]'), timeout=15000)
                 pg.wait_for_timeout(2500)
                 ok_in = has_input(pg)
                 extra = ""
@@ -83,7 +85,46 @@ with sync_playwright() as p:
                     check(f"[{vp}] hyperx: the Fusion hand opens the picker with the nine lenses", lenses == 9, lenses)
                 check(f"[{vp}] {pid}: opens with a working input{extra}", ok_in)
                 pg.screenshot(path=f"{out}/{vp}-{pid}.jpg", type="jpeg", quality=55)
-                pg.click('[data-testid="fragment-back"] button', force=True)
+                if chamber:
+                    # the Living Crystal Chamber: veiled by default, the harp's price is read before anything is composed, the Bridge opens no microphone by itself, the Veil closes the line
+                    pg.evaluate("() => { window.__gum = 0; const md = navigator.mediaDevices; if (md && md.getUserMedia) { const o = md.getUserMedia.bind(md); md.getUserMedia = (...a) => { window.__gum++; return o(...a); }; } }")
+                    check(f"[{vp}] mirror-core: the chamber stands, veiled, microphone off", "Veiled" in pg.locator('[data-testid="rc-voice-state"]').inner_text())
+                    check(f"[{vp}] mirror-core: no horizontal page overflow", not pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"))
+                    check(f"[{vp}] mirror-core: the writing stone takes words", pg.locator('[data-testid="rc-words"]').count() == 1 and pg.locator('[data-testid="rc-send"]').count() == 1)
+                    pg.click('[data-testid="rc-harp"]', force=True)
+                    pg.wait_for_selector('[data-testid="rc-sanctuary"]', timeout=8000)
+                    pg.wait_for_function("() => { const b = document.querySelector('[data-testid=\"rc-compose\"]'); return b && !b.disabled; }", timeout=15000)
+                    check(f"[{vp}] mirror-core: the sanctuary names the price before composing (64 intentions)", pg.locator('[data-testid="rc-intention"] option').count() == 64)
+                    pg.screenshot(path=f"{out}/{vp}-mirror-core-harp.jpg", type="jpeg", quality=55)
+                    pg.click('[data-testid="rc-sanctuary-close"]', force=True)
+                    check(f"[{vp}] mirror-core: nothing asked for the microphone before the Bridge", pg.evaluate("window.__gum") == 0)
+                    pg.click('[data-testid="rc-bridge"]', force=True)
+                    pg.wait_for_timeout(1500)
+                    line = pg.locator('[data-testid="rc-voice-state"]').get_attribute("data-line")
+                    check(f"[{vp}] mirror-core: the Bridge asks once, and the line answers honestly (listening or a real error)", pg.evaluate("window.__gum") == 1 and line in ("listening", "speaking-user", "error"), line)
+                    pg.screenshot(path=f"{out}/{vp}-mirror-core-bridge.jpg", type="jpeg", quality=55)
+                    if line != "error":
+                        pg.click('[data-testid="rc-veil"]', force=True)
+                        pg.wait_for_timeout(500)
+                        check(f"[{vp}] mirror-core: the Veil releases the line and the chamber stays", pg.locator('[data-testid="rc-voice-state"]').get_attribute("data-line") == "veiled")
+                    pg.click('[data-testid="rc-back"]', force=True)
+                elif world:
+                    # a crystal world: five jewels that are real buttons, every one inside the viewport; each opens a chamber; no page overflow
+                    n = pg.locator('[data-testid^="cw-jewel-"]').count()
+                    check(f"[{vp}] {pid}: its real chambers stand as jewels", n == (5 if pid in ("particlex", "healing") else 4), n)
+                    check(f"[{vp}] {pid}: no horizontal page overflow", not pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"))
+                    for jid in (("scopes", "tools", "biomech", "codex", "chat") if pid == "particlex" else ("breathing", "body", "rest", "journal", "chat") if pid == "healing" else ("vectors", "instruments", "codex", "chat")):
+                        pg.click(f'[data-testid="cw-jewel-{jid}"]', force=True)
+                        pg.wait_for_timeout(700)
+                        check(f"[{vp}] {pid}: jewel {jid} is pressed and opens its chamber", pg.locator(f'[data-testid="cw-jewel-{jid}"]').get_attribute("aria-pressed") == "true")
+                        if pid == "healing" and jid != "chat":
+                            check(f"[{vp}] healing: {jid} opens the lab's real instrument", pg.locator(f'[data-testid="healx-place-{jid}"]').count() == 1)
+                        if jid in ("tools", "codex", "instruments", "breathing", "body"):
+                            pg.screenshot(path=f"{out}/{vp}-{pid}-{jid}.jpg", type="jpeg", quality=55)
+                    check(f"[{vp}] {pid}: composer returns with the core", pg.locator('textarea').count() >= 1)
+                    pg.click('[data-testid="cw-back"]', force=True)
+                else:
+                    pg.click('[data-testid="fragment-back"] button', force=True)
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=10000)
                 check(f"[{vp}] {pid}: the way back returns", True)
             except Exception as e:

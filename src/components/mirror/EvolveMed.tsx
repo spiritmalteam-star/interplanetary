@@ -37,6 +37,7 @@ import { ListenButton } from "./ListenButton";
 import { voiceProfile } from "@/lib/voice-profiles";
 import { ScopeNotes } from "./ScopeNotes";
 import { WorldNewChat } from "./WorldNewChat";
+import { CrystalEmpty, ReturnToLatest } from "./world/CrystalEmpty";
 import { ChatHistoryPanel } from "./ChatHistoryPanel";
 import { WindowSelect } from "./WindowSelect";
 import { useFragments } from "@/lib/mirror/fragment-store";
@@ -61,7 +62,7 @@ import {
   EmVectorsTab,
 } from "./EvolveMedChambers";
 
-type EmPlace = "chat" | "vectors" | "instruments" | "codex";
+export type EmPlace = "chat" | "vectors" | "instruments" | "codex";
 
 /** The visitor line an em reply answered — the exchange's first half. */
 function emVisitorBefore(
@@ -447,7 +448,7 @@ function EmWindowPills({ centered = false }: { centered?: boolean }) {
 
 /* --------------------------- the core chat -------------------------- */
 
-function EvolveMedChat() {
+function EvolveMedChat({ embedded = false }: { embedded?: boolean }) {
   const emMessages = useMirror((s) => s.emMessages);
   const emStatus = useMirror((s) => s.emStatus);
   const emError = useMirror((s) => s.emError);
@@ -573,8 +574,9 @@ function EvolveMedChat() {
       .join(" + ") || null;
 
   return (
-    <div className="scope-frame-card relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
+    <div className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden", embedded ? "cc-chat" : "scope-frame-card rounded-2xl")}>
       <div
+        hidden={embedded}
         className="animate-line-breathe h-px w-full"
         style={{
           background:
@@ -587,11 +589,15 @@ function EvolveMedChat() {
           the floating controls */}
       <div
         ref={scrollRef}
-        className="nice-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5 pt-16 sm:px-5 sm:pt-[72px]"
+        className={cn("nice-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5 sm:px-5", embedded ? "cc-thread pt-4" : "pt-16 sm:pt-[72px]")}
       >
         {emMessages.length === 0 && emStatus === "idle" && !emError ? (
           /* the room belongs to the tree — the canopy stands over it */
-          <div className="h-full" aria-hidden="true" />
+          embedded ? (
+            <CrystalEmpty worldId="evolvemed" onAsk={(q) => void askEM(q)} extra={<EmWindowPills centered />} />
+          ) : (
+            <div className="h-full" aria-hidden="true" />
+          )
         ) : (
           <>
             {emMessages.map((m, i) => (
@@ -673,6 +679,8 @@ function EvolveMedChat() {
         )}
       </div>
 
+      {embedded && <ReturnToLatest scrollRef={scrollRef} />}
+
       {/* THE BRANCH CANOPY — the living tree of this chat, filling the
           whole box: it stands in the empty room, fades when the answer
           is revealed, and is summoned again beside the input. */}
@@ -680,9 +688,11 @@ function EvolveMedChat() {
         category="evolvemed"
         scopeHint={scopeHint}
         open={
-          emMessages.length === 0 && emStatus === "idle" && !emError
-            ? true
-            : summoned || emStatus === "loading"
+          embedded
+            ? summoned
+            : emMessages.length === 0 && emStatus === "idle" && !emError
+              ? true
+              : summoned || emStatus === "loading"
         }
         onPick={(q) => {
           /* the tree stays open — the new branches grow from the pressed
@@ -797,7 +807,7 @@ function EvolveMedChat() {
           the input bar; one touch summons the whole grove again. */}
       <CanopyRestStrip
         open={
-          emMessages.length === 0 && emStatus === "idle" && !emError
+          embedded || emMessages.length === 0 && emStatus === "idle" && !emError
             ? true
             : summoned || emStatus === "loading" || canopyLatch
         }
@@ -809,7 +819,7 @@ function EvolveMedChat() {
       {/* composer — THE ONE INPUT LAW: the room's reply line is the
           only input while the answer lives in the tree */}
       {!canopyLatch && (
-      <div className="relative z-30 shrink-0 border-t hairline bg-background px-3 py-2.5 sm:px-4">
+      <div className="cw-composer relative z-30 shrink-0 border-t hairline bg-background px-3 py-2.5 sm:px-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -823,7 +833,7 @@ function EvolveMedChat() {
               setAttachments((prev) => prev.filter((a) => a.id !== id))
             }
           />
-          <div className="glass-strong flex items-end gap-2 rounded-[18px] p-1.5 pl-2 transition-all duration-300 focus-within:-translate-y-px focus-within:border-[var(--hairline-active)] focus-within:glow-sm">
+          <div className="cw-input glass-strong flex items-end gap-2 rounded-[18px] p-1.5 pl-2 transition-all duration-300 focus-within:-translate-y-px focus-within:border-[var(--hairline-active)] focus-within:glow-sm">
             <CanopySummonButton
               open={summoned}
               onToggle={() => setSummoned((v) => !v)}
@@ -875,13 +885,26 @@ function EvolveMedChat() {
 
 /* --------------------------- the shell ------------------------------ */
 
-export function EvolveMed({ compact = false }: { compact?: boolean }) {
+export function EvolveMed({
+  compact = false,
+  embedded = false,
+  place: placeProp,
+  onPlace,
+}: {
+  compact?: boolean;
+  /** inside a crystal world: the jewels choose the chamber and Back is the world's; only history and new chat remain here */
+  embedded?: boolean;
+  place?: EmPlace;
+  onPlace?: (p: EmPlace) => void;
+}) {
   const exitEvolveMed = useMirror((s) => s.exitEvolveMed);
   /* worn through the mosaic, the piece's own frame already holds the way back (one Back, not two stacked on each other); the room then stands below the frame's own hands (Back left, Controls right) so nothing of it is covered */
   const wornByPiece = useFragments((s) => s.active !== null);
   const setEmVector = useMirror((s) => s.setEmVector);
   const pinEmNotes = useMirror((s) => s.pinEmNotes);
-  const [place, setPlace] = useState<EmPlace>("chat");
+  const [innerPlace, setInnerPlace] = useState<EmPlace>("chat");
+  const place = placeProp ?? innerPlace;
+  const setPlace = onPlace ?? setInnerPlace;
   const [historyOpen, setHistoryOpen] = useState(false);
   const t = useT();
 
@@ -891,16 +914,18 @@ export function EvolveMed({ compact = false }: { compact?: boolean }) {
   return (
     <div
       ref={worldRootRef}
-      className={cn("scope-evolvemed relative flex h-full flex-col", wornByPiece && "pt-14")}
+      className={cn("scope-evolvemed relative flex h-full flex-col", !embedded && wornByPiece && "pt-14")}
     >
       {/* ---------- the world's quiet hands — the old auto-appearing
           top bar is gone (no strip, no gradient, nothing rising while
           the visitor works): one small corner row in the crown's own
           style — the exit hand, the chambers behind one chip, the
           visitor's own hands ---------- */}
-      <div className={cn("pointer-events-none absolute inset-x-0 z-30", wornByPiece ? "top-14" : "top-0")}>
-        <div className="bar-safe flex items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5">
-          {wornByPiece ? (
+      <div className={cn("pointer-events-none z-30", embedded ? "relative inset-x-0 shrink-0" : "absolute inset-x-0", !embedded && (wornByPiece ? "top-14" : "top-0"))}>
+        <div className={cn(!embedded && "bar-safe", "flex items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5", embedded && "pt-2")}>
+          {embedded ? (
+            <span aria-hidden="true" className="flex-1" />
+          ) : wornByPiece ? (
             <span aria-hidden="true" className="h-9 w-9 shrink-0" />
           ) : (
           <button
@@ -918,6 +943,7 @@ export function EvolveMed({ compact = false }: { compact?: boolean }) {
           )}
 
           {/* every tool in one button */}
+          {!embedded && (
           <div className="pointer-events-auto flex min-w-0 items-center">
             <WindowSelect
               items={EM_TOOL_ITEMS}
@@ -929,6 +955,7 @@ export function EvolveMed({ compact = false }: { compact?: boolean }) {
               onOpenChange={setToolsOpen}
             />
           </div>
+          )}
 
           <div className="pointer-events-auto flex shrink-0 items-center gap-2">
             <button
@@ -947,19 +974,19 @@ export function EvolveMed({ compact = false }: { compact?: boolean }) {
 
       {/* ---------- the nexus — reaching the very top of the world ---------- */}
       <main className="nice-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex h-full w-full max-w-[1200px] flex-col px-3 pb-5 sm:px-5">
+        <div className={cn("mx-auto flex h-full w-full flex-col", embedded && place === "chat" ? "max-w-none" : "max-w-[1200px] px-3 pb-5 sm:px-5")}>
           <div
             className={cn(
               "flex min-h-0 min-w-0 flex-1 flex-col",
               place === "chat"
-                ? "pt-1.5 sm:pt-2"
-                : compact
+                ? embedded ? "" : "pt-1.5 sm:pt-2"
+                : embedded ? "pt-2" : compact
                   ? "pt-9 sm:pt-10"
                   : "pt-16 sm:pt-20"
             )}
           >
             {place === "chat" ? (
-              <EvolveMedChat />
+              <EvolveMedChat embedded={embedded} />
             ) : (
               <div className="nice-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
                 <motion.div
@@ -970,7 +997,7 @@ export function EvolveMed({ compact = false }: { compact?: boolean }) {
                   className="pb-8"
                 >
                   {/* return to the nexus */}
-                  <div className="mb-4 flex justify-center">
+                  <div className="cc-return mb-4 flex justify-center">
                     <button
                       type="button"
                       onClick={() => setPlace("chat")}

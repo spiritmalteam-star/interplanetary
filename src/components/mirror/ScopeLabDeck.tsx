@@ -33,6 +33,9 @@ import {
 import { useT } from "@/lib/i18n";
 import { watchSeen } from "@/lib/page-lifecycle";
 import {
+  BodyHeatmap,
+  CoherenceOscillator,
+  DayLogCorrelator,
   HealxInstruments,
   InterplanetaryInstruments,
   QuantumInstruments,
@@ -1472,5 +1475,56 @@ export function ScopeLabDeck(props: {
         {scope === "interplanetary" ? <InterplanetaryLab {...labProps} /> : null}
       </div>
     </section>
+  );
+}
+
+/** The HealX world's own places — each jewel opens the real instrument of the same lab (breath pacer, body compass, care log, the oscillator,
+    the day-log correlator, the body heatmap). Nothing here is new engine; the instruments are exactly the lab's. */
+export function HealxPlace({ place, accent, onAsk, disabled = false }: { place: "breathing" | "body" | "rest" | "journal"; accent: string; onAsk: (question: string) => void; disabled?: boolean }) {
+  const t = useT();
+  const progress = useLabProgress("healing");
+  const [cycles, setCycles] = useState(0);
+  const [compassAsks, setCompassAsks] = useState(0);
+  const handleCycle = useCallback(() => setCycles((c) => c + 1), []);
+  const handleCompassAsk = useCallback(() => setCompassAsks((c) => c + 1), []);
+  const common = { accent, disabled, addXp: progress.addXp } as const;
+  const head = (title: string, note: string) => (
+    <header className="cc-tool-head">
+      <h2>{t(title)}</h2>
+      <p>{t(note)}</p>
+    </header>
+  );
+  return (
+    <div className="cc-tool" data-testid={`healx-place-${place}`}>
+      {place === "breathing" && (
+        <>
+          {head("Breath Pacer", "three honest patterns, one slow circle")}
+          <BreathPacer {...common} onCycle={handleCycle} />
+        </>
+      )}
+      {place === "body" && (
+        <>
+          {head("Body Compass", "where does quiet want to begin")}
+          <BodyCompass {...common} onAsk={onAsk} onAskCount={handleCompassAsk} />
+          {head("Body Heatmap", "today's load, zone by zone, kept on the device")}
+          <BodyHeatmap accent={accent} disabled={disabled} onAsk={onAsk} />
+        </>
+      )}
+      {place === "rest" && (
+        <>
+          {head("Coherence Oscillator", "two tones, one beat — the real binaural instrument")}
+          <CoherenceOscillator accent={accent} disabled={disabled} onSession={() => progress.addXp(3, 1)} />
+        </>
+      )}
+      {place === "journal" && (
+        <>
+          {head("Care Log", "the session, written down")}
+          <CareLog {...common} cycles={cycles} compassAsks={compassAsks} tier={progress.tier} />
+          {head("Day Log Correlator", "your days, Pearson's own r — real statistics")}
+          <DayLogCorrelator accent={accent} disabled={disabled} onAsk={onAsk} />
+        </>
+      )}
+      <p className="cc-tool-note">{t("Wellbeing support and reflection, not medical advice or treatment. If you feel unsafe or unwell, contact a qualified professional or local emergency services.")}</p>
+    </div>
   );
 }

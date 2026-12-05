@@ -24,7 +24,11 @@ import { useT } from "@/lib/i18n";
 import { ControlsShard, ScopeExit } from "./CrystalChrome";
 import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
 import { wornKit } from "@/lib/mirror/crystal-ready";
+import dynamic from "next/dynamic";
+import { sharedArt, worldFor } from "@/lib/mirror/crystal-worlds";
 import { HouseIndex } from "./HouseIndex";
+const ReflectChamber = dynamic(() => import("../world/ReflectChamber"), { ssr: false });
+const CrystalWorldHost = dynamic(() => import("../world/CrystalWorldHost"), { ssr: false });
 
 /* THE MIRROR'S FRAGMENTS — one crystal, fourteen pieces.
 
@@ -99,7 +103,7 @@ export default function FragmentLayer({
       const prior = m.landingScope;
       useFragments.getState().enter(f.id, prior);
       if (f.entrance.kind === "scope") m.setLandingScope(f.entrance.key);
-      else m.openToolTab(f.entrance.key);
+      else if (!worldFor(f.id)) m.openToolTab(f.entrance.key);
       setZoomId(null);
     };
     if (reduced.current) return apply();
@@ -111,7 +115,7 @@ export default function FragmentLayer({
     const m = useMirror.getState();
     const { prior } = useFragments.getState();
     const f = active ? FRAGMENT_BY_ID[active] : null;
-    if (f?.entrance.kind === "tab") m.closeWorkspace();
+    if (f?.entrance.kind === "tab" && !worldFor(f.id)) m.closeWorkspace();
     if (prior.scope) m.setLandingScope(prior.scope as Parameters<typeof m.setLandingScope>[0]);
     glassBack();
     useFragments.getState().leave();
@@ -147,9 +151,10 @@ export default function FragmentLayer({
     if (next) glassClick(3);
   };
   /* ONE CONTROLS SHARD holds the glass sound, the full screen and (inside a worn fragment) the crystal/normal view */
-  const controls = (crystalScope?: string, accent?: string) => (
+  const controls = (crystalScope?: string, accent?: string, art?: string) => (
     <ControlsShard
       accent={accent}
+      art={art}
       sound={sound}
       onSound={toggleSound}
       fullOn={onExpand || onMinimize ? Boolean(onMinimize) : undefined}
@@ -159,6 +164,8 @@ export default function FragmentLayer({
   );
   const chip = "sh-shard sh-shard--tool";
   const frag = active ? FRAGMENT_BY_ID[active] : null;
+  const world = frag ? worldFor(frag.id) : null;
+  const chamber = frag?.id === "mirror-core";
   /* a piece with its own kit wears the studio instead of the old art:
      no picture over the window, no wash, no crest — only the way back */
   const kitted = frag ? Boolean(wornKit(frag.id)) : false;
@@ -282,7 +289,10 @@ export default function FragmentLayer({
       )}
 
       {/* the worn fragment — light, cut and the way back; the chat below is untouched */}
-      {frag && (
+      {/* a crystal world: the rim, the jewels, the plate and the hands are one thing (its own full-viewport shell) */}
+      {frag && world && <CrystalWorldHost def={world} onBack={back} controls={controls(frag.id, frag.accent, sharedArt("configuration.webp"))} />}
+      {frag && chamber && <ReflectChamber onBack={back} controls={controls(frag.id, frag.accent, sharedArt("configuration.webp"))} />}
+      {frag && !world && !chamber && (
         <>
           {!kitted && (
           <div

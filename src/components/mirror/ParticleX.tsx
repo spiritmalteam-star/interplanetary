@@ -32,6 +32,7 @@ import { ListenButton } from "./ListenButton";
 import { voiceProfile } from "@/lib/voice-profiles";
 import { ScopeNotes } from "./ScopeNotes";
 import { WorldNewChat } from "./WorldNewChat";
+import { CrystalEmpty, ReturnToLatest } from "./world/CrystalEmpty";
 import { ChatHistoryPanel } from "./ChatHistoryPanel";
 import { QuantumLoading } from "./ThemedLoadings";
 import { PxBioMech } from "./PxBioMech";
@@ -52,7 +53,7 @@ import {
   PX_SCOPE_ICONS,
 } from "./ParticleXChambers";
 
-type PxPlace = "chat" | "biomech" | "scopes" | "tools" | "codex";
+export type PxPlace = "chat" | "biomech" | "scopes" | "tools" | "codex";
 
 /** The visitor line a px reply answered — the exchange's first half. */
 function pxVisitorBefore(
@@ -314,7 +315,7 @@ function PxWindowPills({ centered = false }: { centered?: boolean }) {
 
 /* --------------------------- the core chat -------------------------- */
 
-function ParticleXChat() {
+function ParticleXChat({ embedded = false }: { embedded?: boolean }) {
   const pxMessages = useMirror((s) => s.pxMessages);
   const pxStatus = useMirror((s) => s.pxStatus);
   const pxError = useMirror((s) => s.pxError);
@@ -424,8 +425,9 @@ function ParticleXChat() {
       .join(" + ") || null;
 
   return (
-    <div className="scope-frame-card relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
+    <div className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden", embedded ? "cc-chat" : "scope-frame-card rounded-2xl")}>
       <div
+        hidden={embedded}
         className="animate-line-breathe h-px w-full"
         style={{
           background:
@@ -438,11 +440,15 @@ function ParticleXChat() {
           the floating controls */}
       <div
         ref={scrollRef}
-        className="nice-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5 pt-16 sm:px-5 sm:pt-[72px]"
+        className={cn("nice-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5 sm:px-5", embedded ? "cc-thread pt-4" : "pt-16 sm:pt-[72px]")}
       >
         {pxMessages.length === 0 && pxStatus === "idle" && !pxError ? (
           /* the room belongs to the tree — the canopy stands over it */
-          <div className="h-full" aria-hidden="true" />
+          embedded ? (
+            <CrystalEmpty worldId="particlex" onAsk={(q) => void askPX(q)} extra={<PxWindowPills centered />} />
+          ) : (
+            <div className="h-full" aria-hidden="true" />
+          )
         ) : (
           <>
             {pxMessages.map((m, i) => (
@@ -520,6 +526,8 @@ function ParticleXChat() {
         )}
       </div>
 
+      {embedded && <ReturnToLatest scrollRef={scrollRef} />}
+
       {/* THE BRANCH CANOPY — the living tree of this chat, filling the
           whole box: it stands in the empty room, fades when the answer
           is revealed, and is summoned again beside the input. */}
@@ -527,9 +535,11 @@ function ParticleXChat() {
         category="quantum"
         scopeHint={scopeHint}
         open={
-          pxMessages.length === 0 && pxStatus === "idle" && !pxError
-            ? true
-            : summoned || pxStatus === "loading"
+          embedded
+            ? summoned
+            : pxMessages.length === 0 && pxStatus === "idle" && !pxError
+              ? true
+              : summoned || pxStatus === "loading"
         }
         onPick={(q) => {
           /* the tree stays open — the new branches grow from the pressed
@@ -644,7 +654,7 @@ function ParticleXChat() {
           the input bar; one touch summons the whole grove again. */}
       <CanopyRestStrip
         open={
-          pxMessages.length === 0 && pxStatus === "idle" && !pxError
+          embedded || pxMessages.length === 0 && pxStatus === "idle" && !pxError
             ? true
             : summoned || pxStatus === "loading" || canopyLatch
         }
@@ -656,7 +666,7 @@ function ParticleXChat() {
       {/* composer — THE ONE INPUT LAW: the room's reply line is the
           only input while the answer lives in the tree */}
       {!canopyLatch && (
-      <div className="relative z-30 shrink-0 border-t hairline bg-background px-3 py-2.5 sm:px-4">
+      <div className="cw-composer relative z-30 shrink-0 border-t hairline bg-background px-3 py-2.5 sm:px-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -670,7 +680,7 @@ function ParticleXChat() {
               setAttachments((prev) => prev.filter((a) => a.id !== id))
             }
           />
-          <div className="glass-strong flex items-end gap-2 rounded-[18px] p-1.5 pl-2 transition-all duration-300 focus-within:-translate-y-px focus-within:border-[var(--hairline-active)] focus-within:glow-sm">
+          <div className="cw-input glass-strong flex items-end gap-2 rounded-[18px] p-1.5 pl-2 transition-all duration-300 focus-within:-translate-y-px focus-within:border-[var(--hairline-active)] focus-within:glow-sm">
             <CanopySummonButton
               open={summoned}
               onToggle={() => setSummoned((v) => !v)}
@@ -722,13 +732,26 @@ function ParticleXChat() {
 
 /* --------------------------- the shell ------------------------------ */
 
-export function ParticleX({ compact = false }: { compact?: boolean }) {
+export function ParticleX({
+  compact = false,
+  embedded = false,
+  place: placeProp,
+  onPlace,
+}: {
+  compact?: boolean;
+  /** inside a crystal world: the world's jewels choose the chamber and hold Back; only the visitor's own hands (history, new chat) remain here */
+  embedded?: boolean;
+  place?: PxPlace;
+  onPlace?: (p: PxPlace) => void;
+}) {
   const exitParticleX = useMirror((s) => s.exitParticleX);
   /* worn through the mosaic, the piece's own frame already holds the way back (one Back, not two stacked on each other); the room then stands below the frame's own hands (Back left, Controls right) so nothing of it is covered */
   const wornByPiece = useFragments((s) => s.active !== null);
   const setPxScope = useMirror((s) => s.setPxScope);
   const pinPxNotes = useMirror((s) => s.pinPxNotes);
-  const [place, setPlace] = useState<PxPlace>("chat");
+  const [innerPlace, setInnerPlace] = useState<PxPlace>("chat");
+  const place = placeProp ?? innerPlace;
+  const setPlace = onPlace ?? setInnerPlace;
   const [historyOpen, setHistoryOpen] = useState(false);
   const t = useT();
 
@@ -738,16 +761,18 @@ export function ParticleX({ compact = false }: { compact?: boolean }) {
   return (
     <div
       ref={worldRootRef}
-      className={cn("scope-particlex relative flex h-full flex-col", wornByPiece && "pt-14")}
+      className={cn("scope-particlex relative flex h-full flex-col", !embedded && wornByPiece && "pt-14")}
     >
       {/* ---------- the world's quiet hands — the old auto-appearing
           top bar is gone (no strip, no gradient, nothing rising while
           the visitor works): one small corner row in the crown's own
           style — the exit hand, the chambers behind one chip, the
           visitor's own hands ---------- */}
-      <div className={cn("pointer-events-none absolute inset-x-0 z-30", wornByPiece ? "top-14" : "top-0")}>
-        <div className="bar-safe flex items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5">
-          {wornByPiece ? (
+      <div className={cn("pointer-events-none z-30", embedded ? "relative inset-x-0 shrink-0" : "absolute inset-x-0", !embedded && (wornByPiece ? "top-14" : "top-0"))}>
+        <div className={cn(!embedded && "bar-safe", "flex items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5", embedded && "pt-2")}>
+          {embedded ? (
+            <span aria-hidden="true" className="flex-1" />
+          ) : wornByPiece ? (
             <span aria-hidden="true" className="h-9 w-9 shrink-0" />
           ) : (
           <button
@@ -765,6 +790,7 @@ export function ParticleX({ compact = false }: { compact?: boolean }) {
           )}
 
           {/* every tool in one button */}
+          {!embedded && (
           <div className="pointer-events-auto flex min-w-0 items-center">
             <WindowSelect
               items={PX_TOOL_ITEMS}
@@ -776,6 +802,7 @@ export function ParticleX({ compact = false }: { compact?: boolean }) {
               onOpenChange={setToolsOpen}
             />
           </div>
+          )}
 
           <div className="pointer-events-auto flex shrink-0 items-center gap-2">
             <button
@@ -794,19 +821,19 @@ export function ParticleX({ compact = false }: { compact?: boolean }) {
 
       {/* ---------- the core — reaching the very top of the world ---------- */}
       <main className="nice-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex h-full w-full max-w-[1200px] flex-col px-3 pb-5 sm:px-5">
+        <div className={cn("mx-auto flex h-full w-full flex-col", embedded && place === "chat" ? "max-w-none" : "max-w-[1200px] px-3 pb-5 sm:px-5")}>
           <div
             className={cn(
               "flex min-h-0 min-w-0 flex-1 flex-col",
               place === "chat"
-                ? "pt-1.5 sm:pt-2"
-                : compact
+                ? embedded ? "" : "pt-1.5 sm:pt-2"
+                : embedded ? "pt-2" : compact
                   ? "pt-9 sm:pt-10"
                   : "pt-16 sm:pt-20"
             )}
           >
             {place === "chat" ? (
-              <ParticleXChat />
+              <ParticleXChat embedded={embedded} />
             ) : (
               <div className="nice-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
                 <motion.div
@@ -817,7 +844,7 @@ export function ParticleX({ compact = false }: { compact?: boolean }) {
                   className="pb-8"
                 >
                   {/* return to the core */}
-                  <div className="mb-4 flex justify-center">
+                  <div className="cc-return mb-4 flex justify-center">
                     <button
                       type="button"
                       onClick={() => setPlace("chat")}

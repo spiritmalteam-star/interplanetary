@@ -1,0 +1,105 @@
+import { db } from "@/lib/db";
+import type { LedgerRow, PaypalStore, SubRow } from "./engine";
+
+/* The Prisma-backed PaypalStore. The PayPal tables exist only in the schema the founder activates (the production Postgres schema does not
+   carry them yet), so every access goes through one untyped door and a missing table fails CLOSED: the webhook answers 503 and PayPal retries
+   later, nothing is half-applied, no live purchase path touches this file. */
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const D = db as unknown as Record<string, any>;
+
+export async function paypalTablesPresent(): Promise<boolean> {
+  try { await D.paypalEvent.count(); return true; } catch { return false; }
+}
+
+export function prismaPaypalStore(): PaypalStore {
+  return {
+    async recordEvent(e) {
+      const ex = await D.paypalEvent.findUnique({ where: { eventId: e.eventId } });
+      if (ex) {
+        /* a failed or half-handled event may be handled again; a finished one never */
+        if (ex.status === "processed" || ex.status === "ignored") return "duplicate";
+        await D.paypalEvent.update({ where: { eventId: e.eventId }, data: { status: "received" } });
+        return "new";
+      }
+      try {
+        await D.paypalEvent.create({ data: { eventId: e.eventId, eventType: e.eventType, resourceId: e.resourceId, payload: e.payload as object } });
+        return "new";
+      } catch {
+        return "duplicate"; // a concurrent delivery won the unique key
+      }
+    },
+    async finishEvent(eventId, status, note) {
+      await D.paypalEvent.update({ where: { eventId }, data: { status, note: note ?? null } });
+    },
+    async ledgerByCapture(captureId) {
+      const c = await D.paypalCapture.findUnique({ where: { captureId } });
+      const row = c ? await D.paymentLedger.findUnique({ where: { id: c.ledgerId } }) : await D.paymentLedger.findUnique({ where: { providerRef: captureId } });
+      return row ? ({ id: row.id, userId: row.userId, amountCents: row.amountCents, currency: row.currency, coinsCredited: row.coinsCredited, status: row.status, kind: row.kind } as LedgerRow) : null;
+    },
+    async setLedgerStatus(id, status) {
+      await D.paymentLedger.update({ where: { id }, data: { status } });
+    },
+    async refundedSoFar(ledgerId) {
+      const rows = await D.paypalRefund.findMany({ where: { ledgerId, status: "completed" }, select: { amountMinor: true } });
+      return rows.reduce((a: number, r: { amountMinor: number }) => a + r.amountMinor, 0);
+    },
+    async recordRefundFact(r) {
+      const ex = await D.paypalRefund.findUnique({ where: { providerRefundId: r.providerRefundId } });
+      if (ex) return "duplicate";
+      try {
+        await D.paypalRefund.create({ data: { ledgerId: r.ledgerId, userId: "", captureId: "", providerRefundId: r.providerRefundId, amountMinor: r.amountMinor, currency: r.currency, status: "completed", origin: r.origin, idempotencyKey: `fact:${r.providerRefundId}` } });
+        return "new";
+      } catch { return "duplicate"; }
+    },
+    async proposeCreditReview(r) {
+      const { planRefundRecovery } = await import("../../refund-recovery");
+      const plan = planRefundRecovery({ grantedCredits: r.grantedCredits, purchaseCents: r.purchaseCents, refundedCumulativeCents: r.refundedCumulativeCents, alreadyRecoveredCredits: 0, alreadyExceptionCredits: 0, paidBalance: r.paidBalance });
+      if (!plan.ok) return;
+      try {
+        await D.refundReconciliation.create({ data: { stripeEventId: r.key, chargeId: r.captureId, userId: r.userId, grantedCredits: r.grantedCredits, purchaseCents: r.purchaseCents, refundedCumulativeCents: r.refundedCumulativeCents, targetCredits: plan.targetCredits, owedCredits: plan.owedCredits, recoverableCredits: plan.recoverableCredits, exceptionCredits: plan.exceptionCredits, note: `paypal ${r.kind}` } });
+      } catch { /* the unique key: this notification was already reviewed */ }
+    },
+    async subscription(providerSubId) {
+      const s = await D.paypalSubscription.findUnique({ where: { providerSubId } });
+      return s ? ({ id: s.id, userId: s.userId, status: s.status, priceMinor: s.priceMinor, currency: s.currency, creditsPerPeriod: s.creditsPerPeriod } as SubRow) : null;
+    },
+    async updateSubscription(providerSubId, patch) {
+      await D.paypalSubscription.updateMany({ where: { providerSubId }, data: patch });
+    },
+    async grantPeriod(subId, providerTxnId, credits) {
+      const { grantWalletCredits } = await import("@/lib/server/wallet");
+      const sub = await D.paypalSubscription.findUnique({ where: { id: subId } });
+      if (!sub) return "duplicate";
+      try { await D.paypalPeriodGrant.create({ data: { providerTxnId, subscriptionId: subId, credits } }); } catch { return "duplicate"; }
+      await grantWalletCredits(sub.userId, { credits, actionType: "SUBSCRIPTION_GRANT", referenceId: `paypal:${providerTxnId}`, description: "Membership allowance", extraMetadata: { subscriptionId: subId } });
+      return "granted";
+    },
+    async paidBalance(userId) {
+      const w = await D.userWallet.findUnique({ where: { userId } });
+      return Math.max(0, Number(w?.paidCreditsRemaining ?? 0));
+    },
+  };
+}
+
+/* ---- the refund desk's store ---- */
+import type { RefundRow, RefundStore } from "./refunds";
+
+export function prismaRefundStore(): RefundStore {
+  return {
+    async get(id) {
+      const r = await D.paypalRefund.findUnique({ where: { id } });
+      return r ? (r as RefundRow) : null;
+    },
+    async update(id, patch) {
+      const { providerRefundId, decidedBy, note, status } = patch;
+      await D.paypalRefund.update({ where: { id }, data: { ...(status ? { status } : {}), ...(providerRefundId ? { providerRefundId } : {}), ...(decidedBy ? { decidedBy } : {}), ...(note !== undefined ? { note } : {}) } });
+    },
+    async ledgerTotals(ledgerId) {
+      const l = await D.paymentLedger.findUnique({ where: { id: ledgerId } });
+      const rows = await D.paypalRefund.findMany({ where: { ledgerId }, select: { amountMinor: true, status: true } });
+      const sum = (f: (s: string) => boolean) => rows.filter((r: { status: string }) => f(r.status)).reduce((a: number, r: { amountMinor: number }) => a + r.amountMinor, 0);
+      return { purchaseMinor: Number(l?.amountCents ?? 0), refundedMinor: sum((s) => s === "completed"), pendingMinor: sum((s) => s === "requested" || s === "approved" || s === "pending_provider") };
+    },
+  };
+}

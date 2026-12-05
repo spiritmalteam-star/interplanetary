@@ -560,7 +560,7 @@ const OSC_PRESETS: readonly OscPreset[] = [
 
 const OSC_SESSIONS = [5, 10, 20] as const;
 
-function CoherenceOscillator({ accent, disabled, onSession }: {
+export function CoherenceOscillator({ accent, disabled, onSession }: {
   accent: string; disabled: boolean; onSession: () => void;
 }) {
   const t = useT();
@@ -815,7 +815,7 @@ function CorrelationBar({ label, r, accent }: { label: string; r: number | null;
   );
 }
 
-function DayLogCorrelator({ accent, disabled, onAsk }: {
+export function DayLogCorrelator({ accent, disabled, onAsk }: {
   accent: string; disabled: boolean; onAsk: (question: string) => void;
 }) {
   const t = useT();
@@ -962,7 +962,7 @@ function heatFill(level: number, accent: string): string {
   return "color-mix(in srgb, #ef4444 55%, transparent)";
 }
 
-function BodyHeatmap({ accent, disabled, onAsk }: {
+export function BodyHeatmap({ accent, disabled, onAsk }: {
   accent: string; disabled: boolean; onAsk: (question: string) => void;
 }) {
   const t = useT();
