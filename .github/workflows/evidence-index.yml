@@ -1,11 +1,11 @@
-name: "QA evidence index (read-only inventory of qa-captures, no blobs downloaded)"
-# Builds manifest.tsv (path, blob sha, bytes) + index.json for the qa-captures branch from its TREES only (blobless fetch),
-# so the 11 GB branch is inventoried in a few MB. Nothing is written to any branch; the result is a workflow artifact.
+name: "QA evidence index (read-only inventory of qa-captures; nothing is downloaded)"
+# Builds manifest.tsv (path, blob sha, bytes) + index.json for the qa-captures branch from GitHub's own tree listing (one API call, sizes
+# included) - NOT from a clone: `git ls-tree -l` in a blobless clone fetches every blob to learn its size (the whole 11 GB), which is exactly
+# what this must never do. Nothing is written to any branch; the result is a workflow artifact (90 days).
 # This is Phase 0 of the evidence migration in docs/qa-evidence.md: the ledger a later copy is verified against.
 on:
   workflow_dispatch:
-  # also runs when its own files change (this is what registers a dispatch-only workflow that is not on main yet);
-  # remove this trigger before the PR merges
+  # also runs when its own files change (registers a dispatch-only workflow that is not on main yet); remove before the PR merges
   pull_request:
     paths:
       - 'qa/evidence_index.py'
@@ -16,16 +16,37 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: Blobless fetch of qa-captures (trees and commits only)
-        run: git fetch --filter=blob:none --no-tags origin qa-captures:refs/remotes/origin/qa-captures
-      - run: python3 qa/evidence_index.py index . evidence-index origin/qa-captures
-      - name: Re-verify the ledger against the same repository (every listed object must be present as an object id)
+        with:
+          sparse-checkout: qa
+      - name: The branch's whole tree, one API call (sizes included)
         run: |
-          # blobless: objects are promised, not present; check ids against the tree listing instead
-          cut -f2 evidence-index/manifest.tsv | sort -u | wc -l
-          git ls-tree -r --full-tree origin/qa-captures | awk '{print $3}' | sort -u | wc -l
+          gh api "repos/${{ github.repository }}/git/trees/qa-captures?recursive=1" > tree.json
+          python3 -c "import json;t=json.load(open('tree.json'));print('entries',len(t['tree']),'truncated',t.get('truncated'),'tip',t['sha'][:12])"
+      - name: Each run's last-commit date (one small call per run folder)
+        run: |
+          python3 - <<'PY' > runs.txt
+          import json
+          t = json.load(open("tree.json"))
+          print("\n".join(sorted({e["path"].split("/")[1] for e in t["tree"] if e["path"].startswith("runs/") and e["path"].count("/") >= 1 and e["type"] == "tree" and e["path"].count("/") == 1})))
+          PY
+          echo "{" > dates.json; first=1
+          while read -r label; do
+            d=$(gh api "repos/${{ github.repository }}/commits?sha=qa-captures&path=runs/$label&per_page=1" --jq '.[0].commit.committer.date' 2>/dev/null || echo "")
+            [ $first -eq 0 ] && echo "," >> dates.json; first=0
+            printf '"%s": "%s"' "$label" "$d" >> dates.json
+          done < runs.txt
+          echo "}" >> dates.json
+          wc -l runs.txt
+      - run: python3 qa/evidence_index.py index-api tree.json evidence-index dates.json
+      - name: Ledger self-check (unique blob ids in the ledger = unique blob ids in the tree)
+        run: |
+          a=$(cut -f2 evidence-index/manifest.tsv | sort -u | wc -l)
+          b=$(python3 -c "import json;print(len({e['sha'] for e in json.load(open('tree.json'))['tree'] if e['type']=='blob'}))")
+          echo "ledger=$a tree=$b"; [ "$a" = "$b" ]
       - uses: actions/upload-artifact@v4
         with:
           name: evidence-index-${{ github.run_id }}

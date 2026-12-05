@@ -152,7 +152,7 @@ import {
 import { recordExpansion, readExpansionScore } from "@/lib/expansion";
 import { perfEco } from "@/lib/perf-mode";
 import { useWorkspaceMemory } from "@/lib/workspace-memory";
-import { TAB_META } from "./living/ToolWorkspace";
+import { TAB_META } from "@/lib/mirror/tab-meta";
 import { attachmentsToPayload, type ChatAttachment } from "./attachments";
 import { MirrorChanneling, SCOPE_CHANNELING } from "./MirrorChanneling";
 import { WornAccentOrb } from "@/components/ui/intelligence-orb";

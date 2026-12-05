@@ -104,3 +104,14 @@ test("rooms that handle a deep-link/auth return at mount stay mounted", () => {
   assert.match(src, /<AuthModal \/>/);
   assert.equal(/<OnFirstOpening[^>]*>\s*<AuthModal/.test(src), false);
 });
+
+test("the tree never imports the workspace shell (it reads the tab marks from lib/mirror/tab-meta)", () => {
+  // importing TAB_META from ToolWorkspace dragged the whole shell into the first bundle (found by the lazy-rooms probe)
+  const canopy = read("src/components/mirror/BranchCanopy.tsx");
+  assert.equal(canopy.includes('living/ToolWorkspace"'), false, "BranchCanopy must not import ToolWorkspace");
+  assert.match(canopy, /from "@\/lib\/mirror\/tab-meta"/);
+  const shell = read("src/components/mirror/living/ToolWorkspace.tsx");
+  assert.match(shell, /export \{ TAB_META \}/, "old imports of TAB_META keep working");
+  const meta = read("src/lib/mirror/tab-meta.ts");
+  assert.equal(/ToolWorkspace/.test(meta.replace(/\/\*[\s\S]*?\*\//g, "")), false, "tab-meta never imports the shell");
+});

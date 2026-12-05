@@ -19,6 +19,7 @@ import { runWorkspaceCleanup } from "@/lib/mirror/workspace-lifecycle";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useCrystalKit } from "@/lib/mirror/crystal-context";
+import { TAB_META } from "@/lib/mirror/tab-meta";
 
 /* ------------------------------------------------------------------ */
 /*  THE LAZY PAGES — every room rides its own chunk through the        */
@@ -148,20 +149,10 @@ function BoundaryFallback({
 }
 
 /* one row per page — read from the registry (the tab bar and the
-   history panel's maker trail wear the same marks from the same shelf) */
-export const TAB_META: Record<
-  ToolTabKey,
-  { icon: (typeof WORKSPACES)[ToolTabKey]["icon"]; label: string }
-> = WORKSPACE_ORDER.reduce(
-  (acc, id) => {
-    acc[id] = { icon: WORKSPACES[id].icon, label: WORKSPACES[id].title };
-    return acc;
-  },
-  {} as Record<
-    ToolTabKey,
-    { icon: (typeof WORKSPACES)[ToolTabKey]["icon"]; label: string }
-  >
-);
+   history panel's maker trail wear the same marks from the same shelf);
+   defined in lib/mirror/tab-meta so the tree never imports this shell;
+   re-exported so every old import keeps working */
+export { TAB_META };
 
 /* THE STANDING RAIL — the InDream shelf's own order (the makers the
    visitor named, the ArtX atelier standing where the Quantum and the
