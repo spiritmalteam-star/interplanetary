@@ -1,0 +1,878 @@
+[
+ {
+  "w": 280,
+  "h": 600,
+  "kit": "manifest",
+  "plate": [
+   9,
+   52,
+   264,
+   397
+  ],
+  "win": [
+   24,
+   68,
+   233,
+   366
+  ],
+  "vw": 280,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "intention",
+    "rect": [
+     10,
+     440,
+     153,
+     62
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "branches",
+    "rect": [
+     119,
+     440,
+     153,
+     54
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "plan",
+    "rect": [
+     10,
+     492,
+     153,
+     52
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "reflect",
+    "rect": [
+     119,
+     492,
+     153,
+     54
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 320,
+  "h": 640,
+  "kit": "manifest",
+  "plate": [
+   9,
+   52,
+   304,
+   418
+  ],
+  "win": [
+   24,
+   68,
+   273,
+   387
+  ],
+  "vw": 320,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "intention",
+    "rect": [
+     11,
+     461,
+     176,
+     71
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "branches",
+    "rect": [
+     136,
+     461,
+     176,
+     62
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "plan",
+    "rect": [
+     11,
+     521,
+     176,
+     60
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "reflect",
+    "rect": [
+     136,
+     521,
+     176,
+     62
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 360,
+  "h": 740,
+  "kit": "manifest",
+  "plate": [
+   9,
+   52,
+   344,
+   499
+  ],
+  "win": [
+   24,
+   69,
+   312,
+   467
+  ],
+  "vw": 360,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "intention",
+    "rect": [
+     11,
+     541,
+     198,
+     81
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "branches",
+    "rect": [
+     152,
+     541,
+     198,
+     70
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "plan",
+    "rect": [
+     12,
+     609,
+     198,
+     68
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "reflect",
+    "rect": [
+     152,
+     609,
+     198,
+     70
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "kit": "manifest",
+  "plate": [
+   9,
+   52,
+   374,
+   588
+  ],
+  "win": [
+   25,
+   70,
+   340,
+   554
+  ],
+  "vw": 390,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "intention",
+    "rect": [
+     12,
+     631,
+     215,
+     87
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "branches",
+    "rect": [
+     165,
+     631,
+     215,
+     76
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "plan",
+    "rect": [
+     12,
+     704,
+     215,
+     74
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "reflect",
+    "rect": [
+     165,
+     704,
+     215,
+     76
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 430,
+  "h": 932,
+  "kit": "manifest",
+  "plate": [
+   9,
+   52,
+   414,
+   657
+  ],
+  "win": [
+   27,
+   72,
+   376,
+   619
+  ],
+  "vw": 430,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "intention",
+    "rect": [
+     13,
+     699,
+     238,
+     97
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "branches",
+    "rect": [
+     182,
+     699,
+     237,
+     84
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "plan",
+    "rect": [
+     13,
+     781,
+     237,
+     81
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "reflect",
+    "rect": [
+     182,
+     781,
+     237,
+     84
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 480,
+  "h": 900,
+  "kit": "manifest",
+  "plate": [
+   9,
+   52,
+   464,
+   601
+  ],
+  "win": [
+   29,
+   75,
+   421,
+   558
+  ],
+  "vw": 480,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "intention",
+    "rect": [
+     14,
+     643,
+     266,
+     108
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "branches",
+    "rect": [
+     203,
+     643,
+     266,
+     94
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "plan",
+    "rect": [
+     14,
+     734,
+     266,
+     91
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "reflect",
+    "rect": [
+     203,
+     734,
+     266,
+     94
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "kit": "manifest",
+  "plate": [
+   9,
+   52,
+   752,
+   587
+  ],
+  "win": [
+   42,
+   89,
+   683,
+   517
+  ],
+  "vw": 768,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "intention",
+    "rect": [
+     19,
+     628,
+     428,
+     174
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "branches",
+    "rect": [
+     323,
+     628,
+     428,
+     151
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "plan",
+    "rect": [
+     19,
+     774,
+     428,
+     147
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "reflect",
+    "rect": [
+     323,
+     774,
+     428,
+     152
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "kit": "manifest",
+  "plate": [
+   81,
+   137,
+   865,
+   552
+  ],
+  "win": [
+   112,
+   172,
+   799,
+   486
+  ],
+  "vw": 1024,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "intention",
+    "rect": [
+     350,
+     50,
+     327,
+     133
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "branches",
+    "rect": [
+     906,
+     249,
+     116,
+     327
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "plan",
+    "rect": [
+     350,
+     650,
+     327,
+     112
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "reflect",
+    "rect": [
+     4,
+     249,
+     117,
+     327
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 1280,
+  "h": 800,
+  "kit": "manifest",
+  "plate": [
+   91,
+   148,
+   1101,
+   563
+  ],
+  "win": [
+   123,
+   184,
+   1034,
+   495
+  ],
+  "vw": 1280,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "intention",
+    "rect": [
+     455,
+     49,
+     372,
+     151
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "branches",
+    "rect": [
+     1146,
+     244,
+     132,
+     372
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "plan",
+    "rect": [
+     456,
+     667,
+     372,
+     127
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "reflect",
+    "rect": [
+     4,
+     244,
+     133,
+     372
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "kit": "manifest",
+  "plate": [
+   98,
+   156,
+   1248,
+   649
+  ],
+  "win": [
+   134,
+   197,
+   1170,
+   571
+  ],
+  "vw": 1440,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "intention",
+    "rect": [
+     520,
+     49,
+     402,
+     163
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "branches",
+    "rect": [
+     1296,
+     279,
+     142,
+     402
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "plan",
+    "rect": [
+     521,
+     757,
+     402,
+     138
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "reflect",
+    "rect": [
+     4,
+     279,
+     144,
+     402
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "kit": "manifest",
+  "plate": [
+   98,
+   156,
+   1728,
+   829
+  ],
+  "win": [
+   136,
+   199,
+   1647,
+   747
+  ],
+  "vw": 1920,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "intention",
+    "rect": [
+     760,
+     49,
+     402,
+     163
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "branches",
+    "rect": [
+     1776,
+     369,
+     142,
+     402
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "plan",
+    "rect": [
+     761,
+     937,
+     402,
+     138
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "reflect",
+    "rect": [
+     4,
+     369,
+     144,
+     402
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 2560,
+  "h": 1300,
+  "kit": "manifest",
+  "plate": [
+   98,
+   156,
+   2368,
+   1049
+  ],
+  "win": [
+   136,
+   199,
+   2287,
+   967
+  ],
+  "vw": 2560,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "intention",
+    "rect": [
+     1080,
+     49,
+     402,
+     163
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "branches",
+    "rect": [
+     2416,
+     479,
+     142,
+     402
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "plan",
+    "rect": [
+     1081,
+     1157,
+     402,
+     138
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   },
+   {
+    "tool": "reflect",
+    "rect": [
+     4,
+     479,
+     144,
+     402
+    ],
+    "reachable": true,
+    "small": false,
+    "disabled": false
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ }
+]

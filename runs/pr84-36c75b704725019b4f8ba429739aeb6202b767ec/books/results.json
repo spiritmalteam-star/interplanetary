@@ -1,0 +1,372 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   "create-book",
+   "library"
+  ],
+  "atelier": {
+   "fill": [
+    95,
+    88
+   ],
+   "stage": "atelier"
+  },
+  "atelier_targets": [],
+  "h_scroll": false,
+  "binding_targets": [],
+  "weaving": {
+   "fill": [
+    95,
+    88
+   ],
+   "stage": "weaving"
+  },
+  "weaving_targets": [],
+  "h_scroll_weaving": false,
+  "cancel_sheet_is_dialog": 1,
+  "loom_calls": 1,
+  "library_volumes": 2,
+  "library": {
+   "fill": [
+    95,
+    88
+   ],
+   "stage": "library"
+  },
+  "library_targets": [],
+  "h_scroll_library": false,
+  "reader": {
+   "fill": [
+    95,
+    89
+   ],
+   "stage": "reading"
+  },
+  "reader_targets": [],
+  "h_scroll_reader": false,
+  "reading_measure": {
+   "pageW": 295,
+   "pageH": 384,
+   "roomW": 319,
+   "roomH": 600,
+   "shareW": 92,
+   "font": 17.5,
+   "charsPerLine": 28
+  },
+  "narration_player": true,
+  "tts_calls": 1,
+  "toc_in_dialog": true,
+  "toc_rows": 10,
+  "appearance_in_dialog": 1,
+  "end_text": "Press Room",
+  "whole_veil": "rgba(251, 247, 238, 0.984)",
+  "whole_ok": true,
+  "closed_to_atelier": true,
+  "engine_calls": {
+   "loom": 1,
+   "voice": 1,
+   "library": 1
+  },
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   "create-book",
+   "library"
+  ],
+  "atelier": {
+   "fill": [
+    95,
+    89
+   ],
+   "stage": "atelier"
+  },
+  "atelier_targets": [],
+  "h_scroll": false,
+  "binding_targets": [],
+  "weaving": {
+   "fill": [
+    95,
+    89
+   ],
+   "stage": "weaving"
+  },
+  "weaving_targets": [],
+  "h_scroll_weaving": false,
+  "cancel_sheet_is_dialog": 1,
+  "loom_calls": 1,
+  "library_volumes": 2,
+  "library": {
+   "fill": [
+    95,
+    89
+   ],
+   "stage": "library"
+  },
+  "library_targets": [],
+  "h_scroll_library": false,
+  "reader": {
+   "fill": [
+    95,
+    90
+   ],
+   "stage": "reading"
+  },
+  "reader_targets": [],
+  "h_scroll_reader": false,
+  "reading_measure": {
+   "pageW": 576,
+   "pageH": 460,
+   "roomW": 640,
+   "roomH": 664,
+   "shareW": 90,
+   "font": 17.5,
+   "charsPerLine": 56
+  },
+  "narration_player": true,
+  "tts_calls": 1,
+  "toc_in_dialog": true,
+  "toc_rows": 10,
+  "appearance_in_dialog": 1,
+  "end_text": "Press Room",
+  "whole_veil": "rgba(251, 247, 238, 0.984)",
+  "whole_ok": true,
+  "closed_to_atelier": true,
+  "engine_calls": {
+   "loom": 1,
+   "voice": 1,
+   "library": 1
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1100,
+  "h": 700,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   "create-book",
+   "library"
+  ],
+  "atelier": {
+   "fill": [
+    95,
+    90
+   ],
+   "stage": "atelier"
+  },
+  "atelier_targets": [],
+  "h_scroll": false,
+  "binding_targets": [],
+  "weaving": {
+   "fill": [
+    95,
+    90
+   ],
+   "stage": "weaving"
+  },
+  "weaving_targets": [],
+  "h_scroll_weaving": false,
+  "cancel_sheet_is_dialog": 1,
+  "loom_calls": 1,
+  "library_volumes": 2,
+  "library": {
+   "fill": [
+    95,
+    90
+   ],
+   "stage": "library"
+  },
+  "library_targets": [],
+  "h_scroll_library": false,
+  "reader": {
+   "fill": [
+    95,
+    90
+   ],
+   "stage": "reading"
+  },
+  "reader_targets": [],
+  "h_scroll_reader": false,
+  "reading_measure": {
+   "pageW": 759,
+   "pageH": 310,
+   "roomW": 823,
+   "roomH": 511,
+   "shareW": 92,
+   "font": 17.5,
+   "charsPerLine": 77
+  },
+  "narration_player": true,
+  "tts_calls": 1,
+  "toc_in_dialog": true,
+  "toc_rows": 10,
+  "appearance_in_dialog": 1,
+  "end_text": "Press Room",
+  "whole_veil": "rgba(251, 247, 238, 0.984)",
+  "whole_ok": true,
+  "closed_to_atelier": true,
+  "engine_calls": {
+   "loom": 1,
+   "voice": 1,
+   "library": 1
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   "create-book",
+   "library"
+  ],
+  "atelier": {
+   "fill": [
+    95,
+    92
+   ],
+   "stage": "atelier"
+  },
+  "atelier_targets": [],
+  "h_scroll": false,
+  "binding_targets": [],
+  "weaving": {
+   "fill": [
+    95,
+    92
+   ],
+   "stage": "weaving"
+  },
+  "weaving_targets": [],
+  "h_scroll_weaving": false,
+  "cancel_sheet_is_dialog": 1,
+  "loom_calls": 1,
+  "library_volumes": 2,
+  "library": {
+   "fill": [
+    95,
+    92
+   ],
+   "stage": "library"
+  },
+  "library_targets": [],
+  "h_scroll_library": false,
+  "reader": {
+   "fill": [
+    95,
+    92
+   ],
+   "stage": "reading"
+  },
+  "reader_targets": [],
+  "h_scroll_reader": false,
+  "reading_measure": {
+   "pageW": 800,
+   "pageH": 496,
+   "roomW": 1104,
+   "roomH": 700,
+   "shareW": 72,
+   "font": 17.5,
+   "charsPerLine": 82
+  },
+  "narration_player": true,
+  "tts_calls": 1,
+  "toc_in_dialog": true,
+  "toc_rows": 10,
+  "appearance_in_dialog": 1,
+  "end_text": "Press Room",
+  "whole_veil": "rgba(251, 247, 238, 0.984)",
+  "whole_ok": true,
+  "closed_to_atelier": true,
+  "engine_calls": {
+   "loom": 1,
+   "voice": 1,
+   "library": 1
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   "create-book",
+   "library"
+  ],
+  "atelier": {
+   "fill": [
+    95,
+    93
+   ],
+   "stage": "atelier"
+  },
+  "atelier_targets": [],
+  "h_scroll": false,
+  "binding_targets": [],
+  "weaving": {
+   "fill": [
+    95,
+    93
+   ],
+   "stage": "weaving"
+  },
+  "weaving_targets": [],
+  "h_scroll_weaving": false,
+  "cancel_sheet_is_dialog": 1,
+  "loom_calls": 1,
+  "library_volumes": 2,
+  "library": {
+   "fill": [
+    95,
+    93
+   ],
+   "stage": "library"
+  },
+  "library_targets": [],
+  "h_scroll_library": false,
+  "reader": {
+   "fill": [
+    95,
+    93
+   ],
+   "stage": "reading"
+  },
+  "reader_targets": [],
+  "h_scroll_reader": false,
+  "reading_measure": {
+   "pageW": 800,
+   "pageH": 670,
+   "roomW": 1525,
+   "roomH": 874,
+   "shareW": 52,
+   "font": 17.5,
+   "charsPerLine": 82
+  },
+  "narration_player": true,
+  "tts_calls": 1,
+  "toc_in_dialog": true,
+  "toc_rows": 10,
+  "appearance_in_dialog": 1,
+  "end_text": "Press Room",
+  "whole_veil": "rgba(251, 247, 238, 0.984)",
+  "whole_ok": true,
+  "closed_to_atelier": true,
+  "engine_calls": {
+   "loom": 1,
+   "voice": 2,
+   "library": 1
+  },
+  "page_errors": []
+ }
+]
