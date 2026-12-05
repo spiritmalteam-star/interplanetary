@@ -67,9 +67,10 @@ for nid, us in self_us.items():
     if cf["functionName"] in ("(idle)", "(program)", "(garbage collector)", "(root)") and not url:
         short = cf["functionName"]
     by_file[short] += us / 1000
-    by_fn[(short, cf["functionName"] or "(anonymous)", cf.get("lineNumber"))] += us / 1000
+    by_fn[(short, cf["functionName"] or "(anonymous)", cf.get("lineNumber"), cf.get("columnNumber"), url)] += us / 1000
 top_files = sorted(by_file.items(), key=lambda kv: -kv[1])[:18]
 top_fns = sorted(by_fn.items(), key=lambda kv: -kv[1])[:22]
+SNIP = []   # filled after the browser closes: source around the hottest functions + the strings that identify each blamed chunk
 
 # LoAF: blame by file
 blame = defaultdict(lambda: {"ms": 0, "forced_ms": 0, "n": 0})
@@ -99,10 +100,38 @@ res = {
     "worst_frames": frames,
     "script_blame_ms": blame_rows,
     "cpu_self_ms_by_file": [{"file": f, "ms": round(ms)} for f, ms in top_files],
-    "cpu_self_ms_by_function": [{"file": f, "fn": fn, "line": ln, "ms": round(ms)} for (f, fn, ln), ms in top_fns],
+    "cpu_self_ms_by_function": [{"file": f, "fn": fn, "line": ln, "col": col, "ms": round(ms)} for (f, fn, ln, col, _u), ms in top_fns],
     "loaded_by_type": {k: v for k, v in sorted(loaded.items())},
     "largest_scripts_and_styles": [{"kb": round(sz / 1024, 1), "type": t, "file": u} for sz, t, u in big[:14]],
     "testids_mounted_at_4s": snap["testids"],
 }
+import urllib.request
+def fetch(u):
+    try:
+        return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=40).read().decode("utf-8", "replace")
+    except Exception as e:
+        return ""
+blamed = []
+for r in blame_rows[:6]:
+    if r["file"].startswith("http"): blamed.append(r["file"])
+for (f, fn, ln, col, u), ms in top_fns[:10]:
+    if u and u not in blamed and u.startswith("http") and "turbopack-" not in u: blamed.append(u)
+chunks = {}
+for u in blamed[:9]:
+    t = fetch(u)
+    if not t: continue
+    ids = sorted(set(re.findall(r'data-testid["\']?\s*[:=]\s*["\']([a-z0-9-]{3,40})', t)))[:18]
+    comps = sorted(set(re.findall(r'(?:displayName|name)\s*[:=]\s*["\']([A-Z][A-Za-z0-9]{3,32})["\']', t)))[:14]
+    strs = [w for w in sorted(set(re.findall(r'"([A-Za-z][A-Za-z0-9 ,.\'-]{14,60})"', t)), key=len, reverse=True)][:8]
+    chunks[u.split("/_next/")[-1]] = {"bytes": len(t), "testids": ids, "components": comps, "long_strings": strs, "head": t[:140].replace("\n", " ")}
+snips = []
+for (f, fn, ln, col, u), ms in top_fns[:8]:
+    if not u or "turbopack-" in u or ln is None or ln < 0: continue
+    t = fetch(u)
+    lines = t.split("\n")
+    if ln < len(lines):
+        snips.append({"file": f, "fn": fn, "ms": round(ms), "code": lines[ln][max(0, (col or 0) - 40):(col or 0) + 320]})
+res["chunk_identity"] = chunks
+res["hot_function_code"] = snips
 json.dump(res, open(f"{out}/profile.json", "w"), indent=1)
 print(json.dumps(res, indent=1))
