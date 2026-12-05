@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - 'qa/profile_probe.py'
+      - 'qa/profile_repeat.py'
       - '.github/workflows/profile-probe.yml'
   workflow_dispatch:
     inputs:
@@ -67,6 +68,8 @@ jobs:
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - name: Probe
         run: python qa/profile_probe.py "${{ inputs.base || 'http://localhost:3000' }}" captures/profile "${{ inputs.path || '/' }}"
+      - name: Repeated cold loads (median of 7 - one CI sample swings ~25 percent on identical bytes)
+        run: python qa/profile_repeat.py "${{ inputs.base || 'http://localhost:3000' }}" captures/profile 7 "${{ inputs.path || '/' }}"
       - name: Static first-load graph (source only)
         run: python3 qa/static_graph.py "${{ inputs.base == '' && inputs.ref != '' && 'app' || '.' }}" 25 > captures/profile/static_graph.json
       - uses: actions/upload-artifact@v4
