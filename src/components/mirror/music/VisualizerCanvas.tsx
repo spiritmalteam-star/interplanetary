@@ -16,6 +16,7 @@
 
 import { useEffect, useRef } from "react";
 import { getActiveAnalyser } from "@/lib/audio/analyser";
+import { watchSeen } from "@/lib/page-lifecycle";
 
 export const VISUALIZER_STYLES = [
   { id: "pearl-gold", name: "Pearl & Gold" },
@@ -67,7 +68,9 @@ export default function VisualizerCanvas({ style, className, dark = true }: Prop
     const maxFps = reduced ? 12 : lowPower ? 30 : 60;
 
     let raf = 0;
+    let poll = 0;
     let disposed = false;
+    const seen = watchSeen(canvas);
     let lastFrame = 0;
     let bassSmooth = 0;
     let beatFlash = 0;
@@ -114,6 +117,15 @@ export default function VisualizerCanvas({ style, className, dark = true }: Prop
 
     const draw = (ts: number) => {
       if (disposed) return;
+      if (!seen.current) {
+        /* parked in a hidden room (or scrolled away): nobody can see this canvas — no frame clock, only a slow look for the return.
+           The audio never depended on this loop. */
+        poll = window.setTimeout(() => {
+          poll = 0;
+          if (!disposed) raf = requestAnimationFrame(draw);
+        }, 500);
+        return;
+      }
       raf = requestAnimationFrame(draw);
       if (document.hidden) return;
       if (ts - lastFrame < 1000 / maxFps - 1) return;
@@ -189,6 +201,8 @@ export default function VisualizerCanvas({ style, className, dark = true }: Prop
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      if (poll) window.clearTimeout(poll);
+      seen.stop();
     };
   }, []);
 

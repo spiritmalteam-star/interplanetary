@@ -1,49 +1,58 @@
 import type { Metadata, Viewport } from "next";
 import { SITE_URL } from "@/lib/site";
-import {
-  Cinzel,
-  JetBrains_Mono,
-  Literata,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/mirror/theme-provider";
 import { QueryProvider } from "@/components/mirror/query-provider";
 import { PerfGate } from "@/components/PerfGate";
 
-const jakartaSans = Plus_Jakarta_Sans({
+/* THE FONTS ARE THE HOUSE'S OWN FILES. They were fetched from Google at
+   build time (next/font/google) until a transient fetch failure broke a
+   real build (2026-12-05); the same latin woff2 files — verified by
+   SHA-256, see ./fonts/manifest.json — now live in the repository and
+   are served by next/font/local, so a build needs no network for type.
+   Same families, same CSS variables, same swap behaviour. Open Font
+   License (self-hosting permitted). */
+const jakartaSans = localFont({
   variable: "--font-jakarta",
-  subsets: ["latin"],
+  src: [{ path: "./fonts/plus-jakarta-sans-normal-200_800.woff2", style: "normal", weight: "200 800" }],
   display: "swap",
+  adjustFontFallback: "Arial",
+  fallback: ["system-ui", "sans-serif"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrainsMono = localFont({
   variable: "--font-jetbrains",
-  subsets: ["latin"],
+  src: [{ path: "./fonts/jetbrains-mono-normal-100_800.woff2", style: "normal", weight: "100 800" }],
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "monospace"],
 });
 
 /* Literata — the reading voice of the book reader. Every serif
    passage (quotes, mottos, answers) is typeset in it. */
-const literata = Literata({
+const literata = localFont({
   variable: "--font-literata",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
+  src: [
+    { path: "./fonts/literata-normal-200_900.woff2", style: "normal", weight: "200 900" },
+    { path: "./fonts/literata-italic-200_900.woff2", style: "italic", weight: "200 900" },
+  ],
   display: "swap",
+  adjustFontFallback: "Times New Roman",
+  fallback: ["Georgia", "serif"],
 });
 
 /* Cinzel — the threshold's display voice (the hero, the section
-   titles). Self-hosted and preloaded by next/font: the words are
-   painted in their true face at the first paint, with `swap`
-   guarding the very first frame. (The render-blocking @fontsource
-   stylesheet and the never-worn Patrick Hand are gone — no font
-   ships that nothing wears.) */
-const cinzel = Cinzel({
+   titles). Preloaded by next/font: the words are painted in their true
+   face at the first paint, with `swap` guarding the very first frame.
+   One variable file serves the 400 / 600 / 700 weights. */
+const cinzel = localFont({
   variable: "--font-cinzel",
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  src: [{ path: "./fonts/cinzel-normal-400.woff2", style: "normal", weight: "400 700" }],
   display: "swap",
+  adjustFontFallback: "Times New Roman",
+  fallback: ["Georgia", "serif"],
 });
 
 /* THE HOUSE'S ONE PUBLIC FACE — the official identity, set by the

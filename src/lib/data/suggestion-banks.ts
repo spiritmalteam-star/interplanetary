@@ -15,6 +15,12 @@
 import type { BranchId } from "./suggestion-tree";
 import type { BranchType } from "@/lib/learning-branches";
 import { contextVocabulary, scoreSuggestion } from "@/lib/suggestion-resonance";
+/* The families themselves live in ./tree-families (a small constant the
+   store reads at the frame's first breath — it must not drag this whole
+   generator in with it). Re-exported here so every import keeps working. */
+import { TREE_FAMILIES, familyAccent, type TreeFamily } from "./tree-families";
+export { TREE_FAMILIES, familyAccent };
+export type { TreeFamily };
 
 /** The floor the house promised: at least 500 whispers per category. */
 export const CANOPY_PER_CATEGORY = 560;
@@ -43,32 +49,6 @@ export interface CanopyWhisper {
    compass lets the visitor choose which families the walk explores,
    and the mix sets how much of each — the percentages that decide
    which suggestions appear more often. */
-
-export interface TreeFamily {
-  /** Stable key (the mix, the compass chips, the persistence). */
-  key: string;
-  /** The BranchId whose bank feeds this family. */
-  category: BranchId;
-  /** The family's own light — rope + section color (text stays one). */
-  accent: string;
-}
-
-/** The families of the one house — the compass speaks them by key. */
-export const TREE_FAMILIES: TreeFamily[] = [
-  { key: "interplanetary", category: "interplanetary", accent: "#22d3ee" },
-  { key: "manifest", category: "manifesting", accent: "#f59e0b" },
-  { key: "quantum", category: "quantum", accent: "#a78bfa" },
-  { key: "evolvemed", category: "evolvemed", accent: "#34d399" },
-  { key: "invent", category: "invent", accent: "#fb7185" },
-  { key: "healing", category: "healing", accent: "#2dd4bf" },
-  { key: "artx", category: "artx", accent: "#e879f9" },
-];
-
-/** The accent a family wears — unknown keys fall to the house light. */
-export function familyAccent(key: string | null | undefined): string | null {
-  if (!key) return null;
-  return TREE_FAMILIES.find((f) => f.key === key)?.accent ?? null;
-}
 
 /* ------------------------- the tiny engine -------------------------- */
 

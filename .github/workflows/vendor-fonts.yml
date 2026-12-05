@@ -1,0 +1,30 @@
+name: "Vendor fonts (one-shot - fetch the latin woff2 files so the build needs no Google fetch)"
+# Run on demand. The runner (unlike the agent sandbox) can reach fonts.googleapis.com / fonts.gstatic.com.
+# Output is a workflow artifact; a human or agent commits the files under src/app/fonts/.
+on:
+  workflow_dispatch:
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python qa/vendor_fonts.py fonts-out
+      - name: Print the files (base64, verified by sha256 against manifest.json) for agents that cannot download artifacts
+        run: |
+          for f in fonts-out/*.woff2; do
+            echo "FONTB64-BEGIN $(basename "$f")"
+            base64 -w 120 "$f"
+            echo "FONTB64-END"
+          done
+          echo "MANIFEST-BEGIN"; cat fonts-out/manifest.json; echo "MANIFEST-END"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vendored-fonts
+          path: fonts-out
+          retention-days: 30

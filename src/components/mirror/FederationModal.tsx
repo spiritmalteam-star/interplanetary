@@ -23,7 +23,7 @@ import {
   federationPrincipleProfiles,
   federationTreatyProfiles,
 } from "@/lib/federation-profiles";
-import { sectionImage } from "@/lib/entity-utils";
+import { sectionImage } from "@/lib/entity-theme";
 import { sceneImageFor, sceneImageForDistinct } from "@/lib/profile-visuals";
 import { distinctChains, ProfileFigure } from "./ProfileBits";
 import { ModalShell } from "./ModalShell";

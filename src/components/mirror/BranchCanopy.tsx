@@ -152,7 +152,7 @@ import {
 import { recordExpansion, readExpansionScore } from "@/lib/expansion";
 import { perfEco } from "@/lib/perf-mode";
 import { useWorkspaceMemory } from "@/lib/workspace-memory";
-import { TAB_META } from "./living/ToolWorkspace";
+import { TAB_META } from "@/lib/mirror/tab-meta";
 import { attachmentsToPayload, type ChatAttachment } from "./attachments";
 import { MirrorChanneling, SCOPE_CHANNELING } from "./MirrorChanneling";
 import { WornAccentOrb } from "@/components/ui/intelligence-orb";
@@ -168,7 +168,7 @@ import { LiveCall } from "./LiveCall";
 import { ChatInputExtras, AttachmentChips } from "./ChatInputExtras";
 import { CreationReveal } from "./CreationReveal";
 import { ExchangeVisual } from "./TransmissionView";
-import { SideArtifact } from "./ChatArtifacts";
+import { SideArtifact } from "./SideArtifactLazy";
 import type { ChatMessage, LandingScopeKey, ToolTabKey } from "@/lib/mirror-store";
 import type { LiveScopeKey } from "@/lib/live-scopes";
 import { LANDING_SCOPE_CATEGORY, SCOPE_META } from "@/lib/mirror/workspaces";

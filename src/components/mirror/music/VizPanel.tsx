@@ -23,6 +23,7 @@ import { ChevronLeft, ChevronRight, Dices, Sparkles } from "lucide-react";
 import { getActiveAnalyser } from "@/lib/audio/analyser";
 import { usePlayerStore } from "@/lib/player-store";
 import { cn } from "@/lib/utils";
+import { watchSeen } from "@/lib/page-lifecycle";
 
 /* ------------------------- the taxonomy ---------------------------- */
 
@@ -481,7 +482,18 @@ export default function VizPanel({ trackKey, className }: Props) {
         ? Math.floor(1000 / 30)
         : 0;
 
+    let poll = 0;
+    const seen = watchSeen(canvas);
     const loop = (now: number) => {
+      if (!seen.current) {
+        /* parked in a hidden room (or scrolled away): nobody can see the panel — no frame clock, only a slow look for the return */
+        rafRef.current = 0;
+        poll = window.setTimeout(() => {
+          poll = 0;
+          rafRef.current = window.requestAnimationFrame(loop);
+        }, 500);
+        return;
+      }
       if (document.hidden) {
         rafRef.current = window.requestAnimationFrame(loop);
         return;
@@ -502,6 +514,8 @@ export default function VizPanel({ trackKey, className }: Props) {
     return () => {
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
+      if (poll) window.clearTimeout(poll);
+      seen.stop();
     };
   }, [playing, drawOnce]);
 

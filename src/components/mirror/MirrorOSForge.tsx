@@ -6,7 +6,7 @@ import { RefreshCw, Zap } from "lucide-react";
 import { useMirror } from "@/lib/mirror-store";
 import { useT } from "@/lib/i18n";
 import { giftLines, labFrequencies } from "@/lib/data/metaphysics";
-import { sectionImage } from "@/lib/entity-utils";
+import { sectionImage } from "@/lib/entity-theme";
 import { cn } from "@/lib/utils";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "@/hooks/use-toast";

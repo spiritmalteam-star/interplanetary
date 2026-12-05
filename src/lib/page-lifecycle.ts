@@ -35,6 +35,29 @@ export function isPageHidden(): boolean {
   return document.visibilityState === "hidden";
 }
 
+/* A live flag for "can anyone see this element at all?" — false while it (or an ancestor) is display:none, which is how a room that is
+   only being KEPT (a parked workspace) rests, and while it is scrolled out of view. Paint loops ask it so a room nobody can see pays no
+   frame clock; the work the room does (audio, weaving, downloads) never depends on it. Starts true (a loop must never be late to paint),
+   and stays true where IntersectionObserver is missing. Call stop() in the effect's cleanup. */
+export function watchSeen(el: Element | null): { readonly current: boolean; stop: () => void } {
+  let io: IntersectionObserver | null = null;
+  const flag = {
+    current: true,
+    stop() {
+      io?.disconnect();
+      io = null;
+    },
+  };
+  if (el && typeof IntersectionObserver !== "undefined") {
+    io = new IntersectionObserver((entries) => {
+      const last = entries[entries.length - 1];
+      if (last) flag.current = last.isIntersecting;
+    });
+    io.observe(el);
+  }
+  return flag;
+}
+
 export function isOnline(): boolean {
   if (typeof navigator === "undefined") return true;
   return navigator.onLine !== false;

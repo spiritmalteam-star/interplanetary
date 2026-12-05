@@ -15,7 +15,7 @@ import {
 import PublishToGathering from "@/components/gathering/PublishToGathering";
 import { useMirror, type ChatMessage } from "@/lib/mirror-store";
 import { cleanCopyText } from "@/lib/copy-clean";
-import { SCOPE_META, sectionImage } from "@/lib/entity-utils";
+import { SCOPE_META, sectionImage } from "@/lib/entity-theme";
 import { auraFor, INK_AURA, type Aura } from "@/lib/aura";
 import { useTheme } from "next-themes";
 import { useT } from "@/lib/i18n";
@@ -30,7 +30,7 @@ import { IntelligenceOrb } from "@/components/ui/intelligence-orb";
 import { StreamReveal } from "./StreamReveal";
 import type { ChannelingVariant } from "./MirrorChanneling";
 import { TermPopover } from "./TermPopover";
-import { SideArtifact } from "./ChatArtifacts";
+import { SideArtifact } from "./SideArtifactLazy";
 import { ReplyBranches } from "./ReplyBranches";
 import {
   PreparedPromptFallback,

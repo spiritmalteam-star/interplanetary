@@ -70,10 +70,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return new NextResponse(null, { status: 204 });
   }
 
+  /* which trial policy spoke (?p=eval | noeval) — a short slug, nothing else */
+  const policy = (req.nextUrl.searchParams.get("p") ?? "").replace(/[^a-z-]/g, "").slice(0, 16);
+
   console.log(
     JSON.stringify({
       t: new Date().toISOString(),
       kind: "csp_report",
+      policy,
       documentUri: cleanUrl(report["document-uri"]),
       violatedDirective: shortText(report["violated-directive"]),
       effectiveDirective: shortText(report["effective-directive"]),

@@ -36,3 +36,26 @@ Keep both, but stop growing the branch without bound:
 
 Accessibility trade-off: artifacts need a GitHub login and expire; the branch is browsable and permanent. Keeping the
 latest run per PR on the branch preserves the "open a commit and look" workflow reviewers and GPT already use.
+
+## Migration plan (2026-12-05, founder directive) — nothing below deletes or rewrites anything until you say so
+
+The goal: stop the `qa-captures` branch from growing without bound while losing no evidence and keeping the
+"open a commit and look" workflow. Four phases; **only Phase 0 and 1 are in place. Phases 2–3 are yours to approve.**
+
+| Phase | What | Irreversible? | Status |
+| --- | --- | --- | --- |
+| 0 | **Inventory.** `evidence-index.yml` (manual) builds a ledger of the whole branch from GitHub's tree API — one call, sizes included, **no clone and no blob download** (a blobless clone is not enough: `git ls-tree -l` fetches every blob to read its size, which is the whole 11 GB; the first attempt of this job did exactly that and was cancelled): `manifest.tsv` (path, blob SHA-1, bytes) + `index.json` (per-run files/bytes/images/JSON, newest/oldest, largest). A copy is *verified* when `qa/evidence_index.py verify` finds every ledger SHA in it. | no | built; run it, keep the artifact (90 days) |
+| 1 | **Stop the growth.** New bulk captures go to workflow artifacts (already true for chat-verify, prod-capture, visual-capture: 30 days, raise to 90 for release candidates) and the branch receives only the small JSON + the handful of images cited in a handoff. Probes added since 2026-12-05 (profile, csp, evidence-index) already follow this: artifact only. | no | in place for new probes; the three older publishers still push PNGs to the branch — switch them after you approve the policy |
+| 2 | **Preserve.** Copy the whole history somewhere durable and prove it: (a) `git bundle` of `qa-captures` split by era, attached to GitHub Release assets (2 GiB each), or (b) a mirror into a private archive repository. Then run `verify` against the copy — every ledger SHA must be present. Keep the original untouched. | no | needs your choice of (a) or (b) and a private place for it |
+| 3 | **Compact.** Only after Phase 2 verifies and you approve in writing: re-create `qa-captures` as an orphan branch holding the guard files + the runs to keep (latest per PR, anything cited), force-push **that branch only** (never `main`, never a release branch). The old objects stay in the archive. | **yes** | not started; not to be done without your approval |
+
+Why not "just delete old runs": a git branch keeps every blob in history, so deleting files does not shrink the
+repository (and GitHub keeps the objects reachable from the old tip until a re-create). Only a re-created orphan branch
+(Phase 3) reduces the clone size, which is why preservation (Phase 2) has to be proven first.
+
+What the probes already emit as small JSON (the evidence worth keeping on the branch): `profile.json`, `csp.json`,
+`auth_e2e` results, `observatory`/`codex`/`seo`/`perf` summaries. The PNGs they refer to are the bulk.
+
+## Phase 0 result (2026-12-05, workflow run 47520081852 and later)
+
+Read-only inventory of `qa-captures` through GitHub's tree API, one recursive call per run folder (one call for the whole branch returns a broken body): **118 run folders, 16,627 files, 13.63 GB; 10,273 distinct files, 8.76 GB** (identical screenshots are one blob in git); 99.8 % of the bytes are images. The largest runs are ≈717 MB each (693 files). The manifest (`manifest.tsv`: path, blob SHA, bytes) and `index.json` are the run's workflow artifact (kept 90 days). Nothing was downloaded, deleted or rewritten. The self-check compares distinct blob ids in the ledger with distinct blob ids in the listing (equal: 10,273).
