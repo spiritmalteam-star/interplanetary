@@ -594,7 +594,7 @@ function EvolveMedChat({ embedded = false }: { embedded?: boolean }) {
         {emMessages.length === 0 && emStatus === "idle" && !emError ? (
           /* the room belongs to the tree — the canopy stands over it */
           embedded ? (
-            <CrystalEmpty worldId="evolvemed" disabled={emStatus === "loading"} onAsk={(q) => void askEM(q)} extra={<EmWindowPills centered />} />
+            <CrystalEmpty worldId="evolvemed" onAsk={(q) => void askEM(q)} extra={<EmWindowPills centered />} />
           ) : (
             <div className="h-full" aria-hidden="true" />
           )

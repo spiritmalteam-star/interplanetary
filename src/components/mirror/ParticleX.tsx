@@ -445,7 +445,7 @@ function ParticleXChat({ embedded = false }: { embedded?: boolean }) {
         {pxMessages.length === 0 && pxStatus === "idle" && !pxError ? (
           /* the room belongs to the tree — the canopy stands over it */
           embedded ? (
-            <CrystalEmpty worldId="particlex" disabled={pxStatus === "loading"} onAsk={(q) => void askPX(q)} extra={<PxWindowPills centered />} />
+            <CrystalEmpty worldId="particlex" onAsk={(q) => void askPX(q)} extra={<PxWindowPills centered />} />
           ) : (
             <div className="h-full" aria-hidden="true" />
           )

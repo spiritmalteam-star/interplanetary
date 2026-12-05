@@ -27,6 +27,7 @@ import { wornKit } from "@/lib/mirror/crystal-ready";
 import dynamic from "next/dynamic";
 import { sharedArt, worldFor } from "@/lib/mirror/crystal-worlds";
 import { HouseIndex } from "./HouseIndex";
+const ReflectChamber = dynamic(() => import("../world/ReflectChamber"), { ssr: false });
 const CrystalWorldHost = dynamic(() => import("../world/CrystalWorldHost"), { ssr: false });
 
 /* THE MIRROR'S FRAGMENTS — one crystal, fourteen pieces.
@@ -164,6 +165,7 @@ export default function FragmentLayer({
   const chip = "sh-shard sh-shard--tool";
   const frag = active ? FRAGMENT_BY_ID[active] : null;
   const world = frag ? worldFor(frag.id) : null;
+  const chamber = frag?.id === "mirror-core";
   /* a piece with its own kit wears the studio instead of the old art:
      no picture over the window, no wash, no crest — only the way back */
   const kitted = frag ? Boolean(wornKit(frag.id)) : false;
@@ -289,7 +291,8 @@ export default function FragmentLayer({
       {/* the worn fragment — light, cut and the way back; the chat below is untouched */}
       {/* a crystal world: the rim, the jewels, the plate and the hands are one thing (its own full-viewport shell) */}
       {frag && world && <CrystalWorldHost def={world} onBack={back} controls={controls(frag.id, frag.accent, sharedArt("configuration.webp"))} />}
-      {frag && !world && (
+      {frag && chamber && <ReflectChamber onBack={back} controls={controls(frag.id, frag.accent, sharedArt("configuration.webp"))} />}
+      {frag && !world && !chamber && (
         <>
           {!kitted && (
           <div

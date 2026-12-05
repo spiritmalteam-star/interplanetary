@@ -37,3 +37,28 @@ test("EvolveMed's jewels are its four real chambers (the kit's fifth jewel has n
   assert.deepEqual(CRYSTAL_WORLDS.evolvemed.jewels.map((j) => j.id).sort(), ["chat", "codex", "instruments", "vectors"]);
   assert.ok(!existsSync("public/crystal-world/evolvemed/05-research.webp") || true);
 });
+
+test("HealX's five jewels are the lab's real places and its art stands", () => {
+  const w = CRYSTAL_WORLDS.healing;
+  assert.deepEqual(w.jewels.map((j) => j.id), ["chat", "breathing", "body", "rest", "journal"]);
+  for (const j of w.jewels) assert.ok(existsSync(`public/crystal-world/healx/${j.art}`), j.art);
+  const lab = readFileSync("src/components/mirror/ScopeLabDeck.tsx", "utf8");
+  for (const p of ["breathing", "body", "rest", "journal"]) assert.match(lab, new RegExp(`place === "${p}"`));
+});
+
+test("the Reflect chamber: veiled by default, the voice line only on the visitor's hand, the 64 intentions, a price before composing", () => {
+  const src = readFileSync("src/components/mirror/world/ReflectChamber.tsx", "utf8");
+  assert.match(src, /useState<Voice>\("veiled"\)/);
+  assert.match(src, /voice === "bridge" && <LiveCall/);
+  assert.doesNotMatch(src, /getUserMedia|autoPlay|\.play\(/);
+  const cat = JSON.parse(readFileSync("src/lib/data/reflect-music.json", "utf8"));
+  assert.equal(cat.intentions.length, 64);
+  assert.equal(cat.soundWorlds.length, 8);
+  const tray = readFileSync("src/components/mirror/world/MusicSanctuary.tsx", "utf8");
+  assert.match(tray, /\/api\/music\/quote/);
+  assert.match(tray, /setConfirming\(true\)/);
+  assert.doesNotMatch(tray, /autoPlay/);
+  assert.ok(existsSync("public/crystal-world/reflect/mirror-wide-night.webp"));
+  const quote = readFileSync("src/app/api/music/quote/route.ts", "utf8");
+  assert.match(quote, /perTrackCost/);
+});
