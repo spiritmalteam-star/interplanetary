@@ -1,0 +1,66 @@
+name: "Profile A/B (same machine: first load of two refs, alternating, read-only)"
+# Two CI jobs differ by ~25 % on identical code, so a before/after claim needs ONE machine: this builds ref A (default main) and ref B (default
+# the dispatched ref), serves both side by side on throwaway SQLite databases (no production data or keys) and alternates cold loads
+# A,B,B,A,A,B... (mobile 390x844, CPU x4). The result is the per-side median and the paired difference. Artifact + log only; nothing is written anywhere.
+on:
+  pull_request:
+    paths:
+      - 'qa/profile_ab.py'
+      - '.github/workflows/profile-ab.yml'
+  workflow_dispatch:
+    inputs:
+      ref_a:
+        description: 'Ref A (the baseline)'
+        default: 'main'
+      ref_b:
+        description: 'Ref B (empty = the dispatched ref)'
+        default: ''
+      rounds:
+        default: '9'
+jobs:
+  ab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    env:
+      DATABASE_URL: file:./db/custom.db
+      SESSION_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+    steps:
+      - uses: actions/checkout@v4          # the probe scripts always come from the dispatched ref: the same instrument for both sides
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref_a || 'main' }}
+          path: side-a
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref_b || github.sha }}
+          path: side-b
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - name: Build both sides (throwaway local SQLite)
+        run: |
+          for side in side-a side-b; do
+            (cd $side && bun install --frozen-lockfile --ignore-scripts && mkdir -p db \
+              && npx prisma generate --schema "$(node scripts/select-schema.mjs)" || true)
+            (cd $side && DB_PUSH_ACCEPT_DATA_LOSS=true node scripts/postinstall.mjs || true)
+            (cd $side && npx next build)
+          done
+      - name: Serve both
+        run: |
+          (cd side-a && nohup npx next start -p 3000 > ../server-a.log 2>&1 &)
+          (cd side-b && nohup npx next start -p 3001 > ../server-b.log 2>&1 &)
+          for p in 3000 3001; do for i in $(seq 1 40); do curl -sf http://localhost:$p/ >/dev/null && break; sleep 3; done; done
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Alternating cold loads
+        run: python qa/profile_ab.py http://localhost:3000 http://localhost:3001 captures/profile-ab "${{ inputs.rounds || '9' }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: profile-ab-${{ github.run_id }}
+          path: captures/profile-ab
+          retention-days: 30
