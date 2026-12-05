@@ -8621,3 +8621,19 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 .rc-partial { margin: 0; font-size: 14.5px; line-height: 1.45; min-height: 2.9em; overflow-wrap: anywhere; opacity: .92; }
 .rc-check { display: flex; gap: 8px; align-items: center; min-height: 32px; font-size: 13.5px; } .rc-check input { width: 18px; height: 18px; accent-color: var(--rc-accent); }
 @media (prefers-reduced-motion: reduce) { .me-facet, .me-mouth { transform: none; transition: none; } }
+
+/* chamber layout corrections: the picture is a backdrop (never a grid row), and the header wraps on phones so the title never sits under the hands */
+.rc-room > picture { position: absolute; inset: 0; z-index: -2; display: block; pointer-events: none; }
+.rc-head { justify-content: space-between; }
+.rc-head .cw-config { margin-left: auto; gap: 6px; flex-wrap: nowrap; }
+@media (max-width: 640px) {
+  .rc-head { flex-wrap: wrap; row-gap: 2px; min-height: 0; }
+  .rc-title { order: 3; flex: 1 1 100%; flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .rc-title h1 { font-size: 18px; }
+  .rc-pill { font-size: 12px; padding: 3px 10px; }
+  .rc-stone-title { display: block; padding: 0 4px 2px; }
+  .rc-stone-form { padding-top: 22px; }
+}
+.rc-stone-form { padding: 26px 26px 26px; }
+@media (max-width: 640px) { .rc-stone-form { padding: 24px 22px 22px; } }
+@media (max-height: 520px) and (min-width: 600px) { .rc-stone-form { padding: 18px 22px 18px; } }
