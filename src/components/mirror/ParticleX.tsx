@@ -32,6 +32,7 @@ import { ListenButton } from "./ListenButton";
 import { voiceProfile } from "@/lib/voice-profiles";
 import { ScopeNotes } from "./ScopeNotes";
 import { WorldNewChat } from "./WorldNewChat";
+import { CrystalEmpty, ReturnToLatest } from "./world/CrystalEmpty";
 import { ChatHistoryPanel } from "./ChatHistoryPanel";
 import { QuantumLoading } from "./ThemedLoadings";
 import { PxBioMech } from "./PxBioMech";
@@ -314,7 +315,7 @@ function PxWindowPills({ centered = false }: { centered?: boolean }) {
 
 /* --------------------------- the core chat -------------------------- */
 
-function ParticleXChat() {
+function ParticleXChat({ embedded = false }: { embedded?: boolean }) {
   const pxMessages = useMirror((s) => s.pxMessages);
   const pxStatus = useMirror((s) => s.pxStatus);
   const pxError = useMirror((s) => s.pxError);
@@ -424,8 +425,9 @@ function ParticleXChat() {
       .join(" + ") || null;
 
   return (
-    <div className="scope-frame-card relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
+    <div className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden", embedded ? "cc-chat" : "scope-frame-card rounded-2xl")}>
       <div
+        hidden={embedded}
         className="animate-line-breathe h-px w-full"
         style={{
           background:
@@ -438,11 +440,15 @@ function ParticleXChat() {
           the floating controls */}
       <div
         ref={scrollRef}
-        className="nice-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5 pt-16 sm:px-5 sm:pt-[72px]"
+        className={cn("nice-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5 sm:px-5", embedded ? "cc-thread pt-4" : "pt-16 sm:pt-[72px]")}
       >
         {pxMessages.length === 0 && pxStatus === "idle" && !pxError ? (
           /* the room belongs to the tree — the canopy stands over it */
-          <div className="h-full" aria-hidden="true" />
+          embedded ? (
+            <CrystalEmpty worldId="particlex" disabled={pxStatus === "loading"} onAsk={(q) => void askPX(q)} extra={<PxWindowPills centered />} />
+          ) : (
+            <div className="h-full" aria-hidden="true" />
+          )
         ) : (
           <>
             {pxMessages.map((m, i) => (
@@ -520,6 +526,8 @@ function ParticleXChat() {
         )}
       </div>
 
+      {embedded && <ReturnToLatest scrollRef={scrollRef} />}
+
       {/* THE BRANCH CANOPY — the living tree of this chat, filling the
           whole box: it stands in the empty room, fades when the answer
           is revealed, and is summoned again beside the input. */}
@@ -527,9 +535,11 @@ function ParticleXChat() {
         category="quantum"
         scopeHint={scopeHint}
         open={
-          pxMessages.length === 0 && pxStatus === "idle" && !pxError
-            ? true
-            : summoned || pxStatus === "loading"
+          embedded
+            ? summoned
+            : pxMessages.length === 0 && pxStatus === "idle" && !pxError
+              ? true
+              : summoned || pxStatus === "loading"
         }
         onPick={(q) => {
           /* the tree stays open — the new branches grow from the pressed
@@ -644,7 +654,7 @@ function ParticleXChat() {
           the input bar; one touch summons the whole grove again. */}
       <CanopyRestStrip
         open={
-          pxMessages.length === 0 && pxStatus === "idle" && !pxError
+          embedded || pxMessages.length === 0 && pxStatus === "idle" && !pxError
             ? true
             : summoned || pxStatus === "loading" || canopyLatch
         }
@@ -811,19 +821,19 @@ export function ParticleX({
 
       {/* ---------- the core — reaching the very top of the world ---------- */}
       <main className="nice-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex h-full w-full max-w-[1200px] flex-col px-3 pb-5 sm:px-5">
+        <div className={cn("mx-auto flex h-full w-full flex-col", embedded && place === "chat" ? "max-w-none" : "max-w-[1200px] px-3 pb-5 sm:px-5")}>
           <div
             className={cn(
               "flex min-h-0 min-w-0 flex-1 flex-col",
               place === "chat"
-                ? "pt-1.5 sm:pt-2"
-                : compact
+                ? embedded ? "" : "pt-1.5 sm:pt-2"
+                : embedded ? "pt-2" : compact
                   ? "pt-9 sm:pt-10"
                   : "pt-16 sm:pt-20"
             )}
           >
             {place === "chat" ? (
-              <ParticleXChat />
+              <ParticleXChat embedded={embedded} />
             ) : (
               <div className="nice-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
                 <motion.div
@@ -834,7 +844,7 @@ export function ParticleX({
                   className="pb-8"
                 >
                   {/* return to the core */}
-                  <div className="mb-4 flex justify-center">
+                  <div className="cc-return mb-4 flex justify-center">
                     <button
                       type="button"
                       onClick={() => setPlace("chat")}

@@ -6,7 +6,7 @@
 
 import type { ReactNode } from "react";
 import { useT } from "@/lib/i18n";
-import { sharedArt, worldArt, type CrystalWorldDef } from "@/lib/mirror/crystal-worlds";
+import { sharedArt, worldArt, worldBg, type CrystalWorldDef } from "@/lib/mirror/crystal-worlds";
 
 export function CrystalWorld({
   def,
@@ -47,10 +47,9 @@ export function CrystalWorld({
       data-world={def.id}
       role="region"
       aria-label={t(def.title)}
-      style={{ ["--cw-base" as string]: def.base, ["--cw-accent" as string]: def.accent, ["--cw-input" as string]: `url(${worldArt(def, "input-rim.webp")})` }}
+      style={{ ["--cw-base" as string]: def.base, ["--cw-accent" as string]: def.accent, ["--cw-input" as string]: `url(${worldArt(def, "input-rim.webp")})`, ...worldBg(def.id) }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="cw-atmos" src={worldArt(def, "atmosphere.webp")} alt="" aria-hidden="true" draggable={false} />
+      <div className="cw-scene" aria-hidden="true" />
       <div className="cw-grid">
         <header className="cw-head">
           <button type="button" className="cw-hand" onClick={onBack} aria-label={t("Back to the mirror's fragments")} data-testid="cw-back">

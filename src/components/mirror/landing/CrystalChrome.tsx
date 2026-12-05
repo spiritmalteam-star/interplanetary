@@ -89,7 +89,10 @@ export function ControlsShard({
   onFull,
   crystalScope,
   extra,
+  art,
 }: {
+  /** a world's own configuration jewel: the art is the button, the words stay real text (hidden visually) */
+  art?: string;
   accent?: string;
   sound: boolean;
   onSound: () => void;
@@ -133,10 +136,20 @@ export function ControlsShard({
           glassClick(2);
           setOpen((v) => !v);
         }}
-        className="sh-shard sh-shard--tool"
+        className={art ? "cw-config-jewel" : "sh-shard sh-shard--tool"}
       >
-        <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className="sh-label">{t("Controls")}</span>
+        {art ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={art} alt="" aria-hidden="true" draggable={false} />
+            <span className="sr-only">{t("Controls")}</span>
+          </>
+        ) : (
+          <>
+            <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="sh-label">{t("Controls")}</span>
+          </>
+        )}
       </button>
       {open && (
         <>

@@ -25,7 +25,7 @@ import { ControlsShard, ScopeExit } from "./CrystalChrome";
 import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
 import { wornKit } from "@/lib/mirror/crystal-ready";
 import dynamic from "next/dynamic";
-import { worldFor } from "@/lib/mirror/crystal-worlds";
+import { sharedArt, worldFor } from "@/lib/mirror/crystal-worlds";
 import { HouseIndex } from "./HouseIndex";
 const CrystalWorldHost = dynamic(() => import("../world/CrystalWorldHost"), { ssr: false });
 
@@ -150,9 +150,10 @@ export default function FragmentLayer({
     if (next) glassClick(3);
   };
   /* ONE CONTROLS SHARD holds the glass sound, the full screen and (inside a worn fragment) the crystal/normal view */
-  const controls = (crystalScope?: string, accent?: string) => (
+  const controls = (crystalScope?: string, accent?: string, art?: string) => (
     <ControlsShard
       accent={accent}
+      art={art}
       sound={sound}
       onSound={toggleSound}
       fullOn={onExpand || onMinimize ? Boolean(onMinimize) : undefined}
@@ -287,7 +288,7 @@ export default function FragmentLayer({
 
       {/* the worn fragment — light, cut and the way back; the chat below is untouched */}
       {/* a crystal world: the rim, the jewels, the plate and the hands are one thing (its own full-viewport shell) */}
-      {frag && world && <CrystalWorldHost def={world} onBack={back} controls={controls(frag.id, frag.accent)} />}
+      {frag && world && <CrystalWorldHost def={world} onBack={back} controls={controls(frag.id, frag.accent, sharedArt("configuration.webp"))} />}
       {frag && !world && (
         <>
           {!kitted && (
