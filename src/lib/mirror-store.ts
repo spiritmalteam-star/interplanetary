@@ -14,15 +14,12 @@ import type {
   ForgeDials,
   InventToolResult,
 } from "@/lib/mirror-types";
-import { civilizations, civilizationTotal } from "@/lib/data/civilizations";
 import {
   defaultTreeMix,
   loadTreeMix,
   saveTreeMix,
   type TreeMix,
 } from "@/lib/tree-mix";
-import { interdimensional, interdimTotal } from "@/lib/data/interdimensional";
-import { innerEarthTotal } from "@/lib/data/inner-earth";
 import {
   DEFAULT_VOICE,
   isLanguageCode,
@@ -5946,12 +5943,8 @@ export const useMirror = create<MirrorState>()((set, get) => ({
   },
 }));
 
-/* Archive totals for labels — always the exact, derived-from-data numbers */
-export const archiveTotals = {
-  civilizations: civilizationTotal, // 870
-  interdim: interdimTotal, // 202
-  innerearth: innerEarthTotal, // 59
-};
+/* The archive's totals and the dossier lookup live in @/lib/data/archive
+   (the store must not carry the archives' ~300 KB just to count them). */
 
 /* ------------------------------------------------------------------ */
 /*  THE MAKER'S TRAIL — every tool-tab open leaves one stone on the    */
@@ -6279,11 +6272,6 @@ if (typeof window !== "undefined") {
       viewFuture: [],
     }));
   });
-}
-
-export function findDossier(kind: DossierKind, id: string) {
-  const list = kind === "civilization" ? civilizations : interdimensional;
-  return list.find((d) => d.id === id) ?? null;
 }
 
 /* THE DEVELOPER'S KEYHOLE — in development builds alone the store's

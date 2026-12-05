@@ -13,7 +13,8 @@ import {
   Orbit,
   Sparkles,
 } from "lucide-react";
-import { useMirror, findDossier } from "@/lib/mirror-store";
+import { useMirror } from "@/lib/mirror-store";
+import { findDossier } from "@/lib/data/archive";
 import { useT } from "@/lib/i18n";
 import { entityImage, groupImage, findEntity } from "@/lib/entity-utils";
 import { getEntityProfile } from "@/lib/entity-profile";

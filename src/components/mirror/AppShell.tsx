@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence } from "framer-motion";
 import { useMirror } from "@/lib/mirror-store";
@@ -99,6 +99,42 @@ const DownloadWorksTray = dynamic(
   () => import("./DownloadWorksTray").then((m) => ({ default: m.default })),
   { ssr: false }
 );
+
+/* THE DOOR'S FIRST OPENING — a lazy room used to stand mounted from the
+   frame's first breath (it only drew nothing while closed), and a
+   mounted `dynamic()` room asks for its chunk at once: the profile and
+   its administration (with the charts), the account, the tour and the
+   workplaces all rode in at idle although no hand had touched their
+   doors. Here each room is mounted the first time its own door stands
+   open — the chunk is requested then — and stays mounted after that,
+   exactly as before: its exit animation, its state and its next
+   opening are untouched. `when` must be a module-level selector. */
+type MirrorSnapshot = ReturnType<typeof useMirror.getState>;
+function OnFirstOpening({
+  when,
+  children,
+}: {
+  when: (s: MirrorSnapshot) => boolean;
+  children: ReactNode;
+}) {
+  const open = useMirror(when);
+  const [seen, setSeen] = useState(open);
+  if (open && !seen) setSeen(true);
+  return seen || open ? <>{children}</> : null;
+}
+const profileDoorOpen = (s: MirrorSnapshot) => s.profilePageOpen;
+const accountDoorOpen = (s: MirrorSnapshot) => s.accountOpen;
+const tourDoorOpen = (s: MirrorSnapshot) => s.tourOpen;
+const aboutDoorOpen = (s: MirrorSnapshot) => s.aboutOpen;
+const workspaceDoorOpen = (s: MirrorSnapshot) => s.toolTabs.length > 0;
+const scopesDoorOpen = (s: MirrorSnapshot) => s.activeToolTab === "scopes";
+const federationDoorOpen = (s: MirrorSnapshot) => s.modal?.type === "federation";
+const astralDoorOpen = (s: MirrorSnapshot) => s.modal?.type === "astral";
+const dossierDoorOpen = (s: MirrorSnapshot) =>
+  s.modal?.type === "entity" || s.modal?.type === "dossier" || s.modal?.type === "hyperspace";
+const settingsDoorOpen = (s: MirrorSnapshot) => s.modal?.type === "settings";
+const technologyDoorOpen = (s: MirrorSnapshot) => s.modal?.type === "technology";
+const speciesDoorOpen = (s: MirrorSnapshot) => s.modal?.type === "species";
 
 /* The frame-lift class: every top-level application frame lifts itself
    by the visual viewport's offset so the keyboard can never bury the
@@ -362,12 +398,22 @@ function AppShellViews({
      in any chat still summons the tree over the room). */
   const passageModals = (
     <>
-      <ProfilePage />
+      <OnFirstOpening when={profileDoorOpen}>
+        <ProfilePage />
+      </OnFirstOpening>
       <AuthModal />
-      <AccountModal />
+      <OnFirstOpening when={accountDoorOpen}>
+        <AccountModal />
+      </OnFirstOpening>
+      {/* the hub stays mounted: it listens for the branch panels' drift
+          event, and an event that arrives before the hub stands is lost */}
       <BranchHub />
-      <WelcomeTourLazy />
-      <AboutRoomLazy />
+      <OnFirstOpening when={tourDoorOpen}>
+        <WelcomeTourLazy />
+      </OnFirstOpening>
+      <OnFirstOpening when={aboutDoorOpen}>
+        <AboutRoomLazy />
+      </OnFirstOpening>
     </>
   );
 
@@ -475,21 +521,38 @@ function AppShellViews({
           room's whole world in both gears, the way the profile plays
           (bare now only gears the docking physics, never the
           window's geometry). */}
-      <ToolWorkspace bare={bare} />
+      <OnFirstOpening when={workspaceDoorOpen}>
+        <ToolWorkspace bare={bare} />
+      </OnFirstOpening>
 
       {/* THE SCOPES WORKPLACE — the fields' own independent room: the
           crown's Scopes hand opens it directly (never a tab of the
           tools' window), the fields' subcategories render inside, and
           its own back hand returns to the main chat landing. */}
-      <ScopesWorkplace />
+      <OnFirstOpening when={scopesDoorOpen}>
+        <ScopesWorkplace />
+      </OnFirstOpening>
 
-      {/* the reading rooms' own modals — every door keeps its keys */}
-      <FederationModal />
-      <AstralJobsModal />
-      <DossierModal />
-      <SettingsModal />
-      <TechnologyModal />
-      <SpeciesModal />
+      {/* the reading rooms' own modals — every door keeps its keys; each
+          room's code is requested when its door first opens */}
+      <OnFirstOpening when={federationDoorOpen}>
+        <FederationModal />
+      </OnFirstOpening>
+      <OnFirstOpening when={astralDoorOpen}>
+        <AstralJobsModal />
+      </OnFirstOpening>
+      <OnFirstOpening when={dossierDoorOpen}>
+        <DossierModal />
+      </OnFirstOpening>
+      <OnFirstOpening when={settingsDoorOpen}>
+        <SettingsModal />
+      </OnFirstOpening>
+      <OnFirstOpening when={technologyDoorOpen}>
+        <TechnologyModal />
+      </OnFirstOpening>
+      <OnFirstOpening when={speciesDoorOpen}>
+        <SpeciesModal />
+      </OnFirstOpening>
       {passageModals}
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useMirror } from "@/lib/mirror-store";
 import { useT } from "@/lib/i18n";
-import { archiveTotals } from "@/lib/mirror-store";
+import { archiveTotals } from "@/lib/data/archive";
 import { idmArchiveTotal } from "@/lib/data/idm-archive";
 import { cn } from "@/lib/utils";
 

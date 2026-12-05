@@ -3,10 +3,6 @@ name: "Vendor fonts (one-shot - fetch the latin woff2 files so the build needs n
 # Output is a workflow artifact; a human or agent commits the files under src/app/fonts/.
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'qa/vendor_fonts.py'
-      - '.github/workflows/vendor-fonts.yml'
 jobs:
   fetch:
     runs-on: ubuntu-latest

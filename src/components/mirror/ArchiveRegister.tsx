@@ -12,11 +12,8 @@ import {
   Search,
   X,
 } from "lucide-react";
-import {
-  archiveTotals,
-  findDossier,
-  useMirror,
-} from "@/lib/mirror-store";
+import { useMirror } from "@/lib/mirror-store";
+import { archiveTotals, findDossier } from "@/lib/data/archive";
 import {
   civEntities,
 } from "@/lib/data/entities-civ";

@@ -11,7 +11,7 @@ import {
   familyShare,
   setFamilyWeightInMix,
 } from "@/lib/tree-mix";
-import { TREE_FAMILIES } from "@/lib/data/suggestion-banks";
+import { TREE_FAMILIES } from "@/lib/data/tree-families";
 import {
   noteBrowserVoiceFallback,
   speakWithBrowserVoice,
