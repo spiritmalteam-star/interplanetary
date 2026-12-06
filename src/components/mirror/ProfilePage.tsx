@@ -2978,23 +2978,32 @@ export function ProfilePage() {
           renderGuestPrompt()
         )}
 
+        <h3 className="pf-group">{t("Your space")}</h3>
+        <div className="pf-tiles">
+          {spaceTile("history", "creations", t("Creations"), undefined, "profilepage-creations")}
+          {spaceTile("library", "creations", t("Library"), totalEntries > 0 ? totalEntries.toLocaleString("en-US") : undefined)}
+          {spaceTile("processes", "creations", t("Ongoing work"), undefined, "profilepage-ongoing")}
+        </div>
         {signedIn && (
           <>
-            <h3 className="pf-group">{t("Your space")}</h3>
+            <h3 className="pf-group">{t("Credits & membership")}</h3>
             <div className="pf-tiles">
-              {spaceTile("history", "creations", t("Creations"), undefined, "profilepage-creations")}
-              {spaceTile("library", "creations", t("Library"), totalEntries > 0 ? totalEntries.toLocaleString("en-US") : undefined)}
-              {spaceTile("account", "purchases", t("Purchases"), undefined, "profilepage-account")}
-            </div>
-            <h3 className="pf-group">{t("Settings & account")}</h3>
-            <div className="pf-tiles">
-              {spaceTile("settings", "settings", t("Settings"))}
-              {spaceTile("security", "security", t("Security"))}
-              {spaceTile("account", "billing", t("Billing"))}
-              {spaceTile("settings", "settings", t("Preferences"))}
+              {spaceTile("account", "membership", t("Membership & credits"), undefined, "profilepage-account")}
+              {spaceTile("account", "purchases", t("Purchases"))}
+              {spaceTile("usage", "credits", t("Usage"))}
             </div>
           </>
         )}
+        <h3 className="pf-group">{t("Settings & account")}</h3>
+        <div className="pf-tiles">
+          {spaceTile("settings", "settings", t("Settings"))}
+          {signedIn && spaceTile("security", "security", t("Security"))}
+          {signedIn && spaceTile("api", "billing", t("Developer API"))}
+          {spaceTile("help", "membership", t("Help"))}
+          {spaceTile("privacy", "security", t("Privacy"))}
+          {spaceTile("about", "settings", t("About"))}
+        </div>
+        <div className="pf-session">{renderSessionRow()}</div>
 
         {me?.admin && (
           <div className="mt-3">
@@ -3002,16 +3011,6 @@ export function ProfilePage() {
           </div>
         )}
 
-        {/* every other room stays one touch away */}
-        {!isDesktop && (
-          <details className="pf-more" open>
-            <summary>{t("All sections")}</summary>
-            <nav aria-label={t("Workspace sections")}>
-              {renderNavGroups()}
-              {renderSessionRow()}
-            </nav>
-          </details>
-        )}
       </div>
     );
   };

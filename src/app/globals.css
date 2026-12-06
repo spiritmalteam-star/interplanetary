@@ -8772,3 +8772,5 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 .ax-nave [data-testid="lc-open-library"] .ax-jewel-img, .ax-nave [data-testid="lc-open-ethermix-idle"] .ax-jewel-img { width: 30px; height: 28px; }
 .ax-nave [data-testid="lc-shelf-hand"] { min-height: 44px; min-width: 44px; }
 .ax-nave [data-testid="lc-shelf-hand"] .ax-jewel-img { width: 30px; height: 26px; }
+.pf-session { margin-top: 10px; }
+.pf-session > div { margin-top: 0; }

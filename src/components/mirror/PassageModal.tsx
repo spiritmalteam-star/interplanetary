@@ -1151,7 +1151,7 @@ export function AuthModal() {
                 <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
                   {view === "register" && mailConfigured
                     ? t("Eight characters or more. A proof letter flies at once — the free rooms never wait for it.")
-                    : t("Eight characters or more. The laboratory never sees it — only its echo, hashed beyond reading.")}
+                    : t("Eight characters or more. We store only a hash of it, never the readable password.")}
                 </p>
               )}
               {view === "signin" && (
