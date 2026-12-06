@@ -8389,19 +8389,12 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
     radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--cw-accent) 24%, transparent), transparent 62%),
     linear-gradient(180deg, color-mix(in srgb, var(--cw-base) 94%, #000), color-mix(in srgb, var(--cw-base) 72%, #000));
 }
-:root:not(.dark) .crystal-world {
-  background:
-    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--cw-accent) 38%, transparent), transparent 64%),
-    linear-gradient(180deg, #f6f2fd, #e6e0f5);
-}
 /* the room's atmosphere — one variant per viewport shape, dimmed toward the middle so no bright scene ever stands behind text */
 .cw-scene { position: absolute; inset: 0; pointer-events: none; background-size: cover; background-position: center; background-image: var(--cw-bg-l); opacity: .9; }
 .cw-scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 65% at 50% 52%, color-mix(in srgb, var(--cw-base) 55%, transparent), transparent 100%); }
 @media (max-aspect-ratio: 7/10) { .cw-scene { background-image: var(--cw-bg-p); } }
 @media (min-aspect-ratio: 7/10) and (max-aspect-ratio: 11/10) { .cw-scene { background-image: var(--cw-bg-t); } }
 @media (min-aspect-ratio: 21/10) { .cw-scene { background-image: var(--cw-bg-u); } }
-:root:not(.dark) .cw-scene { opacity: .62; }
-:root:not(.dark) .cw-scene::after { background: radial-gradient(70% 65% at 50% 52%, rgba(246,242,253,.7), transparent 100%); }
 .cw-grid {
   position: absolute; inset: 0; display: grid; gap: 8px; min-width: 0; min-height: 0;
   grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
@@ -8442,7 +8435,6 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   box-shadow: inset 0 0 44px -20px var(--cw-accent);
   clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
 }
-:root:not(.dark) .cw-plate { background: rgba(250,247,255,.92); color: #231d3a; }
 .cw-plate > * { flex: 1 1 auto; min-height: 0; }
 .cw-rim { position: absolute; inset: 0; z-index: 6; pointer-events: none; border: var(--cw-rim) solid transparent; border-image-slice: 46; border-image-repeat: stretch; }
 /* the composer wears the world's own input rim */
@@ -8533,10 +8525,8 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   --cw-rim: 18px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px;
   padding: calc(var(--cw-rim) + env(safe-area-inset-top)) calc(var(--cw-rim) + env(safe-area-inset-right)) calc(var(--cw-rim) + env(safe-area-inset-bottom)) calc(var(--cw-rim) + env(safe-area-inset-left)); }
 .rc-rim { z-index: 6; }
-:root:not(.dark) .rc-room { --rc-ink: #261f3d; --rc-muted: #4e4764; --rc-plate: rgba(250,247,255,.94); --rc-line: rgba(90,66,133,.5); --rc-accent: #533782; }
 .rc-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: -2; }
 .rc-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(80% 70% at 50% 50%, rgba(18,14,38,.28), rgba(18,14,38,.62)); }
-:root:not(.dark) .rc-shade { background: radial-gradient(80% 70% at 50% 50%, rgba(246,242,253,.22), rgba(60,44,96,.34)); }
 .rc-head { display: flex; align-items: center; gap: 10px; min-height: 52px; min-width: 0; }
 .rc-title { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .rc-title h1 { margin: 0; font-family: var(--font-serif); font-weight: 600; font-size: clamp(20px, 2.4vw, 30px); line-height: 1.1; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
@@ -8546,7 +8536,6 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 .rc-body { min-height: 0; min-width: 0; display: grid; gap: clamp(8px, 1.4vw, 18px); grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
 .rc-mirror { position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; color: var(--rc-ink);
   background: url(/crystal-world/reflect/mirror-portrait-night.webp) center / 100% 100% no-repeat; padding: 9% 9% 10%; }
-:root:not(.dark) .rc-mirror { background-image: url(/crystal-world/reflect/mirror-portrait-pearl.webp); }
 .rc-answer { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; font-family: var(--font-sans); }
 .rc-answer p, .rc-answer li { font-size: clamp(16px, 1.1vw + 11px, 18px); line-height: 1.65; }
 .rc-welcome h2 { margin: 0 0 10px; font-family: var(--font-serif); font-size: clamp(22px, 2.4vw, 30px); font-weight: 600; }
@@ -8598,13 +8587,11 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   .rc-room { --cw-rim: 24px; }
   .rc-body { grid-template-columns: minmax(0, 2.3fr) minmax(300px, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
   .rc-mirror { background-image: url(/crystal-world/reflect/mirror-wide-night.webp); padding: 8% 8.5% 9%; }
-  :root:not(.dark) .rc-mirror { background-image: url(/crystal-world/reflect/mirror-wide-pearl.webp); }
   .rc-stone { align-content: end; }
 }
 @media (max-height: 520px) and (min-width: 600px) {
   .rc-body { grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); grid-template-rows: minmax(0, 1fr); }
   .rc-mirror { background-image: url(/crystal-world/reflect/mirror-compact-night.webp); padding: 6% 7%; }
-  :root:not(.dark) .rc-mirror { background-image: url(/crystal-world/reflect/mirror-compact-pearl.webp); }
   .rc-object img { height: 40px; } .rc-object small { display: none; }
   .rc-stone-form textarea { min-height: 44px; max-height: 80px; } .rc-title h1 { font-size: 18px; }
 }
@@ -8645,7 +8632,6 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   .cw-title { order: 3; flex: 1 1 100%; }
 }
 .crystal-world { --cw-ink-accent: var(--cw-accent); }
-:root:not(.dark) .crystal-world { --cw-ink-accent: color-mix(in srgb, var(--cw-accent) 28%, #1b3d2e); }
 
 /* chamber polish: words sit inside the plate's bevel, the sanctuary tray clears the hands */
 @media (min-width: 900px) and (min-height: 560px) { .rc-mirror { padding: 9% 10% 10% 10.5%; } }
@@ -8672,7 +8658,6 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 .ae-head { position: absolute; z-index: 5; top: 0; left: 76px; right: 76px; height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; pointer-events: none; }
 .ae-head img { width: 38px; height: auto; filter: drop-shadow(0 0 10px rgba(246,216,160,.5)); }
 .ae-head h2 { margin: 0; font-family: var(--font-literata), Georgia, serif; font-size: clamp(18px, 1.1rem + .6vw, 26px); letter-spacing: .02em; color: #f8f2ff; text-shadow: 0 2px 14px rgba(20,10,40,.7); }
-:root:not(.dark) .ae-head h2 { color: #2c2147; text-shadow: 0 1px 10px rgba(255,255,255,.7); }
 .ae-room { position: absolute !important; z-index: 3; inset: 58px 22px 22px; min-height: 0; container-type: size; }
 .ae-room .ax-root { height: 100%; }
 .ae-emblem { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 12px rgba(246,216,160,.45)); }
@@ -8712,7 +8697,6 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 .pf-crystal .cw-scene { opacity: .8; }
 .pf-head { position: relative; z-index: 7; flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 20px 24px 4px; }
 .pf-title { margin: 0; text-align: center; font-family: var(--font-literata), Georgia, serif; font-size: clamp(18px, 1.1rem + .6vw, 26px); color: #f8f2ff; text-shadow: 0 2px 14px rgba(20,10,40,.7); }
-:root:not(.dark) .pf-title { color: #2c2147; text-shadow: 0 1px 10px rgba(255,255,255,.7); }
 .pf-crystal > div.mx-auto { position: relative; z-index: 3; width: calc(100% - 44px); margin-bottom: 22px; border-radius: 22px; background: color-mix(in srgb, var(--background) 80%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); border: 1px solid color-mix(in srgb, var(--cs-accent, #c9a1ff) 35%, transparent); }
 @media (min-width: 1600px) { .pf-crystal > div.mx-auto { max-width: 1280px; } }
 .pf-home { display: flex; flex-direction: column; gap: 14px; padding: clamp(10px, 2vw, 22px); }
