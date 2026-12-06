@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Gem, Info, UserRound, Users } from "lucide-react";
+import { Compass, FileText, Gem, Info, Landmark, UserRound, Users } from "lucide-react";
 import { bootSound, glassBack, glassClick, glassHover, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
 import { useMirror } from "@/lib/mirror-store";
 import { useFragments } from "@/lib/mirror/fragment-store";
@@ -26,7 +26,7 @@ import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
 import { wornKit } from "@/lib/mirror/crystal-ready";
 import dynamic from "next/dynamic";
 import { worldFor } from "@/lib/mirror/crystal-worlds";
-import { HouseIndex } from "./HouseIndex";
+import { HouseIndex, HOUSE_PAGES } from "./HouseIndex";
 const ReflectChamber = dynamic(() => import("../world/ReflectChamber"), { ssr: false });
 const CrystalWorldHost = dynamic(() => import("../world/CrystalWorldHost"), { ssr: false });
 
@@ -162,10 +162,28 @@ export default function FragmentLayer({
         <Users className="h-4 w-4" aria-hidden="true" />
         <span>{t("The Gathering")}</span>
       </button>
+      <button type="button" data-testid="house-system" className={doorPill} onClick={() => useMirror.getState().openToolTab("system")}>
+        <Landmark className="h-4 w-4" aria-hidden="true" />
+        <span>{t("System — how institutions and societies work")}</span>
+      </button>
       <button type="button" data-testid="home-about" className={doorPill} onClick={() => useMirror.getState().openAbout()}>
         <Info className="h-4 w-4" aria-hidden="true" />
         <span>{t("About us, privacy and terms")}</span>
       </button>
+      <button type="button" data-testid="house-tour" className={doorPill} onClick={() => useMirror.getState().openTour()}>
+        <Compass className="h-4 w-4" aria-hidden="true" />
+        <span>{t("Welcome tour")}</span>
+      </button>
+      {HOUSE_PAGES.map((pg) => (
+        <a key={pg.href} href={pg.href} className={doorPill}>
+          <FileText className="h-4 w-4" aria-hidden="true" />
+          <span>{t(pg.label)}</span>
+        </a>
+      ))}
+      <a href="/?landing=1" data-testid="house-landing" className={doorPill}>
+        <FileText className="h-4 w-4" aria-hidden="true" />
+        <span>{t("The long introduction")}</span>
+      </a>
     </>
   );
   const controls = (crystalScope?: string, accent?: string, art?: string, extra?: ReactNode, theme = false) => (

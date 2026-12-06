@@ -169,14 +169,14 @@ with sync_playwright() as p:
             check(f"[{vp}] system: ?room=system opens", False, e)
         try:
             pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
-            pg.wait_for_selector('[data-testid="house-index"]', timeout=40000)
-            click('[data-testid="house-index"]')
+            pg.wait_for_selector('[data-testid="fragments-controls"]', timeout=40000)
+            click('[data-testid="fragments-controls"]')
             pg.wait_for_selector('[data-testid="house-system"]', timeout=8000)
             click('[data-testid="house-system"]')
             pg.wait_for_selector('[data-testid="tool-workspace"]', timeout=30000)
-            check(f"[{vp}] system: the house sheet's own door opens it", True)
+            check(f"[{vp}] system: Configuration's own door opens it", True)
         except Exception as e:
-            check(f"[{vp}] system: the house sheet's door", False, e)
+            check(f"[{vp}] system: Configuration's door", False, e)
         for room, marker in (("codex", "tool-workspace"), ("gathering", "gathering-portal"), ("profile", "profile-page")):
             try:
                 pg.goto(f"{base}/?room={room}", wait_until="domcontentloaded", timeout=60000)
