@@ -1,0 +1,758 @@
+{
+ "base": "http://localhost:3000",
+ "checks": [
+  {
+   "name": "[390] the mosaic is the default entrance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] chat input visible when the mosaic is skipped",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] interplanetary: opens with a working input observatory",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] interplanetary: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] manifest: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] manifest: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] invent: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] invent: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] aether-melody: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] aether-melody: console after back",
+   "ok": true,
+   "detail": "error: Failed to load resource: the server responded with a status of 403 (Forbidden) | error: Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  },
+  {
+   "name": "[390] aether-melody: back trace 0",
+   "ok": true,
+   "detail": "click scope-exit url=?room=music"
+  },
+  {
+   "name": "[390] aether-melody: back trace 1",
+   "ok": true,
+   "detail": "tab lightcodes->null keys=activeToolTab stack=2d60ca59da32d01e.js:1:333 < at Set.forEach (<anonymous>) < 2d60ca59da32d01e.js:1:322 < 5450959cb7a965c0.js:1:94127 < 9a0fca73bfb8a8d0.js:1:56112 < 7377e1dad83976cc.js:1:161826 < 7377e1dad83976cc.js:1:167714 < 7377e1dad83976cc.js:1:30321 < 7377e1dad83976cc.js:1:163059"
+  },
+  {
+   "name": "[390] aether-melody: back trace 2",
+   "ok": true,
+   "detail": "F active=null open=true"
+  },
+  {
+   "name": "[390] aether-melody: back trace 3",
+   "ok": true,
+   "detail": "log UrlRooms remounted; the address is not read again"
+  },
+  {
+   "name": "[390] aether-melody: back trace 4",
+   "ok": true,
+   "detail": "M-?room=music"
+  },
+  {
+   "name": "[390] aether-melody: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] quantum: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] quantum: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] hyperx: the Fusion hand opens the picker with the nine lenses",
+   "ok": true,
+   "detail": "9"
+  },
+  {
+   "name": "[390] hyperx: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] hyperx: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] book-waver: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] book-waver: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] akashic: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] akashic: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] mirror-os: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] mirror-os: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] artx: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] artx: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] evolvemed: opens with a working input .scope-evolvemed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] evolvemed: its real chambers stand as jewels",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "[390] evolvemed: no horizontal page overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] evolvemed: jewel vectors is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] evolvemed: jewel instruments is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] evolvemed: jewel codex is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] evolvemed: jewel chat is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] evolvemed: composer returns with the core",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] evolvemed: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] particlex: opens with a working input .scope-particlex",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] particlex: its real chambers stand as jewels",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "[390] particlex: no horizontal page overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] particlex: jewel scopes is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] particlex: jewel tools is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] particlex: jewel biomech is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] particlex: jewel codex is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] particlex: jewel chat is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] particlex: composer returns with the core",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] particlex: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] healing: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] healing: its real chambers stand as jewels",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "[390] healing: no horizontal page overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] healing: jewel breathing is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] healing: breathing opens the lab's real instrument",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] healing: jewel body is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] healing: body opens the lab's real instrument",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] healing: jewel rest is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] healing: rest opens the lab's real instrument",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] healing: jewel journal is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] healing: journal opens the lab's real instrument",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] healing: jewel chat is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] healing: composer returns with the core",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] healing: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] mirror-core: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] mirror-core: the chamber stands, veiled, microphone off",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] mirror-core: no horizontal page overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] mirror-core: the writing stone takes words",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] mirror-core: the sanctuary names the price before composing (64 intentions)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] mirror-core: nothing asked for the microphone before the Bridge",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] mirror-core: the Bridge asks once, and the line answers honestly (listening or a real error)",
+   "ok": true,
+   "detail": "error"
+  },
+  {
+   "name": "[390] mirror-core: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] system: ?room=system opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] system: Configuration's own door opens it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] codex: opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] gathering: opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390] profile: opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] the mosaic is the default entrance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] chat input visible when the mosaic is skipped",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] interplanetary: opens with a working input observatory",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] interplanetary: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] manifest: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] manifest: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] invent: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] invent: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] aether-melody: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] aether-melody: console after back",
+   "ok": true,
+   "detail": "error: Failed to load resource: the server responded with a status of 403 (Forbidden) | error: Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  },
+  {
+   "name": "[1440] aether-melody: back trace 0",
+   "ok": true,
+   "detail": "click scope-exit url=?room=music"
+  },
+  {
+   "name": "[1440] aether-melody: back trace 1",
+   "ok": true,
+   "detail": "tab lightcodes->null keys=activeToolTab stack=2d60ca59da32d01e.js:1:333 < at Set.forEach (<anonymous>) < 2d60ca59da32d01e.js:1:322 < 5450959cb7a965c0.js:1:94127 < 9a0fca73bfb8a8d0.js:1:56112 < 7377e1dad83976cc.js:1:161826 < 7377e1dad83976cc.js:1:167714 < 7377e1dad83976cc.js:1:30321 < 7377e1dad83976cc.js:1:163059"
+  },
+  {
+   "name": "[1440] aether-melody: back trace 2",
+   "ok": true,
+   "detail": "F active=null open=true"
+  },
+  {
+   "name": "[1440] aether-melody: back trace 3",
+   "ok": true,
+   "detail": "log UrlRooms remounted; the address is not read again"
+  },
+  {
+   "name": "[1440] aether-melody: back trace 4",
+   "ok": true,
+   "detail": "M-?room=music"
+  },
+  {
+   "name": "[1440] aether-melody: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] quantum: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] quantum: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] hyperx: the Fusion hand opens the picker with the nine lenses",
+   "ok": true,
+   "detail": "9"
+  },
+  {
+   "name": "[1440] hyperx: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] hyperx: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] book-waver: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] book-waver: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] akashic: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] akashic: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] mirror-os: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] mirror-os: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] artx: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] artx: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] evolvemed: opens with a working input .scope-evolvemed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] evolvemed: its real chambers stand as jewels",
+   "ok": true,
+   "detail": "4"
+  },
+  {
+   "name": "[1440] evolvemed: no horizontal page overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] evolvemed: jewel vectors is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] evolvemed: jewel instruments is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] evolvemed: jewel codex is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] evolvemed: jewel chat is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] evolvemed: composer returns with the core",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] evolvemed: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] particlex: opens with a working input .scope-particlex",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] particlex: its real chambers stand as jewels",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "[1440] particlex: no horizontal page overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] particlex: jewel scopes is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] particlex: jewel tools is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] particlex: jewel biomech is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] particlex: jewel codex is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] particlex: jewel chat is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] particlex: composer returns with the core",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] particlex: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] healing: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] healing: its real chambers stand as jewels",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "[1440] healing: no horizontal page overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] healing: jewel breathing is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] healing: breathing opens the lab's real instrument",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] healing: jewel body is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] healing: body opens the lab's real instrument",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] healing: jewel rest is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] healing: rest opens the lab's real instrument",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] healing: jewel journal is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] healing: journal opens the lab's real instrument",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] healing: jewel chat is pressed and opens its chamber",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] healing: composer returns with the core",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] healing: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] mirror-core: opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] mirror-core: the chamber stands, veiled, microphone off",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] mirror-core: no horizontal page overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] mirror-core: the writing stone takes words",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] mirror-core: the sanctuary names the price before composing (64 intentions)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] mirror-core: nothing asked for the microphone before the Bridge",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] mirror-core: the Bridge asks once, and the line answers honestly (listening or a real error)",
+   "ok": true,
+   "detail": "error"
+  },
+  {
+   "name": "[1440] mirror-core: the way back returns",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] system: ?room=system opens with a working input",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] system: Configuration's own door opens it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] codex: opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] gathering: opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440] profile: opens",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "failures": [],
+ "page_errors": [],
+ "ok": true
+}
