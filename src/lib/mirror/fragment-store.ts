@@ -60,3 +60,9 @@ export const useFragments = create<FragmentState>((set) => ({
   leave: () => set({ active: null, open: true }),
   release: () => set({ active: null }),
 }));
+
+/* QA hook: a probe that defines window.__QA_HOOKS__ before load may watch this store (nothing is exposed otherwise) */
+if (typeof window !== "undefined") {
+  const hooks = (window as unknown as { __QA_HOOKS__?: Record<string, unknown> }).__QA_HOOKS__;
+  if (hooks) hooks.fragments = useFragments;
+}
