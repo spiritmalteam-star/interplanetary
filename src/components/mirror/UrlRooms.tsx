@@ -174,6 +174,10 @@ function openRoom(room: RoomName | null) {
   }
 }
 
+/* the address is read ONCE per page load — a remount of this component (a boundary resetting, a
+   key changing) must never re-open the room the visitor has just left by its Back jewel */
+let addressRead = false;
+
 export function UrlRooms() {
   const activeToolTab = useMirror((s) => s.activeToolTab);
   const profilePageOpen = useMirror((s) => s.profilePageOpen);
@@ -184,13 +188,17 @@ export function UrlRooms() {
   const walletModalOpen = useMirror((s) => s.walletModalOpen);
   /* the room the address bar already carries — pushes are skipped for it */
   const addressRoom = useRef<RoomName | null>(null);
-  const booted = useRef(false);
 
   /* THE FIRST BREATH — the address is read once and its room opened,
      so a bookmarked or refreshed link lands where it names. */
   useEffect(() => {
-    if (booted.current) return;
-    booted.current = true;
+    const qa = (window as unknown as { __QA_HOOKS__?: { log?: (m: string) => void } }).__QA_HOOKS__;
+    if (addressRead) {
+      qa?.log?.("UrlRooms remounted; the address is not read again");
+      return;
+    }
+    addressRead = true;
+    qa?.log?.("UrlRooms first breath");
     const params = new URLSearchParams(window.location.search);
     const room = params.get("room");
     if (room) {
