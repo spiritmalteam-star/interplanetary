@@ -8768,3 +8768,8 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 .pa-plate button { min-height: 44px; }
 @media (max-height: 460px) and (orientation: landscape) { .pa-head { min-height: 48px; } .pa-back { width: 52px; height: 46px; } .pa-plate { padding-top: 8px; } .pa-scroll { padding-top: 2px; } }
 @media (max-width: 359px) { .pa-plate { border-radius: 16px; } .pa-scroll { padding-left: 8px; padding-right: 8px; } }
+
+/* the price before the song, under the Aether composer */
+.ax-cost { margin: 6px 4px 0; font-size: 14px; line-height: 1.45; color: var(--mg-ink-soft, #d9cfe8); text-align: center; }
+.ax-cost b { color: var(--mg-ink, #f3ecf8); font-weight: 600; }
+.ax-cost-short { color: #f2b8a1; }

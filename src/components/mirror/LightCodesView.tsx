@@ -1,5 +1,6 @@
 "use client";
 
+import { ComposeCost } from "./music/ComposeCost";
 import { usePublishActions } from "@/lib/mirror/workspace-actions";
 import { useCrystalKit } from "@/lib/mirror/crystal-context";
 import { AetherLibrary } from "./music/AetherLibrary";
@@ -3097,6 +3098,7 @@ export function LightCodesView() {
                     </button>
                   </div>
                 </form>
+                {musicCrystal && <ComposeCost />}
           </div>
         </div>
       )}
