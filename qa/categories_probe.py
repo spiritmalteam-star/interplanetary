@@ -129,7 +129,12 @@ with sync_playwright() as p:
                     check(f"[{vp}] {pid}: composer returns with the core", pg.locator('textarea').count() >= 1)
                     pg.click('[data-testid="cw-back"]', force=True)
                 else:
+                    if pid == "aether-melody":
+                        pg.evaluate("() => { window.__bk = []; document.addEventListener('click', (e) => window.__bk.push('click ' + (e.target.closest && e.target.closest('[data-testid]') ? e.target.closest('[data-testid]').getAttribute('data-testid') : e.target.tagName) + ' url=' + location.search), true); new MutationObserver(() => { const m = document.querySelector('[data-testid=fragments-mosaic]'); const b = document.querySelector('[data-testid=fragment-back]'); const k = (m ? 'M' : '-') + (b ? 'B' : '-') + location.search; if (window.__bk[window.__bk.length - 1] !== k) window.__bk.push(k); }).observe(document.body, {childList: true, subtree: true}); }")
                     pg.click('[data-testid="fragment-back"] button', force=True)
+                    if pid == "aether-melody":
+                        pg.wait_for_timeout(2500)
+                        check(f"[{vp}] aether-melody: back trace", True, pg.evaluate("() => JSON.stringify(window.__bk)"))
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=10000)
                 check(f"[{vp}] {pid}: the way back returns", True)
             except Exception as e:
