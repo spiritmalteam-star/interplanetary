@@ -3081,7 +3081,7 @@ export function ProfilePage() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
           transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-          className="pf-crystal fixed inset-0 z-[92] flex flex-col overflow-hidden"
+          className="pf-crystal dark fixed inset-0 z-[92] flex flex-col overflow-hidden"
           style={worldBg("profile") as CSSProperties}
           data-testid="profile-page"
           role="dialog"

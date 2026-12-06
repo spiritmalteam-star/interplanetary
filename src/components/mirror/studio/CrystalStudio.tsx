@@ -239,7 +239,7 @@ export default function CrystalStudio({
      instance (one audio element, one set of jobs) is mounted here. */
   if (kit === "aether-music" && k) {
     return (
-      <div className={`cs-root ${className ?? ""}`} data-testid="crystal-studio" style={kb ? { ...style, height: kb.h, transform: `translateY(${kb.top}px)` } : style}>
+      <div className={`cs-root dark ${className ?? ""}`} data-testid="crystal-studio" style={kb ? { ...style, height: kb.h, transform: `translateY(${kb.top}px)` } : style}>
         <div
           className="cs-frame ae-frame"
           data-kit={kit}
@@ -261,7 +261,7 @@ export default function CrystalStudio({
 
   return (
     <div
-      className={`cs-root ${className ?? ""}`}
+      className={`cs-root dark ${className ?? ""}`}
       data-testid={k ? "crystal-studio" : undefined}
       style={kb ? { ...style, height: kb.h, transform: `translateY(${kb.top}px)` } : style}
     >

@@ -97,7 +97,10 @@ export function ControlsShard({
   crystalScope,
   extra,
   art,
+  theme = false,
 }: {
+  /** the pearl/night choice lives only at the home: every worn room is lit by its own night */
+  theme?: boolean;
   /** a world's own configuration jewel: the art is the button, the words stay real text (hidden visually) */
   art?: string;
   accent?: string;
@@ -174,11 +177,13 @@ export function ControlsShard({
                 <span>{t("Begin a new conversation")}</span>
               </button>
             )}
+            {theme && (
             <button type="button" data-testid="fragments-theme" onClick={flipTheme} className="rm-pill sh-item">
               {resolvedTheme === "dark" ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
               <span>{t("Toggle theme")}</span>
               <span className="sh-state">{resolvedTheme === "dark" ? t("Night") : t("Pearl")}</span>
             </button>
+            )}
             <button ref={chrome.openHistory ? undefined : first} type="button" data-testid="fragments-sound" aria-pressed={sound} onClick={onSound} className="rm-pill sh-item">
               {sound ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4" aria-hidden="true" />}
               <span>{t("Glass sound")}</span>

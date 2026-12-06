@@ -42,7 +42,7 @@ export function CrystalWorld({
   );
   return (
     <div
-      className="crystal-world"
+      className="crystal-world dark"
       data-testid="crystal-world"
       data-world={def.id}
       role="region"

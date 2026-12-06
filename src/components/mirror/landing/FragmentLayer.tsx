@@ -168,8 +168,9 @@ export default function FragmentLayer({
       </button>
     </>
   );
-  const controls = (crystalScope?: string, accent?: string, art?: string, extra?: ReactNode) => (
+  const controls = (crystalScope?: string, accent?: string, art?: string, extra?: ReactNode, theme = false) => (
     <ControlsShard
+      theme={theme}
       extra={extra}
       accent={accent}
       art={art}
@@ -297,7 +298,7 @@ export default function FragmentLayer({
           </div>
           {/* home: ONE Configuration jewel — Profile, the Gathering, About / Terms / Privacy and the view settings live inside it */}
           <div className="absolute right-2 top-2 z-[2] flex items-center gap-2" style={{ top: "max(0.5rem, env(safe-area-inset-top))", right: "max(0.5rem, env(safe-area-inset-right))" }}>
-            {controls(undefined, undefined, undefined, homeDoors)}
+            {controls(undefined, undefined, undefined, homeDoors, true)}
           </div>
         </div>
       )}

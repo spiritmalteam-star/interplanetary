@@ -93,7 +93,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const sessionStatus = loading ? t("The mirror is reflecting…") : session.status === "error" ? t("The reflection could not finish.") : "";
 
   return (
-    <div className="rc-room" data-testid="reflect-chamber" role="region" aria-label={t("The Living Mirror")}>
+    <div className="rc-room dark" data-testid="reflect-chamber" role="region" aria-label={t("The Living Mirror")}>
       <picture aria-hidden="true">
         <source media="(min-aspect-ratio: 21/10)" srcSet={`${ART}/bg-ultrawide.webp`} />
         <source media="(max-aspect-ratio: 7/10)" srcSet={`${ART}/bg-phone-portrait.webp`} />
