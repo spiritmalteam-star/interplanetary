@@ -76,6 +76,23 @@ with sync_playwright() as p:
                 pg.click('[data-testid="auth-tab-register"]')
                 pg.wait_for_timeout(400)
                 shot("passage-register")
+            # the verification letter's key opens the confirm room; the forgotten-phrase door opens from sign-in
+            pg.goto(base + "/?verify=" + "a" * 30, wait_until="domcontentloaded", timeout=60000)
+            pg.wait_for_selector('[data-testid="auth-stage"]', timeout=40000)
+            pg.wait_for_timeout(600)
+            o = pg.evaluate(OVER)
+            check(f"[{tag}] passage verify: no horizontal overflow", o["sw"] <= o["w"] + 1, o)
+            if tag in ("390x844", "1440x900"):
+                shot("passage-verify")
+            pg.goto(base + "/?room=signin", wait_until="domcontentloaded", timeout=60000)
+            pg.wait_for_selector('[data-testid="auth-stage"]', timeout=40000)
+            fg = pg.locator('button:has-text("Forgot"), a:has-text("Forgot")')
+            if fg.count():
+                fg.first.click(); pg.wait_for_timeout(500)
+                o = pg.evaluate(OVER)
+                check(f"[{tag}] passage recovery: no horizontal overflow", o["sw"] <= o["w"] + 1, o)
+                if tag in ("390x844", "1440x900"):
+                    shot("passage-recovery")
             # profile (guest)
             pg.goto(base + "/?room=profile", wait_until="domcontentloaded", timeout=60000)
             pg.wait_for_selector('[data-testid="profile-page"]', timeout=40000)
@@ -85,6 +102,21 @@ with sync_playwright() as p:
             pb = pg.evaluate(BOX, '[data-testid="profile-back"]')
             check(f"[{tag}] profile: Back jewel reachable", pb and inside(pb) and pb["w"] >= 44 and pb["h"] >= 44, pb)
             shot("profile")
+            # profile subsections (guest): each one opens, fits, and is photographed at three sizes
+            for label in ["Creations", "Library", "Ongoing work", "Settings", "Help", "Privacy", "About"]:
+                pg.goto(base + "/?room=profile", wait_until="domcontentloaded", timeout=60000)
+                pg.wait_for_selector('[data-testid="profile-page"]', timeout=40000)
+                pg.wait_for_timeout(500)
+                tile = pg.locator(".pf-tile", has_text=label).first
+                if tile.count() == 0:
+                    check(f"[{tag}] profile section {label}: tile present", False)
+                    continue
+                tile.click()
+                pg.wait_for_timeout(800)
+                o = pg.evaluate(OVER)
+                check(f"[{tag}] profile {label}: no horizontal overflow", o["sw"] <= o["w"] + 1, o)
+                if tag in ("390x844", "1440x900", "768x1024"):
+                    shot("profile-" + label.lower().replace(" ", "-"))
             # aether
             pg.goto(base + "/?room=music", wait_until="domcontentloaded", timeout=60000)
             pg.wait_for_selector('[data-testid="crystal-studio"]', timeout=40000)

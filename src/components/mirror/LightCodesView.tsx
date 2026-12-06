@@ -2689,8 +2689,9 @@ export function LightCodesView() {
                     >
                       <Type className="size-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate">
+                        {musicCrystal ? `${t("Intention")}: ` : ""}
                         {lcRaw
-                          ? t("No style — just my words")
+                          ? musicCrystal ? t("just my words") : t("No style — just my words")
                           : t(mode.name)}
                       </span>
                       <ChevronDown
@@ -3046,9 +3047,11 @@ export function LightCodesView() {
                       value={lcIntention}
                       onChange={(e) => setLcIntention(e.target.value)}
                       placeholder={
-                        lcRaw
-                          ? t("Just your words — the Mirror adds no style of its own.")
-                          : t(mode.placeholder)
+                        musicCrystal
+                          ? t("Describe the music you wish to hear…")
+                          : lcRaw
+                            ? t("Just your words — the Mirror adds no style of its own.")
+                            : t(mode.placeholder)
                       }
                       aria-label={
                         lcRaw
