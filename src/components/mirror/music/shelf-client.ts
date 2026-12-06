@@ -56,6 +56,8 @@ interface ShelfState {
   activeJob: ShelfJob | null;
   busy: boolean;
   error: string | null;
+  /** why the LAST start could not begin — machine-readable, so every surface can answer honestly (nothing was charged) */
+  failure: { status: number; code: string | null; required?: number; current?: number } | null;
 }
 
 let state: ShelfState = {
@@ -64,6 +66,7 @@ let state: ShelfState = {
   activeJob: null,
   busy: false,
   error: null,
+  failure: null,
 };
 const listeners = new Set<() => void>();
 
@@ -182,7 +185,7 @@ export async function refreshShelf(): Promise<void> {
 }
 
 async function start(payload: ShelfStartPayload): Promise<"ok" | "fallback"> {
-  setState({ busy: true, error: null, activeJob: null });
+  setState({ busy: true, error: null, activeJob: null, failure: null });
   try {
     const res = await fetch("/api/music/generate", {
       method: "POST",
@@ -194,6 +197,8 @@ async function start(payload: ShelfStartPayload): Promise<"ok" | "fallback"> {
       | null;
 
     if (!res.ok || !data?.job) {
+      const raw = (data ?? {}) as { error?: string; code?: string; required?: number; current?: number };
+      setState({ failure: { status: res.status, code: raw.code ?? (raw.error === "INSUFFICIENT_CREDITS" ? "credits" : null), required: raw.required, current: raw.current } });
       if (res.status === 503 || data?.code === "shelf_unavailable" || res.status >= 500) {
         setState({ busy: false });
         return "fallback";
@@ -219,7 +224,7 @@ async function start(payload: ShelfStartPayload): Promise<"ok" | "fallback"> {
     watchJob(job);
     return "ok";
   } catch {
-    setState({ busy: false });
+    setState({ busy: false, failure: { status: 0, code: "network" } });
     return "fallback";
   }
 }
@@ -281,6 +286,7 @@ export function useMusicShelf() {
     busy: shelf.busy,
     activeJob: shelf.activeJob,
     error: shelf.error,
+    failure: shelf.failure,
     refreshShelf: refreshShelfStable,
     start: startStable,
     resume: resumeStable,

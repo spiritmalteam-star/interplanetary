@@ -8706,3 +8706,37 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 }
 @media (max-width: 520px) { .ae-rim { border-width: 14px; } .ae-room { inset: 54px 14px 14px; } .ae-head { left: 64px; right: 64px; } }
 @media (min-width: 1600px) { .ae-rim { border-width: 28px; } .ae-room { inset: 60px 30px 30px; } }
+
+/* ===== PROFILE — the final design: the same continuous rim, the profile's own palace behind, real data on crystal skins ===== */
+.pf-crystal { background: var(--cw-base, #2a1b45); --cw-base: #2a1b45; }
+.pf-crystal .cw-scene { opacity: .8; }
+.pf-head { position: relative; z-index: 7; flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 20px 24px 4px; }
+.pf-title { margin: 0; text-align: center; font-family: var(--font-literata), Georgia, serif; font-size: clamp(18px, 1.1rem + .6vw, 26px); color: #f8f2ff; text-shadow: 0 2px 14px rgba(20,10,40,.7); }
+:root:not(.dark) .pf-title { color: #2c2147; text-shadow: 0 1px 10px rgba(255,255,255,.7); }
+.pf-crystal > div.mx-auto { position: relative; z-index: 3; width: calc(100% - 44px); margin-bottom: 22px; border-radius: 22px; background: color-mix(in srgb, var(--background) 80%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); border: 1px solid color-mix(in srgb, var(--cs-accent, #c9a1ff) 35%, transparent); }
+@media (min-width: 1600px) { .pf-crystal > div.mx-auto { max-width: 1280px; } }
+.pf-home { display: flex; flex-direction: column; gap: 14px; padding: clamp(10px, 2vw, 22px); }
+.pf-ident { display: flex; align-items: center; gap: 16px; }
+.pf-face { flex: none; width: clamp(84px, 16vw, 132px); aspect-ratio: 1; display: grid; place-items: center; }
+.pf-face__img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 2px solid rgba(246,216,160,.7); box-shadow: 0 0 24px rgba(201,161,255,.45); }
+.pf-face__initial { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; font-size: 40px; font-family: var(--font-literata), Georgia, serif; color: #f8f2ff; background: radial-gradient(circle at 35% 30%, #6b4fa8, #2a1b45); border: 2px solid rgba(246,216,160,.7); box-shadow: 0 0 24px rgba(201,161,255,.45); }
+.pf-name { margin: 0; font-size: clamp(18px, 1rem + .6vw, 24px); font-weight: 650; overflow-wrap: anywhere; color: var(--foreground); }
+.pf-mail { margin: 2px 0 0; font-size: 14px; color: var(--muted-foreground, var(--foreground)); overflow-wrap: anywhere; }
+.pf-edit { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; padding: 0 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--foreground) 30%, transparent); background: transparent; color: var(--foreground); font-size: 14px; cursor: pointer; }
+.pf-badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pf-badge, .pf-tile { position: relative; border: 0; cursor: pointer; text-align: left; color: #f8f2ff; background-color: transparent; background-repeat: no-repeat; background-size: 100% 100%; -webkit-tap-highlight-color: transparent; transition: transform .2s, filter .2s; }
+.pf-badge:hover, .pf-tile:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.pf-badge:focus-visible, .pf-tile:focus-visible, .pf-edit:focus-visible, .pf-more summary:focus-visible { outline: 2px solid #eecf91; outline-offset: 3px; }
+.pf-badge { min-height: 64px; padding: 8px 14px 8px 74px; display: flex; flex-direction: column; justify-content: center; }
+.pf-badge__value { font-size: clamp(16px, .95rem + .4vw, 22px); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.pf-badge__label { font-size: 12.5px; letter-spacing: .06em; opacity: .85; }
+.pf-group { margin: 6px 0 -4px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--foreground) 75%, transparent); }
+.pf-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); gap: 10px; }
+.pf-tile { min-height: 58px; padding: 8px 12px 8px 62px; display: flex; flex-direction: column; justify-content: center; }
+.pf-tile__label { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.pf-tile__value { font-size: 12.5px; opacity: .85; }
+.pf-more { margin-top: 6px; }
+.pf-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--foreground); font-size: 14px; }
+
+@media (max-width: 359px) { .pf-badges { grid-template-columns: minmax(0, 1fr); } .pf-ident { flex-direction: column; text-align: center; } .pf-head { padding: 14px 14px 2px; } }
+@media (max-width: 520px) { .pf-head { padding: 16px 16px 2px; } .pf-crystal > div.mx-auto { width: calc(100% - 28px); margin-bottom: 14px; } }
