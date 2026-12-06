@@ -1,34 +1,25 @@
 "use client";
 
-/* THE WORLD'S HANDS — history, a fresh page and the theme, standing inside the crystal frame beside the configuration jewel. History and the fresh page
-   belong to the chat surface the world speaks through (omitted when the room's own engine already carries them). */
+/* THE WORLD'S HANDS — history and a fresh page now live inside the Configuration jewel's tray (with the theme, sound and full screen), so the
+   frame's top edge carries only Back, Configuration and Expand. This wrapper tells the shared tray which conversations the room speaks through and
+   owns the history panel. It is omitted for rooms whose own engine already carries them. */
 
-import { useState, type ReactNode } from "react";
-import { History, Plus } from "lucide-react";
-import { useT } from "@/lib/i18n";
+import { useMemo, useState, type ReactNode } from "react";
 import { useMirror } from "@/lib/mirror-store";
 import type { ChatSurface } from "@/lib/chat-archive";
+import { ChromeContext } from "../landing/CrystalChrome";
 import { ChatHistoryPanel } from "../ChatHistoryPanel";
-import { ThemeToggle } from "../ThemeToggle";
 
 export function WorldHands({ surface, children }: { surface?: ChatSurface; children: ReactNode }) {
-  const t = useT();
   const [open, setOpen] = useState(false);
+  const value = useMemo(
+    () => (surface ? { surface, openHistory: () => setOpen(true), newChat: () => useMirror.getState().newChat(surface) } : {}),
+    [surface],
+  );
   return (
-    <div className="cw-hands">
-      {surface && (
-        <>
-          <button type="button" className="cw-tool" onClick={() => setOpen(true)} aria-label={t("Your conversations")} title={t("Your conversations")} data-testid="cw-history">
-            <History className="size-5" aria-hidden="true" />
-          </button>
-          <button type="button" className="cw-tool" onClick={() => useMirror.getState().newChat(surface)} aria-label={t("Begin a new conversation")} title={t("Begin a new conversation")} data-testid="cw-newchat">
-            <Plus className="size-5" aria-hidden="true" />
-          </button>
-        </>
-      )}
-      <ThemeToggle />
-      {children}
+    <ChromeContext.Provider value={value}>
+      <div className="cw-hands">{children}</div>
       {surface && <ChatHistoryPanel surface={surface} open={open} onClose={() => setOpen(false)} />}
-    </div>
+    </ChromeContext.Provider>
   );
 }

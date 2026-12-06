@@ -8487,7 +8487,7 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 /* ---- the configuration jewel (the art is the button; the word is real text for assistive tech) ---- */
 .cw-config-jewel { width: 62px; height: 56px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .2s, filter .2s; }
 .cw-config-jewel img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
-.cw-config-jewel:hover { transform: scale(1.06) rotate(8deg); filter: brightness(1.12); }
+.cw-config-jewel:hover { filter: brightness(1.12); }
 .cw-config-jewel:focus-visible { outline: 2px solid var(--cw-accent); outline-offset: 3px; border-radius: 12px; }
 .crystal-world .sh-tray { z-index: 12; }
 
@@ -8651,3 +8651,58 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 @media (min-width: 900px) and (min-height: 560px) { .rc-mirror { padding: 9% 10% 10% 10.5%; } }
 .rc-tray { top: max(96px, calc(env(safe-area-inset-top) + 84px)); }
 .rc-stone-title { padding-left: 10px; }
+
+/* ===== the universal jewels (final design package): Back, Configuration, Expand — the only hands on a room's top edge ===== */
+.sh-wrap { display: flex; align-items: center; gap: 4px; }
+.cw-hands { display: flex; align-items: center; gap: 4px; }
+.cw-config { display: flex; align-items: center; }
+.sh-jewel { flex: none; width: 56px; height: 52px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .2s, filter .2s; }
+.sh-jewel img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+.sh-jewel:hover { transform: scale(1.06); filter: brightness(1.12); }
+.sh-jewel:focus-visible, .cw-config-jewel:focus-visible { outline: 2px solid var(--sh-accent, #d8b571); outline-offset: 3px; border-radius: 14px; }
+.cw-config-jewel { width: 56px; height: 52px; }
+.cw-config-jewel:hover { transform: scale(1.06); }
+@media (max-width: 420px) { .sh-jewel, .cw-config-jewel { width: 48px; height: 46px; } }
+@media (prefers-reduced-motion: reduce) { .sh-jewel, .cw-config-jewel { transition: none; } }
+
+/* ===== AETHER MUSIC — the final design: one continuous rim, the violet palace behind, every instrument inside ===== */
+.ae-frame { overflow: hidden; background: var(--cw-base, #2a1b45); }
+.ae-frame::before { display: none !important; }
+.ae-rim { position: absolute; inset: 0; z-index: 6; pointer-events: none; border: 22px solid transparent; border-image: url(/crystal-world/final/shared/stretchable_rim.webp) 30 stretch; }
+.ae-head { position: absolute; z-index: 5; top: 0; left: 76px; right: 76px; height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; pointer-events: none; }
+.ae-head img { width: 38px; height: auto; filter: drop-shadow(0 0 10px rgba(246,216,160,.5)); }
+.ae-head h2 { margin: 0; font-family: var(--font-literata), Georgia, serif; font-size: clamp(18px, 1.1rem + .6vw, 26px); letter-spacing: .02em; color: #f8f2ff; text-shadow: 0 2px 14px rgba(20,10,40,.7); }
+:root:not(.dark) .ae-head h2 { color: #2c2147; text-shadow: 0 1px 10px rgba(255,255,255,.7); }
+.ae-room { position: absolute !important; z-index: 3; inset: 58px 22px 22px; min-height: 0; container-type: size; }
+.ae-room .ax-root { height: 100%; }
+.ae-emblem { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 12px rgba(246,216,160,.45)); }
+.ae-title { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* glass panels instead of cream cards */
+.ae-room .ax-dome { border-radius: 28px; }
+.ae-room .ax-dome::before { display: none; }
+.ae-room .ax-card { border-radius: 20px; }
+/* phones: the player, then the channeler, then the transmissions — one scroll region */
+.ae-room .ax-root { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+.ae-room .ax-nave { order: 1; flex: none; }
+.ae-room .ax-floor { order: 2; flex: none; }
+.ae-room [data-testid="light-codes"], .ae-room [data-testid="lc-library-scroll"] { order: 3; flex: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.ae-room .ax-root:has([data-testid="lc-library-scroll"]) .ax-nave.hidden { display: block; }
+/* the Ethermix set takes the whole window */
+.ae-room .ax-root:has(.ax-nave.hidden):not(:has([data-testid="lc-library-scroll"])) .ax-floor { display: none; }
+/* desktop and laptop: player left, channeler and transmissions right */
+@media (min-width: 900px) and (min-height: 540px) {
+  .ae-room .ax-root { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto minmax(0, 1fr); column-gap: clamp(12px, 2vw, 28px); overflow: hidden; max-width: 1500px; margin-inline: auto; }
+  .ae-room .ax-nave { grid-column: 1; grid-row: 1 / span 2; overflow-y: auto; min-height: 0; max-width: none; }
+  .ae-room .ax-floor { grid-column: 2; grid-row: 1; }
+  .ae-room [data-testid="light-codes"], .ae-room [data-testid="lc-library-scroll"] { grid-column: 2; grid-row: 2; overflow-y: auto; min-height: 0; }
+  .ae-room .ax-root:has(.ax-nave.hidden):not(:has([data-testid="lc-library-scroll"])) [data-testid="light-codes"] { grid-column: 1 / -1; grid-row: 1 / -1; }
+}
+/* short landscape phones */
+@media (max-height: 500px) and (min-width: 600px) {
+  .ae-room .ax-root { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 12px; overflow: hidden; }
+  .ae-room .ax-nave { grid-column: 1; grid-row: 1 / span 2; overflow-y: auto; min-height: 0; }
+  .ae-room .ax-floor { grid-column: 2; grid-row: 1; }
+  .ae-room [data-testid="light-codes"], .ae-room [data-testid="lc-library-scroll"] { grid-column: 2; grid-row: 2; overflow-y: auto; min-height: 0; }
+}
+@media (max-width: 520px) { .ae-rim { border-width: 14px; } .ae-room { inset: 54px 14px 14px; } .ae-head { left: 64px; right: 64px; } }
+@media (min-width: 1600px) { .ae-rim { border-width: 28px; } .ae-room { inset: 60px 30px 30px; } }

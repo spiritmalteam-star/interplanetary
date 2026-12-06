@@ -22,12 +22,12 @@ interface FragmentState {
   release: () => void;
 }
 
-/* THE MIRROR'S CHAT IS THE DOOR — the visitor lands in the open Main Mirror chat and can begin at once; the mosaic of
+/* THE MOSAIC IS THE ENTRANCE (restored) — the visit opens on the Mirror's own fragments; closing the mosaic (or ?mosaic=0) leaves the open Main Mirror chat, where one can begin at once. The mosaic of
    worlds (the original entrance) stands one touch away behind the crystal at the corner, opens by ?mosaic=1, and is
    where the way back from any world returns. boot() reads ?fragments=0 / the stored choice and may rest the surface. */
 export const useFragments = create<FragmentState>((set) => ({
   enabled: true,
-  open: false,
+  open: true,
   active: null,
   prior: { scope: null },
   boot: () => {
@@ -49,7 +49,10 @@ export const useFragments = create<FragmentState>((set) => ({
       }
     }
     /* ?mosaic=1 — the mosaic open on arrival (shared links, the way the QA probes walk in) */
-    set(/[?&]mosaic=1\b/.test(search) && on ? { enabled: on, open: true } : { enabled: on });
+    /* THE MOSAIC IS THE ENTRANCE: the visit opens on the Mirror's own fragments. A deep link to a room or to the
+       conventional landing, or ?mosaic=0, opens the chat directly instead. */
+    const direct = /[?&](room|landing)=/.test(search) || /[?&]mosaic=0\b/.test(search);
+    set({ enabled: on, open: on && !direct });
   },
   openMosaic: () => set({ open: true }),
   closeMosaic: () => set({ open: false }),

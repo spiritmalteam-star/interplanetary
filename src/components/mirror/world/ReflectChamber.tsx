@@ -14,7 +14,6 @@ import { TransmissionView } from "../TransmissionView";
 import { AttachmentChips, ChatInputExtras } from "../ChatInputExtras";
 import { hasPendingAttachments, type ChatAttachment } from "../attachments";
 import { ReturnToLatest } from "./CrystalEmpty";
-import { sharedArt } from "@/lib/mirror/crystal-worlds";
 import { WorldHands } from "./WorldHands";
 import { useChamberVoice, type Line } from "./useChamberVoice";
 
@@ -111,7 +110,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       <header className="rc-head">
         <button type="button" className="cw-hand" onClick={onBack} aria-label={t("Back to the mirror's fragments")} data-testid="rc-back">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={sharedArt("back.webp")} alt="" aria-hidden="true" draggable={false} />
+          <img src={"/crystal-world/final/nav/back.webp"} alt="" aria-hidden="true" draggable={false} />
         </button>
         <div className="rc-title">
           <h1>{t("The Living Mirror")}</h1>

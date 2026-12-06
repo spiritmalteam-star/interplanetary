@@ -25,7 +25,7 @@ import { ControlsShard, ScopeExit } from "./CrystalChrome";
 import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
 import { wornKit } from "@/lib/mirror/crystal-ready";
 import dynamic from "next/dynamic";
-import { sharedArt, worldFor } from "@/lib/mirror/crystal-worlds";
+import { worldFor } from "@/lib/mirror/crystal-worlds";
 import { HouseIndex } from "./HouseIndex";
 const ReflectChamber = dynamic(() => import("../world/ReflectChamber"), { ssr: false });
 const CrystalWorldHost = dynamic(() => import("../world/CrystalWorldHost"), { ssr: false });
@@ -290,8 +290,8 @@ export default function FragmentLayer({
 
       {/* the worn fragment — light, cut and the way back; the chat below is untouched */}
       {/* a crystal world: the rim, the jewels, the plate and the hands are one thing (its own full-viewport shell) */}
-      {frag && world && <CrystalWorldHost def={world} onBack={back} controls={controls(frag.id, frag.accent, sharedArt("configuration.webp"))} />}
-      {frag && chamber && <ReflectChamber onBack={back} controls={controls(frag.id, frag.accent, sharedArt("configuration.webp"))} />}
+      {frag && world && <CrystalWorldHost def={world} onBack={back} controls={controls(frag.id, frag.accent)} />}
+      {frag && chamber && <ReflectChamber onBack={back} controls={controls(frag.id, frag.accent)} />}
       {frag && !world && !chamber && (
         <>
           {!kitted && (

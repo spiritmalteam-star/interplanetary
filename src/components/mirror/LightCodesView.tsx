@@ -816,7 +816,12 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                 aria-hidden="true"
                 className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[var(--scope-a)] to-[color-mix(in_srgb,var(--scope-b)_75%,var(--scope-a))] shadow-[0_6px_22px_-10px_color-mix(in_srgb,var(--scope-a)_90%,transparent)]"
               >
-                <Music4 className="size-5 text-[#f6f4ef]" />
+                {musicCrystal ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src="/crystal-world/final/music/emblem.webp" alt="" draggable={false} className="ae-emblem" />
+                ) : (
+                  <Music4 className="size-5 text-[#f6f4ef]" />
+                )}
               </div>
               <div className="min-w-0 flex-1">
                 <p
@@ -830,7 +835,7 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                       ? " · endless journey"
                       : ""}
                 </p>
-                <h3 className="mt-0.5 truncate font-serif text-[15.5px] font-semibold text-foreground">
+                <h3 className={cn("mt-0.5 font-serif text-[15.5px] font-semibold text-foreground", musicCrystal ? "ae-title" : "truncate")}>
                   {active.title}
                 </h3>
                 {active.intention && (
@@ -1391,9 +1396,14 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
               aria-hidden="true"
               className="flex size-11 shrink-0 items-center justify-center rounded-xl border hairline bg-[var(--glass-bg-soft)]"
             >
-              <AudioLines
-                className="size-5 text-[var(--scope-a)] opacity-70"
-              />
+              {musicCrystal ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/crystal-world/final/music/emblem.webp" alt="" draggable={false} className="ae-emblem" />
+              ) : (
+                <AudioLines
+                  className="size-5 text-[var(--scope-a)] opacity-70"
+                />
+              )}
             </div>
             <div className="min-w-0 flex-1">
               <p className="mono-label text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
