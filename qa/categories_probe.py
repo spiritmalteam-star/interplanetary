@@ -138,7 +138,8 @@ with sync_playwright() as p:
                     if pid == "aether-melody":
                         pg.wait_for_timeout(2500)
                         check(f"[{vp}] aether-melody: console after back", True, " | ".join(cons[-8:]))
-                        check(f"[{vp}] aether-melody: back trace", True, pg.evaluate("() => JSON.stringify(window.__bk)"))
+                        for i, ent in enumerate(pg.evaluate("() => window.__bk")):
+                            check(f"[{vp}] aether-melody: back trace {i}", True, ent)
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=10000)
                 check(f"[{vp}] {pid}: the way back returns", True)
             except Exception as e:
