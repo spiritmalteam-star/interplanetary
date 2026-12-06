@@ -104,6 +104,11 @@ export default function CrystalStudio({
 }) {
   const t = useT();
   const k = kit ? KITS[kit] : null;
+  /* the kit's own Compact Crystal control skins (action / input / toggle); the shared set stays the default */
+  const skinDir = kit === "aether-music" ? "aether" : kit;
+  const skin = (skinDir
+    ? { "--cx-action": `url(/crystal-world/ui/${skinDir}/action.webp)`, "--cx-input": `url(/crystal-world/ui/${skinDir}/input-night.webp)`, "--cx-toggle-on": `url(/crystal-world/ui/${skinDir}/toggle-on.webp)`, "--cx-toggle-off": `url(/crystal-world/ui/${skinDir}/toggle-off.webp)` }
+    : {}) as CSSProperties;
   const areaRef = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLDivElement | null>(null);
   const [roomEl, setRoomEl] = useState<HTMLElement | null>(null);
@@ -238,7 +243,7 @@ export default function CrystalStudio({
      instance (one audio element, one set of jobs) is mounted here. */
   if (kit === "aether-music" && k) {
     return (
-      <div className={`cs-root dark ${className ?? ""}`} data-testid="crystal-studio" style={kb ? { ...style, height: kb.h, transform: `translateY(${kb.top}px)` } : style}>
+      <div className={`cs-root dark ${className ?? ""}`} data-testid="crystal-studio" style={{ ...skin, ...(kb ? { ...style, height: kb.h, transform: `translateY(${kb.top}px)` } : style) }}>
         <div
           className="cs-frame ae-frame"
           data-kit={kit}
@@ -262,7 +267,7 @@ export default function CrystalStudio({
     <div
       className={`cs-root dark ${className ?? ""}`}
       data-testid={k ? "crystal-studio" : undefined}
-      style={kb ? { ...style, height: kb.h, transform: `translateY(${kb.top}px)` } : style}
+      style={{ ...skin, ...(kb ? { ...style, height: kb.h, transform: `translateY(${kb.top}px)` } : style) }}
     >
       <div
         className="cs-frame"

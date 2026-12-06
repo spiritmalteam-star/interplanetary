@@ -8,6 +8,15 @@ import type { ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { sharedArt, worldArt, worldBg, type CrystalWorldDef } from "@/lib/mirror/crystal-worlds";
 
+/* THE WORLD'S OWN CONTROL SKINS — the Compact Crystal kit's per-category action / input / toggle skins (shared defaults stay on :root) */
+const CX_DIR: Record<string, string> = { healing: "healx", particlex: "particlex", evolvemed: "evolvemed", system: "system" };
+function cxSkins(id: string): Record<string, string> {
+  const d = CX_DIR[id];
+  if (!d) return {};
+  const u = (f: string) => `url(/crystal-world/ui/${d}/${f}.webp)`;
+  return { "--cx-action": u("action"), "--cx-input": u("input-night"), "--cx-toggle-on": u("toggle-on"), "--cx-toggle-off": u("toggle-off") };
+}
+
 export function CrystalWorld({
   def,
   active,
@@ -47,7 +56,7 @@ export function CrystalWorld({
       data-world={def.id}
       role="region"
       aria-label={t(def.title)}
-      style={{ ["--cw-base" as string]: def.base, ["--cw-accent" as string]: def.accent, ["--cw-input" as string]: `url(${worldArt(def, "input-rim.webp")})`, ...worldBg(def.id) }}
+      style={{ ...cxSkins(def.id), ["--cw-base" as string]: def.base, ["--cw-accent" as string]: def.accent, ["--cw-input" as string]: `url(${worldArt(def, "input-rim.webp")})`, ...worldBg(def.id) }}
     >
       <div className="cw-scene" aria-hidden="true" />
       <div className="cw-grid">
