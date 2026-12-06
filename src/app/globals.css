@@ -8762,3 +8762,13 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 .cw-title-words { padding: 5px 16px 6px; border-radius: 14px; background: rgba(18, 12, 36, .64); border: 1px solid rgba(216, 181, 113, .38); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); text-align: center; }
 .cw-title-words h1 { color: #f6eefc; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
 .cw-title-words p { color: rgba(236, 224, 250, .8); }
+
+/* ===== Aether player jewels: the package's crystals are the transport's faces; the buttons keep their real names and 44px targets ===== */
+.ax-jewel-img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 8px rgba(0,0,0,.45)); }
+.ax-nave [data-testid="lc-transport"] { background: transparent; border-color: transparent; gap: 4px; }
+.ax-nave [data-testid="lc-prev"], .ax-nave [data-testid="lc-next"] { width: 44px; height: 44px; padding: 0; background: none; }
+.ax-nave [data-testid="lc-play"] { width: 56px; height: 52px; padding: 0; background: none; box-shadow: none; }
+.ax-nave [data-testid="lc-play"]:hover, .ax-nave [data-testid="lc-prev"]:hover, .ax-nave [data-testid="lc-next"]:hover { transform: scale(1.06); }
+.ax-nave [data-testid="lc-open-library"] .ax-jewel-img, .ax-nave [data-testid="lc-open-ethermix-idle"] .ax-jewel-img { width: 30px; height: 28px; }
+.ax-nave [data-testid="lc-shelf-hand"] { min-height: 44px; min-width: 44px; }
+.ax-nave [data-testid="lc-shelf-hand"] .ax-jewel-img { width: 30px; height: 26px; }

@@ -104,6 +104,12 @@ const LC_PILL =
 
 /** The touch veil — small hands stay honest to 44px fingers: the hit
     area breathes out invisibly past the chip's visible edge. */
+/** A package jewel as the button's face: decoration only (the button keeps its real label). */
+function JewelFace({ name }: { name: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/crystal-world/final/nav/${name}.webp`} alt="" aria-hidden="true" draggable={false} className="ax-jewel-img" />;
+}
+
 const TOUCH_VEIL =
   "relative after:absolute after:-inset-2 after:rounded-full after:content-['']";
 
@@ -854,7 +860,7 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                   history.length === 0 && "pointer-events-none opacity-40"
                 )}
               >
-                <ListMusic className="size-3" aria-hidden="true" />
+                {musicCrystal ? <JewelFace name="library" /> : <ListMusic className="size-3" aria-hidden="true" />}
                 <span className="whitespace-nowrap tabular-nums">
                   {history.length}
                 </span>
@@ -957,7 +963,7 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                   TOUCH_VEIL
                 )}
               >
-                <SkipBack className="size-3.5" aria-hidden="true" />
+                {musicCrystal ? <JewelFace name="previous" /> : <SkipBack className="size-3.5" aria-hidden="true" />}
               </button>
               <button
                 type="button"
@@ -969,7 +975,9 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                   TOUCH_VEIL
                 )}
               >
-                {playing ? (
+                {musicCrystal ? (
+                  <JewelFace name={playing ? "pause" : "play"} />
+                ) : playing ? (
                   <Pause className="size-3.5" aria-hidden="true" />
                 ) : (
                   <Play className="size-3.5 translate-x-[1px]" aria-hidden="true" />
@@ -985,7 +993,7 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                   TOUCH_VEIL
                 )}
               >
-                <SkipForward className="size-3.5" aria-hidden="true" />
+                {musicCrystal ? <JewelFace name="next" /> : <SkipForward className="size-3.5" aria-hidden="true" />}
               </button>
               <button
                 type="button"
@@ -1411,13 +1419,13 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {onLibrary && history.length > 0 && (
                     <button type="button" onClick={onLibrary} className="rm-pill" data-testid="lc-open-library" aria-expanded={Boolean(libraryOpen)}>
-                      <ListMusic className="size-4" aria-hidden="true" />
+                      {musicCrystal ? <JewelFace name="library" /> : <ListMusic className="size-4" aria-hidden="true" />}
                       {t("My transmissions")} ({history.length})
                     </button>
                   )}
                   {onDeck && (
                     <button type="button" onClick={onDeck} className="rm-pill" data-testid="lc-open-ethermix-idle">
-                      <Disc3 className="size-4" aria-hidden="true" />
+                      {musicCrystal ? <JewelFace name="ethermix" /> : <Disc3 className="size-4" aria-hidden="true" />}
                       {t("The Ethermix set")}
                     </button>
                   )}
