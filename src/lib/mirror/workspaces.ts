@@ -225,7 +225,7 @@ export const WORKSPACES: Record<ToolTabKey, WorkspaceDefinition> = {
     theme: { accent: "#7c9cc4" },
     loader: () =>
       import("@/components/mirror/SimpleMirrorRoom").then((m) => ({
-        default: m.SystemRoom as ComponentType,
+        default: m.SystemRoomSlot as ComponentType,
       })),
     capabilities: ["mirror-conversation", "systems-analysis", "labelled-evidence", "thread-memory"],
     preserveState: true,

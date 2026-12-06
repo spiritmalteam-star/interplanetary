@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { PaypalPlansPanel } from "./PaypalPlansPanel";
+import { PaypalAccountPanel } from "./PaypalAccountPanel";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { isPageHidden, onPageVisible } from "@/lib/page-lifecycle";
@@ -42,6 +44,9 @@ import {
 import { VOICES, useT, type VoiceId } from "@/lib/i18n";
 import { LanguageButton } from "@/components/mirror/LanguageButton";
 import { useMirror } from "@/lib/mirror-store";
+import { worldBg } from "@/lib/mirror/crystal-worlds";
+import { ControlsShard, NAV_ART } from "./landing/CrystalChrome";
+import { bootSound, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
 import { DnaHelix, TrajectoryEvolution, useJourney } from "./DnaTimeline";
 import { FuelEnginePanel } from "./FuelEnginePanel";
 import { AdminConsole } from "./AdminConsole";
@@ -399,6 +404,14 @@ export function ProfilePage() {
   const journey = useJourney();
 
   const isDesktop = useIsDesktop();
+  /* the Configuration jewel's sound hand — the glass sound, kept like everywhere else */
+  const [soundOn, setSoundOn] = useState(true);
+  useEffect(() => setSoundOn(bootSound()), []);
+  const flipSound = () => {
+    const next = !soundEnabled();
+    setSoundEnabled(next);
+    setSoundOn(next);
+  };
 
   /* the room's own state */
   const [section, setSection] = useState<SectionId>("profile");
@@ -1984,6 +1997,8 @@ export function ProfilePage() {
             <div className="mt-6 border-t hairline pt-4" data-testid="profilepage-transactions">
               <TransactionsPanel />
             </div>
+            <PaypalPlansPanel signedIn={signedIn} />
+            <PaypalAccountPanel />
           </>
         )}
       </div>
@@ -2917,64 +2932,90 @@ export function ProfilePage() {
   /* THE LANDING — the visitor's own face, the purse's strip, and on
      the desktop a quiet trio of tiles; on the phone this very section
      IS the menu. */
-  const renderProfileLanding = () => (
-    <div data-testid="profile-identity">
-      {renderIdentityBlock()}
-      {signedIn ? renderCreditStrip() : renderGuestPrompt()}
-
-      {isDesktop ? (
-        <>
-          <div className="mt-5 rounded-xl border border-[var(--mg-edge-ink)] px-4 py-3">
-            <div className="grid grid-cols-3 gap-4">
-              <button
-                type="button"
-                onClick={() => goTo("account")}
-                data-testid="profilepage-account"
-                className="focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--mg-focus)] min-w-0 rounded-lg text-left transition-colors duration-150"
-              >
-                <SummaryTile value={planLabel ?? "—"} label={t("Current plan")} />
+  const renderProfileLanding = () => {
+    const spaceTile = (id: SectionId, art: string, label: string, value?: string, testId?: string) => (
+      <button type="button" key={id + label} onClick={() => goTo(id)} data-testid={testId} className="pf-tile" style={{ backgroundImage: `url(/crystal-world/final/profile/${art}.webp)` }}>
+        <span className="pf-tile__label">{label}</span>
+        {value !== undefined && <span className="pf-tile__value">{value}</span>}
+      </button>
+    );
+    const initialsFace = me?.image ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={me.image} alt="" referrerPolicy="no-referrer" data-testid="profile-avatar" className="pf-face__img" />
+    ) : signedIn ? (
+      <span className="pf-face__initial" aria-hidden="true">{identityInitial}</span>
+    ) : (
+      // the portrait jewel is only the quiet default for someone not yet signed in — never a claim about who they are
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/crystal-world/final/profile/avatar.webp" alt="" aria-hidden="true" draggable={false} className="pf-face__img" />
+    );
+    return (
+      <div data-testid="profile-identity" className="pf-home">
+        <section className="pf-ident" data-testid="profile-identity-card">
+          <div className="pf-face">{initialsFace}</div>
+          <div className="min-w-0">
+            <p className="pf-name">{displayName}</p>
+            {signedIn && <p className="pf-mail">{identityMail}</p>}
+            {signedIn && (
+              <button type="button" onClick={() => goTo("security")} data-testid="profilepage-edit-profile" className="pf-edit">
+                <Pencil className="size-3.5" aria-hidden="true" />
+                {t("Edit profile")}
               </button>
-              <button
-                type="button"
-                onClick={() => goTo("library")}
-                className="focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--mg-focus)] min-w-0 rounded-lg text-left transition-colors duration-150"
-              >
-                <SummaryTile
-                  value={totalEntries.toLocaleString("en-US")}
-                  label={t("Library")}
-                />
-              </button>
-              <button
-                type="button"
-                onClick={() => goTo("downloads")}
-                className="focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--mg-focus)] min-w-0 rounded-lg text-left transition-colors duration-150"
-              >
-                <SummaryTile value={bound ? String(bound.length) : "—"} label={t("Saved items")} />
-              </button>
-            </div>
+            )}
           </div>
-          {me?.admin && (
-            <div className="mt-3">
-              <NavRow
-                icon={Shield}
-                label={t("Administration")}
-                active={section === "admin"}
-                testId="profilepage-admin-row"
-                onClick={() => goTo("admin")}
-              />
+        </section>
+
+        {signedIn ? (
+          <div className="pf-badges" data-testid="profile-purse">
+            <button type="button" onClick={() => goTo("account")} data-testid="profile-purse-account" className="pf-badge" style={{ backgroundImage: "url(/crystal-world/final/profile/credits.webp)" }}>
+              <span className="pf-badge__value" data-testid="profile-purse-balance">{wallet ? wallet.total.toLocaleString("en-US") : "—"}</span>
+              <span className="pf-badge__label">{t("Credits")}</span>
+            </button>
+            <button type="button" onClick={() => goTo("account")} data-testid="profile-plan-pill" className="pf-badge" style={{ backgroundImage: "url(/crystal-world/final/profile/membership.webp)" }}>
+              <span className="pf-badge__value">{planLabel ?? t("No membership")}</span>
+              <span className="pf-badge__label">{t("Membership")}</span>
+            </button>
+          </div>
+        ) : (
+          renderGuestPrompt()
+        )}
+
+        <h3 className="pf-group">{t("Your space")}</h3>
+        <div className="pf-tiles">
+          {spaceTile("history", "creations", t("Creations"), undefined, "profilepage-creations")}
+          {spaceTile("library", "creations", t("Library"), totalEntries > 0 ? totalEntries.toLocaleString("en-US") : undefined)}
+          {spaceTile("processes", "creations", t("Ongoing work"), undefined, "profilepage-ongoing")}
+        </div>
+        {signedIn && (
+          <>
+            <h3 className="pf-group">{t("Credits & membership")}</h3>
+            <div className="pf-tiles">
+              {spaceTile("account", "membership", t("Membership & credits"), undefined, "profilepage-account")}
+              {spaceTile("account", "purchases", t("Purchases"))}
+              {spaceTile("usage", "credits", t("Usage"))}
             </div>
-          )}
-        </>
-      ) : (
-        /* THE PHONE'S OWN MENU — the same three groups as vertical
-           rows, the session's row separated at the very bottom. */
-        <nav aria-label={t("Workspace sections")} className="mt-6">
-          {renderNavGroups()}
-          {renderSessionRow()}
-        </nav>
-      )}
-    </div>
-  );
+          </>
+        )}
+        <h3 className="pf-group">{t("Settings & account")}</h3>
+        <div className="pf-tiles">
+          {spaceTile("settings", "settings", t("Settings"))}
+          {signedIn && spaceTile("security", "security", t("Security"))}
+          {signedIn && spaceTile("api", "billing", t("Developer API"))}
+          {spaceTile("help", "membership", t("Help"))}
+          {spaceTile("privacy", "security", t("Privacy"))}
+          {spaceTile("about", "settings", t("About"))}
+        </div>
+        <div className="pf-session">{renderSessionRow()}</div>
+
+        {me?.admin && (
+          <div className="mt-3">
+            <NavRow icon={Shield} label={t("Administration")} active={section === "admin"} testId="profilepage-admin-row" onClick={() => goTo("admin")} />
+          </div>
+        )}
+
+      </div>
+    );
+  };
 
   /* ONE PRIMARY SECTION AT A TIME — every id answers with its own
      room; the old subsections (downloads, seeds, dna, transactions,
@@ -3041,71 +3082,31 @@ export function ProfilePage() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
           transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[92] flex flex-col overflow-hidden bg-background"
+          className="pf-crystal dark fixed inset-0 z-[92] flex flex-col overflow-hidden"
+          style={worldBg("profile") as CSSProperties}
           data-testid="profile-page"
           role="dialog"
           aria-modal="true"
           aria-label={t("Your profile")}
         >
-          {/* the head — at the menu level one way back to the Mirror and
-              one close hand; inside a destination on the phone, ONE
-              back arrow that returns to the menu (no second X — the
-              close hand rests only at the menu level). */}
-          <header className="relative shrink-0 border-b hairline bg-background/40">
-            <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-2 sm:px-8">
-              {mobileSectionView ? (
-                <button
-                  type="button"
-                  onClick={() => goTo("profile")}
-                  data-testid="profile-back"
-                  className="focus-glow flex h-8 items-center gap-2 rounded-full text-[13.5px] font-medium text-foreground transition-colors duration-150 hover:bg-[var(--mg-inset)]"
-                >
-                  <ArrowLeft className="size-4" aria-hidden="true" />
-                  <span className="max-w-[60vw] truncate">
-                    {t(SECTION_TITLES[section])}
-                  </span>
-                </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={close}
-                    data-testid="profile-back"
-                    className="focus-glow flex h-8 items-center gap-2 rounded-full border hairline px-3 text-[13px] font-medium text-foreground/85 transition-colors duration-150 hover:bg-[var(--mg-inset)]"
-                  >
-                    <ArrowLeft className="size-4" aria-hidden="true" />
-                    <span className="hidden sm:inline">{t("Back to the Mirror")}</span>
-                    <span className="sm:hidden">{t("Back")}</span>
-                  </button>
-                  <span className="mono-label ml-auto hidden text-[10px] uppercase tracking-[0.26em] text-muted-foreground/60 sm:block">
-                    {t("The Mirror Entity Digital Chamber")}
-                  </span>
-                  {/* THE CLOSE HAND — the room's own X, at the frame's top
-                      corner: one touch lays the profile down and the chat
-                      stands again exactly where it was */}
-                  <button
-                    type="button"
-                    onClick={close}
-                    aria-label={t("Close")}
-                    title={t("Close")}
-                    data-testid="profile-close"
-                    className="focus-glow ml-auto flex size-8 shrink-0 items-center justify-center rounded-full border hairline text-muted-foreground transition-colors duration-150 hover:text-foreground sm:ml-2"
-                  >
-                    <X className="size-4" aria-hidden="true" />
-                  </button>
-                </>
-              )}
+          <div className="cw-scene" aria-hidden="true" />
+          <div className="ae-rim" aria-hidden="true" />
+          {/* THE UNIVERSAL HANDS — Back, Configuration (theme, sound, full screen) and Expand: the only hands on the frame's top edge */}
+          <header className="pf-head">
+            <button
+              type="button"
+              onClick={mobileSectionView ? () => goTo("profile") : close}
+              data-testid="profile-back"
+              className="sh-jewel"
+              aria-label={mobileSectionView ? t("Back to your profile") : t("Back to the Mirror")}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${NAV_ART}back.webp`} alt="" aria-hidden="true" draggable={false} />
+            </button>
+            <h2 className="pf-title">{t(section === "profile" || !mobileSectionView ? "My Profile" : SECTION_TITLES[section])}</h2>
+            <div className="sh-wrap">
+              <ControlsShard sound={soundOn} onSound={flipSound} />
             </div>
-            {/* THE SCOPE'S OWN LIGHT — a quiet tinted hairline beneath the
-                head: the chosen scope's color resting still, no motion */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 -bottom-px h-px"
-              style={{
-                background:
-                  "linear-gradient(90deg, transparent, color-mix(in srgb, var(--scope-a, var(--gd)) 30%, transparent) 22%, color-mix(in srgb, var(--scope-a, var(--gd)) 30%, transparent) 78%, transparent)",
-              }}
-            />
           </header>
 
           {/* the room — the rail's three groups on the desktop; the

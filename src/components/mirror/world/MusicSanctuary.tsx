@@ -90,7 +90,13 @@ export default function MusicSanctuary({ onClose }: { onClose: () => void }) {
     });
   };
 
-  const job = shelf.activeJob;
+  /* the shelf lets go of its active job the moment it lands — the finished piece must stay in view, so this surface remembers the
+     job it began and reads it back from the shelf's own list */
+  const [jobId, setJobId] = useState<string | null>(null);
+  useEffect(() => {
+    if (shelf.activeJob?.id && shelf.activeJob.id !== jobId) setJobId(shelf.activeJob.id);
+  }, [shelf.activeJob, jobId]);
+  const job = (jobId ? shelf.jobs.find((j) => j.id === jobId) : null) ?? shelf.activeJob;
   const tracks: ShelfTrack[] = job?.tracks ?? [];
   const ready = tracks.filter((x) => x.status === "ready" && x.audioUrl);
 
@@ -188,7 +194,21 @@ export default function MusicSanctuary({ onClose }: { onClose: () => void }) {
           </div>
         )}
 
-        {shelf.error && <p className="rc-error" role="alert">{shelf.error}</p>}
+        {shelf.failure ? (
+          <p className="rc-error" role="alert" data-testid="rc-harp-failure">
+            {shelf.failure.status === 402 || shelf.failure.code === "credits"
+              ? `${t("Not enough lights for this piece")}${typeof shelf.failure.required === "number" ? ` — ${t("it needs")} ${shelf.failure.required}, ${t("you have")} ${shelf.failure.current ?? 0}` : ""}. ${t("Nothing was charged.")}`
+              : shelf.failure.code === "shelf_unavailable"
+                ? t("Composing needs your own shelf to keep the music: sign in, then try again. Nothing was charged.")
+                : shelf.failure.code === "nokey" || shelf.failure.status === 501
+                  ? t("The sound engine is not connected yet. Nothing was charged.")
+                  : shelf.failure.status === 429
+                    ? t("The engine needs a breath. Try again in a moment. Nothing was charged.")
+                    : t("The music could not begin just now. Nothing was charged — you can try again.")}
+          </p>
+        ) : (
+          shelf.error && <p className="rc-error" role="alert">{shelf.error}</p>
+        )}
         {job && (
           <p className="rc-note" aria-live="polite" data-testid="rc-job">
             {t("Job")} {job.id.slice(0, 8)} · {job.pendingCount > 0 ? t("composing") : job.readyCount > 0 ? t("ready") : t(job.status)}

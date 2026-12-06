@@ -26,30 +26,38 @@ with sync_playwright() as p:
     for w, h, touch in [(390, 844, True), (1440, 900, False)]:
         vp = str(w)
         ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, has_touch=touch, is_mobile=touch)
+        ctx.add_init_script("window.__QA_HOOKS__ = {}")
         pg = ctx.new_page()
+        cons = []
+        pg.on("console", lambda m, cons=cons: cons.append(m.type + ": " + m.text[:140]))
         pg.on("pageerror", lambda e, vp=vp: errors.append(f"{vp}: {str(e)[:160]}"))
         click = (lambda sel: pg.tap(sel)) if touch else (lambda sel: pg.click(sel))
-        # 1. the chat is the door
+        # 1. the mosaic is the door (the original Mirror mosaic opens first); the chat lives behind it
         pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
         try:
-            pg.wait_for_selector('[data-testid="mirror-ask"]', timeout=40000)
+            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
             pg.wait_for_timeout(1200)
         except Exception as e:
-            check(f"[{vp}] first paint is the open chat", False, e)
-        check(f"[{vp}] chat input visible at first paint", pg.locator('[data-testid="mirror-ask"]').count() > 0 and pg.locator('[data-testid="mirror-ask"]').first.is_visible())
-        check(f"[{vp}] no mosaic over the chat at first paint", pg.locator('[data-testid="fragments-mosaic"]').count() == 0)
-        check(f"[{vp}] the corner crystal (worlds) is present", pg.locator('[data-testid="fragments-launch"]').count() == 1)
+            check(f"[{vp}] first paint is the mosaic", False, e)
+        check(f"[{vp}] the mosaic is the default entrance", pg.locator('[data-testid="fragments-mosaic"]').count() == 1)
         pg.screenshot(path=f"{out}/{vp}-first-paint.jpg", type="jpeg", quality=55)
-        # 2. the mosaic and every piece
+        # the chat is still reachable directly, with a working input
+        pg.goto(base + "/?mosaic=0", wait_until="domcontentloaded", timeout=60000)
         try:
-            click('[data-testid="fragments-launch"]')
-            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=10000)
+            pg.wait_for_selector('[data-testid="mirror-ask"]', timeout=40000)
         except Exception as e:
-            check(f"[{vp}] the crystal opens the mosaic", False, e)
+            check(f"[{vp}] ?mosaic=0 opens the chat", False, e)
+        check(f"[{vp}] chat input visible when the mosaic is skipped", pg.locator('[data-testid="mirror-ask"]').count() > 0 and pg.locator('[data-testid="mirror-ask"]').first.is_visible())
+        # 2. the mosaic and every piece
+        pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+        try:
+            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
+        except Exception as e:
+            check(f"[{vp}] the mosaic opens", False, e)
         for pid in PIECES:
             try:
                 if pg.locator('[data-testid="fragments-mosaic"]').count() == 0:
-                    pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
+                    pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
                     pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
                 pg.wait_for_timeout(700)
                 # tap a pixel that really belongs to this piece (the pieces' boxes overlap; only the cut shape answers)
@@ -124,19 +132,29 @@ with sync_playwright() as p:
                     check(f"[{vp}] {pid}: composer returns with the core", pg.locator('textarea').count() >= 1)
                     pg.click('[data-testid="cw-back"]', force=True)
                 else:
+                    if pid == "aether-melody":
+                        pg.evaluate("() => { window.__bk = []; if (window.__QA_HOOKS__) window.__QA_HOOKS__.log = (m) => window.__bk.push('log ' + m); document.addEventListener('click', (e) => window.__bk.push('click ' + (e.target.closest && e.target.closest('[data-testid]') ? e.target.closest('[data-testid]').getAttribute('data-testid') : e.target.tagName) + ' url=' + location.search), true); const H = window.__QA_HOOKS__ || {}; if (H.fragments) H.fragments.subscribe((s, p) => window.__bk.push('F active=' + s.active + ' open=' + s.open + (s.active && !p.active ? ' ' + new Error().stack.split('\\n').slice(2, 6).map((l) => l.trim().slice(0, 60)).join(' < ') : ''))); if (H.mirror) H.mirror.subscribe((s, p) => { if (s.activeToolTab !== p.activeToolTab) window.__bk.push('tab ' + p.activeToolTab + '->' + s.activeToolTab + ' keys=' + Object.keys(s).filter((k) => s[k] !== p[k]).join(',') + ' stack=' + (window.__fr = window.__fr || [], p.activeToolTab === null && window.__fr.push(new Error().stack), '') + new Error().stack.split('\\n').slice(2, 12).map((l) => (l.match(/chunks\\/([^:)]*:\\d+:\\d+)/) || ['', l.trim().slice(0, 30)])[1]).join(' < ')); }); ['pushState', 'replaceState'].forEach((n) => { const o = history[n].bind(history); history[n] = (...a) => { window.__bk.push(n + ' ' + String(a[2])); return o(...a); }; }); try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__bk.push('longtask ' + Math.round(e.duration)))).observe({entryTypes: ['longtask']}); } catch (e) {} new MutationObserver(() => { const m = document.querySelector('[data-testid=fragments-mosaic]'); const b = document.querySelector('[data-testid=fragment-back]'); const k = (m ? 'M' : '-') + (b ? 'B' : '-') + location.search; if (window.__bk[window.__bk.length - 1] !== k) window.__bk.push(k); }).observe(document.body, {childList: true, subtree: true}); }")
                     pg.click('[data-testid="fragment-back"] button', force=True)
+                    if pid == "aether-melody":
+                        pg.wait_for_timeout(2500)
+                        check(f"[{vp}] aether-melody: console after back", True, " | ".join(cons[-8:]))
+                        src = pg.evaluate("""async () => { const st = (window.__fr || [])[0] || ''; const out = []; for (const l of st.split('\\n').slice(3, 7)) { const m = l.match(/(https?:[^\\s)]*\\.js):(\\d+):(\\d+)/); if (!m) continue; try { const t = await (await fetch(m[1])).text(); const c = +m[3]; out.push(m[1].split('/').pop() + ':' + c + ' => ' + t.slice(Math.max(0, c - 220), c + 60).replace(/\\s+/g, ' ')); } catch (e) { out.push('fetch failed'); } } return out; }""")
+                        for i, ent in enumerate(src):
+                            check(f"[{vp}] aether-melody: back source {i}", True, ent)
+                        for i, ent in enumerate(pg.evaluate("() => window.__bk")):
+                            check(f"[{vp}] aether-melody: back trace {i}", True, ent)
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=10000)
                 check(f"[{vp}] {pid}: the way back returns", True)
             except Exception as e:
                 state = ""
                 try:
-                    state = pg.evaluate("() => JSON.stringify({ids: [...new Set([...document.querySelectorAll('[data-testid]')].map(x => x.getAttribute('data-testid')))].slice(0, 40), text: document.body.innerText.slice(0, 160)})")
+                    state = pg.evaluate("() => { const b = document.querySelector('[data-testid=fragment-back] button'); if (!b) return 'no back button'; const r = b.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return 'back at ' + Math.round(r.left) + ',' + Math.round(r.top) + ' topmost=' + (t ? t.tagName + '.' + String(t.className).slice(0, 60) + ' ' + (t.closest('[data-testid]') || {getAttribute: () => ''}).getAttribute('data-testid') : 'none'); }") + " || url=" + pg.evaluate("location.pathname + location.search") + " mosaic=" + str(pg.locator('[data-testid="fragments-mosaic"]').count()) + " back=" + str(pg.locator('[data-testid="fragment-back"]').count()) + " studio=" + str(pg.locator('[data-testid="crystal-studio"]').count()) + " || " + pg.evaluate("() => JSON.stringify({ids: [...new Set([...document.querySelectorAll('[data-testid]')].map(x => x.getAttribute('data-testid')))].slice(0, 40), text: document.body.innerText.slice(0, 160)})")
                     pg.screenshot(path=f"{out}/{vp}-{pid}-FAILED.jpg", type="jpeg", quality=55)
                 except Exception:
                     pass
                 check(f"[{vp}] {pid}: opens and returns", False, f"{str(e)[:60]} | {state}")
                 try:
-                    pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
+                    pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
                     pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
                 except Exception:
                     pass
@@ -151,14 +169,14 @@ with sync_playwright() as p:
             check(f"[{vp}] system: ?room=system opens", False, e)
         try:
             pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
-            pg.wait_for_selector('[data-testid="house-index"]', timeout=40000)
-            click('[data-testid="house-index"]')
+            pg.wait_for_selector('[data-testid="fragments-controls"]', timeout=40000)
+            click('[data-testid="fragments-controls"]')
             pg.wait_for_selector('[data-testid="house-system"]', timeout=8000)
             click('[data-testid="house-system"]')
             pg.wait_for_selector('[data-testid="tool-workspace"]', timeout=30000)
-            check(f"[{vp}] system: the house sheet's own door opens it", True)
+            check(f"[{vp}] system: Configuration's own door opens it", True)
         except Exception as e:
-            check(f"[{vp}] system: the house sheet's door", False, e)
+            check(f"[{vp}] system: Configuration's door", False, e)
         for room, marker in (("codex", "tool-workspace"), ("gathering", "gathering-portal"), ("profile", "profile-page")):
             try:
                 pg.goto(f"{base}/?room={room}", wait_until="domcontentloaded", timeout=60000)

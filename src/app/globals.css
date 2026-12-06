@@ -8389,19 +8389,12 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
     radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--cw-accent) 24%, transparent), transparent 62%),
     linear-gradient(180deg, color-mix(in srgb, var(--cw-base) 94%, #000), color-mix(in srgb, var(--cw-base) 72%, #000));
 }
-:root:not(.dark) .crystal-world {
-  background:
-    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--cw-accent) 38%, transparent), transparent 64%),
-    linear-gradient(180deg, #f6f2fd, #e6e0f5);
-}
 /* the room's atmosphere — one variant per viewport shape, dimmed toward the middle so no bright scene ever stands behind text */
 .cw-scene { position: absolute; inset: 0; pointer-events: none; background-size: cover; background-position: center; background-image: var(--cw-bg-l); opacity: .9; }
 .cw-scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 65% at 50% 52%, color-mix(in srgb, var(--cw-base) 55%, transparent), transparent 100%); }
 @media (max-aspect-ratio: 7/10) { .cw-scene { background-image: var(--cw-bg-p); } }
 @media (min-aspect-ratio: 7/10) and (max-aspect-ratio: 11/10) { .cw-scene { background-image: var(--cw-bg-t); } }
 @media (min-aspect-ratio: 21/10) { .cw-scene { background-image: var(--cw-bg-u); } }
-:root:not(.dark) .cw-scene { opacity: .62; }
-:root:not(.dark) .cw-scene::after { background: radial-gradient(70% 65% at 50% 52%, rgba(246,242,253,.7), transparent 100%); }
 .cw-grid {
   position: absolute; inset: 0; display: grid; gap: 8px; min-width: 0; min-height: 0;
   grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
@@ -8442,7 +8435,6 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   box-shadow: inset 0 0 44px -20px var(--cw-accent);
   clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
 }
-:root:not(.dark) .cw-plate { background: rgba(250,247,255,.92); color: #231d3a; }
 .cw-plate > * { flex: 1 1 auto; min-height: 0; }
 .cw-rim { position: absolute; inset: 0; z-index: 6; pointer-events: none; border: var(--cw-rim) solid transparent; border-image-slice: 46; border-image-repeat: stretch; }
 /* the composer wears the world's own input rim */
@@ -8487,7 +8479,7 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 /* ---- the configuration jewel (the art is the button; the word is real text for assistive tech) ---- */
 .cw-config-jewel { width: 62px; height: 56px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .2s, filter .2s; }
 .cw-config-jewel img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
-.cw-config-jewel:hover { transform: scale(1.06) rotate(8deg); filter: brightness(1.12); }
+.cw-config-jewel:hover { filter: brightness(1.12); }
 .cw-config-jewel:focus-visible { outline: 2px solid var(--cw-accent); outline-offset: 3px; border-radius: 12px; }
 .crystal-world .sh-tray { z-index: 12; }
 
@@ -8533,10 +8525,8 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   --cw-rim: 18px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px;
   padding: calc(var(--cw-rim) + env(safe-area-inset-top)) calc(var(--cw-rim) + env(safe-area-inset-right)) calc(var(--cw-rim) + env(safe-area-inset-bottom)) calc(var(--cw-rim) + env(safe-area-inset-left)); }
 .rc-rim { z-index: 6; }
-:root:not(.dark) .rc-room { --rc-ink: #261f3d; --rc-muted: #4e4764; --rc-plate: rgba(250,247,255,.94); --rc-line: rgba(90,66,133,.5); --rc-accent: #533782; }
 .rc-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: -2; }
 .rc-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(80% 70% at 50% 50%, rgba(18,14,38,.28), rgba(18,14,38,.62)); }
-:root:not(.dark) .rc-shade { background: radial-gradient(80% 70% at 50% 50%, rgba(246,242,253,.22), rgba(60,44,96,.34)); }
 .rc-head { display: flex; align-items: center; gap: 10px; min-height: 52px; min-width: 0; }
 .rc-title { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .rc-title h1 { margin: 0; font-family: var(--font-serif); font-weight: 600; font-size: clamp(20px, 2.4vw, 30px); line-height: 1.1; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
@@ -8546,7 +8536,6 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 .rc-body { min-height: 0; min-width: 0; display: grid; gap: clamp(8px, 1.4vw, 18px); grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
 .rc-mirror { position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; color: var(--rc-ink);
   background: url(/crystal-world/reflect/mirror-portrait-night.webp) center / 100% 100% no-repeat; padding: 9% 9% 10%; }
-:root:not(.dark) .rc-mirror { background-image: url(/crystal-world/reflect/mirror-portrait-pearl.webp); }
 .rc-answer { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; font-family: var(--font-sans); }
 .rc-answer p, .rc-answer li { font-size: clamp(16px, 1.1vw + 11px, 18px); line-height: 1.65; }
 .rc-welcome h2 { margin: 0 0 10px; font-family: var(--font-serif); font-size: clamp(22px, 2.4vw, 30px); font-weight: 600; }
@@ -8598,13 +8587,11 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   .rc-room { --cw-rim: 24px; }
   .rc-body { grid-template-columns: minmax(0, 2.3fr) minmax(300px, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
   .rc-mirror { background-image: url(/crystal-world/reflect/mirror-wide-night.webp); padding: 8% 8.5% 9%; }
-  :root:not(.dark) .rc-mirror { background-image: url(/crystal-world/reflect/mirror-wide-pearl.webp); }
   .rc-stone { align-content: end; }
 }
 @media (max-height: 520px) and (min-width: 600px) {
   .rc-body { grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); grid-template-rows: minmax(0, 1fr); }
   .rc-mirror { background-image: url(/crystal-world/reflect/mirror-compact-night.webp); padding: 6% 7%; }
-  :root:not(.dark) .rc-mirror { background-image: url(/crystal-world/reflect/mirror-compact-pearl.webp); }
   .rc-object img { height: 40px; } .rc-object small { display: none; }
   .rc-stone-form textarea { min-height: 44px; max-height: 80px; } .rc-title h1 { font-size: 18px; }
 }
@@ -8645,9 +8632,173 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   .cw-title { order: 3; flex: 1 1 100%; }
 }
 .crystal-world { --cw-ink-accent: var(--cw-accent); }
-:root:not(.dark) .crystal-world { --cw-ink-accent: color-mix(in srgb, var(--cw-accent) 28%, #1b3d2e); }
 
 /* chamber polish: words sit inside the plate's bevel, the sanctuary tray clears the hands */
 @media (min-width: 900px) and (min-height: 560px) { .rc-mirror { padding: 9% 10% 10% 10.5%; } }
 .rc-tray { top: max(96px, calc(env(safe-area-inset-top) + 84px)); }
 .rc-stone-title { padding-left: 10px; }
+
+/* ===== the universal jewels (final design package): Back, Configuration, Expand — the only hands on a room's top edge ===== */
+.sh-wrap { display: flex; align-items: center; gap: 4px; }
+.cw-hands { display: flex; align-items: center; gap: 4px; }
+.cw-config { display: flex; align-items: center; }
+.sh-jewel { flex: none; width: 56px; height: 52px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .2s, filter .2s; }
+.sh-jewel img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+.sh-jewel:hover { transform: scale(1.06); filter: brightness(1.12); }
+.sh-jewel:focus-visible, .cw-config-jewel:focus-visible { outline: 2px solid var(--sh-accent, #d8b571); outline-offset: 3px; border-radius: 14px; }
+.cw-config-jewel { width: 56px; height: 52px; }
+.cw-config-jewel:hover { transform: scale(1.06); }
+@media (max-width: 420px) { .sh-jewel, .cw-config-jewel { width: 48px; height: 46px; } }
+@media (prefers-reduced-motion: reduce) { .sh-jewel, .cw-config-jewel { transition: none; } }
+
+/* ===== AETHER MUSIC — the final design: one continuous rim, the violet palace behind, every instrument inside ===== */
+.ae-frame { overflow: hidden; background: var(--cw-base, #2a1b45); }
+.ae-frame::before { display: none !important; }
+.ae-rim { position: absolute; inset: 0; z-index: 6; pointer-events: none; border: 22px solid transparent; border-image: url(/crystal-world/final/shared/stretchable_rim.webp) 30 stretch; }
+.ae-head { position: absolute; z-index: 5; top: 0; left: 76px; right: 76px; height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; pointer-events: none; }
+.ae-head img { width: 38px; height: auto; filter: drop-shadow(0 0 10px rgba(246,216,160,.5)); }
+.ae-head h2 { margin: 0; font-family: var(--font-literata), Georgia, serif; font-size: clamp(18px, 1.1rem + .6vw, 26px); letter-spacing: .02em; color: #f8f2ff; text-shadow: 0 2px 14px rgba(20,10,40,.7); }
+.ae-room { position: absolute !important; z-index: 3; inset: 58px 22px 22px; min-height: 0; container-type: size; }
+.ae-room .ax-root { height: 100%; }
+.ae-emblem { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 12px rgba(246,216,160,.45)); }
+.ae-title { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* glass panels instead of cream cards */
+.ae-room .ax-dome { border-radius: 28px; }
+.ae-room .ax-dome::before { display: none; }
+.ae-room .ax-card { border-radius: 20px; }
+/* phones: the player, then the channeler, then the transmissions — one scroll region */
+.ae-room .ax-root { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+.ae-room .ax-nave { order: 1; flex: none; }
+.ae-room .ax-floor { order: 2; flex: none; }
+.ae-room [data-testid="light-codes"], .ae-room [data-testid="lc-library-scroll"] { order: 3; flex: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.ae-room .ax-root:has([data-testid="lc-library-scroll"]) .ax-nave.hidden { display: block; }
+/* the Ethermix set takes the whole window */
+.ae-room .ax-root:has(.ax-nave.hidden):not(:has([data-testid="lc-library-scroll"])) .ax-floor { display: none; }
+/* desktop and laptop: player left, channeler and transmissions right */
+@media (min-width: 900px) and (min-height: 540px) {
+  .ae-room .ax-root { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto minmax(0, 1fr); column-gap: clamp(12px, 2vw, 28px); overflow: hidden; max-width: 1500px; margin-inline: auto; }
+  .ae-room .ax-nave { grid-column: 1; grid-row: 1 / span 2; overflow-y: auto; min-height: 0; max-width: none; }
+  .ae-room .ax-floor { grid-column: 2; grid-row: 1; }
+  .ae-room [data-testid="light-codes"], .ae-room [data-testid="lc-library-scroll"] { grid-column: 2; grid-row: 2; overflow-y: auto; min-height: 0; }
+  .ae-room .ax-root:has(.ax-nave.hidden):not(:has([data-testid="lc-library-scroll"])) [data-testid="light-codes"] { grid-column: 1 / -1; grid-row: 1 / -1; }
+}
+/* short landscape phones */
+@media (max-height: 500px) and (min-width: 600px) {
+  .ae-room .ax-root { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 12px; overflow: hidden; }
+  .ae-room .ax-nave { grid-column: 1; grid-row: 1 / span 2; overflow-y: auto; min-height: 0; }
+  .ae-room .ax-floor { grid-column: 2; grid-row: 1; }
+  .ae-room [data-testid="light-codes"], .ae-room [data-testid="lc-library-scroll"] { grid-column: 2; grid-row: 2; overflow-y: auto; min-height: 0; }
+}
+@media (max-width: 520px) { .ae-rim { border-width: 14px; } .ae-room { inset: 54px 14px 14px; } .ae-head { left: 64px; right: 64px; } }
+@media (min-width: 1600px) { .ae-rim { border-width: 28px; } .ae-room { inset: 60px 30px 30px; } }
+
+/* ===== PROFILE — the final design: the same continuous rim, the profile's own palace behind, real data on crystal skins ===== */
+.pf-crystal { background: var(--cw-base, #2a1b45); --cw-base: #2a1b45; }
+.pf-crystal .cw-scene { opacity: .8; }
+.pf-head { position: relative; z-index: 7; flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 20px 24px 4px; }
+.pf-title { margin: 0; text-align: center; font-family: var(--font-literata), Georgia, serif; font-size: clamp(18px, 1.1rem + .6vw, 26px); color: #f8f2ff; text-shadow: 0 2px 14px rgba(20,10,40,.7); }
+.pf-crystal > div.mx-auto { position: relative; z-index: 3; width: calc(100% - 44px); margin-bottom: 22px; border-radius: 22px; background: color-mix(in srgb, var(--background) 80%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); border: 1px solid color-mix(in srgb, var(--cs-accent, #c9a1ff) 35%, transparent); }
+@media (min-width: 1600px) { .pf-crystal > div.mx-auto { max-width: 1280px; } }
+.pf-home { display: flex; flex-direction: column; gap: 14px; padding: clamp(10px, 2vw, 22px); }
+.pf-ident { display: flex; align-items: center; gap: 16px; }
+.pf-face { flex: none; width: clamp(84px, 16vw, 132px); aspect-ratio: 1; display: grid; place-items: center; }
+.pf-face__img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 2px solid rgba(246,216,160,.7); box-shadow: 0 0 24px rgba(201,161,255,.45); }
+.pf-face__initial { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; font-size: 40px; font-family: var(--font-literata), Georgia, serif; color: #f8f2ff; background: radial-gradient(circle at 35% 30%, #6b4fa8, #2a1b45); border: 2px solid rgba(246,216,160,.7); box-shadow: 0 0 24px rgba(201,161,255,.45); }
+.pf-name { margin: 0; font-size: clamp(18px, 1rem + .6vw, 24px); font-weight: 650; overflow-wrap: anywhere; color: var(--foreground); }
+.pf-mail { margin: 2px 0 0; font-size: 14px; color: var(--muted-foreground, var(--foreground)); overflow-wrap: anywhere; }
+.pf-edit { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; padding: 0 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--foreground) 30%, transparent); background: transparent; color: var(--foreground); font-size: 14px; cursor: pointer; }
+.pf-badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pf-badge, .pf-tile { position: relative; border: 0; cursor: pointer; text-align: left; color: #f8f2ff; background-color: transparent; background-repeat: no-repeat; background-size: 100% 100%; -webkit-tap-highlight-color: transparent; transition: transform .2s, filter .2s; }
+.pf-badge:hover, .pf-tile:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.pf-badge:focus-visible, .pf-tile:focus-visible, .pf-edit:focus-visible, .pf-more summary:focus-visible { outline: 2px solid #eecf91; outline-offset: 3px; }
+.pf-badge { min-height: 64px; padding: 8px 14px 8px 74px; display: flex; flex-direction: column; justify-content: center; }
+.pf-badge__value { font-size: clamp(16px, .95rem + .4vw, 22px); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.pf-badge__label { font-size: 12.5px; letter-spacing: .06em; opacity: .85; }
+.pf-group { margin: 6px 0 -4px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--foreground) 75%, transparent); }
+.pf-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); gap: 10px; }
+.pf-tile { min-height: 58px; padding: 8px 26px 8px 60px; display: flex; flex-direction: column; justify-content: center; }
+.pf-tile__label { font-size: 14px; font-weight: 600; overflow-wrap: break-word; word-break: normal; hyphens: none; text-wrap: balance; }
+.pf-tile__value { font-size: 12.5px; opacity: .85; }
+.pf-more { margin-top: 6px; }
+.pf-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--foreground); font-size: 14px; }
+
+@media (max-width: 359px) { .pf-badges { grid-template-columns: minmax(0, 1fr); } .pf-ident { flex-direction: column; text-align: center; } .pf-head { padding: 14px 14px 2px; } }
+@media (max-width: 520px) { .pf-head { padding: 16px 16px 2px; } .pf-crystal > div.mx-auto { width: calc(100% - 28px); margin-bottom: 14px; } }
+
+/* ======================= THE PASSAGE STAGE — sign in / register / recover / verify =======================
+   One full-viewport crystalline scene on the auth artwork; the old forms sit on a quiet night plate. */
+.pa-stage {
+  position: fixed !important; inset: 0 !important; left: 0 !important; top: 0 !important; transform: none !important; translate: none !important; scale: none !important;
+  width: 100vw !important; max-width: none !important; height: 100dvh !important; max-height: none !important;
+  display: flex !important; flex-direction: column; gap: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  background: #150f22 !important; color: var(--foreground); overflow: hidden; z-index: 90;
+  padding-top: env(safe-area-inset-top) !important; padding-bottom: env(safe-area-inset-bottom) !important;
+}
+.pa-scene { position: absolute; inset: 0; z-index: 0; background: var(--cw-bg-p) center / cover no-repeat; }
+.pa-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,9,26,.55), rgba(14,9,26,.25) 38%, rgba(14,9,26,.7)); }
+@media (min-width: 600px) { .pa-scene { background-image: var(--cw-bg-t); } }
+@media (min-width: 900px) { .pa-scene { background-image: var(--cw-bg-l); } }
+@media (min-width: 1700px) and (min-aspect-ratio: 2/1) { .pa-scene { background-image: var(--cw-bg-u); } }
+.pa-head { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 8px 10px; min-height: 60px; flex: none; }
+.pa-back { width: 62px; height: 56px; padding: 0; border: 0; background: none; cursor: pointer; flex: none; transition: transform .2s; -webkit-tap-highlight-color: transparent; }
+.pa-back img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+.pa-back:hover { transform: scale(1.06); }
+.pa-back:focus-visible { outline: 2px solid #d8b571; outline-offset: 3px; border-radius: 12px; }
+.pa-title { margin: 0; flex: 1; min-width: 0; text-align: center; padding-right: 62px; font-family: var(--font-cinzel), serif; font-size: clamp(19px, 4.6vw, 28px); font-weight: 600; line-height: 1.25; letter-spacing: .04em; color: #f6eefc; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
+.pa-scroll { position: relative; z-index: 2; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; align-items: flex-start; justify-content: center; padding: 6px 14px 22px; }
+.pa-plate { width: 100%; max-width: 480px; margin: auto; padding: 16px 4px 18px; border-radius: 22px; background: linear-gradient(160deg, rgba(34,22,54,.86), rgba(20,13,34,.9)); border: 1px solid rgba(216,181,113,.38); box-shadow: 0 0 0 1px rgba(160,120,230,.22) inset, 0 24px 60px -18px rgba(0,0,0,.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 16px; line-height: 1.55; }
+.pa-sub { margin: 4px 16px 6px; text-align: center; font-size: 15px; line-height: 1.55; color: #d7c8e8; }
+.pa-plate input, .pa-plate textarea { font-size: 16px; }
+.pa-plate button { min-height: 44px; }
+@media (max-height: 460px) and (orientation: landscape) { .pa-head { min-height: 48px; } .pa-back { width: 52px; height: 46px; } .pa-plate { padding-top: 8px; } .pa-scroll { padding-top: 2px; } }
+@media (max-width: 359px) { .pa-plate { border-radius: 16px; } .pa-scroll { padding-left: 8px; padding-right: 8px; } }
+
+/* the price before the song, under the Aether composer */
+.ax-cost { margin: 6px 4px 0; font-size: 14px; line-height: 1.45; color: var(--mg-ink-soft, #d9cfe8); text-align: center; }
+.ax-cost b { color: var(--mg-ink, #f3ecf8); font-weight: 600; }
+.ax-cost-short { color: #f2b8a1; }
+
+/* a world's title stands on its own small night plate, so it reads on every scene (HealX, EvolveMed and ParticleX are pale) */
+.cw-title-words { padding: 5px 16px 6px; border-radius: 14px; background: rgba(18, 12, 36, .64); border: 1px solid rgba(216, 181, 113, .38); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); text-align: center; }
+.cw-title-words h1 { color: #f6eefc; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+.cw-title-words p { color: rgba(236, 224, 250, .8); }
+
+/* ===== Aether player jewels: the package's crystals are the transport's faces; the buttons keep their real names and 44px targets ===== */
+.ax-jewel-img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 8px rgba(0,0,0,.45)); }
+.ax-nave [data-testid="lc-transport"] { background: transparent; border-color: transparent; gap: 4px; }
+.ax-nave [data-testid="lc-prev"], .ax-nave [data-testid="lc-next"] { width: 44px; height: 44px; padding: 0; background: none; }
+.ax-nave [data-testid="lc-play"] { width: 56px; height: 52px; padding: 0; background: none; box-shadow: none; }
+.ax-nave [data-testid="lc-play"]:hover, .ax-nave [data-testid="lc-prev"]:hover, .ax-nave [data-testid="lc-next"]:hover { transform: scale(1.06); }
+.ax-nave [data-testid="lc-open-library"] .ax-jewel-img, .ax-nave [data-testid="lc-open-ethermix-idle"] .ax-jewel-img { width: 30px; height: 28px; }
+.ax-nave [data-testid="lc-shelf-hand"] { min-height: 44px; min-width: 44px; }
+.ax-nave [data-testid="lc-shelf-hand"] .ax-jewel-img { width: 30px; height: 26px; }
+.pf-session { margin-top: 10px; }
+.pf-session > div { margin-top: 0; }
+.ax-card [data-testid="ethermix-open"] { min-height: 48px; }
+.ax-card [data-testid="ethermix-open"] .ax-jewel-img { width: 34px; height: 30px; }
+
+/* ===== v3 MATERIAL — suggestion crystals: a first question is a cut gem with a spark of the world's own light, not a rounded rectangle ===== */
+.cc-ask-btn {
+  position: relative; border: 0; border-radius: 0; padding: 11px 22px 11px 38px; text-wrap: pretty;
+  font-family: var(--font-literata, Georgia), serif; font-size: 15.5px; letter-spacing: .005em;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--cw-accent) 26%, rgb(16 12 34 / .72)) 0%, rgb(14 10 30 / .74) 55%, color-mix(in srgb, var(--cw-accent) 16%, rgb(16 12 34 / .72)) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -1px 0 rgb(255 255 255 / .06);
+}
+.cc-ask-btn::before { content: ""; position: absolute; left: 15px; top: 50%; width: 9px; height: 9px; translate: 0 -50%; rotate: 45deg;
+  background: linear-gradient(135deg, #fff, var(--cw-accent)); box-shadow: 0 0 10px 1px var(--cw-accent); }
+.cc-ask-btn::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / .16) 46%, transparent 54%); }
+.cc-ask-btn:hover:not(:disabled) { background: linear-gradient(100deg, color-mix(in srgb, var(--cw-accent) 44%, rgb(16 12 34 / .7)), rgb(18 12 40 / .74) 60%, color-mix(in srgb, var(--cw-accent) 30%, rgb(16 12 34 / .7))); transform: translateY(-1px); }
+.cc-ask { gap: 7px; }
+@media (prefers-reduced-motion: reduce) { .cc-ask-btn { transition: none; } .cc-ask-btn:hover:not(:disabled) { transform: none; } }
+/* the writing stone is pale pearl art: its own words are dark ink, never the room's night-white */
+.rc-stone-title { color: #2a1b4d; text-shadow: 0 1px 0 rgb(255 255 255 / .6); }
+.rc-stone-form .rc-btn:not(.rc-btn-main) { color: #2a1b4d; background: rgb(255 255 255 / .55); border-color: rgb(80 60 140 / .35); }
+@media (max-width: 430px) {
+  .pf-tile { padding: 6px 18px 6px 50px; }
+  .pf-tile__label { font-size: 13.5px; }
+}
+.ax-card [data-testid="ethermix-open"] { color: #f4ecff !important; background-color: rgb(20 12 44 / .55) !important; }
+.ax-card [data-testid="ethermix-open"]:hover { background-color: rgb(60 36 110 / .6) !important; }

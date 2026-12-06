@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { EnergyError, speakReplyGift } from "@/lib/speak-client";
 import { useMirror } from "@/lib/mirror-store";
+import { useFragments } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
 import { WornAccentOrb } from "@/components/ui/intelligence-orb";
 import { ZoomableLightbox } from "./ZoomableLightbox";
@@ -872,4 +873,11 @@ export function ArtXRoom() {
     societal structures, answered with facts, analysis and scenarios clearly told apart. */
 export function SystemRoom() {
   return <SimpleMirrorRoom config={SYSTEM_CONFIG} />;
+}
+
+/** The workspace registry's slot for the System tab. While the mirror's fragments stand, the System lives in its own crystal world (the
+    one engine is mounted there); only the rested surface (?fragments=0) keeps this plain body. */
+export function SystemRoomSlot() {
+  const fragments = useFragments((s) => s.enabled);
+  return fragments ? null : <SystemRoom />;
 }

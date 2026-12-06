@@ -1,7 +1,7 @@
 "use client";
 
-import { Maximize2, Minimize2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { worldBg } from "@/lib/mirror/crystal-worlds";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
 import { KITS, kitSrc, type KitId } from "@/lib/mirror/crystal-kit";
@@ -233,10 +233,34 @@ export default function CrystalStudio({
   // the crystal adapts to the content: the rim is drawn only as thick as this plate can spare
   const rimScale = (r: Rect) => Math.max(0.42, Math.min(1.1, Math.min(r.w, r.h * 1.3) / 800));
   const tall = size.W > 0 && isTall(size.W, size.H);
+  /* AETHER MUSIC wears the final design: one continuous rim around the whole viewport, the violet palace behind it, and the room's own
+     instruments (player, channeler, library, Ethermix) INSIDE — no detached fragments, no composed tool jewels. The same single room
+     instance (one audio element, one set of jobs) is mounted here. */
+  if (kit === "aether-music" && k) {
+    return (
+      <div className={`cs-root dark ${className ?? ""}`} data-testid="crystal-studio" style={kb ? { ...style, height: kb.h, transform: `translateY(${kb.top}px)` } : style}>
+        <div
+          className="cs-frame ae-frame"
+          data-kit={kit}
+          data-mode="settled"
+          style={{ "--cs-accent": k.accent, "--cs-outer": k.outer, "--cw-base": k.outer, "--cw-accent": k.accent, ...worldBg("aether") } as CSSProperties}
+        >
+          <div className="cw-scene" aria-hidden="true" />
+          <div className="ae-rim" aria-hidden="true" />
+          <header className="ae-head">
+            <h2>{t("Aether Music")}</h2>
+          </header>
+          <div ref={holdRoom} className="cs-room ae-room" data-testid="cs-room" style={h ? ({ "--app-h": `${h}px` } as CSSProperties) : undefined}>
+            <CrystalKitContext.Provider value={kit}><CrystalHostContext.Provider value={roomEl}>{children}</CrystalHostContext.Provider></CrystalKitContext.Provider>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
-      className={`cs-root ${className ?? ""}`}
+      className={`cs-root dark ${className ?? ""}`}
       data-testid={k ? "crystal-studio" : undefined}
       style={kb ? { ...style, height: kb.h, transform: `translateY(${kb.top}px)` } : style}
     >
@@ -348,18 +372,6 @@ export default function CrystalStudio({
                   {isPrimary && k && (
                     <header className="cs-wh">
                       <h2>{t(k?.name ?? "")}</h2>
-                      {tall && items.length > 1 && !kb && (
-                        <button
-                          type="button"
-                          data-testid="cs-immersive"
-                          className="cs-hand"
-                          aria-pressed={chosen === "focus"}
-                          aria-label={chosen === "focus" ? t("Show the fragments") : t("Read immersively")}
-                          onClick={() => setMode(chosen === "focus" ? "settled" : "focus")}
-                        >
-                          {chosen === "focus" ? <Minimize2 /> : <Maximize2 />}
-                        </button>
-                      )}
                     </header>
                   )}
                   {it.n === 0 ? (

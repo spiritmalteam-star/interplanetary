@@ -12,6 +12,11 @@ export async function paypalTablesPresent(): Promise<boolean> {
   try { await D.paypalEvent.count(); return true; } catch { return false; }
 }
 
+/** the plan table is a separate additive migration: plan routes need it, the webhook/refund/cancel paths must not */
+export async function paypalPlansPresent(): Promise<boolean> {
+  try { await D.paypalEvent.count(); await D.paypalPlan.count(); return true; } catch { return false; }
+}
+
 export function prismaPaypalStore(): PaypalStore {
   return {
     async recordEvent(e) {
@@ -100,6 +105,30 @@ export function prismaRefundStore(): RefundStore {
       const rows = await D.paypalRefund.findMany({ where: { ledgerId }, select: { amountMinor: true, status: true } });
       const sum = (f: (s: string) => boolean) => rows.filter((r: { status: string }) => f(r.status)).reduce((a: number, r: { amountMinor: number }) => a + r.amountMinor, 0);
       return { purchaseMinor: Number(l?.amountCents ?? 0), refundedMinor: sum((s) => s === "completed"), pendingMinor: sum((s) => s === "requested" || s === "approved" || s === "pending_provider") };
+    },
+  };
+}
+
+/* ---- the plan desk's store ---- */
+import type { PlanStore, StoredPlan } from "./plans";
+
+export function prismaPlanStore(): PlanStore {
+  return {
+    async list() {
+      const rows = await D.paypalPlan.findMany({ orderBy: [{ key: "asc" }, { version: "asc" }] });
+      return rows.map((r: any) => ({ key: r.key, version: r.version, label: r.label, priceMinor: r.priceMinor, currency: r.currency, creditsPerPeriod: r.creditsPerPeriod, interval: r.interval, approved: r.approved, providerProductId: r.providerProductId, providerPlanId: r.providerPlanId }) as StoredPlan);
+    },
+    async upsertApproved(p, actor) {
+      await D.paypalPlan.create({ data: { key: p.key, version: p.version, label: p.label, priceMinor: p.priceMinor, currency: p.currency, creditsPerPeriod: p.creditsPerPeriod, interval: p.interval, approved: true, approvedBy: actor } });
+    },
+    async setProvider(key, version, ids) {
+      await D.paypalPlan.update({ where: { key_version: { key, version } }, data: ids });
+    },
+    async createSubscription(s) {
+      await D.paypalSubscription.create({ data: { providerSubId: s.providerSubId, userId: s.userId, planKey: s.plan.key, planVersion: s.plan.version, priceMinor: s.plan.priceMinor, currency: s.plan.currency, creditsPerPeriod: s.plan.creditsPerPeriod, status: "approval_pending" } });
+    },
+    async activeSubscriptionFor(userId) {
+      return (await D.paypalSubscription.count({ where: { userId, status: { in: ["active", "past_due"] } } })) > 0;
     },
   };
 }

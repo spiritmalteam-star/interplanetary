@@ -100,3 +100,61 @@ test("PayPal stays off with no configuration", () => {
   const c = paypalConfig({});
   assert.equal(c.ready, false);
 });
+
+/* ---- the plan desk ---- */
+import { approvePlan, provisionPlan, startSubscription, publicOffers } from "../../src/lib/server/payments/paypal/plans.ts";
+
+function planStore() {
+  const s = { plans: [], subs: [], active: false };
+  return Object.assign(s, {
+    async list() { return s.plans; },
+    async upsertApproved(p) { s.plans.push({ ...p, providerProductId: null, providerPlanId: null }); },
+    async setProvider(k, v, ids) { Object.assign(s.plans.find((p) => p.key === k && p.version === v), ids); },
+    async createSubscription(x) { s.subs.push(x); },
+    async activeSubscriptionFor() { return s.active; },
+  });
+}
+const okClient = (calls = []) => ({
+  async createProduct(n) { calls.push(["product", n]); return { status: 201, data: { id: "PROD1" } }; },
+  async createPlan(_p, o) { calls.push(["plan", o]); return { status: 201, data: { id: "P-PLAN1" } }; },
+  async createSubscription(plan, o) { calls.push(["sub", plan, o]); return { status: 201, data: { id: "I-SUB1", links: [{ rel: "approve", href: "https://www.sandbox.paypal.com/webapps/billing/subscriptions?ba_token=X" }] } }; },
+});
+
+test("only a proposed plan can be approved, each approval is a new immutable version, bad prices are refused", async () => {
+  const s = planStore();
+  assert.deepEqual(await approvePlan(s, { key: "nope" }, "f"), { ok: false, reason: "unknown_plan" });
+  assert.deepEqual(await approvePlan(s, { key: "explorer", priceMinor: 5 }, "f"), { ok: false, reason: "bad_price" });
+  const a = await approvePlan(s, { key: "explorer" }, "f");
+  const b = await approvePlan(s, { key: "explorer", priceMinor: 1199 }, "f");
+  assert.equal(a.plan.version, 1);
+  assert.equal(b.plan.version, 2);
+  assert.equal(s.plans[0].priceMinor, 999, "an agreed version is never edited");
+});
+
+test("a plan is sellable only when approved AND provisioned; provisioning is once per version", async () => {
+  const s = planStore(); const calls = [];
+  await approvePlan(s, { key: "explorer" }, "f");
+  assert.equal((await publicOffers(s)).find((o) => o.key === "explorer").sellable, false);
+  assert.deepEqual(await startSubscription(s, okClient(calls), { userId: "u1", key: "explorer", origin: "https://x.test", consent: true }), { ok: false, reason: "not_sellable" });
+  assert.deepEqual(await provisionPlan(s, okClient(calls), "explorer", 1), { ok: true });
+  assert.deepEqual(await provisionPlan(s, okClient(calls), "explorer", 1), { ok: false, reason: "already" });
+  assert.equal((await publicOffers(s)).find((o) => o.key === "explorer").sellable, true);
+  assert.deepEqual(await provisionPlan(s, okClient(), "expansion", 1), { ok: false, reason: "not_found" });
+});
+
+test("a subscription needs consent, is refused for an existing member, only follows a PayPal address, and records its snapshot first", async () => {
+  const s = planStore(); const calls = [];
+  await approvePlan(s, { key: "explorer" }, "f"); await provisionPlan(s, okClient(), "explorer", 1);
+  const o = { userId: "u1", key: "explorer", origin: "https://x.test", consent: true };
+  assert.deepEqual(await startSubscription(s, okClient(calls), { ...o, consent: false }), { ok: false, reason: "consent" });
+  s.active = true;
+  assert.deepEqual(await startSubscription(s, okClient(calls), o), { ok: false, reason: "already_member" });
+  s.active = false;
+  const bad = { createSubscription: async () => ({ status: 201, data: { id: "I-X", links: [{ rel: "approve", href: "https://evil.example/pay" }] } }) };
+  assert.deepEqual(await startSubscription(s, bad, o), { ok: false, reason: "provider_error" });
+  assert.equal(s.subs.length, 0, "nothing is recorded for a refused approval");
+  const r = await startSubscription(s, okClient(calls), o);
+  assert.equal(r.ok, true);
+  assert.equal(s.subs[0].plan.priceMinor, 999);
+  assert.equal(calls.at(-1)[2].customId, "u1");
+});

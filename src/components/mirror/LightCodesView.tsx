@@ -1,5 +1,6 @@
 "use client";
 
+import { ComposeCost } from "./music/ComposeCost";
 import { usePublishActions } from "@/lib/mirror/workspace-actions";
 import { useCrystalKit } from "@/lib/mirror/crystal-context";
 import { AetherLibrary } from "./music/AetherLibrary";
@@ -103,6 +104,12 @@ const LC_PILL =
 
 /** The touch veil — small hands stay honest to 44px fingers: the hit
     area breathes out invisibly past the chip's visible edge. */
+/** A package jewel as the button's face: decoration only (the button keeps its real label). */
+function JewelFace({ name }: { name: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/crystal-world/final/nav/${name}.webp`} alt="" aria-hidden="true" draggable={false} className="ax-jewel-img" />;
+}
+
 const TOUCH_VEIL =
   "relative after:absolute after:-inset-2 after:rounded-full after:content-['']";
 
@@ -812,12 +819,14 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
             />
             <div className={cn("flex items-center gap-3", musicCrystal && "ax-head")}>
               {/* THE PLATE — the transmission's own disc, at rest */}
-              <div
-                aria-hidden="true"
-                className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[var(--scope-a)] to-[color-mix(in_srgb,var(--scope-b)_75%,var(--scope-a))] shadow-[0_6px_22px_-10px_color-mix(in_srgb,var(--scope-a)_90%,transparent)]"
-              >
-                <Music4 className="size-5 text-[#f6f4ef]" />
-              </div>
+              {!musicCrystal && (
+                <div
+                  aria-hidden="true"
+                  className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[var(--scope-a)] to-[color-mix(in_srgb,var(--scope-b)_75%,var(--scope-a))] shadow-[0_6px_22px_-10px_color-mix(in_srgb,var(--scope-a)_90%,transparent)]"
+                >
+                  <Music4 className="size-5 text-[#f6f4ef]" />
+                </div>
+              )}
               <div className="min-w-0 flex-1">
                 <p
                   className="mono-label truncate text-[10px] uppercase tracking-[0.22em] text-muted-foreground"
@@ -830,7 +839,7 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                       ? " · endless journey"
                       : ""}
                 </p>
-                <h3 className="mt-0.5 truncate font-serif text-[15.5px] font-semibold text-foreground">
+                <h3 className={cn("mt-0.5 font-serif text-[15.5px] font-semibold text-foreground", musicCrystal ? "ae-title" : "truncate")}>
                   {active.title}
                 </h3>
                 {active.intention && (
@@ -851,7 +860,7 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                   history.length === 0 && "pointer-events-none opacity-40"
                 )}
               >
-                <ListMusic className="size-3" aria-hidden="true" />
+                {musicCrystal ? <JewelFace name="library" /> : <ListMusic className="size-3" aria-hidden="true" />}
                 <span className="whitespace-nowrap tabular-nums">
                   {history.length}
                 </span>
@@ -954,7 +963,7 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                   TOUCH_VEIL
                 )}
               >
-                <SkipBack className="size-3.5" aria-hidden="true" />
+                {musicCrystal ? <JewelFace name="previous" /> : <SkipBack className="size-3.5" aria-hidden="true" />}
               </button>
               <button
                 type="button"
@@ -966,7 +975,9 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                   TOUCH_VEIL
                 )}
               >
-                {playing ? (
+                {musicCrystal ? (
+                  <JewelFace name={playing ? "pause" : "play"} />
+                ) : playing ? (
                   <Pause className="size-3.5" aria-hidden="true" />
                 ) : (
                   <Play className="size-3.5 translate-x-[1px]" aria-hidden="true" />
@@ -982,7 +993,7 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                   TOUCH_VEIL
                 )}
               >
-                <SkipForward className="size-3.5" aria-hidden="true" />
+                {musicCrystal ? <JewelFace name="next" /> : <SkipForward className="size-3.5" aria-hidden="true" />}
               </button>
               <button
                 type="button"
@@ -1387,14 +1398,14 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
             className="flex items-center gap-3 py-1"
             data-testid="lc-listen-empty"
           >
-            <div
-              aria-hidden="true"
-              className="flex size-11 shrink-0 items-center justify-center rounded-xl border hairline bg-[var(--glass-bg-soft)]"
-            >
-              <AudioLines
-                className="size-5 text-[var(--scope-a)] opacity-70"
-              />
-            </div>
+            {!musicCrystal && (
+              <div
+                aria-hidden="true"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl border hairline bg-[var(--glass-bg-soft)]"
+              >
+                <AudioLines className="size-5 text-[var(--scope-a)] opacity-70" />
+              </div>
+            )}
             <div className="min-w-0 flex-1">
               <p className="mono-label text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
                 {t("The music player")}
@@ -1408,13 +1419,13 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {onLibrary && history.length > 0 && (
                     <button type="button" onClick={onLibrary} className="rm-pill" data-testid="lc-open-library" aria-expanded={Boolean(libraryOpen)}>
-                      <ListMusic className="size-4" aria-hidden="true" />
+                      {musicCrystal ? <JewelFace name="library" /> : <ListMusic className="size-4" aria-hidden="true" />}
                       {t("My transmissions")} ({history.length})
                     </button>
                   )}
-                  {onDeck && (
+                  {onDeck && !musicCrystal && (
                     <button type="button" onClick={onDeck} className="rm-pill" data-testid="lc-open-ethermix-idle">
-                      <Disc3 className="size-4" aria-hidden="true" />
+                      {musicCrystal ? <JewelFace name="ethermix" /> : <Disc3 className="size-4" aria-hidden="true" />}
                       {t("The Ethermix set")}
                     </button>
                   )}
@@ -2577,7 +2588,7 @@ export function LightCodesView() {
                         "inset 0 0 0 1px color-mix(in srgb, var(--scope-a) 40%, transparent), 0 0 24px -10px color-mix(in srgb, var(--scope-a) 70%, transparent)",
                     }}
                   >
-                    <Disc3 className="size-4" aria-hidden="true" />
+                    {musicCrystal ? <JewelFace name="ethermix" /> : <Disc3 className="size-4" aria-hidden="true" />}
                     {t("Open the full-screen set")}
                   </button>
                 </div>
@@ -2678,8 +2689,9 @@ export function LightCodesView() {
                     >
                       <Type className="size-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate">
+                        {musicCrystal ? `${t("Intention")}: ` : ""}
                         {lcRaw
-                          ? t("No style — just my words")
+                          ? musicCrystal ? t("just my words") : t("No style — just my words")
                           : t(mode.name)}
                       </span>
                       <ChevronDown
@@ -3035,9 +3047,11 @@ export function LightCodesView() {
                       value={lcIntention}
                       onChange={(e) => setLcIntention(e.target.value)}
                       placeholder={
-                        lcRaw
-                          ? t("Just your words — the Mirror adds no style of its own.")
-                          : t(mode.placeholder)
+                        musicCrystal
+                          ? t("Describe your music…")
+                          : lcRaw
+                            ? t("Just your words — the Mirror adds no style of its own.")
+                            : t(mode.placeholder)
                       }
                       aria-label={
                         lcRaw
@@ -3095,6 +3109,7 @@ export function LightCodesView() {
                     </button>
                   </div>
                 </form>
+                {musicCrystal && <ComposeCost />}
           </div>
         </div>
       )}

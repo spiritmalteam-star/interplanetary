@@ -7,7 +7,8 @@ import { useCallback, useEffect, useState } from "react";
 
 interface Status { mode: string; paymentsEnabled: boolean; membershipsEnabled: boolean; liveApproved: boolean; credentials: Record<string, string>; missing: string[]; ready: boolean; purchasesOpen: boolean; membershipsOpen: boolean }
 interface Plan { key: string; label: string; priceMinor: number; currency: string; creditsPerPeriod: number; note: string }
-interface Info { status: Status; tablesInstalled: boolean; plans: Plan[]; connection: { ok: boolean; error?: string } | null; webhookUrl: string }
+interface Approved { key: string; version: number; label: string; priceMinor: number; currency: string; creditsPerPeriod: number; providerPlanId: string | null }
+interface Info { status: Status; tablesInstalled: boolean; plans: Plan[]; approved?: Approved[]; connection: { ok: boolean; error?: string } | null; webhookUrl: string }
 interface RefundRow { id: string; amountMinor: number; currency: string; status: string; reason: string | null; createdAt: string }
 interface EventRow { eventId: string; eventType: string; status: string; createdAt: string }
 
@@ -36,6 +37,14 @@ export function FounderPaypal() {
     setBusy(""); void load();
   };
 
+  const planAct = async (body: Record<string, unknown>) => {
+    setBusy("plan"); setMsg("");
+    const r = await fetch("/api/admin/founder/paypal", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    setMsg(d.ok ? "Done." : `Not done: ${d.reason ?? d.error ?? "error"}.`);
+    setBusy(""); void load();
+  };
+
   if (!info) return null;
   const s = info.status;
   return (
@@ -51,7 +60,21 @@ export function FounderPaypal() {
       {info.connection && <p className="text-xs">{info.connection.ok ? "PayPal accepted the credentials." : `Not accepted: ${info.connection.error ?? "unknown"}`}</p>}
       <div className="text-xs">
         <b>Proposed plans (not sellable until you approve them)</b>
-        <ul>{info.plans.map((p) => <li key={p.key}>{p.label}: {money(p.priceMinor, p.currency)} / month · {p.creditsPerPeriod} credits</li>)}</ul>
+        <ul className="space-y-1">{info.plans.map((p) => (
+          <li key={p.key} className="flex items-center gap-2">
+            <span>{p.label}: {money(p.priceMinor, p.currency)} / month · {p.creditsPerPeriod} credits</span>
+            <button disabled={busy === "plan" || !info.tablesInstalled} className="underline" onClick={() => void planAct({ action: "approve", key: p.key })}>Approve this version</button>
+          </li>
+        ))}</ul>
+        <b className="block mt-2">Approved versions (a new price is a new version; agreed versions never change)</b>
+        {(info.approved ?? []).length === 0 && <p className="opacity-70">None yet.</p>}
+        <ul className="space-y-1">{(info.approved ?? []).map((a) => (
+          <li key={`${a.key}-${a.version}`} className="flex items-center gap-2">
+            <span>{a.label} v{a.version}: {money(a.priceMinor, a.currency)} · {a.creditsPerPeriod} credits · {a.providerPlanId ? "provisioned with PayPal" : "not provisioned"}</span>
+            {!a.providerPlanId && <button disabled={busy === "plan" || !s.ready} className="underline" onClick={() => void planAct({ action: "provision", key: a.key, version: a.version })}>Provision with PayPal</button>}
+          </li>
+        ))}</ul>
+        <p className="opacity-70 mt-1">Approving and provisioning do not open sales; the memberships switch in Vercel does.</p>
       </div>
       <div className="text-xs space-y-1">
         <b>Refund requests</b>

@@ -12,6 +12,7 @@ on:
       - 'src/components/landing/LandingGate.tsx'
       - 'qa/lazy_rooms_probe.py'
       - 'qa/categories_probe.py'
+      - 'qa/surfaces_probe.py'
       - 'src/lib/mirror/workspaces.ts'
       - 'src/lib/mirror/fragment-store.ts'
       - 'src/components/mirror/landing/HouseIndex.tsx'
@@ -64,6 +65,9 @@ jobs:
       - name: Categories (the chat is the door; every category's entrance opens with a working input; read-only, sends nothing)
         if: always()
         run: python qa/categories_probe.py "${{ inputs.base || 'http://localhost:3000' }}" captures/categories
+      - name: Surfaces (home, Configuration, the passage, Profile and Aether at every contract viewport; read-only)
+        if: always()
+        run: python qa/surfaces_probe.py "${{ inputs.base || 'http://localhost:3000' }}" captures/categories
       - uses: actions/upload-artifact@v4
         if: always()
         with:

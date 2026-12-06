@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { Gem, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Compass, FileText, Gem, Info, Landmark, UserRound, Users } from "lucide-react";
 import { bootSound, glassBack, glassClick, glassHover, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
 import { useMirror } from "@/lib/mirror-store";
 import { useFragments } from "@/lib/mirror/fragment-store";
@@ -25,8 +25,11 @@ import { ControlsShard, ScopeExit } from "./CrystalChrome";
 import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
 import { wornKit } from "@/lib/mirror/crystal-ready";
 import dynamic from "next/dynamic";
-import { sharedArt, worldFor } from "@/lib/mirror/crystal-worlds";
-import { HouseIndex } from "./HouseIndex";
+import { worldFor, SYSTEM_WORLD } from "@/lib/mirror/crystal-worlds";
+import { CrystalWorld } from "../world/CrystalWorld";
+import { WorldHands } from "../world/WorldHands";
+import { SystemRoom } from "../SimpleMirrorRoom";
+import { HouseIndex, HOUSE_PAGES } from "./HouseIndex";
 const ReflectChamber = dynamic(() => import("../world/ReflectChamber"), { ssr: false });
 const CrystalWorldHost = dynamic(() => import("../world/CrystalWorldHost"), { ssr: false });
 
@@ -128,8 +131,8 @@ export default function FragmentLayer({
       /* an open sheet or dialog owns the Escape key: it closes first and the way back stays (CI showed Escape on the hall's
          publish sheet leaving the whole room) */
       if (active && document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"]')) return;
+      /* the mosaic is the home: Escape leaves a worn room, and never closes the home itself */
       if (active) back();
-      else useFragments.getState().closeMosaic();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -151,8 +154,45 @@ export default function FragmentLayer({
     if (next) glassClick(3);
   };
   /* ONE CONTROLS SHARD holds the glass sound, the full screen and (inside a worn fragment) the crystal/normal view */
-  const controls = (crystalScope?: string, accent?: string, art?: string) => (
+  const doorPill = "rm-pill sh-item";
+  const homeDoors = (
+    <>
+      <button type="button" data-testid="home-profile" className={doorPill} onClick={() => useMirror.getState().openProfilePage()}>
+        <UserRound className="h-4 w-4" aria-hidden="true" />
+        <span>{t("Profile and sign in")}</span>
+      </button>
+      <button type="button" data-testid="home-gathering" className={doorPill} onClick={() => useMirror.getState().openGatheringPortal()}>
+        <Users className="h-4 w-4" aria-hidden="true" />
+        <span>{t("The Gathering")}</span>
+      </button>
+      <button type="button" data-testid="house-system" className={doorPill} onClick={() => useMirror.getState().openToolTab("system")}>
+        <Landmark className="h-4 w-4" aria-hidden="true" />
+        <span>{t("System — how institutions and societies work")}</span>
+      </button>
+      <button type="button" data-testid="home-about" className={doorPill} onClick={() => useMirror.getState().openAbout()}>
+        <Info className="h-4 w-4" aria-hidden="true" />
+        <span>{t("About us, privacy and terms")}</span>
+      </button>
+      <button type="button" data-testid="house-tour" className={doorPill} onClick={() => useMirror.getState().openTour()}>
+        <Compass className="h-4 w-4" aria-hidden="true" />
+        <span>{t("Welcome tour")}</span>
+      </button>
+      {HOUSE_PAGES.map((pg) => (
+        <a key={pg.href} href={pg.href} className={doorPill}>
+          <FileText className="h-4 w-4" aria-hidden="true" />
+          <span>{t(pg.label)}</span>
+        </a>
+      ))}
+      <a href="/?landing=1" data-testid="house-landing" className={doorPill}>
+        <FileText className="h-4 w-4" aria-hidden="true" />
+        <span>{t("The long introduction")}</span>
+      </a>
+    </>
+  );
+  const controls = (crystalScope?: string, accent?: string, art?: string, extra?: ReactNode, theme = false) => (
     <ControlsShard
+      theme={theme}
+      extra={extra}
       accent={accent}
       art={art}
       sound={sound}
@@ -165,6 +205,7 @@ export default function FragmentLayer({
   const chip = "sh-shard sh-shard--tool";
   const frag = active ? FRAGMENT_BY_ID[active] : null;
   const world = frag ? worldFor(frag.id) : null;
+  const systemOpen = useMirror((s) => s.activeToolTab === "system");
   const chamber = frag?.id === "mirror-core";
   /* a piece with its own kit wears the studio instead of the old art:
      no picture over the window, no wash, no crest — only the way back */
@@ -277,21 +318,28 @@ export default function FragmentLayer({
             </button>
           </div>
           </div>
-          <div className="absolute right-2 top-2 z-[2] flex items-center gap-2">
-            {controls()}
-            {immersive && <HouseIndex chipClass={chip} labelled />}
-            <button type="button" data-testid="fragments-close" aria-label={t("Close")} onClick={() => useFragments.getState().closeMosaic()} className={chip}>
-              <X className="h-4 w-4" aria-hidden="true" />
-              <span className="sh-label">{t("Close")}</span>
-            </button>
+          {/* home: ONE Configuration jewel — Profile, the Gathering, About / Terms / Privacy and the view settings live inside it */}
+          <div className="absolute right-2 top-2 z-[2] flex items-center gap-2" style={{ top: "max(0.5rem, env(safe-area-inset-top))", right: "max(0.5rem, env(safe-area-inset-right))" }}>
+            {controls(undefined, undefined, undefined, homeDoors, true)}
           </div>
         </div>
       )}
 
       {/* the worn fragment — light, cut and the way back; the chat below is untouched */}
       {/* a crystal world: the rim, the jewels, the plate and the hands are one thing (its own full-viewport shell) */}
-      {frag && world && <CrystalWorldHost def={world} onBack={back} controls={controls(frag.id, frag.accent, sharedArt("configuration.webp"))} />}
-      {frag && chamber && <ReflectChamber onBack={back} controls={controls(frag.id, frag.accent, sharedArt("configuration.webp"))} />}
+      {frag && world && <CrystalWorldHost def={world} onBack={back} controls={controls(frag.id, frag.accent)} />}
+      {!frag && systemOpen && (
+        <CrystalWorld
+          def={SYSTEM_WORLD}
+          active="explore"
+          onPick={() => {}}
+          onBack={() => { useMirror.getState().closeWorkspace(); useFragments.getState().openMosaic(); }}
+          controls={<WorldHands>{controls()}</WorldHands>}
+        >
+          <div className="cc-scroll nice-scroll" data-testid="system-room"><SystemRoom /></div>
+        </CrystalWorld>
+      )}
+      {frag && chamber && <ReflectChamber onBack={back} controls={controls(frag.id, frag.accent)} />}
       {frag && !world && !chamber && (
         <>
           {!kitted && (

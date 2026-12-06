@@ -42,7 +42,7 @@ export function CrystalWorld({
   );
   return (
     <div
-      className="crystal-world"
+      className="crystal-world dark"
       data-testid="crystal-world"
       data-world={def.id}
       role="region"
@@ -54,7 +54,7 @@ export function CrystalWorld({
         <header className="cw-head">
           <button type="button" className="cw-hand" onClick={onBack} aria-label={t("Back to the mirror's fragments")} data-testid="cw-back">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={sharedArt("back.webp")} alt="" aria-hidden="true" draggable={false} />
+            <img src={"/crystal-world/final/nav/back.webp"} alt="" aria-hidden="true" draggable={false} />
           </button>
           <div className="cw-title">
             {/* eslint-disable-next-line @next/next/no-img-element */}

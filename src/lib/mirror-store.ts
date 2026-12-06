@@ -6286,3 +6286,8 @@ if (typeof window !== "undefined") {
 if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
   (window as unknown as Record<string, unknown>).__mirrorStore = useMirror;
 }
+
+if (typeof window !== "undefined") {
+  const hooks = (window as unknown as { __QA_HOOKS__?: Record<string, unknown> }).__QA_HOOKS__;
+  if (hooks) hooks.mirror = useMirror;
+}
