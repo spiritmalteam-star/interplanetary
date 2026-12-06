@@ -29,27 +29,32 @@ with sync_playwright() as p:
         pg = ctx.new_page()
         pg.on("pageerror", lambda e, vp=vp: errors.append(f"{vp}: {str(e)[:160]}"))
         click = (lambda sel: pg.tap(sel)) if touch else (lambda sel: pg.click(sel))
-        # 1. the chat is the door
+        # 1. the mosaic is the door (the original Mirror mosaic opens first); the chat lives behind it
         pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
         try:
-            pg.wait_for_selector('[data-testid="mirror-ask"]', timeout=40000)
+            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
             pg.wait_for_timeout(1200)
         except Exception as e:
-            check(f"[{vp}] first paint is the open chat", False, e)
-        check(f"[{vp}] chat input visible at first paint", pg.locator('[data-testid="mirror-ask"]').count() > 0 and pg.locator('[data-testid="mirror-ask"]').first.is_visible())
-        check(f"[{vp}] no mosaic over the chat at first paint", pg.locator('[data-testid="fragments-mosaic"]').count() == 0)
-        check(f"[{vp}] the corner crystal (worlds) is present", pg.locator('[data-testid="fragments-launch"]').count() == 1)
+            check(f"[{vp}] first paint is the mosaic", False, e)
+        check(f"[{vp}] the mosaic is the default entrance", pg.locator('[data-testid="fragments-mosaic"]').count() == 1)
         pg.screenshot(path=f"{out}/{vp}-first-paint.jpg", type="jpeg", quality=55)
-        # 2. the mosaic and every piece
+        # the chat is still reachable directly, with a working input
+        pg.goto(base + "/?mosaic=0", wait_until="domcontentloaded", timeout=60000)
         try:
-            click('[data-testid="fragments-launch"]')
-            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=10000)
+            pg.wait_for_selector('[data-testid="mirror-ask"]', timeout=40000)
         except Exception as e:
-            check(f"[{vp}] the crystal opens the mosaic", False, e)
+            check(f"[{vp}] ?mosaic=0 opens the chat", False, e)
+        check(f"[{vp}] chat input visible when the mosaic is skipped", pg.locator('[data-testid="mirror-ask"]').count() > 0 and pg.locator('[data-testid="mirror-ask"]').first.is_visible())
+        # 2. the mosaic and every piece
+        pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+        try:
+            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
+        except Exception as e:
+            check(f"[{vp}] the mosaic opens", False, e)
         for pid in PIECES:
             try:
                 if pg.locator('[data-testid="fragments-mosaic"]').count() == 0:
-                    pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
+                    pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
                     pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
                 pg.wait_for_timeout(700)
                 # tap a pixel that really belongs to this piece (the pieces' boxes overlap; only the cut shape answers)
@@ -130,13 +135,13 @@ with sync_playwright() as p:
             except Exception as e:
                 state = ""
                 try:
-                    state = pg.evaluate("() => JSON.stringify({ids: [...new Set([...document.querySelectorAll('[data-testid]')].map(x => x.getAttribute('data-testid')))].slice(0, 40), text: document.body.innerText.slice(0, 160)})")
+                    state = pg.evaluate("() => { const b = document.querySelector('[data-testid=fragment-back] button'); if (!b) return 'no back button'; const r = b.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return 'back at ' + Math.round(r.left) + ',' + Math.round(r.top) + ' topmost=' + (t ? t.tagName + '.' + String(t.className).slice(0, 60) + ' ' + (t.closest('[data-testid]') || {getAttribute: () => ''}).getAttribute('data-testid') : 'none'); }") + " || " + pg.evaluate("() => JSON.stringify({ids: [...new Set([...document.querySelectorAll('[data-testid]')].map(x => x.getAttribute('data-testid')))].slice(0, 40), text: document.body.innerText.slice(0, 160)})")
                     pg.screenshot(path=f"{out}/{vp}-{pid}-FAILED.jpg", type="jpeg", quality=55)
                 except Exception:
                     pass
                 check(f"[{vp}] {pid}: opens and returns", False, f"{str(e)[:60]} | {state}")
                 try:
-                    pg.goto(base + "/?mosaic=1", wait_until="domcontentloaded", timeout=60000)
+                    pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
                     pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
                 except Exception:
                     pass
