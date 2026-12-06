@@ -222,6 +222,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 </div>
               </div>
             )}
+            {voice.open && <p className="rc-note" data-testid="rc-voice-notice">{t("Voice line: your microphone is on only while this line is open. The Mirror is an AI; end the line or tap Veil to stop the microphone.")}</p>}
             {voice.error && <p className="rc-error" role="alert">{t(voice.error)}</p>}
             <p className="rc-sr" aria-live="polite">{sessionStatus}</p>
             {sessionStatus && <p className="rc-note" aria-hidden="true">{sessionStatus}</p>}
