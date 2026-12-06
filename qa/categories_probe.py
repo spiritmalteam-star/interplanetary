@@ -27,6 +27,8 @@ with sync_playwright() as p:
         vp = str(w)
         ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1, has_touch=touch, is_mobile=touch)
         pg = ctx.new_page()
+        cons = []
+        pg.on("console", lambda m, cons=cons: cons.append(m.type + ": " + m.text[:140]))
         pg.on("pageerror", lambda e, vp=vp: errors.append(f"{vp}: {str(e)[:160]}"))
         click = (lambda sel: pg.tap(sel)) if touch else (lambda sel: pg.click(sel))
         # 1. the mosaic is the door (the original Mirror mosaic opens first); the chat lives behind it
@@ -130,10 +132,11 @@ with sync_playwright() as p:
                     pg.click('[data-testid="cw-back"]', force=True)
                 else:
                     if pid == "aether-melody":
-                        pg.evaluate("() => { window.__bk = []; document.addEventListener('click', (e) => window.__bk.push('click ' + (e.target.closest && e.target.closest('[data-testid]') ? e.target.closest('[data-testid]').getAttribute('data-testid') : e.target.tagName) + ' url=' + location.search), true); new MutationObserver(() => { const m = document.querySelector('[data-testid=fragments-mosaic]'); const b = document.querySelector('[data-testid=fragment-back]'); const k = (m ? 'M' : '-') + (b ? 'B' : '-') + location.search; if (window.__bk[window.__bk.length - 1] !== k) window.__bk.push(k); }).observe(document.body, {childList: true, subtree: true}); }")
+                        pg.evaluate("() => { window.__bk = []; document.addEventListener('click', (e) => window.__bk.push('click ' + (e.target.closest && e.target.closest('[data-testid]') ? e.target.closest('[data-testid]').getAttribute('data-testid') : e.target.tagName) + ' url=' + location.search), true); ['pushState', 'replaceState'].forEach((n) => { const o = history[n].bind(history); history[n] = (...a) => { window.__bk.push(n + ' ' + String(a[2])); return o(...a); }; }); try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__bk.push('longtask ' + Math.round(e.duration)))).observe({entryTypes: ['longtask']}); } catch (e) {} new MutationObserver(() => { const m = document.querySelector('[data-testid=fragments-mosaic]'); const b = document.querySelector('[data-testid=fragment-back]'); const k = (m ? 'M' : '-') + (b ? 'B' : '-') + location.search; if (window.__bk[window.__bk.length - 1] !== k) window.__bk.push(k); }).observe(document.body, {childList: true, subtree: true}); }")
                     pg.click('[data-testid="fragment-back"] button', force=True)
                     if pid == "aether-melody":
                         pg.wait_for_timeout(2500)
+                        check(f"[{vp}] aether-melody: console after back", True, " | ".join(cons[-8:]))
                         check(f"[{vp}] aether-melody: back trace", True, pg.evaluate("() => JSON.stringify(window.__bk)"))
                 pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=10000)
                 check(f"[{vp}] {pid}: the way back returns", True)
