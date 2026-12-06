@@ -1,5 +1,6 @@
 "use client";
 
+import { CrystalSwitch } from "@/components/ui/crystal-switch";
 import { useCallback, useEffect, useState } from "react";
 import {
   BadgeCheck,
@@ -916,49 +917,13 @@ function OwnerPanel() {
       <div className="mt-3 space-y-2.5">
         <label className="flex items-center justify-between gap-3 text-[13px] text-foreground/90">
           {t("Complimentary checkout (the FREE door)")}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={cfg.complimentaryCheckout}
-            disabled={busy}
-            data-testid="owner-toggle-complimentary"
-            onClick={() => void save({ complimentaryCheckout: !cfg.complimentaryCheckout })}
-            className={cn(
-              "focus-glow relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-50",
-              cfg.complimentaryCheckout ? "border-[#a78bfa] bg-[color-mix(in_srgb,#a78bfa_35%,transparent)]" : "hairline bg-[var(--glass-bg)]"
-            )}
-          >
-            <span
-              className={cn(
-                "absolute top-0.5 size-4 rounded-full bg-foreground/80 transition-all",
-                cfg.complimentaryCheckout ? "left-[22px]" : "left-0.5"
-              )}
-              aria-hidden="true"
-            />
-          </button>
+          <CrystalSwitch checked={cfg.complimentaryCheckout} pending={busy} data-testid="owner-toggle-complimentary"
+            onCheckedChange={() => void save({ complimentaryCheckout: !cfg.complimentaryCheckout })} />
         </label>
 
         <label className="flex items-center justify-between gap-3 text-[13px] text-foreground/90">
           {t("Open access mode (everything grants freely)")}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={cfg.openAccessMode}
-            disabled={busy}
-            onClick={() => void save({ openAccessMode: !cfg.openAccessMode })}
-            className={cn(
-              "focus-glow relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-50",
-              cfg.openAccessMode ? "border-[#a78bfa] bg-[color-mix(in_srgb,#a78bfa_35%,transparent)]" : "hairline bg-[var(--glass-bg)]"
-            )}
-          >
-            <span
-              className={cn(
-                "absolute top-0.5 size-4 rounded-full bg-foreground/80 transition-all",
-                cfg.openAccessMode ? "left-[22px]" : "left-0.5"
-              )}
-              aria-hidden="true"
-            />
-          </button>
+          <CrystalSwitch checked={cfg.openAccessMode} pending={busy} onCheckedChange={() => void save({ openAccessMode: !cfg.openAccessMode })} />
         </label>
 
         <p className="flex items-center justify-between gap-3 text-[13px] text-muted-foreground">

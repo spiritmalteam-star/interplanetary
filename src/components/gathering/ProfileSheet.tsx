@@ -1,5 +1,6 @@
 "use client";
 
+import { CrystalSwitchFace } from "@/components/ui/crystal-switch";
 import { useCallback, useEffect, useState } from "react";
 import {
   BellRing,
@@ -373,17 +374,7 @@ export default function ProfileSheet({
                       {t(row.body)}
                     </span>
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "flex h-5 w-9 shrink-0 items-center rounded-full border px-0.5 transition-all duration-300",
-                      on
-                        ? "justify-end border-[#cbb98d] bg-[#a16207]/25"
-                        : "justify-start border-[#e4d9bd] bg-[#f1e8d5]"
-                    )}
-                  >
-                    <span className="size-3.5 rounded-full bg-white shadow-[0_1px_3px_rgba(122,103,70,0.45)]" />
-                  </span>
+                  <CrystalSwitchFace on={on} />
                 </button>
               );
             })}

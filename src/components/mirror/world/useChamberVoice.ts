@@ -40,12 +40,21 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
   langRef.current = opts.lang;
   const smooth = useRef(0);
   const tokenRef = useRef(0);
+  /* the level's quiet listeners (the orb writes a CSS variable, never React state) */
+  const levelSubs = useRef(new Set<(v: number) => void>());
+  const subscribeLevel = useCallback((fn: (v: number) => void) => {
+    levelSubs.current.add(fn);
+    return () => {
+      levelSubs.current.delete(fn);
+    };
+  }, []);
 
   const stopLevel = useCallback(() => {
     if (timerRef.current !== null) window.clearInterval(timerRef.current);
     timerRef.current = null;
     smooth.current = 0;
     setLevel(0);
+    levelSubs.current.forEach((f) => f(0));
   }, []);
 
   /* measures the real level of a node, ~25 times a second, only while the page is visible */
@@ -63,6 +72,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
         const rms = Math.sqrt(sum / buf.length);
         smooth.current = smooth.current * 0.6 + Math.min(1, rms * 5) * 0.4;
+        levelSubs.current.forEach((f) => f(smooth.current));
         setLevel(smooth.current);
       }, 40);
     },
@@ -234,5 +244,5 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
     return () => document.removeEventListener("visibilitychange", off);
   }, [veil]);
 
-  return { line, level, partial, error, earOk, bridge, veil, toggleMute, speak, open: line !== "veiled" && line !== "error" };
+  return { line, level, subscribeLevel, partial, error, earOk, bridge, veil, toggleMute, speak, open: line !== "veiled" && line !== "error" };
 }
