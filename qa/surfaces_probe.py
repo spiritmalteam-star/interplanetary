@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 base, out = sys.argv[1].rstrip("/"), sys.argv[2]
 os.makedirs(out, exist_ok=True)
-SIZES = [(280, 653), (320, 568), (360, 800), (390, 844), (430, 932), (844, 390), (768, 1024), (1024, 768), (1440, 900), (1920, 1080), (2560, 1080)]
+SIZES = [(280, 653), (320, 568), (360, 800), (390, 844), (430, 932), (844, 390), (768, 1024), (1024, 768), (1280, 720), (1440, 900), (1920, 1080), (2560, 1440)]
 checks = []
 
 
@@ -127,6 +127,41 @@ with sync_playwright() as p:
             check(f"[{tag}] aether: Compose is reachable", gb is not None, gb)
             check(f"[{tag}] aether: the price is shown before composing", pg.locator('[data-testid="lc-cost"]').count() == 1)
             shot("aether")
+            # compact crystal controls: Settings uses a real Appearance select and crystal fields
+            pg.goto(base + "/?room=profile", wait_until="domcontentloaded", timeout=60000)
+            pg.wait_for_selector('[data-testid="profile-page"]', timeout=40000)
+            pg.wait_for_timeout(500)
+            pg.locator(".pf-tile", has_text="Settings").first.click()
+            pg.wait_for_timeout(700)
+            sel = pg.evaluate(BOX, '[data-testid="profilepage-light-toggle"]')
+            check(f"[{tag}] settings: Appearance is a select, >=44px", sel and sel["h"] >= 44, sel)
+            check(f"[{tag}] settings: Appearance is a native select", pg.evaluate("() => document.querySelector('[data-testid=\"profilepage-light-toggle\"]')?.tagName") == "SELECT")
+            shot("settings")
+            # living mirror: compact on phones (no stone, orb, 48px composer), readable everywhere
+            pg.goto(base + "/?room=interplanetary", wait_until="domcontentloaded", timeout=60000)
+            pg.wait_for_selector('[data-testid="reflect-chamber"]', timeout=40000)
+            pg.wait_for_timeout(900)
+            o = pg.evaluate(OVER)
+            check(f"[{tag}] mirror: no horizontal overflow", o["sw"] <= o["w"] + 1, o)
+            wb = pg.evaluate(BOX, '[data-testid="rc-words"]')
+            check(f"[{tag}] mirror: composer is >=48px and inside the viewport", wb and wb["h"] >= 47 and wb["x"] >= -1 and wb["x"] + wb["w"] <= wb["vw"] + 1, wb)
+            if W <= 760:
+                ob = pg.evaluate(BOX, ".rc-orb")
+                check(f"[{tag}] mirror: the orb is shown on phones", ob and ob["w"] >= 60, ob)
+                check(f"[{tag}] mirror: no writing-stone title on phones", pg.evaluate("() => { const e = document.querySelector('.rc-stone-title'); if (!e) return true; const b = e.getBoundingClientRect(); return b.width <= 2 && b.height <= 2; }"))
+                ab = pg.evaluate(BOX, '[data-testid="rc-answer"]')
+                check(f"[{tag}] mirror: transcript is nearly full width", ab and ab["w"] >= W - 40, ab)
+            check(f"[{tag}] mirror: no microphone opened by itself", pg.locator('[data-testid="rc-live"]').count() == 0)
+            shot("mirror")
+            # a world's compact header: no crown or kicker below desktop
+            pg.goto(base + "/?room=particlex", wait_until="domcontentloaded", timeout=60000)
+            pg.wait_for_selector('[data-testid="crystal-world"]', timeout=40000)
+            pg.wait_for_timeout(900)
+            if W < 900:
+                check(f"[{tag}] world header: crown and kicker hidden", pg.evaluate("() => [...document.querySelectorAll('.crystal-world .cw-crown, .crystal-world .cw-title-words p')].every(e => getComputedStyle(e).display === 'none')"))
+            o = pg.evaluate(OVER)
+            check(f"[{tag}] particlex: no horizontal overflow", o["sw"] <= o["w"] + 1, o)
+            shot("particlex")
             # system (crystal world, one engine, Back to the mosaic)
             pg.goto(base + "/?room=system", wait_until="domcontentloaded", timeout=60000)
             pg.wait_for_selector('[data-testid="crystal-world"][data-world="system"]', timeout=40000)
