@@ -1754,3 +1754,22 @@ model PaypalPeriodGrant {
 
   @@index([subscriptionId])
 }
+
+model PaypalPlan {
+  id                String   @id @default(cuid())
+  key               String
+  version           Int
+  label             String
+  priceMinor        Int
+  currency          String
+  creditsPerPeriod  Int
+  interval          String   @default("MONTH")
+  approved          Boolean  @default(false)
+  approvedBy        String?
+  providerProductId String?
+  providerPlanId    String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([key, version])
+}

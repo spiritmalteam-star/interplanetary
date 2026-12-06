@@ -40,6 +40,20 @@ export class PaypalClient {
     try { await this.auth(); return { ok: true }; } catch (e) { return { ok: false, error: e instanceof Error ? e.message : "failed" }; }
   }
 
+  createProduct(name: string, requestId: string) { return this.call<{ id?: string }>("POST", "/v1/catalogs/products", { name: name.slice(0, 127), type: "SERVICE", category: "SOFTWARE" }, requestId); }
+  createPlan(productId: string, p: { label: string; priceValue: string; currency: string; interval: "MONTH" | "YEAR" }, requestId: string) {
+    return this.call<{ id?: string }>("POST", "/v1/billing/plans", {
+      product_id: productId, name: p.label.slice(0, 127), status: "ACTIVE",
+      billing_cycles: [{ frequency: { interval_unit: p.interval, interval_count: 1 }, tenure_type: "REGULAR", sequence: 1, total_cycles: 0, pricing_scheme: { fixed_price: { value: p.priceValue, currency_code: p.currency } } }],
+      payment_preferences: { auto_bill_outstanding: true, payment_failure_threshold: 2 },
+    }, requestId);
+  }
+  createSubscription(planId: string, o: { customId: string; returnUrl: string; cancelUrl: string }, requestId: string) {
+    return this.call<{ id?: string; links?: { rel?: string; href?: string }[] }>("POST", "/v1/billing/subscriptions", {
+      plan_id: planId, custom_id: o.customId,
+      application_context: { brand_name: "ReflectMe", user_action: "SUBSCRIBE_NOW", return_url: o.returnUrl, cancel_url: o.cancelUrl },
+    }, requestId);
+  }
   getOrder(id: string) { return this.call("GET", `/v2/checkout/orders/${encodeURIComponent(id)}`); }
   getSubscription(id: string) { return this.call("GET", `/v1/billing/subscriptions/${encodeURIComponent(id)}`); }
   cancelSubscription(id: string, reason: string, requestId: string) { return this.call("POST", `/v1/billing/subscriptions/${encodeURIComponent(id)}/cancel`, { reason: reason.slice(0, 120) }, requestId); }
