@@ -50,3 +50,11 @@ Order of activation (each step is the founder's):
 Verified by unit tests with an injected fetch (NOT PayPal): approval versioning, provisioning once, consent, one membership at a time, only a paypal.com approval address is followed, no snapshot recorded for a refused approval.
 NOT verified (needs the sandbox): real PayPal responses, webhook signature verification against PayPal, renewal and refund round-trips, reconciliation against a real ledger.
 Not yet reconciled: the older `/api/billing/checkout` + purse stack and this kernel both exist; one-time credit packs still go through the older path.
+
+## How the credit-pack checkout and the membership desk fit together (reviewed, no balance logic changed)
+
+- One credential set: the kernel reads `PAYPAL_SANDBOX_*`/`PAYPAL_LIVE_*` and falls back to the older `PAYPAL_CLIENT_ID`/`PAYPAL_CLIENT_SECRET`/`PAYPAL_ENV`, so nothing is entered twice.
+- Credit packs: `POST /api/payments/checkout` → `/api/payments/capture` (ledger, idempotent wallet grant, `PAYMENTS_V2_MODE` switch). On capture the ledger stores the PayPal capture id (`PaypalCapture`), so a later refund or reversal arriving at `/api/webhooks/paypal` finds the same ledger row — the refund path is shared, not duplicated.
+- Memberships: the plan desk above (`PAYPAL_MEMBERSHIPS_ENABLED`). Credits per period are granted by the verified webhook only.
+- Two independent doors on purpose: credit packs need `PAYMENTS_V2_MODE=sandbox` (+ credentials), memberships need `PAYPAL_MEMBERSHIPS_ENABLED=true`. Opening one never opens the other. Both stay OFF.
+- Prices: pack and plan amounts derive from the provider-cost x2 pricing engine; founder price controls apply to packs. Plan prices are set by the founder at approval time (a new version), never edited in place.
