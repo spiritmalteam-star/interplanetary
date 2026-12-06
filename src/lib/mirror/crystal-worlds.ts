@@ -126,6 +126,18 @@ export const CRYSTAL_WORLDS: Record<string, CrystalWorldDef> = {
   },
 };
 
+/** THE SYSTEM — a tab-only room (no mosaic piece). One honest tool today: the existing systems transmission. The package's other four jewels stay hidden until their workflows exist. */
+export const SYSTEM_WORLD: CrystalWorldDef = {
+  id: "system",
+  title: "System",
+  kicker: "How institutions and societies work",
+  base: "#2e293b",
+  accent: "#e7cfaa",
+  dir: "system",
+  crown: { file: "crown.webp", w: 362, h: 362 },
+  jewels: [{ id: "explore", label: "Explore", art: "01-explore.webp", w: 362, h: 362 }],
+};
+
 export function worldFor(fragmentId: string | null | undefined): CrystalWorldDef | null {
   return fragmentId ? CRYSTAL_WORLDS[fragmentId] ?? null : null;
 }

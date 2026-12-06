@@ -25,7 +25,10 @@ import { ControlsShard, ScopeExit } from "./CrystalChrome";
 import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
 import { wornKit } from "@/lib/mirror/crystal-ready";
 import dynamic from "next/dynamic";
-import { worldFor } from "@/lib/mirror/crystal-worlds";
+import { worldFor, SYSTEM_WORLD } from "@/lib/mirror/crystal-worlds";
+import { CrystalWorld } from "../world/CrystalWorld";
+import { WorldHands } from "../world/WorldHands";
+import { SystemRoom } from "../SimpleMirrorRoom";
 import { HouseIndex, HOUSE_PAGES } from "./HouseIndex";
 const ReflectChamber = dynamic(() => import("../world/ReflectChamber"), { ssr: false });
 const CrystalWorldHost = dynamic(() => import("../world/CrystalWorldHost"), { ssr: false });
@@ -202,6 +205,7 @@ export default function FragmentLayer({
   const chip = "sh-shard sh-shard--tool";
   const frag = active ? FRAGMENT_BY_ID[active] : null;
   const world = frag ? worldFor(frag.id) : null;
+  const systemOpen = useMirror((s) => s.activeToolTab === "system");
   const chamber = frag?.id === "mirror-core";
   /* a piece with its own kit wears the studio instead of the old art:
      no picture over the window, no wash, no crest — only the way back */
@@ -324,6 +328,17 @@ export default function FragmentLayer({
       {/* the worn fragment — light, cut and the way back; the chat below is untouched */}
       {/* a crystal world: the rim, the jewels, the plate and the hands are one thing (its own full-viewport shell) */}
       {frag && world && <CrystalWorldHost def={world} onBack={back} controls={controls(frag.id, frag.accent)} />}
+      {!frag && systemOpen && (
+        <CrystalWorld
+          def={SYSTEM_WORLD}
+          active="explore"
+          onPick={() => {}}
+          onBack={() => { useMirror.getState().closeWorkspace(); useFragments.getState().openMosaic(); }}
+          controls={<WorldHands>{controls()}</WorldHands>}
+        >
+          <div className="cc-scroll nice-scroll" data-testid="system-room"><SystemRoom /></div>
+        </CrystalWorld>
+      )}
       {frag && chamber && <ReflectChamber onBack={back} controls={controls(frag.id, frag.accent)} />}
       {frag && !world && !chamber && (
         <>
