@@ -812,17 +812,14 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
             />
             <div className={cn("flex items-center gap-3", musicCrystal && "ax-head")}>
               {/* THE PLATE — the transmission's own disc, at rest */}
-              <div
-                aria-hidden="true"
-                className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[var(--scope-a)] to-[color-mix(in_srgb,var(--scope-b)_75%,var(--scope-a))] shadow-[0_6px_22px_-10px_color-mix(in_srgb,var(--scope-a)_90%,transparent)]"
-              >
-                {musicCrystal ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src="/crystal-world/final/music/emblem.webp" alt="" draggable={false} className="ae-emblem" />
-                ) : (
+              {!musicCrystal && (
+                <div
+                  aria-hidden="true"
+                  className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[var(--scope-a)] to-[color-mix(in_srgb,var(--scope-b)_75%,var(--scope-a))] shadow-[0_6px_22px_-10px_color-mix(in_srgb,var(--scope-a)_90%,transparent)]"
+                >
                   <Music4 className="size-5 text-[#f6f4ef]" />
-                )}
-              </div>
+                </div>
+              )}
               <div className="min-w-0 flex-1">
                 <p
                   className="mono-label truncate text-[10px] uppercase tracking-[0.22em] text-muted-foreground"
@@ -1392,19 +1389,14 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
             className="flex items-center gap-3 py-1"
             data-testid="lc-listen-empty"
           >
-            <div
-              aria-hidden="true"
-              className="flex size-11 shrink-0 items-center justify-center rounded-xl border hairline bg-[var(--glass-bg-soft)]"
-            >
-              {musicCrystal ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src="/crystal-world/final/music/emblem.webp" alt="" draggable={false} className="ae-emblem" />
-              ) : (
-                <AudioLines
-                  className="size-5 text-[var(--scope-a)] opacity-70"
-                />
-              )}
-            </div>
+            {!musicCrystal && (
+              <div
+                aria-hidden="true"
+                className="flex size-11 shrink-0 items-center justify-center rounded-xl border hairline bg-[var(--glass-bg-soft)]"
+              >
+                <AudioLines className="size-5 text-[var(--scope-a)] opacity-70" />
+              </div>
+            )}
             <div className="min-w-0 flex-1">
               <p className="mono-label text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
                 {t("The music player")}

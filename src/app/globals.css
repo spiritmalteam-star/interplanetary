@@ -8740,3 +8740,31 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 
 @media (max-width: 359px) { .pf-badges { grid-template-columns: minmax(0, 1fr); } .pf-ident { flex-direction: column; text-align: center; } .pf-head { padding: 14px 14px 2px; } }
 @media (max-width: 520px) { .pf-head { padding: 16px 16px 2px; } .pf-crystal > div.mx-auto { width: calc(100% - 28px); margin-bottom: 14px; } }
+
+/* ======================= THE PASSAGE STAGE — sign in / register / recover / verify =======================
+   One full-viewport crystalline scene on the auth artwork; the old forms sit on a quiet night plate. */
+.pa-stage[data-slot="dialog-content"] {
+  position: fixed !important; inset: 0 !important; left: 0 !important; top: 0 !important; transform: none !important;
+  width: 100vw !important; max-width: none !important; height: 100dvh !important; max-height: none !important;
+  display: flex !important; flex-direction: column; gap: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  background: #150f22 !important; color: var(--foreground); overflow: hidden; z-index: 90;
+  padding-top: env(safe-area-inset-top) !important; padding-bottom: env(safe-area-inset-bottom) !important;
+}
+.pa-scene { position: absolute; inset: 0; z-index: 0; background: var(--cw-bg-p) center / cover no-repeat; }
+.pa-scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,9,26,.55), rgba(14,9,26,.25) 38%, rgba(14,9,26,.7)); }
+@media (min-width: 600px) { .pa-scene { background-image: var(--cw-bg-t); } }
+@media (min-width: 900px) { .pa-scene { background-image: var(--cw-bg-l); } }
+@media (min-width: 1700px) and (min-aspect-ratio: 2/1) { .pa-scene { background-image: var(--cw-bg-u); } }
+.pa-head { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 8px 10px; min-height: 60px; flex: none; }
+.pa-back { width: 62px; height: 56px; padding: 0; border: 0; background: none; cursor: pointer; flex: none; transition: transform .2s; -webkit-tap-highlight-color: transparent; }
+.pa-back img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+.pa-back:hover { transform: scale(1.06); }
+.pa-back:focus-visible { outline: 2px solid #d8b571; outline-offset: 3px; border-radius: 12px; }
+.pa-title { margin: 0; flex: 1; min-width: 0; text-align: center; padding-right: 62px; font-family: var(--font-cinzel), serif; font-size: clamp(19px, 4.6vw, 28px); font-weight: 600; line-height: 1.25; letter-spacing: .04em; color: #f6eefc; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
+.pa-scroll { position: relative; z-index: 2; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; align-items: flex-start; justify-content: center; padding: 6px 14px 22px; }
+.pa-plate { width: 100%; max-width: 480px; margin: auto; padding: 16px 4px 18px; border-radius: 22px; background: linear-gradient(160deg, rgba(34,22,54,.86), rgba(20,13,34,.9)); border: 1px solid rgba(216,181,113,.38); box-shadow: 0 0 0 1px rgba(160,120,230,.22) inset, 0 24px 60px -18px rgba(0,0,0,.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 16px; line-height: 1.55; }
+.pa-sub { margin: 4px 16px 6px; text-align: center; font-size: 15px; line-height: 1.55; color: #d7c8e8; }
+.pa-plate input, .pa-plate textarea { font-size: 16px; }
+.pa-plate button { min-height: 44px; }
+@media (max-height: 460px) and (orientation: landscape) { .pa-head { min-height: 48px; } .pa-back { width: 52px; height: 46px; } .pa-plate { padding-top: 8px; } .pa-scroll { padding-top: 2px; } }
+@media (max-width: 359px) { .pa-plate { border-radius: 16px; } .pa-scroll { padding-left: 8px; padding-right: 8px; } }

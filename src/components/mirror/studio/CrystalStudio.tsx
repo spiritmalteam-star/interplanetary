@@ -249,8 +249,6 @@ export default function CrystalStudio({
           <div className="cw-scene" aria-hidden="true" />
           <div className="ae-rim" aria-hidden="true" />
           <header className="ae-head">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/crystal-world/final/music/emblem.webp" alt="" aria-hidden="true" draggable={false} />
             <h2>{t("Aether Music")}</h2>
           </header>
           <div ref={holdRoom} className="cs-room ae-room" data-testid="cs-room" style={h ? ({ "--app-h": `${h}px` } as CSSProperties) : undefined}>

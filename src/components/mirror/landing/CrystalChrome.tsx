@@ -114,23 +114,9 @@ export function ControlsShard({
   const chrome = useContext(ChromeContext);
   const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
-  const [canFull, setCanFull] = useState(false);
-  const [isFull, setIsFull] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const first = useRef<HTMLButtonElement>(null);
 
-  /* EXPAND — the room already fills the viewport; Expand asks the browser for its own full screen where one exists (never faked) */
-  useEffect(() => {
-    setCanFull(typeof document !== "undefined" && Boolean(document.fullscreenEnabled));
-    const on = () => setIsFull(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", on);
-    return () => document.removeEventListener("fullscreenchange", on);
-  }, []);
-  const toggleBrowserFull = () => {
-    glassClick(2);
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-    else void document.documentElement.requestFullscreen().catch(() => undefined);
-  };
   const flipTheme = () => {
     const root = document.documentElement;
     root.classList.add("theme-anim");
@@ -161,7 +147,7 @@ export function ControlsShard({
         data-testid="fragments-controls"
         aria-haspopup="true"
         aria-expanded={open}
-        aria-label={t("Controls — sound, full screen, crystal view")}
+        aria-label={t("Configuration")}
         onClick={() => {
           glassClick(2);
           setOpen((v) => !v);
@@ -172,13 +158,6 @@ export function ControlsShard({
         <img src={art ?? `${NAV_ART}configuration.webp`} alt="" aria-hidden="true" draggable={false} />
         <span className="sr-only">{t("Controls")}</span>
       </button>
-      {canFull && (
-        <button type="button" data-testid="fragments-expand" aria-pressed={isFull} aria-label={isFull ? t("Leave full screen") : t("Expand")} onClick={toggleBrowserFull} className="cw-config-jewel cw-expand-jewel">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${NAV_ART}expand.webp`} alt="" aria-hidden="true" draggable={false} />
-          <span className="sr-only">{isFull ? t("Leave full screen") : t("Expand")}</span>
-        </button>
-      )}
       {open && (
         <>
           <button type="button" tabIndex={-1} aria-hidden="true" className="sh-scrim" onClick={() => setOpen(false)} />

@@ -18,7 +18,7 @@ import Image from "next/image";
 import { toast } from "sonner";
 import { useMirror } from "@/lib/mirror-store";
 import { useT } from "@/lib/i18n";
-import { ModalShell } from "./ModalShell";
+import { AuthStage } from "./AuthStage";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
@@ -591,14 +591,13 @@ export function AuthModal() {
             : Boolean(email.trim()) && Boolean(password);
 
   return (
-    <ModalShell
+    <AuthStage
       open={authOpen}
       onOpenChange={(v) => {
         if (!busy) closeAuth();
       }}
       title={head.title}
       description={head.description}
-      widthClass="sm:max-w-[460px]"
     >
       <div className="relative isolate px-5 pb-6 sm:px-6">
         {/* THE LIGHT LANGUAGE AT THE DOOR — two grand seals resting in
@@ -1269,6 +1268,6 @@ export function AuthModal() {
           </>
         )}
       </div>
-    </ModalShell>
+    </AuthStage>
   );
 }
