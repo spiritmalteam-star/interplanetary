@@ -9,7 +9,7 @@ import type { LedgerRow, PaypalStore, SubRow } from "./engine";
 const D = db as unknown as Record<string, any>;
 
 export async function paypalTablesPresent(): Promise<boolean> {
-  try { await D.paypalEvent.count(); return true; } catch { return false; }
+  try { await D.paypalEvent.count(); await D.paypalPlan.count(); return true; } catch { return false; }
 }
 
 export function prismaPaypalStore(): PaypalStore {

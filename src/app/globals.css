@@ -8796,3 +8796,7 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 /* the writing stone is pale pearl art: its own words are dark ink, never the room's night-white */
 .rc-stone-title { color: #2a1b4d; text-shadow: 0 1px 0 rgb(255 255 255 / .6); }
 .rc-stone-form .rc-btn:not(.rc-btn-main) { color: #2a1b4d; background: rgb(255 255 255 / .55); border-color: rgb(80 60 140 / .35); }
+@media (max-width: 430px) {
+  .pf-tile { padding: 6px 18px 6px 50px; }
+  .pf-tile__label { font-size: 13.5px; }
+}
