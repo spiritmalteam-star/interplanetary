@@ -1,5 +1,6 @@
 "use client";
 
+import { PaypalAccountPanel } from "./PaypalAccountPanel";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -1995,6 +1996,7 @@ export function ProfilePage() {
             <div className="mt-6 border-t hairline pt-4" data-testid="profilepage-transactions">
               <TransactionsPanel />
             </div>
+            <PaypalAccountPanel />
           </>
         )}
       </div>
