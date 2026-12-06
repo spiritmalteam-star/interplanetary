@@ -1,7 +1,8 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Dialog, DialogDescription, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { worldBg } from "@/lib/mirror/crystal-worlds";
 import { useT } from "@/lib/i18n";
 
@@ -24,8 +25,8 @@ export function AuthStage({
   const t = useT();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        showCloseButton={false}
+      <DialogPortal>
+      <DialogPrimitive.Content
         data-testid="auth-stage"
         className="dark pa-stage"
         style={worldBg("auth") as CSSProperties}
@@ -44,7 +45,8 @@ export function AuthStage({
             {children}
           </div>
         </div>
-      </DialogContent>
+      </DialogPrimitive.Content>
+      </DialogPortal>
     </Dialog>
   );
 }

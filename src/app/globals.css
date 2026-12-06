@@ -8727,7 +8727,7 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 
 /* ======================= THE PASSAGE STAGE — sign in / register / recover / verify =======================
    One full-viewport crystalline scene on the auth artwork; the old forms sit on a quiet night plate. */
-.pa-stage[data-slot="dialog-content"] {
+.pa-stage {
   position: fixed !important; inset: 0 !important; left: 0 !important; top: 0 !important; transform: none !important; translate: none !important; scale: none !important;
   width: 100vw !important; max-width: none !important; height: 100dvh !important; max-height: none !important;
   display: flex !important; flex-direction: column; gap: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
