@@ -8800,3 +8800,5 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   .pf-tile { padding: 6px 18px 6px 50px; }
   .pf-tile__label { font-size: 13.5px; }
 }
+.ax-card [data-testid="ethermix-open"] { color: #f4ecff !important; background-color: rgb(20 12 44 / .55) !important; }
+.ax-card [data-testid="ethermix-open"]:hover { background-color: rgb(60 36 110 / .6) !important; }

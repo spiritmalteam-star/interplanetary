@@ -3048,7 +3048,7 @@ export function LightCodesView() {
                       onChange={(e) => setLcIntention(e.target.value)}
                       placeholder={
                         musicCrystal
-                          ? t("Describe the music you wish to hear…")
+                          ? t("Describe your music…")
                           : lcRaw
                             ? t("Just your words — the Mirror adds no style of its own.")
                             : t(mode.placeholder)
