@@ -1,0 +1,67 @@
+[
+ {
+  "w": 390,
+  "stage_text": "THE CHRONOSCOPE \u00b7 AN EXOBIOLOGICAL INSTRUMENT OF DISCOVERY\n\nCIV-0005 / 3,212\n\nLyran-Vegan Ancestral Seeders\n\nProgenitors of the Galactic Hominid Lineage\n\n25 LY\nType III (Galactic)\nCarbon-Water (Human-Kin)\n\nDRAG TO TRAVEL THE PROFILES \u00b7 TOUCH A PLATE TO OPEN ITS OWN PROFILE",
+  "chat_open": true,
+  "reply_shown": true,
+  "second_turn": true,
+  "escape_closes": true,
+  "calls": [
+   {
+    "has_record": true,
+    "id": "CIV-0005",
+    "n_history": 0
+   },
+   {
+    "has_record": true,
+    "id": "CIV-0005",
+    "n_history": 2
+   }
+  ],
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "stage_text": "THE CHRONOSCOPE \u00b7 AN EXOBIOLOGICAL INSTRUMENT OF DISCOVERY\n\n3,212 CIVILISATIONS \u00b7 8 HYPERSPACE \u00b7 8 FULLY ILLUSTRATED\n\nCIV-0001 / 3,212\n\nAlpha Centauri Apunian Hominids\n\nNearest Stellar Kin & Solar-Neighborhood Observers\n\n4 LY\nType II (Stellar)\nCarbon-Water (Human-Kin)\n\nDRAG TO TRAVEL THE PROFILES \u00b7 ",
+  "chat_open": true,
+  "reply_shown": true,
+  "second_turn": true,
+  "escape_closes": true,
+  "calls": [
+   {
+    "has_record": true,
+    "id": "CIV-0001",
+    "n_history": 0
+   },
+   {
+    "has_record": true,
+    "id": "CIV-0001",
+    "n_history": 2
+   }
+  ],
+  "triptych": true,
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "stage_text": "THE CHRONOSCOPE \u00b7 AN EXOBIOLOGICAL INSTRUMENT OF DISCOVERY\n\n3,212 CIVILISATIONS \u00b7 8 HYPERSPACE \u00b7 8 FULLY ILLUSTRATED\n\nCIV-0001 / 3,212\n\nAlpha Centauri Apunian Hominids\n\nNearest Stellar Kin & Solar-Neighborhood Observers\n\n4 LY\nType II (Stellar)\nCarbon-Water (Human-Kin)\n\nDRAG TO TRAVEL THE PROFILES \u00b7 ",
+  "chat_open": true,
+  "reply_shown": true,
+  "second_turn": true,
+  "escape_closes": true,
+  "calls": [
+   {
+    "has_record": true,
+    "id": "CIV-0001",
+    "n_history": 0
+   },
+   {
+    "has_record": true,
+    "id": "CIV-0001",
+    "n_history": 2
+   }
+  ],
+  "triptych": true,
+  "page_errors": []
+ }
+]
