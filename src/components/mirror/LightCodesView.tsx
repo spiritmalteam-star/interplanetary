@@ -1423,7 +1423,7 @@ function PlayerBar({ onLibrary, libraryOpen, deckOpen, onDeck }: { onLibrary?: (
                       {t("My transmissions")} ({history.length})
                     </button>
                   )}
-                  {onDeck && (
+                  {onDeck && !musicCrystal && (
                     <button type="button" onClick={onDeck} className="rm-pill" data-testid="lc-open-ethermix-idle">
                       {musicCrystal ? <JewelFace name="ethermix" /> : <Disc3 className="size-4" aria-hidden="true" />}
                       {t("The Ethermix set")}
@@ -2588,7 +2588,7 @@ export function LightCodesView() {
                         "inset 0 0 0 1px color-mix(in srgb, var(--scope-a) 40%, transparent), 0 0 24px -10px color-mix(in srgb, var(--scope-a) 70%, transparent)",
                     }}
                   >
-                    <Disc3 className="size-4" aria-hidden="true" />
+                    {musicCrystal ? <JewelFace name="ethermix" /> : <Disc3 className="size-4" aria-hidden="true" />}
                     {t("Open the full-screen set")}
                   </button>
                 </div>

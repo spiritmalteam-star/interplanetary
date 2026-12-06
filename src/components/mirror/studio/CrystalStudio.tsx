@@ -1,6 +1,5 @@
 "use client";
 
-import { Maximize2, Minimize2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { worldBg } from "@/lib/mirror/crystal-worlds";
 import { useT } from "@/lib/i18n";
@@ -373,18 +372,6 @@ export default function CrystalStudio({
                   {isPrimary && k && (
                     <header className="cs-wh">
                       <h2>{t(k?.name ?? "")}</h2>
-                      {tall && items.length > 1 && !kb && (
-                        <button
-                          type="button"
-                          data-testid="cs-immersive"
-                          className="cs-hand"
-                          aria-pressed={chosen === "focus"}
-                          aria-label={chosen === "focus" ? t("Show the fragments") : t("Read immersively")}
-                          onClick={() => setMode(chosen === "focus" ? "settled" : "focus")}
-                        >
-                          {chosen === "focus" ? <Minimize2 /> : <Maximize2 />}
-                        </button>
-                      )}
                     </header>
                   )}
                   {it.n === 0 ? (

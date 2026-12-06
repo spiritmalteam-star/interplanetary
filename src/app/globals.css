@@ -8774,3 +8774,5 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 .ax-nave [data-testid="lc-shelf-hand"] .ax-jewel-img { width: 30px; height: 26px; }
 .pf-session { margin-top: 10px; }
 .pf-session > div { margin-top: 0; }
+.ax-card [data-testid="ethermix-open"] { min-height: 48px; }
+.ax-card [data-testid="ethermix-open"] .ax-jewel-img { width: 34px; height: 30px; }
