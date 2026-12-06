@@ -1,0 +1,2156 @@
+[
+ {
+  "w": 320,
+  "h": 640,
+  "empty": {
+   "plate": [
+    9,
+    52,
+    304,
+    423
+   ],
+   "win": [
+    22,
+    65,
+    277,
+    395
+   ],
+   "win_over_plate_w": 0.91,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     225,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     241,
+     "none",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     261,
+     "none",
+     "10px/10px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     261,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     261,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     261,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     261,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     261,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     277,
+     "none",
+     "8px/8px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    49,
+    295,
+    225,
+    44
+   ],
+   "input_inside_win": true,
+   "input_font": "16px",
+   "input_covered_by": null,
+   "opaque_big": [
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max-w-[640px] items-end",
+     241,
+     108,
+     0,
+     "linear-gradient(rgb(28, 43, 74), rgb(28, 43, 74)), linear-gr"
+    ]
+   ],
+   "small_targets": 0,
+   "overlapping_targets": 0,
+   "small_list": [],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": []
+  },
+  "long": {
+   "plate": [
+    9,
+    52,
+    304,
+    482
+   ],
+   "win": [
+    22,
+    65,
+    277,
+    453
+   ],
+   "win_over_plate_w": 0.91,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     225,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "flex items-end gap-1.5 py-1 pl-2 pr-1 composer-she",
+     239,
+     "none",
+     "8px/4px",
+     "0.00"
+    ],
+    [
+     "div",
+     "flex min-w-0 flex-1 flex-col items-stretch",
+     239,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "footer",
+     "flex shrink-0 flex-col gap-2 border-t px-2.5 py-2 ",
+     259,
+     "none",
+     "10px/10px",
+     "0.00"
+    ],
+    [
+     "section",
+     "canopy-panel flex min-h-0 w-full max-w-[860px] fle",
+     261,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-zoomwrap pointer-events-none absolute inset-0 z",
+     261,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     261,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     261,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     261,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     261,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     261,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     277,
+     "none",
+     "8px/8px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    50,
+    392,
+    225,
+    44
+   ],
+   "input_inside_win": true,
+   "input_font": "16px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 0,
+   "overlapping_targets": 0,
+   "small_list": [],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Expanded Mirror \u2014 the constellation is on"
+   ]
+  }
+ },
+ {
+  "w": 360,
+  "h": 740,
+  "empty": {
+   "plate": [
+    9,
+    52,
+    344,
+    504
+   ],
+   "win": [
+    22,
+    66,
+    316,
+    476
+   ],
+   "win_over_plate_w": 0.92,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     264,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     280,
+     "none",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     300,
+     "none",
+     "10px/10px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     300,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     300,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     300,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     300,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     300,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     316,
+     "none",
+     "8px/8px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    49,
+    374,
+    264,
+    44
+   ],
+   "input_inside_win": true,
+   "input_font": "16px",
+   "input_covered_by": null,
+   "opaque_big": [
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max-w-[640px] items-end",
+     280,
+     108,
+     0,
+     "linear-gradient(rgb(28, 43, 74), rgb(28, 43, 74)), linear-gr"
+    ]
+   ],
+   "small_targets": 0,
+   "overlapping_targets": 0,
+   "small_list": [],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": []
+  },
+  "long": {
+   "plate": [
+    9,
+    52,
+    344,
+    571
+   ],
+   "win": [
+    22,
+    66,
+    316,
+    542
+   ],
+   "win_over_plate_w": 0.92,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     264,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "flex items-end gap-1.5 py-1 pl-2 pr-1 composer-she",
+     278,
+     "none",
+     "8px/4px",
+     "0.00"
+    ],
+    [
+     "div",
+     "flex min-w-0 flex-1 flex-col items-stretch",
+     278,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "footer",
+     "flex shrink-0 flex-col gap-2 border-t px-2.5 py-2 ",
+     298,
+     "none",
+     "10px/10px",
+     "0.00"
+    ],
+    [
+     "section",
+     "canopy-panel flex min-h-0 w-full max-w-[860px] fle",
+     300,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-zoomwrap pointer-events-none absolute inset-0 z",
+     300,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     300,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     300,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     300,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     300,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     300,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     316,
+     "none",
+     "8px/8px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    50,
+    479,
+    264,
+    44
+   ],
+   "input_inside_win": true,
+   "input_font": "16px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 0,
+   "overlapping_targets": 0,
+   "small_list": [],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Expanded Mirror \u2014 the constellation is on"
+   ]
+  }
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "empty": {
+   "plate": [
+    9,
+    52,
+    374,
+    594
+   ],
+   "win": [
+    23,
+    67,
+    344,
+    563
+   ],
+   "win_over_plate_w": 0.92,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     290,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     306,
+     "none",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     326,
+     "none",
+     "10px/10px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     326,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     326,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     326,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     326,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     326,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     344,
+     "none",
+     "9px/9px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    51,
+    459,
+    290,
+    44
+   ],
+   "input_inside_win": true,
+   "input_font": "16px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 0,
+   "overlapping_targets": 0,
+   "small_list": [],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": []
+  },
+  "long": {
+   "plate": [
+    9,
+    52,
+    374,
+    666
+   ],
+   "win": [
+    23,
+    67,
+    344,
+    635
+   ],
+   "win_over_plate_w": 0.92,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     290,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "flex items-end gap-1.5 py-1 pl-2 pr-1 composer-she",
+     304,
+     "none",
+     "8px/4px",
+     "0.00"
+    ],
+    [
+     "div",
+     "flex min-w-0 flex-1 flex-col items-stretch",
+     304,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "footer",
+     "flex shrink-0 flex-col gap-2 border-t px-2.5 py-2 ",
+     324,
+     "none",
+     "10px/10px",
+     "0.00"
+    ],
+    [
+     "section",
+     "canopy-panel flex min-h-0 w-full max-w-[860px] fle",
+     326,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-zoomwrap pointer-events-none absolute inset-0 z",
+     326,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     326,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     326,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     326,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     326,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     326,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     344,
+     "none",
+     "9px/9px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    52,
+    570,
+    290,
+    44
+   ],
+   "input_inside_win": true,
+   "input_font": "16px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 0,
+   "overlapping_targets": 0,
+   "small_list": [],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Expanded Mirror \u2014 the constellation is on"
+   ]
+  }
+ },
+ {
+  "w": 430,
+  "h": 932,
+  "empty": {
+   "plate": [
+    9,
+    52,
+    414,
+    664
+   ],
+   "win": [
+    25,
+    69,
+    380,
+    629
+   ],
+   "win_over_plate_w": 0.92,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     324,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     340,
+     "none",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     360,
+     "none",
+     "10px/10px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     360,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     360,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     360,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     360,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     360,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     380,
+     "none",
+     "10px/10px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    54,
+    540,
+    324,
+    44
+   ],
+   "input_inside_win": true,
+   "input_font": "16px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 0,
+   "overlapping_targets": 0,
+   "small_list": [],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": []
+  },
+  "long": {
+   "plate": [
+    9,
+    52,
+    414,
+    743
+   ],
+   "win": [
+    25,
+    69,
+    380,
+    708
+   ],
+   "win_over_plate_w": 0.92,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     324,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "flex items-end gap-1.5 py-1 pl-2 pr-1 composer-she",
+     338,
+     "none",
+     "8px/4px",
+     "0.00"
+    ],
+    [
+     "div",
+     "flex min-w-0 flex-1 flex-col items-stretch",
+     338,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "footer",
+     "flex shrink-0 flex-col gap-2 border-t px-2.5 py-2 ",
+     358,
+     "none",
+     "10px/10px",
+     "0.00"
+    ],
+    [
+     "section",
+     "canopy-panel flex min-h-0 w-full max-w-[860px] fle",
+     360,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-zoomwrap pointer-events-none absolute inset-0 z",
+     360,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     360,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     360,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     360,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     360,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     360,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     380,
+     "none",
+     "10px/10px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    55,
+    642,
+    324,
+    44
+   ],
+   "input_inside_win": true,
+   "input_font": "16px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 0,
+   "overlapping_targets": 0,
+   "small_list": [],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Expanded Mirror \u2014 the constellation is on"
+   ]
+  }
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "empty": {
+   "plate": [
+    9,
+    52,
+    752,
+    599
+   ],
+   "win": [
+    38,
+    82,
+    691,
+    536
+   ],
+   "win_over_plate_w": 0.92,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     467,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     633,
+     "none",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     657,
+     "none",
+     "12px/12px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     691,
+     "none",
+     "17px/17px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    176,
+    502,
+    467,
+    44
+   ],
+   "input_inside_win": true,
+   "input_font": "14.5px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 0,
+   "overlapping_targets": 0,
+   "small_list": [],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": []
+  },
+  "long": {
+   "plate": [
+    9,
+    52,
+    752,
+    742
+   ],
+   "win": [
+    38,
+    82,
+    691,
+    679
+   ],
+   "win_over_plate_w": 0.92,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     493,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "flex items-end gap-1.5 py-1 pl-2 pr-1 composer-she",
+     607,
+     "none",
+     "8px/4px",
+     "0.00"
+    ],
+    [
+     "div",
+     "flex min-w-0 flex-1 flex-col items-stretch",
+     607,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "footer",
+     "flex shrink-0 flex-col gap-2 border-t px-2.5 py-2 ",
+     655,
+     "none",
+     "24px/24px",
+     "0.00"
+    ],
+    [
+     "section",
+     "canopy-panel flex min-h-0 w-full max-w-[860px] fle",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-zoomwrap pointer-events-none absolute inset-0 z",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     691,
+     "none",
+     "17px/17px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    139,
+    673,
+    493,
+    44
+   ],
+   "input_inside_win": true,
+   "input_font": "14.5px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 0,
+   "overlapping_targets": 0,
+   "small_list": [],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Expanded Mirror \u2014 the constellation is on"
+   ]
+  }
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "empty": {
+   "plate": [
+    229,
+    59,
+    569,
+    695
+   ],
+   "win": [
+    251,
+    82,
+    523,
+    647
+   ],
+   "win_over_plate_w": 0.92,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     331,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     473,
+     "none",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     497,
+     "none",
+     "12px/12px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     497,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     497,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     497,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     497,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     497,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     523,
+     "none",
+     "13px/13px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    361,
+    634,
+    331,
+    30
+   ],
+   "input_inside_win": true,
+   "input_font": "14.5px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 21,
+   "overlapping_targets": 0,
+   "small_list": [
+    "Profile 28x28",
+    "English \u2014 Choose the language of everything 100x28",
+    "Toggle between deep space and daylight laboratory 28x28",
+    "About Us 28x28",
+    "BUTTON 37x32",
+    "BUTTON 37x32",
+    "BUTTON 39x32",
+    "BUTTON 39x32",
+    "BUTTON 29x32",
+    "BUTTON 29x32",
+    "BUTTON 30x32",
+    "BUTTON 29x32"
+   ],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": []
+  },
+  "long": {
+   "plate": [
+    137,
+    55,
+    752,
+    702
+   ],
+   "win": [
+    166,
+    85,
+    691,
+    639
+   ],
+   "win_over_plate_w": 0.92,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     509,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "flex items-end gap-1.5 py-1 pl-2 pr-1 composer-she",
+     607,
+     "none",
+     "8px/4px",
+     "0.00"
+    ],
+    [
+     "div",
+     "flex min-w-0 flex-1 flex-col items-stretch",
+     607,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "footer",
+     "flex shrink-0 flex-col gap-2 border-t px-2.5 py-2 ",
+     655,
+     "none",
+     "24px/24px",
+     "0.00"
+    ],
+    [
+     "section",
+     "canopy-panel flex min-h-0 w-full max-w-[860px] fle",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-zoomwrap pointer-events-none absolute inset-0 z",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     657,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     691,
+     "none",
+     "17px/17px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    251,
+    652,
+    509,
+    30
+   ],
+   "input_inside_win": true,
+   "input_font": "14.5px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 10,
+   "overlapping_targets": 0,
+   "small_list": [
+    "Profile 28x28",
+    "English \u2014 Choose the language of everything 100x28",
+    "Toggle between deep space and daylight laboratory 28x28",
+    "About Us 28x28",
+    "Expanded Mirror \u2014 the constellation is on 28x28",
+    "Clear the chat 28x28",
+    "Let the narrator speak 28x28",
+    "Conversation history 28x28",
+    "Open the direct mirror connection 28x28",
+    "realm-tree-zoom-reply 509x30"
+   ],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Expanded Mirror \u2014 the constellation is on"
+   ]
+  }
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "empty": {
+   "plate": [
+    320,
+    61,
+    802,
+    823
+   ],
+   "win": [
+    351,
+    93,
+    737,
+    755
+   ],
+   "win_over_plate_w": 0.92,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     535,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     677,
+     "none",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     701,
+     "none",
+     "12px/12px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     701,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     701,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     701,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     701,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     701,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     737,
+     "none",
+     "18px/18px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    466,
+    750,
+    535,
+    30
+   ],
+   "input_inside_win": true,
+   "input_font": "14.5px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 22,
+   "overlapping_targets": 0,
+   "small_list": [
+    "Profile 28x28",
+    "English \u2014 Choose the language of everything 100x28",
+    "Toggle between deep space and daylight laboratory 28x28",
+    "About Us 28x28",
+    "BUTTON 37x32",
+    "BUTTON 37x32",
+    "BUTTON 39x32",
+    "BUTTON 39x32",
+    "BUTTON 29x32",
+    "BUTTON 29x32",
+    "BUTTON 30x32",
+    "BUTTON 29x32"
+   ],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": []
+  },
+  "long": {
+   "plate": [
+    191,
+    56,
+    1060,
+    831
+   ],
+   "win": [
+    225,
+    92,
+    988,
+    757
+   ],
+   "win_over_plate_w": 0.93,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     790,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "flex items-end gap-1.5 py-1 pl-2 pr-1 composer-she",
+     888,
+     "none",
+     "8px/4px",
+     "0.00"
+    ],
+    [
+     "div",
+     "flex min-w-0 flex-1 flex-col items-stretch",
+     888,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "footer",
+     "flex shrink-0 flex-col gap-2 border-t px-2.5 py-2 ",
+     936,
+     "none",
+     "24px/24px",
+     "0.00"
+    ],
+    [
+     "section",
+     "canopy-panel flex min-h-0 w-full max-w-[860px] fle",
+     938,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-zoomwrap pointer-events-none absolute inset-0 z",
+     938,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     938,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     938,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     938,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     938,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     938,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     988,
+     "none",
+     "25px/25px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    318,
+    772,
+    790,
+    30
+   ],
+   "input_inside_win": true,
+   "input_font": "14.5px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 10,
+   "overlapping_targets": 0,
+   "small_list": [
+    "Profile 28x28",
+    "English \u2014 Choose the language of everything 100x28",
+    "Toggle between deep space and daylight laboratory 28x28",
+    "About Us 28x28",
+    "Expanded Mirror \u2014 the constellation is on 28x28",
+    "Clear the chat 28x28",
+    "Let the narrator speak 28x28",
+    "Conversation history 28x28",
+    "Open the direct mirror connection 28x28",
+    "realm-tree-zoom-reply 790x30"
+   ],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Expanded Mirror \u2014 the constellation is on"
+   ]
+  }
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "empty": {
+   "plate": [
+    426,
+    63,
+    1071,
+    997
+   ],
+   "win": [
+    460,
+    99,
+    999,
+    923
+   ],
+   "win_over_plate_w": 0.93,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     783,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "composer-shell pointer-events-auto flex w-full max",
+     925,
+     "none",
+     "8px/6px",
+     "0.00"
+    ],
+    [
+     "div",
+     "pointer-events-none absolute inset-x-0 bottom-0 z-",
+     949,
+     "none",
+     "12px/12px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     949,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     949,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     949,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     949,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     949,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     999,
+     "none",
+     "25px/25px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    582,
+    918,
+    783,
+    30
+   ],
+   "input_inside_win": true,
+   "input_font": "14.5px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 22,
+   "overlapping_targets": 0,
+   "small_list": [
+    "Profile 28x28",
+    "English \u2014 Choose the language of everything 100x28",
+    "Toggle between deep space and daylight laboratory 28x28",
+    "About Us 28x28",
+    "BUTTON 37x32",
+    "BUTTON 37x32",
+    "BUTTON 39x32",
+    "BUTTON 39x32",
+    "BUTTON 29x32",
+    "BUTTON 29x32",
+    "BUTTON 30x32",
+    "BUTTON 29x32"
+   ],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": []
+  },
+  "long": {
+   "plate": [
+    254,
+    58,
+    1415,
+    1007
+   ],
+   "win": [
+    288,
+    94,
+    1344,
+    934
+   ],
+   "win_over_plate_w": 0.95,
+   "input_chain": [
+    [
+     "textarea",
+     "composer-field nice-scroll block min-w-0 flex-1 re",
+     1128,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "form",
+     "flex items-end gap-1.5 py-1 pl-2 pr-1 composer-she",
+     1226,
+     "none",
+     "8px/4px",
+     "0.00"
+    ],
+    [
+     "div",
+     "flex min-w-0 flex-1 flex-col items-stretch",
+     1226,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "footer",
+     "flex shrink-0 flex-col gap-2 border-t px-2.5 py-2 ",
+     1274,
+     "none",
+     "24px/24px",
+     "0.00"
+    ],
+    [
+     "section",
+     "canopy-panel flex min-h-0 w-full max-w-[860px] fle",
+     1276,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-zoomwrap pointer-events-none absolute inset-0 z",
+     1276,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative min-h-0 flex-1",
+     1276,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "realm-crystal absolute inset-0 z-20 flex min-h-0 f",
+     1276,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "contents",
+     0,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "relative h-[var(--app-h,var(--vh-safe))] overflow-",
+     1276,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "paper-grain relative h-[var(--app-h,var(--vh-safe)",
+     1276,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-room",
+     1276,
+     "none",
+     "0px/0px",
+     "0.00"
+    ],
+    [
+     "div",
+     "cs-win",
+     1344,
+     "none",
+     "34px/34px",
+     "0.34"
+    ]
+   ],
+   "input_rect": [
+    390,
+    945,
+    1128,
+    30
+   ],
+   "input_inside_win": true,
+   "input_font": "14.5px",
+   "input_covered_by": null,
+   "opaque_big": [],
+   "small_targets": 10,
+   "overlapping_targets": 0,
+   "small_list": [
+    "Profile 28x28",
+    "English \u2014 Choose the language of everything 100x28",
+    "Toggle between deep space and daylight laboratory 28x28",
+    "About Us 28x28",
+    "Expanded Mirror \u2014 the constellation is on 28x28",
+    "Clear the chat 28x28",
+    "Let the narrator speak 28x28",
+    "Conversation history 28x28",
+    "Open the direct mirror connection 28x28",
+    "realm-tree-zoom-reply 1128x30"
+   ],
+   "clipped_h": 0,
+   "hscroll_doc": false,
+   "scroller_ok": true,
+   "expansion_controls": [
+    "Expanded Mirror \u2014 the constellation is on"
+   ]
+  }
+ }
+]
