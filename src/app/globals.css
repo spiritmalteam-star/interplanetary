@@ -8773,3 +8773,8 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
 .ax-cost { margin: 6px 4px 0; font-size: 14px; line-height: 1.45; color: var(--mg-ink-soft, #d9cfe8); text-align: center; }
 .ax-cost b { color: var(--mg-ink, #f3ecf8); font-weight: 600; }
 .ax-cost-short { color: #f2b8a1; }
+
+/* a world's title stands on its own small night plate, so it reads on every scene (HealX, EvolveMed and ParticleX are pale) */
+.cw-title-words { padding: 5px 16px 6px; border-radius: 14px; background: rgba(18, 12, 36, .64); border: 1px solid rgba(216, 181, 113, .38); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); text-align: center; }
+.cw-title-words h1 { color: #f6eefc; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+.cw-title-words p { color: rgba(236, 224, 250, .8); }
