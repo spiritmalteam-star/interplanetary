@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { paypalConfig, membershipsOpen, purchasesOpen } from "@/lib/server/payments/paypal/config";
-import { paypalTablesPresent, prismaPlanStore } from "@/lib/server/payments/paypal/prisma-store";
+import { paypalPlansPresent, prismaPlanStore } from "@/lib/server/payments/paypal/prisma-store";
 import { publicOffers } from "@/lib/server/payments/paypal/plans";
 
 /* GET — what the Purse may show about PayPal memberships: whether each door is open, and the plans with their consent terms.
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const cfg = paypalConfig();
-  const tables = await paypalTablesPresent();
+  const tables = await paypalPlansPresent();
   return NextResponse.json(
     {
       mode: cfg.mode,

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/server/admin";
 import { paypalConfig, paypalStatus } from "@/lib/server/payments/paypal/config";
 import { PaypalClient } from "@/lib/server/payments/paypal/client";
-import { paypalTablesPresent, prismaPlanStore } from "@/lib/server/payments/paypal/prisma-store";
+import { paypalPlansPresent, prismaPlanStore } from "@/lib/server/payments/paypal/prisma-store";
 import { approvePlan, provisionPlan } from "@/lib/server/payments/paypal/plans";
 import { getSessionUser } from "@/lib/server/access";
 import { PROPOSED_PLANS } from "@/lib/server/payments/paypal/subscriptions";
@@ -20,9 +20,9 @@ export async function GET(req: NextRequest) {
   const connection = test ? (cfg.clientId && cfg.clientSecret ? await new PaypalClient(cfg).testConnection() : { ok: false, error: "credentials missing" }) : null;
   return NextResponse.json({
     status: paypalStatus(cfg),
-    tablesInstalled: await paypalTablesPresent(),
+    tablesInstalled: await paypalPlansPresent(),
     plans: PROPOSED_PLANS.map((p) => ({ ...p, note: "proposal — not sellable until approved" })),
-    approved: (await paypalTablesPresent()) ? await prismaPlanStore().list().catch(() => []) : [],
+    approved: (await paypalPlansPresent()) ? await prismaPlanStore().list().catch(() => []) : [],
     connection,
     webhookUrl: "/api/webhooks/paypal",
   }, { headers: H });
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
    provisions it with PayPal. Approval creates a NEW immutable version; it never edits an agreed one. Neither opens sales: that needs the memberships switch. */
 export async function POST(req: NextRequest) {
   if (!(await isAdminRequest(req))) return NextResponse.json({ error: "Not found" }, { status: 404, headers: H });
-  if (!(await paypalTablesPresent())) return NextResponse.json({ error: "The PayPal tables are not installed yet." }, { status: 409, headers: H });
+  if (!(await paypalPlansPresent())) return NextResponse.json({ error: "The PayPal tables are not installed yet." }, { status: 409, headers: H });
   const body = (await req.json().catch(() => null)) as { action?: string; key?: string; version?: number; priceMinor?: number; creditsPerPeriod?: number } | null;
   if (!body || typeof body.key !== "string") return NextResponse.json({ error: "Bad request." }, { status: 400, headers: H });
   const actor = (await getSessionUser(req))?.email ?? "founder";

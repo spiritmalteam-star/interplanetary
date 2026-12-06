@@ -9,6 +9,11 @@ import type { LedgerRow, PaypalStore, SubRow } from "./engine";
 const D = db as unknown as Record<string, any>;
 
 export async function paypalTablesPresent(): Promise<boolean> {
+  try { await D.paypalEvent.count(); return true; } catch { return false; }
+}
+
+/** the plan table is a separate additive migration: plan routes need it, the webhook/refund/cancel paths must not */
+export async function paypalPlansPresent(): Promise<boolean> {
   try { await D.paypalEvent.count(); await D.paypalPlan.count(); return true; } catch { return false; }
 }
 
