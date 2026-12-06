@@ -1,0 +1,307 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "errors": {
+   "play": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ethermix-open\\\"]\")\n    - locator resolved to <button type=\"button\" data-testid=\"ethermix-open\" class=\"btn-chip h-9 shrink-0 px-4 text-[12.5px]\">\u2026</button>"
+  },
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [],
+  "composition": null,
+  "composition_targets": [
+   "lc-surprise:38x44"
+  ],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "idea_calls": 1,
+  "generate_calls": 1,
+  "weaving": null,
+  "weaving_targets": [
+   "lc-surprise:38x44"
+  ],
+  "weaving_hscroll": false,
+  "weaving_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [
+   "lc-ask-again:64x22",
+   "lc-surprise:38x44"
+  ],
+  "library_hscroll": false,
+  "library_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "ethermix_hand": "card",
+  "ethermix_hand_h": [
+   0,
+   0
+  ],
+  "engine_calls": {
+   "generate": 1,
+   "idea": 1,
+   "audio": 0
+  },
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "errors": {
+   "play": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ethermix-open\\\"]\")\n    - locator resolved to <button type=\"button\" data-testid=\"ethermix-open\" class=\"btn-chip h-9 shrink-0 px-4 text-[12.5px]\">\u2026</button>"
+  },
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [],
+  "composition": null,
+  "composition_targets": [],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "idea_calls": 1,
+  "generate_calls": 1,
+  "weaving": null,
+  "weaving_targets": [],
+  "weaving_hscroll": false,
+  "weaving_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [
+   "lc-ask-again:64x22"
+  ],
+  "library_hscroll": false,
+  "library_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "ethermix_hand": "card",
+  "ethermix_hand_h": [
+   0,
+   0
+  ],
+  "engine_calls": {
+   "generate": 1,
+   "idea": 1,
+   "audio": 0
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1100,
+  "h": 700,
+  "errors": {
+   "play": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Page.click: Element is not visible\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ethermix-open\\\"]\")\n    - locator resolved to <button type=\"button\" data-testid=\"ethermix-open\" class=\"btn-chip h-9 shrink-0 px-4 text-[12.5px]\">\u2026</button>\n"
+  },
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [],
+  "composition": null,
+  "composition_targets": [],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "idea_calls": 1,
+  "generate_calls": 1,
+  "weaving": null,
+  "weaving_targets": [],
+  "weaving_hscroll": false,
+  "weaving_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [
+   "lc-ask-again:64x22"
+  ],
+  "library_hscroll": false,
+  "library_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "ethermix_hand": "card",
+  "ethermix_hand_h": [
+   0,
+   0
+  ],
+  "engine_calls": {
+   "generate": 1,
+   "idea": 1,
+   "audio": 0
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "errors": {
+   "play": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Page.click: Element is not visible\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ethermix-open\\\"]\")\n    - locator resolved to <button type=\"button\" data-testid=\"ethermix-open\" class=\"btn-chip h-9 shrink-0 px-4 text-[12.5px]\">\u2026</button>\n"
+  },
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [],
+  "composition": null,
+  "composition_targets": [],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "idea_calls": 1,
+  "generate_calls": 1,
+  "weaving": null,
+  "weaving_targets": [],
+  "weaving_hscroll": false,
+  "weaving_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [
+   "lc-ask-again:64x22"
+  ],
+  "library_hscroll": false,
+  "library_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "ethermix_hand": "card",
+  "ethermix_hand_h": [
+   0,
+   0
+  ],
+  "engine_calls": {
+   "generate": 1,
+   "idea": 1,
+   "audio": 0
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "errors": {
+   "play": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Page.click: Element is not visible\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ethermix-open\\\"]\")\n    - locator resolved to <button type=\"button\" data-testid=\"ethermix-open\" class=\"btn-chip h-9 shrink-0 px-4 text-[12.5px]\">\u2026</button>\n"
+  },
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [],
+  "composition": null,
+  "composition_targets": [],
+  "composition_hscroll": false,
+  "composition_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "idea_calls": 1,
+  "generate_calls": 1,
+  "weaving": null,
+  "weaving_targets": [],
+  "weaving_hscroll": false,
+  "weaving_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 0
+  },
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [
+   "lc-ask-again:64x22"
+  ],
+  "library_hscroll": false,
+  "library_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 3,
+   "roundedXlBorders": 1
+  },
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "ethermix_hand": "card",
+  "ethermix_hand_h": [
+   0,
+   0
+  ],
+  "engine_calls": {
+   "generate": 1,
+   "idea": 1,
+   "audio": 0
+  },
+  "page_errors": []
+ }
+]
