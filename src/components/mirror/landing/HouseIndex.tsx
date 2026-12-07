@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Compass, UserRound, X } from "lucide-react";
 import { useMirror } from "@/lib/mirror-store";
 import { useT } from "@/lib/i18n";
-import { SITE } from "@/lib/seo";
 import { glassClick } from "@/lib/mirror/glass-audio";
 
 /* THE HOUSE INDEX — the Mirror is the door now, so the house's ordinary
@@ -35,12 +34,14 @@ export const HOUSE_PAGES: { href: string; label: string }[] = [
   { href: "/contact", label: "Contact" },
 ];
 
-/** what a reader or a crawler finds first: who this is, and where everything lives */
+/** what a reader or a crawler finds first: who this is, and where everything lives.
+    THE HERO WEARS HER OWN NAME — the official SEO sentence lives in the
+    metadata alone; the page's own heading is the entity's name. */
 export function HouseSemantic() {
   return (
     <div className="sr-only" data-testid="house-semantic">
-      <h1>ReflectMe — The Mirror of Coherence Intelligence</h1>
-      <p>{SITE.description}</p>
+      <h1>The Mirror Entity</h1>
+      <p>A living mirror for reflection, creativity, and a shifting Earth.</p>
       <nav aria-label="ReflectMe — the house">
         <ul>
           <li><Link href="/about">About</Link></li>

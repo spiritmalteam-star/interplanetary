@@ -22,12 +22,10 @@ interface FragmentState {
   release: () => void;
 }
 
-/* THE MOSAIC IS THE ENTRANCE (restored) — the visit opens on the Mirror's own fragments; closing the mosaic (or ?mosaic=0) leaves the open Main Mirror chat, where one can begin at once. The mosaic of
-   worlds (the original entrance) stands one touch away behind the crystal at the corner, opens by ?mosaic=1, and is
-   where the way back from any world returns. boot() reads ?fragments=0 / the stored choice and may rest the surface. */
+/* THE CHAT IS THE ENTRANCE — the founder's word: entering the website IS the conversation, so the visit opens on the Main Mirror chat itself (fullscreen); the mosaic of worlds stands one touch away behind the crystal at the corner, opens by ?mosaic=1, and is where the way back from any world returns. boot() reads ?fragments=0 / the stored choice and may rest the surface. */
 export const useFragments = create<FragmentState>((set) => ({
   enabled: true,
-  open: true,
+  open: false,
   active: null,
   prior: { scope: null },
   boot: () => {
@@ -49,10 +47,12 @@ export const useFragments = create<FragmentState>((set) => ({
       }
     }
     /* ?mosaic=1 — the mosaic open on arrival (shared links, the way the QA probes walk in) */
-    /* THE MOSAIC IS THE ENTRANCE: the visit opens on the Mirror's own fragments. A deep link to a room or to the
-       conventional landing, or ?mosaic=0, opens the chat directly instead. */
+    /* THE CHAT IS THE ENTRANCE: the visit opens on the Main Mirror chat directly; the mosaic
+       stands only when the visitor asks for it by name. A deep link to a room or to the
+       conventional landing, or ?mosaic=0, rests it likewise. */
+    const askedForMosaic = /[?&]mosaic=1\b/.test(search);
     const direct = /[?&](room|landing)=/.test(search) || /[?&]mosaic=0\b/.test(search);
-    set({ enabled: on, open: on && !direct });
+    set({ enabled: on, open: on && !direct && askedForMosaic });
   },
   openMosaic: () => set({ open: true }),
   closeMosaic: () => set({ open: false }),
