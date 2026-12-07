@@ -450,6 +450,16 @@ export default function GuideView({
               >
                 {t("Before you step in")}
               </p>
+              {/* THE STANDING FRAME — the house's honesty law rides with
+                  every guide: the telling is held as a telling */}
+              <p
+                className="mono-label mt-4 text-[10px] uppercase tracking-[0.18em]"
+                style={{ color: `color-mix(in srgb, ${guide.crystalB} 72%, ${GOLD})` }}
+              >
+                {t(
+                  "The house's telling — imagination, orientation and reflection, never established fact. Weigh everything here with your own judgment."
+                )}
+              </p>
               <p className="mt-3 font-[family-name:var(--font-literata)] text-[16px] italic leading-[1.85] text-[#5f5033]">
                 {guide.mirrorOpening}
               </p>

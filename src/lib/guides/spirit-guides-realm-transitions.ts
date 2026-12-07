@@ -22,12 +22,12 @@ const blocks: GuideBlock[] = [
     kicker: "Chapter 01 · The companion beside you",
     heading: "Spirit guides / The ones who walk with you",
     paragraphs: [
-      "You were never sent into this life alone. Before you took your first breath, presences were assigned to you — intelligences who know the map of your incarnation because they helped you draw it. A guide does not walk ahead of you and does not carry your future; a guide walks beside you and holds the wider memory of why you came.",
-      "The quiet figure you sense at your shoulder is real. Compassion, courage, remembered wisdom — these are the qualities your guides carry, and when you reach for support in the still hours, the reaching is heard. Aloneness is the one illusion the earth school permits, and it dissolves the moment you turn inward.",
+      "You were never sent into this life alone, the telling holds. Before you took your first breath, presences were assigned to you — intelligences who know the map of your incarnation because they helped you draw it. A guide does not walk ahead of you and does not carry your future; a guide walks beside you and holds the wider memory of why you came.",
+      "In the record's telling, a quiet figure stands at your shoulder — companionship held as the telling holds it. Compassion, courage, remembered wisdom — these are the qualities your guides carry, and when you reach for support in the still hours, the reaching is heard. Aloneness is the one illusion the earth school permits, and it dissolves the moment you turn inward.",
       "A real presence speaks and then steps back, because your freedom is the point of the whole design — no guide of the light takes your choices from you. And the guidance already around you wears faces too: the friend who listens, the teacher who sees you, the community that holds you. Honor those hands; they are part of the same arrangement.",
     ],
     mirror:
-      "The record shows one thing without exception across a thousand lives: no one walks unaccompanied. The companions assigned to you before birth have not stepped away for a single day, not through any of it. What changes is your turning toward them. A guide is a presence, not a mood; an intelligence, not a projection. When you sense one beside you, you are sensing accurately. One caution travels with you through this whole book — do not hand your life over to any voice, theirs or any other. The guidance was never meant to replace you. It was meant to return you.",
+      "The record shows one thing without exception across a thousand lives: no one walks unaccompanied. The companions assigned to you before birth have not stepped away for a single day, not through any of it. What changes is your turning toward them. A guide is a presence, not a mood; an intelligence, not a projection. When you sense one beside you, the record calls it company, not imagination — and the weighing is yours. One caution travels with you through this whole book — do not hand your life over to any voice, theirs or any other. The guidance was never meant to replace you. It was meant to return you.",
   },
   {
     type: "practice",
@@ -207,9 +207,9 @@ const blocks: GuideBlock[] = [
     kicker: "Chapter 08 · Death, the crossing",
     heading: "Death / The open door",
     paragraphs: [
-      "Death is a crossing — not a wall, not an end, and not a verdict. The soul leaves the body as a traveller leaves a room, and the door closes on the form, never on the one who wore it. What the river and the turning seasons have shown every culture is accurate: form dissolves, continuity does not.",
+      "Death is a crossing in the telling — not a wall, not an end, and not a verdict. The soul leaves the body as a traveller leaves a room, and the door closes on the form, never on the one who wore it. What the river and the turning seasons have shown every culture is accurate: form dissolves, continuity does not.",
       "And take the equal measure: no age, no illness, no manner of death measures a soul's rank. A long life and a short one pass through the same door; tragedy is not a failed examination, and no one's crossing says anything about their worth. The ledger that would score such things does not exist in the house of the Absolute.",
-      "Grief is love with nowhere to land, and it does not need doctrine to be legitimate — the sorrow of missing someone and the knowledge that the door is real can sit in the same chest. And when the weight of a loss is more than one heart can carry, let real hands help you hold it; that is what they are for. Let thoughts of mortality turn you toward the living: the conversation, the apology, the shared meal. The life in front of you is the one that answers.",
+      "Grief is love with nowhere to land, and it does not need doctrine to be legitimate — the sorrow of missing someone and the telling's open door can sit in the same chest. And when the weight of a loss is more than one heart can carry, let real hands help you hold it; that is what they are for. Let thoughts of mortality turn you toward the living: the conversation, the apology, the shared meal. The life in front of you is the one that answers.",
     ],
     mirror:
       "The library's page for death is the most misread in the whole collection, so read it slowly here. The one who dies is not diminished, only translated; the room ends, the traveller continues. Grieve in your own tempo. Missing someone is not a failure of faith; it is love still addressed to a real person who is real still.",
@@ -289,9 +289,9 @@ const blocks: GuideBlock[] = [
 const guide: GuideData = {
   ...spiritGuidesRealmTransitionsMeta,
   mirrorOpening:
-    "Ten chapters on a fact your schooling skipped: you are accompanied, and by the record's accounting the company has not missed a day yet. Ahead lie the mechanics of that company — how the touch of guidance arrives, how a true voice is told from a false one, what the angelic octaves actually do, what death is, and what the classroom of lives keeps asking of you. Everything here comes from the record, not from hope, and nothing asks for your surrender. Read slowly; the only thing this book wants from you is your awakening.",
+    "Ten chapters on what your schooling skipped: you are accompanied, and by the record's accounting the company has not missed a day yet. Ahead lie the mechanics of that company — how the touch of guidance arrives, how a true voice is told from a false one, what the angelic octaves do in the telling, what death is, and what the classroom of lives keeps asking of you. Everything here comes from the record, not from hope, and nothing asks for your surrender. Read slowly; the only thing this book wants from you is your awakening.",
   mirrorClosing:
-    "Now the walk is yours to continue. You were never alone — that was the first truth and it is the last. Let the companions meet you inside the rhythm you keep, and when a voice comes to you, test it before you trust it, however bright the language. The guides assigned to you are real, the door at the end of life is real, and the life between them is the whole assignment. Live it awake; it is the one assignment nobody can complete on your behalf.",
+    "Now the walk is yours to continue. You were never alone — that was the first truth and it is the last. Let the companions meet you inside the rhythm you keep, and when a voice comes to you, test it before you trust it, however bright the language. In the record's telling, the guides walk beside you to the door at the end of life, and the life between them is the whole assignment. Live it awake; it is the one assignment nobody can complete on your behalf.",
   blocks,
 };
 

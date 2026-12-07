@@ -249,7 +249,7 @@ const blocks: GuideBlock[] = [
 const guide: GuideData = {
   ...gaiaTerraLivingWorldMeta,
   mirrorOpening:
-    "No metaphors to unwind, one premise to sit with: the ground you stand on is alive. This guide walks her body with you — fire, crust, breath, water, tissue — and ends with your job description, sized to a single human life. Begin with the water in your glass and follow it home.",
+    "One premise to sit with, held as a telling and never a verdict: the ground you stand on, alive. This guide walks her body with you — fire, crust, breath, water, tissue — and ends with your job description, sized to a single human life. Begin with the water in your glass and follow it home.",
   mirrorClosing:
     "The walk ends on the ground it began on — her ground. You are held by a being who breathes your weather, circulates your water, and shifts her body on schedules no prayer will move; and you are free inside that holding, tasked with tending your own reach of her. She will keep breathing either way; the question is what company you will be while she does.",
   blocks,

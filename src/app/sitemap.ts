@@ -3,9 +3,8 @@ import { SITE_URL } from "@/lib/site";
 import { PUBLIC_ROUTES } from "@/lib/seo";
 
 /* The one honest map of the house — every public, indexable door,
-   truthfully dated. Pages that are not ready (sovereign, pricing,
-   privacy, terms) stay out of the map until they can be published
-   truthfully, and never appear here as placeholders. */
+   truthfully dated. /pricing stays out of the map until real pricing
+   can be published truthfully; it is never listed as a placeholder. */
 export default function sitemap(): MetadataRoute.Sitemap {
   return PUBLIC_ROUTES.map((route) => ({
     url: route.path === "/" ? SITE_URL : `${SITE_URL}${route.path}`,

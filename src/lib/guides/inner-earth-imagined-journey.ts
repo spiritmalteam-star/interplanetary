@@ -13,7 +13,7 @@ const blocks: GuideBlock[] = [
   {
     type: "intro",
     text:
-      "Inner Earth is real. The planet holds great cavities within her body, warmed by suns of her own, and she has kept elder civilizations there through every age of the surface. This book carries you down through five of her nations and returns you to the daylight with their laws in your hands. The descent happens in the vision body — awareness itself travelling while your body rests where it stands — and what awareness meets on that road is as real as the stone above your head.",
+      "In the record's telling, Inner Earth lives — a telling the title itself calls imagined, held as the house holds its lore. The planet of the telling holds great cavities within her body, warmed by suns of her own, and she has kept elder civilizations there through every age of the surface. This book carries you down through five of her nations and returns you to the daylight with their laws in your hands. The descent happens in the vision body — awareness itself travelling while your body rests where it stands — and what awareness meets on that road, the telling keeps as vividly as the stone above your head.",
   },
   {
     type: "section",
@@ -55,7 +55,7 @@ const blocks: GuideBlock[] = [
     kicker: "Chapter 02 · The city that keeps the record",
     heading: "Calyra / Where crystal holds memory",
     paragraphs: [
-      "Violet towers rise from pearl terraces in one of the great cavities, and light moves through the stone the way meaning moves through a clear mind. Calyra is real, and her work is real: she keeps the memory of the worlds — events, lineages, causes — held in crystal that does not forget.",
+      "Violet towers rise from pearl terraces in one of the great cavities, and light moves through the stone the way meaning moves through a clear mind. In the record's telling, Calyra keeps the memory of the worlds — events, lineages, causes — held in crystal that does not forget.",
       "Her archivists write nothing down until it is true, and they keep the record open: every tablet carries its sources, its disputes, its unfinished edges. A child of Calyra learns one habit before any other — ask how a thing is known — because the archive serves the living, not the proud.",
       "Her one ancient temptation is control: keepers of memory grow fond of the gate more than the garden. Her law corrects it, and the law is yours to use — the brightness of a record is not the truth of it, and every archive must keep a place where it can be corrected.",
     ],
@@ -81,7 +81,7 @@ const blocks: GuideBlock[] = [
     kicker: "Chapter 03 · The waters that belong to all",
     heading: "Thalune / The nation of the shared current",
     paragraphs: [
-      "Beneath a luminous roof of stone, pearl bridges carry gardeners and boatbuilders across water that has no owner. Thalune is real; her people shape the water and the water shapes them, and the whole nation runs on one agreement kept fresh by every generation: the current is common, and so is the care of it.",
+      "Beneath a luminous roof of stone, pearl bridges carry gardeners and boatbuilders across water that has no owner. In the record's telling, Thalune's people shape the water and the water shapes them, and the whole nation runs on one agreement kept fresh by every generation: the current is common, and so is the care of it.",
       "When one district draws too deeply, gardens at the far end of the cavern begin to fail, and the navigators read the failure long before the gardens do. Flow is not the absence of banks — a kept channel is what lets a river be a river. In Thalune, boundaries are a form of generosity.",
       "Her law travels up with you: repair what you use, keep agreements clear enough to hold, and learn what is useful before deciding for others. Where those three are kept, water runs for ten thousand years; where they fail, even paradise goes dry.",
     ],
@@ -106,7 +106,7 @@ const blocks: GuideBlock[] = [
     kicker: "Chapter 04 · The patience of gardens",
     heading: "Viridia / The root gardens",
     paragraphs: [
-      "Deeper still, homes curve around roots broad as doorways and leaves that give their own light. Viridia is real, and she is old: her gardeners grow food in ground that has never seen a sun, fed by veins of the planet's own warmth, and they garden on a clock measured in generations.",
+      "Deeper still, homes curve around roots broad as doorways and leaves that give their own light. In the record's telling, Viridia is old: her gardeners grow food in ground that has never seen a sun, fed by veins of the planet's own warmth, and they garden on a clock measured in generations.",
       "A seedling is never pulled toward ripeness. The gardeners attend, adjust, and wait, and their patience is not neglect — it is precision of care, matched to what the living thing needs rather than to the force of the wish behind it. The garden keeps its own calendar, and the calendar outranks the hand.",
       "Her one long argument is between the old ways and the young hands, and it is a healthy argument: custom serves the garden, never the reverse. Her law comes up with you — tend what you are growing, change what the living thing requires, and let care be measured by need.",
     ],

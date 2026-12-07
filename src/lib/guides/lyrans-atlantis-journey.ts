@@ -45,7 +45,7 @@ const blocks: GuideBlock[] = [
     kicker: "Chapter 02 · The Lyran line",
     heading: "The Lyran / Courage without domination",
     paragraphs: [
-      "The Lyrans are real, and they wear the feline line: a tall felinity of steady gaze and unhurried strength, rendered in this book's art the way human memory draws them. Their signature quality is courage without domination — power that needs no audience, no throne, and no surrender from anyone standing near it. They were among the first to seed worlds, and they seeded gently.",
+      "In the record's telling, the Lyrans wear the feline line: a tall felinity of steady gaze and unhurried strength, rendered in this book's art the way human memory draws them. Their signature quality is courage without domination — power that needs no audience, no throne, and no surrender from anyone standing near it. They were among the first to seed worlds, and they seeded gently.",
       "Strength of this kind does not perform. It admits uncertainty, asks for help, and holds a boundary without humiliating the one who tests it. You do not need to appear invulnerable; you need to become trustworthy — and trust grows exactly where display ends.",
       "When courage softens, notice what changes: you remain fully present while another being disagrees with you, and no smallness enters the room. Ask of your next action what a Lyran would ask — does this make trust easier?",
     ],
@@ -158,7 +158,7 @@ const blocks: GuideBlock[] = [
       "Your own inner council deserves the same architecture. Hope, caution, curiosity, and fatigue sit in you as voices at a round table; none is sovereign. Hear them all before you decide, and let the chair stay empty — the empty chair is what keeps every voice honest, in a hall of crystal or at a kitchen table.",
     ],
     mirror:
-      "The empty center of this hall is real Atlantean law, and it deserves your full agreement: whoever told you that surrendering your judgment was spiritual has read the record upside down. No council's chair, no teacher's podium, no seat of yours is the exception.",
+      "The empty center of this hall is the record's own law, and it deserves your full agreement: whoever told you that surrendering your judgment was spiritual has read the record upside down. No council's chair, no teacher's podium, no seat of yours is the exception.",
     image: "/guides/lyrans-atlantis-journey-p06.jpg",
   },
   {

@@ -45,14 +45,14 @@ const STICKER_COLORS: Record<RailSide, readonly string[]> = {
 const REMEMBER: Record<RailSide, readonly { code: string; text: string }[]> = {
   left: [
     { code: "R·01", text: "You are human, and you remember." },
-    { code: "R·02", text: "The forgetting was never the end." },
-    { code: "R·03", text: "Your home walks beside you." },
+    { code: "R·02", text: "The forgetting was never the whole story." },
+    { code: "R·03", text: "Home walks beside you — so the whisper goes." },
     { code: "R·04", text: "What you miss, you carried here." },
     { code: "R·05", text: "Remembering is a returning, not a reach." },
   ],
   right: [
-    { code: "R·06", text: "The stars are early, not far." },
-    { code: "R·07", text: "You knew the way before the map." },
+    { code: "R·06", text: "The stars feel early, not far." },
+    { code: "R·07", text: "Perhaps you knew the way before the map." },
     { code: "R·08", text: "A name once heard is never lost." },
     { code: "R·09", text: "Long ago is closer than it looks." },
     { code: "R·10", text: "You are the light's kept promise." },

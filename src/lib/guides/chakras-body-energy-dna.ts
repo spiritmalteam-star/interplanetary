@@ -15,7 +15,7 @@ const blocks: GuideBlock[] = [
   {
     type: "intro",
     text:
-      "Walk the body as it truly runs: seven wheels of light where soul meets cell, an energy body with its own laws, and a script written in every nucleus — met one by one, plainly, and without a single veil.",
+      "Walk the body as the telling lights it: seven wheels of light where soul meets cell, an energy body with its own laws, and a script written in every nucleus — met one by one, plainly, and without a single veil.",
   },
   {
     type: "section",
@@ -294,7 +294,7 @@ const blocks: GuideBlock[] = [
       "Release the inherited burden while you are here: your difficulties are not ancestral damage stamped into you, and you owe no one the erasure of your family's story. History shapes without shackling, and mercy — for the ones before you and for yourself — belongs in every honest reading of the cell.",
     ],
     mirror:
-      "The library that listens is real: your days are read back to your cells, and the reading is exact. That is law, and law is better news than magic, because law can be lived. Eat, move, rest, forgive, and let the notes in the margin turn kind, one honest week at a time.",
+      "The library that listens: in the telling, your days are read back to your cells, and the reading is exact. That is law, and law is better news than magic, because law can be lived. Eat, move, rest, forgive, and let the notes in the margin turn kind, one honest week at a time.",
     image: "/guides/chakras-body-energy-dna-p11.jpg",
   },
   {

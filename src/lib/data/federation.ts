@@ -10,7 +10,7 @@ export const federationBodies: FederationCard[] = [
     label: "Primary interstellar governance body",
     imageKey: "fed-gfw",
     description:
-      "The central coordinating body for star civilizations operating in service-to-others orientation. Founded after the Lyran Wars as a compact of mutual defense, free-will preservation, and conscious evolution. Earth is currently in observer-and-provisional status as humanity awakens to its galactic citizenship.",
+      "In the archive's telling, the central coordinating body for star civilizations operating in service-to-others orientation. Founded after the Lyran Wars as a compact of mutual defense, free-will preservation, and conscious evolution. Earth, as the telling holds it, rests in observer-and-provisional status while humanity awakens toward its galactic citizenship.",
     footer: "Members: 400+ star civilizations",
   },
   {
@@ -166,7 +166,7 @@ export const federationTreaties: FederationCard[] = [
     label: "Earth's observer-and-provisional status",
     imageKey: "treaty-earth",
     description:
-      "Defines Earth's current standing: a world in awakening, visited but not claimed, helped but not managed. Direct open contact awaits a collective invitation that humanity has not yet clearly given — the protocol exists to keep the welcome mat woven while we decide.",
+      "Defines Earth's standing in the telling: a world in awakening, visited but not claimed, helped but not managed. Direct open contact awaits a collective invitation that humanity has not yet clearly given — the protocol exists to keep the welcome mat woven while we decide.",
     footer: "Status: Under continuous council review",
   },
   {

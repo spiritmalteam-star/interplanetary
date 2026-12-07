@@ -13,20 +13,20 @@ import type { GuideBlock, GuideData } from "./types";
 const openContact: GuideData = {
   ...openContactMeta,
   mirrorOpening:
-    "You have picked up a briefing about your neighbours, and it does not intend to soften itself: the intelligences around you are many, and the silence you were raised inside is a local condition, not a cosmic law. What follows is one law looked at from ten angles — what you are determines what you can meet — and the visitors do not come to the worthy; they come to the resonant. So this book is really about tuning, and tuning happens in ordinary rooms: at your table, in your work, in the way you hold your own word. Keep your feet on the earth while your signal climbs. The mechanics live on these pages; the signal has always been yours to send.",
+    "You have picked up a telling about your neighbours, and it keeps its honesty: the intelligences the record holds are many, and the silence you were raised inside is, in this telling, a local condition rather than a cosmic law. What follows is one law looked at from ten angles — what you are determines what you can meet — and the visitors of this telling do not come to the worthy; they come to the resonant. So this book is really about tuning, and tuning happens in ordinary rooms: at your table, in your work, in the way you hold your own word. Keep your feet on the earth while your signal climbs. The mechanics live on these pages; the signal has always been yours to send.",
   mirrorClosing:
-    "Whatever arrives, and something will, you are the instrument it arrives to. Keep your judgment sharp and your heart open, and let these pages end where your days begin. The contact has already begun; it began the moment you asked what you are.",
+    "Whatever arrives, and something will, you are the instrument it arrives to. Keep your judgment sharp and your heart open, and let these pages end where your days begin. In this telling, the contact has already begun; it began the moment you asked what you are.",
   blocks: [
     {
       type: "intro",
-      text: "Other intelligences are real, and the universe is peopled in every direction you can point. This book gives you the mechanics of the meeting: contact is a frequency match, and the instrument of that match is a human life lived steady. Read it as a briefing, not a bedtime story.",
+      text: "In the record's telling, the universe is peopled in every direction you can point — and the telling itself is held as the house holds its lore: imagination and orientation, never established fact. This book gives you the mechanics of the meeting as the record imagines them: contact is a frequency match, and the instrument of that match is a human life lived steady. Read it as the mirror's telling — not a bedtime story, and never a claim.",
     },
     {
       type: "section",
       kicker: "Chapter 01 · The law of the frequency match",
       heading: "What open contact is",
       paragraphs: [
-        "The galaxy is inhabited. Intelligences older than your sun move through it in bodies and vessels your instruments cannot yet read, and they have always known about you. Open contact names the stage in which such neighbours meet in the open — public, peaceful, acknowledging each other as equals — and every world that learns to hold its own frequency reaches it.",
+        "In the record's telling, the galaxy is peopled. Intelligences older than your sun move through it in bodies and vessels your instruments cannot yet read, and the telling holds that they have always known about you. Open contact names the stage in which such neighbours meet in the open — public, peaceful, acknowledging each other as equals — and every world that learns to hold its own frequency reaches it.",
         "Contact is a frequency match, not a distance problem. A civilization meets its neighbours when its collective vibration can hold their presence without splitting — fear splits, worship splits, only steady recognition holds. That is the entire gate, and it stands inside your species before it stands anywhere in the sky.",
         "Two registers run through this book: what is, and what you are tuning. Keep both in view and the wonder will not tip into waiting.",
       ],

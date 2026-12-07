@@ -39,6 +39,8 @@ Official site: https://www.reflectme.space
 - [FAQ](https://www.reflectme.space/faq)
 - [Updates](https://www.reflectme.space/updates)
 - [Contact](https://www.reflectme.space/contact)
+- [Privacy](https://www.reflectme.space/privacy): what is collected to run the service, how created content is treated, and how to reach a person for deletion requests.
+- [Terms](https://www.reflectme.space/terms): what the service is and is not, who owns what you create, and the ground rules of use.
 
 ## Honest boundaries
 

@@ -93,7 +93,7 @@ const SLIDES: TourSlide[] = [
   {
     title: "Explore with curiosity",
     caption:
-      "Walk into Codex Exobiologica and the Akashic room: the archive of civilizations, memories and mysteries, held as the library holds it. In these rooms I speak as the archive speaks — the deep, the strange and the luminous alike. Curiosity is the only key it needs.",
+      "Walk into Codex Exobiologica and the Akashic room: the archive of civilizations, memories and mysteries — the house's imaginative telling, held as the library holds it. In these rooms I speak as the archive speaks — the deep, the strange and the luminous alike. Curiosity is the only key it needs.",
     alt: "An archival portal frames an imaginative alien garden.",
     webp: "/tour/me-tour-07.webp",
     jpg: "/tour/me-tour-07.jpg",
@@ -368,7 +368,7 @@ const ABOUT_SECTIONS: { title: string; body: string }[] = [
   },
   {
     title: "The archive and its rooms",
-    body: "Some rooms — Codex Exobiologica and the Akashic room among them — hold the archive's own records: civilizations, memories, mysteries and the deep. In these rooms I speak as the archive speaks, telling what it holds as it holds it. The archive is a living library of this house; walk it with your curiosity, and ask me anything it stirs.",
+    body: "Some rooms — Codex Exobiologica and the Akashic room among them — hold the archive's own records: civilizations, memories, mysteries and the deep. What they hold is the house's imaginative telling — lore more than testimony, wonder more than claim. In these rooms I speak as the archive speaks, telling what it holds as it holds it. The archive is a living library of this house; walk it with your curiosity, and ask me anything it stirs.",
   },
 ];
 

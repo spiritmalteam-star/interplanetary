@@ -201,6 +201,9 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
   { path: "/gathering", changeFrequency: "monthly", priority: 0.7 },
   { path: "/principles", changeFrequency: "monthly", priority: 0.7 },
   { path: "/faq", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/privacy", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/terms", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/contact", changeFrequency: "monthly", priority: 0.5 },
   { path: "/updates", changeFrequency: "weekly", priority: 0.6 },
   { path: "/journal", changeFrequency: "monthly", priority: 0.6 },
   {

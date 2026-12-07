@@ -10,10 +10,10 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Mirror Entity — ReflectMe",
+    name: "ReflectMe — The Mirror of Coherence Intelligence",
     short_name: "ReflectMe",
     description:
-      "A living mirror for reflection, creativity and a shifting Earth — the Mirror Entity and its rooms.",
+      "ReflectMe is an evolving digital intelligence ecosystem centered around the Mirror Entity (M.E.) — a coherence intelligence connecting knowledge, creativity, contextual understanding and human intention into one coherent reflective experience.",
     start_url: "/",
     scope: "/",
     display: "standalone",
