@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Feather } from "lucide-react";
+import { Feather, Square } from "lucide-react";
 import { useMirror } from "@/lib/mirror-store";
 import { useT } from "@/lib/i18n";
 import { detectVisualIntent } from "@/lib/visualization";
@@ -20,7 +20,7 @@ import {
 } from "@/components/mirror/attachments";
 import type { LiveScopeKey } from "@/lib/live-scopes";
 
-export function QueryComposer() {
+export function QueryComposer({ canopyOpen, onCanopyToggle }: { canopyOpen?: boolean; onCanopyToggle?: () => void } = {}) {
   const activeMode = useMirror((s) => s.activeMode);
   const draft = useMirror((s) => s.sessions[s.activeMode].draft);
   const setDraft = useMirror((s) => s.setDraft);
@@ -28,7 +28,7 @@ export function QueryComposer() {
   const askScopeVisual = useMirror((s) => s.askScopeVisual);
   const status = useMirror((s) => s.sessions[s.activeMode].status);
   const composerFocusNonce = useMirror((s) => s.composerFocusNonce);
-  const canopySummoned = useMirror((s) => s.canopySummoned);
+  const [canopySummoned, setCanopySummoned] = useState(false);
   const t = useT();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
@@ -60,6 +60,12 @@ export function QueryComposer() {
     draft.trim().length > 0 &&
     status !== "loading" &&
     !hasPendingAttachments(attachments);
+
+  /* THE VISITOR'S OWN STOP — while the mirror speaks, the send hand
+     becomes the stop hand: one press ends the flying ask, and the
+     words already spoken stand as the reply (nothing read is lost). */
+  const stopSpeaking = useMirror((s) => s.stopSpeaking);
+  const generating = status === "loading";
 
   const submitText = (raw: string) => {
     const query = raw.trim();
@@ -99,7 +105,7 @@ export function QueryComposer() {
 
   return (
     <div
-      className="shrink-0 border-t hairline bg-[var(--glass-bg)] px-3 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl sm:px-6 sm:pb-2"
+      className="cw-composer shrink-0 border-t hairline bg-[var(--glass-bg)] px-3 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl sm:px-6 sm:pb-2"
       role="search"
       aria-label={t("Ask the mirror")}
     >
@@ -121,17 +127,13 @@ export function QueryComposer() {
           testId="composer-attachments"
         />
         <div
-          className={`glass-strong flex items-end gap-1 rounded-[16px] p-1.5 pl-2 transition-all duration-300 focus-within:border-[color-mix(in_srgb,var(--cy)_38%,transparent)] sm:gap-1 sm:p-1 sm:pl-2 ${
+          className={`cw-input glass-strong flex items-end gap-1 rounded-[16px] p-1.5 pl-2 transition-all duration-300 focus-within:border-[color-mix(in_srgb,var(--cy)_38%,transparent)] sm:gap-1 sm:p-1 sm:pl-2 ${
             status === "loading" ? "opacity-80" : ""
           }`}
         >
           <CanopySummonButton
-            open={canopySummoned}
-            onToggle={() =>
-              useMirror.getState().setCanopySummoned(
-                !useMirror.getState().canopySummoned
-              )
-            }
+            open={canopyOpen ?? canopySummoned}
+            onToggle={onCanopyToggle ?? (() => setCanopySummoned((v) => !v))}
             disabled={status === "loading"}
             testIdPrefix="composer"
           />
@@ -156,14 +158,27 @@ export function QueryComposer() {
             attachments={attachments}
             onAttachmentsChange={setAttachments}
           />
-          <button
-            type="submit"
-            disabled={!canSend}
-            aria-label={t("Transmit question to the mirror")}
-            className="focus-glow mb-0 flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--foreground)] text-[var(--background)] transition-all duration-300 hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-30 sm:size-7"
-          >
-            <Feather className="size-4 sm:size-3.5" aria-hidden="true" />
-          </button>
+          {generating ? (
+            <button
+              type="button"
+              onClick={() => stopSpeaking()}
+              aria-label={t("Stop the mirror's telling")}
+              title={t("Stop the mirror's telling")}
+              data-testid="composer-stop"
+              className="focus-glow mb-0 flex size-9 shrink-0 items-center justify-center rounded-full border hairline text-foreground transition-all duration-300 hover:border-[var(--hairline-hover)] sm:size-7"
+            >
+              <Square className="size-3.5 fill-current" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={!canSend}
+              aria-label={t("Transmit question to the mirror")}
+              className="focus-glow mb-0 flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--foreground)] text-[var(--background)] transition-all duration-300 hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-30 sm:size-7"
+            >
+              <Feather className="size-4 sm:size-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </form>
     </div>

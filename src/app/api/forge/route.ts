@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
 import type { ForgeDials, MysteryCreation } from "@/lib/mirror-types";
 import { meterRoute } from "@/lib/server/meter";
+import { JsonFieldTracker } from "@/lib/server/json-stream";
+import { jsonSseLane, laneRetryOnce } from "@/lib/server/sse-lane";
+import { SHQIP_NATURALNESS_LAW } from "@/lib/server/shqip";
 
+import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
 /* ------------------------------------------------------------------ */
 /*  THE FORGE — the random mystery creation. The visitor turns three   */
 /*  dials (domain, scale, spark) and strikes the Forge; the Forge      */
@@ -10,19 +14,6 @@ import { meterRoute } from "@/lib/server/meter";
 /*  the dials, into ONE unasked-for conception: a small, strange,      */
 /*  buildable creation with a name, an essence, a purpose, a first     */
 /*  stroke and a whisper.                                              */
-/* ------------------------------------------------------------------ */
-
-const LANGUAGE_NAMES: Record<string, string> = {
-  en: "English",
-  sq: "Albanian",
-  it: "Italian",
-  el: "Greek",
-  de: "German",
-  fr: "French",
-  es: "Spanish",
-  tr: "Turkish",
-};
-
 /* The coal-bed — random matters the Forge draws from at each strike. */
 const EMBERS = [
   "tide", "ember", "static", "honey", "orbit", "moss", "glass", "thunder",
@@ -152,9 +143,10 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
     const languageLine =
       languageName === "English"
         ? ""
-        : `\n\nLANGUAGE (CRITICAL): the seeker reads in ${languageName}. Write EVERY word of the creation — the name, the essence, the purpose, the first stroke and the whisper — in fluent, natural ${languageName}.`;
+        : `\n\nLANGUAGE (CRITICAL): the seeker reads in ${languageName}. Write EVERY word of the creation — the name, the essence, the purpose, the first stroke and the whisper — in fluent, natural ${languageName}.` +
+          (requestedLanguage === "sq" ? SHQIP_NATURALNESS_LAW : "");
 
-    const completion = await zai.chat.completions.create({
+    const chatParams = {
       messages: [
         {
           role: "assistant",
@@ -180,7 +172,51 @@ Forge the one mystery creation now. Return the strict JSON.`,
       thinking: { type: "disabled" },
       /* the speed law — the answer arrives swiftly, never unbounded */
       max_tokens: 1600,
-    });
+    };
+
+    /* THE CONCEPTION STRIKES WHILE IT IS SPOKEN — the essence flows
+       onto the bench while the forge works; the name, the purpose, the
+       first stroke and the whisper are named the moment each closes.
+       The lane's closing word carries exactly the payload the
+       one-breath forge always returned. */
+    const streamer = zai.chat.completions.createStream?.bind(
+      zai.chat.completions
+    );
+    if (body?.stream === true && streamer) {
+      try {
+        const upstream = await streamer(chatParams);
+        if (upstream.ok && upstream.body) {
+          const tracker = new JsonFieldTracker({
+            long: ["essence"],
+            short: ["name", "purpose", "first_stroke", "whisper"],
+          });
+          return jsonSseLane({
+            upstreamBody: upstream.body,
+            tracker,
+            logTag: "forge",
+            finalize: async (raw) => {
+              let mystery = extractMystery(raw);
+              if (!mystery) {
+                const retryRaw = await laneRetryOnce(
+                  (p) => zai.chat.completions.create(p as Parameters<typeof zai.chat.completions.create>[0]),
+                  chatParams
+                );
+                mystery = extractMystery(retryRaw);
+              }
+              if (!mystery) return {};
+              return {
+                done: { mystery, createdAt: new Date().toISOString() },
+              };
+            },
+          });
+        }
+      } catch (err) {
+        console.error("[forge] stream door refused, one breath follows:", err);
+        /* fall through — the one-breath answer below carries the words */
+      }
+    }
+
+    const completion = await zai.chat.completions.create(chatParams);
 
     const raw = completion.choices[0]?.message?.content ?? "";
     const mystery = extractMystery(raw);

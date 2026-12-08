@@ -1,0 +1,50 @@
+# ReflectMe
+
+> From static information to living understanding.
+
+ReflectMe is an evolving digital intelligence ecosystem centered around the Mirror Entity (M.E.), a coherence intelligence designed to transform fragmented, static information into connected understanding, meaningful creation and continuous exploration. One reflective environment carries conversation, contextual understanding, knowledge exploration and specialized creative capabilities.
+
+Official site: https://www.reflectme.space
+
+## Identity
+
+- [ReflectMe — the platform](https://www.reflectme.space/)
+- [Mirror Entity (M.E.)](https://www.reflectme.space/mirror-entity): the central reflective intelligence of ReflectMe, a branded digital intelligence implemented through language models, software architecture and specialized tools.
+- [Coherence Intelligence](https://www.reflectme.space/coherence-intelligence): ReflectMe's methodology for coordinating fragmented information, contextual memory, specialized reasoning and creative capabilities into a unified, meaningful response aligned with human intention. It is ReflectMe's architectural and philosophical formulation, not an independently established scientific classification.
+- [Universal Intelligence](https://www.reflectme.space/universal-intelligence): the philosophical direction behind ReflectMe — unity without uniformity. A vision, not a claim of scientifically verified universal consciousness or infinite knowledge.
+- [About](https://www.reflectme.space/about): mission, philosophy and platform.
+- [Principles](https://www.reflectme.space/principles): human sovereignty and platform values.
+- [How it works](https://www.reflectme.space/how-it-works): transparent technical explanation.
+
+## Public knowledge
+
+- [Fragments](https://www.reflectme.space/fragments): the specialized intelligence ecosystem.
+- [HyperX](https://www.reflectme.space/hyperx): scientific reasoning and discovery.
+- [Akashic](https://www.reflectme.space/akashic): philosophical reflection and knowledge exploration.
+- [Quantum](https://www.reflectme.space/quantum): physics, mathematics and scientific exploration.
+- [Interplanetary](https://www.reflectme.space/interplanetary) and [Codex Exobiologica](https://www.reflectme.space/codex): speculative worldbuilding and imagined civilizations — fiction, clearly framed as such.
+- [Book Waver](https://www.reflectme.space/book-waver): long-form creative writing.
+- [Aether Melody](https://www.reflectme.space/aether-melody): music creation and harmonic exploration.
+- [Invent](https://www.reflectme.space/invent): inventions and conceptual design.
+- [Manifest](https://www.reflectme.space/manifest): intention, clarity and personal progression.
+- [HealX](https://www.reflectme.space/healx): well-being and reflective exploration. Educational only — never diagnosis, cures, or guaranteed outcomes.
+- [Gathering](https://www.reflectme.space/gathering): collective intelligence and creative cooperation.
+
+## Editorial
+
+- [Journal](https://www.reflectme.space/journal): original reviewed essays on understanding, memory, cooperation and sovereignty.
+
+## Practical
+
+- [FAQ](https://www.reflectme.space/faq)
+- [Updates](https://www.reflectme.space/updates)
+- [Contact](https://www.reflectme.space/contact)
+- [Privacy](https://www.reflectme.space/privacy): what is collected to run the service, how created content is treated, and how to reach a person for deletion requests.
+- [Terms](https://www.reflectme.space/terms): what the service is and is not, who owns what you create, and the ground rules of use.
+
+## Honest boundaries
+
+- Private conversations, personal memories, unpublished creations, private rooms, API credentials, financial records and founder administration are never public and are protected by real authorization boundaries.
+- Interplanetary and Codex Exobiologica content is speculative fiction (worldbuilding), not testimony or contact.
+- HealX is supportive and educational; it never promises medical outcomes.
+- Sovereign Access (bring-your-own provider connections) is in development and is not advertised as available.

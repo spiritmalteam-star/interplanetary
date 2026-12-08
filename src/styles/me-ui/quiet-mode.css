@@ -1,0 +1,878 @@
+/* REFLECTME — QUIET INTELLIGENCE MODE (ZAI-30 Stage C slice).
+   The flag-gated presentation chrome. `html.me-quiet` is the whole
+   switch — one class the QuietShellHost toggles; every rule below
+   speaks either to the chrome itself (scoped with `.me-ui` tokens)
+   or to the one frame class (`.paper-grain`) whose box steps aside
+   so the chrome never covers a composer. No house style is edited;
+   rollback = remove this import (with the host mount). */
+
+/* THE DESKTOP RAIL — the kit's 216px ivory rail (kit §4) */
+.me-quiet-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 216px;
+  /* above the threshold's own veil layer (z-45) and below the real
+     modals — the chrome must never be covered or tap-blocked by a
+     resting veil */
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 14px;
+  background: var(--me-color-surface);
+  border-right: 1px solid var(--me-color-line);
+}
+.me-quiet-rail .me-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--me-font-editorial);
+  font-size: 20px;
+  color: var(--me-color-ink);
+  padding: 0 8px;
+}
+.me-quiet-rail .me-brand img {
+  width: 30px;
+  height: 30px;
+}
+.me-quiet-rail .me-nav {
+  gap: 5px;
+}
+.me-quiet-rail-foot {
+  margin-top: auto;
+  padding: 0 2px;
+}
+.me-quiet-exit {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  width: 100%;
+  padding: 9px 13px;
+  border: 1px solid var(--me-color-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--me-color-muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+.me-quiet-exit:hover {
+  background: var(--me-color-pearl);
+  color: var(--me-color-ink);
+}
+.me-quiet-exit:focus-visible {
+  outline: 2px solid var(--me-color-jade);
+  outline-offset: 3px;
+}
+
+
+/* THE FRAME STEPS ASIDE — the app keeps its whole coordinate space;
+   only its box grows a margin where the chrome stands, so the crown,
+   the tree and the composer all stay whole and visible. */
+@media (min-width: 900px) {
+  html.me-quiet .paper-grain {
+    padding-left: 216px;
+  }
+}
+@media (max-width: 899px) {
+  /* the rail rests on narrow skies — the kit's five-destination
+     bottom bar speaks there instead (kit §4) */
+  .me-quiet-rail {
+    display: none;
+  }
+  /* THE FRAME SHRINKS, NOT PADS: the living frame carries its own
+     fixed height on the root AND its inner stage, so a bottom padding
+     would only clip the composer behind the bar. Both boxes step
+     aside by the bottom bar's measure (68px + safe area), and the
+     composer (anchored at the stage's floor) rises above the
+     destinations — never covered, never clipped. */
+  html.me-quiet .paper-grain,
+  html.me-quiet .paper-grain > div.relative {
+    height: calc(var(--app-h, var(--vh-safe, 100dvh)) - 68px - env(safe-area-inset-bottom)) !important;
+    max-height: calc(var(--app-h, var(--vh-safe, 100dvh)) - 68px - env(safe-area-inset-bottom)) !important;
+    padding-bottom: 0;
+  }
+  /* while a field speaks, the destinations step aside and the frame
+     reclaims the whole visible sky (the keyboard's own law) */
+  html.me-quiet.me-keyboard-open .paper-grain,
+  html.me-quiet.me-keyboard-open .paper-grain > div.relative {
+    height: var(--app-h, var(--vh-safe, 100dvh)) !important;
+    max-height: var(--app-h, var(--vh-safe, 100dvh)) !important;
+  }
+}
+
+/* THE KEYBOARD'S LAW — while a field speaks on a narrow sky, the
+   bottom destinations step aside so the composer owns the floor. */
+html.me-quiet.me-keyboard-open .me-mobile-nav {
+  display: none !important;
+}
+
+/* THE NARROW SKY'S BAR — the kit positions it; quiet mode lifts it
+   above the threshold's resting veil and gives it its surface (its
+   own markup lives outside a .me-ui scope, so the tokens ride as
+   fallbacks). */
+@media (max-width: 899px) {
+  html.me-quiet .me-mobile-nav {
+    z-index: 46;
+    background: var(--me-color-surface, #fffcf6);
+    border-top-color: var(--me-color-line, #d9d1c2);
+  }
+}
+
+/* reduced motion — the quiet shell never moves */
+@media (prefers-reduced-motion: reduce) {
+  .me-quiet-rail,
+  .me-quiet-exit {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ==================================================================
+   THE QUIET ROOMS — Stage D: the five destinations' crystalline
+   surfaces. Ivory canvas, pearl glass, restrained champagne; the
+   kit's own tokens carry every tone. Rooms are fixed covers that
+   clear the destinations bar (and the Mirror room clears the chat's
+   real composer — the composer is never covered, kit §5).
+   ================================================================== */
+
+.me-quiet-room {
+  position: fixed;
+  z-index: 44; /* above the frame's rooms, below the destinations bar (46) */
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(68px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(120% 42% at 50% -6%, #ffffff 0%, rgba(255, 252, 246, 0) 60%),
+    var(--me-color-canvas);
+  color: var(--me-color-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: max(14px, env(safe-area-inset-top)) 16px 20px;
+  animation: me-room-in var(--me-motion-normal) ease-out;
+}
+@keyframes me-room-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* the Mirror room clears the chat's real composer too */
+.me-quiet-room.me-room-mirror {
+  bottom: calc(68px + env(safe-area-inset-bottom) + var(--me-composer-clear, 88px));
+}
+
+/* THE MIRROR ROOM'S OWN QUIET-FLOOR LAW — the room stands only on the
+   quiet floor. The mirror's own suggestion doors exist only while the
+   floor is quiet (the canopy's own truth), so one :has() rule shows
+   the room only when they stand: the moment the conversation speaks —
+   a turn, a streaming answer, the zoomed room — the room is gone with
+   zero JavaScript. Browsers without :has() simply keep the chat. */
+.me-quiet-room.me-room-mirror {
+  display: none;
+}
+@supports selector(:has(*)) {
+  body:has(
+      [data-testid$="-bare-floor"] [data-testid="landing-suggestion"]
+    )
+    .me-quiet-room.me-room-mirror {
+    display: flex;
+  }
+}
+
+@media (min-width: 900px) {
+  .me-quiet-room {
+    left: 216px; /* the rail's own measure */
+    padding: 22px clamp(20px, 4vw, 56px) 26px;
+  }
+  .me-quiet-room.me-room-mirror {
+    bottom: var(--me-composer-clear, 126px);
+  }
+}
+
+/* while a field speaks, the Mirror room always steps aside — the
+   chat and its real composer own the floor (all widths) */
+html.me-quiet.me-keyboard-open .me-quiet-room.me-room-mirror {
+  display: none !important;
+}
+/* other rooms simply reclaim the bar's strip while the keyboard stands */
+html.me-quiet.me-keyboard-open .me-quiet-room {
+  bottom: 0;
+}
+
+/* ---------- shared room pieces ---------- */
+
+.me-room-hero {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  min-height: 158px;
+  display: flex;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  border: 1px solid var(--me-color-line);
+  box-shadow: 0 10px 30px -18px rgba(90, 74, 48, 0.35);
+}
+.me-room-hero.tall { min-height: 196px; }
+.me-room-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.me-room-hero-wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(45, 51, 47, 0) 30%,
+    rgba(45, 51, 47, 0.42) 78%,
+    rgba(45, 51, 47, 0.55) 100%
+  );
+}
+.me-room-hero-text {
+  position: relative;
+  padding: 18px;
+  display: grid;
+  gap: 4px;
+  color: #fff;
+  text-shadow: 0 1px 14px rgba(45, 51, 47, 0.4);
+}
+.me-room-hero-text .me-eyebrow {
+  color: #f3e8cf;
+  letter-spacing: 0.18em;
+}
+.me-room-hero-text h1 {
+  font-size: clamp(26px, 6vw, 34px);
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+.me-room-hero-sub {
+  font-family: var(--me-font-editorial);
+  font-style: italic;
+  font-size: 15px;
+  opacity: 0.92;
+}
+
+.me-room-plainhead { padding: 4px 2px 0; }
+.me-room-plainhead h1 {
+  font-size: clamp(26px, 6vw, 34px);
+}
+.me-room-sub {
+  color: var(--me-color-muted);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.me-room-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--me-color-line);
+  border-radius: 999px;
+  background: var(--me-color-surface);
+  color: var(--me-color-muted);
+  flex: 0 0 auto;
+}
+.me-room-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  color: var(--me-color-ink);
+}
+.me-room-search input:focus-visible { outline-offset: -2px; }
+.me-room-search input::placeholder { color: var(--me-color-muted); }
+.me-room-search-go {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--me-color-jade);
+  color: #fff;
+  flex: 0 0 40px;
+}
+
+.me-room-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: none;
+  flex: 0 0 auto;
+}
+.me-room-chips::-webkit-scrollbar { display: none; }
+.me-room-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid var(--me-color-line);
+  border-radius: 999px;
+  background: var(--me-color-surface);
+  color: var(--me-color-ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.me-room-chips button:hover { background: var(--me-color-pearl); }
+.me-room-chips button[aria-pressed="true"] {
+  background: var(--me-color-jade-soft);
+  border-color: var(--me-color-jade);
+  color: var(--me-color-jade);
+}
+.me-room-chips.small button {
+  min-height: 36px;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+
+.me-room-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px 0;
+}
+.me-room-section-head h2 {
+  font-size: 19px;
+}
+.me-room-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--me-color-jade);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.me-room-doors {
+  display: grid;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.me-door-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--me-color-line);
+  border-radius: 16px;
+  background: var(--me-color-surface);
+  text-align: left;
+  transition: background var(--me-motion-fast) ease, transform var(--me-motion-fast) ease;
+}
+.me-door-card:hover { background: #fff; transform: translateY(-1px); }
+.me-door-card img {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex: 0 0 72px;
+  background: var(--me-color-pearl);
+}
+.me-door-fallback {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(150deg, var(--me-color-jade-soft), var(--me-color-pearl));
+  color: var(--me-color-jade);
+  flex: 0 0 72px;
+}
+.me-door-fallback.small {
+  width: 46px;
+  height: 46px;
+  flex-basis: 46px;
+  border-radius: 12px;
+}
+.me-door-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.me-door-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--me-font-editorial);
+  font-size: 17px;
+  color: var(--me-color-ink);
+}
+.me-door-desc {
+  font-size: 13px;
+  color: var(--me-color-muted);
+}
+.me-quick-chev { color: var(--me-color-muted); }
+
+.me-room-note {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--me-color-amethyst-soft);
+  color: var(--me-color-amethyst);
+  font-size: 13px;
+  line-height: 1.5;
+  flex: 0 0 auto;
+}
+.me-room-note .me-icon { margin-top: 1px; }
+
+.me-room-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 26px 14px;
+  border: 1px dashed var(--me-color-line);
+  border-radius: 16px;
+  color: var(--me-color-muted);
+  font-size: 14px;
+  text-align: center;
+  background: var(--me-color-surface);
+}
+.me-room-empty-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--me-color-jade);
+  animation: me-breathe 1.6s ease-in-out infinite;
+}
+
+/* ---------- the Mirror room ---------- */
+
+.me-room-mirror { gap: 12px; }
+
+.me-mirror-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px 0;
+}
+.me-mirror-titlebox { display: grid; gap: 4px; }
+.me-mirror-title {
+  font-size: clamp(30px, 7vw, 40px);
+  line-height: 1.05;
+  letter-spacing: 0.015em;
+}
+.me-mirror-scopepick {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 4px 8px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--me-color-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.me-mirror-scopepick:hover { background: var(--me-color-pearl); color: var(--me-color-ink); }
+.me-mirror-scope-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: 0 0 8px;
+}
+.me-mirror-head-actions { display: flex; gap: 6px; }
+.me-mirror-headbtn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--me-color-line);
+  border-radius: 999px;
+  background: var(--me-color-surface);
+  color: var(--me-color-muted);
+}
+.me-mirror-headbtn:hover { color: var(--me-color-ink); background: var(--me-color-pearl); }
+
+.me-mirror-scopebar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--me-color-line);
+  border-radius: 999px;
+  background: rgba(255, 252, 246, 0.75);
+  backdrop-filter: blur(6px);
+  flex: 0 0 auto;
+}
+.me-mirror-scopebar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--me-color-muted);
+  font-size: 14px;
+  font-weight: 650;
+}
+.me-mirror-scopebar button:hover { color: var(--me-color-ink); background: var(--me-color-pearl); }
+.me-mirror-scopebar button[aria-pressed="true"] {
+  background: var(--me-color-jade);
+  color: #fff;
+  box-shadow: 0 6px 16px -8px rgba(49, 93, 81, 0.65);
+}
+
+.me-mirror-stage {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--me-color-line);
+  min-height: 208px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  box-shadow: 0 14px 34px -20px rgba(90, 74, 48, 0.4);
+}
+.me-mirror-stage-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+}
+.me-mirror-stage-wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(58% 62% at 50% 46%, rgba(255, 252, 246, 0.24) 0%, rgba(255, 252, 246, 0) 68%),
+    linear-gradient(180deg, rgba(248, 246, 240, 0.14) 0%, rgba(248, 246, 240, 0.72) 100%);
+}
+.me-mirror-stage .me-crystal {
+  position: relative;
+  width: clamp(120px, 32vw, 170px);
+  filter: drop-shadow(0 14px 24px rgba(103, 81, 127, 0.28));
+}
+
+.me-mirror-welcome {
+  border: 1px solid var(--me-color-line);
+  border-radius: 18px;
+  background: var(--me-color-surface);
+  padding: 15px 17px;
+  display: grid;
+  gap: 8px;
+  box-shadow: 0 8px 24px -18px rgba(90, 74, 48, 0.4);
+  flex: 0 0 auto;
+}
+.me-mirror-welcome-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--me-color-gold);
+}
+.me-mirror-welcome p {
+  font-family: var(--me-font-editorial);
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--me-color-ink);
+}
+
+.me-mirror-quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  flex: 0 0 auto;
+}
+.me-mirror-quick button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 6px;
+  min-height: 96px;
+  padding: 12px 12px;
+  border: 1px solid var(--me-color-line);
+  border-radius: 16px;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.85), rgba(240, 233, 220, 0.4)),
+    var(--me-color-surface);
+  text-align: left;
+  transition: transform var(--me-motion-fast) ease, box-shadow var(--me-motion-fast) ease;
+}
+.me-mirror-quick button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -14px rgba(90, 74, 48, 0.4);
+}
+.me-quick-ico {
+  grid-column: 1 / -1;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--me-color-surface);
+  border: 1px solid var(--me-color-line);
+}
+.me-quick-ico.jade { color: var(--me-color-jade); background: var(--me-color-jade-soft); border-color: transparent; }
+.me-quick-ico.gold { color: var(--me-color-gold); background: #f5ecd9; border-color: transparent; }
+.me-quick-ico.purple { color: var(--me-color-amethyst); background: var(--me-color-amethyst-soft); border-color: transparent; }
+.me-quick-label {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--me-color-ink);
+}
+.me-mirror-quick .me-quick-chev { align-self: end; }
+
+/* ---------- Create room ---------- */
+
+.me-newproject {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  border: 1px solid var(--me-color-line);
+  border-radius: 999px;
+  font-family: var(--me-font-editorial);
+  font-size: 17px;
+  color: var(--me-color-ink);
+  background:
+    radial-gradient(120% 140% at 18% 0%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(100deg, var(--me-color-jade-soft) 0%, #f2ecdf 48%, #f7efdd 100%);
+  box-shadow: 0 10px 26px -18px rgba(90, 74, 48, 0.45);
+  flex: 0 0 auto;
+}
+.me-newproject:hover { filter: brightness(1.02); }
+.me-newproject-ico {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--me-color-jade);
+  color: #fff;
+}
+
+.me-room-works { display: grid; gap: 10px; }
+.me-work-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--me-color-line);
+  border-radius: 16px;
+  background: var(--me-color-surface);
+  text-align: left;
+}
+.me-work-card:hover { background: #fff; }
+.me-work-card img {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex: 0 0 56px;
+  background: var(--me-color-pearl);
+}
+.me-work-body { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.me-work-title {
+  font-family: var(--me-font-editorial);
+  font-size: 15.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.me-work-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--me-color-muted);
+}
+
+/* ---------- Gather room ---------- */
+
+.me-room-feed { display: grid; gap: 10px; }
+.me-feed-card {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--me-color-line);
+  border-radius: 16px;
+  background: var(--me-color-surface);
+  text-align: left;
+}
+.me-feed-card:hover { background: #fff; }
+.me-feed-card > img {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex: 0 0 64px;
+  background: var(--me-color-pearl);
+}
+.me-feed-body { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.me-feed-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.me-feed-kind.kind-discovery, .me-feed-kind.kind-finding { color: var(--me-color-jade); }
+.me-feed-kind.kind-question, .me-feed-kind.kind-discussion { color: var(--me-color-gold); }
+.me-feed-kind.kind-hypothesis, .me-feed-kind.kind-experiment { color: var(--me-color-jade); }
+.me-feed-kind.kind-collaboration, .me-feed-kind.kind-intention { color: var(--me-color-amethyst); }
+.me-feed-kind.kind-artwork, .me-feed-kind.kind-music, .me-feed-kind.kind-book { color: var(--me-color-amethyst); }
+.me-feed-kind.kind-reflection, .me-feed-kind.kind-dream, .me-feed-kind.kind-creation { color: var(--me-color-gold); }
+.me-feed-title {
+  font-family: var(--me-font-editorial);
+  font-size: 16px;
+  line-height: 1.3;
+}
+.me-feed-desc { font-size: 13px; color: var(--me-color-muted); line-height: 1.45; }
+.me-feed-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--me-color-muted);
+  margin-top: 2px;
+}
+.me-feed-author { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.me-feed-author img {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+.me-feed-stats { display: inline-flex; align-items: center; gap: 4px; }
+
+.me-gather-fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(68px + env(safe-area-inset-bottom) + 14px);
+  z-index: 45;
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background:
+    radial-gradient(120% 120% at 30% 20%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 52%),
+    var(--me-color-jade);
+  color: #fff;
+  box-shadow: 0 14px 30px -12px rgba(49, 93, 81, 0.6);
+  display: grid;
+  place-items: center;
+}
+.me-gather-fab:hover { transform: translateY(-1px); }
+@media (min-width: 900px) {
+  .me-gather-fab { bottom: 22px; right: 24px; }
+}
+
+/* ---------- My Space room ---------- */
+
+.me-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--me-color-line);
+  border-radius: 18px;
+  background: var(--me-color-surface);
+  box-shadow: 0 10px 26px -20px rgba(90, 74, 48, 0.45);
+  flex: 0 0 auto;
+}
+.me-profile-avatar {
+  width: 74px;
+  height: 74px;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 2px solid #fff;
+  box-shadow: 0 6px 18px -8px rgba(90, 74, 48, 0.5);
+  background: var(--me-color-pearl);
+  flex: 0 0 74px;
+}
+.me-profile-body { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.me-profile-body h2 { font-size: 22px; }
+.me-profile-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--me-color-gold);
+  font-weight: 600;
+}
+
+.me-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--me-color-line);
+  border-radius: 16px;
+  background: var(--me-color-surface);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.me-stats-row > div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 13px 6px;
+  border-left: 1px solid var(--me-color-line);
+}
+.me-stats-row > div:first-child { border-left: 0; }
+.me-stats-row strong {
+  font-family: var(--me-font-editorial);
+  font-size: 20px;
+  color: var(--me-color-ink);
+}
+.me-stats-row span { font-size: 12px; color: var(--me-color-muted); }
+
+/* the kit's own buttons inside rooms */
+.me-quiet-room .me-button.primary {
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: 15px;
+  flex: 0 0 auto;
+}
+
+/* rooms keep the exit hatch reachable below the bar's edge on the
+   last scroll breath */
+.me-quiet-room { scrollbar-width: thin; scrollbar-color: var(--me-color-line) transparent; }
+
+/* reduced motion — the rooms never move */
+@media (prefers-reduced-motion: reduce) {
+  .me-quiet-room,
+  .me-quiet-room *,
+  .me-gather-fab {
+    animation: none !important;
+    transition: none !important;
+  }
+}

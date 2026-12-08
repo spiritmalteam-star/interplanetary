@@ -1,0 +1,134 @@
+import { planRefundRecovery } from "../../refund-recovery.ts";
+import { creditsOwedForRefund, maxRefundable, parseMinor } from "./money.ts";
+
+/* ------------------------------------------------------------------ */
+/*  THE EVENT ENGINE — a verified PayPal event, once. Dedup by event   */
+/*  id first; then each supported event is mapped to one idempotent    */
+/*  state change. Nothing here trusts a mode, an owner or an           */
+/*  entitlement written in the event: owners come from OUR rows, and a */
+/*  period's allowance is granted only for a verified billing          */
+/*  transaction, once per transaction id. Refunds, reversals and       */
+/*  chargebacks never claw credits back by themselves: they open a     */
+/*  review row (the founder's own reconciliation) and keep every       */
+/*  original ledger entry.                                              */
+/* ------------------------------------------------------------------ */
+
+export interface PaypalEventIn { id: string; event_type: string; resource?: Record<string, unknown>; create_time?: string }
+
+export interface LedgerRow { id: string; userId: string | null; amountCents: number; currency: string; coinsCredited: number; status: string; kind: string }
+export interface SubRow { id: string; userId: string; status: string; priceMinor: number; currency: string; creditsPerPeriod: number }
+
+export interface PaypalStore {
+  recordEvent(e: { eventId: string; eventType: string; resourceId: string | null; payload: unknown }): Promise<"new" | "duplicate">;
+  finishEvent(eventId: string, status: "processed" | "ignored" | "failed", note?: string): Promise<void>;
+  ledgerByCapture(captureId: string): Promise<LedgerRow | null>;
+  setLedgerStatus(id: string, status: string, note: string): Promise<void>;
+  refundedSoFar(ledgerId: string): Promise<number>;
+  recordRefundFact(r: { providerRefundId: string; ledgerId: string; amountMinor: number; currency: string; origin: "external-or-provider" }): Promise<"new" | "duplicate">;
+  proposeCreditReview(r: { key: string; ledgerId: string; captureId: string; userId: string | null; grantedCredits: number; purchaseCents: number; refundedCumulativeCents: number; paidBalance: number; kind: "refund" | "reversal" }): Promise<void>;
+  subscription(providerSubId: string): Promise<SubRow | null>;
+  updateSubscription(providerSubId: string, patch: { status?: string; cancelAtPeriodEnd?: boolean; currentPeriodEnd?: Date | null }): Promise<void>;
+  grantPeriod(subId: string, providerTxnId: string, credits: number): Promise<"granted" | "duplicate">;
+  paidBalance(userId: string): Promise<number>;
+}
+
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+const nested = (o: unknown, ...path: string[]): unknown => path.reduce<unknown>((a, k) => (a && typeof a === "object" ? (a as Record<string, unknown>)[k] : undefined), o);
+
+/** the capture a refund/reversal refers to: its "up" link, never a field we cannot verify */
+function captureOfRefund(resource: Record<string, unknown>): string {
+  const links = Array.isArray(resource.links) ? (resource.links as { rel?: string; href?: string }[]) : [];
+  const up = links.find((l) => l.rel === "up")?.href ?? "";
+  const m = /\/captures\/([A-Za-z0-9_-]+)/.exec(up);
+  return m?.[1] ?? "";
+}
+
+export async function handleEvent(store: PaypalStore, ev: PaypalEventIn): Promise<"processed" | "ignored" | "duplicate" | "failed"> {
+  const r = (ev.resource ?? {}) as Record<string, unknown>;
+  const resourceId = str(r.id) || null;
+  const seen = await store.recordEvent({ eventId: ev.id, eventType: ev.event_type, resourceId, payload: ev });
+  if (seen === "duplicate") return "duplicate";
+  try {
+    const outcome = await apply(store, ev.event_type, r);
+    await store.finishEvent(ev.id, outcome.status, outcome.note);
+    return outcome.status;
+  } catch (e) {
+    await store.finishEvent(ev.id, "failed", e instanceof Error ? e.message.slice(0, 200) : "failed");
+    return "failed";
+  }
+}
+
+async function apply(store: PaypalStore, type: string, r: Record<string, unknown>): Promise<{ status: "processed" | "ignored"; note?: string }> {
+  switch (type) {
+    case "PAYMENT.CAPTURE.COMPLETED":
+      /* credits come only from the server's own verified capture; the event is kept for reconciliation */
+      return { status: "processed", note: "capture completed; credited by the verified capture path" };
+    case "PAYMENT.CAPTURE.PENDING":
+      return { status: "processed", note: "pending; nothing credited" };
+    case "PAYMENT.CAPTURE.DENIED": {
+      const row = await store.ledgerByCapture(str(r.id));
+      if (row && row.status !== "captured") await store.setLedgerStatus(row.id, "failed", "capture denied");
+      return { status: "processed" };
+    }
+    case "PAYMENT.CAPTURE.REFUNDED": {
+      const captureId = captureOfRefund(r);
+      const row = captureId ? await store.ledgerByCapture(captureId) : null;
+      if (!row) return { status: "ignored", note: "refund of a capture we do not hold" };
+      const cur = str(nested(r, "amount", "currency_code")) || row.currency;
+      const amount = parseMinor(str(nested(r, "amount", "value")), cur);
+      if (amount === null || cur.toUpperCase() !== row.currency.toUpperCase()) throw new Error("refund amount/currency unreadable");
+      const fact = await store.recordRefundFact({ providerRefundId: str(r.id), ledgerId: row.id, amountMinor: amount, currency: cur.toUpperCase(), origin: "external-or-provider" });
+      if (fact === "new") {
+        const total = await store.refundedSoFar(row.id);
+        await store.setLedgerStatus(row.id, total >= row.amountCents ? "refunded" : "partially_refunded", `refund ${str(r.id)}`);
+        if (row.userId) await store.proposeCreditReview({ key: `paypal:refund:${str(r.id)}`, ledgerId: row.id, captureId, userId: row.userId, grantedCredits: row.coinsCredited, purchaseCents: row.amountCents, refundedCumulativeCents: total, paidBalance: await store.paidBalance(row.userId), kind: "refund" });
+      }
+      return { status: "processed" };
+    }
+    case "PAYMENT.CAPTURE.REVERSED": {
+      const row = await store.ledgerByCapture(str(r.id));
+      if (!row) return { status: "ignored", note: "reversal of a capture we do not hold" };
+      await store.setLedgerStatus(row.id, "reversed", "payment reversed — founder review");
+      if (row.userId) await store.proposeCreditReview({ key: `paypal:reversal:${str(r.id)}`, ledgerId: row.id, captureId: str(r.id), userId: row.userId, grantedCredits: row.coinsCredited, purchaseCents: row.amountCents, refundedCumulativeCents: row.amountCents, paidBalance: await store.paidBalance(row.userId), kind: "reversal" });
+      return { status: "processed" };
+    }
+    case "BILLING.SUBSCRIPTION.ACTIVATED":
+    case "BILLING.SUBSCRIPTION.RE-ACTIVATED":
+      await store.updateSubscription(str(r.id), { status: "active" });
+      return { status: "processed", note: "active; no allowance until a billing transaction completes" };
+    case "BILLING.SUBSCRIPTION.CANCELLED":
+      await store.updateSubscription(str(r.id), { status: "cancelled", cancelAtPeriodEnd: false });
+      return { status: "processed" };
+    case "BILLING.SUBSCRIPTION.SUSPENDED":
+    case "BILLING.SUBSCRIPTION.PAYMENT.FAILED":
+      await store.updateSubscription(str(r.id), { status: "past_due" });
+      return { status: "processed" };
+    case "BILLING.SUBSCRIPTION.EXPIRED":
+      await store.updateSubscription(str(r.id), { status: "expired" });
+      return { status: "processed" };
+    case "PAYMENT.SALE.COMPLETED": {
+      const subId = str(r.billing_agreement_id);
+      const sub = subId ? await store.subscription(subId) : null;
+      if (!sub) return { status: "ignored", note: "sale not tied to a subscription we hold" };
+      const cur = str(nested(r, "amount", "currency")) || sub.currency;
+      const total = parseMinor(str(nested(r, "amount", "total")), cur);
+      if (str(r.state) !== "completed" || cur.toUpperCase() !== sub.currency.toUpperCase() || total !== sub.priceMinor) return { status: "ignored", note: "sale does not match the agreed plan snapshot; no allowance" };
+      const g = await store.grantPeriod(sub.id, str(r.id), sub.creditsPerPeriod);
+      return { status: "processed", note: g === "granted" ? "period allowance granted once" : "already granted for this transaction" };
+    }
+    case "PAYMENT.SALE.REFUNDED":
+    case "PAYMENT.SALE.REVERSED":
+      return { status: "processed", note: "subscription refund/reversal recorded for founder review" };
+    default:
+      return { status: "ignored", note: "unsupported event type" };
+  }
+}
+
+/** the same arithmetic the founder sees before approving: what a refund would take back, and what is left to refund */
+export function refundPreview(o: { grantedCredits: number; purchaseMinor: number; refundedMinor: number; pendingMinor: number; requestMinor: number; paidBalance: number; alreadyRecovered?: number; alreadyException?: number }) {
+  const max = maxRefundable(o.purchaseMinor, o.refundedMinor, o.pendingMinor);
+  const allowed = o.requestMinor > 0 && o.requestMinor <= max;
+  const cumulative = o.refundedMinor + o.pendingMinor + o.requestMinor;
+  const plan = planRefundRecovery({ grantedCredits: o.grantedCredits, purchaseCents: o.purchaseMinor, refundedCumulativeCents: cumulative, alreadyRecoveredCredits: o.alreadyRecovered ?? 0, alreadyExceptionCredits: o.alreadyException ?? 0, paidBalance: o.paidBalance });
+  return { allowed, maxRefundableMinor: max, credits: plan, upperBoundCredits: creditsOwedForRefund(o.grantedCredits, o.purchaseMinor, cumulative) };
+}

@@ -9,7 +9,7 @@
    which suggestions appear more often. The mix persists on the
    visitor's own device: the whole app is the walk. */
 
-import { TREE_FAMILIES } from "@/lib/data/suggestion-banks";
+import { TREE_FAMILIES } from "@/lib/data/tree-families";
 
 export interface TreeMix {
   on: string[];

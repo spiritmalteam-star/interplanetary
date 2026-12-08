@@ -1,0 +1,392 @@
+{
+  "version": 1,
+  "notice": "Reflective and creative listening, not medical treatment. Star cultures are imaginative themes, not verified civilizations or communications. Frequencies are optional audible musical settings, not proven healing frequencies.",
+  "intentions": [
+    {
+      "id": "intention-01",
+      "group": "Grounding & calm",
+      "label": "Grounding"
+    },
+    {
+      "id": "intention-02",
+      "group": "Grounding & calm",
+      "label": "Deep rest"
+    },
+    {
+      "id": "intention-03",
+      "group": "Grounding & calm",
+      "label": "Slow breathing"
+    },
+    {
+      "id": "intention-04",
+      "group": "Grounding & calm",
+      "label": "Inner stillness"
+    },
+    {
+      "id": "intention-05",
+      "group": "Grounding & calm",
+      "label": "Stress release"
+    },
+    {
+      "id": "intention-06",
+      "group": "Grounding & calm",
+      "label": "Gentle focus"
+    },
+    {
+      "id": "intention-07",
+      "group": "Grounding & calm",
+      "label": "Evening wind-down"
+    },
+    {
+      "id": "intention-08",
+      "group": "Grounding & calm",
+      "label": "Morning clarity"
+    },
+    {
+      "id": "intention-09",
+      "group": "Releasing & renewal",
+      "label": "Letting go"
+    },
+    {
+      "id": "intention-10",
+      "group": "Releasing & renewal",
+      "label": "Emotional release"
+    },
+    {
+      "id": "intention-11",
+      "group": "Releasing & renewal",
+      "label": "Symbolic contract release"
+    },
+    {
+      "id": "intention-12",
+      "group": "Releasing & renewal",
+      "label": "Permission to rest"
+    },
+    {
+      "id": "intention-13",
+      "group": "Releasing & renewal",
+      "label": "Permission to change"
+    },
+    {
+      "id": "intention-14",
+      "group": "Releasing & renewal",
+      "label": "Permission to be yourself"
+    },
+    {
+      "id": "intention-15",
+      "group": "Releasing & renewal",
+      "label": "Forgiveness reflection"
+    },
+    {
+      "id": "intention-16",
+      "group": "Releasing & renewal",
+      "label": "New beginnings"
+    },
+    {
+      "id": "intention-17",
+      "group": "Self-connection",
+      "label": "Self-compassion"
+    },
+    {
+      "id": "intention-18",
+      "group": "Self-connection",
+      "label": "Self-trust"
+    },
+    {
+      "id": "intention-19",
+      "group": "Self-connection",
+      "label": "Inner safety"
+    },
+    {
+      "id": "intention-20",
+      "group": "Self-connection",
+      "label": "Personal boundaries"
+    },
+    {
+      "id": "intention-21",
+      "group": "Self-connection",
+      "label": "Authenticity"
+    },
+    {
+      "id": "intention-22",
+      "group": "Self-connection",
+      "label": "Courage"
+    },
+    {
+      "id": "intention-23",
+      "group": "Self-connection",
+      "label": "Acceptance"
+    },
+    {
+      "id": "intention-24",
+      "group": "Self-connection",
+      "label": "Gratitude"
+    },
+    {
+      "id": "intention-25",
+      "group": "Contemplative spirituality",
+      "label": "Connection with the divine (personal belief)"
+    },
+    {
+      "id": "intention-26",
+      "group": "Contemplative spirituality",
+      "label": "Sacred silence"
+    },
+    {
+      "id": "intention-27",
+      "group": "Contemplative spirituality",
+      "label": "Prayerful reflection"
+    },
+    {
+      "id": "intention-28",
+      "group": "Contemplative spirituality",
+      "label": "Higher perspective"
+    },
+    {
+      "id": "intention-29",
+      "group": "Contemplative spirituality",
+      "label": "Sense of unity"
+    },
+    {
+      "id": "intention-30",
+      "group": "Contemplative spirituality",
+      "label": "Symbolic vibration raising"
+    },
+    {
+      "id": "intention-31",
+      "group": "Contemplative spirituality",
+      "label": "Inner light"
+    },
+    {
+      "id": "intention-32",
+      "group": "Contemplative spirituality",
+      "label": "Contemplating mystery"
+    },
+    {
+      "id": "intention-33",
+      "group": "Creativity & exploration",
+      "label": "Creative flow"
+    },
+    {
+      "id": "intention-34",
+      "group": "Creativity & exploration",
+      "label": "Wonder"
+    },
+    {
+      "id": "intention-35",
+      "group": "Creativity & exploration",
+      "label": "Imagination"
+    },
+    {
+      "id": "intention-36",
+      "group": "Creativity & exploration",
+      "label": "Lucid dream journaling"
+    },
+    {
+      "id": "intention-37",
+      "group": "Creativity & exploration",
+      "label": "Curiosity"
+    },
+    {
+      "id": "intention-38",
+      "group": "Creativity & exploration",
+      "label": "Inventive thinking"
+    },
+    {
+      "id": "intention-39",
+      "group": "Creativity & exploration",
+      "label": "Writing sanctuary"
+    },
+    {
+      "id": "intention-40",
+      "group": "Creativity & exploration",
+      "label": "Artistic inspiration"
+    },
+    {
+      "id": "intention-41",
+      "group": "Relationships & community",
+      "label": "Compassion"
+    },
+    {
+      "id": "intention-42",
+      "group": "Relationships & community",
+      "label": "Kindness"
+    },
+    {
+      "id": "intention-43",
+      "group": "Relationships & community",
+      "label": "Peaceful communication"
+    },
+    {
+      "id": "intention-44",
+      "group": "Relationships & community",
+      "label": "Belonging"
+    },
+    {
+      "id": "intention-45",
+      "group": "Relationships & community",
+      "label": "Empathy"
+    },
+    {
+      "id": "intention-46",
+      "group": "Relationships & community",
+      "label": "Healthy detachment"
+    },
+    {
+      "id": "intention-47",
+      "group": "Relationships & community",
+      "label": "Reconciliation reflection"
+    },
+    {
+      "id": "intention-48",
+      "group": "Relationships & community",
+      "label": "Cooperation"
+    },
+    {
+      "id": "intention-49",
+      "group": "Intentions & choices",
+      "label": "Clear intention"
+    },
+    {
+      "id": "intention-50",
+      "group": "Intentions & choices",
+      "label": "Decision reflection"
+    },
+    {
+      "id": "intention-51",
+      "group": "Intentions & choices",
+      "label": "Patience"
+    },
+    {
+      "id": "intention-52",
+      "group": "Intentions & choices",
+      "label": "Motivation"
+    },
+    {
+      "id": "intention-53",
+      "group": "Intentions & choices",
+      "label": "Confidence"
+    },
+    {
+      "id": "intention-54",
+      "group": "Intentions & choices",
+      "label": "Resilience"
+    },
+    {
+      "id": "intention-55",
+      "group": "Intentions & choices",
+      "label": "Habit reflection"
+    },
+    {
+      "id": "intention-56",
+      "group": "Intentions & choices",
+      "label": "Celebrating progress"
+    },
+    {
+      "id": "intention-57",
+      "group": "Nature & cosmic imagination",
+      "label": "Forest stillness"
+    },
+    {
+      "id": "intention-58",
+      "group": "Nature & cosmic imagination",
+      "label": "Ocean rhythm"
+    },
+    {
+      "id": "intention-59",
+      "group": "Nature & cosmic imagination",
+      "label": "Mountain serenity"
+    },
+    {
+      "id": "intention-60",
+      "group": "Nature & cosmic imagination",
+      "label": "Lunar reflection"
+    },
+    {
+      "id": "intention-61",
+      "group": "Nature & cosmic imagination",
+      "label": "Starlight contemplation"
+    },
+    {
+      "id": "intention-62",
+      "group": "Nature & cosmic imagination",
+      "label": "Aurora journey"
+    },
+    {
+      "id": "intention-63",
+      "group": "Nature & cosmic imagination",
+      "label": "Imagined star civilization encounter"
+    },
+    {
+      "id": "intention-64",
+      "group": "Nature & cosmic imagination",
+      "label": "Earth appreciation"
+    }
+  ],
+  "soundWorlds": [
+    {
+      "id": "earth",
+      "label": "Earth sanctuary",
+      "description": "Nature-inspired textures and acoustic tones",
+      "classification": "fictional creative music setting"
+    },
+    {
+      "id": "pleiades",
+      "label": "Pleiadian-inspired",
+      "description": "Imagined luminous harp textures",
+      "classification": "fictional creative music setting"
+    },
+    {
+      "id": "sirius",
+      "label": "Sirian-inspired",
+      "description": "Imagined oceanic chords",
+      "classification": "fictional creative music setting"
+    },
+    {
+      "id": "arcturus",
+      "label": "Arcturian-inspired",
+      "description": "Imagined spacious crystalline tones",
+      "classification": "fictional creative music setting"
+    },
+    {
+      "id": "andromeda",
+      "label": "Andromedan-inspired",
+      "description": "Imagined wide ambient textures",
+      "classification": "fictional creative music setting"
+    },
+    {
+      "id": "lyra",
+      "label": "Lyran-inspired",
+      "description": "Imagined warm string textures",
+      "classification": "fictional creative music setting"
+    },
+    {
+      "id": "orion",
+      "label": "Orion-inspired",
+      "description": "Imagined deep atmospheric drones",
+      "classification": "fictional creative music setting"
+    },
+    {
+      "id": "vega",
+      "label": "Vegan star-inspired",
+      "description": "Imagined airy celestial tones",
+      "classification": "fictional creative music setting"
+    }
+  ],
+  "tuningOptionsHz": [
+    174,
+    285,
+    396,
+    417,
+    432,
+    440,
+    528,
+    639,
+    741,
+    852,
+    963
+  ],
+  "defaultHz": 432,
+  "defaultVolume": 0.15,
+  "defaultDurationMinutes": 10
+}

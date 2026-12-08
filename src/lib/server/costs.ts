@@ -15,7 +15,10 @@ function cost(name: string, fallback: number): number {
 export const COSTS: Record<string, number> = {
   chat: cost("chat", 5),
   transmission: cost("transmission", 20),
-  akashic: cost("akashic", 20),
+  /* AKASHIC IS FREE KNOWLEDGE — never a credit deducted (the founder's
+     decree); its fair-use allowance and budgets live in akashic-policy */
+  akashic: 0,
+  akashic_chat: 0,
   dream_book: cost("dream_book", 40),
   manifest: cost("manifest", 15),
   mirror_os: cost("mirror_os", 15),
@@ -32,12 +35,17 @@ export const COSTS: Record<string, number> = {
   particlex: cost("particlex", 20),
   evolve_med: cost("evolve_med", 20),
   communion: cost("communion", 20),
+  /* a civilization of the Codex answering one message — the founder
+     tunes it from the vault (COST_CODEX_CHAT); the ledger deducts only
+     while CREDITS_ENFORCED, so under the free law it is only witnessed */
+  codex_chat: cost("codex_chat", 1),
   tts: cost("tts", 10),
   asr: cost("asr", 10),
   parse_doc: cost("parse_doc", 5),
   pdf: cost("pdf", 10),
   v1_chat: cost("v1_chat", 10),
   v1_channel: cost("v1_channel", 15),
+  v1_image: cost("v1_image", 120),
   suggestion_bud: cost("suggestion_bud", 2),
 };
 

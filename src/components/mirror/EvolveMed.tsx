@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { isPageHidden } from "@/lib/page-lifecycle";
 import {
   Activity,
   ArrowLeft,
@@ -36,9 +37,10 @@ import { ListenButton } from "./ListenButton";
 import { voiceProfile } from "@/lib/voice-profiles";
 import { ScopeNotes } from "./ScopeNotes";
 import { WorldNewChat } from "./WorldNewChat";
+import { CrystalEmpty, ReturnToLatest } from "./world/CrystalEmpty";
 import { ChatHistoryPanel } from "./ChatHistoryPanel";
 import { WindowSelect } from "./WindowSelect";
-import { useFloatingBarAutoHide } from "./useFloatingBar";
+import { useFragments } from "@/lib/mirror/fragment-store";
 import { AttachmentChips, ChatInputExtras } from "./ChatInputExtras";
 import {
   hasPendingAttachments,
@@ -60,7 +62,7 @@ import {
   EmVectorsTab,
 } from "./EvolveMedChambers";
 
-type EmPlace = "chat" | "vectors" | "instruments" | "codex";
+export type EmPlace = "chat" | "vectors" | "instruments" | "codex";
 
 /** The visitor line an em reply answered — the exchange's first half. */
 function emVisitorBefore(
@@ -99,7 +101,11 @@ function EmThinking() {
 
   useEffect(() => {
     const id = window.setInterval(
-      () => setPhraseIdx((i) => (i + 1) % emGatheringPhrases.length),
+      () => {
+        /* the hidden chamber gathers no phrases — the beat waits for eyes */
+        if (isPageHidden()) return;
+        setPhraseIdx((i) => (i + 1) % emGatheringPhrases.length);
+      },
       3400
     );
     return () => window.clearInterval(id);
@@ -119,7 +125,7 @@ function EmThinking() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.35 }}
-          className="font-serif text-[14px] italic text-muted-foreground"
+          className="font-serif text-[15px] italic text-muted-foreground"
         >
           {t(emGatheringPhrases[phraseIdx])}
         </motion.span>
@@ -174,7 +180,7 @@ function EmVisualBlock({
         className="glass rounded-2xl border border-[color-mix(in_srgb,var(--hairline)_65%,transparent)] px-4 py-3.5"
         data-testid={`${testIdPrefix}-error`}
       >
-        <p className="text-[14px] italic leading-relaxed text-foreground/80">
+        <p className="text-[15px] italic leading-relaxed text-foreground/80">
           {t(
             "The atelier is quiet — the vision could not be composed. Rest a breath, then ask again."
           )}
@@ -184,7 +190,7 @@ function EmVisualBlock({
             type="button"
             onClick={() => void askEMVisual(visualRequest)}
             data-testid={`${testIdPrefix}-retry`}
-            className="focus-glow mt-2.5 flex h-9 items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--scope-a)_35%,transparent)] px-4 text-[13px] text-foreground/90 transition-all duration-300 hover:-translate-y-px"
+            className="focus-glow mt-2.5 flex h-9 items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--scope-a)_35%,transparent)] px-4 text-[14px] text-foreground/90 transition-all duration-300 hover:-translate-y-px"
           >
             <RefreshCw className="size-3.5" aria-hidden="true" />
             {t("Be still and receive")}
@@ -271,7 +277,7 @@ function EmExchange({
       >
         <p
           className={cn(
-            "max-w-[78%] rounded-2xl rounded-br-md border border-[color-mix(in_srgb,var(--scope-a)_24%,transparent)] bg-[color-mix(in_srgb,var(--scope-a)_9%,transparent)] px-4 py-2.5 text-[15px] leading-relaxed text-foreground/90",
+            "max-w-[78%] rounded-2xl rounded-br-md border border-[color-mix(in_srgb,var(--scope-a)_24%,transparent)] bg-[color-mix(in_srgb,var(--scope-a)_9%,transparent)] px-4 py-2.5 text-[16px] leading-relaxed text-foreground/90",
             failed && "opacity-70"
           )}
         >
@@ -282,7 +288,7 @@ function EmExchange({
             data-testid="failed-msg"
             className="mt-1.5 flex max-w-[78%] flex-wrap items-center justify-end gap-1.5"
           >
-            <span className="mono-label flex items-center gap-1 rounded-full border border-[var(--destructive)]/25 bg-[color-mix(in_srgb,var(--destructive)_6%,transparent)] px-2 py-1 text-[9.5px] text-muted-foreground">
+            <span className="mono-label flex items-center gap-1 rounded-full border border-[var(--destructive)]/25 bg-[color-mix(in_srgb,var(--destructive)_6%,transparent)] px-2 py-1 text-[10.5px] text-muted-foreground">
               <CircleAlert
                 className="size-3 text-[var(--destructive)]"
                 aria-hidden="true"
@@ -294,7 +300,7 @@ function EmExchange({
               data-testid="retry-failed"
               disabled={retryDisabled}
               onClick={() => useMirror.getState().retryFailed("em", messageId)}
-              className="focus-glow flex items-center gap-1 rounded-full border hairline px-2.5 py-1 text-[11px] text-foreground/85 transition-all duration-300 hover:border-[var(--hairline-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="focus-glow flex items-center gap-1 rounded-full border hairline px-2.5 py-1 text-[12px] text-foreground/85 transition-all duration-300 hover:border-[var(--hairline-hover)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <RotateCcw className="size-3" aria-hidden="true" />
               {t("Send again")}
@@ -322,7 +328,7 @@ function EmExchange({
         <Activity className="size-3.5 text-[var(--scope-a)]" />
       </span>
       <div className="min-w-0 max-w-[85%]">
-        <p className="mono-label text-[9.5px] text-[var(--scope-a)]">EVOLVE MED</p>
+        <p className="mono-label text-[10.5px] text-[var(--scope-a)]">EVOLVE MED</p>
         {hasVisual && messageId ? (
           <div className="mt-1.5">
             {text.trim() && (
@@ -356,7 +362,7 @@ function EmExchange({
                       "linear-gradient(90deg, transparent, var(--scope-a), transparent)",
                   }}
                 />
-                <p className="mono-label flex items-center gap-1.5 text-[9px] uppercase tracking-[0.22em] text-muted-foreground">
+                <p className="mono-label flex items-center gap-1.5 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
                   <Microscope className="size-3" aria-hidden="true" />
                   {t("The mechanisms that run it")}
                 </p>
@@ -364,7 +370,7 @@ function EmExchange({
                   {formulaList.map((f, i) => (
                     <p
                       key={i}
-                      className="px-formula-line text-center font-serif text-[15.5px] italic leading-relaxed text-foreground/90"
+                      className="px-formula-line text-center font-serif text-[16.5px] italic leading-relaxed text-foreground/90"
                     >
                       {f}
                     </p>
@@ -374,7 +380,7 @@ function EmExchange({
             )}
 
             {seal && (
-              <p className="ink-soft mt-2.5 text-center font-serif text-[14px] italic">
+              <p className="ink-soft mt-2.5 text-center font-serif text-[15px] italic">
                 {seal}
               </p>
             )}
@@ -417,6 +423,7 @@ function EmWindowPills({ centered = false }: { centered?: boolean }) {
   const emVector = useMirror((s) => s.emVector);
   const setEmVector = useMirror((s) => s.setEmVector);
   const pinEmNotes = useMirror((s) => s.pinEmNotes);
+  const t = useT();
   return (
     <WindowSelect
       items={emVectors.map((vector) => ({
@@ -426,7 +433,7 @@ function EmWindowPills({ centered = false }: { centered?: boolean }) {
         icon: EM_VECTOR_ICONS[vector.id] ?? Activity,
       }))}
       activeId={emVector}
-      placeholder="Choose a vector window"
+      placeholder={t("Choose a vector window")}
       onSelect={(id) => {
         /* route the directive AND pin the vector's
            notes into the conversation — both, in one touch */
@@ -441,7 +448,7 @@ function EmWindowPills({ centered = false }: { centered?: boolean }) {
 
 /* --------------------------- the core chat -------------------------- */
 
-function EvolveMedChat() {
+function EvolveMedChat({ embedded = false }: { embedded?: boolean }) {
   const emMessages = useMirror((s) => s.emMessages);
   const emStatus = useMirror((s) => s.emStatus);
   const emError = useMirror((s) => s.emError);
@@ -567,8 +574,9 @@ function EvolveMedChat() {
       .join(" + ") || null;
 
   return (
-    <div className="scope-frame-card relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
+    <div className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden", embedded ? "cc-chat" : "scope-frame-card rounded-2xl")}>
       <div
+        hidden={embedded}
         className="animate-line-breathe h-px w-full"
         style={{
           background:
@@ -581,11 +589,15 @@ function EvolveMedChat() {
           the floating controls */}
       <div
         ref={scrollRef}
-        className="nice-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5 pt-16 sm:px-5 sm:pt-[72px]"
+        className={cn("nice-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5 sm:px-5", embedded ? "cc-thread pt-4" : "pt-16 sm:pt-[72px]")}
       >
         {emMessages.length === 0 && emStatus === "idle" && !emError ? (
           /* the room belongs to the tree — the canopy stands over it */
-          <div className="h-full" aria-hidden="true" />
+          embedded ? (
+            <CrystalEmpty worldId="evolvemed" onAsk={(q) => void askEM(q)} extra={<EmWindowPills centered />} />
+          ) : (
+            <div className="h-full" aria-hidden="true" />
+          )
         ) : (
           <>
             {emMessages.map((m, i) => (
@@ -655,10 +667,10 @@ function EvolveMedChat() {
             )}
             {emStatus === "error" && emError && (
               <div className="ml-11 rounded-xl border border-[var(--destructive)]/25 bg-[color-mix(in_srgb,var(--destructive)_6%,transparent)] px-4 py-3">
-                <p className="text-[14.5px] leading-relaxed text-foreground/85">
+                <p className="text-[15.5px] leading-relaxed text-foreground/85">
                   {t("Evolve Med could not finish the revealing.")}
                 </p>
-                <p className="mt-1 text-[14px] italic text-muted-foreground">
+                <p className="mt-1 text-[15px] italic text-muted-foreground">
                   {emError}
                 </p>
               </div>
@@ -667,6 +679,8 @@ function EvolveMedChat() {
         )}
       </div>
 
+      {embedded && <ReturnToLatest scrollRef={scrollRef} />}
+
       {/* THE BRANCH CANOPY — the living tree of this chat, filling the
           whole box: it stands in the empty room, fades when the answer
           is revealed, and is summoned again beside the input. */}
@@ -674,9 +688,11 @@ function EvolveMedChat() {
         category="evolvemed"
         scopeHint={scopeHint}
         open={
-          emMessages.length === 0 && emStatus === "idle" && !emError
-            ? true
-            : summoned || emStatus === "loading"
+          embedded
+            ? summoned
+            : emMessages.length === 0 && emStatus === "idle" && !emError
+              ? true
+              : summoned || emStatus === "loading"
         }
         onPick={(q) => {
           /* the tree stays open — the new branches grow from the pressed
@@ -720,7 +736,7 @@ function EvolveMedChat() {
           <div className="mx-auto flex w-full max-w-[720px] flex-wrap items-center gap-1.5">
             {activeVector && (
               <span
-                className="mono-label flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9.5px] uppercase tracking-[0.18em] text-foreground/80"
+                className="mono-label flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] uppercase tracking-[0.18em] text-foreground/80"
                 style={{
                   borderColor:
                     "color-mix(in srgb, var(--scope-a) 40%, transparent)",
@@ -752,7 +768,7 @@ function EvolveMedChat() {
             )}
             {fusionPair.length === 2 && (
               <span
-                className="mono-label flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9.5px] uppercase tracking-[0.18em] text-foreground/80"
+                className="mono-label flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] uppercase tracking-[0.18em] text-foreground/80"
                 style={{
                   borderColor:
                     "color-mix(in srgb, var(--scope-a) 40%, transparent)",
@@ -791,7 +807,7 @@ function EvolveMedChat() {
           the input bar; one touch summons the whole grove again. */}
       <CanopyRestStrip
         open={
-          emMessages.length === 0 && emStatus === "idle" && !emError
+          embedded || emMessages.length === 0 && emStatus === "idle" && !emError
             ? true
             : summoned || emStatus === "loading" || canopyLatch
         }
@@ -803,7 +819,7 @@ function EvolveMedChat() {
       {/* composer — THE ONE INPUT LAW: the room's reply line is the
           only input while the answer lives in the tree */}
       {!canopyLatch && (
-      <div className="relative z-30 shrink-0 border-t hairline bg-[var(--glass-bg)] px-3 py-2.5 backdrop-blur-xl sm:px-4">
+      <div className="cw-composer relative z-30 shrink-0 border-t hairline bg-background px-3 py-2.5 sm:px-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -817,7 +833,7 @@ function EvolveMedChat() {
               setAttachments((prev) => prev.filter((a) => a.id !== id))
             }
           />
-          <div className="glass-strong flex items-end gap-2 rounded-[18px] p-1.5 pl-2 transition-all duration-300 focus-within:-translate-y-px focus-within:border-[var(--hairline-active)] focus-within:glow-sm">
+          <div className="cw-input glass-strong flex items-end gap-2 rounded-[18px] p-1.5 pl-2 transition-all duration-300 focus-within:-translate-y-px focus-within:border-[var(--hairline-active)] focus-within:glow-sm">
             <CanopySummonButton
               open={summoned}
               onToggle={() => setSummoned((v) => !v)}
@@ -840,7 +856,7 @@ function EvolveMedChat() {
                 }
               }}
               placeholder={t("Ask Evolve Med…")}
-              className="nice-scroll max-h-[120px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
+              className="nice-scroll max-h-[120px] flex-1 resize-none bg-transparent py-2 text-[16px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
             />
             <ChatInputExtras
               scope="evolvemed"
@@ -869,45 +885,53 @@ function EvolveMedChat() {
 
 /* --------------------------- the shell ------------------------------ */
 
-export function EvolveMed() {
+export function EvolveMed({
+  compact = false,
+  embedded = false,
+  place: placeProp,
+  onPlace,
+}: {
+  compact?: boolean;
+  /** inside a crystal world: the jewels choose the chamber and Back is the world's; only history and new chat remain here */
+  embedded?: boolean;
+  place?: EmPlace;
+  onPlace?: (p: EmPlace) => void;
+}) {
   const exitEvolveMed = useMirror((s) => s.exitEvolveMed);
+  /* worn through the mosaic, the piece's own frame already holds the way back (one Back, not two stacked on each other); the room then stands below the frame's own hands (Back left, Controls right) so nothing of it is covered */
+  const wornByPiece = useFragments((s) => s.active !== null);
   const setEmVector = useMirror((s) => s.setEmVector);
   const pinEmNotes = useMirror((s) => s.pinEmNotes);
-  const [place, setPlace] = useState<EmPlace>("chat");
+  const [innerPlace, setInnerPlace] = useState<EmPlace>("chat");
+  const place = placeProp ?? innerPlace;
+  const setPlace = onPlace ?? setInnerPlace;
   const [historyOpen, setHistoryOpen] = useState(false);
   const t = useT();
 
-  /* the reading bar law — the floating controls sink away with the
-     stillness or the downward flow, rise at the first upward breath */
   const worldRootRef = useRef<HTMLDivElement | null>(null);
-  const topBarRef = useRef<HTMLElement | null>(null);
   const [toolsOpen, setToolsOpen] = useState(false);
-  const topBarHidden = useFloatingBarAutoHide({
-    rootRef: worldRootRef,
-    barRef: topBarRef,
-    hold: toolsOpen,
-  });
 
   return (
     <div
       ref={worldRootRef}
-      className="scope-evolvemed relative flex h-full flex-col"
+      className={cn("scope-evolvemed relative flex h-full flex-col", !embedded && wornByPiece && "pt-14")}
     >
-      {/* ---------- floating top controls over the chat — back, every
-          chamber behind one tools button, and the fresh hand — they
-          sink away as the visitor reads and rise when reached for ---------- */}
-      <header
-        ref={topBarRef}
-        className={cn(
-          "pointer-events-none absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-[var(--background)]/85 via-[var(--background)]/30 to-transparent transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
-          topBarHidden ? "invisible -translate-y-4 opacity-0" : "translate-y-0 opacity-100"
-        )}
-      >
-        <div className="bar-safe flex items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5">
+      {/* ---------- the world's quiet hands — the old auto-appearing
+          top bar is gone (no strip, no gradient, nothing rising while
+          the visitor works): one small corner row in the crown's own
+          style — the exit hand, the chambers behind one chip, the
+          visitor's own hands ---------- */}
+      <div className={cn("pointer-events-none z-30", embedded ? "relative inset-x-0 shrink-0" : "absolute inset-x-0", !embedded && (wornByPiece ? "top-14" : "top-0"))}>
+        <div className={cn(!embedded && "bar-safe", "flex items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5", embedded && "pt-2")}>
+          {embedded ? (
+            <span aria-hidden="true" className="flex-1" />
+          ) : wornByPiece ? (
+            <span aria-hidden="true" className="h-9 w-9 shrink-0" />
+          ) : (
           <button
             type="button"
             onClick={exitEvolveMed}
-            className="focus-glow pointer-events-auto group flex h-9 shrink-0 items-center gap-2 rounded-full border hairline bg-[var(--glass-bg)]/80 px-3 text-[14px] font-medium text-muted-foreground backdrop-blur-xl transition-all duration-300 hover:border-[var(--hairline-hover)] hover:text-foreground sm:px-3.5"
+            className="focus-glow pointer-events-auto group flex h-9 shrink-0 items-center gap-2 rounded-full border hairline bg-background/98 px-3 text-[15px] font-medium text-muted-foreground transition-all duration-300 hover:border-[var(--hairline-hover)] hover:text-foreground sm:px-3.5"
           >
             <ArrowLeft
               className="size-3.5 transition-transform duration-300 group-hover:-translate-x-0.5"
@@ -916,8 +940,10 @@ export function EvolveMed() {
             <span className="hidden sm:inline">{t("Back to the wall")}</span>
             <span className="sm:hidden">{t("Back")}</span>
           </button>
+          )}
 
           {/* every tool in one button */}
+          {!embedded && (
           <div className="pointer-events-auto flex min-w-0 items-center">
             <WindowSelect
               items={EM_TOOL_ITEMS}
@@ -925,10 +951,11 @@ export function EvolveMed() {
               placeholder="Tools"
               onSelect={(id) => setPlace(id as EmPlace)}
               testIdPrefix="em-tools"
-              triggerClassName="bg-[var(--glass-bg)]/80 backdrop-blur-xl"
+              triggerClassName="bg-background/98"
               onOpenChange={setToolsOpen}
             />
           </div>
+          )}
 
           <div className="pointer-events-auto flex shrink-0 items-center gap-2">
             <button
@@ -943,19 +970,23 @@ export function EvolveMed() {
             <WorldNewChat world="evolvemed" />
           </div>
         </div>
-      </header>
+      </div>
 
       {/* ---------- the nexus — reaching the very top of the world ---------- */}
       <main className="nice-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex h-full w-full max-w-[1200px] flex-col px-3 pb-5 sm:px-5">
+        <div className={cn("mx-auto flex h-full w-full flex-col", embedded && place === "chat" ? "max-w-none" : "max-w-[1200px] px-3 pb-5 sm:px-5")}>
           <div
             className={cn(
               "flex min-h-0 min-w-0 flex-1 flex-col",
-              place === "chat" ? "pt-1.5 sm:pt-2" : "pt-16 sm:pt-20"
+              place === "chat"
+                ? embedded ? "" : "pt-1.5 sm:pt-2"
+                : embedded ? "pt-2" : compact
+                  ? "pt-9 sm:pt-10"
+                  : "pt-16 sm:pt-20"
             )}
           >
             {place === "chat" ? (
-              <EvolveMedChat />
+              <EvolveMedChat embedded={embedded} />
             ) : (
               <div className="nice-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
                 <motion.div
@@ -966,11 +997,11 @@ export function EvolveMed() {
                   className="pb-8"
                 >
                   {/* return to the nexus */}
-                  <div className="mb-4 flex justify-center">
+                  <div className="cc-return mb-4 flex justify-center">
                     <button
                       type="button"
                       onClick={() => setPlace("chat")}
-                      className="focus-glow group flex h-8 items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--scope-a)_30%,transparent)] bg-[color-mix(in_srgb,var(--scope-a)_7%,transparent)] px-3.5 text-[13.5px] font-medium text-foreground/85 transition-all duration-300 hover:border-[color-mix(in_srgb,var(--scope-a)_50%,transparent)]"
+                      className="focus-glow group flex h-8 items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--scope-a)_30%,transparent)] bg-[color-mix(in_srgb,var(--scope-a)_7%,transparent)] px-3.5 text-[14.5px] font-medium text-foreground/85 transition-all duration-300 hover:border-[color-mix(in_srgb,var(--scope-a)_50%,transparent)]"
                     >
                       <Activity className="size-3.5 text-[var(--scope-a)]" aria-hidden="true" />
                       {t("Back to the Nexus")}
@@ -989,7 +1020,7 @@ export function EvolveMed() {
                     />
                   )}
                   {place === "instruments" && <EmInstrumentsTab />}
-                  {place === "codex" && <EmCodexTab />}
+                  {place === "codex" && <EmCodexTab compact={compact} />}
                 </motion.div>
               </div>
             )}

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { isPageHidden } from "@/lib/page-lifecycle";
 import {
   ArrowLeft,
   Atom,
@@ -31,12 +32,13 @@ import { ListenButton } from "./ListenButton";
 import { voiceProfile } from "@/lib/voice-profiles";
 import { ScopeNotes } from "./ScopeNotes";
 import { WorldNewChat } from "./WorldNewChat";
+import { CrystalEmpty, ReturnToLatest } from "./world/CrystalEmpty";
 import { ChatHistoryPanel } from "./ChatHistoryPanel";
 import { QuantumLoading } from "./ThemedLoadings";
 import { PxBioMech } from "./PxBioMech";
 import { RevelationProse, RevelationSections } from "./RevelationBody";
 import { WindowSelect } from "./WindowSelect";
-import { useFloatingBarAutoHide } from "./useFloatingBar";
+import { useFragments } from "@/lib/mirror/fragment-store";
 import { AttachmentChips, ChatInputExtras } from "./ChatInputExtras";
 import {
   hasPendingAttachments,
@@ -51,7 +53,7 @@ import {
   PX_SCOPE_ICONS,
 } from "./ParticleXChambers";
 
-type PxPlace = "chat" | "biomech" | "scopes" | "tools" | "codex";
+export type PxPlace = "chat" | "biomech" | "scopes" | "tools" | "codex";
 
 /** The visitor line a px reply answered — the exchange's first half. */
 function pxVisitorBefore(
@@ -91,7 +93,11 @@ function PxThinking() {
 
   useEffect(() => {
     const id = window.setInterval(
-      () => setPhraseIdx((i) => (i + 1) % pxGatheringPhrases.length),
+      () => {
+        /* the hidden core gathers no phrases — the beat waits for eyes */
+        if (isPageHidden()) return;
+        setPhraseIdx((i) => (i + 1) % pxGatheringPhrases.length);
+      },
       3400
     );
     return () => window.clearInterval(id);
@@ -111,7 +117,7 @@ function PxThinking() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.35 }}
-          className="font-serif text-[14px] italic text-muted-foreground"
+          className="font-serif text-[15px] italic text-muted-foreground"
         >
           {t(pxGatheringPhrases[phraseIdx])}
         </motion.span>
@@ -159,7 +165,7 @@ function PxExchange({
       >
         <p
           className={cn(
-            "max-w-[78%] rounded-2xl rounded-br-md border border-[color-mix(in_srgb,var(--scope-a)_24%,transparent)] bg-[color-mix(in_srgb,var(--scope-a)_9%,transparent)] px-4 py-2.5 text-[15px] leading-relaxed text-foreground/90",
+            "max-w-[78%] rounded-2xl rounded-br-md border border-[color-mix(in_srgb,var(--scope-a)_24%,transparent)] bg-[color-mix(in_srgb,var(--scope-a)_9%,transparent)] px-4 py-2.5 text-[16px] leading-relaxed text-foreground/90",
             failed && "opacity-70"
           )}
         >
@@ -170,7 +176,7 @@ function PxExchange({
             data-testid="failed-msg"
             className="mt-1.5 flex max-w-[78%] flex-wrap items-center justify-end gap-1.5"
           >
-            <span className="mono-label flex items-center gap-1 rounded-full border border-[var(--destructive)]/25 bg-[color-mix(in_srgb,var(--destructive)_6%,transparent)] px-2 py-1 text-[9.5px] text-muted-foreground">
+            <span className="mono-label flex items-center gap-1 rounded-full border border-[var(--destructive)]/25 bg-[color-mix(in_srgb,var(--destructive)_6%,transparent)] px-2 py-1 text-[10.5px] text-muted-foreground">
               <CircleAlert
                 className="size-3 text-[var(--destructive)]"
                 aria-hidden="true"
@@ -182,7 +188,7 @@ function PxExchange({
               data-testid="retry-failed"
               disabled={retryDisabled}
               onClick={() => useMirror.getState().retryFailed("px", messageId)}
-              className="focus-glow flex items-center gap-1 rounded-full border hairline px-2.5 py-1 text-[11px] text-foreground/85 transition-all duration-300 hover:border-[var(--hairline-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="focus-glow flex items-center gap-1 rounded-full border hairline px-2.5 py-1 text-[12px] text-foreground/85 transition-all duration-300 hover:border-[var(--hairline-hover)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <RotateCcw className="size-3" aria-hidden="true" />
               {t("Send again")}
@@ -210,7 +216,7 @@ function PxExchange({
         <Atom className="size-3.5 text-[var(--scope-a)]" />
       </span>
       <div className="min-w-0 max-w-[85%]">
-        <p className="mono-label text-[9.5px] text-[var(--scope-a)]">PARTICLEX</p>
+        <p className="mono-label text-[10.5px] text-[var(--scope-a)]">PARTICLEX</p>
         <div className="mt-1.5 rounded-2xl rounded-tl-md glass px-4 py-3">
           <RevelationProse text={text} />
         </div>
@@ -227,7 +233,7 @@ function PxExchange({
                   "linear-gradient(90deg, transparent, var(--scope-a), transparent)",
               }}
             />
-            <p className="mono-label flex items-center gap-1.5 text-[9px] uppercase tracking-[0.22em] text-muted-foreground">
+            <p className="mono-label flex items-center gap-1.5 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
               <Atom className="size-3" aria-hidden="true" />
               {t("The formulas that run it")}
             </p>
@@ -235,7 +241,7 @@ function PxExchange({
               {formulaList.map((f, i) => (
                 <p
                   key={i}
-                  className="px-formula-line text-center font-serif text-[15.5px] italic leading-relaxed text-foreground/90"
+                  className="px-formula-line text-center font-serif text-[16.5px] italic leading-relaxed text-foreground/90"
                 >
                   {f}
                 </p>
@@ -245,7 +251,7 @@ function PxExchange({
         )}
 
         {seal && (
-          <p className="ink-soft mt-2.5 text-center font-serif text-[14px] italic">
+          <p className="ink-soft mt-2.5 text-center font-serif text-[15px] italic">
             {seal}
           </p>
         )}
@@ -284,6 +290,7 @@ function PxWindowPills({ centered = false }: { centered?: boolean }) {
   const pxScope = useMirror((s) => s.pxScope);
   const setPxScope = useMirror((s) => s.setPxScope);
   const pinPxNotes = useMirror((s) => s.pinPxNotes);
+  const t = useT();
   return (
     <WindowSelect
       items={pxScopes.map((scope) => ({
@@ -293,7 +300,7 @@ function PxWindowPills({ centered = false }: { centered?: boolean }) {
         icon: PX_SCOPE_ICONS[scope.id] ?? Atom,
       }))}
       activeId={pxScope}
-      placeholder="Choose a window"
+      placeholder={t("Choose a window")}
       onSelect={(id) => {
         /* orient the scope AND pin the window's notes
            into the conversation — both, in one touch */
@@ -308,7 +315,7 @@ function PxWindowPills({ centered = false }: { centered?: boolean }) {
 
 /* --------------------------- the core chat -------------------------- */
 
-function ParticleXChat() {
+function ParticleXChat({ embedded = false }: { embedded?: boolean }) {
   const pxMessages = useMirror((s) => s.pxMessages);
   const pxStatus = useMirror((s) => s.pxStatus);
   const pxError = useMirror((s) => s.pxError);
@@ -418,8 +425,9 @@ function ParticleXChat() {
       .join(" + ") || null;
 
   return (
-    <div className="scope-frame-card relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
+    <div className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden", embedded ? "cc-chat" : "scope-frame-card rounded-2xl")}>
       <div
+        hidden={embedded}
         className="animate-line-breathe h-px w-full"
         style={{
           background:
@@ -432,11 +440,15 @@ function ParticleXChat() {
           the floating controls */}
       <div
         ref={scrollRef}
-        className="nice-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5 pt-16 sm:px-5 sm:pt-[72px]"
+        className={cn("nice-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 pb-5 sm:px-5", embedded ? "cc-thread pt-4" : "pt-16 sm:pt-[72px]")}
       >
         {pxMessages.length === 0 && pxStatus === "idle" && !pxError ? (
           /* the room belongs to the tree — the canopy stands over it */
-          <div className="h-full" aria-hidden="true" />
+          embedded ? (
+            <CrystalEmpty worldId="particlex" onAsk={(q) => void askPX(q)} extra={<PxWindowPills centered />} />
+          ) : (
+            <div className="h-full" aria-hidden="true" />
+          )
         ) : (
           <>
             {pxMessages.map((m, i) => (
@@ -502,10 +514,10 @@ function ParticleXChat() {
             )}
             {pxStatus === "error" && pxError && (
               <div className="ml-11 rounded-xl border border-[var(--destructive)]/25 bg-[color-mix(in_srgb,var(--destructive)_6%,transparent)] px-4 py-3">
-                <p className="text-[14.5px] leading-relaxed text-foreground/85">
+                <p className="text-[15.5px] leading-relaxed text-foreground/85">
                   {t("ParticleX could not finish the revealing.")}
                 </p>
-                <p className="mt-1 text-[14px] italic text-muted-foreground">
+                <p className="mt-1 text-[15px] italic text-muted-foreground">
                   {pxError}
                 </p>
               </div>
@@ -514,6 +526,8 @@ function ParticleXChat() {
         )}
       </div>
 
+      {embedded && <ReturnToLatest scrollRef={scrollRef} />}
+
       {/* THE BRANCH CANOPY — the living tree of this chat, filling the
           whole box: it stands in the empty room, fades when the answer
           is revealed, and is summoned again beside the input. */}
@@ -521,9 +535,11 @@ function ParticleXChat() {
         category="quantum"
         scopeHint={scopeHint}
         open={
-          pxMessages.length === 0 && pxStatus === "idle" && !pxError
-            ? true
-            : summoned || pxStatus === "loading"
+          embedded
+            ? summoned
+            : pxMessages.length === 0 && pxStatus === "idle" && !pxError
+              ? true
+              : summoned || pxStatus === "loading"
         }
         onPick={(q) => {
           /* the tree stays open — the new branches grow from the pressed
@@ -567,7 +583,7 @@ function ParticleXChat() {
           <div className="mx-auto flex w-full max-w-[720px] flex-wrap items-center gap-1.5">
             {activeScope && (
               <span
-                className="mono-label flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9.5px] uppercase tracking-[0.18em] text-foreground/80"
+                className="mono-label flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] uppercase tracking-[0.18em] text-foreground/80"
                 style={{
                   borderColor:
                     "color-mix(in srgb, var(--scope-a) 40%, transparent)",
@@ -599,7 +615,7 @@ function ParticleXChat() {
             )}
             {fusionPair.length === 2 && (
               <span
-                className="mono-label flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9.5px] uppercase tracking-[0.18em] text-foreground/80"
+                className="mono-label flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] uppercase tracking-[0.18em] text-foreground/80"
                 style={{
                   borderColor:
                     "color-mix(in srgb, var(--scope-a) 40%, transparent)",
@@ -638,7 +654,7 @@ function ParticleXChat() {
           the input bar; one touch summons the whole grove again. */}
       <CanopyRestStrip
         open={
-          pxMessages.length === 0 && pxStatus === "idle" && !pxError
+          embedded || pxMessages.length === 0 && pxStatus === "idle" && !pxError
             ? true
             : summoned || pxStatus === "loading" || canopyLatch
         }
@@ -650,7 +666,7 @@ function ParticleXChat() {
       {/* composer — THE ONE INPUT LAW: the room's reply line is the
           only input while the answer lives in the tree */}
       {!canopyLatch && (
-      <div className="relative z-30 shrink-0 border-t hairline bg-[var(--glass-bg)] px-3 py-2.5 backdrop-blur-xl sm:px-4">
+      <div className="cw-composer relative z-30 shrink-0 border-t hairline bg-background px-3 py-2.5 sm:px-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -664,7 +680,7 @@ function ParticleXChat() {
               setAttachments((prev) => prev.filter((a) => a.id !== id))
             }
           />
-          <div className="glass-strong flex items-end gap-2 rounded-[18px] p-1.5 pl-2 transition-all duration-300 focus-within:-translate-y-px focus-within:border-[var(--hairline-active)] focus-within:glow-sm">
+          <div className="cw-input glass-strong flex items-end gap-2 rounded-[18px] p-1.5 pl-2 transition-all duration-300 focus-within:-translate-y-px focus-within:border-[var(--hairline-active)] focus-within:glow-sm">
             <CanopySummonButton
               open={summoned}
               onToggle={() => setSummoned((v) => !v)}
@@ -687,7 +703,7 @@ function ParticleXChat() {
                 }
               }}
               placeholder={t("Ask ParticleX…")}
-              className="nice-scroll max-h-[120px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
+              className="nice-scroll max-h-[120px] flex-1 resize-none bg-transparent py-2 text-[16px] leading-relaxed text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
             />
             <ChatInputExtras
               scope="quantum"
@@ -716,45 +732,53 @@ function ParticleXChat() {
 
 /* --------------------------- the shell ------------------------------ */
 
-export function ParticleX() {
+export function ParticleX({
+  compact = false,
+  embedded = false,
+  place: placeProp,
+  onPlace,
+}: {
+  compact?: boolean;
+  /** inside a crystal world: the world's jewels choose the chamber and hold Back; only the visitor's own hands (history, new chat) remain here */
+  embedded?: boolean;
+  place?: PxPlace;
+  onPlace?: (p: PxPlace) => void;
+}) {
   const exitParticleX = useMirror((s) => s.exitParticleX);
+  /* worn through the mosaic, the piece's own frame already holds the way back (one Back, not two stacked on each other); the room then stands below the frame's own hands (Back left, Controls right) so nothing of it is covered */
+  const wornByPiece = useFragments((s) => s.active !== null);
   const setPxScope = useMirror((s) => s.setPxScope);
   const pinPxNotes = useMirror((s) => s.pinPxNotes);
-  const [place, setPlace] = useState<PxPlace>("chat");
+  const [innerPlace, setInnerPlace] = useState<PxPlace>("chat");
+  const place = placeProp ?? innerPlace;
+  const setPlace = onPlace ?? setInnerPlace;
   const [historyOpen, setHistoryOpen] = useState(false);
   const t = useT();
 
-  /* the reading bar law — the floating controls sink away with the
-     stillness or the downward flow, rise at the first upward breath */
   const worldRootRef = useRef<HTMLDivElement | null>(null);
-  const topBarRef = useRef<HTMLElement | null>(null);
   const [toolsOpen, setToolsOpen] = useState(false);
-  const topBarHidden = useFloatingBarAutoHide({
-    rootRef: worldRootRef,
-    barRef: topBarRef,
-    hold: toolsOpen,
-  });
 
   return (
     <div
       ref={worldRootRef}
-      className="scope-particlex relative flex h-full flex-col"
+      className={cn("scope-particlex relative flex h-full flex-col", !embedded && wornByPiece && "pt-14")}
     >
-      {/* ---------- floating top controls over the chat — back, every
-          chamber behind one tools button, and the fresh hand — they
-          sink away as the visitor reads and rise when reached for ---------- */}
-      <header
-        ref={topBarRef}
-        className={cn(
-          "pointer-events-none absolute inset-x-0 top-0 z-30 bg-gradient-to-b from-[var(--background)]/85 via-[var(--background)]/30 to-transparent transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
-          topBarHidden ? "invisible -translate-y-4 opacity-0" : "translate-y-0 opacity-100"
-        )}
-      >
-        <div className="bar-safe flex items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5">
+      {/* ---------- the world's quiet hands — the old auto-appearing
+          top bar is gone (no strip, no gradient, nothing rising while
+          the visitor works): one small corner row in the crown's own
+          style — the exit hand, the chambers behind one chip, the
+          visitor's own hands ---------- */}
+      <div className={cn("pointer-events-none z-30", embedded ? "relative inset-x-0 shrink-0" : "absolute inset-x-0", !embedded && (wornByPiece ? "top-14" : "top-0"))}>
+        <div className={cn(!embedded && "bar-safe", "flex items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5", embedded && "pt-2")}>
+          {embedded ? (
+            <span aria-hidden="true" className="flex-1" />
+          ) : wornByPiece ? (
+            <span aria-hidden="true" className="h-9 w-9 shrink-0" />
+          ) : (
           <button
             type="button"
             onClick={exitParticleX}
-            className="focus-glow pointer-events-auto group flex h-9 shrink-0 items-center gap-2 rounded-full border hairline bg-[var(--glass-bg)]/80 px-3 text-[14px] font-medium text-muted-foreground backdrop-blur-xl transition-all duration-300 hover:border-[var(--hairline-hover)] hover:text-foreground sm:px-3.5"
+            className="focus-glow pointer-events-auto group flex h-9 shrink-0 items-center gap-2 rounded-full border hairline bg-background/98 px-3 text-[15px] font-medium text-muted-foreground transition-all duration-300 hover:border-[var(--hairline-hover)] hover:text-foreground sm:px-3.5"
           >
             <ArrowLeft
               className="size-3.5 transition-transform duration-300 group-hover:-translate-x-0.5"
@@ -763,8 +787,10 @@ export function ParticleX() {
             <span className="hidden sm:inline">{t("Back to the wall")}</span>
             <span className="sm:hidden">{t("Back")}</span>
           </button>
+          )}
 
           {/* every tool in one button */}
+          {!embedded && (
           <div className="pointer-events-auto flex min-w-0 items-center">
             <WindowSelect
               items={PX_TOOL_ITEMS}
@@ -772,10 +798,11 @@ export function ParticleX() {
               placeholder="Tools"
               onSelect={(id) => setPlace(id as PxPlace)}
               testIdPrefix="px-tools"
-              triggerClassName="bg-[var(--glass-bg)]/80 backdrop-blur-xl"
+              triggerClassName="bg-background/98"
               onOpenChange={setToolsOpen}
             />
           </div>
+          )}
 
           <div className="pointer-events-auto flex shrink-0 items-center gap-2">
             <button
@@ -790,19 +817,23 @@ export function ParticleX() {
             <WorldNewChat world="quantum" />
           </div>
         </div>
-      </header>
+      </div>
 
       {/* ---------- the core — reaching the very top of the world ---------- */}
       <main className="nice-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex h-full w-full max-w-[1200px] flex-col px-3 pb-5 sm:px-5">
+        <div className={cn("mx-auto flex h-full w-full flex-col", embedded && place === "chat" ? "max-w-none" : "max-w-[1200px] px-3 pb-5 sm:px-5")}>
           <div
             className={cn(
               "flex min-h-0 min-w-0 flex-1 flex-col",
-              place === "chat" ? "pt-1.5 sm:pt-2" : "pt-16 sm:pt-20"
+              place === "chat"
+                ? embedded ? "" : "pt-1.5 sm:pt-2"
+                : embedded ? "pt-2" : compact
+                  ? "pt-9 sm:pt-10"
+                  : "pt-16 sm:pt-20"
             )}
           >
             {place === "chat" ? (
-              <ParticleXChat />
+              <ParticleXChat embedded={embedded} />
             ) : (
               <div className="nice-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
                 <motion.div
@@ -813,11 +844,11 @@ export function ParticleX() {
                   className="pb-8"
                 >
                   {/* return to the core */}
-                  <div className="mb-4 flex justify-center">
+                  <div className="cc-return mb-4 flex justify-center">
                     <button
                       type="button"
                       onClick={() => setPlace("chat")}
-                      className="focus-glow group flex h-8 items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--scope-a)_30%,transparent)] bg-[color-mix(in_srgb,var(--scope-a)_7%,transparent)] px-3.5 text-[13.5px] font-medium text-foreground/85 transition-all duration-300 hover:border-[color-mix(in_srgb,var(--scope-a)_50%,transparent)]"
+                      className="focus-glow group flex h-8 items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--scope-a)_30%,transparent)] bg-[color-mix(in_srgb,var(--scope-a)_7%,transparent)] px-3.5 text-[14.5px] font-medium text-foreground/85 transition-all duration-300 hover:border-[color-mix(in_srgb,var(--scope-a)_50%,transparent)]"
                     >
                       <Atom className="size-3.5 text-[var(--scope-a)]" aria-hidden="true" />
                       {t("Back to the Core")}
@@ -837,7 +868,7 @@ export function ParticleX() {
                     />
                   )}
                   {place === "tools" && <PxToolsTab />}
-                  {place === "codex" && <PxCodexTab />}
+                  {place === "codex" && <PxCodexTab compact={compact} />}
                 </motion.div>
               </div>
             )}
