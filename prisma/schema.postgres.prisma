@@ -138,15 +138,62 @@ model UsageEvent {
   model          String?
   inputTokens    Int?
   outputTokens   Int?
+  cachedTokens   Int?
+  reasoningTokens Int?
+  tokensSource   String? // provider | estimated
+  pricingVersionId String?
+  estCostMicro   Int?
   creditsCharged Int      @default(0)
   latencyMs      Int?
   success        Boolean  @default(true)
   error          String?
+  requestId      String?
+  httpStatus     Int?
+  attempts       Int?
+  fallbackUsed   Boolean?
+  requestedModel String?
+  deployment     String? // the commit that served the ask
   createdAt      DateTime @default(now())
 
   @@index([userId, createdAt])
   @@index([workspaceId, createdAt])
   @@index([operation, createdAt])
+}
+
+/* THE HOUSE'S OWN JOURNAL — the system events' log: the birth gifts of
+   the quiet keepers, the doors' own happenings, the delivery ledger of
+   the house's messages. One fact per eventId, never spoken twice. */
+model SystemEvent {
+  eventId       String   @id
+  type          String
+  actorType     String   @default("system")
+  actorId       String?
+  source        String   @default("system")
+  correlationId String?
+  schemaVersion String   @default("1")
+  payload       String   @default("{}")
+  deliveredAt   DateTime?
+  deadLetter    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@index([type, createdAt])
+  @@index([deliveredAt, deadLetter])
+}
+
+/* THE AUDIT SHELF — the house's own bookkeeping of consequential acts
+   (a dead-lettered letter, an admin's hand, a refund's return). */
+model AuditRecord {
+  id           String   @id @default(cuid())
+  actorType    String   @default("system")
+  actorId      String?
+  action       String
+  resourceType String?
+  resourceId   String?
+  meta         String   @default("{}")
+  createdAt    DateTime @default(now())
+
+  @@index([actorType, createdAt])
+  @@index([action, createdAt])
 }
 
 // ------------------------------- billing ---------------------------------

@@ -1,0 +1,8 @@
+{
+  "name": "vessel-probe",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "bun --hot index.ts"
+  }
+}

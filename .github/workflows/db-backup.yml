@@ -1,0 +1,176 @@
+name: DB backup (daily) — encrypted pg_dump, integrity check, isolated restore drill
+
+# Production is only ever READ (pg_dump + count queries). The restore drill
+# runs in a separate job that never receives the production URL and restores
+# into a throwaway container on the runner — production cannot be touched.
+# Nothing here prints a secret: connection errors are suppressed, counts are
+# compared in-job and only PASS/FAIL, timings and sizes are reported.
+
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: Optional label for this run
+        default: ''
+  schedule:
+    - cron: '17 3 * * *' # daily 03:17 UTC
+permissions:
+  contents: read
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      artifact: ${{ steps.meta.outputs.artifact }}
+      pgmajor: ${{ steps.meta.outputs.pgmajor }}
+    steps:
+      - name: Require configuration (fails loudly so the alert fires)
+        env:
+          DB: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -eu
+          [ -n "$DB" ] && [ -n "$PASS" ] || { echo "NOT CONFIGURED: PRODUCTION_DATABASE_URL / BACKUP_PASSPHRASE missing."; exit 1; }
+          [ "${#PASS}" -ge 24 ] || { echo "BACKUP_PASSPHRASE is shorter than 24 characters (length only reported). Use a long random passphrase: artifacts of a public repo are downloadable."; exit 1; }
+
+      - name: Detect server version and dump (read-only)
+        id: meta
+        env:
+          DB: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          # normalise: libpq rejects Prisma-only URL parameters (schema, pgbouncer, ...)
+          DB=$(python3 - <<'PY'
+          import os, re, urllib.parse as u
+          raw = os.environ["DB"].strip().strip("\"'").strip()
+          raw = re.sub(r"^(?:export\s+)?[A-Za-z_][A-Za-z0-9_]*=", "", raw).strip().strip("\"'").strip()  # pasted "DATABASE_URL=..."
+          if re.match(r"^postgres(ql)?://", raw, re.I):
+              p = u.urlsplit(raw)
+              drop = {"schema", "pgbouncer", "connection_limit", "pool_timeout", "statement_cache_size"}
+              q = [(k, v) for k, v in u.parse_qsl(p.query, keep_blank_values=True) if k.lower() not in drop]
+              raw = u.urlunsplit(("postgresql", p.netloc, p.path, u.urlencode(q), ""))
+          print(raw)
+          PY
+          )
+          export DB
+          if ! vnum=$(docker run --rm -e DB postgres:16 sh -c 'psql "$DB" -Atc "show server_version_num"' 2>conn.err); then
+            # classify WITHOUT printing the raw error (it contains the host)
+            cls="unclassified"
+            for pat in "password authentication failed:wrong user or password" "no pg_hba.conf:server rejects this client/IP or SSL setting" "timeout expired:network timeout (firewall or IP allow-list)" "Connection refused:connection refused" "could not translate host name:host name does not resolve" "SSL:SSL negotiation problem" "does not exist:database or role does not exist" "invalid URI:URL is not a valid libpq URI" "invalid connection option:URL has an option libpq rejects" "too many connections:server connection limit reached"; do
+              if grep -qi "${pat%%:*}" conn.err; then cls="${pat#*:}"; break; fi
+            done
+            shape=$(python3 -c 'import os,re;v=os.environ["DB"];print("postgresql-uri" if re.match(r"^postgresql://",v) else "PRISMA ACCELERATE/PROXY URL (prisma+postgres://) - pg_dump cannot use it; put the DIRECT Postgres URL (POSTGRES_URL in Vercel) in the secret" if re.match(r"^prisma(\+postgres)?://",v,re.I) else "libpq-keywords" if re.search(r"\bhost=",v) else "other (no postgres scheme)")')
+            hasat=$(python3 -c 'import os;print("yes" if "@" in os.environ["DB"] else "no")')
+            echo "Cannot connect to the production database. Cause class: $cls | shape: $shape | has user@host part: $hasat"
+            rm -f conn.err
+            exit 1
+          fi
+          rm -f conn.err
+          V=$((vnum / 10000)); [ "$V" -ge 14 ] || V=16
+          echo "pgmajor=$V" >> "$GITHUB_OUTPUT"
+          echo "artifact=reflectme-db-backup-$(date -u +%F-%H%M)" >> "$GITHUB_OUTPUT"
+          docker pull -q postgres:$V >/dev/null
+          Q="select table_name, (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', table_schema, table_name), false, true, '')))[1]::text from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by 1"
+          counts() { docker run --rm -e DB -e Q postgres:$V sh -c 'psql "$DB" -At -F "	" -c "$Q"' 2>/dev/null; }
+          counts > counts_before.tsv
+          start=$(date +%s)
+          docker run --rm -e DB -v "$PWD":/out postgres:$V sh -c 'pg_dump -Fc "$DB" -f /out/reflectme.dump' 2>/dev/null \
+            || { echo "pg_dump failed (details suppressed)."; exit 1; }
+          echo "dump_seconds=$(( $(date +%s) - start ))" >> backup_metrics.txt
+          counts > counts_after.tsv
+          [ -s counts_before.tsv ] || { echo "No tables counted — refusing to publish an empty backup."; exit 1; }
+          echo "tables=$(wc -l < counts_before.tsv)" >> backup_metrics.txt
+
+      - name: Encrypt (AES-256) and checksum
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          tar cf bundle.tar reflectme.dump counts_before.tsv counts_after.tsv
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 -o reflectme.bundle.gpg bundle.tar
+          rm -f reflectme.dump bundle.tar counts_before.tsv counts_after.tsv
+          sha256sum reflectme.bundle.gpg > reflectme.bundle.gpg.sha256
+          { echo "### Backup"; echo "- encrypted size: $(du -h reflectme.bundle.gpg | cut -f1)"; cat backup_metrics.txt | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.artifact }}
+          path: |
+            reflectme.bundle.gpg
+            reflectme.bundle.gpg.sha256
+          retention-days: 30 # daily runs → about 30 recovery points; encrypted only
+
+  verify-restore:
+    needs: backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.backup.outputs.artifact }}
+
+      - name: Integrity — checksum, decryption, archive listing
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          sha256sum -c reflectme.bundle.gpg.sha256
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" -o bundle.tar -d reflectme.bundle.gpg 2>/dev/null
+          tar xf bundle.tar
+          docker run --rm -v "$PWD":/in postgres:${{ needs.backup.outputs.pgmajor }} pg_restore -l /in/reflectme.dump | grep -c . | sed 's/^/TOC entries: /'
+
+      - name: Restore into an isolated throwaway database and verify completeness
+        run: |
+          set -euo pipefail
+          V=${{ needs.backup.outputs.pgmajor }}
+          start=$(date +%s)
+          docker run -d --name restore-drill -e POSTGRES_PASSWORD=drill postgres:$V >/dev/null
+          for i in $(seq 1 30); do docker exec restore-drill pg_isready -U postgres >/dev/null 2>&1 && break; sleep 2; done
+          docker exec restore-drill createdb -U postgres drill
+          docker cp reflectme.dump restore-drill:/tmp/reflectme.dump
+          docker exec restore-drill pg_restore -U postgres -d drill --no-owner --no-privileges /tmp/reflectme.dump 2> restore.err || true
+          restore_seconds=$(( $(date +%s) - start ))
+          echo "restore errors (count only): $(grep -c . restore.err || true)"
+          Q="select table_name, (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', table_schema, table_name), false, true, '')))[1]::text from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by 1"
+          docker exec restore-drill psql -U postgres -d drill -At -F "	" -c "$Q" > counts_restored.tsv
+          awk -F'\t' '
+            FNR==NR && FILENAME=="counts_before.tsv" { lo[$1]=$2; next }
+            FILENAME=="counts_after.tsv" { hi[$1]=$2; next }
+            { seen[$1]=1; r=$2+0; a=lo[$1]+0; b=hi[$1]+0; if (a>b) { t=a; a=b; b=t }
+              if (!($1 in lo)) { bad++ ; next } if (r<a || r>b) bad++ }
+            END { for (t in lo) if (!(t in seen)) bad++; printf "tables compared: %d, mismatches: %d\n", length(lo), bad+0; exit (bad>0) }
+          ' counts_before.tsv counts_after.tsv counts_restored.tsv
+          { echo "### Restore drill (isolated container, production untouched)";
+            echo "- restore wall time: ${restore_seconds}s (RTO evidence for this data size)";
+            echo "- completeness: every table present, row counts inside the before/after dump window"; } >> "$GITHUB_STEP_SUMMARY"
+          docker rm -f restore-drill >/dev/null
+
+  alert:
+    needs: [backup, verify-restore]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - name: Open or update the failure issue (or close it on success)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT_BACKUP: ${{ needs.backup.result }}
+          RESULT_VERIFY: ${{ needs.verify-restore.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -eu
+          T="DB backup failing"
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$T\" in:title" --json number --jq '.[0].number // empty')
+          if [ "$RESULT_BACKUP" = success ] && [ "$RESULT_VERIFY" = success ]; then
+            [ -n "$n" ] && gh issue close "$n" -R "$GITHUB_REPOSITORY" -c "Recovered: backup and restore drill passed. $RUN_URL"
+            exit 0
+          fi
+          body="Backup: $RESULT_BACKUP · Restore drill: $RESULT_VERIFY · $RUN_URL"
+          if [ -n "$n" ]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" -b "$body"
+          else gh issue create -R "$GITHUB_REPOSITORY" -t "$T" -b "$body"; fi

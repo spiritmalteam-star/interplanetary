@@ -1,0 +1,3 @@
+-- PayPal membership plan versions (additive; DISABLED until the founder approves and provisions). NOT applied to production here.
+CREATE TABLE "PaypalPlan" ("id" TEXT NOT NULL PRIMARY KEY, "key" TEXT NOT NULL, "version" INTEGER NOT NULL, "label" TEXT NOT NULL, "priceMinor" INTEGER NOT NULL, "currency" TEXT NOT NULL, "creditsPerPeriod" INTEGER NOT NULL, "interval" TEXT NOT NULL DEFAULT 'MONTH', "approved" BOOLEAN NOT NULL DEFAULT false, "approvedBy" TEXT, "providerProductId" TEXT, "providerPlanId" TEXT, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL);
+CREATE UNIQUE INDEX "PaypalPlan_key_version_key" ON "PaypalPlan"("key","version");
