@@ -35,7 +35,7 @@ import {
   type WalletActionType,
 } from "@/lib/server/wallet";
 import { ensureVisitorProvisions } from "@/lib/server/workspace";
-const resolveProvider = (): string => (process.env.GEMINI_API_KEY ? "gemini" : process.env.OPENAI_API_KEY ? "openai" : "none");
+const resolveProvider = (): string => (process.env.GEMINI_API_KEY ? "gemini" : process.env.ANTHROPIC_API_KEY ? "claude" : "none");
 import {
   lastServedModelOf,
   lastServedProviderOf,

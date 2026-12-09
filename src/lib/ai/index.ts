@@ -1,17 +1,17 @@
 /* ------------------------------------------------------------------ */
-/*  THE AI LAYER — two providers only: Gemini and OpenAI.              */
-/*  Env: GEMINI_API_KEY, OPENAI_API_KEY. Nothing else is read.         */
+/*  THE AI LAYER — Gemini first, Claude as fallback.                   */
+/*  Env: GEMINI_API_KEY, ANTHROPIC_API_KEY. Nothing else is read.      */
 /*  Rooms import { generateText, generateImage } from "@/lib/ai".      */
 /* ------------------------------------------------------------------ */
 
-export type Provider = "gemini" | "openai";
+export type Provider = "gemini" | "claude";
 
 const GEMINI_TEXT = process.env.GEMINI_TEXT_MODEL || "gemini-3.5-flash";
 const GEMINI_IMAGE = process.env.GEMINI_IMAGE_MODEL || "gemini-3.1-flash-image";
-const OPENAI_TEXT = process.env.OPENAI_TEXT_MODEL || "gpt-5.5";
+const CLAUDE_TEXT = process.env.CLAUDE_TEXT_MODEL || "claude-sonnet-5-5";
 
 export const geminiConfigured = () => !!process.env.GEMINI_API_KEY;
-export const openaiConfigured = () => !!process.env.OPENAI_API_KEY;
+export const claudeConfigured = () => !!process.env.ANTHROPIC_API_KEY;
 
 export interface TextOptions {
   provider?: Provider;
@@ -21,12 +21,12 @@ export interface TextOptions {
 }
 
 export async function generateText(prompt: string, opts: TextOptions = {}): Promise<{ text: string; provider: Provider }> {
-  const order: Provider[] = opts.provider ? [opts.provider] : ["gemini", "openai"];
+  const order: Provider[] = opts.provider ? [opts.provider] : ["gemini", "claude"];
   let last: unknown = new Error("no AI provider configured");
   for (const p of order) {
     try {
       if (p === "gemini" && geminiConfigured()) return { text: await geminiText(prompt, opts), provider: p };
-      if (p === "openai" && openaiConfigured()) return { text: await openaiText(prompt, opts), provider: p };
+      if (p === "claude" && claudeConfigured()) return { text: await claudeText(prompt, opts), provider: p };
     } catch (e) {
       last = e;
     }
@@ -52,19 +52,20 @@ async function geminiText(prompt: string, o: TextOptions): Promise<string> {
   return (j.candidates?.[0]?.content?.parts ?? []).map((x: { text?: string }) => x.text ?? "").join("");
 }
 
-async function openaiText(prompt: string, o: TextOptions): Promise<string> {
-  const r = await fetch("https://api.openai.com/v1/chat/completions", {
+async function claudeText(prompt: string, o: TextOptions): Promise<string> {
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+    headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01" },
     body: JSON.stringify({
-      model: OPENAI_TEXT,
-      messages: [...(o.system ? [{ role: "system", content: o.system }] : []), { role: "user", content: prompt }],
-      max_completion_tokens: o.maxTokens ?? 2048,
+      model: CLAUDE_TEXT,
+      max_tokens: o.maxTokens ?? 2048,
+      ...(o.system ? { system: o.system } : {}),
+      messages: [{ role: "user", content: prompt }],
     }),
   });
-  if (!r.ok) throw new Error(`openai ${r.status}`);
+  if (!r.ok) throw new Error(`claude ${r.status}`);
   const j = await r.json();
-  return j.choices?.[0]?.message?.content ?? "";
+  return (j.content ?? []).map((x: { text?: string }) => x.text ?? "").join("");
 }
 
 /** Image via Gemini. Returns a data: URL, or null when unavailable. */

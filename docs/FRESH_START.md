@@ -8,7 +8,7 @@ Rooms are rebuilt one at a time on top of this skeleton.
 - `src/components/mirror/landing/FragmentLayer.tsx` — the mosaic and worn-piece routing.
 - `src/components/fresh/EmptyRoom.tsx` — the blank room (`data-testid="empty-room"`, Back = `fragment-back`).
 - `src/lib/mirror/fragments.ts` — the 14 fragment ids, art, polygons. `fragment-store.ts` — open/active state.
-- `src/lib/ai/index.ts` — the only AI layer: `generateText`, `generateImage` (Gemini first, OpenAI fallback).
+- `src/lib/ai/index.ts` — the only AI layer: `generateText`, `generateImage` (Gemini first, Claude fallback).
 - Kept shells: Profile, Account, Auth, Gathering, wallet/payments, admin, public pages (`/about`, `/faq`, …).
 
 ## Adding a room
@@ -24,5 +24,5 @@ Rooms are rebuilt one at a time on top of this skeleton.
 - `python qa/mosaic_probe.py BASE OUT` — the mosaic, every room, the native list at four viewports.
 
 ## Env (Vercel)
-Keep: `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AUTH_SECRET`, `DATABASE_URL`.
+Keep: `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AUTH_SECRET`, `DATABASE_URL`.
 Everything else (Z.ai, memory A/B, Suno, bridge, backup passphrase) is obsolete.
