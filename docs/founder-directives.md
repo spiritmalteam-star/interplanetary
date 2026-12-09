@@ -111,3 +111,10 @@ Gemini, OpenAI, Google auth); wipe production data including the database, no ba
   (= main at bb248425). Nothing is lost from git history.
 - Kept: mosaic, Profile, Account, Auth, Gathering, wallet/payments/admin plumbing, public pages.
 - §1 (mosaic-first entrance) still stands. §7 "never regress" is lifted for the removed rooms only.
+
+### §10 amendment (2026-12-09 13:10) — founder's later order
+- The removal of the previous website was intentional. Do NOT restore its interface or architecture; no rollback to old code.
+- NO FURTHER DESTRUCTIVE DELETIONS. The earlier "wipe the database / delete secrets" order is withdrawn: preserve user data, credentials, IP and financial infrastructure.
+- Order of work: (1) the Mosaic, (2) the central Mirror voice chamber, (3) the shared functional architecture, (4) the other worlds one by one, each verified and founder-approved.
+- Unfinished work stays out of the public site: a world is public only when its id is in `LIVE_ROOMS` (`src/lib/universe/flags.ts`). Preview/Development builds show every world; production shows sealed art only for worlds not yet live.
+- Only the Mosaic art and the illustrated packages are the visual direction. No generic dashboards, documentation-as-interface, blurry thumbnails or conventional buttons.
