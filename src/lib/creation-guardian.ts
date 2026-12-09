@@ -11,6 +11,8 @@
 /* ------------------------------------------------------------------ */
 
 export interface GuardianInput {
+  /** poetry / experimental keep deliberate repetition: loops and tics are not named */
+  genre?: string;
   /** earlier pages, oldest first (plain text) */
   pages: string[];
   /** words that belong to the creation on purpose: bible names, themes,
@@ -18,7 +20,7 @@ export interface GuardianInput {
   protectedTerms?: string[];
 }
 
-export type FindingKind = "tic" | "motif" | "loop" | "stagnation";
+export type FindingKind = "tic" | "motif" | "loop" | "stagnation" | "rediscovery" | "ending-loop";
 export interface GuardianFinding {
   kind: FindingKind;
   /** the thing noticed, short and human */
@@ -53,6 +55,11 @@ const TICS: { re: RegExp; what: string }[] = [
   { re: /\bnot (?:just |merely |simply )[^.;]{2,50}?, but /gi, what: "“not just X, but Y” turns" },
   { re: /\bthe (?:thought|feeling|silence|air|weight|sound|light) (?:was|felt|is) (?:both |at once )?[a-z]+ and (?:a |also )?[a-z]+/gi, what: "“the thought was both X and Y” closers" },
   { re: /\ba (?:quiet|soft|low|small|faint|gentle) [a-z]+(?:,| that| like)/gi, what: "stacked soft-adjective similes" },
+  { re: /\b(?:he|she|they|[A-Z][a-z]+) (?:understood|realized|realised|knew) now\b/gi, what: "“he understood now” realizations" },
+  { re: /\bthe (?:silence|quiet|stillness|dark|air) (?:was|felt|is) no longer (?:empty|silent|heavy|hollow)\b/gi, what: "“the silence was no longer empty” turns" },
+  { re: /\bthe key (?:was|is) not (?:for|a)\b/gi, what: "“the key was not for a door” turns" },
+  { re: /\b(?:the )?(?:ascent|journey|climb|search|night) (?:was|is) over\b/gi, what: "“the journey was over” endings" },
+  { re: /\bthe (?:writing|story|real [a-z]+) (?:had )?(?:just )?(?:begun|started)\b/gi, what: "“the writing had just begun” endings" },
   { re: /\b(?:as if|as though) (?:it|he|she|they|the [a-z]+) (?:were|was|had|knew|could)\b/gi, what: "“as if it knew…” similes" },
 ];
 
@@ -107,17 +114,21 @@ export function observe(input: GuardianInput, recent = 4): GuardianReport {
     }
   }
   const loopRate = lTok.length > 60 ? Math.min(1, repeated / Math.max(1, lTok.length - 5)) : 0;
-  if (loopRate > 0.03) {
+  if (loopRate > 0.03 && !/^(poetry|poem|experimental)/i.test(input.genre ?? "")) {
     seen.sort((a, b) => b[1] - a[1]);
     for (const [g, c] of seen.slice(0, 3)) findings.push({ kind: "loop", what: `the phrase “${g}…”`, count: c });
   }
 
   /* 2 — TICS: the same rhetorical frame, over and over */
   const all = pages.join("\n");
+  const deliberate = /^(poetry|poem|experimental)/i.test(input.genre ?? "");
   for (const t of TICS) {
+    if (deliberate) break;
     const n = (all.match(t.re) ?? []).length;
     const per1k = total ? (n / total) * 1000 : 0;
-    if (n >= 4 && per1k >= 1.2) findings.push({ kind: "tic", what: t.what, count: n });
+    /* adaptive: a frame that is frequent overall, OR clustered in the latest pages (proximity) */
+    const nLate = (late.match(t.re) ?? []).length;
+    if ((n >= 4 && per1k >= 1.2) || (nLate >= 3 && n >= 3)) findings.push({ kind: "tic", what: t.what, count: n });
   }
 
   /* 3 — MOTIF fatigue: one image carrying too much of the page */
@@ -155,6 +166,8 @@ export function guardianNote(r: GuardianReport): string {
     if (f.kind === "loop") return `  • ${f.what} has returned ${f.count} times unintentionally — let it rest; find the new image this moment itself asks for.`;
     if (f.kind === "tic") return `  • ${f.what} have become a habit (${f.count}×) — say the same truth in another shape of sentence.`;
     if (f.kind === "motif") return `  • ${f.what} is carrying too much of the book (${f.count}×) — keep it only where it is a deliberate refrain, and let something else in the world speak.`;
+    if (f.kind === "rediscovery") return `  • ${f.what} — let it be lived, not re-announced.`;
+    if (f.kind === "ending-loop") return `  • ${f.what} — let the book rest, or begin something truly new.`;
     return `  • the latest pages are circling: bring a new event, place, person or consequence into the scene, and let it change someone.`;
   });
   return `- THE QUIET GUARDIAN (structure only — your voice stays yours; these are habits that crept in, not rules to obey mechanically):\n${lines.join("\n")}`;
@@ -169,7 +182,7 @@ export function packFindings(r: GuardianReport): GuardianFinding[] {
     stripped of anything that could read as an instruction. */
 export function sanitizeFindings(raw: unknown): GuardianFinding[] {
   if (!Array.isArray(raw)) return [];
-  const kinds: FindingKind[] = ["tic", "motif", "loop", "stagnation"];
+  const kinds: FindingKind[] = ["tic", "motif", "loop", "stagnation", "rediscovery", "ending-loop"];
   const out: GuardianFinding[] = [];
   for (const f of raw.slice(0, 5)) {
     if (!f || typeof f !== "object") continue;

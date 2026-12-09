@@ -9,6 +9,9 @@
 /*  breath; the ledger carries the bones.                              */
 /* ------------------------------------------------------------------ */
 
+import type { Discovery } from "./semantic-progression.ts";
+import { sanitizeDiscoveries } from "./semantic-progression.ts";
+
 export interface LedgerBrief {
   premise?: string;
   question?: string;
@@ -31,6 +34,8 @@ export interface BookLedger {
   timeline?: string[];
   promises?: string[];
   motifs?: string[];
+  /** DISCOVERY MEMORY — what the book has already understood (and what followed) */
+  discoveries?: Discovery[];
   chapters?: LedgerChapter[];
 }
 
@@ -121,6 +126,7 @@ export function parseLedger(raw: unknown): BookLedger | null {
     ...(lines(o.timeline, 14) ? { timeline: lines(o.timeline, 14) } : {}),
     ...(lines(o.promises, 16) ? { promises: lines(o.promises, 16) } : {}),
     ...(lines(o.motifs, 10) ? { motifs: lines(o.motifs, 10) } : {}),
+    ...(sanitizeDiscoveries(o.discoveries).length ? { discoveries: sanitizeDiscoveries(o.discoveries) } : {}),
     ...(chapters ? { chapters } : {}),
   };
   return Object.keys(ledger).length > 0 ? ledger : null;
@@ -147,6 +153,15 @@ export function mergeLedger(
   for (const k of arrKeys) {
     const f = fresh[k];
     if (f && f.length > 0) out[k] = f;
+  }
+  /* discoveries ACCUMULATE: what the book understood stays understood, and a
+     re-stated one updates (consequence, fulfilled) instead of duplicating */
+  if (fresh.discoveries?.length || base.discoveries?.length) {
+    const key = (d: Discovery) => d.understood.toLowerCase().replace(/[^a-z0-9 ]/g, "").slice(0, 60);
+    const m = new Map<string, Discovery>();
+    for (const d of base.discoveries ?? []) m.set(key(d), d);
+    for (const d of fresh.discoveries ?? []) m.set(key(d), { ...(m.get(key(d)) ?? {}), ...d });
+    out.discoveries = [...m.values()].slice(-24);
   }
   if (fresh.chapters && fresh.chapters.length > 0) {
     const byTitle = new Map<string, LedgerChapter>();
@@ -196,6 +211,13 @@ export function ledgerBlock(ledger: BookLedger | null): string {
     out.push(`  OBJECTS (state is law) — ${ledger.objects.slice(0, 10).join(" | ")}`);
   if (ledger.timeline?.length)
     out.push(`  TIMELINE — ${ledger.timeline.slice(0, 10).join(" | ")}`);
+  if (ledger.discoveries?.length)
+    out.push(
+      `  ALREADY UNDERSTOOD (the book has lived these; build on their consequences, never re-announce them) — ${ledger.discoveries
+        .slice(-10)
+        .map((d) => `${d.who ? d.who + ": " : ""}${d.understood}${d.consequence ? " → " + d.consequence : ""}`)
+        .join(" | ")}`
+    );
   if (ledger.chapters?.length)
     out.push(
       `  CHAPTERS — ${ledger.chapters

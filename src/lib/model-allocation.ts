@@ -95,3 +95,45 @@ export function tierForOperation(op: string | null | undefined): ModelTier | und
 export function geminiReasoningEffort(provider: string, model: string): "low" | undefined {
   return provider === "gemini" && !/lite/i.test(model) ? "low" : undefined;
 }
+
+/* ------------------------------------------------------------------ */
+/*  THE CREATIVE LAW (Dream Book) — no silent substitution.            */
+/*                                                                     */
+/*  A manuscript is written by the rung the founder allocated          */
+/*  (gemini-3.5-flash for `dream_book`). If that rung cannot answer,   */
+/*  the creation PAUSES with its state preserved; it is never handed   */
+/*  to Z.ai (or any other model) unless the founder has explicitly     */
+/*  authorised it — by pinning the operation to "zai" in the           */
+/*  allocation table, which is the same explicit authority.            */
+/* ------------------------------------------------------------------ */
+const STRICT_CREATIVE_OPS = new Set(["dream_book"]);
+
+export function isStrictCreativeOperation(op: string | null | undefined): boolean {
+  return !!op && STRICT_CREATIVE_OPS.has(op);
+}
+
+export interface CreativeRouting {
+  ok: boolean;
+  /** the rung the manuscript will be written by (undefined = founder pinned another provider) */
+  tier: ModelTier | undefined;
+  /** why it cannot proceed, when it cannot */
+  reason?: "gemini-not-configured";
+}
+/** Decide, before any generation, whether a strict creative operation may begin. */
+export function creativeRouting(op: string, geminiConfigured: boolean): CreativeRouting {
+  const tier = tierForOperation(op);
+  if (!isStrictCreativeOperation(op)) return { ok: true, tier };
+  /* the founder pinned this operation to another provider: that is the authorisation */
+  if (!tier) return { ok: true, tier };
+  if (!geminiConfigured) return { ok: false, tier, reason: "gemini-not-configured" };
+  return { ok: true, tier };
+}
+
+export const CREATIVE_PAUSED_CODE = "creative_model_unavailable";
+export class CreativeModelUnavailableError extends Error {
+  code = CREATIVE_PAUSED_CODE;
+  constructor(message = "The creative model is unavailable; the creation is paused and its state is preserved.") {
+    super(message);
+    this.name = "CreativeModelUnavailableError";
+  }
+}
