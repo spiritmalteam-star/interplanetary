@@ -25,12 +25,6 @@ export const HOUSE_PAGES: { href: string; label: string }[] = [
   { href: "/principles", label: "Principles" },
   { href: "/faq", label: "FAQ" },
   { href: "/how-it-works", label: "How it works" },
-  { href: "/mirror-entity", label: "Mirror Entity" },
-  { href: "/coherence-intelligence", label: "Coherence Intelligence" },
-  { href: "/universal-intelligence", label: "Universal Intelligence" },
-  { href: "/fragments", label: "All fragments" },
-  { href: "/journal", label: "Journal" },
-  { href: "/updates", label: "Updates" },
   { href: "/contact", label: "Contact" },
 ];
 

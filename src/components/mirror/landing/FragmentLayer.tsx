@@ -22,16 +22,9 @@ import {
 } from "@/lib/mirror/fragments";
 import { useT } from "@/lib/i18n";
 import { ControlsShard, ScopeExit } from "./CrystalChrome";
-import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
-import { wornKit } from "@/lib/mirror/crystal-ready";
-import dynamic from "next/dynamic";
-import { worldFor, SYSTEM_WORLD } from "@/lib/mirror/crystal-worlds";
-import { CrystalWorld } from "../world/CrystalWorld";
-import { WorldHands } from "../world/WorldHands";
-import { SystemRoom } from "../SimpleMirrorRoom";
+import { useCrystalPrefs } from "@/lib/mirror/crystal-prefs";
 import { HouseIndex, HOUSE_PAGES } from "./HouseIndex";
-const ReflectChamber = dynamic(() => import("../world/ReflectChamber"), { ssr: false });
-const CrystalWorldHost = dynamic(() => import("../world/CrystalWorldHost"), { ssr: false });
+import { EmptyRoom } from "@/components/fresh/EmptyRoom";
 
 /* THE MIRROR'S FRAGMENTS — one crystal, fourteen pieces.
 
@@ -44,8 +37,6 @@ const CrystalWorldHost = dynamic(() => import("../world/CrystalWorldHost"), { ss
 
 const ZOOM_MS = 560;
 
-/** pieces that wear a kit and are entered by a landing scope (the Mirror's own default scope is not one) */
-const ADOPTED: readonly FragmentId[] = ["hyperx", "quantum"];
 
 export default function FragmentLayer({
   onExpand,
@@ -61,28 +52,10 @@ export default function FragmentLayer({
   const [sound, setSound] = useState(true);
   const scroller = useRef<HTMLDivElement>(null);
   const { enabled, open, active } = useFragments();
-  const wornView = useCrystalView(active ?? "none");
   const [zoomId, setZoomId] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
   const reduced = useRef(false);
-  const landingScope = useMirror((s) => s.landingScope);
 
-  /* ONE IMPLEMENTATION OF A SCOPE: a workplace that wears a kit wears it
-     however the visitor arrived — through the mosaic or through ordinary
-     navigation. Arriving by scope adopts the piece; leaving the scope by
-     ordinary navigation lets it go (the mosaic stays shut). */
-  useEffect(() => {
-    if (!enabled || zoomId) return;
-    const adopt = ADOPTED.find((id) => {
-      const e = FRAGMENT_BY_ID[id]?.entrance;
-      return e?.kind === "scope" && e.key === landingScope;
-    });
-    if (adopt && active !== adopt) useFragments.getState().enter(adopt, "mirror");
-    else if (!adopt && active && (ADOPTED as readonly string[]).includes(active)) {
-      const e = FRAGMENT_BY_ID[active]?.entrance;
-      if (e?.kind === "scope" && e.key !== landingScope) useFragments.getState().release();
-    }
-  }, [enabled, landingScope, active, zoomId]);
 
   useEffect(() => {
     useFragments.getState().boot();
@@ -104,11 +77,7 @@ export default function FragmentLayer({
       el.scrollTo({ left: (centerPct(f).x / 100) * stageW - el.clientWidth / 2, behavior: "auto" });
     }
     const apply = () => {
-      const m = useMirror.getState();
-      const prior = m.landingScope;
-      useFragments.getState().enter(f.id, prior);
-      if (f.entrance.kind === "scope") m.setLandingScope(f.entrance.key);
-      else if (!worldFor(f.id)) m.openToolTab(f.entrance.key);
+      useFragments.getState().enter(f.id, "mirror");
       setZoomId(null);
     };
     if (reduced.current) return apply();
@@ -117,14 +86,9 @@ export default function FragmentLayer({
   }, [zoomId]);
 
   const back = useCallback(() => {
-    const m = useMirror.getState();
-    const { prior } = useFragments.getState();
-    const f = active ? FRAGMENT_BY_ID[active] : null;
-    if (f?.entrance.kind === "tab" && !worldFor(f.id)) m.closeWorkspace();
-    if (prior.scope) m.setLandingScope(prior.scope as Parameters<typeof m.setLandingScope>[0]);
     glassBack();
     useFragments.getState().leave();
-  }, [active]);
+  }, []);
 
   useEffect(() => {
     if (!open && !active) return;
@@ -148,7 +112,6 @@ export default function FragmentLayer({
     if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
   }, [open]);
 
-  const systemOpen = useMirror((s) => s.activeToolTab === "system");
 
   if (!enabled) return null;
   const toggleSound = () => {
@@ -168,10 +131,6 @@ export default function FragmentLayer({
       <button type="button" data-testid="home-gathering" className={doorPill} onClick={() => useMirror.getState().openGatheringPortal()}>
         <Users className="h-4 w-4" aria-hidden="true" />
         <span>{t("The Gathering")}</span>
-      </button>
-      <button type="button" data-testid="house-system" className={doorPill} onClick={() => useMirror.getState().openToolTab("system")}>
-        <Landmark className="h-4 w-4" aria-hidden="true" />
-        <span>{t("System — how institutions and societies work")}</span>
       </button>
       <button type="button" data-testid="home-about" className={doorPill} onClick={() => useMirror.getState().openAbout()}>
         <Info className="h-4 w-4" aria-hidden="true" />
@@ -208,11 +167,6 @@ export default function FragmentLayer({
   );
   const chip = "sh-shard sh-shard--tool";
   const frag = active ? FRAGMENT_BY_ID[active] : null;
-  const world = frag ? worldFor(frag.id) : null;
-  const chamber = frag?.id === "mirror-core";
-  /* a piece with its own kit wears the studio instead of the old art:
-     no picture over the window, no wash, no crest — only the way back */
-  const kitted = frag ? Boolean(wornKit(frag.id)) : false;
 
   return (
     <>
@@ -328,73 +282,8 @@ export default function FragmentLayer({
         </div>
       )}
 
-      {/* the worn fragment — light, cut and the way back; the chat below is untouched */}
-      {/* a crystal world: the rim, the jewels, the plate and the hands are one thing (its own full-viewport shell) */}
-      {frag && world && <CrystalWorldHost def={world} onBack={back} controls={controls(frag.id, frag.accent)} />}
-      {!frag && systemOpen && (
-        <CrystalWorld
-          def={SYSTEM_WORLD}
-          active="explore"
-          onPick={() => {}}
-          onBack={() => { useMirror.getState().closeWorkspace(); useFragments.getState().openMosaic(); }}
-          controls={<WorldHands>{controls()}</WorldHands>}
-        >
-          <div className="cc-scroll nice-scroll" data-testid="system-room"><SystemRoom /></div>
-        </CrystalWorld>
-      )}
-      {frag && chamber && <ReflectChamber onBack={back} controls={controls(frag.id, frag.accent)} />}
-      {frag && !world && !chamber && (
-        <>
-          {!kitted && (
-          <div
-            aria-hidden="true"
-            data-testid="fragment-frame"
-            data-crystal={wornView === "crystal" ? "on" : "off"}
-            className={`pointer-events-none absolute inset-0 z-[5] overflow-hidden ${wornView === "crystal" ? "" : "hidden"}`}
-          >
-            {/* the opening: the piece's own picture fills the window, then settles */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={fragmentSrc(frag)} alt="" draggable={false} className="frag-open absolute inset-0 h-full w-full object-cover" />
-            {/* the living atmosphere: the piece's own art stays — wide at the edges, clear in the centre where the words are — and drifts very slowly */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={fragmentSrc(frag)} alt="" draggable={false} className="frag-atmos absolute inset-0 h-full w-full select-none object-cover" />
-            {/* the fragment's own colour washes the whole window, so the chat below is lit by it */}
-            <div
-              className="absolute inset-0"
-              style={{ background: `linear-gradient(158deg, color-mix(in srgb, ${frag.accent} 20%, transparent), transparent 42%, color-mix(in srgb, ${frag.second} 18%, transparent))` }}
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${frag.accent} 55%, transparent), inset 0 0 90px -20px color-mix(in srgb, ${frag.accent} 45%, transparent), inset 0 -110px 100px -80px color-mix(in srgb, ${frag.second} 40%, transparent)`,
-              }}
-            />
-          </div>
-          )}
-          {/* the crest: whose room this is, in the fragment's own light */}
-          {!kitted && (
-          <div
-            data-testid="fragment-crest"
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-2 z-[6] hidden -translate-x-1/2 items-baseline gap-2 whitespace-nowrap rounded-full border px-3.5 py-1 backdrop-blur-sm lg:flex"
-            style={{
-              borderColor: `color-mix(in srgb, ${frag.accent} 45%, transparent)`,
-              background: `color-mix(in srgb, ${frag.accent} 10%, color-mix(in srgb, var(--background) 62%, transparent))`,
-              boxShadow: `0 0 22px -10px ${frag.accent}`,
-            }}
-          >
-            <span className="text-[13px] tracking-[0.14em]" style={{ color: frag.accent }}>{t(frag.label)}</span>
-            <span className="text-[11px] opacity-70">{t(frag.alt)}</span>
-          </div>
-          )}
-          <div className="absolute left-2 right-2 top-1.5 z-[7] flex items-center gap-2">
-            <div data-testid="fragment-back" className="min-w-0">
-              <ScopeExit label={t(frag.label)} onExit={back} color={frag.accent} compact iconOnly={kitted} />
-            </div>
-            <div className="ml-auto flex shrink-0 items-center gap-2">{controls(frag.id, frag.accent)}</div>
-          </div>
-        </>
-      )}
+      {/* the worn fragment — the empty room: the piece's light, its name, the way back, an empty field */}
+      {frag && <EmptyRoom frag={frag} onBack={back} controls={controls(frag.id, frag.accent)} />}
     </>
   );
 }

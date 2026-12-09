@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { generateImage } from "@/lib/image-engine";
+import { generateImage } from "@/lib/ai";
 
 /* ------------------------------------------------------------------ */
 /*  THE PUBLICATION'S OWN FACE — every offering walks with a picture.  */
