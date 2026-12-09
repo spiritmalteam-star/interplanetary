@@ -35,7 +35,7 @@ import {
   type WalletActionType,
 } from "@/lib/server/wallet";
 import { ensureVisitorProvisions } from "@/lib/server/workspace";
-const resolveProvider = (): string => (process.env.GEMINI_API_KEY ? "gemini" : process.env.ANTHROPIC_API_KEY ? "claude" : "none");
+import { resolveProvider } from "@/lib/zai-client";
 import {
   lastServedModelOf,
   lastServedProviderOf,
