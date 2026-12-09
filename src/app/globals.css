@@ -9152,3 +9152,40 @@ textarea.cx-field {
 .cx-composer { background: var(--cx-input) center / 100% 100% no-repeat !important; background-color: rgba(20,15,42,.55) !important; border: 0 !important; box-shadow: none !important; }
 .cx-composer:focus-within { outline: 3px solid var(--cx-focus); outline-offset: 2px; }
 .cx-jewel-btn { width: 48px; height: 48px; padding: 0; background-image: url("/crystal-world/ui/shared/action-pill.webp"); border-radius: 999px; }
+
+/* ===================================================================
+   LEGIBILITY PASS (founder, 2026-12-09) — every crystal world.
+   The room scenes are small raster paintings (Aether: 720x1280 for a 3x phone); stretched
+   full-bleed they read as blur. They now stand only as a faint, dark atmosphere under a SHARP
+   vector sky (stars + soft nebula light), and every word sits on a deep, even field with
+   high-contrast ink (>= 7:1 on the dark base).
+   =================================================================== */
+.crystal-world .cw-scene { opacity: .24; filter: none; z-index: -1; }
+.crystal-world .cw-scene::after {
+  background:
+    linear-gradient(180deg, rgb(10 6 26 / .55), rgb(10 6 26 / .72) 45%, rgb(10 6 26 / .82)),
+    radial-gradient(70% 65% at 50% 52%, color-mix(in srgb, var(--cw-base) 55%, transparent), transparent 100%);
+}
+.crystal-world::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent 60%), radial-gradient(1px 1px at 78% 12%, #f4e9ff, transparent 60%),
+    radial-gradient(1.4px 1.4px at 34% 42%, #fff, transparent 60%), radial-gradient(1px 1px at 90% 38%, #e9dcff, transparent 60%),
+    radial-gradient(1.2px 1.2px at 8% 66%, #fff, transparent 60%), radial-gradient(1px 1px at 58% 74%, #f4e9ff, transparent 60%),
+    radial-gradient(1.4px 1.4px at 84% 88%, #fff, transparent 60%), radial-gradient(1px 1px at 22% 92%, #e9dcff, transparent 60%),
+    radial-gradient(60% 40% at 20% 10%, color-mix(in srgb, var(--cw-accent) 22%, transparent), transparent 70%),
+    radial-gradient(70% 45% at 85% 85%, color-mix(in srgb, var(--cw-accent) 16%, transparent), transparent 70%);
+}
+.crystal-world .cw-grid, .crystal-world .cw-rim { z-index: 1; }
+/* ink: no grey-on-glass anywhere inside a world */
+.crystal-world { --muted-foreground: #e6dffa; --foreground: #fbf8ff; }
+.crystal-world .text-muted-foreground,
+.crystal-world [class*="text-muted-foreground"],
+.crystal-world [class*="text-foreground/"] { color: #e6dffa !important; }
+.crystal-world .mono-label { color: #f1ebff; letter-spacing: .2em; }
+.crystal-world .cw-plate button:not(:disabled), .crystal-world .cw-plate select, .crystal-world .cw-plate [role="combobox"] { color: #fbf8ff; }
+.crystal-world .cw-plate ::placeholder { color: #cfc6ee; opacity: 1; }
+/* panels / pills inside the plate stand on a deeper, opaque-enough glass */
+.crystal-world .cw-plate [class*="backdrop-blur"], .crystal-world .cw-plate [class*="bg-white/"], .crystal-world .cw-plate [class*="bg-card"] {
+  background-color: rgb(22 14 48 / .78) !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+}

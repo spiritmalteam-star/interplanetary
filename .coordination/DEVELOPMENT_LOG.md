@@ -696,3 +696,8 @@ instruments interactive, exact `[vessel::…]` lines drained, instrument memory 
 reload, zero horizontal overflow at 390px. Known environmental limit (recorded, not
 hidden): this recycled sandbox deletes `node_modules` between shell commands and OOMs the
 first full landing compile — Claude's CI re-verifies the live page and the §17 gates.
+
+### 2026-12-09 — Claude — crystal-world legibility pass (founder: "background not blurry, readable contrast")
+- Cause: room scenes are small rasters (Aether portrait 720x1280) stretched full-bleed on 3x phones. Package art is smaller still (scenes 440x240) — not usable as backgrounds.
+- Fix (globals.css, appended, scoped `.crystal-world`): scene dimmed to a faint atmosphere under a sharp vector starfield + nebula; deeper uniform scrim; muted/mono-label ink lifted to >=7:1 (measured 9-17:1); translucent pills/cards get a deeper opaque-enough glass, backdrop blur removed inside the plate.
+- Not verified on a real device or in a signed-in session (no local Next build in the agent sandbox); founder to eyeball the Aether room on phone. Missing asset: a native high-resolution (>=1440x2560) scene per world is needed for a true painted backdrop.
