@@ -8,11 +8,39 @@ import { ArrowDown, Shuffle } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { CRYSTAL_WORLDS } from "@/lib/mirror/crystal-worlds";
 
+/* THE CONVERSATION SCOPES' OWN WELCOMES — the quantum and HyperX fields
+   are pure conversations (no crystal world of jewels), and their quiet
+   floor wears the same new-board welcome the crystal rooms open on:
+   the field's own words, its own few first questions, nothing else —
+   no old dashboard, no instrument card standing inside the chat. */
+const SCOPE_WELCOMES: Record<string, { title: string; lede: string; ask: string[] }> = {
+  quantum: {
+    title: "Unfold reality, quanta by quanta",
+    lede: "Ask about states, fields and the laws beneath them — what is measured stands apart from what is modelled.",
+    ask: [
+      "What does a measurement actually do?",
+      "Why can two particles share one fate?",
+      "Which law of physics is closest to breaking?",
+      "What is the smallest thing reality is woven from?",
+    ],
+  },
+  hyperx: {
+    title: "What truth shall we uncover?",
+    lede: "Bold, precise questions into the unseen — advanced discovery, the illumination path, the underlying truths.",
+    ask: [
+      "What is the true nature of dark matter?",
+      "What actually happens at the edge of a black hole?",
+      "What is consciousness made of?",
+      "Why does time move forward only?",
+    ],
+  },
+};
+
 const SHOWN = 4;
 
 export function CrystalEmpty({ worldId, onAsk, disabled, extra }: { worldId: string; onAsk: (q: string) => void; disabled?: boolean; extra?: ReactNode }) {
   const t = useT();
-  const w = CRYSTAL_WORLDS[worldId]?.welcome;
+  const w = CRYSTAL_WORLDS[worldId]?.welcome ?? SCOPE_WELCOMES[worldId];
   const [turn, setTurn] = useState(0);
   const pool = w?.ask ?? [];
   const shown = useMemo(() => {

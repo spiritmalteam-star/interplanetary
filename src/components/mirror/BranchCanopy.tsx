@@ -74,6 +74,7 @@ import { HyperXFusionBadge } from "./HyperXFusion";
 import { FloorAskForm } from "./FloorAskForm";
 import { ComposerField } from "./ComposerField";
 import { useLandingThreadBridge } from "@/lib/spatial/thread-bridge";
+import { CrystalEmpty } from "./world/CrystalEmpty";
 
 /* THE SCOPES' OWN LAB — the three family fields' instruments ride as
    their own page of code: the bench travels only when a lab scope
@@ -6651,10 +6652,27 @@ export function BranchCanopy({
               }}
             >
               <div className="pointer-events-none m-auto flex max-h-full w-full flex-col items-center gap-2 px-6 pb-2 pt-1">
-              {/* THE STAR RESTS — the seal that stood above the floor's
-                  question was laid down at the visitor's word; the chat
-                  begins with the question alone. New chat keeps its
-                  hands in the history panel and the walk. */}
+              {/* THE NEW BOARD'S WELCOME — the quantum and HyperX fields
+                  are pure conversations, and their quiet floor opens on
+                  the SAME welcome the crystal rooms wear: the field's
+                  own words and its own first doors. The old chat frame's
+                  sections (the lab card standing inside the chat, the
+                  bare pill rows beneath the greeting) are gone — the
+                  channeling itself is untouched: the same thread, the
+                  same composer, the same engine, the same memory. */}
+              {floorQuiet && (landingScope === "quantum" || landingScope === "hyperx") && (
+                <div
+                  className="floor-welcome pointer-events-auto m-auto flex max-h-full w-full max-w-[560px] flex-col [&_.cc-empty]:h-auto [&_.cc-empty]:shrink-0 [&_.cc-empty]:py-2"
+                  style={{ "--cw-accent": SCOPE_META[landingScope].accent } as CSSProperties}
+                >
+                  <CrystalEmpty
+                    worldId={landingScope}
+                    disabled={landingBusy}
+                    onAsk={(q) => sendFromPanel(q, null)}
+                  />
+                </div>
+              )}
+              {floorQuiet && landingScope !== "quantum" && landingScope !== "hyperx" && (
               <div className="flex flex-col items-center gap-3">
                 <span
                   aria-hidden="true"
@@ -6684,15 +6702,15 @@ export function BranchCanopy({
                   </p>
                 )}
               </div>
-              {/* THE SCOPES' OWN LAB — the three family fields carry
-                  their instruments on the quiet floor: the tools, the
-                  interactivity and the progression, beautifully placed
-                  between the field's own question and the doors. Each
-                  instrument can hand its finding to the field below. */}
-              {floorQuiet &&
-                (landingScope === "interplanetary" ||
-                  landingScope === "quantum" ||
-                  landingScope === "healing") && (
+              )}
+              {/* THE SCOPES' OWN LAB — the interplanetary field carries
+                  its instruments on the quiet floor still. THE QUANTUM
+                  LAB HAS MOVED: its old place between the greeting and
+                  the doors was the old chat frame's own section — the
+                  lab now lives behind the quantum kit's Experiments
+                  jewel (the same home the HealX instruments keep behind
+                  theirs), and the chat opens clean. */}
+              {floorQuiet && landingScope === "interplanetary" && (
                   <ScopeLabDeck
                     scope={landingScope}
                     accent={SCOPE_META[landingScope].accent}
@@ -6714,8 +6732,11 @@ export function BranchCanopy({
                   fresh at every arrival, with the small hand beneath
                   pouring five new ones at every touch. They stand only
                   on the quiet floor, and every hand keeps its touch
-                  through the pass-through law. */}
-              {floorQuiet && (
+                  through the pass-through law. THE WELCOME'S OWN DOORS —
+                  the quantum and HyperX floors wear the new board's
+                  welcome (its own four doors above): the bare pills
+                  stand aside there, so no room carries two door families. */}
+              {floorQuiet && landingScope !== "quantum" && landingScope !== "hyperx" && (
                 <BareFloorSuggestions
                   disabled={landingBusy}
                   onPick={(q) => sendFromPanel(q, null)}
