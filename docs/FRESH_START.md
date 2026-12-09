@@ -26,3 +26,6 @@ Rooms are rebuilt one at a time on top of this skeleton.
 ## Env (Vercel)
 Keep: `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AUTH_SECRET`, `DATABASE_URL`.
 Everything else (Z.ai, memory A/B, Suno, bridge, backup passphrase) is obsolete.
+
+## Public vs private (flags)
+`src/lib/universe/flags.ts` — `LIVE_ROOMS` lists the worlds that are public. Production (`VERCEL_ENV=production`) serves a world's route and makes its fragment clickable only if its id is listed; Preview/Development builds open everything. Add an id in the PR that opens that world, after tests + founder approval.
