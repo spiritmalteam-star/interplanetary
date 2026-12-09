@@ -4,12 +4,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence } from "framer-motion";
 import { useMirror } from "@/lib/mirror-store";
-import { useFragments } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
 import { WalletGuard } from "@/components/mirror/WalletGuard";
 import { AuthModal } from "@/components/mirror/PassageModal";
-import FragmentLayer from "@/components/mirror/landing/FragmentLayer";
-import { HouseSemantic } from "@/components/mirror/landing/HouseIndex";
 
 /* ------------------------------------------------------------------ */
 /*  THE FRESH HOME (2026-12-09) — the whole application, reduced to:   */
@@ -49,7 +46,7 @@ function GatheringGate() {
   return <AnimatePresence>{open && <GatheringPortal />}</AnimatePresence>;
 }
 
-export default function FreshApp() {
+export default function FreshApp({ children }: { children?: ReactNode }) {
   const refreshMe = useMirror((s) => s.refreshMe);
   const t = useT();
 
@@ -117,17 +114,6 @@ export default function FreshApp() {
     };
   }, []);
 
-  /* a dead ?room= link (a deleted room) must never leave a blank screen: when nothing is open, the mosaic is */
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      const m = useMirror.getState();
-      const f = useFragments.getState();
-      const overlay = m.profilePageOpen || m.accountOpen || m.tourOpen || m.aboutOpen || m.gatheringPortalOpen || m.authOpen;
-      if (!overlay && !f.open && !f.active) f.openMosaic();
-    }, 700);
-    return () => window.clearTimeout(t);
-  }, []);
-
   return (
     <div
       className="relative h-[var(--app-h,var(--vh-safe,100dvh))] overflow-hidden bg-[#0a0912] [transform:translateY(calc(var(--app-shift,0px)*-1))]"
@@ -135,8 +121,7 @@ export default function FreshApp() {
     >
       <WalletGuard />
       <UrlRoomsLazy />
-      <HouseSemantic />
-      <FragmentLayer immersive />
+      <div className="absolute inset-0 overflow-y-auto overflow-x-hidden" data-testid="fresh-scroll">{children}</div>
       <OnFirstOpening when={profileOpen}><ProfilePage /></OnFirstOpening>
       <AuthModal />
       <OnFirstOpening when={accountOpen}><AccountModal /></OnFirstOpening>

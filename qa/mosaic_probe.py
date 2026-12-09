@@ -10,6 +10,10 @@ SIZES = [(320, 568), (390, 844), (768, 1024), (1440, 900)]
 checks = []
 
 
+def room_of(i):
+    return "mirror" if i == "mirror-os" else i
+
+
 def check(name, ok, detail=""):
     checks.append({"name": name, "ok": bool(ok), "detail": str(detail)[:300]})
 
@@ -26,18 +30,21 @@ with sync_playwright() as p:
         o = pg.evaluate("() => ({ sw: document.scrollingElement.scrollWidth, w: innerWidth })")
         check(f"[{tag}] no horizontal overflow", o["sw"] <= o["w"] + 1, o)
         n = sum(pg.locator(f'[data-testid="fragment-{i}"]').count() for i in IDS)
-        check(f"[{tag}] 14 pieces on the mosaic", n == 14, n)
+        check(f"[{tag}] 14 traced pieces on the canvas", n == 14, n)
         pg.screenshot(path=f"{out}/m-{tag}-home.jpg", type="jpeg", quality=50)
         for fid in (IDS if W == 1440 else IDS[:2]):
             pg.click(f'[data-testid="fragment-{fid}"]')
             pg.wait_for_selector('[data-testid="empty-room"]', timeout=15000)
-            check(f"[{tag}] {fid}: opens an empty room", pg.locator(f'[data-testid="empty-room"][data-fragment="{fid}"]').count() == 1)
+            check(f"[{tag}] {fid}: opens an empty room", pg.locator(f'[data-testid="empty-room"][data-fragment="{room_of(fid)}"]').count() == 1)
             pg.click('[data-testid="fragment-back"]')
             pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=15000)
             check(f"[{tag}] {fid}: Back returns to the mosaic", True)
-        pg.goto(base + "/?room=codex", wait_until="domcontentloaded")
-        pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=20000)
-        check(f"[{tag}] dead ?room= link falls back to the mosaic", True)
+        check(f"[{tag}] native list has all 14 categories (incl. InDream)", pg.locator('[data-testid^="list-"]').count() == 14, pg.locator('[data-testid^="list-"]').count())
+        pg.click('[data-testid="list-indream"]')
+        pg.wait_for_selector('[data-testid="empty-room"][data-fragment="indream"]', timeout=15000)
+        o = pg.evaluate("() => ({ sw: document.scrollingElement.scrollWidth, w: innerWidth })")
+        check(f"[{tag}] InDream room: no horizontal overflow", o["sw"] <= o["w"] + 1, o)
+        pg.screenshot(path=f"{out}/m-{tag}-indream.jpg", type="jpeg", quality=50)
         check(f"[{tag}] no page errors", not errs, errs)
     br.close()
 json.dump(checks, open(f"{out}/mosaic.json", "w"), indent=1)

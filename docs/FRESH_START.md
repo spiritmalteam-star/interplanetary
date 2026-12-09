@@ -21,7 +21,7 @@ Rooms are rebuilt one at a time on top of this skeleton.
 ## Tools
 - `python3 scripts/fresh/graph.py check` — every import resolves; `orphans` — unreachable files.
 - `node --test tests/unit/*.test.mjs` — unit tests.
-- `python qa/mosaic_probe.py BASE OUT` — mosaic + empty rooms at four viewports.
+- `python qa/mosaic_probe.py BASE OUT` — the mosaic, every room, the native list at four viewports.
 
 ## Env (Vercel)
 Keep: `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AUTH_SECRET`, `DATABASE_URL`.
