@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Feather, Mic, MicOff } from "lucide-react";
+import { CrystalSwitch } from "@/components/ui/crystal-switch";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
 import { TransmissionView } from "../TransmissionView";
@@ -66,6 +67,19 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       if (autoRef.current) window.setTimeout(send, 0);
     },
   });
+  /* THE ORB — amplitude drives transform + halo only, through a CSS variable (scale clamped 1–1.08); no React state per frame */
+  const orbRef = useRef<HTMLDivElement>(null);
+  const { subscribeLevel } = voice;
+  useEffect(() => {
+    const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return subscribeLevel((v) => {
+      const el = orbRef.current;
+      if (!el) return;
+      const c = Math.max(0, Math.min(1, v));
+      el.style.setProperty("--rm-audio-scale", reduce ? "1" : (1 + c * 0.08).toFixed(3));
+      el.style.setProperty("--rm-halo", reduce ? "0.35" : (0.35 + c * 0.65).toFixed(2));
+    });
+  }, [subscribeLevel]);
   const veil = () => {
     voice.veil();
     bridgeBtn.current?.focus();
@@ -90,6 +104,12 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     error: t("Voice line unavailable · the stone is open"),
   };
   const status = LABEL[voice.line];
+  const ORB: Record<Line, string> = {
+    veiled: "idle", requesting: "permission-request", listening: "listening", "speaking-user": "listening",
+    muted: "muted", reflecting: "processing", speaking: "speaking", error: "error",
+  };
+  const orbState = ORB[voice.line];
+  const orbSprite = orbState === "speaking" ? "speaking" : orbState === "listening" ? "listening" : "idle";
   const sessionStatus = loading ? t("The mirror is reflecting…") : session.status === "error" ? t("The reflection could not finish.") : "";
 
   return (
@@ -123,6 +143,13 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       </header>
 
       <main className="rc-body">
+        <div className="rc-orb-wrap" data-voice-open={voice.open ? "true" : "false"}>
+          <div ref={orbRef} className="rc-orb" data-orb={orbState} aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/crystal-world/ui/mirror/${orbSprite}.webp`} alt="" draggable={false} />
+          </div>
+          <p className="rc-orb-state" role="status" data-testid="rc-orb-state">{status}</p>
+        </div>
         <section className="rc-mirror" aria-label={t("The mirror's answer")}>
           <div ref={scrollRef} className="rc-answer nice-scroll" data-testid="rc-answer">
             {empty ? (
@@ -152,7 +179,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               id="rc-words"
               ref={areaRef}
               data-testid="rc-words"
-              rows={3}
+              rows={1}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onCompositionStart={() => setComposing(true)}
@@ -191,10 +218,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                     </button>
                     <button type="button" className="rc-btn" onClick={veil} data-testid="rc-end">{t("End")}</button>
                   </div>
-                  <label className="rc-check"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> {t("Send each phrase automatically")}</label>
+                  <div className="rc-check"><span id="rc-auto-label">{t("Send each phrase automatically")}</span><CrystalSwitch checked={auto} onCheckedChange={setAuto} aria-labelledby="rc-auto-label" data-testid="rc-auto" /></div>
                 </div>
               </div>
             )}
+            {voice.open && <p className="rc-note" data-testid="rc-voice-notice">{t("Voice line: your microphone is on only while this line is open. The Mirror is an AI; end the line or tap Veil to stop the microphone.")}</p>}
             {voice.error && <p className="rc-error" role="alert">{t(voice.error)}</p>}
             <p className="rc-sr" aria-live="polite">{sessionStatus}</p>
             {sessionStatus && <p className="rc-note" aria-hidden="true">{sessionStatus}</p>}

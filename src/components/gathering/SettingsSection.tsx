@@ -1,5 +1,6 @@
 "use client";
 
+import { CrystalSwitchFace } from "@/components/ui/crystal-switch";
 import { useCallback, useEffect, useState } from "react";
 import { Archive, BellRing, Eye, Loader2, ShieldCheck } from "lucide-react";
 import { useT } from "@/lib/i18n";
@@ -197,20 +198,7 @@ export default function SettingsSection({
                   <span className="min-w-0 flex-1 text-[12.5px] font-semibold text-[#3d3428]">
                     {t(row.label)}
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "flex h-6 w-10 shrink-0 items-center rounded-full px-0.5 transition-colors duration-300",
-                      on ? "bg-[#a16207]" : "bg-[#e4d9bd]"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "size-5 rounded-full bg-white shadow-[0_1px_3px_rgba(122,103,70,0.45)] transition-transform duration-300",
-                        on ? "translate-x-4" : "translate-x-0"
-                      )}
-                    />
-                  </span>
+                  <CrystalSwitchFace on={on} />
                 </button>
               );
             })}

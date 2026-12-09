@@ -1,5 +1,6 @@
 "use client";
 
+import { AppearanceSelect } from "@/components/mirror/AppearanceSelect";
 import { PaypalPlansPanel } from "./PaypalPlansPanel";
 import { PaypalAccountPanel } from "./PaypalAccountPanel";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
@@ -64,7 +65,6 @@ import {
 } from "@/lib/tool-history";
 import { cn } from "@/lib/utils";
 import { TransactionsPanel } from "./wallet/TransactionsPanel";
-import { RealmLightToggle } from "./RealmLightToggle";
 import {
   PageBody,
   SectionTitle,
@@ -2134,9 +2134,9 @@ export function ProfilePage() {
             dropUp={false}
           />
         </SettingsRow>
-        <SettingsRow label={<span id="profile-light-label">{t("Appearance")}</span>}>
-          {/* THE REALM'S LIGHT — deep space ⟷ daylight, one touch */}
-          <RealmLightToggle label="Appearance" testId="profilepage-light-toggle" />
+        <SettingsRow label={t("Appearance")} htmlFor="profile-appearance">
+          {/* THE REALM'S LIGHT — Night ⟷ Pearl, a real select */}
+          <AppearanceSelect id="profile-appearance" testId="profilepage-light-toggle" />
         </SettingsRow>
       </div>
 
@@ -2151,7 +2151,7 @@ export function ProfilePage() {
               value={expLevel}
               onChange={(e) => setExpLevel(Number(e.target.value))}
               data-testid="profilepage-explevel"
-              className="h-10 w-full rounded-lg border border-[var(--mg-edge-ink)] bg-transparent px-3 text-[14px] text-[var(--mg-ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--mg-focus)] sm:w-[260px]"
+              className="cx-field w-full text-[14px] sm:w-[260px]"
             >
               <option value={-1}>{t("Let the Mirror decide")}</option>
               <option value={0}>{t("New to the Mirror")}</option>
@@ -2186,7 +2186,7 @@ export function ProfilePage() {
                 placeholder={t("e.g. the mathematics of music · how trees communicate")}
                 aria-label={t("A field you wish to expand in")}
                 data-testid="profilepage-seed-input"
-                className="h-10 min-w-0 flex-1 rounded-lg border border-[var(--mg-edge-ink)] bg-transparent px-3 text-[14px] text-[var(--mg-ink)] placeholder:text-[var(--mg-ink-faint)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--mg-focus)]"
+                className="cx-field min-w-0 flex-1 text-[14px]"
               />
               <button
                 type="button"
@@ -2194,7 +2194,7 @@ export function ProfilePage() {
                 disabled={seedDraft.trim().length < 2}
                 aria-label={t("Plant the seed")}
                 data-testid="profilepage-seed-add"
-                className="focus-glow flex size-10 shrink-0 items-center justify-center rounded-lg [background-color:var(--mg-ink)] [color:var(--background)] transition-opacity duration-150 hover:opacity-85 disabled:opacity-30"
+                className="cx-btn flex size-12 shrink-0 items-center justify-center !px-0 disabled:opacity-40"
               >
                 <Plus className="size-4" aria-hidden="true" />
               </button>
@@ -2244,7 +2244,7 @@ export function ProfilePage() {
               value={voice}
               onChange={(e) => setVoice(e.target.value as VoiceId)}
               data-testid="profilepage-voice"
-              className="h-10 w-full rounded-lg border border-[var(--mg-edge-ink)] bg-transparent px-3 text-[14px] text-[var(--mg-ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--mg-focus)] sm:w-[260px]"
+              className="cx-field w-full text-[14px] sm:w-[260px]"
             >
               {VOICES.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -2578,7 +2578,7 @@ export function ProfilePage() {
                 maxLength={40}
                 placeholder={t("Name the key (optional)")}
                 data-testid="profilepage-api-key-name"
-                className="h-10 min-w-0 flex-1 rounded-lg border border-[var(--mg-edge-ink)] bg-transparent px-3 text-[14px] text-[var(--mg-ink)] placeholder:text-[var(--mg-ink-faint)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--mg-focus)]"
+                className="cx-field min-w-0 flex-1 text-[14px]"
               />
               <button
                 type="button"

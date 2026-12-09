@@ -51,6 +51,20 @@ export default function AboutPage() {
         })}
       />
 
+      <section aria-labelledby="about-ai">
+        <h2
+          id="about-ai"
+          className="mt-12 font-[family-name:var(--font-cinzel)] text-[20px] text-foreground sm:text-[24px]"
+        >
+          What the Mirror is
+        </h2>
+        <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-muted-foreground">
+          ReflectMe is AI-powered. The Mirror (M.E.) is an artificial-intelligence system: its words are generated for reflection, learning and
+          creativity. It is not a person, not a verified outside entity, and not medical, legal or financial advice. Voice stays off until you
+          tap Bridge, and you can close the microphone at any time with Veil.
+        </p>
+      </section>
+
       <section aria-labelledby="about-mission">
         <h2
           id="about-mission"
