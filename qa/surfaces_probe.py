@@ -138,7 +138,9 @@ with sync_playwright() as p:
             check(f"[{tag}] settings: Appearance is a native select", pg.evaluate("() => document.querySelector('[data-testid=\"profilepage-light-toggle\"]')?.tagName") == "SELECT")
             shot("settings")
             # living mirror: compact on phones (no stone, orb, 48px composer), readable everywhere
-            pg.goto(base + "/?room=interplanetary", wait_until="domcontentloaded", timeout=60000)
+            pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
+            pg.click('[data-testid="fragment-mirror-core"]')
             pg.wait_for_selector('[data-testid="reflect-chamber"]', timeout=40000)
             pg.wait_for_timeout(900)
             o = pg.evaluate(OVER)
@@ -154,7 +156,9 @@ with sync_playwright() as p:
             check(f"[{tag}] mirror: no microphone opened by itself", pg.locator('[data-testid="rc-live"]').count() == 0)
             shot("mirror")
             # a world's compact header: no crown or kicker below desktop
-            pg.goto(base + "/?room=particlex", wait_until="domcontentloaded", timeout=60000)
+            pg.goto(base + "/", wait_until="domcontentloaded", timeout=60000)
+            pg.wait_for_selector('[data-testid="fragments-mosaic"]', timeout=40000)
+            pg.click('[data-testid="fragment-particlex"]')
             pg.wait_for_selector('[data-testid="crystal-world"]', timeout=40000)
             pg.wait_for_timeout(900)
             if W < 900:
