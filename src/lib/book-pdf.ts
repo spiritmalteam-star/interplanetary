@@ -24,6 +24,7 @@
 /*    so the caller can speak the truth about the book's size.         */
 /* ------------------------------------------------------------------ */
 
+import { renumberChapters } from "./book-press.ts";
 import { specForAge } from "@/lib/book-layout";
 
 export interface BookPdfMeta {
@@ -153,9 +154,11 @@ function slugify(title: string): string {
     Returns the truth about the bound book: its sheets and its words. */
 export async function downloadBookPdf(
   meta: BookPdfMeta,
-  pages: BookPdfPage[],
+  rawPages: BookPdfPage[],
   pressOptions: BookPdfPressOptions = {}
 ): Promise<BookPdfResult> {
+  /* THE COUNT IS THE PRESS'S, NOT THE MODEL'S — chapters are numbered in order, deterministically */
+  const pages = renumberChapters(rawPages);
   const { onProgress, signal } = pressOptions;
   const say = (percent: number, stage: string) => {
     try {

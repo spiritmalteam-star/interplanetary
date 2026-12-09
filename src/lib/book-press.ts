@@ -15,7 +15,7 @@
 /*  final acceptance gate. A book is never COMPLETE on vibes.          */
 /* ================================================================== */
 
-import { countWords, LENGTH_TOLERANCE, specForAge } from "@/lib/book-layout";
+import { countWords, LENGTH_TOLERANCE, specForAge } from "./book-layout.ts";
 
 export interface PressPage {
   n: number;
@@ -831,4 +831,41 @@ function lengthItems(
 export interface StoryBibleLike {
   characters?: { name: string; pronoun?: string }[];
   perspective?: string;
+}
+
+/* ------------------------------------------------------------------ */
+/*  DETERMINISTIC CHAPTER NUMBERING — the model never owns the count.   */
+/*  Chapters that carry a leading number ("Chapter Ten: …", "Chapter 7 */
+/*  — …", "IV. …") are renumbered 1, 2, 3 … in the order they open, so */
+/*  a duplicated "Ten" or a skipped number can never reach the bound   */
+/*  book. Titles, unnumbered chapters and everything else are left     */
+/*  exactly as written. Style (words / digits) follows the book.       */
+/* ------------------------------------------------------------------ */
+const NUM_WORD = Object.entries(WORD_NUMBERS).filter(([, n]) => n <= 20).sort((a, b) => a[1] - b[1]).reduce<Record<number, string>>((m, [w, n]) => { m[n] = w[0].toUpperCase() + w.slice(1); return m; }, {});
+const LEAD_RE = /^(\s*(?:chapter|ch\.|capitolo|chapitre|kapitel|capítulo|kapitulli)?\s*)(\d{1,3}|[ivxlc]{1,6}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)(?=[\s.:—–\-)]|$)/i;
+
+export function renumberChapters<T extends { chapter?: string }>(pages: T[]): T[] {
+  const opens: number[] = [];
+  let words = 0;
+  let total = 0;
+  pages.forEach((p, i) => {
+    const line = p.chapter?.trim();
+    if (!line) return;
+    const m = LEAD_RE.exec(line);
+    if (!m || !/chapter|ch\.|capitolo|chapitre|kapitel|capítulo|kapitulli/i.test(m[1])) return;
+    opens.push(i);
+    total++;
+    if (/^[a-z]+$/i.test(m[2]) && WORD_NUMBERS[m[2].toLowerCase()]) words++;
+  });
+  if (opens.length < 2) return pages;
+  const useWords = words > total / 2;
+  const out = pages.slice();
+  opens.forEach((pi, k) => {
+    const n = k + 1;
+    const line = (pages[pi].chapter ?? "").trim();
+    const m = LEAD_RE.exec(line)!;
+    const label = useWords && NUM_WORD[n] ? NUM_WORD[n] : String(n);
+    out[pi] = { ...pages[pi], chapter: `${m[1]}${label}${line.slice(m[0].length)}`.trim() };
+  });
+  return out;
 }

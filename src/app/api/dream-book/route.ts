@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import ZAI from "@/lib/zai-client";
+import ZAI, { geminiConfigured } from "@/lib/zai-client";
+import { creativeRouting, CREATIVE_PAUSED_CODE } from "@/lib/model-allocation";
 import { resolveVisitor, saveLibrary, updateLibrary, archiveLibraryKind, withAnonCookie } from "@/lib/server/access";
 import { describeSketch } from "@/lib/server/attachments";
 import { LANGUAGE_NAMES, isLanguageCode } from "@/lib/i18n/core";
@@ -512,7 +513,7 @@ function buildUserPrompt(body: {
   lines.push(
     ``,
     `OUTPUT FORMAT — return STRICT JSON only, no markdown fences, no text outside the JSON:`,
-    `{"title":"<book title — only in phase open>","subtitle":"<one line — only in phase open>","sigil":"<one short invocation line tuned to the subject — only in phase open>","axiom":"<one crystallizing sentence: why this volume is conjured now — only in phase open>","dedication":"<1–2 sentences — only in phase open>","totalPages":<number — in phase open or extend, or in a continuation ONLY when the rewriting hand explicitly asks for a different length>,"threads":"<the compact living memory of the volume so far>","ledger":{"canon":["<a stable fact of the world, one short clause>"],"characters":["<Name — one short clause of who they are>"],"objects":["<object — its present state>"],"timeline":["<what happened — one short clause>"],"chapters":[{"title":"<chapter>","pages":"<n–m>","summary":"<one line>"}]},"pages":[{"n":<page number>,"part":"<part line — ONLY on the page where a new part opens>","chapter":"<chapter line — only if a chapter opens on this page>","paragraphs":["<paragraph 1>","<paragraph 2>","<paragraph 3>"]}]}`,
+    `{"title":"<book title — only in phase open>","subtitle":"<one line — only in phase open>","sigil":"<one short invocation line tuned to the subject — only in phase open>","axiom":"<one crystallizing sentence: why this volume is conjured now — only in phase open>","dedication":"<1–2 sentences — only in phase open>","totalPages":<number — in phase open or extend, or in a continuation ONLY when the rewriting hand explicitly asks for a different length>,"threads":"<the compact living memory of the volume so far>","ledger":{"canon":["<a stable fact of the world, one short clause>"],"characters":["<Name — one short clause of who they are>"],"objects":["<object — its present state>"],"timeline":["<what happened — one short clause>"],"discoveries":[{"who":"<who understood>","understood":"<one plain sentence of what became understood — ONLY a genuine realization on these pages>","consequence":"<what followed from it, if anything yet>","fulfilled":<true when its purpose in the book is served>}],"chapters":[{"title":"<chapter>","pages":"<n–m>","summary":"<one line>"}]},"pages":[{"n":<page number>,"part":"<part line — ONLY on the page where a new part opens>","chapter":"<chapter line — only if a chapter opens on this page>","paragraphs":["<paragraph 1>","<paragraph 2>","<paragraph 3>"]}]}`,
     `Rules: exactly ${
       span === 1
         ? `ONE page object, in order, numbered ${body.pageNumber}`
@@ -520,7 +521,7 @@ function buildUserPrompt(body: {
           ? `TWO page objects, in order, numbered ${phase === "open" ? "1 and 2" : `${body.pageNumber} and ${(body.pageNumber ?? 2) + 1}`}`
           : `${span} page objects, in order, numbered ${body.pageNumber} through ${(body.pageNumber ?? 2) + span - 1}`
     }. ${body.reveal ? "Each page carries 1–2 paragraphs (3 only at a true turning point)" : "Each page is a FULL book page — three to five full paragraphs for grown readers (two to four shorter ones for the young); a lone-paragraph page never leaves the loom"}. "chapter" carries the chapter's number and its title as a printed book would (e.g. "Chapter One — The Cartographer of Ashes"; the style may follow the book's own tongue) — given ONLY when a genuinely new chapter opens on that page (a new chapter every 8–14 pages AT MOST; most strides carry NO chapter at all; NEVER repeat a chapter title or number already given). "part" is given ONLY on the page where a NEW part opens (two to four parts for volumes of 60+ pages) and names it like a printed book (e.g. "Part Two — The Drowning Choir"); a part already announced is never announced again. Page text is pure prose — no headings, no markdown, no asterisks, no emojis. In verse forms a paragraph string may contain real line breaks (\\n) so every verse line sits on its own line.`,
-    `The "ledger" is your own book's memory: carry forward EVERY line you received, updated by what these new pages changed — a line that still holds is never dropped, objects keep their state, and the new chapter (if any) is appended to "chapters". Keep every line ONE short clause (at most ~12 words); canon at most 10 lines, characters at most 12, objects at most 10, timeline at most 16 (when it overflows, the earliest events fold into one summarizing line), and "chapters" carries only the LAST 12 chapters, each summary one short line.`,
+    `The "ledger" is your own book's memory: carry forward EVERY line you received, updated by what these new pages changed — a line that still holds is never dropped, objects keep their state, and the new chapter (if any) is appended to "chapters". Keep every line ONE short clause (at most ~12 words); canon at most 10 lines, characters at most 12, objects at most 10, timeline at most 16 (when it overflows, the earliest events fold into one summarizing line), and "chapters" carries only the LAST 12 chapters, each summary one short line. "discoveries" is the book's memory of what has ALREADY BEEN UNDERSTOOD: add a line only when a character truly realizes something new on these pages, keep earlier lines (at most 16), and mark one "fulfilled" once its meaning has been lived — a fulfilled discovery is never announced again; later pages may only apply it, pay for it, test it or let someone else see it differently.`,
     `The channel is open: manifest the book.${strictJsonLine(languageName, body.requestedLanguage)}`
   );
 
@@ -1114,6 +1115,19 @@ async function weaveImpl(
       });
     }
 
+    /* THE CREATIVE LAW — preflight: the allocated rung must be reachable before any weaving begins */
+    {
+      const ph = String((body as { phase?: string } | null)?.phase ?? "next");
+      if (ph === "open" || ph === "next" || ph === "extend" || ph === "close") {
+        const route = creativeRouting("dream_book", geminiConfigured());
+        if (!route.ok) {
+          return NextResponse.json(
+            { error: "The Mirror's creative intelligence is not connected on this deployment. Your book is paused and safe.", code: CREATIVE_PAUSED_CODE, paused: true },
+            { status: 503, headers: { "Retry-After": "300" } }
+          );
+        }
+      }
+    }
     const zai = await ZAI.create();
 
     /* THE DRAWN BOOK — when the visitor drew the book into existence,
@@ -1644,6 +1658,16 @@ async function weaveImpl(
 
     return withAnonCookie(NextResponse.json(out), visitor);
   } catch (err) {
+    /* THE CREATIVE LAW — the allocated rung could not answer: the creation PAUSES,
+       nothing is substituted, the pages already woven stay in the room, and a
+       non-2xx answer draws nothing from the purse */
+    if ((err as { code?: string } | null)?.code === CREATIVE_PAUSED_CODE) {
+      console.error("[dream-book] creative model unavailable — creation paused (no substitution)");
+      return NextResponse.json(
+        { error: "The Mirror's creative intelligence cannot answer right now. Your book is paused and safe — resume in a little while.", code: CREATIVE_PAUSED_CODE, paused: true },
+        { status: 503, headers: { "Retry-After": "60" } }
+      );
+    }
     console.error("[dream-book] failed:", err);
     return NextResponse.json(
       { error: "The loom fell silent for a moment. Breathe, then weave again." },

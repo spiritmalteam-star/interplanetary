@@ -97,6 +97,7 @@ import { paragraphsFromEditorText, plainTextToManuscriptHtml } from "./dreambook
 import "./dreambook/manuscript-editor.css";
 import type { GateItem } from "@/lib/book-press";
 import { observe, packFindings, ledgerProtected, type GuardianFinding } from "@/lib/creation-guardian";
+import { assessProgression } from "@/lib/semantic-progression";
 
 /* THE INK DESK'S PEN — the manuscript editor rides its own chunk
    (Tiptap is a quiet passenger until a leaf is opened for the hand) */
@@ -1345,7 +1346,16 @@ export function DreamBookView() {
 
       try {
         const recent = pagesRef.current.slice(-2).map(pageText);
-        guardianRef.current = phase === "open" ? [] : packFindings(observe({ pages: pagesRef.current.map(pageText), protectedTerms: ledgerProtected(ledgerRef.current, configRef.current.topic, rewritesRef.current.join(" ")) }));
+        {
+          const texts = pagesRef.current.map(pageText);
+          const prot = ledgerProtected(ledgerRef.current, configRef.current.topic, rewritesRef.current.join(" "));
+          const base = phase === "open" ? { findings: [] as GuardianFinding[] } : observe({ pages: texts, protectedTerms: prot });
+          /* THE PROGRESSION EYE — does the latest page move the book in meaning? the last two pages are read as "latest", the rest as the past */
+          const prog = phase === "open" || texts.length < 4
+            ? { findings: [] as GuardianFinding[] }
+            : assessProgression({ pages: texts.slice(0, -2), latest: texts.slice(-2).join("\n"), discoveries: ledgerRef.current?.discoveries, protectedTerms: prot });
+          guardianRef.current = phase === "open" ? [] : packFindings({ words: 0, loopRate: 0, novelty: 1, findings: [...base.findings, ...(prog.findings as GuardianFinding[])] });
+        }
         /* the book's own keeping — when a volume continues (from the
            cosmic library or from this same evening), its identity and
            the pages woven so far ride along, so the library entry grows

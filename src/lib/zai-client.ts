@@ -33,7 +33,7 @@
 
 import { isModelRungRefusal, steadyRungFor, isResting, RUNG_REST_MS } from "@/lib/server/model-ladder";
 import { noteServedModel, noteProviderUsage, currentAiOperation } from "@/lib/server/ai-trace";
-import { tierForOperation, geminiReasoningEffort, type ModelTier } from "@/lib/model-allocation";
+import { tierForOperation, geminiReasoningEffort, isStrictCreativeOperation, CreativeModelUnavailableError, type ModelTier } from "@/lib/model-allocation";
 import { parseProviderUsage, usageFromSseLine } from "@/lib/server/usage-parse";
 
 interface ChatParams {
@@ -626,6 +626,10 @@ function zaiCloudConfig(): CloudConfig | null {
    Google's OpenAI-compatible door speaks the same chat shape the routes
    already use, so one backend class serves it. With the switch off —
    or the key / model missing — nothing changes: Z.ai answers as before. */
+export function geminiConfigured(): boolean {
+  return geminiCloudConfig() !== null;
+}
+
 function geminiCloudConfig(): CloudConfig | null {
   if (process.env.LLM_PRIMARY?.trim().toLowerCase() !== "gemini") return null;
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -1202,14 +1206,24 @@ function chainChatBackends(
     /* a workspace the founder has not assigned to Gemini keeps its
        existing Z.ai assignment — no Gemini attempt, no extra cost */
     if (!(tier ?? tierForOperation(currentAiOperation()))) return run(fallback);
+    /* THE CREATIVE LAW — a manuscript is never silently handed to another model:
+       when the allocated rung cannot answer, the creation pauses (state preserved) */
+    const strict = isStrictCreativeOperation(currentAiOperation());
     try {
       const done = await raceSlow(run(primary), patience);
       /* a sky that answers with nothing (a safety block, an empty
          candidate) has not answered: the second sky carries the words
          instead of the visitor meeting a 502 */
-      if (!completionHasWords(done)) return run(fallback);
+      if (!completionHasWords(done)) {
+        if (strict) throw new CreativeModelUnavailableError("The creative model returned no words; the creation is paused.");
+        return run(fallback);
+      }
       return done;
     } catch (err) {
+      if (strict && !isAbortError(err)) {
+        if (err instanceof CreativeModelUnavailableError) throw err;
+        throw new CreativeModelUnavailableError();
+      }
       /* the slow sky falls to the second exactly like a refused one.
          Any other failure of the primary (a 400 for an unsupported
          parameter, a blocked prompt, a 502) also falls to the second
