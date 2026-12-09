@@ -99,15 +99,3 @@
   and real browser interaction tests on mobile, tablet and desktop.
 - Secure GitHub authentication only — credentials never appear in source code,
   remote URLs, terminal logs or worklogs.
-
-## §10 — FRESH START (2026-12-09) — founder's order, overrides §7 for the rooms
-
-The founder ordered a reset: keep ONLY the main mirror mosaic (14 pieces); delete every
-room's code and data so each fragment is rebuilt fresh; remove Z.ai entirely (the house
-speaks through Gemini and OpenAI only); keep Vercel but delete unneeded secrets (keep
-Gemini, OpenAI, Google auth); wipe production data including the database, no backup.
-
-- The full pre-reset code lives on branch `agent/claude/archive-pre-fresh-start`
-  (= main at bb248425). Nothing is lost from git history.
-- Kept: mosaic, Profile, Account, Auth, Gathering, wallet/payments/admin plumbing, public pages.
-- §1 (mosaic-first entrance) still stands. §7 "never regress" is lifted for the removed rooms only.

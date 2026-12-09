@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { networkName, notify, wallIdsFor } from "@/lib/server/network";
+import { isCoverStyle } from "./cover/route";
 import { adornPublicationsBatch } from "@/lib/server/publication-art";
 
 /* ------------------------------------------------------------------ */
@@ -996,7 +997,7 @@ export async function POST(req: NextRequest) {
         ? raw.altText.trim().slice(0, 300)
         : null;
     const aiMedia = raw.aiMedia === true;
-    const aiStyle = typeof raw.aiStyle === "string" ? raw.aiStyle.slice(0, 40) : null;
+    const aiStyle = isCoverStyle(raw.aiStyle) ? raw.aiStyle : null;
 
     const created = await db.gatheringPost.create({
       data: {

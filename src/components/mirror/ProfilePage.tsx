@@ -49,6 +49,7 @@ import { worldBg } from "@/lib/mirror/crystal-worlds";
 import { ControlsShard, NAV_ART } from "./landing/CrystalChrome";
 import { bootSound, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
 import { DnaHelix, TrajectoryEvolution, useJourney } from "./DnaTimeline";
+import { FuelEnginePanel } from "./FuelEnginePanel";
 import { AdminConsole } from "./AdminConsole";
 import { ExpansionMirrorPanel } from "./ExpansionMirror";
 import {
@@ -2915,6 +2916,15 @@ export function ProfilePage() {
         <section className="rounded-xl border border-[var(--mg-edge-ink)] p-3.5 sm:p-4">
           <AdminConsole />
         </section>
+      </div>
+      <div className="mt-5 border-t hairline pt-4" data-testid="profilepage-fuel">
+        <GroupLabel>{t("Fuel Engine")}</GroupLabel>
+        <p className="mb-2 text-[12.5px] text-[var(--mg-ink-faint)]">
+          {t(
+            "The protected chamber — the raw skies fused with Mirror Entity energy, the reserves and the distribution desk."
+          )}
+        </p>
+        <FuelEnginePanel />
       </div>
     </div>
   );

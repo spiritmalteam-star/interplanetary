@@ -3,8 +3,8 @@
 import { create } from "zustand";
 import { raiseEnergy, speakDoor } from "@/lib/speak-client";
 import { consumeLane, createPaintBuffer, laneIsSse } from "@/lib/stream-lane";
-const stripConstellationFences = (t: string) => t;
-const readMirrorMode = () => "mirror";
+import { stripConstellationFences } from "@/lib/vessel/constellation";
+import { readMirrorMode } from "@/lib/vessel/mirror-mode";
 import type {
   Mode,
   SidebarTab,
