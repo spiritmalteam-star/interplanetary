@@ -9189,3 +9189,50 @@ textarea.cx-field {
 .crystal-world .cw-plate [class*="backdrop-blur"], .crystal-world .cw-plate [class*="bg-white/"], .crystal-world .cw-plate [class*="bg-card"] {
   background-color: rgb(22 14 48 / .78) !important; -webkit-backdrop-filter: none; backdrop-filter: none;
 }
+
+/* ===================================================================
+   AETHER MUSIC — THE CELESTIAL MELODY PALACE (founder package "Aether_Music_All_Devices", 2026-12-09)
+   Native palace paintings per device (941x1672 phone, 1086x1448 tablet, 1672x941 desktop) as the room's
+   one scene layer: cover, never stretched non-uniformly, no blur. The room's content stands on its own deep
+   surfaces (#171027) so every word clears 4.5:1 over the bright marble. The old stretchable rim is gone;
+   a hairline gold inset frames wide screens only. Back and Configuration keep their places in the new
+   crystal skin (per-room skin in FragmentLayer). Scoped to .ae-frame — no other room is touched.
+   =================================================================== */
+.ae-frame .cw-scene {
+  opacity: 1; filter: none; z-index: 0;
+  background-color: #1a1030;
+  background-image: url(/aether/palace/bg-mobile-720w.webp);
+  background-size: cover; background-position: 50% 40%; background-repeat: no-repeat;
+}
+@media (min-width: 560px) and (max-aspect-ratio: 1/1)  { .ae-frame .cw-scene { background-image: url(/aether/palace/bg-tablet-768w.webp); } }
+@media (min-width: 900px) and (max-aspect-ratio: 1/1)  { .ae-frame .cw-scene { background-image: url(/aether/palace/bg-tablet.webp); } }
+@media (min-aspect-ratio: 1/1)                         { .ae-frame .cw-scene { background-image: url(/aether/palace/bg-desktop-1280w.webp); background-position: 50% 45%; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 1300px) { .ae-frame .cw-scene { background-image: url(/aether/palace/bg-desktop.webp); } }
+@media (max-width: 480px) and (-webkit-min-device-pixel-ratio: 2.5) { .ae-frame .cw-scene { background-image: url(/aether/palace/bg-mobile.webp); } }
+/* a light veil only to unify the room under the content; the painting stays crisp */
+.ae-frame .cw-scene::after { background: linear-gradient(180deg, rgb(18 10 38 / .30), rgb(18 10 38 / .12) 35%, rgb(18 10 38 / .34)); }
+.ae-frame::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.ae-rim { border: 0; border-image: none; inset: 6px; border-radius: 22px; box-shadow: inset 0 0 0 1px rgb(240 214 150 / .55), inset 0 0 22px rgb(180 140 255 / .25); }
+@media (max-width: 599px) { .ae-rim { display: none; } }
+.ae-head h2 { color: #fffaf0; text-shadow: 0 1px 2px rgb(14 6 32 / .95), 0 0 16px rgb(14 6 32 / .85); font-weight: 600; }
+@media (min-width: 768px) {
+  .ae-head h2 { min-width: 210px; height: 64px; display: flex; align-items: center; justify-content: center; padding-top: 6px; background: url(/aether/palace/section-heading.webp) center / 100% 100% no-repeat; }
+}
+/* the room's surfaces: deep, even, readable — over the palace, under every word */
+.ae-room { --ae-ink: #faf5ff; --ae-ink2: #d9cbea; --ae-panel: rgb(23 16 39 / .93); --ae-panel2: rgb(33 19 50 / .93); --ae-line: rgb(236 210 150 / .6); }
+.ae-room .text-muted-foreground, .ae-room [class*="text-muted-foreground"], .ae-room [class*="text-foreground/"] { color: var(--ae-ink2) !important; }
+.ae-room .mono-label { color: var(--ae-ink); }
+.ae-room, .ae-room button:not(:disabled), .ae-room select, .ae-room [role="combobox"] { color: var(--ae-ink); }
+.ae-room ::placeholder { color: #cdbfe0; opacity: 1; }
+.ae-room [class*="backdrop-blur"], .ae-room [class*="bg-white/"], .ae-room [class*="bg-card"], .ae-room .ax-card, .ae-room .ax-dome {
+  background: linear-gradient(180deg, var(--ae-panel2), var(--ae-panel)) !important;
+  border: 1px solid var(--ae-line) !important;
+  box-shadow: 0 10px 30px rgb(8 3 22 / .55), inset 0 1px 0 rgb(255 255 255 / .10);
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.ae-room textarea, .ae-room input[type="text"], .ae-room input:not([type]), .ae-room input[type="search"] {
+  background: #120a22 !important; color: var(--ae-ink) !important; font-size: 16px; border-color: var(--ae-line);
+}
+/* the crystal hands in the palace skin: the art is trimmed to the jewel, so it can stand a little larger */
+.sh-jewel[data-skin="room"], .ae-frame ~ * .cw-config-jewel { filter: drop-shadow(0 2px 10px rgb(14 6 32 / .6)); }
+.sh-jewel[data-skin="room"] img { object-fit: contain; }

@@ -206,6 +206,12 @@ export default function FragmentLayer({
       crystalScope={crystalScope}
     />
   );
+  /* PER-CATEGORY HANDS — each room may dress its Back and Configuration jewels in its own artwork (same place, same
+     behaviour, its own skin). Rooms not listed wear the shared crystal. */
+  const ROOM_SKIN: Record<string, { back: string; config: string }> = {
+    "aether-melody": { back: "/aether/palace/back.webp", config: "/aether/palace/settings.webp" },
+  };
+  const skin = active ? ROOM_SKIN[active] : undefined;
   const chip = "sh-shard sh-shard--tool";
   const frag = active ? FRAGMENT_BY_ID[active] : null;
   const world = frag ? worldFor(frag.id) : null;
@@ -389,9 +395,9 @@ export default function FragmentLayer({
           )}
           <div className="absolute left-2 right-2 top-1.5 z-[7] flex items-center gap-2">
             <div data-testid="fragment-back" className="min-w-0">
-              <ScopeExit label={t(frag.label)} onExit={back} color={frag.accent} compact iconOnly={kitted} />
+              <ScopeExit label={t(frag.label)} onExit={back} color={frag.accent} compact iconOnly={kitted} art={skin?.back} />
             </div>
-            <div className="ml-auto flex shrink-0 items-center gap-2">{controls(frag.id, frag.accent)}</div>
+            <div className="ml-auto flex shrink-0 items-center gap-2">{controls(frag.id, frag.accent, skin?.config)}</div>
           </div>
         </>
       )}

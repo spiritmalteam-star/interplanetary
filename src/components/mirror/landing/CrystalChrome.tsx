@@ -30,7 +30,10 @@ export function ScopeExit({
   className,
   compact,
   iconOnly,
+  art,
 }: {
+  /** a room's own back-jewel artwork (per-category skin); defaults to the shared crystal */
+  art?: string;
   compact?: boolean;
   /** the room's own title stands elsewhere; the way back is just the arrow (and the word "Back" where there is width) */
   iconOnly?: boolean;
@@ -48,11 +51,12 @@ export function ScopeExit({
       data-testid="scope-exit"
       aria-label={`${t("Back to the Mirror")} — ${label}`}
       onClick={onExit}
+      data-skin={art ? "room" : undefined}
       className={`scope-exit sh-jewel ${className ?? ""}`}
       style={color ? ({ "--sh-accent": color } as CSSProperties) : undefined}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`${NAV_ART}back.webp`} alt="" aria-hidden="true" draggable={false} />
+      <img src={art ?? `${NAV_ART}back.webp`} alt="" aria-hidden="true" draggable={false} />
       <span className="sr-only">{t("Back")}</span>
     </button>
   );
