@@ -1,0 +1,310 @@
+"use client";
+
+/* THE MIRROR'S LIVE VOICE — one real-time line, both ways.
+   The Bridge (a visitor's tap) asks for the microphone, takes a one-use token from /api/mirror-live/token (the house key never leaves the
+   server) and opens ONE socket straight to the live voice engine. The microphone is captured at the device's own rate and brought down to
+   16 kHz PCM inside an AudioWorklet; the Mirror's reply arrives as 24 kHz PCM, is scheduled gaplessly, and is stopped the instant the visitor
+   speaks over it (the engine's own `interrupted`). Both streams are measured by analysers: that real level — and nothing invented — drives
+   the sphere. Veil = the microphone's tracks are disabled while the line stays open; End/close = every track, context and socket is shut.
+   Nothing starts by itself, no raw audio is stored, and when the line cannot open the caller falls back to the text stone / the older voice. */
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Session, LiveServerMessage } from "@google/genai";
+
+export type LiveStatus = "off" | "connecting" | "live";
+export type LiveMode = "idle" | "listening" | "speaking";
+export type SphereRead = { low: number; mid: number; high: number; mode: LiveMode };
+
+/* mic float32 @ device rate → Int16 PCM @ 16 kHz, in ~64 ms frames */
+const WORKLET = `
+class MirrorPcm extends AudioWorkletProcessor {
+  constructor() { super(); this.ratio = sampleRate / 16000; this.phase = 0; this.sum = 0; this.n = 0; this.buf = []; }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (!ch) return true;
+    for (let i = 0; i < ch.length; i++) {
+      this.sum += ch[i]; this.n++; this.phase += 1;
+      if (this.phase >= this.ratio) {
+        this.phase -= this.ratio;
+        this.buf.push(this.sum / this.n); this.sum = 0; this.n = 0;
+      }
+    }
+    if (this.buf.length >= 1024) {
+      const out = new Int16Array(this.buf.length);
+      for (let i = 0; i < out.length; i++) { const s = Math.max(-1, Math.min(1, this.buf[i])); out[i] = s < 0 ? s * 32768 : s * 32767; }
+      this.port.postMessage(out.buffer, [out.buffer]);
+      this.buf = [];
+    }
+    return true;
+  }
+}
+registerProcessor('mirror-pcm', MirrorPcm);
+`;
+
+function b64FromBytes(bytes: Uint8Array): string {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+function band(data: Uint8Array, a: number, b: number): number {
+  let s = 0;
+  for (let i = a; i < b; i++) s += data[i];
+  return s / ((b - a) * 255);
+}
+
+export function useMirrorLive(opts: { lang: string }) {
+  const [status, setStatus] = useState<LiveStatus>("off");
+  const [veiled, setVeiledState] = useState(false);
+  const [mode, setMode] = useState<LiveMode>("idle");
+  const [caption, setCaption] = useState<{ user: string; mirror: string }>({ user: "", mirror: "" });
+  const [error, setError] = useState<string | null>(null);
+
+  const langRef = useRef(opts.lang);
+  langRef.current = opts.lang;
+  const sessionRef = useRef<Session | null>(null);
+  const ctxRef = useRef<AudioContext | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const nodeRef = useRef<AudioWorkletNode | null>(null);
+  const outAnRef = useRef<AnalyserNode | null>(null);
+  const inAnRef = useRef<AnalyserNode | null>(null);
+  const outData = useRef<Uint8Array>(new Uint8Array(0));
+  const inData = useRef<Uint8Array>(new Uint8Array(0));
+  const sourcesRef = useRef<AudioBufferSourceNode[]>([]);
+  const nextRef = useRef(0);
+  const veiledRef = useRef(false);
+  const openingRef = useRef(false);
+  const turnRef = useRef({ user: "", mirror: "" });
+
+  /* the sphere reads these every frame — no React state per frame */
+  const read = useCallback((): SphereRead => {
+    const speaking = sourcesRef.current.length > 0;
+    const an = speaking ? outAnRef.current : veiledRef.current ? null : inAnRef.current;
+    const data = speaking ? outData.current : inData.current;
+    if (!an) return { low: 0, mid: 0, high: 0, mode: "idle" };
+    an.getByteFrequencyData(data as unknown as Uint8Array<ArrayBuffer>);
+    const low = Math.min(1, band(data, 0, 6) * 1.5);
+    const mid = Math.min(1, band(data, 6, 28) * 1.7);
+    const high = Math.min(1, band(data, 28, 64) * 1.9);
+    const m: LiveMode = speaking ? "speaking" : low + mid + high > 0.07 ? "listening" : "idle";
+    return { low, mid, high, mode: m };
+  }, []);
+
+  /* the pill and the captions follow the mode a few times a second (state only when it changes) */
+  useEffect(() => {
+    if (status !== "live") {
+      setMode("idle");
+      return;
+    }
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      const next = sourcesRef.current.length > 0 ? "speaking" : veiledRef.current ? "idle" : read().mode;
+      setMode((p) => (p === next ? p : next));
+    }, 150);
+    return () => window.clearInterval(id);
+  }, [status, read]);
+
+  const stopMirrorAudio = useCallback(() => {
+    sourcesRef.current.forEach((s) => {
+      try { s.stop(); } catch { /* already ended */ }
+    });
+    sourcesRef.current = [];
+    nextRef.current = 0;
+  }, []);
+
+  const teardown = useCallback(() => {
+    stopMirrorAudio();
+    try { nodeRef.current?.port.close(); nodeRef.current?.disconnect(); } catch { /* gone */ }
+    nodeRef.current = null;
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    void ctxRef.current?.close().catch(() => {});
+    ctxRef.current = null;
+    outAnRef.current = null;
+    inAnRef.current = null;
+    const s = sessionRef.current;
+    sessionRef.current = null;
+    try { s?.close(); } catch { /* already closed */ }
+    veiledRef.current = false;
+    setVeiledState(false);
+    turnRef.current = { user: "", mirror: "" };
+  }, [stopMirrorAudio]);
+
+  const close = useCallback(() => {
+    teardown();
+    setStatus("off");
+    setCaption({ user: "", mirror: "" });
+  }, [teardown]);
+
+  const queueAudio = useCallback((b64: string) => {
+    const ctx = ctxRef.current;
+    const an = outAnRef.current;
+    if (!ctx || !an) return;
+    if (ctx.state === "suspended") void ctx.resume();
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const pcm = new Int16Array(bytes.buffer, 0, Math.floor(bytes.length / 2));
+    const f32 = new Float32Array(pcm.length);
+    for (let i = 0; i < pcm.length; i++) f32[i] = pcm[i] / 32768;
+    const buf = ctx.createBuffer(1, f32.length, 24000);
+    buf.copyToChannel(f32, 0);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(an);
+    const at = Math.max(ctx.currentTime + 0.02, nextRef.current);
+    src.start(at);
+    nextRef.current = at + buf.duration;
+    sourcesRef.current.push(src);
+    src.onended = () => {
+      sourcesRef.current = sourcesRef.current.filter((s) => s !== src);
+    };
+  }, []);
+
+  const onMessage = useCallback(
+    (m: LiveServerMessage) => {
+      const sc = m.serverContent;
+      if (!sc) return;
+      if (sc.interrupted) stopMirrorAudio();
+      for (const p of sc.modelTurn?.parts ?? []) {
+        if (p.inlineData?.data) queueAudio(p.inlineData.data);
+      }
+      let touched = false;
+      if (sc.inputTranscription?.text) {
+        if (turnRef.current.mirror && sc.inputTranscription.text) turnRef.current = { user: "", mirror: "" };
+        turnRef.current.user += sc.inputTranscription.text;
+        touched = true;
+      }
+      if (sc.outputTranscription?.text) {
+        turnRef.current.mirror += sc.outputTranscription.text;
+        touched = true;
+      }
+      if (touched) setCaption({ ...turnRef.current });
+      /* the finished turn stays on the caption until the next one begins */
+    },
+    [queueAudio, stopMirrorAudio]
+  );
+
+  /** Opens the line. Resolves true when live; false when it could not open (the caller falls back — never a fake answer). */
+  const open = useCallback(async (): Promise<boolean> => {
+    if (sessionRef.current || openingRef.current) return sessionRef.current !== null;
+    openingRef.current = true;
+    setStatus("connecting");
+    setError(null);
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || typeof AudioWorkletNode === "undefined") throw new Error("This browser cannot open a live voice line.");
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      streamRef.current = stream;
+      const res = await fetch("/api/mirror-live/token", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: langRef.current }) });
+      if (!res.ok) throw new Error(res.status === 501 ? "The live voice line is not yet placed." : "The live voice line could not be opened just now.");
+      const { token, model } = (await res.json()) as { token: string; model: string };
+
+      const ctx = new AudioContext();
+      ctxRef.current = ctx;
+      await ctx.resume().catch(() => {});
+      const outAn = ctx.createAnalyser();
+      outAn.fftSize = 256;
+      outAn.smoothingTimeConstant = 0.72;
+      outAn.connect(ctx.destination);
+      outAnRef.current = outAn;
+      outData.current = new Uint8Array(outAn.frequencyBinCount);
+      const inAn = ctx.createAnalyser();
+      inAn.fftSize = 256;
+      inAn.smoothingTimeConstant = 0.72;
+      inAnRef.current = inAn;
+      inData.current = new Uint8Array(inAn.frequencyBinCount);
+
+      const url = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }));
+      try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+      const src = ctx.createMediaStreamSource(stream);
+      const node = new AudioWorkletNode(ctx, "mirror-pcm");
+      nodeRef.current = node;
+      src.connect(inAn);
+      src.connect(node);
+
+      const { GoogleGenAI, Modality } = await import("@google/genai");
+      const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: "v1alpha" } });
+      const session = await new Promise<Session>((resolve, reject) => {
+        let settled = false;
+        const timer = window.setTimeout(() => { if (!settled) { settled = true; reject(new Error("The live voice line did not answer.")); } }, 12000);
+        ai.live
+          .connect({
+            model,
+            config: { responseModalities: [Modality.AUDIO], inputAudioTranscription: {}, outputAudioTranscription: {} },
+            callbacks: {
+              onopen: () => {},
+              onmessage: (m: LiveServerMessage) => {
+                if (!settled) { settled = true; window.clearTimeout(timer); }
+                onMessage(m);
+              },
+              onerror: (e: unknown) => {
+                if (!settled) { settled = true; window.clearTimeout(timer); reject(new Error(e instanceof Error ? e.message : "The live voice line was refused.")); }
+              },
+              onclose: () => {
+                if (sessionRef.current) {
+                  teardown();
+                  setStatus("off");
+                  setError("The voice line closed. Open the Bridge again to continue.");
+                }
+              },
+            },
+          })
+          .then((s) => {
+            if (!settled) { settled = true; window.clearTimeout(timer); }
+            resolve(s);
+          })
+          .catch((e) => { if (!settled) { settled = true; window.clearTimeout(timer); } reject(e); });
+      });
+      sessionRef.current = session;
+
+      node.port.onmessage = (e: MessageEvent<ArrayBuffer>) => {
+        const s = sessionRef.current;
+        if (!s || veiledRef.current) return;
+        try { s.sendRealtimeInput({ audio: { data: b64FromBytes(new Uint8Array(e.data)), mimeType: "audio/pcm;rate=16000" } }); } catch { /* socket closing */ }
+      };
+      veiledRef.current = false;
+      setVeiledState(false);
+      setStatus("live");
+      return true;
+    } catch (err) {
+      teardown();
+      setStatus("off");
+      const name = err instanceof Error ? err.name : "";
+      setError(name === "NotAllowedError" ? "The microphone was not allowed — the writing stone is open." : err instanceof Error && err.message ? err.message.slice(0, 140) : "The live voice line could not be opened.");
+      return false;
+    } finally {
+      openingRef.current = false;
+    }
+  }, [onMessage, teardown]);
+
+  /** Veil: the microphone's tracks are disabled; the line stays open (the Mirror can still answer typed words). */
+  const setVeiled = useCallback((v: boolean) => {
+    veiledRef.current = v;
+    setVeiledState(v);
+    streamRef.current?.getAudioTracks().forEach((t) => (t.enabled = !v));
+    if (v) {
+      try { sessionRef.current?.sendRealtimeInput({ audioStreamEnd: true }); } catch { /* closing */ }
+    }
+  }, []);
+
+  /** The writing stone speaks into the same live line. */
+  const sendText = useCallback((text: string): boolean => {
+    const s = sessionRef.current;
+    const clean = text.trim();
+    if (!s || !clean) return false;
+    try {
+      s.sendRealtimeInput({ text: clean });
+    } catch {
+      return false;
+    }
+    turnRef.current = { user: clean, mirror: "" };
+    setCaption({ user: clean, mirror: "" });
+    return true;
+  }, []);
+
+  useEffect(() => () => teardown(), [teardown]);
+
+  return { status, veiled, mode, caption, error, read, open, close, setVeiled, sendText };
+}

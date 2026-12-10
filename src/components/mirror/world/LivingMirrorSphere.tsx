@@ -1,0 +1,223 @@
+"use client";
+
+/* THE LIVING MIRROR — a liquid-obsidian sphere drawn by one fragment shader (no 3D library, no model files, no HDRI): the surface is
+   ray-marched, displaced by noise that the REAL audio levels drive, lit by a procedural chamber (violet dome, gold horizon, pillar glints)
+   and finished with a thin-film iridescence at the rim. Idle = slow violet breathing; listening = cool cyan-amethyst ripples; speaking =
+   warm gold. The canvas is transparent, so the chamber's own artwork stands behind it. If WebGL is unavailable the quiet still orb shows. */
+
+import { useEffect, useRef, useState } from "react";
+import type { SphereRead } from "./useMirrorLive";
+
+const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+
+const FRAG = `
+precision highp float;
+uniform vec2 uRes; uniform float uTime; uniform vec3 uAudio; uniform float uListen; uniform float uSpeak; uniform vec2 uTilt;
+
+float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x){
+  vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+
+float energy(){ return 0.35 + uAudio.x * 0.9 + uAudio.y * 0.6; }
+
+float map(vec3 p){
+  vec3 q = p;
+  q.xz = rot(uTilt.x * 0.6 + uTime * 0.05) * q.xz;
+  q.yz = rot(uTilt.y * 0.4) * q.yz;
+  float t = uTime;
+  float n1 = noise(q * 1.6 + vec3(0.0, t * 0.35, 0.0));
+  float n2 = noise(q * 3.4 - vec3(t * 0.5, 0.0, t * 0.2));
+  float d = (n1 - 0.5) * 0.16 * energy() + (n2 - 0.5) * 0.07 * (0.3 + uAudio.z * 1.4 + uSpeak * 0.6);
+  d += sin(length(q.xy) * 9.0 - t * (2.0 + uListen * 3.0)) * 0.012 * (uListen + uSpeak * 0.7);
+  d += 0.014 * sin(t * 0.9);
+  return length(p) - (1.0 + d);
+}
+
+vec3 env(vec3 d){
+  d.xz = rot(uTime * 0.04) * d.xz;
+  vec3 deep = vec3(0.03, 0.02, 0.09);
+  vec3 mid = vec3(0.17, 0.09, 0.34);
+  vec3 col = mix(deep, mid, smoothstep(-0.6, 0.9, d.y));
+  vec3 gold = vec3(0.96, 0.82, 0.54);
+  col += gold * exp(-pow((d.y + 0.1) * 5.0, 2.0)) * 0.55;
+  float a = atan(d.x, d.z);
+  col += vec3(0.72, 0.65, 1.0) * smoothstep(0.86, 1.0, sin(a * 5.0 + 0.6)) * smoothstep(-0.3, 0.5, d.y) * 0.45;
+  col += vec3(1.0, 0.93, 0.8) * pow(max(d.y, 0.0), 6.0) * 0.9;
+  return col;
+}
+
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+  vec3 ro = vec3(0.0, 0.0, 3.4);
+  vec3 rd = normalize(vec3(uv, -1.25));
+  vec3 violet = vec3(0.65, 0.55, 0.98);
+  vec3 cyan = vec3(0.45, 0.85, 0.95);
+  vec3 gold = vec3(0.96, 0.82, 0.54);
+  vec3 tint = mix(violet, cyan, uListen);
+  tint = mix(tint, gold, uSpeak);
+  float en = energy();
+
+  /* the halo stands outside the glass, drawn from the ray's closest approach to the centre */
+  float dr = length(cross(ro, rd));
+  float halo = exp(-max(dr - 1.0, 0.0) * 4.2) * (0.16 + 0.34 * en);
+
+  float t = 0.0, minD = 10.0; bool hit = false; vec3 p = ro;
+  float b = dot(ro, rd); float c = dot(ro, ro) - 2.25; float h = b * b - c;
+  if (h > 0.0) {
+    t = -b - sqrt(h);
+    for (int i = 0; i < 56; i++) {
+      p = ro + rd * t;
+      float d = map(p);
+      minD = min(minD, d);
+      if (d < 0.002) { hit = true; break; }
+      t += d * 0.8;
+      if (t > 7.0) break;
+    }
+  }
+
+  vec3 col = vec3(0.0); float cov = 0.0;
+  if (hit) {
+    vec2 k = vec2(1.0, -1.0); float e = 0.0015;
+    vec3 n = normalize(k.xyy * map(p + k.xyy * e) + k.yyx * map(p + k.yyx * e) + k.yxy * map(p + k.yxy * e) + k.xxx * map(p + k.xxx * e));
+    vec3 v = -rd;
+    float ndv = max(dot(n, v), 0.0);
+    float fr = pow(1.0 - ndv, 3.0);
+    vec3 r = reflect(rd, n);
+    vec3 irid = 0.5 + 0.5 * cos(6.2831 * (vec3(0.0, 0.33, 0.67) + fr * 1.3 + n.y * 0.3 + uTime * 0.03));
+    col = env(r) * (0.55 + 0.65 * fr);
+    col = mix(col, col * irid * 1.7, 0.15 + 0.35 * fr);
+    col += tint * (0.10 + 0.5 * fr) * (0.6 + en);
+    col += tint * pow(ndv, 2.0) * 0.16 * (0.5 + en);
+    vec3 L = normalize(vec3(-0.5, 0.8, 0.6));
+    col += pow(max(dot(r, L), 0.0), 90.0) * 1.2 * vec3(1.0, 0.96, 0.9);
+    col = col / (1.0 + col * 0.35);
+    cov = 1.0;
+  } else if (minD < 0.012) {
+    col = tint * 0.55 + vec3(0.12, 0.07, 0.24);
+    cov = 1.0 - smoothstep(0.0, 0.012, minD);
+  }
+
+  vec3 haloCol = tint * halo;
+  vec3 pm = col * cov + haloCol * (1.0 - cov);
+  float a = clamp(cov + halo * (1.0 - cov), 0.0, 1.0);
+  gl_FragColor = vec4(pm / max(a, 0.0001), a);
+}
+`;
+
+function compile(gl: WebGLRenderingContext, type: number, src: string): WebGLShader | null {
+  const s = gl.createShader(type);
+  if (!s) return null;
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    gl.deleteShader(s);
+    return null;
+  }
+  return s;
+}
+
+export function LivingMirrorSphere({ read, className }: { read: () => SphereRead; className?: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const readRef = useRef(read);
+  readRef.current = read;
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: false, powerPreference: "high-performance" }) as WebGLRenderingContext | null;
+    if (!gl) { setFailed(true); return; }
+    const vs = compile(gl, gl.VERTEX_SHADER, VERT);
+    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+    const prog = gl.createProgram();
+    if (!vs || !fs || !prog) { setFailed(true); return; }
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { setFailed(true); return; }
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "p");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const U = (n: string) => gl.getUniformLocation(prog, n);
+    const uRes = U("uRes"), uTime = U("uTime"), uAudio = U("uAudio"), uListen = U("uListen"), uSpeak = U("uSpeak"), uTilt = U("uTilt");
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0, alive = true, visible = true;
+    let w = 0, h = 0;
+    const size = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const r = canvas.getBoundingClientRect();
+      w = Math.max(2, Math.round(r.width * dpr));
+      h = Math.max(2, Math.round(r.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      gl.viewport(0, 0, w, h);
+    };
+    size();
+    const ro = new ResizeObserver(size);
+    ro.observe(canvas);
+    const io = new IntersectionObserver((e) => { visible = e[0]?.isIntersecting ?? true; });
+    io.observe(canvas);
+
+    const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+    const onMove = (e: PointerEvent) => {
+      tilt.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      tilt.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+    };
+    if (!reduce) window.addEventListener("pointermove", onMove, { passive: true });
+
+    const s = { low: 0, mid: 0, high: 0, listen: 0, speak: 0 };
+    const t0 = performance.now();
+    const tick = () => {
+      if (!alive) return;
+      raf = requestAnimationFrame(tick);
+      if (!visible || document.hidden) return;
+      const a = readRef.current();
+      const k = (cur: number, tgt: number) => cur + (tgt - cur) * (tgt > cur ? 0.35 : 0.08);
+      const amp = reduce ? 0.25 : 1;
+      s.low = k(s.low, a.low * amp); s.mid = k(s.mid, a.mid * amp); s.high = k(s.high, a.high * amp);
+      s.listen += ((a.mode === "listening" ? 1 : 0) - s.listen) * 0.06;
+      s.speak += ((a.mode === "speaking" ? 1 : 0) - s.speak) * 0.06;
+      tilt.x += (tilt.tx - tilt.x) * 0.05; tilt.y += (tilt.ty - tilt.y) * 0.05;
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(uRes, w, h);
+      gl.uniform1f(uTime, ((performance.now() - t0) / 1000) * (reduce ? 0.4 : 1));
+      gl.uniform3f(uAudio, s.low, s.mid, s.high);
+      gl.uniform1f(uListen, s.listen);
+      gl.uniform1f(uSpeak, s.speak);
+      gl.uniform2f(uTilt, tilt.x, tilt.y);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    raf = requestAnimationFrame(tick);
+    const lost = (e: Event) => { e.preventDefault(); setFailed(true); };
+    canvas.addEventListener("webglcontextlost", lost);
+
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      window.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("webglcontextlost", lost);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    };
+  }, []);
+
+  if (failed) {
+    return (
+      <div className={className} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/crystal-world/ui/mirror/idle.webp" alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+      </div>
+    );
+  }
+  return <canvas ref={canvasRef} className={className} aria-hidden="true" data-testid="living-mirror-sphere" />;
+}

@@ -17,6 +17,8 @@ import { hasPendingAttachments, type ChatAttachment } from "../attachments";
 import { ReturnToLatest } from "./CrystalEmpty";
 import { WorldHands } from "./WorldHands";
 import { useChamberVoice, type Line } from "./useChamberVoice";
+import { useMirrorLive, type SphereRead } from "./useMirrorLive";
+import { LivingMirrorSphere } from "./LivingMirrorSphere";
 
 const LiveAvatar = dynamic(() => import("./LiveAvatar").then((m) => m.LiveAvatar), { ssr: false });
 const MusicSanctuary = dynamic(() => import("./MusicSanctuary"), { ssr: false });
@@ -43,9 +45,24 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const empty = session.messages.length === 0 && session.status === "idle" && !session.error;
   const canSend = draft.trim().length > 0 && !loading && !hasPendingAttachments(attachments);
 
+  const lang = useMirror((s) => s.language);
+  const live = useMirrorLive({ lang });
+  const liveOn = live.status === "live";
+  const liveOnRef = useRef(false);
+  liveOnRef.current = liveOn;
+  const liveSendRef = useRef(live.sendText);
+  liveSendRef.current = live.sendText;
+  const [view, setView] = useState<"mirror" | "words">("mirror");
+
   const send = useCallback(() => {
     const q = useMirror.getState().sessions.interplanetary.draft.trim();
-    if (!q || useMirror.getState().sessions.interplanetary.status === "loading") return;
+    if (!q) return;
+    /* while the live line is open, the writing stone speaks INTO it (the Mirror answers aloud) */
+    if (liveOnRef.current) {
+      if (liveSendRef.current(q)) setDraft("");
+      return;
+    }
+    if (useMirror.getState().sessions.interplanetary.status === "loading") return;
     const carried = attachments.length ? attachments : undefined;
     setAttachments([]);
     void askMirror(q, carried);
@@ -56,7 +73,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const [auto, setAuto] = useState(false);
   const autoRef = useRef(false);
   autoRef.current = auto;
-  const lang = useMirror((s) => s.language);
   const voice = useChamberVoice({
     lang,
     reflecting: loading,
@@ -80,6 +96,27 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       el.style.setProperty("--rm-halo", reduce ? "0.35" : (0.35 + c * 0.65).toFixed(2));
     });
   }, [subscribeLevel]);
+  /* the sphere reads the live line's real levels; without it, the older voice line's level (and a soft pulse while the Mirror reflects) */
+  const levelNow = useRef(0);
+  useEffect(() => subscribeLevel((v) => { levelNow.current = v; }), [subscribeLevel]);
+  const lineRef = useRef(voice.line);
+  lineRef.current = voice.line;
+  const loadingRef = useRef(loading);
+  loadingRef.current = loading;
+  const { read: readLive } = live;
+  const readSphere = useCallback((): SphereRead => {
+    if (liveOnRef.current) return readLive();
+    const l = levelNow.current;
+    const line = lineRef.current;
+    const mode = line === "speaking" ? "speaking" : line === "listening" || line === "speaking-user" ? "listening" : "idle";
+    const pulse = loadingRef.current ? 0.22 + 0.12 * Math.sin(performance.now() / 420) : 0;
+    return { low: Math.max(l, pulse), mid: l * 0.8 + pulse * 0.6, high: l * 0.6, mode };
+  }, [readLive]);
+  /* the Bridge tries the live line first; if it cannot open, the older voice line (the browser's ear + the house voice) stands behind it */
+  const openLine = async () => {
+    const ok = await live.open();
+    if (!ok) void voice.bridge();
+  };
   const veil = () => {
     voice.veil();
     bridgeBtn.current?.focus();
@@ -103,14 +140,19 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     speaking: t("The Mirror is speaking"),
     error: t("Voice line unavailable · the stone is open"),
   };
-  const status = LABEL[voice.line];
+  const liveLabel = live.status === "connecting" ? LABEL.requesting : live.veiled ? LABEL.veiled : live.mode === "speaking" ? LABEL.speaking : live.mode === "listening" ? LABEL["speaking-user"] : LABEL.listening;
+  const status = liveOn || live.status === "connecting" ? liveLabel : LABEL[voice.line];
   const ORB: Record<Line, string> = {
     veiled: "idle", requesting: "permission-request", listening: "listening", "speaking-user": "listening",
     muted: "muted", reflecting: "processing", speaking: "speaking", error: "error",
   };
-  const orbState = ORB[voice.line];
+  const orbState = liveOn ? (live.veiled ? "muted" : live.mode === "idle" ? "listening" : live.mode) : ORB[voice.line];
   const orbSprite = orbState === "speaking" ? "speaking" : orbState === "listening" ? "listening" : "idle";
   const sessionStatus = loading ? t("The mirror is reflecting…") : session.status === "error" ? t("The reflection could not finish.") : "";
+
+  const latest = session.messages.at(-1);
+  const plain = latest && !latest.failed ? latest.text.replace(/[#*_`>]+/g, "").replace(/\s+/g, " ").trim() : "";
+  const replySnippet = plain.length > 260 ? `${plain.slice(0, 257).trimEnd()}…` : plain;
 
   return (
     <div className="rc-room dark" data-testid="reflect-chamber" role="region" aria-label={t("The Living Mirror")}>
@@ -134,7 +176,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         </button>
         <div className="rc-title">
           <h1>{t("The Living Mirror")}</h1>
-          <p className="rc-pill" role="status" data-testid="rc-voice-state" data-voice={voice.open ? "bridge" : voice.line === "requesting" ? "requesting" : "veiled"} data-line={voice.line}>
+          <p className="rc-pill" role="status" data-testid="rc-voice-state" data-voice={voice.open || liveOn ? "bridge" : voice.line === "requesting" || live.status === "connecting" ? "requesting" : "veiled"} data-line={liveOn ? "live" : voice.line}>
             <span className="rc-dot" aria-hidden="true" />
             {status}
           </p>
@@ -143,26 +185,49 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       </header>
 
       <main className="rc-body">
-        <div className="rc-orb-wrap" data-voice-open={voice.open ? "true" : "false"}>
+        <div className="rc-orb-wrap" data-voice-open={voice.open || liveOn ? "true" : "false"}>
           <div ref={orbRef} className="rc-orb" data-orb={orbState} aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/crystal-world/ui/mirror/${orbSprite}.webp`} alt="" draggable={false} />
           </div>
           <p className="rc-orb-state" role="status" data-testid="rc-orb-state">{status}</p>
         </div>
-        <section className="rc-mirror" aria-label={t("The mirror's answer")}>
-          <div ref={scrollRef} className="rc-answer nice-scroll" data-testid="rc-answer">
-            {empty ? (
-              <div className="rc-welcome" data-testid="rc-welcome">
-                <h2>{t("Welcome to the chamber.")}</h2>
-                <p>{t("Here your words can take shape in the stillness. Write into the stone, or open the Bridge to speak aloud. The harp opens a sanctuary of imaginative sound.")}</p>
+        <section className="rc-mirror" aria-label={t("The mirror's answer")} data-view={view}>
+          {view === "mirror" ? (
+            <div className="rc-sphere-stage" data-testid="rc-sphere-stage">
+              <LivingMirrorSphere read={readSphere} className="rc-sphere" />
+              <div className="rc-caption" aria-live="polite" data-testid="rc-caption">
+                {liveOn ? (
+                  <>
+                    {live.caption.user && <p className="rc-cap-user">{live.caption.user}</p>}
+                    <p className="rc-cap-mirror">{live.caption.mirror || (live.caption.user ? "…" : t("Speak — the Mirror is listening."))}</p>
+                  </>
+                ) : replySnippet ? (
+                  <p className="rc-cap-mirror">{replySnippet}</p>
+                ) : (
+                  <p className="rc-cap-mirror" data-testid="rc-welcome">{t("Welcome to the chamber. Write into the stone, or open the Bridge to speak aloud.")}</p>
+                )}
                 <p className="rc-note">{t("The Mirror is an AI. Its words are for reflection and creativity — not medical, legal or financial advice, and not contact with anyone beyond this conversation.")}</p>
               </div>
-            ) : (
-              <TransmissionView />
-            )}
-          </div>
-          <ReturnToLatest scrollRef={scrollRef} />
+            </div>
+          ) : (
+            <>
+              <div ref={scrollRef} className="rc-answer nice-scroll" data-testid="rc-answer">
+                {empty ? (
+                  <div className="rc-welcome" data-testid="rc-welcome">
+                    <h2>{t("Welcome to the chamber.")}</h2>
+                    <p>{t("Here your words can take shape in the stillness. Write into the stone, or open the Bridge to speak aloud. The harp opens a sanctuary of imaginative sound.")}</p>
+                  </div>
+                ) : (
+                  <TransmissionView />
+                )}
+              </div>
+              <ReturnToLatest scrollRef={scrollRef} />
+            </>
+          )}
+          <button type="button" className="rc-view-toggle" onClick={() => setView((v) => (v === "mirror" ? "words" : "mirror"))} aria-pressed={view === "words"} data-testid="rc-view-toggle">
+            {view === "mirror" ? t("Full conversation") : t("Back to the Mirror")}
+          </button>
         </section>
 
         <section className="rc-stone" aria-label={t("The writing stone")}>
@@ -222,6 +287,21 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 </div>
               </div>
             )}
+            {liveOn && (
+              <div className="rc-live" data-testid="rc-live-line">
+                <div className="rc-live-side">
+                  <div className="rc-row">
+                    <button type="button" className="rc-btn" onClick={() => live.setVeiled(!live.veiled)} aria-pressed={live.veiled} data-testid="rc-mute">
+                      {live.veiled ? <MicOff className="size-4" aria-hidden="true" /> : <Mic className="size-4" aria-hidden="true" />}
+                      {live.veiled ? t("Unveil") : t("Mute")}
+                    </button>
+                    <button type="button" className="rc-btn" onClick={live.close} data-testid="rc-end">{t("End")}</button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {liveOn && <p className="rc-note" data-testid="rc-voice-notice">{t("Voice line: your microphone is on only while this line is open. The Mirror is an AI; tap Veil or End to stop the microphone.")}</p>}
+            {live.error && !voice.open && <p className="rc-error" role="alert">{t(live.error)}</p>}
             {voice.open && <p className="rc-note" data-testid="rc-voice-notice">{t("Voice line: your microphone is on only while this line is open. The Mirror is an AI; end the line or tap Veil to stop the microphone.")}</p>}
             {voice.error && <p className="rc-error" role="alert">{t(voice.error)}</p>}
             <p className="rc-sr" aria-live="polite">{sessionStatus}</p>
@@ -229,17 +309,17 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           </form>
 
           <nav className="rc-objects" aria-label={t("The chamber's instruments")}>
-            <button ref={bridgeBtn} type="button" className="rc-object" aria-pressed={voice.open} onClick={() => void voice.bridge()} disabled={voice.open || voice.line === "requesting"} data-testid="rc-bridge">
+            <button ref={bridgeBtn} type="button" className="rc-object" aria-pressed={voice.open || liveOn} onClick={() => void openLine()} disabled={voice.open || liveOn || live.status === "connecting" || voice.line === "requesting"} data-testid="rc-bridge">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`${ART}/bridge.webp`} alt="" aria-hidden="true" draggable={false} />
               <b>{t("Bridge")}</b>
               <small>{t("Open a voice line")}</small>
             </button>
-            <button type="button" className="rc-object" onClick={veil} disabled={voice.line === "veiled" || voice.line === "error"} data-testid="rc-veil">
+            <button type="button" className="rc-object" onClick={() => (liveOn ? live.setVeiled(!live.veiled) : veil())} disabled={!liveOn && (voice.line === "veiled" || voice.line === "error")} data-testid="rc-veil">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`${ART}/veil.webp`} alt="" aria-hidden="true" draggable={false} />
-              <b>{t("Veil")}</b>
-              <small>{voice.open ? t("Mic off, stay here") : t("Already veiled")}</small>
+              <b>{liveOn && live.veiled ? t("Unveil") : t("Veil")}</b>
+              <small>{liveOn ? (live.veiled ? t("Mic off, tap to listen") : t("Mic off, stay here")) : voice.open ? t("Mic off, stay here") : t("Already veiled")}</small>
             </button>
             <button type="button" className="rc-object" aria-pressed={harp} onClick={() => setHarp((v) => !v)} data-testid="rc-harp">
               {/* eslint-disable-next-line @next/next/no-img-element */}
