@@ -149,8 +149,8 @@ export const WORKSPACES: Record<ToolTabKey, WorkspaceDefinition> = {
     icon: Music,
     theme: { accent: "#a855f7" },
     loader: () =>
-      import("@/components/mirror/LightCodesView").then((m) => ({
-        default: m.LightCodesView as ComponentType,
+      import("@/components/mirror/music/AetherMix").then((m) => ({
+        default: m.AetherMixRoom as ComponentType,
       })),
     capabilities: ["sound-transmissions", "ethermix", "local-synthesis"],
     preserveState: true,

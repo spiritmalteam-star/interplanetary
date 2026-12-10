@@ -1,5 +1,6 @@
 "use client";
 
+import { AetherMixDock } from "../music/AetherMix";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Compass, FileText, Gem, Info, Landmark, UserRound, Users } from "lucide-react";
 import { bootSound, glassBack, glassClick, glassHover, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
@@ -217,6 +218,8 @@ export default function FragmentLayer({
 
   return (
     <>
+      {/* the Aether Mix keeps playing while other realms are explored — a small indicator with a pause hand */}
+      <AetherMixDock />
       {/* the launcher — a small crystal at the window's corner */}
       {!open && !frag && (
         <button
