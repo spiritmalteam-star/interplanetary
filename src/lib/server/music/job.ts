@@ -396,6 +396,23 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
     const keep = await keepWovenSound(bytes, weave.mime);
     const audioUrl = `/api/music-audio/${keep.file}`;
 
+    /* THE DOOR'S KEY: /api/music-audio answers only to a MusicTrack row that names the file for its owner, and the sky keeps no files — so the
+       row holds the sound itself. Without this row the song was "Woven" yet the door said 404 (silence, 0:00). */
+    await db.musicTrack.create({
+      data: {
+        userId: job.visitorId,
+        jobId: job.id,
+        title: brief.title || track.title || "A transmission",
+        audioUrl,
+        localFile: keep.file,
+        audioData: bytes,
+        status: keep.fileKept ? "mirrored" : "ready",
+        mode: job.mode,
+        intention: (job.intention ?? "").slice(0, 600) || null,
+      },
+      select: { id: true },
+    });
+
     const updated = await db.musicGenerationTrack.updateMany({
       where: { id: track.id, status: "rendering" },
       data: {

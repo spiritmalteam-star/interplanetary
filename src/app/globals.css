@@ -9462,3 +9462,12 @@ textarea.cx-field {
 .am-weave li[data-state="ready"] small { color: #ffe2a8; } .am-weave li[data-state="failed"] small { color: #ffb0b0; }
 .am-sheet .am-now { margin: 0 0 6px; }
 @media (prefers-reduced-motion: reduce) { .am-eq[data-playing="true"] i, .am-mic[data-listening="true"] { animation: none; } }
+
+/* ---- THE AETHER MIX, IN THE FRAME'S OWN LIGHT: lilac glass edged in gold, nothing dark ---- */
+.am-chip { background: linear-gradient(180deg, rgb(255 255 255 / .2), rgb(150 110 220 / .28)); border-color: rgb(255 232 190 / .7); box-shadow: inset 0 0 14px rgb(255 240 210 / .18), 0 2px 12px rgb(120 70 200 / .25); -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); text-shadow: 0 1px 6px rgb(60 20 110 / .6); }
+.am-chip[aria-pressed="true"] { background: linear-gradient(180deg, rgb(255 236 200 / .55), rgb(170 120 240 / .55)); border-color: rgb(255 248 226 / .95); }
+.am-sheet { background: linear-gradient(180deg, rgb(255 255 255 / .2), rgb(140 100 215 / .38) 55%, rgb(120 80 200 / .46)); border-color: rgb(255 232 190 / .75); box-shadow: inset 0 0 28px rgb(255 240 210 / .18), 0 10px 40px rgb(90 50 170 / .4); -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25); text-shadow: 0 1px 6px rgb(60 20 110 / .55); }
+.am-sheet .am-now, .am-sheet .am-all, .am-weave li { background: rgb(255 255 255 / .14); border-color: rgb(255 240 210 / .4); }
+.am-icon { background: rgb(255 255 255 / .16); border-color: rgb(255 240 210 / .55); color: #fff; }
+.am-input textarea, .am-input textarea:focus, .am-compose textarea { background: transparent !important; box-shadow: none !important; border: 0 !important; color: #fff; caret-color: #ffe2a8; }
+.am-input { background: linear-gradient(180deg, rgb(255 255 255 / .2), rgb(150 110 225 / .3)); }
