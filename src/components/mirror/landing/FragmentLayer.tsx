@@ -1,5 +1,6 @@
 "use client";
 
+import { AetherMixDock } from "../music/AetherMix";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Compass, FileText, Gem, Info, Landmark, UserRound, Users } from "lucide-react";
 import { bootSound, glassBack, glassClick, glassHover, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
@@ -217,6 +218,8 @@ export default function FragmentLayer({
 
   return (
     <>
+      {/* the Aether Mix keeps playing while other realms are explored — a small indicator with a pause hand */}
+      <AetherMixDock />
       {/* the launcher — a small crystal at the window's corner */}
       {!open && !frag && (
         <button
@@ -244,9 +247,15 @@ export default function FragmentLayer({
           role="dialog"
           aria-label={t("The Mirror's fragments")}
           className="absolute inset-0 z-[8] flex items-center justify-center overflow-hidden bg-[#0a0912]"
-          style={{ containerType: "size", opacity: zoomId ? 0 : 1, transition: `opacity ${ZOOM_MS}ms ease-in` }}
+          style={{ containerType: "size" }}
         >
-          <div ref={scroller} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-contain">
+          {/* the pieces fade INTO the mosaic's own dark ground, never into whatever stands beneath it (the old chat floor showed through the
+              fading container for a breath before the category opened): the container itself stays opaque until the room replaces it */}
+          <div
+            ref={scroller}
+            className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-contain"
+            style={{ opacity: zoomId ? 0 : 1, transition: `opacity ${ZOOM_MS}ms ease-in` }}
+          >
           <div
             className="relative mx-auto"
             style={{

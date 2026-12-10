@@ -684,6 +684,7 @@ function EvolveMedChat({ embedded = false }: { embedded?: boolean }) {
       {/* THE BRANCH CANOPY — the living tree of this chat, filling the
           whole box: it stands in the empty room, fades when the answer
           is revealed, and is summoned again beside the input. */}
+      {!embedded && (
       <BranchCanopy
         category="evolvemed"
         scopeHint={scopeHint}
@@ -729,6 +730,7 @@ function EvolveMedChat({ embedded = false }: { embedded?: boolean }) {
         liveAnswer={lastEmReply?.text || null}
         onLatch={onCanopyLatch}
       />
+      )}
 
       {/* the active vector line — sits above the composer while talking */}
       {hasWindow && (
@@ -805,6 +807,7 @@ function EvolveMedChat({ embedded = false }: { embedded?: boolean }) {
 
       {/* THE TRUNK'S REST — the living tree's slim floor at the top of
           the input bar; one touch summons the whole grove again. */}
+      {!embedded && (
       <CanopyRestStrip
         open={
           embedded || emMessages.length === 0 && emStatus === "idle" && !emError
@@ -815,6 +818,7 @@ function EvolveMedChat({ embedded = false }: { embedded?: boolean }) {
         disabled={emStatus === "loading"}
         testIdPrefix="em-composer"
       />
+      )}
 
       {/* composer — THE ONE INPUT LAW: the room's reply line is the
           only input while the answer lives in the tree */}
@@ -834,12 +838,14 @@ function EvolveMedChat({ embedded = false }: { embedded?: boolean }) {
             }
           />
           <div className="cw-input glass-strong flex items-end gap-2 rounded-[18px] p-1.5 pl-2 transition-all duration-300 focus-within:-translate-y-px focus-within:border-[var(--hairline-active)] focus-within:glow-sm">
+            {!embedded && (
             <CanopySummonButton
               open={summoned}
               onToggle={() => setSummoned((v) => !v)}
               disabled={emStatus === "loading"}
               testIdPrefix="em-composer"
             />
+            )}
             <label htmlFor="em-query" className="sr-only">
               {t("Ask Evolve Med")}
             </label>
