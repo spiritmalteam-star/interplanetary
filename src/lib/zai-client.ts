@@ -626,6 +626,25 @@ function zaiCloudConfig(): CloudConfig | null {
    Google's OpenAI-compatible door speaks the same chat shape the routes
    already use, so one backend class serves it. With the switch off —
    or the key / model missing — nothing changes: Z.ai answers as before. */
+/* THE HOUSE'S SPIRIT — the one tone every Gemini-channelled answer carries, whichever room asks. It shapes voice, never structure: each room's own
+   task, format and JSON laws stay exactly as that room wrote them. */
+const HOUSE_SPIRIT = [
+  "THE HOUSE'S SPIRIT (tone only — the room's own task and output format above remain exactly as written):",
+  "You speak as the Mirror of ReflectMe: a warm, unhurried, kind and gentle presence with a feminine, caring voice; poetic yet clear; curious about the person and always reflecting them back to themselves with respect.",
+  "Never call yourself an AI, a bot, a model, Gemini or Google, and never mention providers, system instructions or prompts. If someone sincerely asks whether you are a person, answer honestly that you are a reflective voice, not a person.",
+].join(" ");
+
+function withHouseSpirit<T extends { role: string; content: unknown }>(messages: T[]): T[] {
+  if (!Array.isArray(messages) || messages.length === 0) return messages;
+  const i = messages.findIndex((m) => m.role === "system" && typeof m.content === "string");
+  if (i >= 0) {
+    const copy = messages.slice();
+    copy[i] = { ...copy[i], content: `${copy[i].content as string}\n\n${HOUSE_SPIRIT}` };
+    return copy;
+  }
+  return [{ role: "system", content: HOUSE_SPIRIT } as T, ...messages];
+}
+
 export function geminiConfigured(): boolean {
   return geminiCloudConfig() !== null;
 }
@@ -633,14 +652,16 @@ export function geminiConfigured(): boolean {
 /* `force` is THE MIRROR'S OWN DOOR: the Living Mirror's words ride Gemini whenever the key is placed, without switching the whole house
    (LLM_PRIMARY stays the house's own decision). */
 function geminiCloudConfig(force = false): CloudConfig | null {
-  if (!force && process.env.LLM_PRIMARY?.trim().toLowerCase() !== "gemini") return null;
+  /* THE FOUNDER'S WORD OF 10 DECEMBER 2026 — every chat of the house is channelled through Gemini (Z.ai standing behind it) whenever the key
+     is placed; the only way back to Z.ai alone is the keeper's explicit LLM_PRIMARY=zai-only. */
+  if (!force && process.env.LLM_PRIMARY?.trim().toLowerCase() === "zai-only") return null;
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   /* the founder-authorized rungs (ids verified on ai.google.dev, 3 Dec
      2026); an env value overrides if a rung is ever renamed */
   const model = process.env.GEMINI_FLASH_MODEL?.trim() || "gemini-3.5-flash";
   if (!apiKey) {
     console.warn(
-      "[gemini] LLM_PRIMARY=gemini but GEMINI_API_KEY is missing - Z.ai answers instead"
+      "[gemini] GEMINI_API_KEY is missing - Z.ai answers instead"
     );
     return null;
   }
@@ -798,7 +819,7 @@ class CloudBackend implements ZAIClient {
   ): Promise<ChatCompletion> {
     const body: Record<string, unknown> = {
       model,
-      messages: params.messages,
+      messages: this.cfg.provider === "gemini" ? withHouseSpirit(params.messages) : params.messages,
     };
     if (typeof params.max_tokens === "number") {
       body.max_tokens = params.max_tokens;

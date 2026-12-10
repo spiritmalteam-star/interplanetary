@@ -274,8 +274,10 @@ export default function FragmentLayer({
                 onClick={() => pick(f)}
                 onPointerEnter={(e) => e.pointerType !== "touch" && glassHover(f.position - 1)}
                 onFocus={() => glassHover(f.position - 1)}
-                className="group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]"
+                className="mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]"
                 style={{
+                  ["--wx" as string]: (f.bounds.x + f.bounds.width / 2) / FRAGMENT_CANVAS.width,
+                  ["--wy" as string]: (f.bounds.y + f.bounds.height / 2) / FRAGMENT_CANVAS.height,
                   left: `${(f.bounds.x / FRAGMENT_CANVAS.width) * 100}%`,
                   top: `${(f.bounds.y / FRAGMENT_CANVAS.height) * 100}%`,
                   width: `${(f.bounds.width / FRAGMENT_CANVAS.width) * 100}%`,
