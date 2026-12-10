@@ -20,7 +20,7 @@ import {
 } from "@/components/mirror/attachments";
 import type { LiveScopeKey } from "@/lib/live-scopes";
 
-export function QueryComposer({ canopyOpen, onCanopyToggle }: { canopyOpen?: boolean; onCanopyToggle?: () => void } = {}) {
+export function QueryComposer({ canopyOpen, onCanopyToggle, noCanopy }: { canopyOpen?: boolean; onCanopyToggle?: () => void; noCanopy?: boolean } = {}) {
   const activeMode = useMirror((s) => s.activeMode);
   const draft = useMirror((s) => s.sessions[s.activeMode].draft);
   const setDraft = useMirror((s) => s.setDraft);
@@ -131,12 +131,14 @@ export function QueryComposer({ canopyOpen, onCanopyToggle }: { canopyOpen?: boo
             status === "loading" ? "opacity-80" : ""
           }`}
         >
+          {!noCanopy && (
           <CanopySummonButton
             open={canopyOpen ?? canopySummoned}
             onToggle={onCanopyToggle ?? (() => setCanopySummoned((v) => !v))}
             disabled={status === "loading"}
             testIdPrefix="composer"
           />
+          )}
           <label htmlFor="mirror-query" className="sr-only">
             {t("Ask the mirror")}
           </label>
