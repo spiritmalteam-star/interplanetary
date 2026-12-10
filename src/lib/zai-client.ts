@@ -645,6 +645,17 @@ function withHouseSpirit<T extends { role: string; content: unknown }>(messages:
   return [{ role: "system", content: HOUSE_SPIRIT } as T, ...messages];
 }
 
+/* NO PROVIDER LEAKS INTO A CHAT — a sentence in which the voice names itself as a vendor's model (Claude, Anthropic, Gemini, Google, OpenAI, GPT, Z.ai, GLM)
+   is dropped before the words leave the door; the house voice is the Mirror alone. Only self-introductions are touched, never a topic the visitor raised. */
+const SELF_VENDOR =
+  /[^.!?\n]*\b(?:I am|I'm|I was (?:trained|created|built|made|developed) by|my name is|developed by|trained by|created by|built by|made by|powered by)\b[^.!?\n]*\b(?:Claude|Anthropic|Gemini|Google|OpenAI|ChatGPT|GPT-?\d?|Z\.ai|Zhipu|GLM)\b[^.!?\n]*[.!?]?\s*/gi;
+export function scrubSelfNaming(text: string): string {
+  if (!text || !SELF_VENDOR.test(text)) return text;
+  SELF_VENDOR.lastIndex = 0;
+  const cleaned = text.replace(SELF_VENDOR, "").trim();
+  return cleaned || text;
+}
+
 export function geminiConfigured(): boolean {
   return geminiCloudConfig() !== null;
 }
@@ -849,6 +860,10 @@ class CloudBackend implements ZAIClient {
       throw new Error(`${this.cfg.label} chat ${res.status}: ${detail}`);
     }
     const completion = (await res.json()) as ChatCompletion;
+    for (const choice of completion.choices ?? []) {
+      const msg = choice?.message as { content?: unknown } | undefined;
+      if (msg && typeof msg.content === "string") msg.content = scrubSelfNaming(msg.content);
+    }
     /* THE WITNESS'S MEMORY — the rung that answered is named (the sky's
        own word when it speaks it, the requested rung otherwise) so the
        meter can record which approved model served this request */
