@@ -9195,7 +9195,6 @@ textarea.cx-field {
   background-color: rgb(22 14 48 / .78) !important; -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 
-<<<<<<< HEAD
 /* ===================================================================
    AETHER MUSIC — the founder's palace-sky paintings are the room's background on every device
    (portrait.webp = phone 941x1672, tablet.webp = tablet 1086x1448; landscape/ultrawide reuse the tablet
@@ -9219,7 +9218,7 @@ textarea.cx-field {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
 .ae-room textarea, .ae-room input[type="text"], .ae-room input:not([type]), .ae-room input[type="search"] { background: #140b25 !important; color: var(--ae-ink) !important; font-size: 16px; border-color: var(--ae-line); }
-=======
+
 /* ONE FRAME FOR EVERY ROOM — the Aether Music rim (final/shared/stretchable_rim.webp) replaces each world's own border;
    only the interior (content, instruments, art) differs per category. Back and Configuration keep the same corners everywhere. */
 .cw-rim--shared { border: var(--cw-rim) solid transparent; border-image: url(/crystal-world/final/shared/stretchable_rim.webp) 30 stretch; }
@@ -9322,4 +9321,3 @@ textarea.cx-field {
   .mq-sphere { width: min(66dvh, 100%); }
   .mq-btn { min-height: 42px; min-width: 112px; font-size: 14.5px; }
 }
->>>>>>> origin/main
