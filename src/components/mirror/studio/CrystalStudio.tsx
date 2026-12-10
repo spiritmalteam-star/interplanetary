@@ -295,8 +295,6 @@ export default function CrystalStudio({
             const rg = kit ? GEO[kit].main : null; // the working plate always wears the kit's own adaptive rim
             const sc = r ? rimScale(r) : 1;
             const wg = rg && r && isPrimary ? windowGeom(rg, r.w, r.h, sc) : null;
-            const T = rg ? Math.round(rg.h * 0.4) : 0;
-            const L = rg ? Math.round(rg.w * 0.2) : 0;
             const tl = it.n === 0 ? null : k?.tools[it.n - 1];
             const sceneFile = it.n === 0 ? "main-plate-480.webp" : `tool-${it.n}-480.webp`;
             const sceneUrl = (it.n === 0 ? liveScenes?.main : tl ? liveScenes?.[tl.id] : undefined) ?? (kit ? kitSrc(kit, sceneFile) : "");
@@ -352,10 +350,11 @@ export default function CrystalStudio({
                       className="cs-pl__rim"
                       aria-hidden="true"
                       style={{
-                        borderWidth: `${Math.round(T * sc)}px ${Math.round(L * sc)}px`,
-                        borderImageSource: `url(${kitSrc(kit, "rim-main.webp")})`,
-                        borderImageSlice: `${T} ${L}`,
-                        borderImageWidth: `${Math.round(T * sc)}px ${Math.round(L * sc)}px`,
+                        /* every room wears the same shared frame (the Aether Music rim) */
+                        borderWidth: `${Math.max(12, Math.round(22 * sc))}px`,
+                        borderImageSource: "url(/crystal-world/final/shared/stretchable_rim.webp)",
+                        borderImageSlice: "30",
+                        borderImageWidth: `${Math.max(12, Math.round(22 * sc))}px`,
                       }}
                     />
                   </>

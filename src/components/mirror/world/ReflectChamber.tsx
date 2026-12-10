@@ -126,7 +126,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       </picture>
       <div className="rc-shade" aria-hidden="true" />
 
-      <div className="cw-rim rc-rim" aria-hidden="true" style={{ borderImageSource: "url(/crystal-world/particlex/frame.webp)" }} />
+      <div className="cw-rim cw-rim--shared rc-rim" aria-hidden="true" />
       <header className="rc-head">
         <button type="button" className="cw-hand" onClick={onBack} aria-label={t("Back to the mirror's fragments")} data-testid="rc-back">
           {/* eslint-disable-next-line @next/next/no-img-element */}

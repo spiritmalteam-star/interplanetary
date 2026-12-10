@@ -82,7 +82,7 @@ export function CrystalWorld({
         </nav>
         <main className="cw-plate" data-testid="cw-plate">{children}</main>
       </div>
-      <div className="cw-rim" aria-hidden="true" style={{ borderImageSource: `url(${worldArt(def, "frame.webp")})` }} />
+      <div className="cw-rim cw-rim--shared" aria-hidden="true" />
     </div>
   );
 }

@@ -9194,3 +9194,10 @@ textarea.cx-field {
 .crystal-world .cw-plate [class*="backdrop-blur"], .crystal-world .cw-plate [class*="bg-white/"], .crystal-world .cw-plate [class*="bg-card"] {
   background-color: rgb(22 14 48 / .78) !important; -webkit-backdrop-filter: none; backdrop-filter: none;
 }
+
+/* ONE FRAME FOR EVERY ROOM — the Aether Music rim (final/shared/stretchable_rim.webp) replaces each world's own border;
+   only the interior (content, instruments, art) differs per category. Back and Configuration keep the same corners everywhere. */
+.cw-rim--shared { border: var(--cw-rim) solid transparent; border-image: url(/crystal-world/final/shared/stretchable_rim.webp) 30 stretch; }
+.crystal-world, .rc-room { --cw-rim: 22px; }
+@media (max-width: 520px) { .crystal-world, .rc-room { --cw-rim: 14px; } }
+@media (min-width: 1600px) { .crystal-world, .rc-room { --cw-rim: 28px; } }
