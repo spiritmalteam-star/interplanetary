@@ -127,10 +127,13 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const status = liveOn || live.status === "connecting" ? liveLabel : loading ? LABEL.reflecting : LABEL[voice.line];
 
   /* THE TRANSCRIPT — typed and spoken turns in one thread, in the order they happened */
+  /* every visit to the chamber begins on a clean floor: only what is said while the chamber stands is shown (the older keepings stay safe in the store, never poured back in) */
+  const openedAt = useRef(Date.now() - 1500);
   const items = useMemo<Item[]>(() => {
     const out: Item[] = [];
     for (const m of session.messages) {
       const at = Date.parse(m.createdAt) || 0;
+      if (at < openedAt.current) continue;
       if (m.query?.trim()) out.push({ id: `${m.id}-q`, role: "you", text: m.query.trim(), at });
       const text = m.failed ? t("The reflection could not finish.") : m.text.trim();
       if (text) out.push({ id: `${m.id}-a`, role: "mirror", text, at: at + 1 });
