@@ -13,6 +13,7 @@ import type { Session, LiveServerMessage } from "@google/genai";
 
 export type LiveStatus = "off" | "connecting" | "live";
 export type LiveMode = "idle" | "listening" | "speaking";
+export type LiveTurn = { user: string; mirror: string; at: number };
 export type SphereRead = { low: number; mid: number; high: number; mode: LiveMode };
 
 /* mic float32 @ device rate → Int16 PCM @ 16 kHz, in ~64 ms frames */
@@ -59,6 +60,7 @@ export function useMirrorLive(opts: { lang: string }) {
   const [mode, setMode] = useState<LiveMode>("idle");
   const [caption, setCaption] = useState<{ user: string; mirror: string }>({ user: "", mirror: "" });
   const [error, setError] = useState<string | null>(null);
+  const [turns, setTurns] = useState<LiveTurn[]>([]);
 
   const langRef = useRef(opts.lang);
   langRef.current = opts.lang;
@@ -104,6 +106,16 @@ export function useMirrorLive(opts: { lang: string }) {
     return () => window.clearInterval(id);
   }, [status, read]);
 
+  /* a finished turn leaves the caption and joins the transcript */
+  const commit = useCallback(() => {
+    const c = turnRef.current;
+    if (!c.user.trim() && !c.mirror.trim()) return;
+    const item = { user: c.user.trim(), mirror: c.mirror.trim(), at: Date.now() };
+    turnRef.current = { user: "", mirror: "" };
+    setTurns((p) => [...p, item].slice(-80));
+    setCaption({ user: "", mirror: "" });
+  }, []);
+
   const stopMirrorAudio = useCallback(() => {
     sourcesRef.current.forEach((s) => {
       try { s.stop(); } catch { /* already ended */ }
@@ -131,10 +143,11 @@ export function useMirrorLive(opts: { lang: string }) {
   }, [stopMirrorAudio]);
 
   const close = useCallback(() => {
+    commit();
     teardown();
     setStatus("off");
     setCaption({ user: "", mirror: "" });
-  }, [teardown]);
+  }, [commit, teardown]);
 
   const queueAudio = useCallback((b64: string) => {
     const ctx = ctxRef.current;
@@ -165,13 +178,15 @@ export function useMirrorLive(opts: { lang: string }) {
     (m: LiveServerMessage) => {
       const sc = m.serverContent;
       if (!sc) return;
-      if (sc.interrupted) stopMirrorAudio();
+      if (sc.interrupted) {
+        stopMirrorAudio();
+        commit();
+      }
       for (const p of sc.modelTurn?.parts ?? []) {
         if (p.inlineData?.data) queueAudio(p.inlineData.data);
       }
       let touched = false;
       if (sc.inputTranscription?.text) {
-        if (turnRef.current.mirror && sc.inputTranscription.text) turnRef.current = { user: "", mirror: "" };
         turnRef.current.user += sc.inputTranscription.text;
         touched = true;
       }
@@ -180,9 +195,9 @@ export function useMirrorLive(opts: { lang: string }) {
         touched = true;
       }
       if (touched) setCaption({ ...turnRef.current });
-      /* the finished turn stays on the caption until the next one begins */
+      if (sc.turnComplete) commit();
     },
-    [queueAudio, stopMirrorAudio]
+    [queueAudio, stopMirrorAudio, commit]
   );
 
   /** Opens the line. Resolves true when live; false when it could not open (the caller falls back — never a fake answer). */
@@ -299,12 +314,13 @@ export function useMirrorLive(opts: { lang: string }) {
     } catch {
       return false;
     }
+    commit();
     turnRef.current = { user: clean, mirror: "" };
     setCaption({ user: clean, mirror: "" });
     return true;
-  }, []);
+  }, [commit]);
 
   useEffect(() => () => teardown(), [teardown]);
 
-  return { status, veiled, mode, caption, error, read, open, close, setVeiled, sendText };
+  return { status, veiled, mode, caption, turns, error, read, open, close, setVeiled, sendText };
 }
