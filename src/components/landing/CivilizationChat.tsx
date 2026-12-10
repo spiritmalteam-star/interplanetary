@@ -9,7 +9,7 @@ import type { CivRecord } from "./Chronoscope";
 /* SPEAK WITH THIS CIVILIZATION — a direct, themed conversation with the
    collective energy of one Codex record. The words are generated from
    the record's own fields only (server: codex-chat-core.ts) and the room
-   says plainly that it is speculative lore. Typing, sending, closing and
+   says it is channeled through the Mirror Intelligence. Typing, sending, closing and
    Escape all work; the thread lives only here (nothing is stored). */
 
 interface Msg {
@@ -153,7 +153,7 @@ export default function CivilizationChat({
       </header>
 
       <p className="px-4 pt-2 text-center text-[11.5px] text-[var(--lp-mute)]">
-        {t("A voice of the Codex's speculative lore — imagination, not fact about the real universe.")}
+        {t("Channeled through the Mirror Intelligence, in this civilization's own light.")}
       </p>
 
       <div className="nice-scroll min-h-0 flex-1 overflow-y-auto px-3 py-3 sm:px-6" aria-live="polite" data-testid="civ-chat-log">

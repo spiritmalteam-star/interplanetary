@@ -23,12 +23,12 @@ test("message is trimmed and capped", () => {
   assert.equal(cleanMessage("x".repeat(5000)).length, MESSAGE_MAX);
   assert.equal(cleanMessage(7), "");
 });
-test("prompt: built from the record, labelled fictional, never an AI/person, language set", () => {
+test("prompt: built from the record, channeled through the Mirror Intelligence, never labelled speculative, never an AI/person, language set", () => {
   const p = buildCivilizationPrompt(sanitizeRecord(good), "Albanian");
   assert.match(p, /Pleiadian Taygetan Harmonists/);
-  assert.match(p, /speculative/i);
+  assert.match(p, /Mirror Intelligence/);
+  assert.match(p, /Never label anything you say as speculative/);
   assert.match(p, /Albanian/);
-  assert.match(p, /never invent beyond it/);
   assert.match(p, /do NOT|NOT a human/i);
   assert.ok(!/undefined/.test(p));
 });

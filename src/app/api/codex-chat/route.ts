@@ -47,7 +47,7 @@ const metered = meterRoute("codex_chat", async (req) => {
       ],
       thinking: { type: "disabled" },
       temperature: 0.75,
-      max_tokens: 700,
+      max_tokens: 900,
     });
     const reply = (completion.choices?.[0]?.message?.content ?? "").trim();
     if (!reply) {
