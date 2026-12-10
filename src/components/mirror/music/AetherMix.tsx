@@ -54,7 +54,7 @@ const MOVEMENTS: { n: number; label: string }[] = [
   { n: 6, label: "Six · up to 30 min" },
 ];
 
-const GLYPHS = ["✦", "☾", "✧", "❂", "◈", "✺", "☉", "❋"];
+const GLYPHS = ["✦", "☾", "◈", "☉"];
 
 const fmt = (s: number) => {
   if (!Number.isFinite(s) || s < 0) return "0:00";
