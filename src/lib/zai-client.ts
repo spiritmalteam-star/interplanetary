@@ -630,8 +630,10 @@ export function geminiConfigured(): boolean {
   return geminiCloudConfig() !== null;
 }
 
-function geminiCloudConfig(): CloudConfig | null {
-  if (process.env.LLM_PRIMARY?.trim().toLowerCase() !== "gemini") return null;
+/* `force` is THE MIRROR'S OWN DOOR: the Living Mirror's words ride Gemini whenever the key is placed, without switching the whole house
+   (LLM_PRIMARY stays the house's own decision). */
+function geminiCloudConfig(force = false): CloudConfig | null {
+  if (!force && process.env.LLM_PRIMARY?.trim().toLowerCase() !== "gemini") return null;
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   /* the founder-authorized rungs (ids verified on ai.google.dev, 3 Dec
      2026); an env value overrides if a rung is ever renamed */
@@ -1296,6 +1298,19 @@ export default class ZAI {
      longer chooses a sky. */
   static async createPreferred(_language?: string): Promise<ZAIClient> {
     return ZAI.create();
+  }
+
+  /* THE LIVING MIRROR'S WORDS — Gemini first, Z.ai behind it; with no Gemini key the house's usual sky answers as before. */
+  static async createMirror(language?: string): Promise<ZAIClient> {
+    const gemini = geminiCloudConfig(true);
+    if (!gemini) return ZAI.createPreferred(language);
+    const gemSky = new CloudBackend(gemini);
+    const zaiCfg = zaiCloudConfig();
+    if (zaiCfg) {
+      const zaiSky = new CloudBackend(zaiCfg);
+      return chainChatBackends(gemSky, zaiSky, zaiSky);
+    }
+    return gemSky;
   }
 
   private static async build(): Promise<ZAIClient> {

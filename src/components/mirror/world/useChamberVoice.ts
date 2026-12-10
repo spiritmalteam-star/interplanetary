@@ -191,7 +191,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
     async (text: string) => {
       if (!activeRef.current || !text.trim()) return;
       try {
-        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 1800), voice: "sage", pace: 0.92 }) });
+        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 1800), voice: "sage", engine: "google", persona: "mirror", pace: 0.92 }) });
         if (!res.ok || !activeRef.current) throw new Error("quiet");
         const url = URL.createObjectURL(await res.blob());
         const el = new Audio(url);

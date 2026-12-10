@@ -198,7 +198,8 @@ async function speakWithOpenAI(
    behind it: a renamed or resting engine never silences the call, and
    GOOGLE_TTS_MODEL may pin either from the environment. */
 const GOOGLE_TTS_MODELS = [
-  process.env.GOOGLE_TTS_MODEL || "gemini-2.5-flash-preview-tts",
+  process.env.GOOGLE_TTS_MODEL || "gemini-3.8-flash-tts",
+  "gemini-2.5-flash-preview-tts",
   "gemini-2.5-pro-preview-tts",
 ].filter(Boolean);
 /* Charon — the calm, firm, intelligent male register of the Google
@@ -207,9 +208,15 @@ const GOOGLE_TTS_VOICE = process.env.GOOGLE_TTS_VOICE || "Charon";
 const GOOGLE_TTS_STYLE =
   "Speak in a calm, measured, deeply intelligent male voice — warm and unhurried, like a wise presence on a quiet line:";
 
+/* THE MIRROR'S OWN VOICE — a kind, warm woman (persona "mirror"); the house's calm reader stays the deep male voice for everything else. */
+const MIRROR_TTS_VOICE = process.env.MIRROR_VOICE || "Sulafat";
+const MIRROR_TTS_STYLE =
+  "Speak in a kind, warm, gentle woman's voice — soft, caring and unhurried, as if sitting beside the listener on a quiet evening:";
+
 async function speakWithGoogle(
   text: string,
-  speed: number
+  speed: number,
+  persona?: "mirror"
 ): Promise<{ buffer: Buffer; error?: string } | null> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
@@ -220,12 +227,12 @@ async function speakWithGoogle(
     try {
       const response = await client.models.generateContent({
         model,
-        contents: [{ parts: [{ text: `${GOOGLE_TTS_STYLE} ${text}` }] }],
+        contents: [{ parts: [{ text: `${persona === "mirror" ? MIRROR_TTS_STYLE : GOOGLE_TTS_STYLE} ${text}` }] }],
         config: {
           responseModalities: ["AUDIO"],
           speechConfig: {
             voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: GOOGLE_TTS_VOICE },
+              prebuiltVoiceConfig: { voiceName: persona === "mirror" ? MIRROR_TTS_VOICE : GOOGLE_TTS_VOICE },
             },
           },
         },
@@ -293,7 +300,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
       const spoken = text.replace(/\s+/g, " ").trim().slice(0, 2400);
       const sky = wantsOpenAI
         ? await speakWithOpenAI(spoken, speed)
-        : await speakWithGoogle(spoken, speed);
+        : await speakWithGoogle(spoken, speed, body?.persona === "mirror" ? "mirror" : undefined);
       if (sky && sky.buffer.length > 0) {
         return new NextResponse(new Uint8Array(sky.buffer), {
           status: 200,
