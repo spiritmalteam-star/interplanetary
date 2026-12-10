@@ -7,7 +7,7 @@
 import { MercuryField } from "./MercuryField";
 import type { ReactNode } from "react";
 import { useT } from "@/lib/i18n";
-import { sharedArt, worldArt, worldBg, type CrystalWorldDef } from "@/lib/mirror/crystal-worlds";
+import { worldArt, worldBg, type CrystalWorldDef } from "@/lib/mirror/crystal-worlds";
 
 /* THE WORLD'S OWN CONTROL SKINS — the Compact Crystal kit's per-category action / input / toggle skins (shared defaults stay on :root) */
 const CX_DIR: Record<string, string> = { healing: "healx", particlex: "particlex", evolvemed: "evolvemed", system: "system" };
@@ -43,10 +43,7 @@ export function CrystalWorld({
       aria-pressed={active === j.id}
       data-testid={`cw-jewel-${j.id}`}
       onClick={() => onPick(j.id)}
-      style={{ aspectRatio: `${j.w} / ${j.h}` }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={worldArt(def, j.art)} alt="" aria-hidden="true" draggable={false} width={j.w} height={j.h} loading="eager" decoding="async" />
       <span className="cw-jewel-label">{t(j.label)}</span>
     </button>
   );
@@ -79,8 +76,6 @@ export function CrystalWorld({
         </header>
         <nav className="cw-jewels" aria-label={t(def.title)} data-count={def.jewels.length}>
           {def.jewels.map(jewel)}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="cw-spire" src={sharedArt("right-spire.webp")} alt="" aria-hidden="true" draggable={false} />
         </nav>
         <main className="cw-plate" data-testid="cw-plate">{children}</main>
       </div>
