@@ -12,7 +12,7 @@ import {
 import type { StudioTuning } from "@/lib/server/music/interpreter";
 import { db } from "@/lib/db";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 /* ------------------------------------------------------------------ */
 /*  THE DURABLE GENERATION — POST /api/music/generate                   */

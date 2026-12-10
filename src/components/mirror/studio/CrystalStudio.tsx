@@ -198,6 +198,7 @@ export default function CrystalStudio({
           style={{ "--cs-accent": k.accent, "--cs-outer": k.outer, "--cw-base": k.outer, "--cw-accent": k.accent, ...worldBg("aether") } as CSSProperties}
         >
           <div className="cw-scene" aria-hidden="true" />
+          <MercuryField variant="scene" className="cw-mercury" />
           <div className="ae-rim" aria-hidden="true" />
           <header className="ae-head">
             <h2>{t("Aether Music")}</h2>
