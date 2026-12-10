@@ -701,3 +701,8 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - Cause: room scenes are small rasters (Aether portrait 720x1280) stretched full-bleed on 3x phones. Package art is smaller still (scenes 440x240) — not usable as backgrounds.
 - Fix (globals.css, appended, scoped `.crystal-world`): scene dimmed to a faint atmosphere under a sharp vector starfield + nebula; deeper uniform scrim; muted/mono-label ink lifted to >=7:1 (measured 9-17:1); translucent pills/cards get a deeper opaque-enough glass, backdrop blur removed inside the plate.
 - Not verified on a real device or in a signed-in session (no local Next build in the agent sandbox); founder to eyeball the Aether room on phone. Missing asset: a native high-resolution (>=1440x2560) scene per world is needed for a true painted backdrop.
+
+### 2026-12-10 — Claude — one frame for every category, Gemini for all chats, no-flash opening (founder directives, PRs #97–#105)
+- Merged: Aether paintings (#97); shared rim + buttons inside the frame (#98/#100); Living Mirror sphere, live voice, mercury chamber (#99); no echo (#101); liquid veil + tinted mercury per category (#102); kit rooms on the Aether frame with tool buttons inside, no middle plate, no big fragments (#103); under-water Mosaic, `ZAI.create()` through Gemini whenever `GEMINI_API_KEY` is set (opt-out `LLM_PRIMARY=zai-only`), one house-spirit line on every Gemini request, dead multi-fragment studio code removed (#104).
+- Opening a fragment: the mosaic container now stays opaque while the pieces fade, so the old chat floor beneath never shows through.
+- NOT verified in a real browser or with a live Gemini key (no `GEMINI_API_KEY` appeared in the Vercel env list when checked 2026-12-10).
