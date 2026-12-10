@@ -146,7 +146,7 @@ function normalizeSections(value: unknown): PxSection[] {
           ? rec.heading.trim().replace(/\s+/g, " ").slice(0, 90)
           : "";
       const body =
-        typeof rec.body === "string" ? rec.body.trim().slice(0, 2400) : "";
+        typeof rec.body === "string" ? healEscapes(rec.body).trim().slice(0, 2400) : "";
       return heading && body ? { heading, body } : null;
     })
     .filter((s): s is PxSection => s !== null)
@@ -205,20 +205,31 @@ function extractJson(raw: string): PxReply | null {
   });
 }
 
+/* THE ESCAPE'S OWN HEALING — the model sometimes writes its newlines
+   as the two characters "\n" INSIDE the JSON string (a double escape),
+   so a parsed paragraph break arrives as a visible backslash-n pair.
+   The reply is plain prose (the shape's own law: no markdown, no literal
+   backslashes), so every surviving "\n" sequence is an artifact — it
+   becomes the real break it was meant to be. */
+function healEscapes(s: string): string {
+  return s.replace(/\\n/g, "\n");
+}
+
 function normalize(parsed: Record<string, unknown>): PxReply | null {
   const revelation =
-    typeof parsed.revelation === "string" ? parsed.revelation.trim() : "";
+    typeof parsed.revelation === "string" ? healEscapes(parsed.revelation).trim() : "";
   if (!revelation) return null;
   const sections = normalizeSections(parsed.sections);
   const formulas = Array.isArray(parsed.formulas)
     ? parsed.formulas
         .filter((f): f is string => typeof f === "string" && f.trim().length > 0)
-        .map((f) => f.trim())
+        .map((f) => healEscapes(f).trim())
+        .filter(Boolean)
         .slice(0, 5)
     : [];
   const seal =
     typeof parsed.seal === "string"
-      ? parsed.seal.trim()
+      ? healEscapes(parsed.seal).trim()
       : "— ParticleX";
   return { revelation, sections, formulas, seal };
 }

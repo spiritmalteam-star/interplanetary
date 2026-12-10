@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { X } from "lucide-react";
 import { worldBg } from "@/lib/mirror/crystal-worlds";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
@@ -16,6 +17,14 @@ import { useWorkspace } from "@/lib/mirror/workspace-store";
 import { useLandingBridge } from "@/lib/mirror/landing-bridge";
 import ToolBoardPanel from "./ToolBoardPanel";
 import { kitEnter, kitHover, kitTool } from "@/lib/mirror/glass-audio";
+import dynamic from "next/dynamic";
+
+/* THE QUANTUM LAB — the instruments' own page of code: the bench travels
+   only when its jewel is opened, never with the cover. */
+const ScopeLabDeck = dynamic(
+  () => import("../ScopeLabDeck").then((m) => ({ default: m.ScopeLabDeck })),
+  { ssr: false, loading: () => null }
+);
 
 /* THE CRYSTAL STUDIO — one workplace, one crystal.
 
@@ -145,6 +154,7 @@ export default function CrystalStudio({
   const openToolTab = useMirror((s) => s.openToolTab);
   const turns = useLandingBridge((b) => b.turns.length);
   const busy = useLandingBridge((b) => b.busy);
+  const speak = useLandingBridge((b) => b.speak);
 
   useEffect(() => boot(), [boot]);
   // a different kit starts assembled at its room
@@ -285,8 +295,6 @@ export default function CrystalStudio({
             const rg = kit ? GEO[kit].main : null; // the working plate always wears the kit's own adaptive rim
             const sc = r ? rimScale(r) : 1;
             const wg = rg && r && isPrimary ? windowGeom(rg, r.w, r.h, sc) : null;
-            const T = rg ? Math.round(rg.h * 0.4) : 0;
-            const L = rg ? Math.round(rg.w * 0.2) : 0;
             const tl = it.n === 0 ? null : k?.tools[it.n - 1];
             const sceneFile = it.n === 0 ? "main-plate-480.webp" : `tool-${it.n}-480.webp`;
             const sceneUrl = (it.n === 0 ? liveScenes?.main : tl ? liveScenes?.[tl.id] : undefined) ?? (kit ? kitSrc(kit, sceneFile) : "");
@@ -342,10 +350,11 @@ export default function CrystalStudio({
                       className="cs-pl__rim"
                       aria-hidden="true"
                       style={{
-                        borderWidth: `${Math.round(T * sc)}px ${Math.round(L * sc)}px`,
-                        borderImageSource: `url(${kitSrc(kit, "rim-main.webp")})`,
-                        borderImageSlice: `${T} ${L}`,
-                        borderImageWidth: `${Math.round(T * sc)}px ${Math.round(L * sc)}px`,
+                        /* every room wears the same shared frame (the Aether Music rim) */
+                        borderWidth: `${Math.max(12, Math.round(22 * sc))}px`,
+                        borderImageSource: "url(/crystal-world/final/shared/stretchable_rim.webp)",
+                        borderImageSlice: "30",
+                        borderImageWidth: `${Math.max(12, Math.round(22 * sc))}px`,
                       }}
                     />
                   </>
@@ -388,6 +397,34 @@ export default function CrystalStudio({
                       style={h ? ({ "--app-h": `${h}px` } as CSSProperties) : undefined}
                     >
                       <CrystalKitContext.Provider value={kit ?? null}><CrystalHostContext.Provider value={roomEl}>{children}</CrystalHostContext.Provider></CrystalKitContext.Provider>
+                    </div>
+                  ) : isPrimary && kit === "quantum" && k?.tools[it.n - 1]?.id === "experiment" ? (
+                    /* THE QUANTUM LAB'S OWN HOME — the lab left the
+                       conversation's quiet floor (the old chat frame's own
+                       section): it lives behind the Experiments jewel now,
+                       the same home the HealX instruments keep behind
+                       theirs. Its hands speak into the one conversation. */
+                    <div className="cw-panel" data-testid="quantum-lab-plate">
+                      <header className="cw-panel__head">
+                        <div className="cw-panel__title">
+                          <p>{t("The room's own instruments — prepare, measure, and hand a finding to the conversation.")}</p>
+                          <button
+                            type="button"
+                            className="cw-close"
+                            aria-label={t("Back to the conversation")}
+                            onClick={() => pick(null)}
+                          >
+                            <X className="h-4 w-4" aria-hidden="true" />
+                            <span>{t("Conversation")}</span>
+                          </button>
+                        </div>
+                      </header>
+                      <ScopeLabDeck
+                        scope="quantum"
+                        accent={k.accent}
+                        onAsk={(q) => speak?.(q)}
+                        disabled={busy}
+                      />
                     </div>
                   ) : (
                     isPrimary && board && kit && <ToolBoardPanel kit={kit} n={it.n} binding={board} onClose={() => pick(null)} />
