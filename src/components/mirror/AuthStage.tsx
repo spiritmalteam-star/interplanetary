@@ -1,5 +1,6 @@
 "use client";
 
+import { MercuryField } from "./world/MercuryField";
 import type { CSSProperties, ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Dialog, DialogDescription, DialogPortal, DialogTitle } from "@/components/ui/dialog";
@@ -32,6 +33,7 @@ export function AuthStage({
         style={worldBg("auth") as CSSProperties}
       >
         <div className="pa-scene" aria-hidden="true" />
+        <MercuryField variant="scene" className="cw-mercury" />
         <header className="pa-head">
           <button type="button" className="pa-back" data-testid="auth-back" aria-label={t("Back")} onClick={() => onOpenChange(false)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}

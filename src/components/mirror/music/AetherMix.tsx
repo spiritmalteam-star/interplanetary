@@ -191,7 +191,7 @@ export function AetherMixRoom() {
   const [lyrics, setLyrics] = useState<Lyrics>("melody");
   const [realm, setRealm] = useState<Realm | null>(null);
   const [movements, setMovements] = useState(1);
-  const [menu, setMenu] = useState<"realm" | "playlist" | null>(null);
+  const [menu, setMenu] = useState<"realm" | "playlist" | "now" | null>(null);
   const [listening, setListening] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const recRef = useRef<{ stop: () => void } | null>(null);
@@ -306,6 +306,8 @@ export function AetherMixRoom() {
 
   const jobsReady = shelf.jobs.filter((j) => j.tracks.some((x) => x.status === "ready"));
   const weaving = shelf.activeJob && shelf.activeJob.pendingCount > 0 ? shelf.activeJob : null;
+  const showBar = Boolean(weaving || player.current);
+  const nowJob = shelf.activeJob ?? shelf.jobs[0] ?? null;
   const accent = "#c9a8ff";
   const pct = player.duration > 0 ? (player.time / player.duration) * 100 : 0;
 
@@ -313,38 +315,28 @@ export function AetherMixRoom() {
     <div className="am-root" data-testid="aether-mix">
       <div className="am-stage">
         <MixLiquid accent={accent} />
-        <button
-          type="button"
-          className="am-rec"
-          data-listening={listening ? "true" : undefined}
-          onClick={rec}
-          aria-pressed={listening}
-          aria-label={listening ? t("Stop listening") : t("Describe your song with your voice")}
-          data-testid="am-rec"
-        >
-          <Mic className="h-7 w-7" aria-hidden="true" />
-        </button>
+        {showBar ? (
+          /* once a mix is weaving or playing, the heart of the room is the MUSIC BAR: it opens the generation, play, pause and the rest */
+          <button type="button" className="am-rec am-barorb" onClick={() => setMenu(menu === "now" ? null : "now")} aria-expanded={menu === "now"} aria-label={t("Open your mix")} data-testid="am-bar">
+            <span className="am-eq" data-playing={player.playing ? "true" : undefined} aria-hidden="true"><i /><i /><i /><i /><i /></span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="am-rec"
+            data-listening={listening ? "true" : undefined}
+            onClick={rec}
+            aria-pressed={listening}
+            aria-label={listening ? t("Stop listening") : t("Describe your song with your voice")}
+            data-testid="am-rec"
+          >
+            <Mic className="h-7 w-7" aria-hidden="true" />
+          </button>
+        )}
         <p className="am-hint" aria-live="polite">
-          {listening ? t("Listening… tap to rest") : weaving ? t("Weaving your mix…") : t("Tell me the song you wish to hear")}
+          {listening ? t("Listening… tap to rest") : weaving ? t("Weaving your mix… tap the bar to follow it") : player.current ? player.current.title : t("Tell me the song you wish to hear")}
         </p>
       </div>
-
-      {player.current && (
-        <div className="am-now" data-testid="am-now">
-          <button type="button" className="am-icon" onClick={prev} aria-label={t("Previous")}><SkipBack className="h-4 w-4" aria-hidden="true" /></button>
-          <button type="button" className="am-icon am-icon--main" onClick={toggle} aria-label={player.playing ? t("Pause") : t("Play")} data-testid="am-toggle">
-            {player.playing ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
-          </button>
-          <button type="button" className="am-icon" onClick={() => next()} aria-label={t("Next")}><SkipForward className="h-4 w-4" aria-hidden="true" /></button>
-          <div className="am-track">
-            <span className="am-title">{player.current.title}</span>
-            <button type="button" className="am-bar" aria-label={t("Seek")} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); seek((e.clientX - r.left) / r.width); }}>
-              <span style={{ width: `${pct}%` }} />
-            </button>
-          </div>
-          <span className="am-time">{fmt(player.time)} / {fmt(player.duration)}</span>
-        </div>
-      )}
 
       <div className="am-compose">
         <div className="am-chips" role="group" aria-label={t("Shape of the song")}>
@@ -370,6 +362,9 @@ export function AetherMixRoom() {
           ))}
         </div>
         <form className="am-input" onSubmit={(e) => { e.preventDefault(); void create(); }}>
+          <button type="button" className="am-mic" data-listening={listening ? "true" : undefined} onClick={rec} aria-pressed={listening} aria-label={listening ? t("Stop listening") : t("Describe your song with your voice")} data-testid="am-mic">
+            <Mic className="h-4 w-4" aria-hidden="true" />
+          </button>
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value.slice(0, 600))}
@@ -387,6 +382,41 @@ export function AetherMixRoom() {
         {(note || shelf.error) && <p className="am-note" role="status">{note ?? shelf.error}</p>}
         {!canSpeak && !note && <p className="am-note am-note--quiet">{t("Voice needs a browser that can listen; typing always works.")}</p>}
       </div>
+
+      {menu === "now" && (
+        <div className="am-sheet" role="dialog" aria-label={t("Your mix")} data-testid="am-now-sheet">
+          <header><h3>{player.current ? player.current.title : t("Your mix")}</h3><button type="button" className="am-icon" onClick={() => setMenu(null)} aria-label={t("Close")}><X className="h-4 w-4" aria-hidden="true" /></button></header>
+          {player.current && (
+            <div className="am-now">
+              <button type="button" className="am-icon" onClick={prev} aria-label={t("Previous")}><SkipBack className="h-4 w-4" aria-hidden="true" /></button>
+              <button type="button" className="am-icon am-icon--main" onClick={toggle} aria-label={player.playing ? t("Pause") : t("Play")} data-testid="am-toggle">
+                {player.playing ? <Pause className="h-5 w-5" aria-hidden="true" /> : <Play className="h-5 w-5" aria-hidden="true" />}
+              </button>
+              <button type="button" className="am-icon" onClick={() => next()} aria-label={t("Next")}><SkipForward className="h-4 w-4" aria-hidden="true" /></button>
+              <div className="am-track">
+                <button type="button" className="am-bar" aria-label={t("Seek")} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); seek((e.clientX - r.left) / r.width); }}>
+                  <span style={{ width: `${pct}%` }} />
+                </button>
+              </div>
+              <span className="am-time">{fmt(player.time)} / {fmt(player.duration)}</span>
+            </div>
+          )}
+          {nowJob && (
+            <ul className="am-weave" aria-label={t("The weaving")}>
+              {[...nowJob.tracks].sort((a, b) => a.index - b.index).map((tr) => (
+                <li key={tr.id} data-state={tr.status}>
+                  <span>{tr.title ?? `${t("Movement")} ${tr.index + 1}`}</span>
+                  <small>{tr.status === "ready" ? t("Woven") : tr.status === "failed" ? t("Resting") : t("Weaving…")}</small>
+                </li>
+              ))}
+            </ul>
+          )}
+          {nowJob && nowJob.tracks.some((x) => x.status === "failed") && (
+            <button type="button" className="am-create" onClick={() => shelf.resume(nowJob.id)}>{t("Try the resting movements again")}</button>
+          )}
+          {!player.current && weaving && <p className="am-note">{t("The first movement is being woven — it can take a minute or two. It will begin by itself.")}</p>}
+        </div>
+      )}
 
       {menu === "realm" && (
         <div className="am-sheet" role="dialog" aria-label={t("Choose a realm")}>

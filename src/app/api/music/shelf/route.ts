@@ -3,7 +3,7 @@ import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
 import { settleMusicJob, viewOfJob } from "@/lib/server/music/job";
 import { db } from "@/lib/db";
 
-export const maxDuration = 30;
+export const maxDuration = 300;
 
 /* ------------------------------------------------------------------ */
 /*  THE SHELF — GET /api/music/shelf · DELETE /api/music/shelf?id=      */

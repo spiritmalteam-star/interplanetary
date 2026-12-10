@@ -3,7 +3,7 @@ import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { resumeMusicJob } from "@/lib/server/music/job";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 /* ------------------------------------------------------------------ */
 /*  THE CONTINUE ACTION — POST /api/music/generate/resume               */

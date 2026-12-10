@@ -1,5 +1,6 @@
 "use client";
 
+import { MercuryField } from "./world/MercuryField";
 import { AppearanceSelect } from "@/components/mirror/AppearanceSelect";
 import { PaypalPlansPanel } from "./PaypalPlansPanel";
 import { PaypalAccountPanel } from "./PaypalAccountPanel";
@@ -3090,6 +3091,7 @@ export function ProfilePage() {
           aria-label={t("Your profile")}
         >
           <div className="cw-scene" aria-hidden="true" />
+          <MercuryField variant="scene" className="cw-mercury" />
           <div className="ae-rim" aria-hidden="true" />
           {/* THE UNIVERSAL HANDS — Back, Configuration (theme, sound, full screen) and Expand: the only hands on the frame's top edge */}
           <header className="pf-head">

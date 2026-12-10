@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import {
   refundWalletCredits,
@@ -548,7 +549,13 @@ export async function settleMusicJob(
   for (const track of fresh) {
     const claimed = await claimAndChargeTrack(row, track);
     if (!claimed) continue;
-    void weaveTrack(row, claimed);
+    /* the weave must outlive the answer: on a serverless sky, work left floating after the response is frozen and never lands (the song stayed
+       "weaving" forever). after() keeps this invocation alive until the take is woven (the route's maxDuration is its ceiling). */
+    try {
+      after(() => weaveTrack(row, claimed));
+    } catch {
+      void weaveTrack(row, claimed);
+    }
   }
 
   const status = await jobStatusFor(job.id);
