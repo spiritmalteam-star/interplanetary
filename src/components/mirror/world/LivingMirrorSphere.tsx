@@ -63,7 +63,7 @@ void main(){
 
   /* the halo stands outside the glass, drawn from the ray's closest approach to the centre */
   float dr = length(cross(ro, rd));
-  float halo = exp(-max(dr - 1.0, 0.0) * 4.2) * (0.16 + 0.34 * en);
+  float halo = exp(-max(dr - 1.0, 0.0) * 4.2) * (0.16 + 0.34 * en) * (1.0 - smoothstep(1.0, 1.3, dr));
 
   float t = 0.0, minD = 10.0; bool hit = false; vec3 p = ro;
   float b = dot(ro, rd); float c = dot(ro, ro) - 2.25; float h = b * b - c;

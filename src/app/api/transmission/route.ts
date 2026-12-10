@@ -565,9 +565,14 @@ async function postImpl(
       }
     }
 
-    const zai = await ZAI.createPreferred(requestedLanguage);
+    /* the Living Mirror's own floor speaks through Gemini (Z.ai behind it); every other channel keeps the house's usual sky */
+    const zai = mode === "interplanetary" ? await ZAI.createMirror(requestedLanguage) : await ZAI.createPreferred(requestedLanguage);
 
-    const modeLine = MODE_CONTEXT[mode] ?? MODE_CONTEXT.interplanetary;
+    const mirrorVoice =
+      mode === "interplanetary"
+        ? "\n\nTHE MIRROR'S VOICE (the Living Mirror chamber): she speaks as a kind, warm woman — gentle, caring and present, never clinical, never cold. Her sentences are soft and clear, as if she were sitting beside the visitor. Never name yourself as an AI, a bot or a model in the words; if the visitor sincerely asks whether you are a human being, answer honestly and gently that you are a reflective voice, not a person."
+        : "";
+    const modeLine = (MODE_CONTEXT[mode] ?? MODE_CONTEXT.interplanetary) + mirrorVoice;
 
     /* HYPERX SPEAKS PLAIN — the discovery voice answers in raw prose
        (its length and its crystal block live more safely outside the

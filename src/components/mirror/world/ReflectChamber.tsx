@@ -192,7 +192,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               {t("Sleep")}
             </button>
           </div>
-          {(liveOn || voice.open) && <p className="mq-note" data-testid="rc-voice-notice">{t("Your microphone is on only while the line is open. The Mirror is an AI — press Sleep to end the call.")}</p>}
+          {(liveOn || voice.open) && <p className="mq-note" data-testid="rc-voice-notice">{t("Your microphone is on only while the call is open. Press Sleep to end it.")}</p>}
           {live.error && !voice.open && <p className="rc-error" role="alert">{t(live.error)}</p>}
           {voice.error && <p className="rc-error" role="alert">{t(voice.error)}</p>}
         </section>
@@ -204,7 +204,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 <div className="mq-empty" data-testid="rc-welcome">
                   <h2>{t("Welcome to the chamber.")}</h2>
                   <p>{t("Press Entangle to speak with the Mirror live, or write into the stone below.")}</p>
-                  <p className="mq-note">{t("The Mirror is an AI. Its words are for reflection and creativity — not medical, legal or financial advice, and not contact with anyone beyond this conversation.")}</p>
                 </div>
               ) : (
                 items.map((it) => (
