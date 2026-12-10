@@ -113,9 +113,11 @@ function wearRoom(tab: ToolTabKey) {
   }
   if (rested || !fs.enabled) return;
   const cur = fs.active ? FRAGMENT_BY_ID[fs.active] : null;
+  /* THE CODEX REGISTER stands inside the Interplanetary crystal — it has no frame of its own, and standing alone it opened as a plain, cut-off page */
+  const host: ToolTabKey = tab === "register" ? "interplanetary" : tab;
   /* the piece that IS this room keeps its frame, kitted or not (ParticleX and EvolveMed wear the plain frame): releasing it left the workspace open with no way back to the mosaic */
-  if (cur && cur.entrance.kind === "tab" && cur.entrance.key === tab) return;
-  const piece = FRAGMENTS.find((f) => f.entrance.kind === "tab" && f.entrance.key === tab && wornKit(f.id));
+  if (cur && cur.entrance.kind === "tab" && cur.entrance.key === host) return;
+  const piece = FRAGMENTS.find((f) => f.entrance.kind === "tab" && f.entrance.key === host && wornKit(f.id));
   if (piece) fs.enter(piece.id, useMirror.getState().landingScope);
   else if (cur && cur.entrance.kind === "tab") fs.release();
 }
