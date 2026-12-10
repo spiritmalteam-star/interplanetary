@@ -9329,3 +9329,9 @@ textarea.cx-field {
   position: relative; z-index: 7;
   margin: calc(var(--cw-edge-y) - var(--cw-rim)) calc(var(--cw-edge-x) - var(--cw-rim)) calc(var(--cw-rim) - var(--cw-edge-y));
 }
+
+/* ---- NO ECHO WHEN A FRAGMENT OPENS — the room's content stays unseen while the crystal plate grows open, then arrives; the old chat floor never
+   flashes inside the opening window. (Runs once, when the room mounts; rests for reduced motion.) ---- */
+@keyframes csRoomReveal { 0%, 62% { opacity: 0; } 100% { opacity: 1; } }
+.cs-root .cs-room { animation: csRoomReveal .8s ease both; }
+@media (prefers-reduced-motion: reduce) { .cs-root .cs-room { animation: none; } }
