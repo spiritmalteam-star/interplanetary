@@ -9386,3 +9386,15 @@ textarea.cx-field {
 .crystal-world .cw-jewel-label { position: static; font-size: 13.5px; line-height: 1.2; letter-spacing: .04em; text-shadow: 0 1px 3px rgb(0 0 0 / .7); color: #fff; }
 .crystal-world .cw-plate { grid-column: 1; grid-row: 3; border: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; clip-path: none; }
 .crystal-world .cw-spire { display: none; }
+
+/* ---- UNDER WATER — the Mosaic's pieces drift a few pixels on a travelling wave (each piece's phase follows where it stands), so the whole
+   mosaic seems seen through slow water. Individual translate/rotate properties: hover scale and taps are untouched. ---- */
+@keyframes mosaicSwim {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: 2.5px -3px; rotate: .22deg; }
+  50% { translate: 0 3.5px; rotate: -.16deg; }
+  75% { translate: -2.5px -1.5px; rotate: .12deg; }
+}
+.mosaic-swim { animation: mosaicSwim 8s ease-in-out infinite; animation-delay: calc((var(--wx, 0) * 5s + var(--wy, 0) * 3s) * -1); will-change: translate, rotate; }
+.mosaic-veil { opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .mosaic-swim { animation: none; } }
