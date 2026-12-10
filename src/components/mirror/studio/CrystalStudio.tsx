@@ -274,6 +274,86 @@ export default function CrystalStudio({
     );
   }
 
+  /* EVERY CATEGORY WEARS THE SAME FRAME — the Aether Music frame: one continuous rim around the whole viewport, the category's own backdrop
+     (with its quiet mercury surface) inside it, the room's words and composer flowing straight on that backdrop (no middle plate), and the
+     category's tools as buttons INSIDE the frame. The open tool's board stands over the room (the room stays mounted, unseen). */
+  if (k && kit) {
+    const tools = items.filter((it) => it.n !== 0);
+    const toolOpen = !roomPrimary;
+    return (
+      <div className={`cs-root dark ${className ?? ""}`} data-testid="crystal-studio" style={{ ...skin, ...(kb ? { ...style, height: kb.h, transform: `translateY(${kb.top}px)` } : style) }}>
+        <div
+          className="cs-frame ae-frame kf-frame"
+          data-kit={kit}
+          data-mode="flow"
+          data-tool-open={toolOpen ? "true" : undefined}
+          style={{ "--cs-accent": k.accent, "--cs-outer": k.outer, "--cw-base": k.outer, "--cw-accent": k.accent, ...worldBg(kit) } as CSSProperties}
+        >
+          <div className="cw-scene" aria-hidden="true" />
+          <MercuryField variant="scene" className="cw-mercury" />
+          <div className="ae-rim" aria-hidden="true" />
+          <header className="ae-head">
+            <h2>{t(k.name)}</h2>
+          </header>
+          {tools.length > 0 && (
+            <nav className="kf-rail" aria-label={t(k.name)} data-testid="kf-rail">
+              {items.map((it) => {
+                const act = it.binding?.kind === "action" ? published?.[it.binding.id] : undefined;
+                const pressed = it.n === 0 ? roomPrimary : act && act.active !== undefined ? act.active : active?.n === it.n;
+                return (
+                  <button
+                    key={it.n}
+                    type="button"
+                    className="kf-btn"
+                    data-testid={it.n === 0 ? "kf-room" : "cs-tool"}
+                    data-tool={it.n === 0 ? "room" : (k.tools[it.n - 1]?.id ?? "")}
+                    aria-pressed={pressed}
+                    aria-busy={act?.busy ? true : undefined}
+                    aria-disabled={act?.disabled ? true : undefined}
+                    title={it.n === 0 ? t("Back to the conversation") : t(k.tools[it.n - 1]?.summary ?? "")}
+                    onClick={() => { if (!act?.disabled) choose(it); }}
+                    onPointerEnter={(e) => { if (e.pointerType !== "touch") kitHover(kit, it.n); }}
+                  >
+                    {it.n === 0 ? t("Conversation") : t(it.label)}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+          <div className="kf-stage">
+            <div className="cs-win kf-win" data-bare="true">
+              <div
+                ref={holdRoom}
+                className="cs-room kf-room"
+                data-testid="cs-room"
+                data-covered={roomPrimary ? "false" : "true"}
+                style={h ? ({ "--app-h": `${h}px` } as CSSProperties) : undefined}
+              >
+                <CrystalKitContext.Provider value={kit}><CrystalHostContext.Provider value={roomEl}>{children}</CrystalHostContext.Provider></CrystalKitContext.Provider>
+              </div>
+            </div>
+            {toolOpen && active && (
+              <div className="cs-win kf-panel" data-open="true">
+                {kit === "quantum" && k.tools[active.n - 1]?.id === "experiment" ? (
+                  <div className="cw-panel" data-testid="quantum-lab-plate">
+                    <header className="cw-panel__head">
+                      <div className="cw-panel__title">
+                        <p>{t("The room's own instruments — prepare, measure, and hand a finding to the conversation.")}</p>
+                      </div>
+                    </header>
+                    <ScopeLabDeck scope="quantum" accent={k.accent} onAsk={(q) => speak?.(q)} disabled={busy} />
+                  </div>
+                ) : (
+                  board && <ToolBoardPanel kit={kit} n={active.n} binding={board} onClose={() => pick(null)} />
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className={`cs-root dark ${className ?? ""}`}
