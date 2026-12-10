@@ -4,6 +4,7 @@
    composer all stand INSIDE it. The jewels are the tool buttons (the art is the button; the words are HTML). The caller supplies the real
    content (the plate) and the real handlers. Decoration is aria-hidden and pointer-events none. */
 
+import { MercuryField } from "./MercuryField";
 import type { ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { sharedArt, worldArt, worldBg, type CrystalWorldDef } from "@/lib/mirror/crystal-worlds";
@@ -59,6 +60,7 @@ export function CrystalWorld({
       style={{ ...cxSkins(def.id), ["--cw-base" as string]: def.base, ["--cw-accent" as string]: def.accent, ["--cw-input" as string]: `url(${worldArt(def, "input-rim.webp")})`, ...worldBg(def.id) }}
     >
       <div className="cw-scene" aria-hidden="true" />
+      <MercuryField variant="scene" className="cw-mercury" />
       <div className="cw-grid">
         <header className="cw-head">
           <button type="button" className="cw-hand" onClick={onBack} aria-label={t("Back to the mirror's fragments")} data-testid="cw-back">

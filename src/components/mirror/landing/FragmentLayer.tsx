@@ -31,6 +31,7 @@ import { WorldHands } from "../world/WorldHands";
 import { SystemRoom } from "../SimpleMirrorRoom";
 import { HouseIndex, HOUSE_PAGES } from "./HouseIndex";
 const ReflectChamber = dynamic(() => import("../world/ReflectChamber"), { ssr: false });
+const MercuryField = dynamic(() => import("../world/MercuryField").then((m) => m.MercuryField), { ssr: false });
 const CrystalWorldHost = dynamic(() => import("../world/CrystalWorldHost"), { ssr: false });
 
 /* THE MIRROR'S FRAGMENTS — one crystal, fourteen pieces.
@@ -321,6 +322,8 @@ export default function FragmentLayer({
             </button>
           </div>
           </div>
+          {/* the liquid veil — a nearly transparent mercury sheen over the pieces; it never takes a touch */}
+          <MercuryField variant="veil" className="mosaic-veil" />
           {/* home: ONE Configuration jewel — Profile, the Gathering, About / Terms / Privacy and the view settings live inside it */}
           <div className="absolute right-2 top-2 z-[2] flex items-center gap-2" style={{ top: "max(0.5rem, env(safe-area-inset-top))", right: "max(0.5rem, env(safe-area-inset-right))" }}>
             {controls(undefined, undefined, undefined, homeDoors, true)}

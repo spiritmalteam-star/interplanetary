@@ -13,6 +13,7 @@ const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`
 const FRAG = `
 precision highp float;
 uniform vec2 uRes; uniform float uTime; uniform vec3 uAudio; uniform float uListen; uniform float uSpeak; uniform vec2 uPtr; uniform vec2 uCenter;
+uniform vec3 uBase; uniform vec3 uAccent; uniform float uCustom; uniform float uVeil;
 
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p){
@@ -22,11 +23,14 @@ float vn(vec2 p){
 float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + 11.7; a *= 0.5; } return s; }
 
 vec3 env(vec3 d){
-  vec3 deep = vec3(0.02, 0.012, 0.06);
-  vec3 mid = vec3(0.14, 0.08, 0.30);
+  /* the chamber's own violet and gold, or — for a category — that category's base and accent */
+  vec3 deep = mix(vec3(0.02, 0.012, 0.06), uBase * 0.12, uCustom);
+  vec3 mid = mix(vec3(0.14, 0.08, 0.30), mix(uBase, uAccent, 0.35) * 0.8, uCustom);
+  vec3 hor = mix(vec3(0.96, 0.82, 0.54), mix(uAccent, vec3(1.0), 0.3), uCustom);
+  vec3 top = mix(vec3(0.7, 0.62, 1.0), mix(uAccent, vec3(1.0), 0.55), uCustom);
   vec3 col = mix(deep, mid, smoothstep(-0.5, 0.9, d.y));
-  col += vec3(0.96, 0.82, 0.54) * exp(-pow((d.y + 0.05) * 4.0, 2.0)) * 0.5;
-  col += vec3(0.7, 0.62, 1.0) * pow(max(d.y, 0.0), 5.0) * 0.7;
+  col += hor * exp(-pow((d.y + 0.05) * 4.0, 2.0)) * 0.5;
+  col += top * pow(max(d.y, 0.0), 5.0) * 0.7;
   return col;
 }
 
@@ -52,12 +56,20 @@ void main(){
   float hy = mix(fy, 1.0 - abs(2.0 * fy - 1.0), 0.3) + ring;
   vec3 n = normalize(vec3((h0 - hx) / e * 0.16, (h0 - hy) / e * 0.16, 1.0));
   vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
-  vec3 tint = mix(vec3(0.65, 0.55, 0.98), vec3(0.45, 0.85, 0.95), uListen);
+  vec3 tint = mix(mix(vec3(0.65, 0.55, 0.98), uAccent, uCustom), vec3(0.45, 0.85, 0.95), uListen);
   tint = mix(tint, vec3(0.96, 0.82, 0.54), uSpeak);
   float fr = pow(1.0 - n.z, 1.6);
   vec3 col = env(r) * (0.5 + 0.9 * fr);
   col += tint * fr * 0.35 * (0.4 + en);
-  col += pow(max(dot(r, normalize(vec3(-0.4, 0.7, 0.55))), 0.0), 60.0) * 0.35;
+  float spec = pow(max(dot(r, normalize(vec3(-0.4, 0.7, 0.55))), 0.0), 60.0);
+  /* THE VEIL — only the liquid's own sheen, as a nearly transparent skin laid over art that must stay fully clickable */
+  if (uVeil > 0.5) {
+    float sheen = fr * 0.8 + spec * 1.6 + abs(ring) * 2.0;
+    vec3 c = mix(mix(vec3(0.8, 0.74, 1.0), uAccent, uCustom), vec3(1.0), 0.45);
+    gl_FragColor = vec4(c, clamp(sheen * 0.5, 0.0, 0.42));
+    return;
+  }
+  col += spec * 0.35;
   /* keep words readable: darken toward the edges and lift gently around the sphere */
   float vig = smoothstep(1.35, 0.25, length((q - 0.5) * vec2(asp, 1.0)));
   col *= 0.42 + 0.5 * vig;
@@ -76,16 +88,31 @@ function compile(gl: WebGLRenderingContext, type: number, src: string): WebGLSha
   return s;
 }
 
-export function MercuryField({ read, centerRef, className }: { read: () => SphereRead; centerRef?: React.RefObject<HTMLElement | null>; className?: string }) {
+function rgbOf(v: string, fb: [number, number, number]): [number, number, number] {
+  const s = v.trim();
+  if (!s) return fb;
+  const el = document.createElement("span");
+  el.style.color = s;
+  document.body.appendChild(el);
+  const c = getComputedStyle(el).color;
+  document.body.removeChild(el);
+  const m = c.match(/[\d.]+/g);
+  return m && m.length >= 3 ? [Number(m[0]) / 255, Number(m[1]) / 255, Number(m[2]) / 255] : fb;
+}
+
+const IDLE: SphereRead = { low: 0, mid: 0, high: 0, mode: "idle" };
+
+/** variant "room": the chamber (opaque, audio-driven) · "scene": a category's own backdrop, tinted from its --cw-/--cs- colours · "veil": a nearly transparent sheen over art */
+export function MercuryField({ read, centerRef, className, variant = "room" }: { read?: () => SphereRead; centerRef?: React.RefObject<HTMLElement | null>; className?: string; variant?: "room" | "scene" | "veil" }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const readRef = useRef(read);
-  readRef.current = read;
+  const readRef = useRef(read ?? (() => IDLE));
+  readRef.current = read ?? (() => IDLE);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "default" }) as WebGLRenderingContext | null;
+    const gl = canvas.getContext("webgl", { alpha: variant === "veil", premultipliedAlpha: false, antialias: false, powerPreference: "default" }) as WebGLRenderingContext | null;
     if (!gl) { setFailed(true); return; }
     const vs = compile(gl, gl.VERTEX_SHADER, VERT);
     const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
@@ -104,6 +131,24 @@ export function MercuryField({ read, centerRef, className }: { read: () => Spher
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = (n: string) => gl.getUniformLocation(prog, n);
     const uRes = U("uRes"), uTime = U("uTime"), uAudio = U("uAudio"), uListen = U("uListen"), uSpeak = U("uSpeak"), uPtr = U("uPtr"), uCenter = U("uCenter");
+    /* a category tints the liquid with its own base and accent (read once from the room's CSS variables) */
+    let custom = 0;
+    let base: [number, number, number] = [0.17, 0.09, 0.34];
+    let accent: [number, number, number] = [0.65, 0.55, 0.98];
+    if (variant !== "room" || className?.includes("tinted")) {
+      const cs = getComputedStyle(canvas.parentElement ?? canvas);
+      const b = cs.getPropertyValue("--cw-base") || cs.getPropertyValue("--cs-outer");
+      const a = cs.getPropertyValue("--cw-accent") || cs.getPropertyValue("--cs-accent");
+      if (b.trim() || a.trim()) {
+        custom = 1;
+        base = rgbOf(b, base);
+        accent = rgbOf(a, accent);
+      }
+    }
+    gl.uniform3f(U("uBase"), base[0], base[1], base[2]);
+    gl.uniform3f(U("uAccent"), accent[0], accent[1], accent[2]);
+    gl.uniform1f(U("uCustom"), custom);
+    gl.uniform1f(U("uVeil"), variant === "veil" ? 1 : 0);
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0, alive = true, visible = true, w = 2, h = 2;
@@ -166,7 +211,7 @@ export function MercuryField({ read, centerRef, className }: { read: () => Spher
       canvas.removeEventListener("webglcontextlost", lost);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
-  }, [centerRef]);
+  }, [centerRef, variant, className]);
 
   if (failed) return null;
   return <canvas ref={canvasRef} className={className} aria-hidden="true" data-testid="mercury-field" />;
