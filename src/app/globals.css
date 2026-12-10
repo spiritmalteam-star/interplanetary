@@ -9297,3 +9297,11 @@ textarea.cx-field {
   .mq-sphere { width: min(66dvh, 100%); }
   .mq-btn { min-height: 42px; min-width: 112px; font-size: 14.5px; }
 }
+
+/* ---- ONE POSITION FOR BACK AND CONFIGURATION — every room's top hands stand exactly where Aether Music's do: 8px from the side edges and 6px
+   from the top (plus the device's safe area), on the shared frame. The header keeps the same height in the flow; only its pins move. ---- */
+.crystal-world, .rc-room { --cw-edge-x: 8px; --cw-edge-y: 6px; }
+.crystal-world .cw-head, .rc-room .rc-head {
+  position: relative; z-index: 7;
+  margin: calc(var(--cw-edge-y) - var(--cw-rim)) calc(var(--cw-edge-x) - var(--cw-rim)) calc(var(--cw-rim) - var(--cw-edge-y));
+}
