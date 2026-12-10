@@ -9335,3 +9335,9 @@ textarea.cx-field {
 @keyframes csRoomReveal { 0%, 62% { opacity: 0; } 100% { opacity: 1; } }
 .cs-root .cs-room { animation: csRoomReveal .8s ease both; }
 @media (prefers-reduced-motion: reduce) { .cs-root .cs-room { animation: none; } }
+
+/* ---- THE MERCURY TOUCH — every room's backdrop carries a slow liquid-metal surface in its OWN colours, blended over the art so every element stays; the Mosaic wears a
+   nearly transparent liquid sheen. None of it takes a touch. ---- */
+.cw-mercury, .cs-mercury { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: overlay; z-index: 0; display: block; }
+.mosaic-veil { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; opacity: .7; z-index: 4; display: block; }
+[data-perf="eco"] .cw-mercury, [data-perf="eco"] .cs-mercury, [data-perf="eco"] .mosaic-veil { display: none; }

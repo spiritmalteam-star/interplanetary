@@ -1,5 +1,6 @@
 "use client";
 
+import { MercuryField } from "../world/MercuryField";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { worldBg } from "@/lib/mirror/crystal-worlds";
@@ -286,6 +287,7 @@ export default function CrystalStudio({
         data-primary={primary}
         style={k && kit ? ({ "--cs-accent": k.accent, "--cs-outer": k.outer, "--cs-scene": `url(${kitSrc(kit, isArt ? "art/scene.webp" : "main-plate-480.webp")})` } as CSSProperties) : undefined}
       >
+        {k && kit && <MercuryField variant="scene" className="cs-mercury" />}
         <div ref={areaRef} className="cs-area">
           {items.map((it, i) => {
             const r = rects[i];
