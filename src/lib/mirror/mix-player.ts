@@ -188,6 +188,22 @@ export function readMixLevels(): { bass: number; mid: number; high: number; all:
   return { bass, mid, high, all: (bass * 1.4 + mid + high * 0.8) / 3.2 };
 }
 
+/** the spectrum of the moment as n bands (0..1), low to high on a gentle curve — all zero while silent */
+export function readMixSpectrum(n: number): number[] {
+  const out = new Array<number>(n).fill(0);
+  if (!analyser || !bins || !state.playing) return out;
+  analyser.getByteFrequencyData(bins);
+  const top = Math.min(bins.length, 170);
+  for (let i = 0; i < n; i++) {
+    const a = Math.floor(Math.pow(i / n, 1.6) * (top - 2)) + 1;
+    const b = Math.max(a + 1, Math.floor(Math.pow((i + 1) / n, 1.6) * (top - 2)) + 2);
+    let sum = 0;
+    for (let j = a; j < b; j++) sum += bins[j];
+    out[i] = Math.min(1, (sum / ((b - a) * 255)) * 1.25);
+  }
+  return out;
+}
+
 export function useMixPlayer(): MixState & { current: MixTrack | null } {
   const s = useSyncExternalStore(subscribe, () => state, () => state);
   return { ...s, current: s.queue[s.index] ?? null };
