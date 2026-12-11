@@ -46,6 +46,16 @@ const FRAME: Record<Station, (q: string) => string> = {
     `Reflect with me on this experience: offer a few observations and two gentle questions. Make no claim about the future and no promise about outcomes.\n\n${q}`,
 };
 
+/* THE SPEED LAW — the answer is short, so it lands swiftly: the visuals around the words are drawn on the screen itself, never written by the Mirror */
+const BREVITY: Record<Station, string> = {
+  intention: "\n\nBe brief: the whole reply under 80 words.",
+  branches: "\n\nBe brief: at most three paths, each no more than two short sentences, the whole reply under 130 words.",
+  plan: "\n\nBe brief: five lines, each under 12 words, nothing else.",
+  reflect: "\n\nBe brief: the whole reply under 100 words.",
+};
+
+/* kept for a future moment when an instrument is worth its cost; not asked for now */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const ASK_INSTRUMENT: Record<Station, string> = {
   intention: INSTRUMENT("cards", `{"kind":"cards","title":"What this intention serves","items":[{"id":"a","title":"a value","body":"one short line"}]} with three items`),
   branches: INSTRUMENT("compare", `{"kind":"compare","title":"Side by side","columns":[{"id":"a","title":"path name","rows":["a gain","a cost"]}]} with one column per path`),
@@ -482,7 +492,7 @@ export function ManifestCompass() {
   const config = useMemo<SimpleRoomConfig>(
     () => ({
       ...MANIFEST_CONFIG,
-      ask: (q, thread, language, image) => MANIFEST_CONFIG.ask(FRAME[stationRef.current](q) + ASK_INSTRUMENT[stationRef.current], thread, language, image),
+      ask: (q, thread, language, image) => MANIFEST_CONFIG.ask(FRAME[stationRef.current](q) + BREVITY[stationRef.current], thread, language, image),
     }),
     []
   );
