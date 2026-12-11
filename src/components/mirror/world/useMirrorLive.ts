@@ -9,6 +9,7 @@
    Nothing starts by itself, no raw audio is stored, and when the line cannot open the caller falls back to the text stone / the older voice. */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMirror } from "@/lib/mirror-store";
 import type { Session, LiveServerMessage } from "@google/genai";
 
 export type LiveStatus = "off" | "connecting" | "live";
@@ -52,6 +53,16 @@ function band(data: Uint8Array, a: number, b: number): number {
   let s = 0;
   for (let i = a; i < b; i++) s += data[i];
   return s / ((b - a) * 255);
+}
+
+/* the channel's own memory travels with the call: the last exchanges of the Mirror's chat, so the voice continues the one conversation */
+function recentWords(): string {
+  try {
+    const ms = useMirror.getState().sessions.interplanetary.messages.slice(-4);
+    return ms.map((m) => `Visitor: ${(m.query ?? "").slice(0, 280)}\nMirror: ${(m.text ?? "").slice(0, 420)}`).join("\n\n").slice(0, 2400);
+  } catch {
+    return "";
+  }
 }
 
 export function useMirrorLive(opts: { lang: string }) {
@@ -212,7 +223,7 @@ export function useMirrorLive(opts: { lang: string }) {
         audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
       streamRef.current = stream;
-      const res = await fetch("/api/mirror-live/token", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: langRef.current }) });
+      const res = await fetch("/api/mirror-live/token", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ recent: recentWords(), lang: langRef.current }) });
       if (!res.ok) throw new Error(res.status === 501 ? "The live voice line is not yet placed." : "The live voice line could not be opened just now.");
       const { token, model } = (await res.json()) as { token: string; model: string };
 
