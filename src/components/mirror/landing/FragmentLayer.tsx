@@ -486,11 +486,12 @@ export default function FragmentLayer({
             <span className="text-[11px] opacity-70">{t(frag.alt)}</span>
           </div>
           )}
-          <div className="absolute left-2 right-2 top-1.5 z-[7] flex items-center gap-2">
-            <div data-testid="fragment-back" className="min-w-0">
+          {/* the strip spans the top edge only to hold its two hands: it lets every touch between them fall through to the room's own tools */}
+          <div className="pointer-events-none absolute left-2 right-2 top-1.5 z-[7] flex items-center gap-2">
+            <div data-testid="fragment-back" className="pointer-events-auto min-w-0">
               <ScopeExit label={t(frag.label)} onExit={back} color={frag.accent} compact iconOnly={kitted} />
             </div>
-            <div className="ml-auto flex shrink-0 items-center gap-2">{controls(frag.id, frag.accent)}</div>
+            <div className="pointer-events-auto ml-auto flex shrink-0 items-center gap-2">{controls(frag.id, frag.accent)}</div>
           </div>
         </>
       )}

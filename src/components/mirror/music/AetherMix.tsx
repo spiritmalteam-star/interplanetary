@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ListMusic, Mic, Pause, Play, SkipBack, SkipForward, Sparkles, X } from "lucide-react";
+import { ChevronUp, Download, ListMusic, Mic, Pause, Play, SkipBack, SkipForward, Sparkles, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { LC_DEFAULT_SHAPE, LC_DEFAULT_STUDIO, LC_MODES } from "@/lib/data/light-codes";
 import { useMusicShelf, type ShelfJob } from "./shelf-client";
@@ -11,6 +11,7 @@ import {
   getMixState,
   playQueue,
   readMixLevels,
+  readMixSpectrum,
   seek,
   setMixRoomOpen,
   stopMix,
@@ -160,7 +161,7 @@ function MixLiquid({ accent }: { accent: string }) {
       g.globalCompositeOperation = "source-over";
       g.textAlign = "center";
       g.textBaseline = "middle";
-      const n = reduced ? 0 : GLYPHS.length;
+      const n = 0; void reduced;
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + t * (0.12 + smooth.mid * 0.5) * (i % 2 ? 1 : -1);
         const rr = base * (1.9 + 0.35 * Math.sin(t * 0.7 + i * 1.7) + smooth.high * 0.9);
@@ -181,6 +182,133 @@ function MixLiquid({ accent }: { accent: string }) {
   return <canvas ref={ref} className="am-liquid" aria-hidden="true" />;
 }
 
+
+/* ------------------------------ the equalizers ------------------------------ */
+/* four living spectra, each in its own colours; a touch on the stage turns to the next, and each new song begins with a new one */
+const EQ_NAMES = ["Aurora", "Ribbons", "Halo", "Embers"] as const;
+const EQ_HUES: number[][] = [[190, 260, 320], [320, 40, 280], [45, 330, 200], [10, 50, 300]];
+
+function MixEqualizer({ variant, playing }: { variant: number; playing: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const g = canvas.getContext("2d");
+    if (!g) return;
+    let raf = 0;
+    let W = 0;
+    let H = 0;
+    const resize = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      canvas.width = Math.max(1, Math.round(W * dpr));
+      canvas.height = Math.max(1, Math.round(H * dpr));
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    const N = 40;
+    const sm = new Array<number>(N).fill(0);
+    const peak = new Array<number>(N).fill(0);
+    const hues = EQ_HUES[variant % EQ_HUES.length];
+    const color = (i: number, l = 62, a = 1) => `hsla(${hues[0] + ((hues[1] - hues[0]) * i) / N + (i > N / 2 ? (hues[2] - hues[1]) * ((i - N / 2) / (N / 2)) : 0)},95%,${l}%,${a})`;
+    const t0 = performance.now();
+    const draw = (now: number) => {
+      raf = requestAnimationFrame(draw);
+      if (document.hidden || W === 0) return;
+      const t = (now - t0) / 1000;
+      const sp = playing ? readMixSpectrum(N) : sm.map((_, i) => 0.06 + 0.04 * Math.sin(t * 1.4 + i * 0.5));
+      for (let i = 0; i < N; i++) {
+        sm[i] += (sp[i] - sm[i]) * 0.32;
+        peak[i] = Math.max(sm[i], peak[i] - 0.008);
+      }
+      g.clearRect(0, 0, W, H);
+      g.globalCompositeOperation = "lighter";
+      if (variant % 4 === 0) {
+        /* AURORA — rising pillars of colour with floating caps */
+        const bw = W / N;
+        for (let i = 0; i < N; i++) {
+          const h = Math.max(3, sm[i] * H * 0.95);
+          const grad = g.createLinearGradient(0, H, 0, H - h);
+          grad.addColorStop(0, color(i, 48, 0.05));
+          grad.addColorStop(0.6, color(i, 60, 0.7));
+          grad.addColorStop(1, color(i, 82, 0.95));
+          g.fillStyle = grad;
+          g.beginPath();
+          g.roundRect(i * bw + bw * 0.16, H - h, bw * 0.68, h, bw * 0.3);
+          g.fill();
+          g.fillStyle = color(i, 90, 0.95);
+          g.fillRect(i * bw + bw * 0.16, H - peak[i] * H * 0.95 - 5, bw * 0.68, 2.5);
+        }
+      } else if (variant % 4 === 1) {
+        /* RIBBONS — three flowing sheets of light riding the bands */
+        for (let r = 0; r < 3; r++) {
+          g.beginPath();
+          for (let i = 0; i <= N; i++) {
+            const v = sm[Math.min(N - 1, i)] * (0.55 + r * 0.22);
+            const x = (i / N) * W;
+            const y = H * 0.55 - v * H * 0.7 * (r % 2 ? -0.55 : 1) + Math.sin(t * (1.1 + r * 0.4) + i * 0.35 + r) * H * 0.05;
+            if (i === 0) g.moveTo(x, y);
+            else g.lineTo(x, y);
+          }
+          g.lineTo(W, H);
+          g.lineTo(0, H);
+          g.closePath();
+          const grad = g.createLinearGradient(0, 0, W, 0);
+          grad.addColorStop(0, `hsla(${hues[r % 3]},95%,62%,.34)`);
+          grad.addColorStop(0.5, `hsla(${hues[(r + 1) % 3]},95%,66%,.3)`);
+          grad.addColorStop(1, `hsla(${hues[(r + 2) % 3]},95%,62%,.34)`);
+          g.fillStyle = grad;
+          g.fill();
+          g.lineWidth = 2;
+          g.strokeStyle = `hsla(${hues[r % 3]},100%,80%,.8)`;
+          g.stroke();
+        }
+      } else if (variant % 4 === 2) {
+        /* HALO — a ring of rays that open like a crown with the music */
+        const cx = W / 2;
+        const cy = H * 0.55;
+        const R = Math.min(W * 0.34, H * 0.9);
+        for (let i = 0; i < N * 2; i++) {
+          const k = i % N;
+          const a = (i / (N * 2)) * Math.PI * 2 - Math.PI / 2 + t * 0.15;
+          const len = 4 + sm[k] * R * 0.8;
+          g.strokeStyle = color(k, 68, 0.9);
+          g.lineWidth = Math.max(2, (R * 2 * Math.PI) / (N * 2) * 0.5);
+          g.lineCap = "round";
+          g.beginPath();
+          g.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R * 0.62);
+          g.lineTo(cx + Math.cos(a) * (R + len), cy + Math.sin(a) * (R + len) * 0.62);
+          g.stroke();
+        }
+      } else {
+        /* EMBERS — sparks born at the floor, thrown upward by each band */
+        const bw = W / N;
+        for (let i = 0; i < N; i++) {
+          const n = 1 + Math.floor(sm[i] * 6);
+          for (let j = 0; j < n; j++) {
+            const ph = (t * (0.5 + j * 0.23) + i * 0.37 + j) % 1;
+            const y = H - ph * sm[i] * H * 1.15 - 4;
+            const r = (1 - ph) * (2 + sm[i] * 4);
+            g.fillStyle = color(i, 70, (1 - ph) * 0.95);
+            g.beginPath();
+            g.arc(i * bw + bw / 2 + Math.sin(t * 2 + i + j) * 4, y, r, 0, Math.PI * 2);
+            g.fill();
+          }
+        }
+      }
+    };
+    raf = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [variant, playing]);
+  return <canvas ref={ref} className="am-eqc" aria-hidden="true" />;
+}
+
 /* ------------------------------- the room ------------------------------ */
 
 export function AetherMixRoom() {
@@ -193,6 +321,13 @@ export function AetherMixRoom() {
   const [movements, setMovements] = useState(1);
   const [menu, setMenu] = useState<"realm" | "playlist" | "now" | null>(null);
   const [listening, setListening] = useState(false);
+  /* while a song plays everything but the playlist steps down; the drop-up button calls it back */
+  const [eqv, setEqv] = useState(0);
+  const [composeOpen, setComposeOpen] = useState(true);
+  const playingNow = player.playing;
+  const trackId = player.current?.id ?? "";
+  useEffect(() => { if (playingNow) setComposeOpen(false); }, [playingNow]);
+  useEffect(() => { if (trackId) setEqv((v) => (v + 1) % EQ_NAMES.length); }, [trackId]);
   const [note, setNote] = useState<string | null>(null);
   const recRef = useRef<{ stop: () => void } | null>(null);
   const baseText = useRef("");
@@ -312,9 +447,10 @@ export function AetherMixRoom() {
   const pct = player.duration > 0 ? (player.time / player.duration) * 100 : 0;
 
   return (
-    <div className="am-root" data-testid="aether-mix">
+    <div className="am-root" data-testid="aether-mix" data-sheet={menu ? "true" : undefined}>
       <div className="am-stage">
         <MixLiquid accent={accent} />
+        {showBar && <MixEqualizer variant={eqv} playing={player.playing} />}
         {showBar ? (
           /* once a mix is weaving or playing, the heart of the room is the MUSIC BAR: it opens the generation, play, pause and the rest */
           <button type="button" className="am-rec am-barorb" onClick={() => setMenu(menu === "now" ? null : "now")} aria-expanded={menu === "now"} aria-label={t("Open your mix")} data-testid="am-bar">
@@ -338,7 +474,21 @@ export function AetherMixRoom() {
         </p>
       </div>
 
-      <div className="am-compose">
+      <div className="am-dockrow">
+        <button type="button" className="am-chip" aria-expanded={menu === "playlist"} onClick={() => { setMenu(menu === "playlist" ? null : "playlist"); shelf.refreshShelf(); }} data-testid="am-playlist">
+          <ListMusic className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("Playlist")}
+        </button>
+        {showBar && (
+          <button type="button" className="am-chip am-chip--soft" onClick={() => setEqv((v) => (v + 1) % EQ_NAMES.length)} data-testid="am-eq-next" aria-label={t("Change the equalizer")}>
+            {t(EQ_NAMES[eqv % EQ_NAMES.length])}
+          </button>
+        )}
+        <button type="button" className="am-dropup" data-open={composeOpen ? "true" : undefined} onClick={() => setComposeOpen((v) => !v)} aria-expanded={composeOpen} aria-label={composeOpen ? t("Lower the controls") : t("Raise the controls")} data-testid="am-dropup">
+          <ChevronUp className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+      <div className="am-compose" data-open={composeOpen ? "true" : "false"}>
         <div className="am-chips" role="group" aria-label={t("Shape of the song")}>
           <button type="button" className="am-chip" aria-expanded={menu === "realm"} onClick={() => setMenu(menu === "realm" ? null : "realm")} data-testid="am-realm">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -349,10 +499,6 @@ export function AetherMixRoom() {
               {l === "melody" ? t("Melody") : l === "mirror" ? t("Mirror's words, sung") : t("My words, sung")}
             </button>
           ))}
-          <button type="button" className="am-chip" aria-expanded={menu === "playlist"} onClick={() => { setMenu(menu === "playlist" ? null : "playlist"); shelf.refreshShelf(); }} data-testid="am-playlist">
-            <ListMusic className="h-3.5 w-3.5" aria-hidden="true" />
-            {t("Playlist")}
-          </button>
         </div>
         <div className="am-chips" role="group" aria-label={t("Length")}>
           {MOVEMENTS.map((m) => (
@@ -399,6 +545,9 @@ export function AetherMixRoom() {
                 </button>
               </div>
               <span className="am-time">{fmt(player.time)} / {fmt(player.duration)}</span>
+              <a className="am-icon" href={player.current.url} download={`${player.current.title || "aether-mix"}.wav`} aria-label={t("Download this movement")} data-testid="am-download">
+                <Download className="h-4 w-4" aria-hidden="true" />
+              </a>
             </div>
           )}
           {nowJob && (
