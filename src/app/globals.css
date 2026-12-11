@@ -9563,3 +9563,24 @@ textarea.cx-field {
 .mfx-note { width: 100%; resize: none; padding: 8px 12px; border-radius: 14px; border: 1px solid rgb(255 232 190 / .35); background: rgb(255 255 255 / .08); color: inherit; font: inherit; font-size: 14px; }
 .mfx-instruments { margin: 12px 0; padding: 10px; border-radius: 18px; background: rgb(18 12 44 / .42); border: 1px solid rgb(255 232 190 / .25); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 @media (prefers-reduced-motion: reduce) { .mfx-w, .mfx-seal__glow, .mfx-seal__ray, .mfx-fork__trunk, .mfx-fork__limb { animation: none; stroke-dashoffset: 0; } }
+
+/* ---- WORLDS ON A PHONE, THE TRUE TOP: an absolute child of a grid is measured from its own grid area — the jewels take the whole frame as their area ---- */
+@media (max-width: 899px) and (min-height: 521px) {
+  .crystal-world .cw-jewels { grid-area: 1 / 1 / -1 / -1; top: 6px; left: 58px; right: 68px; bottom: auto; }
+}
+
+/* ---- ONE SLIM INPUT EVERYWHERE (the Invent stone): no crystal slab, a quiet rounded glass line ---- */
+.cx-composer, .cx-field {
+  background: rgb(20 14 46 / .5) !important; background-image: none !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgb(255 232 190 / .4) !important; border-radius: 26px; box-shadow: none !important; min-height: 48px;
+}
+.cx-composer { padding: 4px 8px 4px 14px; }
+.cx-composer:focus-within, .cx-field:focus { outline: 0; box-shadow: 0 0 0 2px rgb(240 200 120 / .7) !important; }
+.cx-composer textarea, .cx-composer input { background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 40px; }
+.crystal-world .cw-input, .cs-root .cw-input, .kf-room .cw-input, .cw-input {
+  border-image: none !important; border-style: solid !important; border-width: 1px !important; border-color: rgb(255 232 190 / .42) !important;
+  border-radius: 26px !important; background: rgb(20 14 46 / .52) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: none !important; padding: 3px 6px 3px 12px !important; min-height: 48px;
+}
+.crystal-world .cw-input:focus-within, .cw-input:focus-within { box-shadow: 0 0 0 2px rgb(240 200 120 / .65) !important; }
+.crystal-world .cw-input textarea, .cw-input textarea { background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 40px; }
