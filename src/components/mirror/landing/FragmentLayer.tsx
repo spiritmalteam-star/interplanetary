@@ -1,6 +1,6 @@
 "use client";
 
-import { AetherMixDock } from "../music/AetherMix";
+import { WORKSPACES, WORKSPACE_ORDER } from "@/lib/mirror/workspaces";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Compass, FileText, Gem, Info, Landmark, UserRound, Users } from "lucide-react";
 import { bootSound, glassBack, glassClick, glassHover, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
@@ -31,6 +31,8 @@ import { CrystalWorld } from "../world/CrystalWorld";
 import { WorldHands } from "../world/WorldHands";
 import { SystemRoom } from "../SimpleMirrorRoom";
 import { HouseIndex, HOUSE_PAGES } from "./HouseIndex";
+/* the dock rides in its own chunk — the first paint never carries the music room's code */
+const AetherMixDock = dynamic(() => import("../music/AetherMix").then((m) => m.AetherMixDock), { ssr: false });
 const ReflectChamber = dynamic(() => import("../world/ReflectChamber"), { ssr: false });
 const MercuryField = dynamic(() => import("../world/MercuryField").then((m) => m.MercuryField), { ssr: false });
 const CrystalWorldHost = dynamic(() => import("../world/CrystalWorldHost"), { ssr: false });
@@ -65,6 +67,9 @@ export default function FragmentLayer({
   const { enabled, open, active } = useFragments();
   const wornView = useCrystalView(active ?? "none");
   const [zoomId, setZoomId] = useState<string | null>(null);
+  /* THE CURTAIN: from the moment a piece is chosen until the room it opens truly stands (its code may still be crossing on the first visit),
+     the mosaic's own dark ground stays up — the old conversation never shows through a room still in flight. It fades over the standing room. */
+  const [curtain, setCurtain] = useState<"up" | "fading" | null>(null);
   const timers = useRef<number[]>([]);
   const reduced = useRef(false);
   const landingScope = useMirror((s) => s.landingScope);
@@ -108,6 +113,7 @@ export default function FragmentLayer({
     if (worldFor(f.id)) void import("../world/CrystalWorldHost").catch(() => {});
     else if (f.id === "mirror-core") void import("../world/ReflectChamber").catch(() => {});
     else if (f.entrance.kind === "tab") void import("../living/ToolWorkspace").catch(() => {});
+    setCurtain("up");
     glassClick(f.position - 1);
     const el = scroller.current;
     if (el) {
@@ -126,6 +132,66 @@ export default function FragmentLayer({
     setZoomId(f.id);
     timers.current.push(window.setTimeout(apply, ZOOM_MS));
   }, [zoomId]);
+
+  useEffect(() => {
+    if (open && !zoomId) { setCurtain(null); return; }
+    if (curtain !== "up" || zoomId) return;
+    /* the mosaic has parted: wait for the room's own frame to stand and paint (a breath at least, two seconds at most) */
+    const started = performance.now();
+    let raf = 0;
+    let done = false;
+    const standing = () => !!document.querySelector(".kf-frame, .ae-frame, .crystal-world, .rc-room, [data-testid='tool-workspace']");
+    const tick = () => {
+      if (done) return;
+      const waited = performance.now() - started;
+      if ((standing() && waited > 160) || waited > 2200) {
+        /* two frames so the room has painted beneath the curtain */
+        raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => { if (!done) setCurtain("fading"); }); });
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { done = true; cancelAnimationFrame(raf); };
+  }, [curtain, zoomId, open]);
+  useEffect(() => {
+    if (curtain !== "fading") return;
+    const id = window.setTimeout(() => setCurtain(null), 360);
+    return () => window.clearTimeout(id);
+  }, [curtain]);
+
+  /* THE WARM HALLS: while the visitor looks at the mosaic, the rooms' code crosses quietly one by one in idle moments, so the first touch opens a room that is
+     already here (never on a saving or slow line, never while the page is busy). */
+  useEffect(() => {
+    if (!open || typeof window === "undefined") return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "")) return;
+    const jobs: Array<() => Promise<unknown>> = [
+      () => import("../world/CrystalWorldHost"),
+      () => import("../world/ReflectChamber"),
+      () => import("../living/ToolWorkspace"),
+      ...WORKSPACE_ORDER.map((id) => () => WORKSPACES[id].loader()),
+    ];
+    let cancelled = false;
+    let handle = 0;
+    const idle = (fn: () => void) => {
+      const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+      handle = w.requestIdleCallback ? w.requestIdleCallback(fn, { timeout: 1500 }) : window.setTimeout(fn, 250);
+    };
+    const next = () => {
+      if (cancelled) return;
+      const job = jobs.shift();
+      if (!job) return;
+      job().catch(() => undefined).finally(() => idle(next));
+    };
+    idle(next);
+    return () => {
+      cancelled = true;
+      const w = window as Window & { cancelIdleCallback?: (h: number) => void };
+      if (w.cancelIdleCallback) w.cancelIdleCallback(handle);
+      window.clearTimeout(handle);
+    };
+  }, [open]);
 
   const back = useCallback(() => {
     const m = useMirror.getState();
@@ -247,6 +313,16 @@ export default function FragmentLayer({
           {controls()}
           {immersive && <HouseIndex chipClass={chip} labelled />}
         </div>
+      )}
+
+      {/* the curtain — the mosaic's own ground, held until the chosen room stands */}
+      {curtain && !open && (
+        <div
+          aria-hidden="true"
+          data-testid="fragments-curtain"
+          className="pointer-events-none absolute inset-0 z-[8] bg-[#0a0912]"
+          style={{ opacity: curtain === "fading" ? 0 : 1, transition: "opacity 320ms ease-out" }}
+        />
       )}
 
       {/* the mosaic */}
