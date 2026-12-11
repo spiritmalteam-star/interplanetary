@@ -5603,9 +5603,18 @@ export function BranchCanopy({
      memory, its follow-ups and its history page under its own key;
      waking the chosen field lifts exactly that field's own keep, its
      room rising with its own last words. No field ever sees another
-     field's words. */
+     field's words.
+     BOTH KEEPS WAKE BEFORE THE PAINT — these are layout effects (the
+     codebase's own law, as in ScopeChannelPlate): they run after the
+     render that changed the scope yet BEFORE the browser paints, so
+     the new field's own words are already standing in the one painted
+     frame. As passive effects they once let a single frame — often
+     several under load (the storage read plus a whole thread
+     re-render) — show the previous conversation wearing the new
+     field's dress: the old chat flashed for a split second at every
+     crossing. Now the browser never paints the stale frame at all. */
   const prevLandingScopeRef = useRef(landingScope);
-  useEffect(() => {
+  useLayoutEffect(() => {
     /* ① — once, at the visit's first breath: the standing field's
        own words wake from their page (the room rises with them) */
     const scope = prevLandingScopeRef.current;
@@ -5636,7 +5645,7 @@ export function BranchCanopy({
       historySessionsByScopeRef.current.set(scope, freshHistorySessionId());
     }
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (prevLandingScopeRef.current === landingScope) return;
     const prev = prevLandingScopeRef.current;
     prevLandingScopeRef.current = landingScope;
@@ -5754,7 +5763,14 @@ export function BranchCanopy({
      While a restored tree stands, the regrow rests too. */
   const timelineRef = useRef<Map<string, CanopyTimeline>>(new Map());
   const prevFocusRef = useRef<string | null>(null);
-  useEffect(() => {
+  /* THE NEW CHAT LAW WAKES BEFORE THE PAINT — the same layout law as
+     the fields' own switch above: when a kategorie is chosen, the old
+     room folds, the threads rest and the channel opens its fresh page
+     all BEFORE the browser paints — the visitor never sees one frame
+     of the previous category's conversation under the new category's
+     crown. (A passive effect here was the other half of the old-chat
+     flash.) */
+  useLayoutEffect(() => {
     if (!mounted) return;
     const prev = prevFocusRef.current;
     if (prev === null) {

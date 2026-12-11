@@ -99,6 +99,15 @@ export default function FragmentLayer({
 
   const pick = useCallback((f: FragmentDef) => {
     if (zoomId) return;
+    /* THE ROOM'S OWN HEAD START — the chosen room's code begins its
+       own crossing the moment the hand touches the piece: during the
+       zoom the chunk arrives, and when the mosaic parts the room
+       already stands — no frame of the bare chat shines beneath a
+       room still in flight (the same prefetch warms the very chunk
+       the host's dynamic import will use). */
+    if (worldFor(f.id)) void import("../world/CrystalWorldHost").catch(() => {});
+    else if (f.id === "mirror-core") void import("../world/ReflectChamber").catch(() => {});
+    else if (f.entrance.kind === "tab") void import("../living/ToolWorkspace").catch(() => {});
     glassClick(f.position - 1);
     const el = scroller.current;
     if (el) {
