@@ -9,6 +9,8 @@ import { WornAccentOrb } from "@/components/ui/intelligence-orb";
 import { ListenButton } from "@/components/mirror/ListenButton";
 import { voiceProfile } from "@/lib/voice-profiles";
 import PublishToGathering from "@/components/gathering/PublishToGathering";
+import { extractVessel, elideFormingFence } from "@/lib/vessel/spec";
+import { VesselRenderer } from "@/components/vessel/VesselRenderer";
 import { MANIFEST_CONFIG, ManifestRoom as ConversationRoom, useSimpleRoom, type RoomTurn, type SimpleRoomConfig } from "@/components/mirror/SimpleMirrorRoom";
 
 /* THE COMPASS — Manifest as a navigator's instrument, not a chat window.
@@ -27,6 +29,11 @@ type Station = "intention" | "branches" | "plan" | "reflect";
 
 const GLYPH: Record<Station, string> = { intention: "N", branches: "E", plan: "S", reflect: "W" };
 
+
+
+const INSTRUMENT = (kind: string, shape: string) =>
+  `\n\nAfter the words, add ONE small instrument for the screen as a fenced block that opens with three backticks and the word vessel, holds only JSON, and closes with three backticks. Use kind "${kind}", shaped like ${shape}. Keep every string short and honest; no promises.`;
+
 /* how each station words its ask to the engine — plain, honest, no guarantees. The visitor's own words are what the turn keeps. */
 const FRAME: Record<Station, (q: string) => string> = {
   intention: (q) =>
@@ -37,6 +44,13 @@ const FRAME: Record<Station, (q: string) => string> = {
     `Turn this into a practical plan of five small steps, one per line, each a concrete action I could take this week. Make no promise about outcomes.\n\n${q}`,
   reflect: (q) =>
     `Reflect with me on this experience: offer a few observations and two gentle questions. Make no claim about the future and no promise about outcomes.\n\n${q}`,
+};
+
+const ASK_INSTRUMENT: Record<Station, string> = {
+  intention: INSTRUMENT("cards", `{"kind":"cards","title":"What this intention serves","items":[{"id":"a","title":"a value","body":"one short line"}]} with three items`),
+  branches: INSTRUMENT("compare", `{"kind":"compare","title":"Side by side","columns":[{"id":"a","title":"path name","rows":["a gain","a cost"]}]} with one column per path`),
+  plan: INSTRUMENT("timeline", `{"kind":"timeline","title":"The week","items":[{"id":"a","label":"the step","when":"Day 1","body":"one short line"}]} with one item per step`),
+  reflect: INSTRUMENT("cards", `{"kind":"cards","title":"What stands out","items":[{"id":"a","title":"an observation","body":"one short line"}]} with three items`),
 };
 
 const SEEDS: Record<Station, string[]> = {
@@ -53,11 +67,13 @@ const PLACEHOLDER: Record<Station, string> = {
   reflect: "Write what happened, as you remember it…",
 };
 
-const paragraphs = (a: string) => a.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+/* only the words are read, shown and spoken — an instrument's fence is lifted out and drawn by the vessel beneath */
+const wordsOf = (a: string): string => extractVessel(elideFormingFence(a)).text;
+const paragraphs = (a: string) => wordsOf(a).split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 
 /* the plan's steps: one per line, bullets and numbers stripped; a reply of paragraphs yields its paragraphs */
 function stepsOf(a: string): string[] {
-  const lines = a.split(/\n+/).map((l) => l.replace(/^\s*(?:[-*•–]|\d+[.)])\s*/, "").trim()).filter((l) => l.length > 6);
+  const lines = wordsOf(a).split(/\n+/).map((l) => l.replace(/^\s*(?:[-*•–]|\d+[.)])\s*/, "").trim()).filter((l) => l.length > 6);
   return lines.slice(0, 8);
 }
 
@@ -112,6 +128,154 @@ function Waiting({ text }: { text: string }) {
   );
 }
 
+
+/* ------------------------------ the living page ------------------------------ */
+
+/* THE STREAM — the Mirror's words arrive word by word, softly, once; a touch lays the rest down at once. What was already read never replays. */
+const REVEALED = new Set<string>();
+function Streamed({ id, text }: { id: string; text: string }) {
+  const parts = useMemo(() => text.split(/(\s+)/), [text]);
+  const reduced = typeof window !== "undefined" && (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+  const seen = REVEALED.has(id) || reduced;
+  const [n, setN] = useState(seen ? parts.length : 0);
+  useEffect(() => {
+    if (REVEALED.has(id) || reduced) {
+      setN(parts.length);
+      return;
+    }
+    let i = 0;
+    const step = Math.max(2, Math.ceil(parts.length / 70));
+    const iv = window.setInterval(() => {
+      i += step;
+      if (i >= parts.length) {
+        REVEALED.add(id);
+        setN(parts.length);
+        window.clearInterval(iv);
+      } else setN(i);
+    }, 38);
+    return () => window.clearInterval(iv);
+  }, [id, parts.length, reduced]);
+  const skip = () => { REVEALED.add(id); setN(parts.length); };
+  return (
+    <span className="mfx-stream" onClick={skip} aria-label={text}>
+      <span aria-hidden="true">
+        {parts.slice(0, n).map((w, k) => (
+          <span key={k} className={n < parts.length && k >= n - 8 ? "mfx-w" : undefined}>{w}</span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+/* the seal — an illuminated star the intention is struck into */
+function SealArt() {
+  return (
+    <svg className="mfx-art mfx-seal" viewBox="-60 -60 120 120" aria-hidden="true">
+      <defs>
+        <radialGradient id="mfx-g" r="1"><stop offset="0" stopColor="#fff6dc" stopOpacity=".95" /><stop offset=".5" stopColor="#f0c878" stopOpacity=".5" /><stop offset="1" stopColor="#f0c878" stopOpacity="0" /></radialGradient>
+      </defs>
+      <circle r="52" fill="url(#mfx-g)" className="mfx-seal__glow" />
+      {Array.from({ length: 12 }, (_, i) => <line key={i} x1="0" y1="-30" x2="0" y2="-50" transform={`rotate(${i * 30})`} className="mfx-seal__ray" style={{ animationDelay: `${i * 0.12}s` }} />)}
+      <path d="M0-26l6 18 19 0-15 11 6 19-16-11-16 11 6-19-15-11 19 0z" className="mfx-seal__star" />
+    </svg>
+  );
+}
+
+/* the clarity check — each question the Mirror asks becomes a card you answer by touch; the ring fills with how clear the intention now feels to you */
+function ClarityCheck({ questions, scope }: { questions: string[]; scope: string }) {
+  const t = useT();
+  const [ans, setAns] = useState<number[]>([]);
+  const scored = ans.filter((a) => a >= 0).length;
+  const sum = ans.reduce((x, a) => x + (a >= 0 ? a : 0), 0);
+  const pct = questions.length ? (sum / (questions.length * 2)) * 100 : 0;
+  const LABELS = [t("Not yet"), t("Partly"), t("Clear")];
+  return (
+    <div className="mfx-quiz" data-testid="mf-clarity">
+      <div className="mfx-quiz__head">
+        <span className="mfx-ring" style={{ ["--p" as string]: `${pct}%` }} aria-hidden="true"><b>{Math.round(pct)}</b></span>
+        <p className="mf-label">{scored ? t("How clear it feels to you") : t("To sharpen it — answer by touch")}</p>
+      </div>
+      {questions.map((q, i) => (
+        <div key={i} className="mfx-q">
+          <p className="mf-prose"><Streamed id={`${scope}:q${i}`} text={q} /></p>
+          <div className="mfx-opts" role="radiogroup" aria-label={q}>
+            {LABELS.map((l, k) => (
+              <button key={k} type="button" role="radio" aria-checked={ans[i] === k} className="mfx-opt" data-k={k} onClick={() => setAns((p) => { const n = p.slice(); while (n.length < questions.length) n.push(-1); n[i] = k; return n; })}>{l}</button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* the fork — the trunk of the intention opening into the paths, each a touchable leaf */
+function ForkArt({ names, active, onPick }: { names: string[]; active: number | null; onPick: (i: number) => void }) {
+  const n = Math.max(1, names.length);
+  return (
+    <svg className="mfx-art mfx-fork" viewBox="0 0 320 130" role="group" aria-label="paths">
+      <path d="M160 126V82" className="mfx-fork__trunk" />
+      {names.map((nm, i) => {
+        const x = ((i + 1) / (n + 1)) * 320;
+        return (
+          <g key={i} className="mfx-fork__leaf" data-on={active === i ? "true" : undefined} role="button" tabIndex={0} aria-label={nm} onClick={() => onPick(i)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onPick(i); }}>
+            <path d={`M160 82C160 56 ${x} 66 ${x} 34`} className="mfx-fork__limb" style={{ animationDelay: `${i * 0.15}s` }} />
+            <circle cx={x} cy="30" r="11" className="mfx-fork__node" />
+            <text x={x} y="34" textAnchor="middle" className="mfx-fork__n">{i + 1}</text>
+            <text x={x} y="12" textAnchor="middle" className="mfx-fork__t">{nm.length > 14 ? nm.slice(0, 13) + "…" : nm}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/* the winding path — each step a stone; ticked stones light, and the summit lights when the way is walked */
+function PathArt({ count, ticked }: { count: number; ticked: boolean[] }) {
+  const n = Math.max(1, count);
+  const pts = Array.from({ length: n }, (_, i) => ({ x: 22 + (n === 1 ? 138 : (i * 276) / (n - 1)), y: 62 + Math.sin(i * 1.4) * 26 }));
+  const d = pts.map((p, i) => `${i ? "L" : "M"}${p.x} ${p.y}`).join(" ");
+  const all = n > 0 && ticked.slice(0, n).filter(Boolean).length === n;
+  return (
+    <svg className="mfx-art mfx-path" viewBox="0 0 320 120" aria-hidden="true">
+      <path d={d} className="mfx-path__way" />
+      {pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r="9" className="mfx-path__stone" data-on={ticked[i] ? "true" : undefined} />)}
+      <g transform={`translate(${pts[n - 1].x + 8} ${pts[n - 1].y - 30})`} className="mfx-path__flag" data-on={all ? "true" : undefined}><path d="M0 28V0l18 7-18 7" /></g>
+    </svg>
+  );
+}
+
+/* the dial — name how the experience sits with you; the needle rests where you say */
+function MoodDial() {
+  const t = useT();
+  const [pick, setPick] = useState<number | null>(null);
+  const MOODS = [t("Heavy"), t("Unsure"), t("Steady"), t("Open"), t("Light")];
+  const ang = pick === null ? 0 : -70 + pick * 35;
+  return (
+    <div className="mfx-dial" data-testid="mf-dial">
+      <svg className="mfx-art" viewBox="-70 -62 140 76" aria-hidden="true">
+        <path d="M-60 0A60 60 0 0 1 60 0" className="mfx-dial__arc" />
+        <g className="mfx-dial__needle" style={{ transform: `rotate(${ang}deg)` }}><path d="M0 0L0-50" /><circle r="4" /></g>
+      </svg>
+      <p className="mf-label">{pick === null ? t("How does it sit with you now?") : MOODS[pick]}</p>
+      <div className="mfx-opts" role="radiogroup" aria-label={t("How does it sit with you now?")}>
+        {MOODS.map((m, k) => <button key={k} type="button" role="radio" aria-checked={pick === k} className="mfx-opt" data-k={k} onClick={() => setPick(k)}>{m}</button>)}
+      </div>
+    </div>
+  );
+}
+
+/* the Mirror's own instrument beneath the words — cards, a timeline or a comparison, drawn by the one shared vessel */
+function Instruments({ raw, scope }: { raw: string; scope: string }) {
+  const specs = useMemo(() => extractVessel(raw).specs, [raw]);
+  if (!specs.length) return null;
+  return (
+    <div className="mfx-instruments" data-testid="mf-instruments">
+      <VesselRenderer specs={specs} storageScope={scope} idPrefix="mf" />
+    </div>
+  );
+}
+
 /* ---------------------------------- the stations ---------------------------------- */
 
 function IntentionStation({ turns, held, setHeld, onNext, onCarry, busy }: { turns: { turn: RoomTurn; i: number }[]; held: number; setHeld: (n: number) => void; onNext: (s: Station) => void; onCarry: (t: RoomTurn) => void; busy: boolean }) {
@@ -139,18 +303,13 @@ function IntentionStation({ turns, held, setHeld, onNext, onCarry, busy }: { tur
         <p className="mf-err" role="alert">{cur.turn.a}</p>
       ) : (
         <>
+          <SealArt />
           <blockquote className="mf-seal" data-testid="mf-statement">
             <span aria-hidden="true" className="mf-seal__mark">✦</span>
-            {statement}
+            <Streamed id={`int:${cur.i}:s`} text={statement} />
           </blockquote>
-          {rest.length > 0 && (
-            <div className="mf-sharpen">
-              <p className="mf-label">{t("To sharpen it")}</p>
-              {rest.map((p, k) => (
-                <p key={k} className="mf-prose">{p}</p>
-              ))}
-            </div>
-          )}
+          {rest.length > 0 && <ClarityCheck key={cur.i} questions={rest} scope={`int:${cur.i}`} />}
+          <Instruments raw={cur.turn.a} scope={`mf-int-${cur.i}`} />
           <div className="mf-actions">
             <button type="button" className="rm-pill" data-testid="mf-next-branches" disabled={busy} onClick={() => onNext("branches")}>
               <GitBranch className="h-4 w-4" aria-hidden="true" />
@@ -160,7 +319,7 @@ function IntentionStation({ turns, held, setHeld, onNext, onCarry, busy }: { tur
               <ListChecks className="h-4 w-4" aria-hidden="true" />
               {t("Make it a plan")}
             </button>
-            <ListenButton text={cur.turn.a} cacheKey={`mf-int-${cur.i}`} profile={voiceProfile("manifest")} className="mf-listen" />
+            <ListenButton text={wordsOf(cur.turn.a)} cacheKey={`mf-int-${cur.i}`} profile={voiceProfile("manifest")} className="mf-listen" />
             <button type="button" className="rm-pill" data-testid="mf-carry" onClick={() => onCarry(cur.turn)}>
               <Send className="h-4 w-4" aria-hidden="true" />
               {t("Carry to the hall")}
@@ -174,8 +333,15 @@ function IntentionStation({ turns, held, setHeld, onNext, onCarry, busy }: { tur
 
 function BranchesStation({ turn, onPick }: { turn: RoomTurn | undefined; onPick: (q: string) => void }) {
   const t = useT();
+  const [rate, setRate] = useState<number[]>([]);
+  const [focus, setFocus] = useState<number | null>(null);
   if (!turn) return null;
   const paras = paragraphs(turn.a);
+  const split = paras.map((p) => {
+    const m = /^(.{2,70}?)[:—–\-.]\s+([\s\S]+)$/.exec(p);
+    const name = m ? m[1].replace(/^\s*(?:path|option)?\s*\d*[.):]?\s*/i, "").replace(/\*+/g, "") || t("A path") : t("A path");
+    return { name, body: m ? m[2] : p };
+  });
   return (
     <div className="mf-station" data-testid="mf-branches">
       <p className="mf-said">{turn.q}</p>
@@ -184,23 +350,35 @@ function BranchesStation({ turn, onPick }: { turn: RoomTurn | undefined; onPick:
       ) : turn.failed ? (
         <p className="mf-err" role="alert">{turn.a}</p>
       ) : (
-        <ol className="mf-fork" data-testid="mf-fork">
-          {paras.map((p, k) => {
-            const m = /^(.{2,70}?)[:—–\-.]\s+([\s\S]+)$/.exec(p);
-            const name = m ? m[1].replace(/^\s*(?:path|option)?\s*\d*[.):]?\s*/i, "").replace(/\*+/g, "") || t("A path") : t("A path");
-            const body = m ? m[2] : p;
-            return (
-              <li key={k} className="mf-branch" data-side={k % 2 ? "r" : "l"} data-testid="mf-branch">
+        <>
+          <ForkArt names={split.map((x) => x.name)} active={focus} onPick={(i) => { setFocus(i); document.getElementById(`mf-b-${i}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }} />
+          <ol className="mf-fork" data-testid="mf-fork">
+            {split.map(({ name, body }, k) => (
+              <li key={k} id={`mf-b-${k}`} className="mf-branch" data-side={k % 2 ? "r" : "l"} data-focus={focus === k ? "true" : undefined} data-testid="mf-branch">
                 <h4 className="mf-branch__name">{name}</h4>
-                <p className="mf-prose">{body}</p>
+                <p className="mf-prose"><Streamed id={`br:${turn.q.length}:${turn.a.length}:${k}`} text={body} /></p>
+                <div className="mfx-rate" role="radiogroup" aria-label={t("How well does this path fit you?")}>
+                  <span className="mf-label">{t("Fit")}</span>
+                  {[1, 2, 3, 4, 5].map((v) => (
+                    <button key={v} type="button" role="radio" aria-checked={rate[k] === v} className="mfx-dot" data-on={(rate[k] ?? 0) >= v ? "true" : undefined} aria-label={String(v)} onClick={() => setRate((p) => { const n = p.slice(); while (n.length < split.length) n.push(0); n[k] = v; return n; })} />
+                  ))}
+                </div>
                 <button type="button" className="rm-pill" onClick={() => onPick(`${name}: ${body}`.slice(0, 280))}>
                   <ListChecks className="h-4 w-4" aria-hidden="true" />
                   {t("Plan this path")}
                 </button>
               </li>
-            );
-          })}
-        </ol>
+            ))}
+          </ol>
+          {rate.some((v) => v > 0) && (
+            <div className="mfx-bars" data-testid="mf-bars" aria-label={t("How the paths fit you")}>
+              {split.map(({ name }, k) => (
+                <div key={k} className="mfx-bar"><span>{name.length > 18 ? name.slice(0, 17) + "…" : name}</span><i style={{ width: `${((rate[k] ?? 0) / 5) * 100}%` }} /></div>
+              ))}
+            </div>
+          )}
+          <Instruments raw={turn.a} scope={`mf-br-${turn.q.length}`} />
+        </>
       )}
     </div>
   );
@@ -225,6 +403,7 @@ function PlanStation({ turn, keyId, done, toggle, onCarry }: { turn: RoomTurn | 
             <span className="mf-progress__ring" style={{ ["--p" as string]: `${steps.length ? (ticked / steps.length) * 100 : 0}%` }} aria-hidden="true" />
             {t("{done} of {total} steps taken", { done: ticked, total: steps.length })}
           </p>
+          <PathArt count={steps.length} ticked={steps.map((_, i) => Boolean(row[i]))} />
           <ul className="mf-steps">
             {steps.map((s, i) => (
               <li key={i}>
@@ -235,8 +414,9 @@ function PlanStation({ turn, keyId, done, toggle, onCarry }: { turn: RoomTurn | 
               </li>
             ))}
           </ul>
+          <Instruments raw={turn.a} scope={`mf-plan-${keyId}`} />
           <div className="mf-actions">
-            <ListenButton text={turn.a} cacheKey={`mf-plan-${keyId}`} profile={voiceProfile("manifest")} className="mf-listen" />
+            <ListenButton text={wordsOf(turn.a)} cacheKey={`mf-plan-${keyId}`} profile={voiceProfile("manifest")} className="mf-listen" />
             <button type="button" className="rm-pill" onClick={() => onCarry(turn)}>
               <Send className="h-4 w-4" aria-hidden="true" />
               {t("Carry to the hall")}
@@ -262,9 +442,20 @@ function ReflectStation({ turns }: { turns: { turn: RoomTurn; i: number }[] }) {
         ) : cur.turn.failed ? (
           <p className="mf-err" role="alert">{cur.turn.a}</p>
         ) : (
-          paragraphs(cur.turn.a).map((p, k) => (
-            <p key={k} className="mf-prose mf-prose--ruled">{p}</p>
-          ))
+          <>
+            <MoodDial />
+            {paragraphs(cur.turn.a).map((p, k) =>
+              /\?\s*$/.test(p) ? (
+                <div key={k} className="mfx-ask">
+                  <p className="mf-prose mf-prose--ruled"><Streamed id={`rf:${cur.i}:${cur.turn.a.length}:${k}`} text={p} /></p>
+                  <textarea className="mfx-note" rows={2} placeholder={t("Your own words — kept only here")} aria-label={t("Your own words")} />
+                </div>
+              ) : (
+                <p key={k} className="mf-prose mf-prose--ruled"><Streamed id={`rf:${cur.i}:${cur.turn.a.length}:${k}`} text={p} /></p>
+              ),
+            )}
+            <Instruments raw={cur.turn.a} scope={`mf-rf-${cur.i}`} />
+          </>
         )}
       </div>
       {earlier.length > 0 && (
@@ -291,7 +482,7 @@ export function ManifestCompass() {
   const config = useMemo<SimpleRoomConfig>(
     () => ({
       ...MANIFEST_CONFIG,
-      ask: (q, thread, language, image) => MANIFEST_CONFIG.ask(FRAME[stationRef.current](q), thread, language, image),
+      ask: (q, thread, language, image) => MANIFEST_CONFIG.ask(FRAME[stationRef.current](q) + ASK_INSTRUMENT[stationRef.current], thread, language, image),
     }),
     []
   );
