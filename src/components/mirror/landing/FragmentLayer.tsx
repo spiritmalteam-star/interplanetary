@@ -1,6 +1,6 @@
 "use client";
 
-import { AetherMixDock } from "../music/AetherMix";
+import { WORKSPACES, WORKSPACE_ORDER } from "@/lib/mirror/workspaces";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Compass, FileText, Gem, Info, Landmark, UserRound, Users } from "lucide-react";
 import { bootSound, glassBack, glassClick, glassHover, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
@@ -31,6 +31,8 @@ import { CrystalWorld } from "../world/CrystalWorld";
 import { WorldHands } from "../world/WorldHands";
 import { SystemRoom } from "../SimpleMirrorRoom";
 import { HouseIndex, HOUSE_PAGES } from "./HouseIndex";
+/* the dock rides in its own chunk — the first paint never carries the music room's code */
+const AetherMixDock = dynamic(() => import("../music/AetherMix").then((m) => m.AetherMixDock), { ssr: false });
 const ReflectChamber = dynamic(() => import("../world/ReflectChamber"), { ssr: false });
 const MercuryField = dynamic(() => import("../world/MercuryField").then((m) => m.MercuryField), { ssr: false });
 const CrystalWorldHost = dynamic(() => import("../world/CrystalWorldHost"), { ssr: false });
@@ -157,6 +159,39 @@ export default function FragmentLayer({
     const id = window.setTimeout(() => setCurtain(null), 360);
     return () => window.clearTimeout(id);
   }, [curtain]);
+
+  /* THE WARM HALLS: while the visitor looks at the mosaic, the rooms' code crosses quietly one by one in idle moments, so the first touch opens a room that is
+     already here (never on a saving or slow line, never while the page is busy). */
+  useEffect(() => {
+    if (!open || typeof window === "undefined") return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "")) return;
+    const jobs: Array<() => Promise<unknown>> = [
+      () => import("../world/CrystalWorldHost"),
+      () => import("../world/ReflectChamber"),
+      () => import("../living/ToolWorkspace"),
+      ...WORKSPACE_ORDER.map((id) => () => WORKSPACES[id].loader()),
+    ];
+    let cancelled = false;
+    let handle = 0;
+    const idle = (fn: () => void) => {
+      const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+      handle = w.requestIdleCallback ? w.requestIdleCallback(fn, { timeout: 1500 }) : window.setTimeout(fn, 250);
+    };
+    const next = () => {
+      if (cancelled) return;
+      const job = jobs.shift();
+      if (!job) return;
+      job().catch(() => undefined).finally(() => idle(next));
+    };
+    idle(next);
+    return () => {
+      cancelled = true;
+      const w = window as Window & { cancelIdleCallback?: (h: number) => void };
+      if (w.cancelIdleCallback) w.cancelIdleCallback(handle);
+      window.clearTimeout(handle);
+    };
+  }, [open]);
 
   const back = useCallback(() => {
     const m = useMirror.getState();
