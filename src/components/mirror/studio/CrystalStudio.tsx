@@ -229,9 +229,11 @@ export default function CrystalStudio({
           <div className="cw-scene" aria-hidden="true" />
           <MercuryField variant="scene" className="cw-mercury" />
           <div className="ae-rim" aria-hidden="true" />
-          <header className="ae-head">
-            <h2>{t(k.name)}</h2>
-          </header>
+          {tools.length === 0 && (
+            <header className="ae-head">
+              <h2>{t(k.name)}</h2>
+            </header>
+          )}
           {tools.length > 0 && (
             <nav className="kf-rail" aria-label={t(k.name)} data-testid="kf-rail">
               {items.map((it) => {

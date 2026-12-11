@@ -9471,3 +9471,21 @@ textarea.cx-field {
 .am-icon { background: rgb(255 255 255 / .16); border-color: rgb(255 240 210 / .55); color: #fff; }
 .am-input textarea, .am-input textarea:focus, .am-compose textarea { background: transparent !important; box-shadow: none !important; border: 0 !important; color: #fff; caret-color: #ffe2a8; }
 .am-input { background: linear-gradient(180deg, rgb(255 255 255 / .2), rgb(150 110 225 / .3)); }
+
+/* ---- THE TOP BAR: the tools stand small between Back and Configuration (no title row), so the conversation owns the frame ---- */
+.kf-rail { top: 12px; left: 78px; right: 78px; height: 36px; gap: 6px; }
+.kf-stage { inset: 60px 22px 22px; }
+.kf-btn { min-height: 30px; min-width: 0; padding: 0 12px; font-size: 12px; letter-spacing: .03em; border-color: rgb(255 232 190 / .6);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cs-accent, #c9a8ff) 30%, rgb(255 255 255 / .16)), color-mix(in srgb, var(--cs-accent, #c9a8ff) 34%, rgb(30 20 70 / .4)));
+  box-shadow: inset 0 0 10px rgb(255 240 210 / .2), 0 2px 10px rgb(20 10 50 / .35); }
+.kf-btn[aria-pressed="true"] { border-color: rgb(255 248 226 / .95); box-shadow: 0 0 14px color-mix(in srgb, var(--cs-accent, #c9a8ff) 70%, transparent), inset 0 0 12px rgb(255 240 210 / .3); }
+@media (max-width: 520px) { .kf-rail { top: 11px; left: 64px; right: 64px; } .kf-stage { inset: 56px 14px 14px; } .kf-frame:not(:has(.kf-rail)) .kf-stage { top: 54px; } }
+@media (min-width: 1600px) { .kf-rail { top: 14px; left: 86px; right: 86px; } .kf-stage { inset: 64px 30px 30px; } }
+
+/* ---- THE TURNS: a mark above its words (never a column beside them) and a soft, slightly transparent backing so every transmission reads ---- */
+.scope-voice [data-room-turn] > div:has(> .sv-mark-a) { flex-direction: column; align-items: stretch; gap: 4px; }
+.scope-voice .sv-mark { flex: none; }
+.scope-voice [data-room-turn] .sv-answer, .scope-voice .canopy-answer, .scope-voice [data-room-turn] .mirror-fused, .kf-room .canopy-answer {
+  background: linear-gradient(180deg, rgb(18 12 44 / .5), rgb(18 12 44 / .38)); border-radius: 16px; padding: 10px 14px; border: 1px solid rgb(255 232 190 / .16);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); text-shadow: 0 1px 3px rgb(8 4 24 / .6); }
+.mq-turn p { background: rgb(18 12 44 / .42); border-radius: 14px; padding: 8px 12px; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
