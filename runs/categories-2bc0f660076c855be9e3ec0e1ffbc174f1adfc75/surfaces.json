@@ -1,0 +1,1804 @@
+{
+ "checks": [
+  {
+   "name": "[280x653] home: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 280, 'w': 280}"
+  },
+  {
+   "name": "[280x653] home: no old compass / Close / Expand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[280x653] home: Configuration jewel is reachable",
+   "ok": true,
+   "detail": "{'x': 223, 'y': 9, 'w': 48, 'h': 46, 'vw': 280, 'vh': 653}"
+  },
+  {
+   "name": "[280x653] home: the Configuration tray stays inside the viewport",
+   "ok": true,
+   "detail": "{'x': 7, 'y': 73, 'w': 264, 'h': 563, 'vw': 280, 'vh': 653}"
+  },
+  {
+   "name": "[280x653] home: Configuration carries home-profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[280x653] home: Configuration carries home-gathering",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[280x653] home: Configuration carries house-system",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[280x653] home: Configuration carries home-about",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[280x653] passage: one full-viewport stage",
+   "ok": true,
+   "detail": "{'x': 0, 'y': 0, 'w': 280, 'h': 653, 'vw': 280, 'vh': 653}"
+  },
+  {
+   "name": "[280x653] passage: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 280, 'w': 280}"
+  },
+  {
+   "name": "[280x653] passage: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 8, 'w': 62, 'h': 56, 'vw': 280, 'vh': 653}"
+  },
+  {
+   "name": "[280x653] passage: the email field is reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[280x653] passage: the email field is 16px+ and inside",
+   "ok": true,
+   "detail": "{'x': 70, 'y': 348.140625, 'w': 164, 'h': 24.796875, 'vw': 280, 'vh': 653}"
+  },
+  {
+   "name": "[280x653] passage verify: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 280, 'w': 280}"
+  },
+  {
+   "name": "[280x653] passage recovery: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 280, 'w': 280}"
+  },
+  {
+   "name": "[280x653] profile: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 280, 'w': 280}"
+  },
+  {
+   "name": "[280x653] profile: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 16, 'y': 16, 'w': 48, 'h': 46, 'vw': 280, 'vh': 653}"
+  },
+  {
+   "name": "[280x653] profile Creations: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 280, 'w': 280}"
+  },
+  {
+   "name": "[280x653] profile Library: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 280, 'w': 280}"
+  },
+  {
+   "name": "[280x653] profile Ongoing work: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 280, 'w': 280}"
+  },
+  {
+   "name": "[280x653] profile Settings: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 280, 'w': 280}"
+  },
+  {
+   "name": "[280x653] profile Help: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 280, 'w': 280}"
+  },
+  {
+   "name": "[280x653] profile Privacy: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 280, 'w': 280}"
+  },
+  {
+   "name": "[280x653] profile About: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 280, 'w': 280}"
+  },
+  {
+   "name": "[280x653] aether: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 280, 'w': 280}"
+  },
+  {
+   "name": "[280x653] aether: Compose is reachable",
+   "ok": false,
+   "detail": "None"
+  },
+  {
+   "name": "[280x653] aether: the price is shown before composing",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "name": "[280x653] settings: Appearance is a select, >=44px",
+   "ok": true,
+   "detail": "{'x': 31, 'y': 280.796875, 'w': 218, 'h': 48, 'vw': 280, 'vh': 653}"
+  },
+  {
+   "name": "[280x653] settings: Appearance is a native select",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[280x653] surfaces",
+   "ok": false,
+   "detail": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-mirror-core\\\"]\")\n    - locator resolved to <button type=\"button\" aria-label=\"M.E.\" data-testid=\"fragment-mirror-core\" class=\"mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n  "
+  },
+  {
+   "name": "[320x568] home: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 320, 'w': 320}"
+  },
+  {
+   "name": "[320x568] home: no old compass / Close / Expand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320x568] home: Configuration jewel is reachable",
+   "ok": true,
+   "detail": "{'x': 263, 'y': 9, 'w': 48, 'h': 46, 'vw': 320, 'vh': 568}"
+  },
+  {
+   "name": "[320x568] home: the Configuration tray stays inside the viewport",
+   "ok": true,
+   "detail": "{'x': 15, 'y': 73, 'w': 296, 'h': 478, 'vw': 320, 'vh': 568}"
+  },
+  {
+   "name": "[320x568] home: Configuration carries home-profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320x568] home: Configuration carries home-gathering",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320x568] home: Configuration carries house-system",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320x568] home: Configuration carries home-about",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320x568] passage: one full-viewport stage",
+   "ok": true,
+   "detail": "{'x': 0, 'y': 0, 'w': 320, 'h': 568, 'vw': 320, 'vh': 568}"
+  },
+  {
+   "name": "[320x568] passage: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 320, 'w': 320}"
+  },
+  {
+   "name": "[320x568] passage: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 8, 'w': 62, 'h': 56, 'vw': 320, 'vh': 568}"
+  },
+  {
+   "name": "[320x568] passage: the email field is reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320x568] passage: the email field is 16px+ and inside",
+   "ok": true,
+   "detail": "{'x': 70, 'y': 324.890625, 'w': 204, 'h': 24.796875, 'vw': 320, 'vh': 568}"
+  },
+  {
+   "name": "[320x568] passage verify: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 320, 'w': 320}"
+  },
+  {
+   "name": "[320x568] passage recovery: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 320, 'w': 320}"
+  },
+  {
+   "name": "[320x568] profile: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 320, 'w': 320}"
+  },
+  {
+   "name": "[320x568] profile: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 16, 'y': 16, 'w': 48, 'h': 46, 'vw': 320, 'vh': 568}"
+  },
+  {
+   "name": "[320x568] profile Creations: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 320, 'w': 320}"
+  },
+  {
+   "name": "[320x568] profile Library: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 320, 'w': 320}"
+  },
+  {
+   "name": "[320x568] profile Ongoing work: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 320, 'w': 320}"
+  },
+  {
+   "name": "[320x568] profile Settings: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 320, 'w': 320}"
+  },
+  {
+   "name": "[320x568] profile Help: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 320, 'w': 320}"
+  },
+  {
+   "name": "[320x568] profile Privacy: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 320, 'w': 320}"
+  },
+  {
+   "name": "[320x568] profile About: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 320, 'w': 320}"
+  },
+  {
+   "name": "[320x568] aether: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 320, 'w': 320}"
+  },
+  {
+   "name": "[320x568] aether: Compose is reachable",
+   "ok": false,
+   "detail": "None"
+  },
+  {
+   "name": "[320x568] aether: the price is shown before composing",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "name": "[320x568] settings: Appearance is a select, >=44px",
+   "ok": true,
+   "detail": "{'x': 31, 'y': 280.796875, 'w': 258, 'h': 48, 'vw': 320, 'vh': 568}"
+  },
+  {
+   "name": "[320x568] settings: Appearance is a native select",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[320x568] surfaces",
+   "ok": false,
+   "detail": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-mirror-core\\\"]\")\n    - locator resolved to <button type=\"button\" aria-label=\"M.E.\" data-testid=\"fragment-mirror-core\" class=\"mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n  "
+  },
+  {
+   "name": "[360x800] home: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 360, 'w': 360}"
+  },
+  {
+   "name": "[360x800] home: no old compass / Close / Expand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[360x800] home: Configuration jewel is reachable",
+   "ok": true,
+   "detail": "{'x': 303, 'y': 9, 'w': 48, 'h': 46, 'vw': 360, 'vh': 800}"
+  },
+  {
+   "name": "[360x800] home: the Configuration tray stays inside the viewport",
+   "ok": true,
+   "detail": "{'x': 55, 'y': 73, 'w': 296, 'h': 710, 'vw': 360, 'vh': 800}"
+  },
+  {
+   "name": "[360x800] home: Configuration carries home-profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[360x800] home: Configuration carries home-gathering",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[360x800] home: Configuration carries house-system",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[360x800] home: Configuration carries home-about",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[360x800] passage: one full-viewport stage",
+   "ok": true,
+   "detail": "{'x': 0, 'y': 0, 'w': 360, 'h': 800, 'vw': 360, 'vh': 800}"
+  },
+  {
+   "name": "[360x800] passage: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 360, 'w': 360}"
+  },
+  {
+   "name": "[360x800] passage: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 8, 'w': 62, 'h': 56, 'vw': 360, 'vh': 800}"
+  },
+  {
+   "name": "[360x800] passage: the email field is reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[360x800] passage: the email field is 16px+ and inside",
+   "ok": true,
+   "detail": "{'x': 76, 'y': 370.59375, 'w': 232, 'h': 24.796875, 'vw': 360, 'vh': 800}"
+  },
+  {
+   "name": "[360x800] passage verify: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 360, 'w': 360}"
+  },
+  {
+   "name": "[360x800] passage recovery: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 360, 'w': 360}"
+  },
+  {
+   "name": "[360x800] profile: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 360, 'w': 360}"
+  },
+  {
+   "name": "[360x800] profile: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 16, 'y': 16, 'w': 48, 'h': 46, 'vw': 360, 'vh': 800}"
+  },
+  {
+   "name": "[360x800] profile Creations: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 360, 'w': 360}"
+  },
+  {
+   "name": "[360x800] profile Library: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 360, 'w': 360}"
+  },
+  {
+   "name": "[360x800] profile Ongoing work: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 360, 'w': 360}"
+  },
+  {
+   "name": "[360x800] profile Settings: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 360, 'w': 360}"
+  },
+  {
+   "name": "[360x800] profile Help: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 360, 'w': 360}"
+  },
+  {
+   "name": "[360x800] profile Privacy: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 360, 'w': 360}"
+  },
+  {
+   "name": "[360x800] profile About: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 360, 'w': 360}"
+  },
+  {
+   "name": "[360x800] aether: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 360, 'w': 360}"
+  },
+  {
+   "name": "[360x800] aether: Compose is reachable",
+   "ok": false,
+   "detail": "None"
+  },
+  {
+   "name": "[360x800] aether: the price is shown before composing",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "name": "[360x800] settings: Appearance is a select, >=44px",
+   "ok": true,
+   "detail": "{'x': 31, 'y': 280.796875, 'w': 298, 'h': 48, 'vw': 360, 'vh': 800}"
+  },
+  {
+   "name": "[360x800] settings: Appearance is a native select",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[360x800] surfaces",
+   "ok": false,
+   "detail": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-mirror-core\\\"]\")\n    - locator resolved to <button type=\"button\" aria-label=\"M.E.\" data-testid=\"fragment-mirror-core\" class=\"mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n  "
+  },
+  {
+   "name": "[390x844] home: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 390, 'w': 390}"
+  },
+  {
+   "name": "[390x844] home: no old compass / Close / Expand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390x844] home: Configuration jewel is reachable",
+   "ok": true,
+   "detail": "{'x': 333, 'y': 9, 'w': 48, 'h': 46, 'vw': 390, 'vh': 844}"
+  },
+  {
+   "name": "[390x844] home: the Configuration tray stays inside the viewport",
+   "ok": true,
+   "detail": "{'x': 85, 'y': 73, 'w': 296, 'h': 754, 'vw': 390, 'vh': 844}"
+  },
+  {
+   "name": "[390x844] home: Configuration carries home-profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390x844] home: Configuration carries home-gathering",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390x844] home: Configuration carries house-system",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390x844] home: Configuration carries home-about",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390x844] passage: one full-viewport stage",
+   "ok": true,
+   "detail": "{'x': 0, 'y': 0, 'w': 390, 'h': 844, 'vw': 390, 'vh': 844}"
+  },
+  {
+   "name": "[390x844] passage: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 390, 'w': 390}"
+  },
+  {
+   "name": "[390x844] passage: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 8, 'w': 62, 'h': 56, 'vw': 390, 'vh': 844}"
+  },
+  {
+   "name": "[390x844] passage: the email field is reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390x844] passage: the email field is 16px+ and inside",
+   "ok": true,
+   "detail": "{'x': 76, 'y': 392.59375, 'w': 262, 'h': 24.796875, 'vw': 390, 'vh': 844}"
+  },
+  {
+   "name": "[390x844] passage verify: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 390, 'w': 390}"
+  },
+  {
+   "name": "[390x844] passage recovery: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 390, 'w': 390}"
+  },
+  {
+   "name": "[390x844] profile: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 390, 'w': 390}"
+  },
+  {
+   "name": "[390x844] profile: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 16, 'y': 16, 'w': 48, 'h': 46, 'vw': 390, 'vh': 844}"
+  },
+  {
+   "name": "[390x844] profile Creations: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 390, 'w': 390}"
+  },
+  {
+   "name": "[390x844] profile Library: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 390, 'w': 390}"
+  },
+  {
+   "name": "[390x844] profile Ongoing work: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 390, 'w': 390}"
+  },
+  {
+   "name": "[390x844] profile Settings: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 390, 'w': 390}"
+  },
+  {
+   "name": "[390x844] profile Help: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 390, 'w': 390}"
+  },
+  {
+   "name": "[390x844] profile Privacy: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 390, 'w': 390}"
+  },
+  {
+   "name": "[390x844] profile About: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 390, 'w': 390}"
+  },
+  {
+   "name": "[390x844] aether: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 390, 'w': 390}"
+  },
+  {
+   "name": "[390x844] aether: Compose is reachable",
+   "ok": false,
+   "detail": "None"
+  },
+  {
+   "name": "[390x844] aether: the price is shown before composing",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "name": "[390x844] settings: Appearance is a select, >=44px",
+   "ok": true,
+   "detail": "{'x': 31, 'y': 280.796875, 'w': 328, 'h': 48, 'vw': 390, 'vh': 844}"
+  },
+  {
+   "name": "[390x844] settings: Appearance is a native select",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390x844] surfaces",
+   "ok": false,
+   "detail": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-mirror-core\\\"]\")\n    - locator resolved to <button type=\"button\" aria-label=\"M.E.\" data-testid=\"fragment-mirror-core\" class=\"mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n  "
+  },
+  {
+   "name": "[430x932] home: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 430, 'w': 430}"
+  },
+  {
+   "name": "[430x932] home: no old compass / Close / Expand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[430x932] home: Configuration jewel is reachable",
+   "ok": true,
+   "detail": "{'x': 365, 'y': 9, 'w': 56, 'h': 52, 'vw': 430, 'vh': 932}"
+  },
+  {
+   "name": "[430x932] home: the Configuration tray stays inside the viewport",
+   "ok": true,
+   "detail": "{'x': 125, 'y': 79, 'w': 296, 'h': 842, 'vw': 430, 'vh': 932}"
+  },
+  {
+   "name": "[430x932] home: Configuration carries home-profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[430x932] home: Configuration carries home-gathering",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[430x932] home: Configuration carries house-system",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[430x932] home: Configuration carries home-about",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[430x932] passage: one full-viewport stage",
+   "ok": true,
+   "detail": "{'x': 0, 'y': 0, 'w': 430, 'h': 932, 'vw': 430, 'vh': 932}"
+  },
+  {
+   "name": "[430x932] passage: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 430, 'w': 430}"
+  },
+  {
+   "name": "[430x932] passage: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 8, 'w': 62, 'h': 56, 'vw': 430, 'vh': 932}"
+  },
+  {
+   "name": "[430x932] passage: the email field is reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[430x932] passage: the email field is 16px+ and inside",
+   "ok": true,
+   "detail": "{'x': 76, 'y': 436.59375, 'w': 302, 'h': 24.796875, 'vw': 430, 'vh': 932}"
+  },
+  {
+   "name": "[430x932] passage verify: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 430, 'w': 430}"
+  },
+  {
+   "name": "[430x932] passage recovery: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 430, 'w': 430}"
+  },
+  {
+   "name": "[430x932] profile: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 430, 'w': 430}"
+  },
+  {
+   "name": "[430x932] profile: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 16, 'y': 16, 'w': 56, 'h': 52, 'vw': 430, 'vh': 932}"
+  },
+  {
+   "name": "[430x932] profile Creations: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 430, 'w': 430}"
+  },
+  {
+   "name": "[430x932] profile Library: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 430, 'w': 430}"
+  },
+  {
+   "name": "[430x932] profile Ongoing work: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 430, 'w': 430}"
+  },
+  {
+   "name": "[430x932] profile Settings: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 430, 'w': 430}"
+  },
+  {
+   "name": "[430x932] profile Help: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 430, 'w': 430}"
+  },
+  {
+   "name": "[430x932] profile Privacy: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 430, 'w': 430}"
+  },
+  {
+   "name": "[430x932] profile About: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 430, 'w': 430}"
+  },
+  {
+   "name": "[430x932] aether: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 430, 'w': 430}"
+  },
+  {
+   "name": "[430x932] aether: Compose is reachable",
+   "ok": false,
+   "detail": "None"
+  },
+  {
+   "name": "[430x932] aether: the price is shown before composing",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "name": "[430x932] settings: Appearance is a select, >=44px",
+   "ok": true,
+   "detail": "{'x': 31, 'y': 286.796875, 'w': 368, 'h': 48, 'vw': 430, 'vh': 932}"
+  },
+  {
+   "name": "[430x932] settings: Appearance is a native select",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[430x932] surfaces",
+   "ok": false,
+   "detail": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-mirror-core\\\"]\")\n    - locator resolved to <button type=\"button\" aria-label=\"M.E.\" data-testid=\"fragment-mirror-core\" class=\"mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n  "
+  },
+  {
+   "name": "[844x390] home: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 844, 'w': 844}"
+  },
+  {
+   "name": "[844x390] home: no old compass / Close / Expand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[844x390] home: Configuration jewel is reachable",
+   "ok": true,
+   "detail": "{'x': 779, 'y': 9, 'w': 56, 'h': 52, 'vw': 844, 'vh': 390}"
+  },
+  {
+   "name": "[844x390] home: the Configuration tray stays inside the viewport",
+   "ok": true,
+   "detail": "{'x': 539, 'y': 79, 'w': 296, 'h': 300, 'vw': 844, 'vh': 390}"
+  },
+  {
+   "name": "[844x390] home: Configuration carries home-profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[844x390] home: Configuration carries home-gathering",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[844x390] home: Configuration carries house-system",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[844x390] home: Configuration carries home-about",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[844x390] passage: one full-viewport stage",
+   "ok": true,
+   "detail": "{'x': 0, 'y': 0, 'w': 844, 'h': 390, 'vw': 844, 'vh': 390}"
+  },
+  {
+   "name": "[844x390] passage: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 844, 'w': 844}"
+  },
+  {
+   "name": "[844x390] passage: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 8, 'w': 52, 'h': 46, 'vw': 844, 'vh': 390}"
+  },
+  {
+   "name": "[844x390] passage: the email field is reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[844x390] passage: the email field is 16px+ and inside",
+   "ok": true,
+   "detail": "{'x': 248, 'y': 302.890625, 'w': 372, 'h': 24.796875, 'vw': 844, 'vh': 390}"
+  },
+  {
+   "name": "[844x390] passage verify: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 844, 'w': 844}"
+  },
+  {
+   "name": "[844x390] passage recovery: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 844, 'w': 844}"
+  },
+  {
+   "name": "[844x390] profile: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 844, 'w': 844}"
+  },
+  {
+   "name": "[844x390] profile: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 24, 'y': 20, 'w': 56, 'h': 52, 'vw': 844, 'vh': 390}"
+  },
+  {
+   "name": "[844x390] profile Creations: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 844, 'w': 844}"
+  },
+  {
+   "name": "[844x390] profile Library: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 844, 'w': 844}"
+  },
+  {
+   "name": "[844x390] profile Ongoing work: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 844, 'w': 844}"
+  },
+  {
+   "name": "[844x390] profile Settings: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 844, 'w': 844}"
+  },
+  {
+   "name": "[844x390] profile Help: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 844, 'w': 844}"
+  },
+  {
+   "name": "[844x390] profile Privacy: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 844, 'w': 844}"
+  },
+  {
+   "name": "[844x390] profile About: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 844, 'w': 844}"
+  },
+  {
+   "name": "[844x390] aether: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 844, 'w': 844}"
+  },
+  {
+   "name": "[844x390] aether: Compose is reachable",
+   "ok": false,
+   "detail": "None"
+  },
+  {
+   "name": "[844x390] aether: the price is shown before composing",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "name": "[844x390] settings: Appearance is a select, >=44px",
+   "ok": true,
+   "detail": "{'x': 545.59375, 'y': 231.640625, 'w': 260, 'h': 48, 'vw': 844, 'vh': 390}"
+  },
+  {
+   "name": "[844x390] settings: Appearance is a native select",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[844x390] surfaces",
+   "ok": false,
+   "detail": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-mirror-core\\\"]\")\n    - locator resolved to <button type=\"button\" aria-label=\"M.E.\" data-testid=\"fragment-mirror-core\" class=\"mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n  "
+  },
+  {
+   "name": "[768x1024] home: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 768, 'w': 768}"
+  },
+  {
+   "name": "[768x1024] home: no old compass / Close / Expand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[768x1024] home: Configuration jewel is reachable",
+   "ok": true,
+   "detail": "{'x': 703, 'y': 9, 'w': 56, 'h': 52, 'vw': 768, 'vh': 1024}"
+  },
+  {
+   "name": "[768x1024] home: the Configuration tray stays inside the viewport",
+   "ok": true,
+   "detail": "{'x': 463, 'y': 79, 'w': 296, 'h': 934, 'vw': 768, 'vh': 1024}"
+  },
+  {
+   "name": "[768x1024] home: Configuration carries home-profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[768x1024] home: Configuration carries home-gathering",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[768x1024] home: Configuration carries house-system",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[768x1024] home: Configuration carries home-about",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[768x1024] passage: one full-viewport stage",
+   "ok": true,
+   "detail": "{'x': 0, 'y': 0, 'w': 768, 'h': 1024, 'vw': 768, 'vh': 1024}"
+  },
+  {
+   "name": "[768x1024] passage: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 768, 'w': 768}"
+  },
+  {
+   "name": "[768x1024] passage: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 8, 'w': 62, 'h': 56, 'vw': 768, 'vh': 1024}"
+  },
+  {
+   "name": "[768x1024] passage: the email field is reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[768x1024] passage: the email field is 16px+ and inside",
+   "ok": true,
+   "detail": "{'x': 210, 'y': 482.59375, 'w': 372, 'h': 24.796875, 'vw': 768, 'vh': 1024}"
+  },
+  {
+   "name": "[768x1024] passage verify: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 768, 'w': 768}"
+  },
+  {
+   "name": "[768x1024] passage recovery: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 768, 'w': 768}"
+  },
+  {
+   "name": "[768x1024] profile: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 768, 'w': 768}"
+  },
+  {
+   "name": "[768x1024] profile: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 24, 'y': 20, 'w': 56, 'h': 52, 'vw': 768, 'vh': 1024}"
+  },
+  {
+   "name": "[768x1024] profile Creations: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 768, 'w': 768}"
+  },
+  {
+   "name": "[768x1024] profile Library: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 768, 'w': 768}"
+  },
+  {
+   "name": "[768x1024] profile Ongoing work: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 768, 'w': 768}"
+  },
+  {
+   "name": "[768x1024] profile Settings: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 768, 'w': 768}"
+  },
+  {
+   "name": "[768x1024] profile Help: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 768, 'w': 768}"
+  },
+  {
+   "name": "[768x1024] profile Privacy: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 768, 'w': 768}"
+  },
+  {
+   "name": "[768x1024] profile About: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 768, 'w': 768}"
+  },
+  {
+   "name": "[768x1024] aether: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 768, 'w': 768}"
+  },
+  {
+   "name": "[768x1024] aether: Compose is reachable",
+   "ok": false,
+   "detail": "None"
+  },
+  {
+   "name": "[768x1024] aether: the price is shown before composing",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "name": "[768x1024] settings: Appearance is a select, >=44px",
+   "ok": true,
+   "detail": "{'x': 510.625, 'y': 231.640625, 'w': 260, 'h': 48, 'vw': 768, 'vh': 1024}"
+  },
+  {
+   "name": "[768x1024] settings: Appearance is a native select",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[768x1024] surfaces",
+   "ok": false,
+   "detail": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-mirror-core\\\"]\")\n    - locator resolved to <button type=\"button\" aria-label=\"M.E.\" data-testid=\"fragment-mirror-core\" class=\"mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n  "
+  },
+  {
+   "name": "[1024x768] home: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1024, 'w': 1024}"
+  },
+  {
+   "name": "[1024x768] home: no old compass / Close / Expand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1024x768] home: Configuration jewel is reachable",
+   "ok": true,
+   "detail": "{'x': 959, 'y': 9, 'w': 56, 'h': 52, 'vw': 1024, 'vh': 768}"
+  },
+  {
+   "name": "[1024x768] home: the Configuration tray stays inside the viewport",
+   "ok": true,
+   "detail": "{'x': 719, 'y': 79, 'w': 296, 'h': 678, 'vw': 1024, 'vh': 768}"
+  },
+  {
+   "name": "[1024x768] home: Configuration carries home-profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1024x768] home: Configuration carries home-gathering",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1024x768] home: Configuration carries house-system",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1024x768] home: Configuration carries home-about",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1024x768] passage: one full-viewport stage",
+   "ok": true,
+   "detail": "{'x': 0, 'y': 0, 'w': 1024, 'h': 768, 'vw': 1024, 'vh': 768}"
+  },
+  {
+   "name": "[1024x768] passage: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1024, 'w': 1024}"
+  },
+  {
+   "name": "[1024x768] passage: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 8, 'w': 62, 'h': 56, 'vw': 1024, 'vh': 768}"
+  },
+  {
+   "name": "[1024x768] passage: the email field is reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1024x768] passage: the email field is 16px+ and inside",
+   "ok": true,
+   "detail": "{'x': 338, 'y': 354.59375, 'w': 372, 'h': 24.796875, 'vw': 1024, 'vh': 768}"
+  },
+  {
+   "name": "[1024x768] passage verify: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1024, 'w': 1024}"
+  },
+  {
+   "name": "[1024x768] passage recovery: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1024, 'w': 1024}"
+  },
+  {
+   "name": "[1024x768] profile: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1024, 'w': 1024}"
+  },
+  {
+   "name": "[1024x768] profile: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 24, 'y': 20, 'w': 56, 'h': 52, 'vw': 1024, 'vh': 768}"
+  },
+  {
+   "name": "[1024x768] profile Creations: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1024, 'w': 1024}"
+  },
+  {
+   "name": "[1024x768] profile Library: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1024, 'w': 1024}"
+  },
+  {
+   "name": "[1024x768] profile Ongoing work: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1024, 'w': 1024}"
+  },
+  {
+   "name": "[1024x768] profile Settings: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1024, 'w': 1024}"
+  },
+  {
+   "name": "[1024x768] profile Help: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1024, 'w': 1024}"
+  },
+  {
+   "name": "[1024x768] profile Privacy: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1024, 'w': 1024}"
+  },
+  {
+   "name": "[1024x768] profile About: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1024, 'w': 1024}"
+  },
+  {
+   "name": "[1024x768] aether: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1024, 'w': 1024}"
+  },
+  {
+   "name": "[1024x768] aether: Compose is reachable",
+   "ok": false,
+   "detail": "None"
+  },
+  {
+   "name": "[1024x768] aether: the price is shown before composing",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "name": "[1024x768] settings: Appearance is a select, >=44px",
+   "ok": true,
+   "detail": "{'x': 717, 'y': 231.640625, 'w': 260, 'h': 48, 'vw': 1024, 'vh': 768}"
+  },
+  {
+   "name": "[1024x768] settings: Appearance is a native select",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1024x768] surfaces",
+   "ok": false,
+   "detail": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-mirror-core\\\"]\")\n    - locator resolved to <button type=\"button\" aria-label=\"M.E.\" data-testid=\"fragment-mirror-core\" class=\"mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n  "
+  },
+  {
+   "name": "[1280x720] home: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1280, 'w': 1280}"
+  },
+  {
+   "name": "[1280x720] home: no old compass / Close / Expand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1280x720] home: Configuration jewel is reachable",
+   "ok": true,
+   "detail": "{'x': 1215, 'y': 9, 'w': 56, 'h': 52, 'vw': 1280, 'vh': 720}"
+  },
+  {
+   "name": "[1280x720] home: the Configuration tray stays inside the viewport",
+   "ok": true,
+   "detail": "{'x': 975, 'y': 79, 'w': 296, 'h': 630, 'vw': 1280, 'vh': 720}"
+  },
+  {
+   "name": "[1280x720] home: Configuration carries home-profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1280x720] home: Configuration carries home-gathering",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1280x720] home: Configuration carries house-system",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1280x720] home: Configuration carries home-about",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1280x720] passage: one full-viewport stage",
+   "ok": true,
+   "detail": "{'x': 0, 'y': 0, 'w': 1280, 'h': 720, 'vw': 1280, 'vh': 720}"
+  },
+  {
+   "name": "[1280x720] passage: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1280, 'w': 1280}"
+  },
+  {
+   "name": "[1280x720] passage: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 8, 'w': 62, 'h': 56, 'vw': 1280, 'vh': 720}"
+  },
+  {
+   "name": "[1280x720] passage: the email field is reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1280x720] passage: the email field is 16px+ and inside",
+   "ok": true,
+   "detail": "{'x': 466, 'y': 330.59375, 'w': 372, 'h': 24.796875, 'vw': 1280, 'vh': 720}"
+  },
+  {
+   "name": "[1280x720] passage verify: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1280, 'w': 1280}"
+  },
+  {
+   "name": "[1280x720] passage recovery: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1280, 'w': 1280}"
+  },
+  {
+   "name": "[1280x720] profile: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1280, 'w': 1280}"
+  },
+  {
+   "name": "[1280x720] profile: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 24, 'y': 20, 'w': 56, 'h': 52, 'vw': 1280, 'vh': 720}"
+  },
+  {
+   "name": "[1280x720] profile Creations: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1280, 'w': 1280}"
+  },
+  {
+   "name": "[1280x720] profile Library: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1280, 'w': 1280}"
+  },
+  {
+   "name": "[1280x720] profile Ongoing work: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1280, 'w': 1280}"
+  },
+  {
+   "name": "[1280x720] profile Settings: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1280, 'w': 1280}"
+  },
+  {
+   "name": "[1280x720] profile Help: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1280, 'w': 1280}"
+  },
+  {
+   "name": "[1280x720] profile Privacy: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1280, 'w': 1280}"
+  },
+  {
+   "name": "[1280x720] profile About: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1280, 'w': 1280}"
+  },
+  {
+   "name": "[1280x720] aether: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1280, 'w': 1280}"
+  },
+  {
+   "name": "[1280x720] aether: Compose is reachable",
+   "ok": false,
+   "detail": "None"
+  },
+  {
+   "name": "[1280x720] aether: the price is shown before composing",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "name": "[1280x720] settings: Appearance is a select, >=44px",
+   "ok": true,
+   "detail": "{'x': 856, 'y': 231.640625, 'w': 260, 'h': 48, 'vw': 1280, 'vh': 720}"
+  },
+  {
+   "name": "[1280x720] settings: Appearance is a native select",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1280x720] surfaces",
+   "ok": false,
+   "detail": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-mirror-core\\\"]\")\n    - locator resolved to <button type=\"button\" aria-label=\"M.E.\" data-testid=\"fragment-mirror-core\" class=\"mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n  "
+  },
+  {
+   "name": "[1440x900] home: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1440, 'w': 1440}"
+  },
+  {
+   "name": "[1440x900] home: no old compass / Close / Expand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440x900] home: Configuration jewel is reachable",
+   "ok": true,
+   "detail": "{'x': 1375, 'y': 9, 'w': 56, 'h': 52, 'vw': 1440, 'vh': 900}"
+  },
+  {
+   "name": "[1440x900] home: the Configuration tray stays inside the viewport",
+   "ok": true,
+   "detail": "{'x': 1135, 'y': 79, 'w': 296, 'h': 810, 'vw': 1440, 'vh': 900}"
+  },
+  {
+   "name": "[1440x900] home: Configuration carries home-profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440x900] home: Configuration carries home-gathering",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440x900] home: Configuration carries house-system",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440x900] home: Configuration carries home-about",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440x900] passage: one full-viewport stage",
+   "ok": true,
+   "detail": "{'x': 0, 'y': 0, 'w': 1440, 'h': 900, 'vw': 1440, 'vh': 900}"
+  },
+  {
+   "name": "[1440x900] passage: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1440, 'w': 1440}"
+  },
+  {
+   "name": "[1440x900] passage: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 8, 'w': 62, 'h': 56, 'vw': 1440, 'vh': 900}"
+  },
+  {
+   "name": "[1440x900] passage: the email field is reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440x900] passage: the email field is 16px+ and inside",
+   "ok": true,
+   "detail": "{'x': 546, 'y': 420.59375, 'w': 372, 'h': 24.796875, 'vw': 1440, 'vh': 900}"
+  },
+  {
+   "name": "[1440x900] passage verify: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1440, 'w': 1440}"
+  },
+  {
+   "name": "[1440x900] passage recovery: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1440, 'w': 1440}"
+  },
+  {
+   "name": "[1440x900] profile: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1440, 'w': 1440}"
+  },
+  {
+   "name": "[1440x900] profile: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 24, 'y': 20, 'w': 56, 'h': 52, 'vw': 1440, 'vh': 900}"
+  },
+  {
+   "name": "[1440x900] profile Creations: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1440, 'w': 1440}"
+  },
+  {
+   "name": "[1440x900] profile Library: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1440, 'w': 1440}"
+  },
+  {
+   "name": "[1440x900] profile Ongoing work: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1440, 'w': 1440}"
+  },
+  {
+   "name": "[1440x900] profile Settings: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1440, 'w': 1440}"
+  },
+  {
+   "name": "[1440x900] profile Help: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1440, 'w': 1440}"
+  },
+  {
+   "name": "[1440x900] profile Privacy: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1440, 'w': 1440}"
+  },
+  {
+   "name": "[1440x900] profile About: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1440, 'w': 1440}"
+  },
+  {
+   "name": "[1440x900] aether: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1440, 'w': 1440}"
+  },
+  {
+   "name": "[1440x900] aether: Compose is reachable",
+   "ok": false,
+   "detail": "None"
+  },
+  {
+   "name": "[1440x900] aether: the price is shown before composing",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "name": "[1440x900] settings: Appearance is a select, >=44px",
+   "ok": true,
+   "detail": "{'x': 936, 'y': 231.640625, 'w': 260, 'h': 48, 'vw': 1440, 'vh': 900}"
+  },
+  {
+   "name": "[1440x900] settings: Appearance is a native select",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1440x900] surfaces",
+   "ok": false,
+   "detail": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-mirror-core\\\"]\")\n    - locator resolved to <button type=\"button\" aria-label=\"M.E.\" data-testid=\"fragment-mirror-core\" class=\"mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n  "
+  },
+  {
+   "name": "[1920x1080] home: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1920, 'w': 1920}"
+  },
+  {
+   "name": "[1920x1080] home: no old compass / Close / Expand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1920x1080] home: Configuration jewel is reachable",
+   "ok": true,
+   "detail": "{'x': 1855, 'y': 9, 'w': 56, 'h': 52, 'vw': 1920, 'vh': 1080}"
+  },
+  {
+   "name": "[1920x1080] home: the Configuration tray stays inside the viewport",
+   "ok": true,
+   "detail": "{'x': 1615, 'y': 79, 'w': 296, 'h': 990, 'vw': 1920, 'vh': 1080}"
+  },
+  {
+   "name": "[1920x1080] home: Configuration carries home-profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1920x1080] home: Configuration carries home-gathering",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1920x1080] home: Configuration carries house-system",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1920x1080] home: Configuration carries home-about",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1920x1080] passage: one full-viewport stage",
+   "ok": true,
+   "detail": "{'x': 0, 'y': 0, 'w': 1920, 'h': 1080, 'vw': 1920, 'vh': 1080}"
+  },
+  {
+   "name": "[1920x1080] passage: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1920, 'w': 1920}"
+  },
+  {
+   "name": "[1920x1080] passage: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 8, 'w': 62, 'h': 56, 'vw': 1920, 'vh': 1080}"
+  },
+  {
+   "name": "[1920x1080] passage: the email field is reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1920x1080] passage: the email field is 16px+ and inside",
+   "ok": true,
+   "detail": "{'x': 786, 'y': 510.59375, 'w': 372, 'h': 24.796875, 'vw': 1920, 'vh': 1080}"
+  },
+  {
+   "name": "[1920x1080] passage verify: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1920, 'w': 1920}"
+  },
+  {
+   "name": "[1920x1080] passage recovery: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1920, 'w': 1920}"
+  },
+  {
+   "name": "[1920x1080] profile: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1920, 'w': 1920}"
+  },
+  {
+   "name": "[1920x1080] profile: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 24, 'y': 20, 'w': 56, 'h': 52, 'vw': 1920, 'vh': 1080}"
+  },
+  {
+   "name": "[1920x1080] profile Creations: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1920, 'w': 1920}"
+  },
+  {
+   "name": "[1920x1080] profile Library: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1920, 'w': 1920}"
+  },
+  {
+   "name": "[1920x1080] profile Ongoing work: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1920, 'w': 1920}"
+  },
+  {
+   "name": "[1920x1080] profile Settings: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1920, 'w': 1920}"
+  },
+  {
+   "name": "[1920x1080] profile Help: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1920, 'w': 1920}"
+  },
+  {
+   "name": "[1920x1080] profile Privacy: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1920, 'w': 1920}"
+  },
+  {
+   "name": "[1920x1080] profile About: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1920, 'w': 1920}"
+  },
+  {
+   "name": "[1920x1080] aether: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 1920, 'w': 1920}"
+  },
+  {
+   "name": "[1920x1080] aether: Compose is reachable",
+   "ok": false,
+   "detail": "None"
+  },
+  {
+   "name": "[1920x1080] aether: the price is shown before composing",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "name": "[1920x1080] settings: Appearance is a select, >=44px",
+   "ok": true,
+   "detail": "{'x': 1176, 'y': 231.640625, 'w': 260, 'h': 48, 'vw': 1920, 'vh': 1080}"
+  },
+  {
+   "name": "[1920x1080] settings: Appearance is a native select",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[1920x1080] surfaces",
+   "ok": false,
+   "detail": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-mirror-core\\\"]\")\n    - locator resolved to <button type=\"button\" aria-label=\"M.E.\" data-testid=\"fragment-mirror-core\" class=\"mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n  "
+  },
+  {
+   "name": "[2560x1440] home: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 2560, 'w': 2560}"
+  },
+  {
+   "name": "[2560x1440] home: no old compass / Close / Expand",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[2560x1440] home: Configuration jewel is reachable",
+   "ok": true,
+   "detail": "{'x': 2495, 'y': 9, 'w': 56, 'h': 52, 'vw': 2560, 'vh': 1440}"
+  },
+  {
+   "name": "[2560x1440] home: the Configuration tray stays inside the viewport",
+   "ok": true,
+   "detail": "{'x': 2255, 'y': 79, 'w': 296, 'h': 996.953125, 'vw': 2560, 'vh': 1440}"
+  },
+  {
+   "name": "[2560x1440] home: Configuration carries home-profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[2560x1440] home: Configuration carries home-gathering",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[2560x1440] home: Configuration carries house-system",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[2560x1440] home: Configuration carries home-about",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[2560x1440] passage: one full-viewport stage",
+   "ok": true,
+   "detail": "{'x': 0, 'y': 0, 'w': 2560, 'h': 1440, 'vw': 2560, 'vh': 1440}"
+  },
+  {
+   "name": "[2560x1440] passage: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 2560, 'w': 2560}"
+  },
+  {
+   "name": "[2560x1440] passage: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 10, 'y': 8, 'w': 62, 'h': 56, 'vw': 2560, 'vh': 1440}"
+  },
+  {
+   "name": "[2560x1440] passage: the email field is reachable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[2560x1440] passage: the email field is 16px+ and inside",
+   "ok": true,
+   "detail": "{'x': 1106, 'y': 690.59375, 'w': 372, 'h': 24.796875, 'vw': 2560, 'vh': 1440}"
+  },
+  {
+   "name": "[2560x1440] passage verify: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 2560, 'w': 2560}"
+  },
+  {
+   "name": "[2560x1440] passage recovery: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 2560, 'w': 2560}"
+  },
+  {
+   "name": "[2560x1440] profile: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 2560, 'w': 2560}"
+  },
+  {
+   "name": "[2560x1440] profile: Back jewel reachable",
+   "ok": true,
+   "detail": "{'x': 24, 'y': 20, 'w': 56, 'h': 52, 'vw': 2560, 'vh': 1440}"
+  },
+  {
+   "name": "[2560x1440] profile Creations: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 2560, 'w': 2560}"
+  },
+  {
+   "name": "[2560x1440] profile Library: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 2560, 'w': 2560}"
+  },
+  {
+   "name": "[2560x1440] profile Ongoing work: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 2560, 'w': 2560}"
+  },
+  {
+   "name": "[2560x1440] profile Settings: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 2560, 'w': 2560}"
+  },
+  {
+   "name": "[2560x1440] profile Help: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 2560, 'w': 2560}"
+  },
+  {
+   "name": "[2560x1440] profile Privacy: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 2560, 'w': 2560}"
+  },
+  {
+   "name": "[2560x1440] profile About: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 2560, 'w': 2560}"
+  },
+  {
+   "name": "[2560x1440] aether: no horizontal overflow",
+   "ok": true,
+   "detail": "{'sw': 2560, 'w': 2560}"
+  },
+  {
+   "name": "[2560x1440] aether: Compose is reachable",
+   "ok": false,
+   "detail": "None"
+  },
+  {
+   "name": "[2560x1440] aether: the price is shown before composing",
+   "ok": false,
+   "detail": ""
+  },
+  {
+   "name": "[2560x1440] settings: Appearance is a select, >=44px",
+   "ok": true,
+   "detail": "{'x': 1496, 'y': 231.640625, 'w': 260, 'h': 48, 'vw': 2560, 'vh': 1440}"
+  },
+  {
+   "name": "[2560x1440] settings: Appearance is a native select",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[2560x1440] surfaces",
+   "ok": false,
+   "detail": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-mirror-core\\\"]\")\n    - locator resolved to <button type=\"button\" aria-label=\"M.E.\" data-testid=\"fragment-mirror-core\" class=\"mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]\">\u2026</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is not stable\n  "
+  }
+ ]
+}
