@@ -18,6 +18,15 @@ import { useChamberVoice, type Line } from "./useChamberVoice";
 import { useMirrorLive, type SphereRead } from "./useMirrorLive";
 import { LivingMirrorSphere } from "./LivingMirrorSphere";
 import { MercuryField } from "./MercuryField";
+import { extractVessel, elideFormingFence } from "@/lib/vessel/spec";
+import { extractConstellation } from "@/lib/vessel/constellation";
+
+/* the Mirror's instruments (forming fences, constellation and vessel markers) are for the rooms that draw them — in the chamber only the words are shown, never the code beneath them */
+const wordsOnly = (raw: string): string => {
+  let out = extractVessel(extractConstellation(elideFormingFence(raw)).text).text;
+  out = out.replace(/```[\s\S]*?(```|$)/g, "").replace(/<\/?[a-z][^>]*>/gi, "").replace(/\[\[[^\]]*\]\]/g, "");
+  return out.replace(/\n{3,}/g, "\n\n").trim();
+};
 
 const ART = "/crystal-world/reflect";
 
@@ -135,7 +144,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       const at = Date.parse(m.createdAt) || 0;
       if (at < openedAt.current) continue;
       if (m.query?.trim()) out.push({ id: `${m.id}-q`, role: "you", text: m.query.trim(), at });
-      const text = m.failed ? t("The reflection could not finish.") : m.text.trim();
+      const text = m.failed ? t("The reflection could not finish.") : wordsOnly(m.text);
       if (text) out.push({ id: `${m.id}-a`, role: "mirror", text, at: at + 1 });
     }
     live.turns.forEach((u, i) => {
