@@ -1,0 +1,44 @@
+[
+ {
+  "w": 390,
+  "touch": true,
+  "status": 200,
+  "html_has_h1": true,
+  "html_has_meta_description": true,
+  "html_has_jsonld": true,
+  "chat_open_first_paint": true,
+  "mosaic_closed_first_paint": false,
+  "launcher_present": false,
+  "chat_input_in_viewport": true,
+  "error": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragments-launch\\\"]\")\n",
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "touch": true,
+  "status": 200,
+  "html_has_h1": true,
+  "html_has_meta_description": true,
+  "html_has_jsonld": true,
+  "chat_open_first_paint": true,
+  "mosaic_closed_first_paint": false,
+  "launcher_present": false,
+  "chat_input_in_viewport": true,
+  "error": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragments-launch\\\"]\")\n",
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "touch": false,
+  "status": 200,
+  "html_has_h1": true,
+  "html_has_meta_description": true,
+  "html_has_jsonld": true,
+  "chat_open_first_paint": true,
+  "mosaic_closed_first_paint": false,
+  "launcher_present": false,
+  "chat_input_in_viewport": true,
+  "error": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragments-launch\\\"]\")\n",
+  "page_errors": []
+ }
+]
