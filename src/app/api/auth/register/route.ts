@@ -12,7 +12,6 @@ import {
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { ensureVisitorProvisions } from "@/lib/server/workspace";
 import { ensureWallet } from "@/lib/server/wallet";
-import { isAdminEmail } from "@/lib/server/admin";
 import { mailConfigured } from "@/lib/server/mail";
 import { sendCodeEmail } from "@/lib/server/codes";
 
@@ -31,7 +30,7 @@ function publicUser(u: {
     name: u.name,
     image: u.image ?? null,
     tier: u.tier === "light" ? "light" : "crystalline",
-    admin: isAdminEmail(u.email),
+    admin: false /* the founder's console opens only through Google */,
     provider: u.provider,
     emailVerified: Boolean(u.emailVerifiedAt) || u.provider === "google",
   };

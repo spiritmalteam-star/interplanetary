@@ -27,12 +27,19 @@ export async function isAdminRequest(req: Request): Promise<boolean> {
   try {
     const { getSessionUser } = await import("@/lib/server/access");
     const user = await getSessionUser(req as Parameters<typeof getSessionUser>[0]);
-    if (!user) return false;
-    if (user.role === "ADMIN") return true;
-    return isAdminEmail(user.email);
+    return isFounderSession(user);
   } catch {
     return false;
   }
+}
+
+/** THE FOUNDER'S DOOR — the keeper's identity (the ADMIN role or the ADMIN_EMAIL) AND a session opened through
+ *  Google. A password session for the same email is an ordinary member's session: the console stays shut. */
+export function isFounderSession(
+  user: { email: string; role?: string | null; via?: string | null } | null | undefined
+): boolean {
+  if (!user || user.via !== "google") return false;
+  return user.role === "ADMIN" || isAdminEmail(user.email);
 }
 
 /**

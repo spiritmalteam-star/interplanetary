@@ -12,6 +12,7 @@ import { WalletGuard } from "./WalletGuard";
 import { BranchCanopy } from "./BranchCanopy";
 import { LandingChatNav } from "./landing/LandingChatNav";
 import { AuthModal } from "./PassageModal";
+import { PurseReturn } from "./purse/PurseReturn";
 
 /* THE LAZY HOUSES — every room beyond the chat's first breath is
    lifted in only when its door is pressed: the frame opens with the
@@ -401,6 +402,8 @@ function AppShellViews({
       <OnFirstOpening when={profileDoorOpen}>
         <ProfilePage />
       </OnFirstOpening>
+      {/* the return from PayPal: finishes a purchase wherever the visitor lands */}
+      <PurseReturn />
       <AuthModal />
       <OnFirstOpening when={accountDoorOpen}>
         <AccountModal />

@@ -14,7 +14,6 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
-import Image from "next/image";
 import { toast } from "sonner";
 import { useMirror } from "@/lib/mirror-store";
 import { useT } from "@/lib/i18n";
@@ -600,50 +599,10 @@ export function AuthModal() {
       description={head.description}
     >
       <div className="relative isolate px-5 pb-6 sm:px-6">
-        {/* THE LIGHT LANGUAGE AT THE DOOR — two grand seals resting in
-            the passage's quiet corners, printing as bronze ink on the
-            daylight glass and glowing silver in the crystal night;
-            they never take a touch and never cover a word. */}
-        <Image
-          src="/sigils/sigil_05.png"
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          loading="lazy"
-          width={300}
-          height={300}
-          className="pointer-events-none absolute -top-12 -right-10 -z-10 size-[150px] select-none lp-sigil-img opacity-[0.17] [transform:rotate(14deg)]"
-        />
-        <Image
-          src="/sigils/intricate_02.png"
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          loading="lazy"
-          width={340}
-          height={340}
-          className="pointer-events-none absolute -bottom-14 -left-12 -z-10 size-[170px] select-none lp-sigil-img opacity-[0.15] [transform:rotate(-9deg)]"
-        />
-        {/* the branded head — the house's own seal above its door,
-            wearing the gold, with the two kind colors braided beneath */}
+        {/* the house's name, drawn in light (no pictures at the door) */}
         <div className="mb-3 flex items-center justify-center gap-2.5" data-testid="auth-brand">
-          <Image
-            src="/images/ai/mark-dark.png"
-            alt=""
-            width={30}
-            height={30}
-            className="hidden size-[30px] rounded-full opacity-90 dark:block"
-          />
-          <Image
-            src="/images/ai/mark-light.png"
-            alt=""
-            width={30}
-            height={30}
-            className="size-[30px] rounded-full opacity-90 dark:hidden"
-          />
-          <span className="font-[family-name:var(--font-cinzel)] text-[14px] tracking-[0.22em] text-[var(--lp-gold)]">
-            reflectme.space
-          </span>
+          <span className="pa-bio__mark" aria-hidden="true" />
+          <span className="pa-bio__brand">reflectme.space</span>
         </div>
         <span
           aria-hidden="true"
@@ -668,7 +627,7 @@ export function AuthModal() {
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 )}
               >
-                {k === "signin" ? t("Sign in") : t("Create passage")}
+                {k === "signin" ? t("Sign in") : t("Create account")}
               </button>
             ))}
           </div>
