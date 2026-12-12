@@ -1,0 +1,2390 @@
+[
+ {
+  "w": 320,
+  "h": 640,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   320,
+   640
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "corner_shapes": [
+   [
+    "mosaic-profile",
+    "0px",
+    81,
+    87
+   ],
+   [
+    "fragments-controls",
+    "0px",
+    48,
+    46
+   ]
+  ],
+  "tray_items": [
+   [
+    "fragments-theme",
+    264,
+    44
+   ],
+   [
+    "fragments-sound",
+    264,
+    44
+   ],
+   [
+    "fragments-visuals",
+    264,
+    44
+   ],
+   [
+    "home-profile",
+    264,
+    44
+   ],
+   [
+    "home-gathering",
+    264,
+    44
+   ],
+   [
+    "house-system",
+    264,
+    44
+   ],
+   [
+    "home-about",
+    264,
+    44
+   ],
+   [
+    "house-tour",
+    264,
+    44
+   ]
+  ],
+  "sound_toggles": true,
+  "tray_escape_closes_tray_only": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 570,
+    "roomW": 292,
+    "satsOutside": 5,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 570,
+    "roomW": 292,
+    "satsOutside": 3,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 570,
+    "roomW": 292,
+    "satsOutside": 5,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "observatory_open": true,
+  "observatory_hands": 6,
+  "typing_interplanetary": "no lens field on screen (the room has its own)",
+  "studio_book-waver": {
+   "studio": true,
+   "tiles": 2,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 570,
+    "roomW": 292,
+    "satsOutside": 1,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_book-waver": "no lens field on screen (the room has its own)",
+  "studio_akashic": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 570,
+    "roomW": 292,
+    "satsOutside": 3,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_akashic": "no lens field on screen (the room has its own)",
+  "studio_invent": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 570,
+    "roomW": 292,
+    "satsOutside": 5,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_invent": "no lens field on screen (the room has its own)",
+  "studio_manifest": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 570,
+    "roomW": 292,
+    "satsOutside": 3,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_manifest": "no lens field on screen (the room has its own)",
+  "studio_aether-melody": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 572,
+    "roomW": 292,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "settled",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_aether-melody": "no lens field on screen (the room has its own)",
+  "studio_artx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 570,
+    "roomW": 292,
+    "satsOutside": 6,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_artx": "no lens field on screen (the room has its own)",
+  "error": "Page.wait_for_selector: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-back\\\"]\") to be visible\n",
+  "page_errors": []
+ },
+ {
+  "w": 375,
+  "h": 812,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   375,
+   812
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "corner_shapes": [
+   [
+    "mosaic-profile",
+    "0px",
+    103,
+    111
+   ],
+   [
+    "fragments-controls",
+    "0px",
+    48,
+    46
+   ]
+  ],
+  "tray_items": [
+   [
+    "fragments-theme",
+    264,
+    44
+   ],
+   [
+    "fragments-sound",
+    264,
+    44
+   ],
+   [
+    "fragments-visuals",
+    264,
+    44
+   ],
+   [
+    "home-profile",
+    264,
+    44
+   ],
+   [
+    "home-gathering",
+    264,
+    44
+   ],
+   [
+    "house-system",
+    264,
+    44
+   ],
+   [
+    "home-about",
+    264,
+    44
+   ],
+   [
+    "house-tour",
+    264,
+    44
+   ]
+  ],
+  "sound_toggles": true,
+  "tray_escape_closes_tray_only": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 742,
+    "roomW": 347,
+    "satsOutside": 4,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 742,
+    "roomW": 347,
+    "satsOutside": 2,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 742,
+    "roomW": 347,
+    "satsOutside": 4,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "observatory_open": true,
+  "observatory_hands": 6,
+  "typing_interplanetary": "no lens field on screen (the room has its own)",
+  "studio_book-waver": {
+   "studio": true,
+   "tiles": 2,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 742,
+    "roomW": 347,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_book-waver": "no lens field on screen (the room has its own)",
+  "studio_akashic": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 742,
+    "roomW": 347,
+    "satsOutside": 2,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_akashic": "no lens field on screen (the room has its own)",
+  "studio_invent": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 742,
+    "roomW": 347,
+    "satsOutside": 4,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_invent": "no lens field on screen (the room has its own)",
+  "studio_manifest": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 742,
+    "roomW": 347,
+    "satsOutside": 2,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_manifest": "no lens field on screen (the room has its own)",
+  "studio_aether-melody": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 744,
+    "roomW": 347,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "settled",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_aether-melody": "no lens field on screen (the room has its own)",
+  "studio_artx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 742,
+    "roomW": 347,
+    "satsOutside": 5,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_artx": "no lens field on screen (the room has its own)",
+  "error": "Page.wait_for_selector: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-back\\\"]\") to be visible\n",
+  "page_errors": []
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   390,
+   844
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "corner_shapes": [
+   [
+    "mosaic-profile",
+    "0px",
+    107,
+    115
+   ],
+   [
+    "fragments-controls",
+    "0px",
+    48,
+    46
+   ]
+  ],
+  "tray_items": [
+   [
+    "fragments-theme",
+    264,
+    44
+   ],
+   [
+    "fragments-sound",
+    264,
+    44
+   ],
+   [
+    "fragments-visuals",
+    264,
+    44
+   ],
+   [
+    "home-profile",
+    264,
+    44
+   ],
+   [
+    "home-gathering",
+    264,
+    44
+   ],
+   [
+    "house-system",
+    264,
+    44
+   ],
+   [
+    "home-about",
+    264,
+    44
+   ],
+   [
+    "house-tour",
+    264,
+    44
+   ]
+  ],
+  "sound_toggles": true,
+  "tray_escape_closes_tray_only": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 774,
+    "roomW": 362,
+    "satsOutside": 4,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 774,
+    "roomW": 362,
+    "satsOutside": 2,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 774,
+    "roomW": 362,
+    "satsOutside": 4,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "observatory_open": true,
+  "observatory_hands": 6,
+  "typing_interplanetary": "no lens field on screen (the room has its own)",
+  "studio_book-waver": {
+   "studio": true,
+   "tiles": 2,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 774,
+    "roomW": 362,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_book-waver": "no lens field on screen (the room has its own)",
+  "studio_akashic": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 774,
+    "roomW": 362,
+    "satsOutside": 2,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_akashic": "no lens field on screen (the room has its own)",
+  "studio_invent": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 774,
+    "roomW": 362,
+    "satsOutside": 4,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_invent": "no lens field on screen (the room has its own)",
+  "studio_manifest": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 774,
+    "roomW": 362,
+    "satsOutside": 2,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_manifest": "no lens field on screen (the room has its own)",
+  "studio_aether-melody": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 776,
+    "roomW": 362,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "settled",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_aether-melody": "no lens field on screen (the room has its own)",
+  "studio_artx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 774,
+    "roomW": 362,
+    "satsOutside": 5,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    48,
+    46
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_artx": "no lens field on screen (the room has its own)",
+  "error": "Page.wait_for_selector: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-back\\\"]\") to be visible\n",
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   768,
+   1024
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "corner_shapes": [
+   [
+    "mosaic-profile",
+    "0px",
+    130,
+    140
+   ],
+   [
+    "fragments-controls",
+    "0px",
+    56,
+    52
+   ]
+  ],
+  "tray_items": [
+   [
+    "fragments-theme",
+    264,
+    44
+   ],
+   [
+    "fragments-sound",
+    264,
+    44
+   ],
+   [
+    "fragments-visuals",
+    264,
+    44
+   ],
+   [
+    "home-profile",
+    264,
+    44
+   ],
+   [
+    "home-gathering",
+    264,
+    44
+   ],
+   [
+    "house-system",
+    264,
+    44
+   ],
+   [
+    "home-about",
+    264,
+    44
+   ],
+   [
+    "house-tour",
+    264,
+    44
+   ]
+  ],
+  "sound_toggles": true,
+  "tray_escape_closes_tray_only": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 942,
+    "roomW": 724,
+    "satsOutside": 1,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 942,
+    "roomW": 724,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 942,
+    "roomW": 724,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "observatory_open": true,
+  "observatory_hands": 6,
+  "typing_interplanetary": "no lens field on screen (the room has its own)",
+  "studio_book-waver": {
+   "studio": true,
+   "tiles": 2,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 942,
+    "roomW": 724,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_book-waver": "no lens field on screen (the room has its own)",
+  "studio_akashic": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 942,
+    "roomW": 724,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_akashic": "no lens field on screen (the room has its own)",
+  "studio_invent": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 942,
+    "roomW": 724,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_invent": "no lens field on screen (the room has its own)",
+  "studio_manifest": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 942,
+    "roomW": 724,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_manifest": "no lens field on screen (the room has its own)",
+  "studio_aether-melody": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 944,
+    "roomW": 724,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "settled",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_aether-melody": "no lens field on screen (the room has its own)",
+  "studio_artx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 942,
+    "roomW": 724,
+    "satsOutside": 2,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_artx": "no lens field on screen (the room has its own)",
+  "error": "Page.wait_for_selector: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-back\\\"]\") to be visible\n",
+  "page_errors": []
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   1024,
+   768
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "corner_shapes": [
+   [
+    "mosaic-profile",
+    "0px",
+    97,
+    105
+   ],
+   [
+    "fragments-controls",
+    "0px",
+    56,
+    52
+   ]
+  ],
+  "tray_items": [
+   [
+    "fragments-theme",
+    264,
+    44
+   ],
+   [
+    "fragments-sound",
+    264,
+    44
+   ],
+   [
+    "fragments-visuals",
+    264,
+    44
+   ],
+   [
+    "home-profile",
+    264,
+    44
+   ],
+   [
+    "home-gathering",
+    264,
+    44
+   ],
+   [
+    "house-system",
+    264,
+    44
+   ],
+   [
+    "home-about",
+    264,
+    44
+   ],
+   [
+    "house-tour",
+    264,
+    44
+   ]
+  ],
+  "sound_toggles": true,
+  "tray_escape_closes_tray_only": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 686,
+    "roomW": 980,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 686,
+    "roomW": 980,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 686,
+    "roomW": 980,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "observatory_open": true,
+  "observatory_hands": 6,
+  "typing_interplanetary": "no lens field on screen (the room has its own)",
+  "studio_book-waver": {
+   "studio": true,
+   "tiles": 2,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 686,
+    "roomW": 980,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_book-waver": "no lens field on screen (the room has its own)",
+  "studio_akashic": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 686,
+    "roomW": 980,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_akashic": "no lens field on screen (the room has its own)",
+  "studio_invent": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 686,
+    "roomW": 980,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_invent": "no lens field on screen (the room has its own)",
+  "studio_manifest": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 686,
+    "roomW": 980,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_manifest": "no lens field on screen (the room has its own)",
+  "studio_aether-melody": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 688,
+    "roomW": 980,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "settled",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_aether-melody": "no lens field on screen (the room has its own)",
+  "studio_artx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 686,
+    "roomW": 980,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_artx": "no lens field on screen (the room has its own)",
+  "error": "Page.wait_for_selector: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-back\\\"]\") to be visible\n",
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "status": 200,
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "mosaic_open_by_default": true,
+  "fullscreen_default": true,
+  "lens_box": [
+   1440,
+   900
+  ],
+  "h_scroll": false,
+  "pieces": 14,
+  "whole_mosaic_visible": false,
+  "names_listed": 0,
+  "old_nav_visible": false,
+  "corner_shapes": [
+   [
+    "mosaic-profile",
+    "0px",
+    122,
+    131
+   ],
+   [
+    "fragments-controls",
+    "0px",
+    56,
+    52
+   ]
+  ],
+  "tray_items": [
+   [
+    "fragments-theme",
+    264,
+    44
+   ],
+   [
+    "fragments-sound",
+    264,
+    44
+   ],
+   [
+    "fragments-visuals",
+    264,
+    44
+   ],
+   [
+    "home-profile",
+    264,
+    44
+   ],
+   [
+    "home-gathering",
+    264,
+    44
+   ],
+   [
+    "house-system",
+    264,
+    44
+   ],
+   [
+    "home-about",
+    264,
+    44
+   ],
+   [
+    "house-tour",
+    264,
+    44
+   ]
+  ],
+  "sound_toggles": true,
+  "tray_escape_closes_tray_only": true,
+  "studio_hyperx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 818,
+    "roomW": 1396,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_hyperx": 3,
+  "room_back_hyperx": true,
+  "typing_hyperx": true,
+  "studio_quantum": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 818,
+    "roomW": 1396,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "findings_quantum": 3,
+  "room_back_quantum": true,
+  "typing_quantum": true,
+  "studio_interplanetary": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 818,
+    "roomW": 1396,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "observatory_open": true,
+  "observatory_hands": 6,
+  "typing_interplanetary": "no lens field on screen (the room has its own)",
+  "studio_book-waver": {
+   "studio": true,
+   "tiles": 2,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 818,
+    "roomW": 1396,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_book-waver": "no lens field on screen (the room has its own)",
+  "studio_akashic": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 818,
+    "roomW": 1396,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_akashic": "no lens field on screen (the room has its own)",
+  "studio_invent": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 818,
+    "roomW": 1396,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_invent": "no lens field on screen (the room has its own)",
+  "studio_manifest": {
+   "studio": true,
+   "tiles": 4,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 818,
+    "roomW": 1396,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_manifest": "no lens field on screen (the room has its own)",
+  "studio_aether-melody": {
+   "studio": true,
+   "tiles": 0,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 820,
+    "roomW": 1396,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "settled",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_aether-melody": "no lens field on screen (the room has its own)",
+  "studio_artx": {
+   "studio": true,
+   "tiles": 6,
+   "old_frame_gone": true,
+   "layout_ok": {
+    "roomBelowControls": true,
+    "roomInside": true,
+    "roomH": 818,
+    "roomW": 1396,
+    "satsOutside": 0,
+    "hscroll": false
+   },
+   "mode": "flow",
+   "back_shape": [
+    "0px",
+    56,
+    52
+   ],
+   "tray_items": [
+    [
+     "fragments-sound",
+     44
+    ],
+    [
+     "fragments-visuals",
+     44
+    ],
+    [
+     "crystal-toggle",
+     44
+    ]
+   ],
+   "tray_escape_keeps_room": true
+  },
+  "typing_artx": "no lens field on screen (the room has its own)",
+  "error": "Page.wait_for_selector: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"fragment-back\\\"]\") to be visible\n",
+  "page_errors": []
+ }
+]
