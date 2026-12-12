@@ -97,7 +97,7 @@ export default function UnityWithoutUniformityPage() {
           </p>
           <p className="mt-4 text-[15.5px] leading-relaxed text-foreground/80">
             ReflectMe&apos;s fragments practice this. HyperX keeps its
-            scientific discipline, with evidence, hypothesis and speculation
+            scientific discipline, with evidence, hypothesis and open reflection
             kept visibly apart. Book Waver keeps the voice of whatever book
             it is weaving, because a novel must not sound like a manual —
             or like the software that helped make it. Gathering keeps the
@@ -196,7 +196,7 @@ export default function UnityWithoutUniformityPage() {
         <p className="mt-2 text-[13.5px] leading-relaxed text-foreground/75">
           Published by the ReflectMe editorial desk and reviewed for factual
           accuracy, originality and readability. Scientific content
-          distinguishes evidence, inference and speculation.
+          distinguishes evidence, inference and open reflection.
         </p>
       </aside>
 

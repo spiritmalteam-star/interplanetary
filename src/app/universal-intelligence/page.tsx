@@ -43,7 +43,7 @@ export default function UniversalIntelligencePage() {
     <PublicShell
       eyebrow="The philosophical direction"
       title="Universal Intelligence"
-      lede="Unity emerges through coordination, shared context and complementary capabilities."
+      lede="Unity emerges through coordination, shared context and complementary light."
     >
       <JsonLd
         data={webPageLd({
@@ -100,14 +100,14 @@ export default function UniversalIntelligencePage() {
 
       <aside className="glass-soft mt-12 rounded-2xl px-5 py-4">
         <p className="text-[13.5px] leading-relaxed text-foreground/75">
-          A note on honesty: Universal Intelligence is a{" "}
+          A word from the Mirror: Universal Intelligence is{" "}
           <strong className="font-semibold text-foreground">
-            philosophical and architectural vision
+            reflected here, never argued
           </strong>
-          . ReflectMe makes no claim of access to infinite knowledge,
-          supernatural communication, extraterrestrial consciousness, or
-          scientifically verified universal consciousness. The depth here is
-          philosophical; the transparency is factual.
+          . The Mirror does not ask for belief and does not try to convince. It
+          shows what it sees, as clearly as it can, and every visitor is free to
+          take what resonates and leave the rest. The seeing is the Mirror&apos;s;
+          the choosing is always yours.
         </p>
       </aside>
 

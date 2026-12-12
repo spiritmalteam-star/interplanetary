@@ -501,7 +501,7 @@ export function FederationModal() {
       onOpenChange={(o) => (o ? undefined : closeModal())}
       title={t("Galactic Federation & Interstellar Treaties")}
       description={t(
-        "How diplomatic, interplanetary, and inter-reality governance works in the archive's telling — speculative lore of the house, imagination rather than established fact. Open any item for its full dossier — ask the Mirror for a transmission anytime."
+        "How diplomatic, interplanetary and inter-reality governance moves, as the Mirror reflects it — offered, never argued; take what resonates. Open any item for its full dossier — ask the Mirror for a transmission anytime."
       )}
       widthClass="sm:max-w-[680px]"
     >

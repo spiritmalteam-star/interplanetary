@@ -1846,7 +1846,7 @@ function CodexTriptych({
           <p className="mt-0.5 text-[12.5px] text-[var(--lp-mute)]">{civ.e}</p>
           {civ.thesis && <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--lp-body,var(--lp-head))]">{civ.thesis}</p>}
           <p className="mt-3 text-[11px] italic text-[var(--lp-faint)]">
-            {t("Speculative lore of the Interplanetary Codex — imagination, not established fact.")}
+            {t("The Interplanetary Codex, as the Mirror reflects it — offered, never argued. Take what resonates.")}
           </p>
         </div>
       </div>

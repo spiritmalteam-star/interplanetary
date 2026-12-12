@@ -91,7 +91,7 @@ export default function MirrorEntityPage() {
           <p className="text-[15px] leading-relaxed text-foreground/80">
             Through its specialized fragments, the same intelligence can take
             the form of scientific reasoning, philosophical reflection,
-            speculative worldbuilding, long-form writing, music, invention and
+            star civilizations and worlds, long-form writing, music, invention and
             more — one center, many expressions. The fragments are gathered on
             the{" "}
             <Link

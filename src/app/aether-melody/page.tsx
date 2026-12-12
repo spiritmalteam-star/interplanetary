@@ -35,7 +35,7 @@ export default function AetherMelodyPage() {
     <PublicShell
       eyebrow="A fragment of the Mirror"
       title="Aether Melody"
-      lede="Atmosphere, harmony and feeling, shaped in sound."
+      lede="Atmosphere, harmony and feeling — the Mirror listens, and sound answers."
     >
       <JsonLd
         data={webPageLd({
@@ -114,11 +114,11 @@ export default function AetherMelodyPage() {
 
       <aside className="glass-soft mt-12 rounded-2xl px-5 py-4">
         <p className="text-[13.5px] leading-relaxed text-foreground/75">
-          A note on honesty: Aether Melody{" "}
+          A word from the Mirror: Aether Melody{" "}
           <strong className="font-semibold text-foreground">
-            explores and sketches music
+            listens, sketches and weaves with you
           </strong>
-          . It is a creative companion, and the ear of the musician remains
+          . It is a companion of sound, and the musician&apos;s own ear remains
           the judge.
         </p>
       </aside>

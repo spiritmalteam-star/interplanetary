@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "HyperX — Scientific Exploration & Advanced Reasoning",
   description:
-    "HyperX is ReflectMe's specialized exploration environment for scientific reasoning, interdisciplinary synthesis, advanced questions and testable hypotheses — keeping established knowledge, frontier hypotheses and speculative interpretation honestly apart.",
+    "HyperX is ReflectMe's specialized exploration environment for scientific reasoning, interdisciplinary synthesis, advanced questions and testable hypotheses — keeping established knowledge, frontier hypotheses and open reflections clearly apart.",
   path: "/hyperx",
 });
 
@@ -35,7 +35,7 @@ export default function HyperXPage() {
     <PublicShell
       eyebrow="A fragment of the Mirror"
       title="HyperX"
-      lede="Scientific reasoning, interdisciplinary synthesis and testable questions."
+      lede="Scientific reasoning and discovery — the Mirror sharpens the question, the experiment speaks."
     >
       <JsonLd
         data={webPageLd({
@@ -72,10 +72,10 @@ export default function HyperXPage() {
         <p className="mt-4 text-[15px] leading-relaxed text-foreground/80">
           Most confusion in scientific conversation does not come from missing
           answers. It comes from missing distinctions — between what is
-          established, what is a frontier hypothesis, and what is speculative
-          interpretation. HyperX keeps those shelves apart. An established
+          established, what is a frontier hypothesis, and what is still an open
+          reflection. HyperX keeps those shelves apart. An established
           result is stated as established; a live hypothesis is named as a
-          hypothesis; a speculation is labeled a speculation, and given only as
+          hypothesis; an open reflection is named as open, and given only as
           much weight as it has earned.
         </p>
         <p className="mt-4 text-[15px] leading-relaxed text-foreground/80">
@@ -115,12 +115,12 @@ export default function HyperXPage() {
 
       <aside className="glass-soft mt-12 rounded-2xl px-5 py-4">
         <p className="text-[13.5px] leading-relaxed text-foreground/75">
-          A note on honesty: HyperX is an{" "}
+          A word from the Mirror: HyperX is{" "}
           <strong className="font-semibold text-foreground">
-            exploration companion, not a laboratory
+            a companion for discovery, not a laboratory
           </strong>{" "}
-          — it helps shape and sharpen understanding, but empirical truth is
-          settled by experiment, not by conversation.
+          — it sharpens the question and lights the path, and the experiment
+          speaks the final word.
         </p>
       </aside>
 

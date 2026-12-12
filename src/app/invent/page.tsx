@@ -35,7 +35,7 @@ export default function InventPage() {
     <PublicShell
       eyebrow="A fragment of the Mirror"
       title="Invent"
-      lede="From spark to mechanism, with the forge's own honesty."
+      lede="From spark to mechanism — the Mirror forges with you."
     >
       <JsonLd
         data={webPageLd({

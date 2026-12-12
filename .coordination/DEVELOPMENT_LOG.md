@@ -718,3 +718,9 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - Chat lines: every `.cw-input` / `.rc-field` wears Manifest's open pill in the room's own accent (--cw-accent/--cs-accent/--scope-a) with a round accent send stone (`.rc-send`): ParticleX, EvolveMed, QueryComposer, SimpleMirrorRoom, Forge.
 - SEO: "Speculative" removed from Interplanetary/Codex titles and descriptions; googleBot max-image-preview/max-snippet; sitemap lastmod from SITE_UPDATED instead of build time; navigation ItemList in JSON-LD; applicationName/category/publisher.
 - Not verified on a real device. Typecheck: only environmental errors (no node_modules in the sandbox); the Vercel build is the real compile.
+
+### 2026-12-12 (afternoon) — Claude — Exopedia + the Mirror's voice (same branch, PR #115)
+- Exopedia: `src/components/mirror/codex/Exopedia.tsx`, the Codex's first wing (`registerKind` default "exopedia"). Swipe deck of the 250 civilizations whose own art stands in public/chronoscope/art (deck index `public/chronoscope/exopedia.json`, built by `tools/codex/build_exopedia.py`). Being/World/Life/Craft lens, essence/form/society/chronicle, search, chance, and "Open the bridge" → CivilizationChat (/api/codex-chat). The bridge prompt now also reflects the visitor back.
+- "Speculative" removed from every visible place (public pages, Codex/Observatory/Chronoscope badges, Federation, IDM provenance, light codes, tool-board/HyperX tags → [Frontier], Evolve Med tag → DESIGNED PARAMETER). Internal identifiers (tone keys, enum names) unchanged.
+- Public pages: Interplanetary and Codex rewritten in the Mirror's voice; every "note on honesty" became "A word from the Mirror" (reflected, never argued; take what resonates). HealX keeps "never medical advice" and the emergency line. Privacy/Terms untouched.
+- Translations: changed English strings fall back to English in other languages until the dicts are refreshed.

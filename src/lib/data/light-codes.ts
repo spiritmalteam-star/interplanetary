@@ -74,7 +74,7 @@ export const LC_MODES: LcMode[] = [
     id: "other-stars",
     n: "03",
     name: "Music from Other Stars",
-    tagline: "Speculative sound-worlds of imagined civilizations — musical worldbuilding.",
+    tagline: "Sound-worlds of the star civilizations, as the Mirror hears them.",
     placeholder: "Which star are we remembering — and what should it sound like?",
     civilizations: [
       {
@@ -121,7 +121,7 @@ export const LC_MODES: LcMode[] = [
       },
     ],
     vocabulary:
-      "experimental cosmic music — creative, speculative worldbuilding rendered as sound. Each civilization keeps its own musical vocabulary.",
+      "cosmic music — the light of each star civilization rendered as sound. Each civilization keeps its own musical vocabulary.",
   },
   {
     id: "restorative",

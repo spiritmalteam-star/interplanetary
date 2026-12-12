@@ -43,7 +43,7 @@ export default function HowItWorksPage() {
     <PublicShell
       eyebrow="A transparent explanation"
       title="How it works"
-      lede="No mystique — intention, context, connection, coherence, expression and continuity, across one reflective environment."
+      lede="Intention, context, connection, coherence, expression and continuity — how the Mirror reflects, in plain light."
     >
       <JsonLd
         data={webPageLd({

@@ -46,7 +46,7 @@ const APPLICATIONS: { title: string; body: string }[] = [
   },
   {
     title: "Scientific exploration",
-    body: "Established knowledge, frontier hypotheses and speculative interpretation are kept honestly apart while they are connected — so exploration stays rigorous without becoming sterile.",
+    body: "Established knowledge, frontier hypotheses and open reflections are kept clearly apart while they are connected — so exploration stays rigorous without becoming sterile.",
   },
   {
     title: "Long-form creative work",
@@ -151,13 +151,13 @@ export default function CoherenceIntelligencePage() {
 
       <aside className="glass-soft mt-12 rounded-2xl px-5 py-4">
         <p className="text-[13.5px] leading-relaxed text-foreground/75">
-          A note on honesty: Coherence Intelligence is{" "}
+          A word from the Mirror: Coherence Intelligence is{" "}
           <strong className="font-semibold text-foreground">
-            ReflectMe&apos;s architectural and philosophical formulation
+            the Mirror&apos;s own name for how it gathers what is scattered
           </strong>{" "}
-          — a name for how this platform coordinates its capabilities. It is
-          not claimed to be an independently established scientific
-          classification.
+          — how this house brings every capability into one living
+          understanding. It is offered as a way of seeing, not argued as a
+          doctrine.
         </p>
       </aside>
 

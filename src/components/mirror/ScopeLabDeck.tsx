@@ -1284,7 +1284,7 @@ const TRANSIT_DRIVES: readonly TransitDrive[] = [
   { key: "ion", name: "Ion Sail", chip: "Ion Sail — 0.05% c", v: 0.0005, speculative: false },
   { key: "fusion", name: "Fusion Torch", chip: "Fusion Torch — 8% c", v: 0.08, speculative: false },
   { key: "photon", name: "Photon Rider", chip: "Photon Rider — 20% c", v: 0.2, speculative: false },
-  { key: "frontier", name: "Frontier Skimmer", chip: "Frontier Skimmer — speculative", v: 2, speculative: true },
+  { key: "frontier", name: "Frontier Skimmer", chip: "Frontier Skimmer — beyond the known", v: 2, speculative: true },
 ];
 
 function TransitComputer({ accent, disabled, addXp, onAsk }: {

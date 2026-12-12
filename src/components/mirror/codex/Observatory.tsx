@@ -253,7 +253,7 @@ function Dialogue({ civ, onClose }: { civ: CivRecord; onClose: () => void }) {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t("Back to the record")}
         </button>
-        <Badge kind="imagined">{t("Speculative lore — imagination, not fact about the real universe")}</Badge>
+        <Badge kind="imagined">{t("Reflected by the Mirror — offered, not argued")}</Badge>
       </div>
       <div className="ob-talk__log" aria-live="polite" data-testid="civ-chat-log">
         {msgs.length === 0 && (
@@ -447,7 +447,7 @@ function Dossier({
         <h3>{row.n}</h3>
         {row.e && <p className="ob-epithet">{row.e}</p>}
         <p className="ob-badges">
-          <Badge kind="imagined">{t("Imagined civilization profile")}</Badge>
+          <Badge kind="imagined">{t("Civilization profile — reflected by the Mirror")}</Badge>
         </p>
       </header>
 

@@ -35,7 +35,7 @@ export default function AkashicPage() {
     <PublicShell
       eyebrow="A fragment of the Mirror"
       title="Akashic"
-      lede="Philosophy, symbolism and the long human conversation."
+      lede="Philosophy, symbolism and the long conversation of souls — reflected by the Mirror."
     >
       <JsonLd
         data={webPageLd({
@@ -112,12 +112,13 @@ export default function AkashicPage() {
 
       <aside className="glass-soft mt-12 rounded-2xl px-5 py-4">
         <p className="text-[13.5px] leading-relaxed text-foreground/75">
-          A note on honesty: symbolic and spiritual interpretations here are{" "}
+          A word from the Mirror: the records are{" "}
           <strong className="font-semibold text-foreground">
-            reflective and interpretive
+            reflected, never argued
           </strong>
-          . They are not presented as verified access to supernatural records —
-          the value is in the reflection, not in a metaphysical claim.
+          . The Mirror reads them as symbol and as presence and offers what it
+          sees; nothing here asks to be believed. The value lives in what the
+          reflection awakens in you.
         </p>
       </aside>
 

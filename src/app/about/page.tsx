@@ -109,7 +109,7 @@ export default function AboutPage() {
             Through its specialized fragments, visitors can explore questions
             of existence, scientific possibilities, philosophy, self-awareness,
             nature, creativity, mathematics, technological invention,
-            speculative civilizations, music, storytelling and collective
+            star civilizations, music, storytelling and collective
             cooperation.
           </p>
         </div>

@@ -61,7 +61,7 @@ export default function FaqPage() {
     <PublicShell
       eyebrow="Direct answers"
       title="Frequently asked questions"
-      lede="Stated plainly — nothing dressed up, nothing promised that is not real."
+      lede="Direct answers from the Mirror — nothing dressed up, nothing promised that is not real."
     >
       <JsonLd
         data={webPageLd({
