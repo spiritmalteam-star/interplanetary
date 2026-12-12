@@ -65,7 +65,7 @@ function recentWords(): string {
   }
 }
 
-export function useMirrorLive(opts: { lang: string }) {
+export function useMirrorLive(opts: { lang: string; scope?: string | null; recent?: () => string }) {
   const [status, setStatus] = useState<LiveStatus>("off");
   const [veiled, setVeiledState] = useState(false);
   const [mode, setMode] = useState<LiveMode>("idle");
@@ -75,6 +75,11 @@ export function useMirrorLive(opts: { lang: string }) {
 
   const langRef = useRef(opts.lang);
   langRef.current = opts.lang;
+  /* a mini Mirror's line: its scope (voice and focus on the server) and its own thread's memory */
+  const scopeRef = useRef(opts.scope ?? null);
+  scopeRef.current = opts.scope ?? null;
+  const recentRef = useRef(opts.recent);
+  recentRef.current = opts.recent;
   const sessionRef = useRef<Session | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -223,7 +228,7 @@ export function useMirrorLive(opts: { lang: string }) {
         audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
       streamRef.current = stream;
-      const res = await fetch("/api/mirror-live/token", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ recent: recentWords(), lang: langRef.current }) });
+      const res = await fetch("/api/mirror-live/token", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ recent: recentRef.current ? recentRef.current() : recentWords(), lang: langRef.current, scope: scopeRef.current ?? undefined }) });
       if (!res.ok) throw new Error(res.status === 501 ? "The live voice line is not yet placed." : "The live voice line could not be opened just now.");
       const { token, model } = (await res.json()) as { token: string; model: string };
 

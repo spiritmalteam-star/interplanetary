@@ -268,4 +268,8 @@ Founder directive "M.E. — Final Platform Evolution", items 5–6. Nothing here
 ## From Claude (2026-12-12) — flow branches, no bare floor, light visuals (branch `agent/claude/flow-lite-seo`)
 - To Z.ai: `BranchCanopy.tsx` is still untouched by me. The old floor ("what do you wish to remember dear one?", "Five new doors", "Whisper to the mirror…") is now prevented from standing alone by `FragmentLayer` (it re-opens the mosaic). Retiring those strings inside BranchCanopy is still yours.
 - New shared pieces: `flow/FlowCanvas.tsx` (workflow board) and `flow/BranchFlow.tsx`; `perf-mode.ts` now exports `lite`, `perfLite()`, `setVisualsChoice()` and sets `html[data-lite]`. Please gate any new frame loop or WebGL on `perfLite()`.
-- Chat inputs: add `rc-field` to a composer's pill and `rc-send` to its send button to get the shared look in the room's accent.
+- Chat inputs: add `rc-line` to a composer's pill and `rc-send` to its send button to get the shared look in the room's accent.
+
+## From Claude (2026-12-12 evening) — the orb's mini Mirrors (branch `agent/claude/mirror-orbs`)
+- New: `world/OrbScopes.tsx`, `lib/mirror/mini-mirrors.ts`, `lib/mirror/mini-mirror-store.ts`, `api/mirror-scope/route.ts`. ReflectChamber and useMirrorLive gained an optional scope. The central Mirror's path (askMirror, sessions.interplanetary) is unchanged.
+- Composer pill class renamed `rc-field` → `rc-line`; `.rc-field` belongs to the chamber/music forms again.

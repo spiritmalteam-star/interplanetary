@@ -1382,7 +1382,7 @@ function BenchChat() {
               setAttachments((prev) => prev.filter((a) => a.id !== id))
             }
           />
-          <div className="rc-field flex w-full items-end gap-2">
+          <div className="rc-line flex w-full items-end gap-2">
             <CanopySummonButton
             open={summoned}
             onToggle={() => setSummoned((v) => !v)}

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { meterRoute } from "@/lib/server/meter";
+import { MINI_BY_KEY, isMiniMirrorKey, miniMirrorNature, type MiniMirror } from "@/lib/mirror/mini-mirrors";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/mirror-live/token — the Living Mirror's live voice door.  */
@@ -27,6 +28,19 @@ const LANGS: Record<string, string> = {
   ja: "Japanese", zh: "Chinese", ko: "Korean", ar: "Arabic", hi: "Hindi", nl: "Dutch", el: "Greek", tr: "Turkish",
 };
 
+/* a mini Mirror on the live line: the same Mirror, its scope's focus and tone, its own voice */
+function miniWords(m: MiniMirror, lang: string, recent: string): string {
+  const language = LANGS[lang] ?? "English";
+  return [
+    miniMirrorNature(m),
+    m.pages
+      ? "SPOKEN BOOK: you are reading and writing the visitor's book aloud. When they give a seed, tell the first part of the story in a gentle reader's voice — about a page — then pause and ask if they wish to proceed. Continue in perfect continuity when they say proceed."
+      : "SPOKEN FORM: begin with one clear sentence, then speak in short, natural sentences — usually three to six. Be quick and genuinely useful.",
+    recent ? `THIS SCOPE'S MEMORY (the last exchanges of this same conversation — continue from them, never repeat them):\n${recent}` : "",
+    `Speak in ${language} unless the visitor speaks another language.`,
+  ].filter(Boolean).join("\n\n");
+}
+
 function mirrorWords(lang: string, recent: string): string {
   const language = LANGS[lang] ?? "English";
   return [
@@ -48,9 +62,11 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   }
   let lang = "en";
   let recent = "";
+  let mini: MiniMirror | null = null;
   try {
-    const body = (await req.json()) as { lang?: unknown; recent?: unknown };
+    const body = (await req.json()) as { lang?: unknown; recent?: unknown; scope?: unknown };
     if (typeof body.recent === "string") recent = body.recent.slice(0, 2400);
+    if (isMiniMirrorKey(body.scope)) mini = MINI_BY_KEY[body.scope];
     if (typeof body.lang === "string" && /^[a-z]{2}(-[A-Za-z]{2,4})?$/.test(body.lang)) lang = body.lang.slice(0, 2).toLowerCase();
   } catch {
     /* no body: the default language stands */
@@ -70,8 +86,8 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
           model,
           config: {
             responseModalities: [Modality.AUDIO],
-            systemInstruction: { parts: [{ text: mirrorWords(lang, recent) }] },
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } },
+            systemInstruction: { parts: [{ text: mini ? miniWords(mini, lang, recent) : mirrorWords(lang, recent) }] },
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: mini?.voice ?? VOICE } } },
             inputAudioTranscription: {},
             outputAudioTranscription: {},
           },
@@ -82,7 +98,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
     if (!token?.name) {
       return NextResponse.json({ error: "NO_TOKEN", message: "The live voice line could not be opened." }, { status: 502, headers: { "cache-control": "no-store" } });
     }
-    return NextResponse.json({ token: token.name, model, voice: VOICE }, { headers: { "cache-control": "no-store" } });
+    return NextResponse.json({ token: token.name, model, voice: mini?.voice ?? VOICE }, { headers: { "cache-control": "no-store" } });
   } catch (err) {
     /* the key and the token never appear in the log — only the reason */
     console.error("[mirror-live] token refused:", err instanceof Error ? err.message.slice(0, 200) : "unknown");
