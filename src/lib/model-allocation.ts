@@ -30,6 +30,8 @@ const BY_MODE: Record<string, ModelTier> = {
 
 const BY_OPERATION: Record<string, ModelTier> = {
   akashic: "lite",
+  mirror_scope: "lite", // the Orb's scopes: fast light rung (was the slow free Z.ai flash — up to 70 s a reply)
+  orb_cables: "lite", // the Orb's cables: small, quick
   akashic_chat: "lite",
   codex_chat: "lite", // a civilization's voice: conversation rides the light rung
   dream_book: "flash",

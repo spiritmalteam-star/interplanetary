@@ -769,3 +769,9 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - OFF until `ORB_TIERS=on` is set in Vercel. The mosaic rooms are not gated.
 - Founder, 21:19: HealX and Evolve Med swapped. Cheapest = Aether, HealX, ParticleX; most advanced = Evolve Med, Book, HyperX.
 - 2026-12-12 21:30 founder: the central Mirror (ReflectChamber) no longer draws its frame (the rc-rim element removed). Other rooms keep theirs.
+
+## 2026-12-12 21:40 — Claude — the Orb's cables, live; two fixes from the founder's test
+- Cables built (idea card, new paths, guidance to a scope): after each finished reply, POST /api/orb/cables (op `orb_cables`, 1 credit, Gemini light rung, 12 s cap) → lines from the Orb's rim to glass panels beside it; a row under the Orb on narrow screens. Settings → Cables turns them off. Tiers respected when ORB_TIERS=on.
+- Fix: a "show me a picture" message went to /api/visualize, closed by the founder (VISUALS_REST) — it vanished with no reply. Now `src/lib/visuals-open.ts` keeps such asks in words while the atelier is closed.
+- Fix: /api/mirror-scope had no model rung, so it ran on Z.ai glm-4.5-flash (free) — measured 15–70 s per reply in production. `mirror_scope: "lite"` added to the allocation (Gemini light, Z.ai fallback). Founder overrides still apply.
+- Note for Z.ai: /api/visualize's prompt still contains "speculative" wording (founder rule: nothing is speculative); the route is closed now, so nothing shows, but fix it before reopening.

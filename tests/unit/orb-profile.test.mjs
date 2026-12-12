@@ -28,18 +28,18 @@ test("free visitors get the calm Mirror even if they ask for the HUD", () => {
   const p = deriveOrbProfile({ ...base, preferences: { ...DEFAULT_PREFERENCES, hudModeEnabled: true, fusedScopes: ["healx", "aether"] } });
   assert.equal(p.mode, "pasqyra");
   assert.equal(p.hudAvailable, false);
-  assert.deepEqual(p.cables, ["guidance"]);
+  assert.deepEqual(p.cables, ["suggest", "guidance"]);
   assert.deepEqual(p.activeFusedScopes, []);
   assert.equal(p.freeReflectionMoments, 5);
 });
 
 test("members get the HUD only when they turn it on", () => {
-  const off = deriveOrbProfile({ ...base, planId: "PRO" });
+  const off = deriveOrbProfile({ ...base, planId: "PRO", preferences: { ...DEFAULT_PREFERENCES, hudModeEnabled: false } });
   assert.equal(off.mode, "pasqyra");
-  assert.deepEqual(off.cables, ["guidance"]);
+  assert.deepEqual(off.cables, [], "the switch off hides every line");
   const on = deriveOrbProfile({ ...base, planId: "PRO", preferences: { ...DEFAULT_PREFERENCES, hudModeEnabled: true } });
   assert.equal(on.mode, "hud");
-  assert.deepEqual(on.cables, ["idea", "book", "audio", "guidance"]);
+  assert.deepEqual(on.cables, ["idea", "suggest", "book", "audio", "guidance"]);
   assert.deepEqual(on.unlockedScopes, ["healx", "particlex", "aether"]);
   assert.equal(on.fusionAvailable, false);
 });
@@ -101,4 +101,16 @@ test("the founder's tiers: free = Mirror only; basic = music, HealX, ParticleX; 
 test("the tiers are off until the founder turns them on", () => {
   assert.equal(orbTiersOn({}), false);
   assert.equal(orbTiersOn({ ORB_TIERS: "on" }), true);
+});
+
+import { cablesFrom } from "../../src/lib/orb/cables.ts";
+
+test("the model's JSON becomes checked cables: idea, new paths, a guide (never to the scope you are in)", () => {
+  const obj = { idea: { title: "Beings of light", points: ["Tall and luminous", "Shift colour with intent"] }, paths: ["How do they travel?", "What do they eat?", ""], guide: { scope: "interplanetary", reason: "Their worlds are mapped there." } };
+  const c = cablesFrom(obj, "m1", null);
+  assert.deepEqual(c.map((x) => x.kind), ["idea", "suggest", "guidance"]);
+  assert.deepEqual(c[1].questions, ["How do they travel?", "What do they eat?"]);
+  assert.deepEqual(cablesFrom(obj, "m1", "interplanetary").map((x) => x.kind), ["idea", "suggest"]);
+  assert.deepEqual(cablesFrom({ guide: { scope: "codex", reason: "x" } }, "m1", null), []);
+  assert.deepEqual(cablesFrom(null, "m1", null), []);
 });
