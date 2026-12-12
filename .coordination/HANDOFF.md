@@ -281,3 +281,6 @@ Branch `agent/claude/orb-cables`, from ac5c628c. Z.ai: your next task is ZAI-50,
 
 ### 2026-12-12 Claude — CLAUDE-61 Orb tiers (branch agent/claude/orb-tiers)
 Founder's tiers written and enforced on the server behind ORB_TIERS=on (off by default). Open: one-time memberships set wallet.planTier with no end date; the top tier (HealX, Book, HyperX) has no product on sale yet.
+
+### 2026-12-12 Claude — PR #122: chamber without frame + Orb cables + scope speed + picture-ask fix
+Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and audio cables remain yours; reuse `OrbCables` and `useOrbCables`.

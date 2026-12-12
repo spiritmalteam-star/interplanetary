@@ -5,7 +5,7 @@
    The client checks it with parseCable() and, only if the visitor's profile allows that kind (OrbProfile.cables), draws a line out of
    the Orb to a small panel. Anything that does not parse is dropped in silence: a bad cable never breaks the reply.
 
-   No video in this phase. Four kinds only: an idea card, the streaming mini-book, audio, and guidance to another scope (or fusion). */
+   No video in this phase. Five kinds: an idea card, new paths to ask, the streaming mini-book, audio, and guidance to another scope (or fusion). */
 
 import { isOrbScope, type OrbScope, type CableKind } from "./orb-profile.ts";
 
@@ -17,6 +17,12 @@ export interface IdeaCable {
   points: string[];
   /** an optional picture from the house's own image route (a same-site path only) */
   image?: string;
+}
+export interface SuggestCable {
+  kind: "suggest";
+  id: string;
+  /** two or three new questions the visitor may ask next (one touch sends it) */
+  questions: string[];
 }
 export interface BookCable {
   kind: "book";
@@ -46,7 +52,7 @@ export interface GuidanceCable {
   /** … or two to three scopes to fuse (HyperX) */
   fuse?: OrbScope[];
 }
-export type Cable = IdeaCable | BookCable | AudioCable | GuidanceCable;
+export type Cable = IdeaCable | SuggestCable | BookCable | AudioCable | GuidanceCable;
 
 const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 /** same-site paths only: a cable may never load something from another origin */
@@ -68,6 +74,11 @@ export function parseCable(raw: unknown): Cable | null {
       if (!title || points.length === 0) return null;
       const image = r.image === undefined ? undefined : sitePath(r.image) ?? undefined;
       return { kind: "idea", id, title, points, ...(image ? { image } : {}) };
+    }
+    case "suggest": {
+      const questions = Array.isArray(r.questions) ? r.questions.map((q) => str(q, 160)).filter((q): q is string => !!q).slice(0, 3) : [];
+      if (questions.length === 0) return null;
+      return { kind: "suggest", id, questions };
     }
     case "book": {
       const title = str(r.title, 120);
@@ -93,4 +104,23 @@ export function parseCable(raw: unknown): Cable | null {
     default:
       return null; // "video" and every unknown kind are dropped
   }
+}
+
+/** the model's JSON → checked cables (anything malformed is dropped) */
+export function cablesFrom(obj: Record<string, unknown> | null, replyId: string, current: string | null): Cable[] {
+  if (!obj) return [];
+  const out: Cable[] = [];
+  const idea = obj.idea as Record<string, unknown> | undefined;
+  if (idea) {
+    const c = parseCable({ kind: "idea", id: `${replyId}-idea`, title: idea.title, points: idea.points });
+    if (c) out.push(c);
+  }
+  const paths = parseCable({ kind: "suggest", id: `${replyId}-paths`, questions: obj.paths });
+  if (paths) out.push(paths);
+  const guide = obj.guide as Record<string, unknown> | null | undefined;
+  if (guide && isOrbScope(guide.scope) && guide.scope !== current) {
+    const c = parseCable({ kind: "guidance", id: `${replyId}-guide`, reason: guide.reason, scope: guide.scope });
+    if (c) out.push(c);
+  }
+  return out;
 }

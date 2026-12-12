@@ -22,6 +22,8 @@ export const ORB_WORDS = [
   "Unlocks with membership",
   "See memberships",
   "Cables",
+  "New paths",
+  "Guidance",
   "Idea",
   "Ideas from this reflection",
   "Show idea cards",

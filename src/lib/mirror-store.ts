@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { VISUALS_OPEN } from "@/lib/visuals-open";
 import { raiseEnergy, speakDoor } from "@/lib/speak-client";
 import { consumeLane, createPaintBuffer, laneIsSse } from "@/lib/stream-lane";
 import { stripConstellationFences } from "@/lib/vessel/constellation";
@@ -3971,7 +3972,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
        painting: the named music door outranks the generic visual
        detector ("create a song" opens the sound chamber's making
        inline), while a painted vision still paints. */
-    if (isVisualIntent(query) && !MUSIC_INTENT.test(query)) {
+    if (VISUALS_OPEN && isVisualIntent(query) && !MUSIC_INTENT.test(query)) {
       await crystallizeVisual(
         mode,
         query,

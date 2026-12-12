@@ -1,0 +1,228 @@
+"use client";
+
+/* THE ORB'S CABLES — thin lines of light leave the Orb's edge and open small panels beside it: the heart of the reply (an idea
+   card), new paths to ask, and a guiding line to a scope that sees the subject more closely. The Orb itself is never touched: the
+   lines start at its rim and the panels sit in the free space around it. On a narrow screen the panels become one row under the
+   Orb, without lines. In light visuals nothing moves: the lines simply stand. No video. */
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { ArrowRight, Lightbulb, Route, Sparkle, X } from "lucide-react";
+import { useT } from "@/lib/i18n";
+import { usePerfMode } from "@/lib/perf-mode";
+import { MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
+import type { Cable } from "@/lib/orb/cables";
+import type { CableKind } from "@/lib/orb/orb-profile";
+import { useOrbCables } from "@/lib/orb/orb-cables-store";
+
+/* where each panel stands in the wide layout (left/right of the Orb, upper/lower) */
+const SLOTS = ["l1", "r1", "l2", "r2"] as const;
+const WIDE_MIN = 860; // below this stage width the panels fall into a row
+
+interface Wire {
+  id: string;
+  d: string;
+  sx: number;
+  sy: number;
+  ax: number;
+  ay: number;
+}
+
+export function OrbCables({
+  stageRef,
+  sphereRef,
+  accent,
+  allowed,
+  onAsk,
+  onOpenScope,
+}: {
+  stageRef: RefObject<HTMLElement | null>;
+  sphereRef: RefObject<HTMLElement | null>;
+  accent: string;
+  allowed: readonly CableKind[];
+  onAsk: (question: string) => void;
+  onOpenScope: (scope: MiniMirrorKey) => void;
+}) {
+  const t = useT();
+  const lite = usePerfMode((s) => s.lite);
+  const all = useOrbCables((s) => s.cables);
+  const close = useOrbCables((s) => s.close);
+  const cables = all.filter((c) => allowed.includes(c.kind)).slice(0, SLOTS.length);
+
+  const [wide, setWide] = useState(false);
+  const [wires, setWires] = useState<Wire[]>([]);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const panels = useRef(new Map<string, HTMLElement>());
+
+  /* measure: the Orb's centre and rim, each panel's near edge → one curve per panel */
+  const measure = useCallback(() => {
+    const stage = stageRef.current;
+    const sphere = sphereRef.current;
+    if (!stage) return;
+    const sr = stage.getBoundingClientRect();
+    const isWide = sr.width >= WIDE_MIN;
+    setWide(isWide);
+    setBox({ w: sr.width, h: sr.height });
+    if (!isWide || !sphere) {
+      setWires([]);
+      return;
+    }
+    const or = sphere.getBoundingClientRect();
+    const cx = or.left + or.width / 2 - sr.left;
+    const cy = or.top + or.height / 2 - sr.top;
+    const r = (Math.min(or.width, or.height) / 2) * 0.96;
+    const out: Wire[] = [];
+    for (const c of cables) {
+      const el = panels.current.get(c.id);
+      if (!el) continue;
+      const pr = el.getBoundingClientRect();
+      const left = pr.left - sr.left;
+      const right = pr.right - sr.left;
+      const midY = pr.top - sr.top + Math.min(28, pr.height / 2);
+      const onLeft = right <= cx;
+      const ax = onLeft ? right + 2 : left - 2;
+      const ay = midY;
+      const dx = ax - cx;
+      const dy = ay - cy;
+      const len = Math.hypot(dx, dy) || 1;
+      const sx = cx + (dx / len) * r;
+      const sy = cy + (dy / len) * r;
+      const pull = Math.abs(ax - sx) * 0.55;
+      const c1x = sx + (onLeft ? -pull : pull) * 0.6;
+      const c2x = ax + (onLeft ? pull : -pull);
+      out.push({ id: c.id, d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${sy.toFixed(1)}, ${c2x.toFixed(1)} ${ay.toFixed(1)}, ${ax.toFixed(1)} ${ay.toFixed(1)}`, sx, sy, ax, ay });
+    }
+    setWires(out);
+  }, [cables, sphereRef, stageRef]);
+
+  useLayoutEffect(() => {
+    measure();
+  }, [measure]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(stage);
+    if (sphereRef.current) ro.observe(sphereRef.current);
+    /* the panels settle (fonts, slide-in) a moment after they mount */
+    const late = window.setTimeout(measure, 450);
+    return () => {
+      ro.disconnect();
+      window.clearTimeout(late);
+    };
+  }, [measure, sphereRef, stageRef]);
+
+  if (cables.length === 0) return null;
+
+  const style = { "--oc-c": accent } as CSSProperties;
+
+  const body = (c: Cable) => {
+    switch (c.kind) {
+      case "idea":
+        return (
+          <>
+            <h3 className="oc-title">{c.title}</h3>
+            <ul className="oc-points">
+              {c.points.map((p, i) => (
+                <li key={i}>{p}</li>
+              ))}
+            </ul>
+          </>
+        );
+      case "suggest":
+        return (
+          <div className="oc-paths">
+            {c.questions.map((q) => (
+              <button key={q} type="button" className="oc-path" onClick={() => onAsk(q)} data-testid="oc-path">
+                <span>{q}</span>
+                <ArrowRight className="oc-path__go" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        );
+      case "guidance": {
+        const m = c.scope ? MINI_BY_KEY[c.scope as MiniMirrorKey] : null;
+        if (!m) return null;
+        return (
+          <>
+            <p className="oc-reason">{c.reason}</p>
+            <div className="oc-actions">
+              <button type="button" className="oc-go" style={{ "--oc-to": m.accent } as CSSProperties} onClick={() => onOpenScope(m.key)} data-testid="oc-open-scope">
+                <span className="oc-go__dot" aria-hidden="true" />
+                {t("Open {scope}", { scope: t(m.name) })}
+              </button>
+              <button type="button" className="oc-stay" onClick={() => close(c.id)}>
+                {t("Stay here")}
+              </button>
+            </div>
+          </>
+        );
+      }
+      default:
+        return null;
+    }
+  };
+
+  const label = (c: Cable) =>
+    c.kind === "idea" ? (
+      <>
+        <Lightbulb className="oc-kind__ico" aria-hidden="true" />
+        {t("Idea")}
+      </>
+    ) : c.kind === "suggest" ? (
+      <>
+        <Route className="oc-kind__ico" aria-hidden="true" />
+        {t("New paths")}
+      </>
+    ) : (
+      <>
+        <Sparkle className="oc-kind__ico" aria-hidden="true" />
+        {t("Guidance")}
+      </>
+    );
+
+  return (
+    <div className="oc" data-wide={wide || undefined} data-still={lite || undefined} style={style} data-testid="orb-cables">
+      {wide && (
+        <svg className="oc-wires" width={box.w} height={box.h} viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
+          <defs>
+            <filter id="oc-glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.2" />
+            </filter>
+          </defs>
+          {wires.map((w, i) => (
+            <g key={w.id} className="oc-wire" style={{ "--oc-i": i } as CSSProperties}>
+              <path d={w.d} className="oc-wire__glow" pathLength={1} filter="url(#oc-glow)" />
+              <path d={w.d} className="oc-wire__line" pathLength={1} />
+              <circle cx={w.sx} cy={w.sy} r={3} className="oc-wire__node" />
+              <circle cx={w.ax} cy={w.ay} r={2.4} className="oc-wire__end" />
+            </g>
+          ))}
+        </svg>
+      )}
+      <div className="oc-panels">
+        {cables.map((c, i) => (
+          <section
+            key={c.id}
+            ref={(el) => {
+              if (el) panels.current.set(c.id, el);
+              else panels.current.delete(c.id);
+            }}
+            className={`oc-panel oc-panel--${c.kind}`}
+            data-slot={wide ? SLOTS[i] : undefined}
+            style={{ "--oc-i": i } as CSSProperties}
+            aria-label={c.kind === "idea" ? c.title : undefined}
+          >
+            <header className="oc-kind">
+              {label(c)}
+              <button type="button" className="oc-x" onClick={() => close(c.id)} aria-label={t("Close the cable")}>
+                <X aria-hidden="true" />
+              </button>
+            </header>
+            {body(c)}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

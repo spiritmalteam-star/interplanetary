@@ -24,6 +24,7 @@ export const COSTS: Record<string, number> = {
   mirror_os: cost("mirror_os", 15),
   /* one message to a mini Mirror (the chamber orb's focused scopes) — kept light, like a chat line */
   mirror_scope: cost("mirror_scope", 5),
+  orb_cables: cost("orb_cables", 1), // the lines around the Orb: an idea, new paths, a guiding scope
   artx: cost("artx", 15),
   forge: cost("forge", 25),
   branch_creation: cost("branch_creation", 20),

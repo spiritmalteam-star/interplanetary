@@ -37,7 +37,8 @@ export type OrbMode = "pasqyra" | "hud";
 /** 0 = the bare Mirror · 1–3 = rings and threads as scopes open · 4 = fusion (HyperX) */
 export type OrbStage = 0 | 1 | 2 | 3 | 4;
 
-export type CableKind = "idea" | "book" | "audio" | "guidance";
+/** idea = a small card of points · suggest = new paths to ask · book · audio · guidance = another scope or a fusion */
+export type CableKind = "idea" | "suggest" | "book" | "audio" | "guidance";
 
 export interface OrbPreferences {
   /** the visitor's wish; it only takes effect when the tier allows the HUD */
@@ -88,7 +89,8 @@ export interface OrbProfile {
 }
 
 export const DEFAULT_PREFERENCES: OrbPreferences = {
-  hudModeEnabled: false,
+  /* on by default: a member sees the cables at once and may turn them off (a free visitor still gets the calm Mirror) */
+  hudModeEnabled: true,
   audioDuckingEnabled: true,
   musicVolume: 0.6,
   duckLevel: 0.2,
@@ -103,13 +105,13 @@ export const DEFAULT_PREFERENCES: OrbPreferences = {
    Enforced only when the founder turns on ORB_TIERS=on (see src/lib/server/orb-tier.ts); until then every scope stays open. */
 const BASIC_SCOPES: readonly OrbScope[] = ["aether", "healx", "particlex"];
 const MEMBER_SCOPES: readonly OrbScope[] = [...BASIC_SCOPES, "interplanetary", "manifest", "invent", "akashic", "artx"];
-const ALL_CABLES: readonly CableKind[] = ["idea", "book", "audio", "guidance"];
+const ALL_CABLES: readonly CableKind[] = ["idea", "suggest", "book", "audio", "guidance"];
 
 export const TIER_RULES: Record<
   MembershipTier,
   { scopes: readonly OrbScope[]; hud: boolean; fusion: boolean; cables: readonly CableKind[] }
 > = {
-  free: { scopes: [], hud: false, fusion: false, cables: ["guidance"] },
+  free: { scopes: [], hud: false, fusion: false, cables: ["suggest", "guidance"] },
   basic: { scopes: BASIC_SCOPES, hud: true, fusion: false, cables: ALL_CABLES },
   member: { scopes: MEMBER_SCOPES, hud: true, fusion: false, cables: ALL_CABLES },
   member_plus: { scopes: ORB_SCOPES, hud: true, fusion: true, cables: ALL_CABLES },
@@ -189,8 +191,8 @@ export function deriveOrbProfile(input: OrbProfileInput): OrbProfile {
     activeFusedScopes,
     orbStage,
     freeReflectionMoments: Math.max(0, Math.floor((input.freeCreditsRemaining || 0) / cost)),
-    /* the calm Mirror keeps only its gentle guidance cable; the rest belong to the HUD */
-    cables: rules.hud && prefs.hudModeEnabled ? [...rules.cables] : rules.cables.filter((c) => c === "guidance"),
+    /* the visitor's switch (Settings → Cables) turns every line off; on, the tier decides which kinds (free: new paths and guidance) */
+    cables: prefs.hudModeEnabled ? [...rules.cables] : [],
     audio: {
       duckingEnabled: prefs.audioDuckingEnabled,
       musicVolume,

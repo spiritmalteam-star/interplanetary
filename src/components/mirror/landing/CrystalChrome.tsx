@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { ArrowLeft, Gem, History, Layers, Maximize2, Minimize2, Moon, Plus, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Cable, Gem, History, Layers, Maximize2, Minimize2, Moon, Plus, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
+import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
 import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
 import { useT } from "@/lib/i18n";
 import { glassClick } from "@/lib/mirror/glass-audio";
@@ -120,6 +121,8 @@ export function ControlsShard({
   const [open, setOpen] = useState(false);
   /* light visuals rest the liquid and the swim (phones by default); the visitor may choose either way here */
   const lite = usePerfMode((s) => s.lite);
+  /* the Orb's cables (the lines and panels around the central Mirror) — only in the Mirror chamber's tray */
+  const cablesOn = useOrbPrefs((s) => s.prefs.hudModeEnabled);
   const btn = useRef<HTMLButtonElement>(null);
   const first = useRef<HTMLButtonElement>(null);
 
@@ -198,6 +201,13 @@ export function ControlsShard({
               <span>{t("Living visuals")}</span>
               <span className="sh-state">{lite ? t("Light") : t("Full")}</span>
             </button>
+            {chrome.surface === "interplanetary" && (
+              <button type="button" data-testid="orb-cables-toggle" aria-pressed={cablesOn} onClick={() => useOrbPrefs.getState().set({ hudModeEnabled: !cablesOn })} className="rm-pill sh-item">
+                <Cable className="h-4 w-4" aria-hidden="true" />
+                <span>{t("Cables")}</span>
+                <span className="sh-state">{cablesOn ? t("On") : t("Off")}</span>
+              </button>
+            )}
             {onFull && (
               <button
                 type="button"

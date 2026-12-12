@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { VISUALS_OPEN } from "@/lib/visuals-open";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
@@ -250,7 +251,7 @@ export const POST = meterRoute("visualize", postImpl);
 /* THE REST LAW — the founder has closed the visualization atelier: no
    director prompt is composed, no brush is knocked, no key is spent.
    The door answers with one honest refusal and nothing else runs. */
-const VISUALS_REST = true;
+const VISUALS_REST = !VISUALS_OPEN;
 
 async function postImpl(req: NextRequest): Promise<NextResponse> {
   if (VISUALS_REST) {

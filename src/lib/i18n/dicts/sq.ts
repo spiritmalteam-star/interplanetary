@@ -7562,4 +7562,6 @@ export const sq: TranslationDict = {
   "How do detectors tell particles apart?": "Si i dallojnë detektorët grimcat nga njëra-tjetra?",
   "What is the Higgs field, simply?": "Çfarë është fusha e Higgs-it, thjesht?",
   "What is a neutrino?": "Çfarë është një neutrino?",
+  "New paths": "Shtigje të reja",
+  "Guidance": "Udhëzim",
 };

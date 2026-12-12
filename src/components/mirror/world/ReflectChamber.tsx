@@ -23,6 +23,12 @@ import { extractConstellation } from "@/lib/vessel/constellation";
 import { MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
 import { useMiniMirrors } from "@/lib/mirror/mini-mirror-store";
 import { OrbScopes } from "./OrbScopes";
+import { OrbCables } from "./orb/OrbCables";
+import { useOrbCables } from "@/lib/orb/orb-cables-store";
+import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
+import { useOrbDoors } from "@/lib/orb/orb-doors";
+import { TIER_RULES, type MembershipTier } from "@/lib/orb/orb-profile";
+import { useProfileNav } from "@/lib/mirror/profile-nav";
 
 /* the Mirror's instruments (forming fences, constellation and vessel markers) are for the rooms that draw them — in the chamber only the words are shown, never the code beneath them */
 const wordsOnly = (raw: string): string => {
@@ -177,11 +183,42 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       if (liveOnRef.current || live.status === "connecting") live.close();
       if (voice.open) voice.veil();
       spokenSeen.current = live.turns.length;
+      useOrbCables.getState().clear();
       setScope(k);
     },
     [live, voice]
   );
   const busy = live.status === "connecting" || voice.line === "requesting";
+
+  /* THE ORB'S CABLES — after each finished reply, lines open beside the Orb (an idea, new paths, a guiding scope). What may show:
+     the visitor's own switch (Settings → Cables) and, when the founder's tiers are on, what the tier allows. */
+  const stageRef = useRef<HTMLElement | null>(null);
+  const cablesOn = useOrbPrefs((s) => s.prefs.hudModeEnabled);
+  const doorsEnforced = useOrbDoors((s) => s.enforced);
+  const doorsTier = useOrbDoors((s) => s.tier);
+  useEffect(() => {
+    void useOrbDoors.getState().load();
+  }, []);
+  const cableKinds = useMemo(() => {
+    if (!cablesOn) return [] as const;
+    const tier: MembershipTier = doorsEnforced && doorsTier in TIER_RULES ? (doorsTier as MembershipTier) : "member_plus";
+    return TIER_RULES[tier].cables;
+  }, [cablesOn, doorsEnforced, doorsTier]);
+  const askFromCable = useCallback(
+    (q: string) => {
+      useMirror.getState().setDraft(q);
+      window.setTimeout(send, 0);
+    },
+    [send]
+  );
+  const openScopeFromCable = useCallback(
+    (k: MiniMirrorKey) => {
+      if (useOrbDoors.getState().isOpen(k)) return choose(k);
+      useProfileNav.getState().ask("credits", "membership");
+      useMirror.getState().openProfilePage();
+    },
+    [choose]
+  );
 
   const LABEL: Record<Line, string> = {
     veiled: t("Asleep · microphone off"),
@@ -237,6 +274,22 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     return out;
   }, [scope, miniThread, miniBusy, session.messages, live.turns, live.caption, liveOn, loading, voice.open, voice.partial, t]);
 
+  /* a finished reply asks once for its cables (only when cables may show) */
+  useEffect(() => {
+    if (cableKinds.length === 0 || loading || liveOn) return;
+    const last = items[items.length - 1];
+    if (!last || last.role !== "mirror" || last.pending || last.text.length < 40) return;
+    if (last.text === t("The reflection could not finish.")) return;
+    let question = "";
+    for (let i = items.length - 2; i >= 0; i--) {
+      if (items[i].role === "you") {
+        question = items[i].text;
+        break;
+      }
+    }
+    void useOrbCables.getState().pull({ replyId: last.id.slice(0, 64), question, answer: last.text, scope, language: lang });
+  }, [items, loading, liveOn, cableKinds.length, scope, lang, t]);
+
   /* the thread follows the newest words unless the reader has climbed away */
   const lastText = items.at(-1)?.text ?? "";
   useEffect(() => {
@@ -261,7 +314,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="rc-bg" src={`${ART}/bg-desktop.webp`} alt="" aria-hidden="true" draggable={false} />
       <MercuryField read={readSphere} centerRef={sphereRef} className="mq-field" />
-      <div className="cw-rim cw-rim--shared rc-rim" aria-hidden="true" />
 
       <header className="rc-head">
         <button type="button" className="cw-hand" onClick={onBack} aria-label={t("Back to the mirror's fragments")} data-testid="rc-back">
@@ -279,7 +331,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       </header>
 
       <main className="mq-body">
-        <section className="mq-stage" aria-label={t("The Mirror")}>
+        <section ref={stageRef} className="mq-stage" aria-label={t("The Mirror")}>
           <OrbScopes current={scope} onChoose={choose}>
             <div ref={sphereRef} className="mq-sphere">
               <LivingMirrorSphere read={readSphere} className="rc-sphere" />
@@ -300,6 +352,16 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           {(liveOn || voice.open) && <p className="mq-note" data-testid="rc-voice-notice">{t("Your microphone is on only while the call is open. Press Sleep to end it.")}</p>}
           {live.error && !voice.open && <p className="rc-error" role="alert">{t(live.error)}</p>}
           {voice.error && <p className="rc-error" role="alert">{t(voice.error)}</p>}
+          {cableKinds.length > 0 && (
+            <OrbCables
+              stageRef={stageRef}
+              sphereRef={sphereRef}
+              accent={mini?.accent ?? "#d9c6ff"}
+              allowed={cableKinds}
+              onAsk={askFromCable}
+              onOpenScope={openScopeFromCable}
+            />
+          )}
         </section>
 
         <section className="mq-talk" aria-label={t("The conversation")}>
