@@ -1,0 +1,769 @@
+[
+ {
+  "w": 280,
+  "h": 600,
+  "kit": "akashic",
+  "plate": null,
+  "win": null,
+  "vw": 280,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     180,
+     14,
+     84,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     271,
+     14,
+     57,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     334,
+     14,
+     63,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     403,
+     14,
+     66,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "button.kf-btn",
+   "button.kf-btn",
+   "button.kf-btn",
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 320,
+  "h": 640,
+  "kit": "akashic",
+  "plate": null,
+  "win": null,
+  "vw": 320,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     180,
+     14,
+     84,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     271,
+     14,
+     57,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     334,
+     14,
+     63,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     403,
+     14,
+     66,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "button.kf-btn",
+   "button.kf-btn",
+   "button.kf-btn",
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 360,
+  "h": 740,
+  "kit": "akashic",
+  "plate": null,
+  "win": null,
+  "vw": 360,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     180,
+     14,
+     84,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     271,
+     14,
+     57,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     334,
+     14,
+     63,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     403,
+     14,
+     66,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "button.kf-btn",
+   "button.kf-btn",
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "kit": "akashic",
+  "plate": null,
+  "win": null,
+  "vw": 390,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     180,
+     14,
+     84,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     271,
+     14,
+     57,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     334,
+     14,
+     63,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     403,
+     14,
+     66,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "button.kf-btn",
+   "button.kf-btn",
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 430,
+  "h": 932,
+  "kit": "akashic",
+  "plate": null,
+  "win": null,
+  "vw": 430,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     180,
+     14,
+     84,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     271,
+     14,
+     57,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     334,
+     14,
+     63,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     403,
+     14,
+     66,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "button.kf-btn",
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 480,
+  "h": 900,
+  "kit": "akashic",
+  "plate": null,
+  "win": null,
+  "vw": 480,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     180,
+     14,
+     84,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     271,
+     14,
+     57,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     334,
+     14,
+     63,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     403,
+     14,
+     66,
+     30
+    ],
+    "reachable": false,
+    "small": true,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "kit": "akashic",
+  "plate": null,
+  "win": null,
+  "vw": 768,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     298,
+     15,
+     84,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     389,
+     15,
+     57,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     452,
+     15,
+     63,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     521,
+     15,
+     66,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "kit": "akashic",
+  "plate": null,
+  "win": null,
+  "vw": 1024,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     426,
+     15,
+     84,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     517,
+     15,
+     57,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     580,
+     15,
+     63,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     649,
+     15,
+     66,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 1280,
+  "h": 800,
+  "kit": "akashic",
+  "plate": null,
+  "win": null,
+  "vw": 1280,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     554,
+     15,
+     84,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     645,
+     15,
+     57,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     708,
+     15,
+     63,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     777,
+     15,
+     66,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "kit": "akashic",
+  "plate": null,
+  "win": null,
+  "vw": 1440,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     634,
+     15,
+     84,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     725,
+     15,
+     57,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     788,
+     15,
+     63,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     857,
+     15,
+     66,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "kit": "akashic",
+  "plate": null,
+  "win": null,
+  "vw": 1920,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     874,
+     17,
+     84,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     965,
+     17,
+     57,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     1028,
+     17,
+     63,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     1097,
+     17,
+     66,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ },
+ {
+  "w": 2560,
+  "h": 1300,
+  "kit": "akashic",
+  "plate": null,
+  "win": null,
+  "vw": 2560,
+  "hscroll": false,
+  "jewels": [
+   {
+    "tool": "visualize",
+    "rect": [
+     1194,
+     17,
+     84,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "copy",
+    "rect": [
+     1285,
+     17,
+     57,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "share",
+    "rect": [
+     1348,
+     17,
+     63,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   },
+   {
+    "tool": "listen",
+    "rect": [
+     1417,
+     17,
+     66,
+     30
+    ],
+    "reachable": true,
+    "small": true,
+    "disabled": true
+   }
+  ],
+  "overflow": [
+   "canvas.pointer-events-none fixed inset-0 -z-10 "
+  ],
+  "opaque_walls": []
+ }
+]
