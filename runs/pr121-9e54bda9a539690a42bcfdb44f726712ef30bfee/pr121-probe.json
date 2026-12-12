@@ -1,0 +1,23 @@
+[
+ {
+  "name": "phone",
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "status": 200,
+  "composer_found": true,
+  "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"realm-tree-ask-input\\\"]\").first\n    - locator resolved to <textarea rows=\"1\" autocorrect=\"on\" autocomplete=\"o"
+ },
+ {
+  "name": "tablet",
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "status": 200,
+  "composer_found": true,
+  "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"realm-tree-ask-input\\\"]\").first\n    - locator resolved to <textarea rows=\"1\" autocorrect=\"on\" autocomplete=\"o"
+ },
+ {
+  "name": "desktop",
+  "title": "ReflectMe \u2014 The Mirror of Coherence Intelligence",
+  "status": 200,
+  "composer_found": true,
+  "error": "Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"realm-tree-ask-input\\\"]\").first\n    - locator resolved to <textarea rows=\"1\" autocorrect=\"on\" autocomplete=\"o"
+ }
+]

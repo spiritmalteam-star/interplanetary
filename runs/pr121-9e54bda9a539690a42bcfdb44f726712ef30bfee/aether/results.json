@@ -1,0 +1,147 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "errors": {
+   "open": "Page.wait_for_selector: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"light-codes\\\"]\") to be visible\n",
+   "compose": "Page.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-intention\\\"]\")\n",
+   "play": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ethermix-open\\\"]\")\n"
+  },
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": null,
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "ethermix_hand": "card",
+  "ethermix_hand_h": null,
+  "engine_calls": {
+   "generate": 0,
+   "idea": 0,
+   "audio": 0
+  },
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "errors": {
+   "open": "Page.wait_for_selector: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"light-codes\\\"]\") to be visible\n",
+   "compose": "Page.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-intention\\\"]\")\n",
+   "play": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Page.tap: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ethermix-open\\\"]\")\n"
+  },
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": null,
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "ethermix_hand": "card",
+  "ethermix_hand_h": null,
+  "engine_calls": {
+   "generate": 0,
+   "idea": 0,
+   "audio": 0
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1100,
+  "h": 700,
+  "errors": {
+   "open": "Page.wait_for_selector: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"light-codes\\\"]\") to be visible\n",
+   "compose": "Page.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-intention\\\"]\")\n",
+   "play": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ethermix-open\\\"]\")\n"
+  },
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": null,
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "ethermix_hand": "card",
+  "ethermix_hand_h": null,
+  "engine_calls": {
+   "generate": 0,
+   "idea": 0,
+   "audio": 0
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "errors": {
+   "open": "Page.wait_for_selector: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"light-codes\\\"]\") to be visible\n",
+   "compose": "Page.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-intention\\\"]\")\n",
+   "play": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ethermix-open\\\"]\")\n"
+  },
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": null,
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "ethermix_hand": "card",
+  "ethermix_hand_h": null,
+  "engine_calls": {
+   "generate": 0,
+   "idea": 0,
+   "audio": 0
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "errors": {
+   "open": "Page.wait_for_selector: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"light-codes\\\"]\") to be visible\n",
+   "compose": "Page.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-intention\\\"]\")\n",
+   "play": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"lc-history-play-fx-0\\\"]\")\n",
+   "ethermix": "Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"ethermix-open\\\"]\")\n"
+  },
+  "library_stone_before_play": 0,
+  "library_reachable_without_playing": false,
+  "library_rows": 0,
+  "library": null,
+  "library_targets": [],
+  "library_hscroll": false,
+  "library_legacy": null,
+  "has_lc-brief-lyrics": 0,
+  "has_lc-karaoke-open": 0,
+  "more_menu": 0,
+  "more_in_dialog": false,
+  "ethermix_hand": "card",
+  "ethermix_hand_h": null,
+  "engine_calls": {
+   "generate": 0,
+   "idea": 0,
+   "audio": 0
+  },
+  "page_errors": []
+ }
+]
