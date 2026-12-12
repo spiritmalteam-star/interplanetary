@@ -5,7 +5,7 @@
    lines start at its rim and the panels sit in the free space around it. On a narrow screen the panels become one row under the
    Orb, without lines. In light visuals nothing moves: the lines simply stand. No video. */
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { ArrowRight, Lightbulb, Route, Sparkle, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { usePerfMode } from "@/lib/perf-mode";
@@ -46,7 +46,8 @@ export function OrbCables({
   const lite = usePerfMode((s) => s.lite);
   const all = useOrbCables((s) => s.cables);
   const close = useOrbCables((s) => s.close);
-  const cables = all.filter((c) => allowed.includes(c.kind)).slice(0, SLOTS.length);
+  /* stable between renders: the measuring below depends on it, and a fresh array every render looped forever */
+  const cables = useMemo(() => all.filter((c) => allowed.includes(c.kind)).slice(0, SLOTS.length), [all, allowed]);
 
   const [wide, setWide] = useState(false);
   const [wires, setWires] = useState<Wire[]>([]);
@@ -61,9 +62,10 @@ export function OrbCables({
     const sr = stage.getBoundingClientRect();
     const isWide = sr.width >= WIDE_MIN;
     setWide(isWide);
-    setBox({ w: sr.width, h: sr.height });
+    /* only a real change sets state (equal values never re-render, so measuring can never feed itself) */
+    setBox((b) => (b.w === sr.width && b.h === sr.height ? b : { w: sr.width, h: sr.height }));
     if (!isWide || !sphere) {
-      setWires([]);
+      setWires((w) => (w.length === 0 ? w : []));
       return;
     }
     const or = sphere.getBoundingClientRect();
@@ -91,7 +93,7 @@ export function OrbCables({
       const c2x = ax + (onLeft ? pull : -pull);
       out.push({ id: c.id, d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${sy.toFixed(1)}, ${c2x.toFixed(1)} ${ay.toFixed(1)}, ${ax.toFixed(1)} ${ay.toFixed(1)}`, sx, sy, ax, ay });
     }
-    setWires(out);
+    setWires((prev) => (prev.length === out.length && prev.every((w, i) => w.id === out[i].id && w.d === out[i].d) ? prev : out));
   }, [cables, sphereRef, stageRef]);
 
   useLayoutEffect(() => {
