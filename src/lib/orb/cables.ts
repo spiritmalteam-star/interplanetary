@@ -1,0 +1,96 @@
+/* THE ORB'S CABLES — the event contract between the Mirror's stream and the lines that extend from the Orb.
+
+   While the Mirror channels, the server may send a cable event in the same stream as the words (SSE, next to {t} and {done}):
+     data: {"cable": { ...one of the shapes below... }}
+   The client checks it with parseCable() and, only if the visitor's profile allows that kind (OrbProfile.cables), draws a line out of
+   the Orb to a small panel. Anything that does not parse is dropped in silence: a bad cable never breaks the reply.
+
+   No video in this phase. Four kinds only: an idea card, the streaming mini-book, audio, and guidance to another scope (or fusion). */
+
+import { isOrbScope, type OrbScope, type CableKind } from "./orb-profile.ts";
+
+export interface IdeaCable {
+  kind: "idea";
+  id: string;
+  title: string;
+  /** up to five short points */
+  points: string[];
+  /** an optional picture from the house's own image route (a same-site path only) */
+  image?: string;
+}
+export interface BookCable {
+  kind: "book";
+  id: string;
+  title: string;
+  /** the page being streamed; the mini-book grows as more {cable} events with the same id arrive */
+  page: number;
+  text: string;
+  /** true when these two pages are done and "Proceed" may be offered */
+  pagesDone?: boolean;
+}
+export interface AudioCable {
+  kind: "audio";
+  id: string;
+  title: string;
+  /** a same-site path to the track (Aether Melody's existing music routes, paid with the existing credits) */
+  src: string;
+  loop?: boolean;
+}
+export interface GuidanceCable {
+  kind: "guidance";
+  id: string;
+  /** one gentle sentence: why this scope */
+  reason: string;
+  /** a single scope to hand over to … */
+  scope?: OrbScope;
+  /** … or two to three scopes to fuse (HyperX) */
+  fuse?: OrbScope[];
+}
+export type Cable = IdeaCable | BookCable | AudioCable | GuidanceCable;
+
+const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+/** same-site paths only: a cable may never load something from another origin */
+const sitePath = (v: unknown) => {
+  const s = str(v, 400);
+  return s && s.startsWith("/") && !s.startsWith("//") && !s.includes("\\") ? s : null;
+};
+
+/** check one cable from the stream; null if it is not a whole, allowed shape */
+export function parseCable(raw: unknown): Cable | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const id = str(r.id, 64);
+  if (!id) return null;
+  switch (r.kind as CableKind) {
+    case "idea": {
+      const title = str(r.title, 120);
+      const points = Array.isArray(r.points) ? r.points.map((p) => str(p, 200)).filter((p): p is string => !!p).slice(0, 5) : [];
+      if (!title || points.length === 0) return null;
+      const image = r.image === undefined ? undefined : sitePath(r.image) ?? undefined;
+      return { kind: "idea", id, title, points, ...(image ? { image } : {}) };
+    }
+    case "book": {
+      const title = str(r.title, 120);
+      const text = typeof r.text === "string" ? r.text.slice(0, 8000) : null;
+      const page = Number(r.page);
+      if (!title || text === null || !Number.isInteger(page) || page < 1) return null;
+      return { kind: "book", id, title, page, text, ...(r.pagesDone === true ? { pagesDone: true } : {}) };
+    }
+    case "audio": {
+      const title = str(r.title, 120);
+      const src = sitePath(r.src);
+      if (!title || !src) return null;
+      return { kind: "audio", id, title, src, ...(r.loop === true ? { loop: true } : {}) };
+    }
+    case "guidance": {
+      const reason = str(r.reason, 240);
+      if (!reason) return null;
+      const scope = isOrbScope(r.scope) ? r.scope : undefined;
+      const fuse = Array.isArray(r.fuse) ? [...new Set(r.fuse.filter(isOrbScope))].slice(0, 3) : [];
+      if (!scope && fuse.length < 2) return null;
+      return { kind: "guidance", id, reason, ...(scope ? { scope } : { fuse }) };
+    }
+    default:
+      return null; // "video" and every unknown kind are dropped
+  }
+}

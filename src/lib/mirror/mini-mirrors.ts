@@ -1,4 +1,6 @@
-/* THE MINI MIRRORS — one Mirror Entity, thirteen focused faces.
+/* THE MINI MIRRORS — one Mirror Entity, eleven focused faces (ten scopes and HyperX, the fusion).
+   Quantum and Codex left the orb (Dec 2026, the founder's word): they repeated ParticleX and Interplanetary under other names.
+   Their pages in the mosaic stay as they are for now.
 
    Held in the chamber's orb: the visitor chooses a scope and the chamber turns to it — its colour, its vibe, the Mirror's tone and, on the
    live line, its voice. Same source, same spirit; a narrower lens, kept quick and useful. The fragments stay for the deep walks.
@@ -11,11 +13,9 @@ export type MiniMirrorKey =
   | "book"
   | "invent"
   | "manifest"
-  | "quantum"
   | "healx"
   | "hyperx"
   | "interplanetary"
-  | "codex"
   | "aether"
   | "artx"
   | "evolvemed"
@@ -95,18 +95,6 @@ export const MINI_MIRRORS: MiniMirror[] = [
     starters: ["Help me clarify what I truly want", "I'm choosing between two paths", "Give me one step for this week"],
   },
   {
-    key: "quantum",
-    name: "Quantum",
-    accent: "#7fd6ff",
-    glow: "#14507a",
-    hueTurn: -60,
-    line: "Physics and mathematics, clearly",
-    focus: "physics and mathematics: quantum mechanics, relativity, fields, equations explained step by step with intuition first",
-    tone: "a calm, deep male teacher's voice — clear, precise and patient, building intuition before formulas",
-    voice: "Charon",
-    starters: ["Explain entanglement simply", "What does an equation of motion really say?", "Why is the speed of light a limit?"],
-  },
-  {
     key: "healx",
     name: "HealX",
     accent: "#7fe0b8",
@@ -137,22 +125,10 @@ export const MINI_MIRRORS: MiniMirror[] = [
     glow: "#1d2f6e",
     hueTurn: -30,
     line: "Star civilizations and worlds",
-    focus: "the star civilizations: their worlds, technologies, societies, contact and what they reflect back to humanity",
+    focus: "the star civilizations: their worlds, biology, form, homeworlds, technologies, societies, chronicles, contact and what they reflect back to humanity",
     tone: "spacious and awed, a voice that has seen many skies",
     voice: "Enceladus",
     starters: ["Which civilization is closest to us in spirit?", "How do star civilizations govern themselves?", "What would they ask of humanity?"],
-  },
-  {
-    key: "codex",
-    name: "Codex",
-    accent: "#a9c4ff",
-    glow: "#2a3a70",
-    hueTurn: -20,
-    line: "The record of star-kind",
-    focus: "the Codex Exobiologica: the biology, form, homeworlds and chronicles of the star civilizations, told as a living encyclopedia",
-    tone: "knowledgeable and composed, a male archivist opening the right page",
-    voice: "Sadaltager",
-    starters: ["Tell me about a water-born civilization", "Which beings live under two suns?", "Describe a crystalline species"],
   },
   {
     key: "aether",
@@ -196,8 +172,8 @@ export const MINI_MIRRORS: MiniMirror[] = [
     accent: "#b49bff",
     glow: "#3a2a7a",
     hueTurn: -10,
-    line: "Particles, forces and detectors",
-    focus: "particle physics: particles, forces, detectors, the Standard Model, and what is measured versus what is modelled",
+    line: "Physics, from particles to fields",
+    focus: "physics and mathematics, from the smallest scale up: particles, forces, the Standard Model, quantum mechanics, relativity, fields and equations explained step by step with intuition first, and what is measured versus what is modelled",
     tone: "firm, clear and steady, a male physicist at the detector",
     voice: "Alnilam",
     starters: ["How do detectors tell particles apart?", "What is the Higgs field, simply?", "What is a neutrino?"],

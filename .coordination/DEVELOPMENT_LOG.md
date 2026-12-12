@@ -747,3 +747,10 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - PR #117 merged (squash 8144fbcc).
 - No picture chrome outside the mosaic and painted backgrounds: Back and Configuration are lucide icons in round glass rings (.sh-jewel/.cw-config-jewel/.cw-hand); the frame rim (.cw-rim--shared/.ae-rim) is a fine line of the room's colour; world crowns are a drawn hex emblem (.ch-emblem); music nav icons are lucide; the Compact Crystal skins (--cx-*) are gradients; CrystalWorld no longer sets per-world picture skins. Colour: --chrome-a (mini Mirror → world → studio → scope → gold).
 - Chamber bug: replies vanished a second after finishing — the thread filtered by `createdAt >= openedAt`, but a reply's createdAt is the SERVER's time; a device clock ahead of the server hid it. Now filtered by message ids present when the chamber opened.
+
+## 2026-12-12 — Claude — CLAUDE-60: Orb profile, cable contracts, Shqip pack
+- Founder directive: one Orb workspace; calm Mirror (Pasqyra) by default; HUD with cables only for members who turn it on; no video; no mosaic visuals inside; Quantum and Codex out of the Orb; Shqip first-class.
+- Added `src/lib/orb/orb-profile.ts` (tiers from any plan id, mode, stages, free reflection moments from free credits, fusion, ducking), `cables.ts` (idea/book/audio/guidance + `parseCable`, same-site paths only, video dropped), `orb-prefs-store.ts` (device choices), `orb-words.ts` + 86 Shqip strings.
+- Quantum and Codex removed from `MINI_MIRRORS` only (the Orb's ring now 11 = 10 scopes + HyperX). The Quantum and Codex pages in the mosaic are untouched, as the founder asked. Their focus folded into ParticleX and Interplanetary. Old saved threads under those keys are simply no longer shown.
+- The tier table (`TIER_RULES`) is a proposal for the founder. Nothing is locked yet.
+- Brief for Z.ai: `.coordination/ZAI_ORB_CABLES.md` (ZAI-50).
