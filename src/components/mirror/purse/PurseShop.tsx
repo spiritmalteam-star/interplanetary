@@ -14,6 +14,7 @@ import { useT } from "@/lib/i18n";
 import { PaypalPlansPanel } from "../PaypalPlansPanel";
 import { useMirror } from "@/lib/mirror-store";
 import { PENDING_KEY } from "./PurseReturn";
+import { useProfileNav } from "@/lib/mirror/profile-nav";
 
 interface Catalog {
   memberships: { sku: string; label: string; priceCents: number; currency: string; monthlyCredits: number; note?: string }[];
@@ -34,7 +35,8 @@ const money = (cents: number, currency: string) => {
 
 export function PurseShop() {
   const t = useT();
-  const [tab, setTab] = useState<"coins" | "membership">("coins");
+  /* the Orb sends a visitor here with the note "membership" when they touch a locked scope */
+  const [tab, setTab] = useState<"coins" | "membership">(() => (useProfileNav.getState().note === "membership" ? "membership" : "coins"));
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [paypalOn, setPaypalOn] = useState<boolean | null>(null);
   const [subsOpen, setSubsOpen] = useState(false);

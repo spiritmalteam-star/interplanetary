@@ -36,7 +36,9 @@ Two modes:
 
 - `src/lib/orb/orb-profile.ts` — `ORB_SCOPES` (10: healx, evolvemed, particlex, interplanetary, manifest, invent, aether, book,
   akashic, artx; HyperX is the fusion), `deriveOrbProfile(input)`, `musicVolumeNow(profile, speaking)`, `TIER_RULES`.
-  The tier table is a **proposal**: do not lock any scope for anyone until the founder approves it.
+  The tiers are the founder's (2026-12-12): free = the Mirror only; basic = Aether, Evolve Med, ParticleX; member = + Interplanetary,
+  Manifest, Invent, Akashic, ArtX; member_plus = + HealX, Book, HyperX. The server enforces them (`src/lib/server/orb-tier.ts`,
+  switched on by ORB_TIERS=on). Do not add your own locks; read `useOrbDoors` for what is open.
 - `src/lib/orb/orb-prefs-store.ts` — `useOrbPrefs` (HUD wish, ducking, volume, fused scopes, on this device).
   Read it after mount, so the first server render and the first client render match.
 - `src/lib/orb/cables.ts` — the four shapes (`idea`, `book`, `audio`, `guidance`) and `parseCable(raw)`.

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { meterRoute } from "@/lib/server/meter";
 import { MINI_BY_KEY, isMiniMirrorKey, miniMirrorNature, type MiniMirror } from "@/lib/mirror/mini-mirrors";
+import { scopeGate } from "@/lib/server/orb-tier";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/mirror-live/token — the Living Mirror's live voice door.  */
@@ -70,6 +71,10 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
     if (typeof body.lang === "string" && /^[a-z]{2}(-[A-Za-z]{2,4})?$/.test(body.lang)) lang = body.lang.slice(0, 2).toLowerCase();
   } catch {
     /* no body: the default language stands */
+  }
+  if (mini) {
+    const locked = await scopeGate(req, mini.key);
+    if (locked) return locked;
   }
   const model = process.env.MIRROR_LIVE_MODEL || DEFAULT_MODEL;
   try {

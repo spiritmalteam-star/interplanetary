@@ -278,3 +278,6 @@ Founder directive "M.E. — Final Platform Evolution", items 5–6. Nothing here
 Founder → Pricing tab: Save the suggested prices, then read real cost vs 2× vs today. No billing change yet. Next: after 1–2 days, switch billing to 2× at 1 credit = $0.001 and rescale balances ×100 (atomic, idempotent, per wallet, with a ledger marker), on the founder's approval.
 ### 2026-12-12 Claude — CLAUDE-60 Orb profile + cables contracts + Shqip
 Branch `agent/claude/orb-cables`, from ac5c628c. Z.ai: your next task is ZAI-50, brief in `.coordination/ZAI_ORB_CABLES.md`. Start after this PR merges. Open: founder approval of the tier table; nothing is gated yet.
+
+### 2026-12-12 Claude — CLAUDE-61 Orb tiers (branch agent/claude/orb-tiers)
+Founder's tiers written and enforced on the server behind ORB_TIERS=on (off by default). Open: one-time memberships set wallet.planTier with no end date; the top tier (HealX, Book, HyperX) has no product on sale yet.
