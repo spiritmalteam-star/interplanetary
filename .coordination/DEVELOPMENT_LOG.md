@@ -768,3 +768,4 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - The ring shows locked scopes dimmed with a lock; touching one opens Profile → Credits on the Membership tab.
 - OFF until `ORB_TIERS=on` is set in Vercel. The mosaic rooms are not gated.
 - Founder, 21:19: HealX and Evolve Med swapped. Cheapest = Aether, HealX, ParticleX; most advanced = Evolve Med, Book, HyperX.
+- 2026-12-12 21:30 founder: the central Mirror (ReflectChamber) no longer draws its frame (the rc-rim element removed). Other rooms keep theirs.

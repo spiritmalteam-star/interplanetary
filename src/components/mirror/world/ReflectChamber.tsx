@@ -261,7 +261,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="rc-bg" src={`${ART}/bg-desktop.webp`} alt="" aria-hidden="true" draggable={false} />
       <MercuryField read={readSphere} centerRef={sphereRef} className="mq-field" />
-      <div className="cw-rim cw-rim--shared rc-rim" aria-hidden="true" />
 
       <header className="rc-head">
         <button type="button" className="cw-hand" onClick={onBack} aria-label={t("Back to the mirror's fragments")} data-testid="rc-back">
