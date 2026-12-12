@@ -760,3 +760,11 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - Quantum and Codex removed from `MINI_MIRRORS` only (the Orb's ring now 11 = 10 scopes + HyperX). The Quantum and Codex pages in the mosaic are untouched, as the founder asked. Their focus folded into ParticleX and Interplanetary. Old saved threads under those keys are simply no longer shown.
 - The tier table (`TIER_RULES`) is a proposal for the founder. Nothing is locked yet.
 - Brief for Z.ai: `.coordination/ZAI_ORB_CABLES.md` (ZAI-50).
+
+## 2026-12-12 — Claude — CLAUDE-61: the founder's Orb tiers
+- Founder's word: free = the Mirror only; cheapest = music (Aether), Evolve Med, Quantum (now inside ParticleX); middle = Interplanetary, Manifest, Invent, Akashic, ArtX; most advanced = HealX, Book, HyperX. Each tier keeps everything below it.
+- `orb-profile.ts`: tiers free / basic / member / member_plus; plan mapping SEEKER·explorer·PRO → basic, OBSERVATORY_PRO·expansion·PRO_PLUS → member, infinite-explorer·BUSINESS → member_plus.
+- Server gate `src/lib/server/orb-tier.ts` in /api/mirror-scope and /api/mirror-live/token (a refused call is a 403; the meter refunds 4xx). Founder (Google) has every door. GET /api/orb/profile tells the ring what is open.
+- The ring shows locked scopes dimmed with a lock; touching one opens Profile → Credits on the Membership tab.
+- OFF until `ORB_TIERS=on` is set in Vercel. The mosaic rooms are not gated.
+- Founder, 21:19: HealX and Evolve Med swapped. Cheapest = Aether, HealX, ParticleX; most advanced = Evolve Med, Book, HyperX.

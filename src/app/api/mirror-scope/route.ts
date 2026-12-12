@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
 import { meterRoute } from "@/lib/server/meter";
+import { scopeGate } from "@/lib/server/orb-tier";
 import { classifyAiError, aiFailureMessage } from "@/lib/server/ai-errors";
 import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
 import { SHQIP_NATURALNESS_LAW } from "@/lib/server/shqip";
@@ -72,6 +73,8 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   if (!isMiniMirrorKey(scope) || !message) {
     return NextResponse.json({ error: "A scope and a message are required." }, { status: 400 });
   }
+  const locked = await scopeGate(req, scope);
+  if (locked) return locked;
   const m = MINI_BY_KEY[scope];
   const history = cleanHistory(body?.history);
   const lang = typeof body?.language === "string" && /^[a-z]{2}$/.test(body.language) ? body.language : "en";

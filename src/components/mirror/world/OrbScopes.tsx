@@ -7,6 +7,10 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { MINI_MIRRORS, MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
+import { Lock } from "lucide-react";
+import { useOrbDoors } from "@/lib/orb/orb-doors";
+import { useProfileNav } from "@/lib/mirror/profile-nav";
+import { useMirror } from "@/lib/mirror-store";
 
 const HOLD_MS = 450;
 
@@ -77,6 +81,18 @@ export function OrbScopes({
   );
 
   const cur = current ? MINI_BY_KEY[current] : null;
+  /* the founder's tiers: a locked scope shows its lock and, when touched, opens the membership shop instead */
+  const doorsOpen = useOrbDoors((s) => s.open);
+  const doorsEnforced = useOrbDoors((s) => s.enforced);
+  useEffect(() => {
+    if (open) void useOrbDoors.getState().load();
+  }, [open]);
+  const lockedKey = (k: MiniMirrorKey) => doorsEnforced && !!doorsOpen && !doorsOpen.includes(k);
+  const toShop = useCallback(() => {
+    setOpen(false);
+    useProfileNav.getState().ask("credits", "membership");
+    useMirror.getState().openProfilePage();
+  }, []);
   const n = MINI_MIRRORS.length;
 
   return (
@@ -101,6 +117,7 @@ export function OrbScopes({
             </button>
             {MINI_MIRRORS.map((m, i) => {
               const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+              const locked = lockedKey(m.key);
               return (
                 <button
                   key={m.key}
@@ -108,12 +125,13 @@ export function OrbScopes({
                   role="menuitemradio"
                   aria-checked={current === m.key}
                   className="mm-ring__orb"
+                  data-locked={locked || undefined}
                   style={{ "--mm-x": Math.cos(a).toFixed(3), "--mm-y": Math.sin(a).toFixed(3), "--mm-c": m.accent, "--mm-d": `${i * 22}ms` } as CSSProperties}
-                  onClick={() => pick(m.key)}
-                  title={t(m.line)}
+                  onClick={() => (locked ? toShop() : pick(m.key))}
+                  title={locked ? `${t(m.line)} · ${t("Unlocks with membership")}` : t(m.line)}
                   data-testid={`mm-pick-${m.key}`}
                 >
-                  <span className="mm-ring__ball" aria-hidden="true" />
+                  <span className="mm-ring__ball" aria-hidden="true">{locked && <Lock className="mm-ring__lock" aria-hidden="true" />}</span>
                   <span className="mm-ring__label">{t(m.name)}</span>
                 </button>
               );
