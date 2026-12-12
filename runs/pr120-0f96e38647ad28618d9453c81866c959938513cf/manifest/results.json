@@ -1,0 +1,581 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "errors": {
+   "plan": "Page.wait_for_selector: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"mf-plan\\\"] [data-testid=\\\"mf-step\\\"]\") to be visible\n"
+  },
+  "studio": true,
+  "stones": [
+   [
+    "intention",
+    null
+   ],
+   [
+    "branches",
+    null
+   ],
+   [
+    "plan",
+    null
+   ],
+   [
+    "reflect",
+    null
+   ]
+  ],
+  "invite": true,
+  "invitation": null,
+  "invitation_targets": [],
+  "invitation_hscroll": false,
+  "invitation_body_overflow_x": false,
+  "invitation_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "statement": "\u2726\nI will give my mornings to the work that matters before I open anything that asks for my",
+  "intention": null,
+  "intention_targets": [],
+  "intention_hscroll": false,
+  "intention_body_overflow_x": false,
+  "intention_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "branch_count": 3,
+  "branch_station": "branches",
+  "branches": null,
+  "branches_targets": [
+   "1:24x24",
+   "2:24x24",
+   "3:24x24",
+   "4:24x24",
+   "5:24x24",
+   "rm-pill fl-plan:93x24",
+   "1:24x24",
+   "2:24x24",
+   "3:24x24",
+   "4:24x24",
+   "5:24x24",
+   "rm-pill fl-plan:93x24"
+  ],
+  "branches_hscroll": false,
+  "branches_body_overflow_x": false,
+  "branches_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "restored_station": "intention",
+  "restored_thread": 2,
+  "plan_after_reload": 0,
+  "checked_after_reload": [],
+  "reflect_invite": true,
+  "journal_entries": 1,
+  "reflection": null,
+  "reflection_targets": [],
+  "reflection_hscroll": false,
+  "reflection_body_overflow_x": false,
+  "reflection_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "back_on_intention": true,
+  "hall_dialog": 1,
+  "error_text": "The field is quiet",
+  "fresh_armed": true,
+  "after_fresh_thread": 0,
+  "after_fresh_invite": true,
+  "engine_calls": {
+   "asks": 5,
+   "frames": [
+    "Help me shape this into one clear, honest intention in my ow",
+    "Lay out two or three genuinely different paths for this, eac",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations"
+   ]
+  },
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "errors": {
+   "plan": "Page.wait_for_selector: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"mf-plan\\\"] [data-testid=\\\"mf-step\\\"]\") to be visible\n"
+  },
+  "studio": true,
+  "stones": [
+   [
+    "intention",
+    null
+   ],
+   [
+    "branches",
+    null
+   ],
+   [
+    "plan",
+    null
+   ],
+   [
+    "reflect",
+    null
+   ]
+  ],
+  "invite": true,
+  "invitation": null,
+  "invitation_targets": [],
+  "invitation_hscroll": false,
+  "invitation_body_overflow_x": false,
+  "invitation_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "statement": "\u2726\nI will give my mornings to the work that matters before I open anything that asks for my",
+  "intention": null,
+  "intention_targets": [],
+  "intention_hscroll": false,
+  "intention_body_overflow_x": false,
+  "intention_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "branch_count": 3,
+  "branch_station": "branches",
+  "branches": null,
+  "branches_targets": [
+   "1:26x26",
+   "2:26x26",
+   "3:26x26",
+   "4:26x26",
+   "5:26x26",
+   "rm-pill fl-plan:99x26",
+   "1:26x26",
+   "2:26x26",
+   "3:26x26",
+   "4:26x26",
+   "5:26x26",
+   "rm-pill fl-plan:99x26"
+  ],
+  "branches_hscroll": false,
+  "branches_body_overflow_x": false,
+  "branches_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "restored_station": "intention",
+  "restored_thread": 2,
+  "plan_after_reload": 0,
+  "checked_after_reload": [],
+  "reflect_invite": true,
+  "journal_entries": 1,
+  "reflection": null,
+  "reflection_targets": [],
+  "reflection_hscroll": false,
+  "reflection_body_overflow_x": false,
+  "reflection_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "back_on_intention": true,
+  "hall_dialog": 1,
+  "error_text": "The field is quiet",
+  "fresh_armed": true,
+  "after_fresh_thread": 0,
+  "after_fresh_invite": true,
+  "engine_calls": {
+   "asks": 5,
+   "frames": [
+    "Help me shape this into one clear, honest intention in my ow",
+    "Lay out two or three genuinely different paths for this, eac",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations"
+   ]
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1100,
+  "h": 700,
+  "errors": {
+   "plan": "Page.wait_for_selector: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"mf-plan\\\"] [data-testid=\\\"mf-step\\\"]\") to be visible\n"
+  },
+  "studio": true,
+  "stones": [
+   [
+    "intention",
+    null
+   ],
+   [
+    "branches",
+    null
+   ],
+   [
+    "plan",
+    null
+   ],
+   [
+    "reflect",
+    null
+   ]
+  ],
+  "invite": true,
+  "invitation": null,
+  "invitation_targets": [],
+  "invitation_hscroll": false,
+  "invitation_body_overflow_x": false,
+  "invitation_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "statement": "\u2726\nI will give my mornings to the work that matters before I open anything that asks for my",
+  "intention": null,
+  "intention_targets": [
+   "mfx-opt:76x36",
+   "mfx-opt:68x36",
+   "mfx-opt:63x36",
+   "mfx-opt:76x36",
+   "mfx-opt:68x36",
+   "mfx-opt:63x36"
+  ],
+  "intention_hscroll": false,
+  "intention_body_overflow_x": false,
+  "intention_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "branch_count": 3,
+  "branch_station": "branches",
+  "branches": null,
+  "branches_targets": [
+   "1:12x12",
+   "2:12x12",
+   "3:12x12",
+   "4:12x12",
+   "5:12x12",
+   "rm-pill fl-plan:93x24",
+   "1:12x12",
+   "2:12x12",
+   "3:12x12",
+   "4:12x12",
+   "5:12x12",
+   "rm-pill fl-plan:93x24"
+  ],
+  "branches_hscroll": false,
+  "branches_body_overflow_x": false,
+  "branches_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "restored_station": "intention",
+  "restored_thread": 2,
+  "plan_after_reload": 0,
+  "checked_after_reload": [],
+  "reflect_invite": true,
+  "journal_entries": 1,
+  "reflection": null,
+  "reflection_targets": [
+   "mfx-opt:69x36",
+   "mfx-opt:78x36",
+   "mfx-opt:73x36",
+   "mfx-opt:64x36",
+   "mfx-opt:63x36"
+  ],
+  "reflection_hscroll": false,
+  "reflection_body_overflow_x": false,
+  "reflection_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "back_on_intention": true,
+  "hall_dialog": 1,
+  "error_text": "The field is quiet",
+  "fresh_armed": true,
+  "after_fresh_thread": 0,
+  "after_fresh_invite": true,
+  "engine_calls": {
+   "asks": 5,
+   "frames": [
+    "Help me shape this into one clear, honest intention in my ow",
+    "Lay out two or three genuinely different paths for this, eac",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations"
+   ]
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "errors": {
+   "plan": "Page.wait_for_selector: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"mf-plan\\\"] [data-testid=\\\"mf-step\\\"]\") to be visible\n"
+  },
+  "studio": true,
+  "stones": [
+   [
+    "intention",
+    null
+   ],
+   [
+    "branches",
+    null
+   ],
+   [
+    "plan",
+    null
+   ],
+   [
+    "reflect",
+    null
+   ]
+  ],
+  "invite": true,
+  "invitation": null,
+  "invitation_targets": [],
+  "invitation_hscroll": false,
+  "invitation_body_overflow_x": false,
+  "invitation_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "statement": "\u2726\nI will give my mornings to the work that matters before I open anything that asks for my",
+  "intention": null,
+  "intention_targets": [
+   "mfx-opt:76x36",
+   "mfx-opt:68x36",
+   "mfx-opt:63x36",
+   "mfx-opt:76x36",
+   "mfx-opt:68x36",
+   "mfx-opt:63x36"
+  ],
+  "intention_hscroll": false,
+  "intention_body_overflow_x": false,
+  "intention_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "branch_count": 3,
+  "branch_station": "branches",
+  "branches": null,
+  "branches_targets": [
+   "1:13x13",
+   "2:13x13",
+   "3:13x13",
+   "4:13x13",
+   "5:13x13",
+   "rm-pill fl-plan:101x26",
+   "1:13x13",
+   "2:13x13",
+   "3:13x13",
+   "4:13x13",
+   "5:13x13",
+   "rm-pill fl-plan:101x26"
+  ],
+  "branches_hscroll": false,
+  "branches_body_overflow_x": false,
+  "branches_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "restored_station": "intention",
+  "restored_thread": 2,
+  "plan_after_reload": 0,
+  "checked_after_reload": [],
+  "reflect_invite": true,
+  "journal_entries": 1,
+  "reflection": null,
+  "reflection_targets": [
+   "mfx-opt:69x36",
+   "mfx-opt:78x36",
+   "mfx-opt:73x36",
+   "mfx-opt:64x36",
+   "mfx-opt:63x36"
+  ],
+  "reflection_hscroll": false,
+  "reflection_body_overflow_x": false,
+  "reflection_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "back_on_intention": true,
+  "hall_dialog": 1,
+  "error_text": "The field is quiet",
+  "fresh_armed": true,
+  "after_fresh_thread": 0,
+  "after_fresh_invite": true,
+  "engine_calls": {
+   "asks": 5,
+   "frames": [
+    "Help me shape this into one clear, honest intention in my ow",
+    "Lay out two or three genuinely different paths for this, eac",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations"
+   ]
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "errors": {
+   "plan": "Page.wait_for_selector: Timeout 15000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"mf-plan\\\"] [data-testid=\\\"mf-step\\\"]\") to be visible\n"
+  },
+  "studio": true,
+  "stones": [
+   [
+    "intention",
+    null
+   ],
+   [
+    "branches",
+    null
+   ],
+   [
+    "plan",
+    null
+   ],
+   [
+    "reflect",
+    null
+   ]
+  ],
+  "invite": true,
+  "invitation": null,
+  "invitation_targets": [],
+  "invitation_hscroll": false,
+  "invitation_body_overflow_x": false,
+  "invitation_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "statement": "\u2726\nI will give my mornings to the work that matters before I open anything that asks for my",
+  "intention": null,
+  "intention_targets": [
+   "mfx-opt:76x36",
+   "mfx-opt:68x36",
+   "mfx-opt:63x36",
+   "mfx-opt:76x36",
+   "mfx-opt:68x36",
+   "mfx-opt:63x36"
+  ],
+  "intention_hscroll": false,
+  "intention_body_overflow_x": false,
+  "intention_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "branch_count": 3,
+  "branch_station": "branches",
+  "branches": null,
+  "branches_targets": [
+   "1:13x13",
+   "2:13x13",
+   "3:13x13",
+   "4:13x13",
+   "5:13x13",
+   "rm-pill fl-plan:101x26",
+   "1:13x13",
+   "2:13x13",
+   "3:13x13",
+   "4:13x13",
+   "5:13x13",
+   "rm-pill fl-plan:101x26"
+  ],
+  "branches_hscroll": false,
+  "branches_body_overflow_x": false,
+  "branches_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "reload_keeps_crystal": true,
+  "reload_old_header_gone": true,
+  "restored_station": "intention",
+  "restored_thread": 2,
+  "plan_after_reload": 0,
+  "checked_after_reload": [],
+  "reflect_invite": true,
+  "journal_entries": 1,
+  "reflection": null,
+  "reflection_targets": [
+   "mfx-opt:69x36",
+   "mfx-opt:78x36",
+   "mfx-opt:73x36",
+   "mfx-opt:64x36",
+   "mfx-opt:63x36"
+  ],
+  "reflection_hscroll": false,
+  "reflection_body_overflow_x": false,
+  "reflection_legacy": {
+   "hairlineBoxes": 0,
+   "scopeFrameCards": 0,
+   "btnChips": 0,
+   "oldTabs": 0
+  },
+  "back_on_intention": true,
+  "hall_dialog": 1,
+  "error_text": "The field is quiet",
+  "fresh_armed": true,
+  "after_fresh_thread": 0,
+  "after_fresh_invite": true,
+  "engine_calls": {
+   "asks": 5,
+   "frames": [
+    "Help me shape this into one clear, honest intention in my ow",
+    "Lay out two or three genuinely different paths for this, eac",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations",
+    "Reflect with me on this experience: offer a few observations"
+   ]
+  },
+  "page_errors": []
+ }
+]
