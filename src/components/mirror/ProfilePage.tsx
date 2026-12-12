@@ -52,8 +52,9 @@ import { AppearanceSelect } from "@/components/mirror/AppearanceSelect";
 import { bootSound, setSoundEnabled } from "@/lib/mirror/glass-audio";
 import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
 import { Slider } from "@/components/ui/slider";
-import { PaypalPlansPanel } from "./PaypalPlansPanel";
 import { PaypalAccountPanel } from "./PaypalAccountPanel";
+import { PurseShop } from "./purse/PurseShop";
+import { useProfileNav } from "@/lib/mirror/profile-nav";
 import { TransactionsPanel } from "./wallet/TransactionsPanel";
 import { AdminConsole } from "./AdminConsole";
 import { FuelEnginePanel } from "./FuelEnginePanel";
@@ -173,6 +174,14 @@ export function ProfilePage() {
   useEffect(() => {
     if (section === "founder" && !founder) setSection("overview");
   }, [section, founder]);
+
+  /* another part of the house may ask the profile to open at one place (the PayPal return asks for Credits) */
+  const want = useProfileNav((s) => s.want);
+  useEffect(() => {
+    if (!open || !want) return;
+    if (SECTIONS.some((s) => s.id === want)) setSection(want as SectionId);
+    useProfileNav.getState().take();
+  }, [open, want]);
 
   const go = useCallback((id: SectionId) => {
     setSection(id);
@@ -393,8 +402,8 @@ function Credits({ summary }: { summary: Summary | null }) {
           {summary ? `${t(summary.plan.label)} · ${fmt(summary.plan.monthlyCredits)} ${t("credits each month")}` : ""}
         </span>
       </div>
-      <Card title={t("Become a member · buy credits")} icon={Sparkles}>
-        <PaypalPlansPanel signedIn />
+      <Card title={t("Buy credits · become a member")} icon={Sparkles}>
+        <PurseShop />
       </Card>
       <Card title={t("Your purchases, refunds and subscriptions")} testId="profile-purse-account">
         <PaypalAccountPanel />
@@ -460,7 +469,7 @@ function Library() {
       <Heading title={t("Library & work")} line={t("What you saved, and what is still being made.")} />
       <div className="ph-grid">
         {Object.entries(counts).length ? (
-          Object.entries(counts).map(([k, n]) => <Stat key={k} label={t(SECTOR_LABEL[k] ?? k)} value={fmt(n)} />)
+          Object.entries(counts).map(([k, n]) => <Stat key={k} label={t(SECTOR_LABEL[k] ?? k)} value={fmt(Number(n))} />)
         ) : (
           <Stat label={t("Saved works")} value={entries ? "0" : "…"} />
         )}

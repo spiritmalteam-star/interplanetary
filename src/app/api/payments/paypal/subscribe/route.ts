@@ -4,6 +4,7 @@ import { paypalConfig, membershipsOpen } from "@/lib/server/payments/paypal/conf
 import { PaypalClient } from "@/lib/server/payments/paypal/client";
 import { paypalPlansPresent, prismaPlanStore } from "@/lib/server/payments/paypal/prisma-store";
 import { startSubscription } from "@/lib/server/payments/paypal/plans";
+import { sandboxCheckoutAllowed, SANDBOX_CLOSED_MESSAGE } from "@/lib/server/payments/sandbox-gate";
 
 /* POST { plan, consent } — begin a membership. Closed by the memberships switch; the member must see and accept the terms (amount, interval, credits,
    renewal, cancel anytime) — `consent: true` is that acceptance. Returns PayPal's approval address; credits arrive only after PayPal's own billing event. */
@@ -14,6 +15,7 @@ export async function POST(req: NextRequest) {
   const user = await getSessionUser(req);
   if (!user || user.email.startsWith("anon:")) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   const cfg = paypalConfig();
+  if (!sandboxCheckoutAllowed(cfg.mode, user)) return NextResponse.json({ error: SANDBOX_CLOSED_MESSAGE, code: "sandbox_founder_only" }, { status: 403 });
   if (!membershipsOpen(cfg) || !(await paypalPlansPresent())) return NextResponse.json({ error: "Memberships are not open yet." }, { status: 503 });
   const body = (await req.json().catch(() => null)) as { plan?: string; consent?: boolean } | null;
   if (!body || typeof body.plan !== "string") return NextResponse.json({ error: "Choose a membership." }, { status: 400 });

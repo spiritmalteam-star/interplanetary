@@ -3,7 +3,8 @@ import { getSessionUser } from "@/lib/server/access";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { resolveSku } from "@/lib/server/payments/catalog";
 import { createCheckoutEntry } from "@/lib/server/payments/ledger";
-import { paypalAllowance, cardAllowance } from "@/lib/server/payments/mode";
+import { paypalAllowance, cardAllowance, paymentsMode } from "@/lib/server/payments/mode";
+import { sandboxCheckoutAllowed, SANDBOX_CLOSED_MESSAGE } from "@/lib/server/payments/sandbox-gate";
 
 export const maxDuration = 30;
 
@@ -33,6 +34,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (!sandboxCheckoutAllowed(paymentsMode(), user)) {
+      return NextResponse.json({ error: SANDBOX_CLOSED_MESSAGE, code: "sandbox_founder_only" }, { status: 403 });
+    }
     const body = (await req.json().catch(() => null)) as {
       provider?: string;
       kind?: string;

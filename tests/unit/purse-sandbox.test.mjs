@@ -1,0 +1,22 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (p) => readFileSync(p, "utf8");
+
+test("play money on the live site opens checkout only for the founder", () => {
+  const gate = read("src/lib/server/payments/sandbox-gate.ts");
+  assert.match(gate, /if \(mode !== "sandbox"\) return true;/);
+  assert.match(gate, /VERCEL_ENV \?\? ""\) !== "production"\) return true;/);
+  assert.match(gate, /return isFounderSession\(user\);/);
+  assert.match(read("src/app/api/payments/checkout/route.ts"), /sandboxCheckoutAllowed\(paymentsMode\(\), user\)/);
+  assert.match(read("src/app/api/payments/paypal/subscribe/route.ts"), /sandboxCheckoutAllowed\(cfg\.mode, user\)/);
+});
+
+test("the PayPal return is always heard: the shell mounts PurseReturn, which captures and opens Credits", () => {
+  assert.match(read("src/components/mirror/AppShell.tsx"), /<PurseReturn \/>/);
+  const ret = read("src/components/mirror/purse/PurseReturn.tsx");
+  assert.match(ret, /\/api\/payments\/capture/);
+  assert.match(ret, /ask\("credits"\)/);
+  assert.match(read("src/components/mirror/ProfilePage.tsx"), /<PurseShop \/>/);
+});
