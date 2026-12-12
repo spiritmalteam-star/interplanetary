@@ -23,6 +23,7 @@ import { civilizations } from "@/lib/data/civilizations";
 import { interdimensional } from "@/lib/data/interdimensional";
 import { IdmArchiveBrowser } from "./IdmArchiveBrowser";
 import { CodexTabs } from "./CodexTabs";
+import { Exopedia } from "./codex/Exopedia";
 import { entityImage } from "@/lib/entity-utils";
 import { entityRegistryLine, getEntityProfile } from "@/lib/entity-profile";
 import { useT } from "@/lib/i18n";
@@ -71,7 +72,7 @@ const hyperspaceRows: HyperspaceRow[] = innerEarth.map((sp) => ({
   signal: sp.form,
 }));
 
-type ListKind = Exclude<RegisterKind, "archive">;
+type ListKind = Exclude<RegisterKind, "archive" | "exopedia">;
 
 const REGISTER_META: Record<
   ListKind,
@@ -643,6 +644,22 @@ export function ArchiveRegister() {
      INSIDE the codex as its own category: the shared rail stands
      above it, so every category is one touch away and the codex is
      one room with four doors. */
+  /* THE EXOPEDIA — the illustrated deck, swiped one civilization at a time, with the bridge to each */
+  if (registerKind === "exopedia") {
+    return (
+      <section aria-label={t("The codex — Exopedia")} data-testid="codex-register" className="flex h-full min-h-0 flex-col">
+        <div className="mx-auto flex min-h-0 w-full max-w-[1180px] flex-1 flex-col px-2 pb-3 pt-4 sm:px-3">
+          <div className="shrink-0 pb-3">
+            <CodexTabs registerKind="exopedia" />
+          </div>
+          <div className="min-h-0 flex-1">
+            <Exopedia />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   if (registerKind === "archive") {
     return (
       <motion.section
