@@ -5,7 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { Compass, FileText, Gem, Info, Landmark, UserRound, Users } from "lucide-react";
 import { bootSound, glassBack, glassClick, glassHover, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
 import { useMirror } from "@/lib/mirror-store";
-import { useFragments } from "@/lib/mirror/fragment-store";
+import { HOME_FRAGMENT, MOSAIC_HIDDEN, useFragments } from "@/lib/mirror/fragment-store";
 import {
   FRAGMENTS,
   FRAGMENT_BY_ID,
@@ -91,6 +91,13 @@ export default function FragmentLayer({
     }
   }, [enabled, landingScope, active, zoomId]);
 
+  /* home is the central Mirror: a scope left in this tab's memory (HyperX, Quantum…) must not carry the visit into another room */
+  useEffect(() => {
+    if (!MOSAIC_HIDDEN) return;
+    const m = useMirror.getState();
+    if (useFragments.getState().active === HOME_FRAGMENT && m.landingScope !== "mirror") m.setLandingScope("mirror");
+  }, []);
+
   useEffect(() => {
     useFragments.getState().boot();
     useCrystalPrefs.getState().boot();
@@ -169,7 +176,8 @@ export default function FragmentLayer({
   const fullscreen = useMirror((s) => s.portalFullscreen);
   useLayoutEffect(() => {
     if (!enabled || open || active || zoomId || curtain) return;
-    if (!fullscreen && !immersive) return;
+    /* the central Mirror is home while the mosaic is hidden: no bare floor anywhere, fullscreen or not */
+    if (!fullscreen && !immersive && !MOSAIC_HIDDEN) return;
     if (toolOpen || pageOpen) return;
     if (/[?&](landing=(1|true|yes)|mosaic=0)(&|$)/.test(window.location.search)) return;
     useFragments.getState().openMosaic();
@@ -225,8 +233,8 @@ export default function FragmentLayer({
       /* an open sheet or dialog owns the Escape key: it closes first and the way back stays (CI showed Escape on the hall's
          publish sheet leaving the whole room) */
       if (active && document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"]')) return;
-      /* the mosaic is the home: Escape leaves a worn room, and never closes the home itself */
-      if (active) back();
+      /* the mosaic is the home: Escape leaves a worn room, and never closes the home itself (nor the central Mirror while it is home) */
+      if (active && !(MOSAIC_HIDDEN && active === HOME_FRAGMENT)) back();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

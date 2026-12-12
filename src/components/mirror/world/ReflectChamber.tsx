@@ -7,7 +7,8 @@
    the house voice) stands behind it. Back and Configuration keep their places. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Send, UserRound } from "lucide-react";
+import { MOSAIC_HIDDEN } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
 import { AttachmentChips, ChatInputExtras } from "../ChatInputExtras";
@@ -17,7 +18,6 @@ import { WorldHands } from "./WorldHands";
 import { useChamberVoice, type Line } from "./useChamberVoice";
 import { useMirrorLive, type SphereRead } from "./useMirrorLive";
 import { LivingMirrorSphere } from "./LivingMirrorSphere";
-import { MercuryField } from "./MercuryField";
 import { extractVessel, elideFormingFence } from "@/lib/vessel/spec";
 import { extractConstellation } from "@/lib/vessel/constellation";
 import { MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
@@ -28,6 +28,7 @@ import { useOrbCables } from "@/lib/orb/orb-cables-store";
 import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
 import { TIER_RULES, type MembershipTier } from "@/lib/orb/orb-profile";
+import { HALLS, HALL_MEDIA, hallLayout, hallMode } from "@/lib/orb/hall-geometry";
 import { useProfileNav } from "@/lib/mirror/profile-nav";
 
 /* the Mirror's instruments (forming fences, constellation and vessel markers) are for the rooms that draw them — in the chamber only the words are shown, never the code beneath them */
@@ -37,7 +38,6 @@ const wordsOnly = (raw: string): string => {
   return out.replace(/\n{3,}/g, "\n\n").trim();
 };
 
-const ART = "/crystal-world/reflect";
 
 type Item = { id: string; role: "you" | "mirror"; text: string; at: number; pending?: boolean };
 
@@ -52,6 +52,30 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const scrollRef = useRef<HTMLDivElement>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const sphereRef = useRef<HTMLDivElement>(null);
+  /* the hall's geometry: where the Orb floats and where the platform stands on this screen, as CSS variables */
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [hallVars, setHallVars] = useState<Record<string, string>>({});
+  useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const apply = () => {
+      const L = hallLayout(el.clientWidth, el.clientHeight);
+      setHallVars({
+        "--orb-x": `${L.orbX}px`,
+        "--orb-y": `${L.orbY}px`,
+        "--orb-d": `${L.orbD}px`,
+        "--plat-top": `${L.platTop}px`,
+        "--plat-bottom": `${L.platBottom}px`,
+      });
+      el.dataset.hall = L.hall;
+      el.dataset.layout = hallMode(el.clientWidth, el.clientHeight);
+    };
+    apply();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   /* the standing channel's open floor IS the Mirror (the store's own law); standing in the chamber makes it the active one before the first paint */
   useLayoutEffect(() => {
     useMirror.getState().setMode("interplanetary");
@@ -300,25 +324,36 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
 
   return (
     <div
-      className="rc-room mq dark"
+      ref={rootRef}
+      className="rc-room mq dark rc-hall"
       data-testid="reflect-chamber"
       role="region"
       aria-label={t("The Living Mirror")}
       data-awake={awake ? "true" : "false"}
       data-scope={scope ?? undefined}
-      style={mini ? ({ "--mm-a": mini.accent, "--mm-g": mini.glow, "--mm-hue": `${mini.hueTurn}deg` } as CSSProperties) : undefined}
+      style={{ ...hallVars, ...(mini ? { "--mm-a": mini.accent, "--mm-g": mini.glow, "--mm-hue": `${mini.hueTurn}deg` } : {}) } as CSSProperties}
     >
       {/* the chosen scope's own light washes the chamber */}
       <div className="mm-wash" aria-hidden="true" />
-      {/* the painted backdrop stays beneath the liquid: it shows only if the liquid cannot be drawn */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="rc-bg" src={`${ART}/bg-desktop.webp`} alt="" aria-hidden="true" draggable={false} />
-      <MercuryField read={readSphere} centerRef={sphereRef} className="mq-field" />
+      {/* THE CRYSTAL HALL — one of three pictures for the screen's shape; the Orb floats above its platform (hall-geometry) */}
+      <picture className="rc-bg-pic" aria-hidden="true">
+        <source media={HALL_MEDIA.wide} srcSet={HALLS.wide.src} />
+        <source media={HALL_MEDIA.square} srcSet={HALLS.square.src} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="rc-bg" src={HALLS.tall.src} alt="" draggable={false} fetchPriority="high" />
+      </picture>
 
       <header className="rc-head">
-        <button type="button" className="cw-hand" onClick={onBack} aria-label={t("Back to the mirror's fragments")} data-testid="rc-back">
-          <ArrowLeft className="ch-ico" aria-hidden="true" />
-        </button>
+        {MOSAIC_HIDDEN ? (
+          /* the central Mirror is home (the mosaic is hidden): this corner opens the visitor's own profile and sign-in instead */
+          <button type="button" className="cw-hand" onClick={() => useMirror.getState().openProfilePage()} aria-label={t("Profile")} title={t("Profile")} data-testid="rc-profile">
+            <UserRound className="ch-ico" aria-hidden="true" />
+          </button>
+        ) : (
+          <button type="button" className="cw-hand" onClick={onBack} aria-label={t("Back to the mirror's fragments")} data-testid="rc-back">
+            <ArrowLeft className="ch-ico" aria-hidden="true" />
+          </button>
+        )}
         <div className="rc-title">
           <h1>{mini ? t(mini.name) : t("The Living Mirror")}</h1>
           {mini && (

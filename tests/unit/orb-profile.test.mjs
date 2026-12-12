@@ -114,3 +114,31 @@ test("the model's JSON becomes checked cables: idea, new paths, a guide (never t
   assert.deepEqual(cablesFrom({ guide: { scope: "codex", reason: "x" } }, "m1", null), []);
   assert.deepEqual(cablesFrom(null, "m1", null), []);
 });
+
+import { hallLayout, pickHall } from "../../src/lib/orb/hall-geometry.ts";
+
+test("the crystal hall: the right picture for each screen, and the Orb floats just above the platform, centred", () => {
+  assert.equal(pickHall(1920, 1080), "wide");
+  assert.equal(pickHall(1024, 768), "square");
+  assert.equal(pickHall(390, 844), "tall");
+  for (const [w, h] of [[1920, 1080], [1885, 965], [1280, 720], [1024, 768], [820, 1180], [390, 844], [360, 640]]) {
+    const L = hallLayout(w, h);
+    assert.ok(Math.abs(L.orbX - w / 2) <= 1, `centred at ${w}x${h}`);
+    const gap = L.platTop - (L.orbY + L.orbD / 2);
+    assert.ok(gap > 0 && gap < L.orbD * 0.3, `floats above the platform at ${w}x${h} (gap ${gap})`);
+    assert.ok(L.orbY - L.orbD / 2 > 0, `the Orb's top is on screen at ${w}x${h}`);
+  }
+});
+
+import { hallMode, hallLayout as HL } from "../../src/lib/orb/hall-geometry.ts";
+
+test("the chat beside the Orb never covers it; phones keep the chat on the floor", () => {
+  for (const [w, h] of [[1920, 1080], [1280, 720], [1024, 768], [960, 800], [960, 900], [1440, 900], [2560, 1080]]) {
+    assert.equal(hallMode(w, h), "side", `${w}x${h}`);
+    const L = HL(w, h);
+    const chatW = Math.min(420, Math.max(280, w * 0.26));
+    assert.ok(L.orbX + L.orbD / 2 < w - 12 - chatW, `chat clear of the Orb at ${w}x${h}`);
+  }
+  for (const [w, h] of [[390, 844], [360, 640], [820, 1180], [768, 1024]]) assert.equal(hallMode(w, h), "stack", `${w}x${h}`);
+  assert.equal(hallMode(844, 390), "side");
+});

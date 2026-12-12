@@ -40,11 +40,13 @@ float map(vec3 p){
 
 vec3 env(vec3 d){
   d.xz = rot(uTime * 0.04) * d.xz;
-  vec3 deep = vec3(0.03, 0.02, 0.09);
-  vec3 mid = vec3(0.17, 0.09, 0.34);
-  vec3 col = mix(deep, mid, smoothstep(-0.6, 0.9, d.y));
-  vec3 gold = vec3(0.96, 0.82, 0.54);
-  col += gold * exp(-pow((d.y + 0.1) * 5.0, 2.0)) * 0.55;
+  /* THE VIOLET HALL (founder, 2026-12-12): the Orb mirrors the crystal hall around it — indigo below, lavender above, a pale
+     light band at the horizon and prism glints — instead of the old deep night */
+  vec3 deep = vec3(0.20, 0.20, 0.52);
+  vec3 mid = vec3(0.62, 0.55, 0.97);
+  vec3 col = mix(deep, mid, smoothstep(-0.7, 0.8, d.y));
+  vec3 gold = vec3(0.99, 0.88, 0.80);
+  col += gold * exp(-pow((d.y + 0.1) * 5.0, 2.0)) * 0.38;
   float a = atan(d.x, d.z);
   col += vec3(0.72, 0.65, 1.0) * smoothstep(0.86, 1.0, sin(a * 5.0 + 0.6)) * smoothstep(-0.3, 0.5, d.y) * 0.45;
   col += vec3(1.0, 0.93, 0.8) * pow(max(d.y, 0.0), 6.0) * 0.9;
@@ -90,7 +92,7 @@ void main(){
     vec3 r = reflect(rd, n);
     vec3 irid = 0.5 + 0.5 * cos(6.2831 * (vec3(0.0, 0.33, 0.67) + fr * 1.3 + n.y * 0.3 + uTime * 0.03));
     col = env(r) * (0.55 + 0.65 * fr);
-    col = mix(col, col * irid * 1.7, 0.15 + 0.35 * fr);
+    col = mix(col, col * irid * 1.7, 0.22 + 0.42 * fr);
     col += tint * (0.10 + 0.5 * fr) * (0.6 + en);
     col += tint * pow(ndv, 2.0) * 0.16 * (0.5 + en);
     vec3 L = normalize(vec3(-0.5, 0.8, 0.6));
@@ -98,7 +100,7 @@ void main(){
     col = col / (1.0 + col * 0.35);
     cov = 1.0;
   } else if (minD < 0.012) {
-    col = tint * 0.55 + vec3(0.12, 0.07, 0.24);
+    col = tint * 0.55 + vec3(0.30, 0.26, 0.55);
     cov = 1.0 - smoothstep(0.0, 0.012, minD);
   }
 

@@ -775,3 +775,9 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - Fix: a "show me a picture" message went to /api/visualize, closed by the founder (VISUALS_REST) — it vanished with no reply. Now `src/lib/visuals-open.ts` keeps such asks in words while the atelier is closed.
 - Fix: /api/mirror-scope had no model rung, so it ran on Z.ai glm-4.5-flash (free) — measured 15–70 s per reply in production. `mirror_scope: "lite"` added to the allocation (Gemini light, Z.ai fallback). Founder overrides still apply.
 - Note for Z.ai: /api/visualize's prompt still contains "speculative" wording (founder rule: nothing is speculative); the route is closed now, so nothing shows, but fix it before reopening.
+
+## 2026-12-12 22:10 — Claude — the crystal hall: the central Mirror is home, the mosaic hidden
+- Founder: reflectme.space opens on the central Mirror; the mosaic is hidden entirely for now (code untouched). `MOSAIC_HIDDEN` in `src/lib/mirror/fragment-store.ts` (set false to show it again): boot enters `mirror-core`; openMosaic/leave/release lead home; the chamber's Back corner becomes Profile (the mosaic held the only profile door).
+- Three founder pictures as the hall (`public/chamber/hall-{wide,square,tall}.webp`, chosen by aspect ratio); the Orb floats centred above the platform on every screen (`src/lib/orb/hall-geometry.ts`, unit-tested on 7 sizes). Chat at the right (side) or on the floor below the platform (stack, phones).
+- The Orb's palette is violet (LivingMirrorSphere env), the chat is lavender glass, buttons are small faceted crystals. MercuryField is no longer drawn in the chamber (less GPU).
+- Hotfix #123 (separate): the cables' measuring looped forever in #122.
