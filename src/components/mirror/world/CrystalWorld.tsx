@@ -7,16 +7,8 @@
 import { MercuryField } from "./MercuryField";
 import type { ReactNode } from "react";
 import { useT } from "@/lib/i18n";
-import { worldArt, worldBg, type CrystalWorldDef } from "@/lib/mirror/crystal-worlds";
-
-/* THE WORLD'S OWN CONTROL SKINS — the Compact Crystal kit's per-category action / input / toggle skins (shared defaults stay on :root) */
-const CX_DIR: Record<string, string> = { healing: "healx", particlex: "particlex", evolvemed: "evolvemed", system: "system" };
-function cxSkins(id: string): Record<string, string> {
-  const d = CX_DIR[id];
-  if (!d) return {};
-  const u = (f: string) => `url(/crystal-world/ui/${d}/${f}.webp)`;
-  return { "--cx-action": u("action"), "--cx-input": u("input-night"), "--cx-toggle-on": u("toggle-on"), "--cx-toggle-off": u("toggle-off") };
-}
+import { worldBg, type CrystalWorldDef } from "@/lib/mirror/crystal-worlds";
+import { ArrowLeft } from "lucide-react";
 
 export function CrystalWorld({
   def,
@@ -54,19 +46,20 @@ export function CrystalWorld({
       data-world={def.id}
       role="region"
       aria-label={t(def.title)}
-      style={{ ...cxSkins(def.id), ["--cw-base" as string]: def.base, ["--cw-accent" as string]: def.accent, ["--cw-input" as string]: `url(${worldArt(def, "input-rim.webp")})`, ...worldBg(def.id) }}
+      style={{ ["--cw-base" as string]: def.base, ["--cw-accent" as string]: def.accent, ...worldBg(def.id) }}
     >
       <div className="cw-scene" aria-hidden="true" />
       <MercuryField variant="scene" className="cw-mercury" />
       <div className="cw-grid">
         <header className="cw-head">
           <button type="button" className="cw-hand" onClick={onBack} aria-label={t("Back to the mirror's fragments")} data-testid="cw-back">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={"/crystal-world/final/nav/back.webp"} alt="" aria-hidden="true" draggable={false} />
+            <ArrowLeft className="ch-ico" aria-hidden="true" />
           </button>
           <div className="cw-title">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={worldArt(def, def.crown.file)} alt="" aria-hidden="true" draggable={false} className="cw-crown" />
+            {/* the world's emblem, drawn in its own colour (no picture) */}
+            <span className="cw-crown ch-emblem" aria-hidden="true">
+              <span />
+            </span>
             <div className="cw-title-words">
               <h1>{t(def.title)}</h1>
               <p>{t(def.kicker)}</p>

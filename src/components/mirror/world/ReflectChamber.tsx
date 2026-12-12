@@ -7,7 +7,7 @@
    the house voice) stands behind it. Back and Configuration keep their places. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Send } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
 import { AttachmentChips, ChatInputExtras } from "../ChatInputExtras";
@@ -198,7 +198,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
 
   /* THE TRANSCRIPT — typed and spoken turns in one thread, in the order they happened */
   /* every visit to the chamber begins on a clean floor: only what is said while the chamber stands is shown (the older keepings stay safe in the store, never poured back in) */
-  const openedAt = useRef(Date.now() - 1500);
+  /* THE CHAMBER SHOWS WHAT IS SAID HERE — the messages that already existed when the chamber opened stay behind; everything said
+     after joins the thread. Decided by WHICH messages existed (their ids), never by comparing clocks: a reply's time comes from the
+     server, and a device clock a few seconds ahead used to hide a finished reply a moment after it appeared. */
+  const before = useRef<Set<string> | null>(null);
+  if (before.current === null) before.current = new Set(useMirror.getState().sessions.interplanetary.messages.map((m) => m.id));
   const items = useMemo<Item[]>(() => {
     const out: Item[] = [];
     if (scope) {
@@ -214,8 +218,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       return out;
     }
     for (const m of session.messages) {
+      if (before.current?.has(m.id)) continue;
       const at = Date.parse(m.createdAt) || 0;
-      if (at < openedAt.current) continue;
       if (m.query?.trim()) out.push({ id: `${m.id}-q`, role: "you", text: m.query.trim(), at });
       const text = m.failed ? t("The reflection could not finish.") : wordsOnly(m.text);
       if (text) out.push({ id: `${m.id}-a`, role: "mirror", text, at: at + 1 });
@@ -261,8 +265,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
 
       <header className="rc-head">
         <button type="button" className="cw-hand" onClick={onBack} aria-label={t("Back to the mirror's fragments")} data-testid="rc-back">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={"/crystal-world/final/nav/back.webp"} alt="" aria-hidden="true" draggable={false} />
+          <ArrowLeft className="ch-ico" aria-hidden="true" />
         </button>
         <div className="rc-title">
           <h1>{mini ? t(mini.name) : t("The Living Mirror")}</h1>
