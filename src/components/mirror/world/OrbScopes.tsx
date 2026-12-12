@@ -1,6 +1,6 @@
 "use client";
 
-/* THE ORB'S SCOPES — hold the chamber's orb (or touch the small light beneath it) and thirteen smaller orbs rise around it: the mini
+/* THE ORB'S SCOPES — hold the chamber's orb (or touch the small light beneath it) and eleven smaller orbs rise around it: the mini
    Mirrors. Choosing one turns the chamber to it; the centre always returns to the central Mirror. Escape, a touch outside, or a choice
    closes the ring. No frame loop: the ring is plain buttons placed once on a circle. */
 

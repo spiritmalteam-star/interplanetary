@@ -754,3 +754,9 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
   2. Measurement: GET /api/admin/founder/cost-report?days=N (founder only, read-only) gives, per operation: calls, measured calls, provider cost, 2× price (also in new credits at $0.001), and what the fixed prices charge today ($0.10 a credit).
 - Billing and balances are NOT changed. The switch to 2× and the ×100 rescale come later, after 1–2 days of numbers and the founder's yes.
 - Only calls where the provider reports tokens AND a saved price exists get a cost; everything else shows "—".
+## 2026-12-12 — Claude — CLAUDE-60: Orb profile, cable contracts, Shqip pack
+- Founder directive: one Orb workspace; calm Mirror (Pasqyra) by default; HUD with cables only for members who turn it on; no video; no mosaic visuals inside; Quantum and Codex out of the Orb; Shqip first-class.
+- Added `src/lib/orb/orb-profile.ts` (tiers from any plan id, mode, stages, free reflection moments from free credits, fusion, ducking), `cables.ts` (idea/book/audio/guidance + `parseCable`, same-site paths only, video dropped), `orb-prefs-store.ts` (device choices), `orb-words.ts` + 86 Shqip strings.
+- Quantum and Codex removed from `MINI_MIRRORS` only (the Orb's ring now 11 = 10 scopes + HyperX). The Quantum and Codex pages in the mosaic are untouched, as the founder asked. Their focus folded into ParticleX and Interplanetary. Old saved threads under those keys are simply no longer shown.
+- The tier table (`TIER_RULES`) is a proposal for the founder. Nothing is locked yet.
+- Brief for Z.ai: `.coordination/ZAI_ORB_CABLES.md` (ZAI-50).

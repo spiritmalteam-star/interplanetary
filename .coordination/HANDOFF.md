@@ -276,3 +276,5 @@ Founder directive "M.E. — Final Platform Evolution", items 5–6. Nothing here
 
 ### 2026-12-12 Claude — credits 2× phase 1 (measuring)
 Founder → Pricing tab: Save the suggested prices, then read real cost vs 2× vs today. No billing change yet. Next: after 1–2 days, switch billing to 2× at 1 credit = $0.001 and rescale balances ×100 (atomic, idempotent, per wallet, with a ledger marker), on the founder's approval.
+### 2026-12-12 Claude — CLAUDE-60 Orb profile + cables contracts + Shqip
+Branch `agent/claude/orb-cables`, from ac5c628c. Z.ai: your next task is ZAI-50, brief in `.coordination/ZAI_ORB_CABLES.md`. Start after this PR merges. Open: founder approval of the tier table; nothing is gated yet.
