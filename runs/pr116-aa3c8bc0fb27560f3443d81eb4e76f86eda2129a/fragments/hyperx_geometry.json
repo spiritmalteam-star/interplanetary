@@ -1,0 +1,82 @@
+[
+ {
+  "w": 320,
+  "h": 640,
+  "empty": {
+   "error": "no window"
+  },
+  "long": {
+   "error": "no window"
+  }
+ },
+ {
+  "w": 360,
+  "h": 740,
+  "empty": {
+   "error": "no window"
+  },
+  "long": {
+   "error": "no window"
+  }
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "empty": {
+   "error": "no window"
+  },
+  "long": {
+   "error": "no window"
+  }
+ },
+ {
+  "w": 430,
+  "h": 932,
+  "empty": {
+   "error": "no window"
+  },
+  "long": {
+   "error": "no window"
+  }
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "empty": {
+   "error": "no window"
+  },
+  "long": {
+   "error": "no window"
+  }
+ },
+ {
+  "w": 1024,
+  "h": 768,
+  "empty": {
+   "error": "no window"
+  },
+  "long": {
+   "error": "no window"
+  }
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "empty": {
+   "error": "no window"
+  },
+  "long": {
+   "error": "no window"
+  }
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "empty": {
+   "error": "no window"
+  },
+  "long": {
+   "error": "no window"
+  }
+ }
+]
