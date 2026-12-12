@@ -7564,4 +7564,7 @@ export const sq: TranslationDict = {
   "What is a neutrino?": "Çfarë është një neutrino?",
   "New paths": "Shtigje të reja",
   "Guidance": "Udhëzim",
+  "Copy the reflection": "Kopjo reflektimin",
+  "Share the reflection": "Ndaje reflektimin",
+  "Tell me more about: {topic}": "Më trego më shumë për: {topic}",
 };

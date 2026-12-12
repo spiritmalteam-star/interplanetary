@@ -33,6 +33,8 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
   const activeRef = useRef(false);
   const mutedRef = useRef(false);
   const speakingRef = useRef(false);
+  /* WORDS IN STEP WITH THE VOICE — what is being read now, and how far the voice has come */
+  const voicedRef = useRef<{ text: string; el: HTMLAudioElement | null; phase: "waiting" | "playing" | "done" } | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const onFinalRef = useRef(opts.onFinal);
   onFinalRef.current = opts.onFinal;
@@ -190,12 +192,17 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
   const speak = useCallback(
     async (text: string) => {
       if (!activeRef.current || !text.trim()) return;
+      voicedRef.current = { text, el: null, phase: "waiting" };
       try {
         const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 1800), voice: "sage", engine: "google", persona: "mirror", pace: 0.92 }) });
         if (!res.ok || !activeRef.current) throw new Error("quiet");
         const url = URL.createObjectURL(await res.blob());
         const el = new Audio(url);
         audioRef.current = el;
+        if (voicedRef.current?.text === text) voicedRef.current.el = el;
+        el.addEventListener("playing", () => {
+          if (voicedRef.current?.el === el) voicedRef.current.phase = "playing";
+        });
         speakingRef.current = true;
         stopRecognition();
         const ctx = ctxRef.current;
@@ -205,6 +212,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
           measure(ctx, src);
         }
         const done = () => {
+          if (voicedRef.current?.el === el) voicedRef.current.phase = "done";
           URL.revokeObjectURL(url);
           if (audioRef.current === el) audioRef.current = null;
           speakingRef.current = false;
@@ -220,6 +228,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         setLine("speaking");
         await el.play();
       } catch {
+        if (voicedRef.current?.text === text) voicedRef.current.phase = "done";
         speakingRef.current = false;
         if (activeRef.current) { setError("The Mirror's voice is quiet right now; its words stay on the mirror."); startRecognition(); }
       }
@@ -244,5 +253,15 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
     return () => document.removeEventListener("visibilitychange", off);
   }, [veil]);
 
-  return { line, level, subscribeLevel, partial, error, earOk, bridge, veil, toggleMute, speak, open: line !== "veiled" && line !== "error" };
+  /** the reply being voiced and how much of it has been spoken (0..1); null when nothing is being voiced */
+  const voicing = useCallback((): { text: string; frac: number; phase: "waiting" | "playing" | "done" } | null => {
+    const v = voicedRef.current;
+    if (!v) return null;
+    if (v.phase === "done") return { text: v.text, frac: 1, phase: "done" };
+    const el = v.el;
+    const frac = el && el.duration > 0 && Number.isFinite(el.duration) ? Math.min(1, el.currentTime / el.duration) : 0;
+    return { text: v.text, frac: v.phase === "playing" ? frac : 0, phase: v.phase };
+  }, []);
+
+  return { line, level, subscribeLevel, partial, error, earOk, bridge, veil, toggleMute, speak, voicing, open: line !== "veiled" && line !== "error" };
 }

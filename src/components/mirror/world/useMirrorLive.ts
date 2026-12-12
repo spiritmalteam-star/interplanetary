@@ -70,6 +70,11 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
   const [veiled, setVeiledState] = useState(false);
   const [mode, setMode] = useState<LiveMode>("idle");
   const [caption, setCaption] = useState<{ user: string; mirror: string }>({ user: "", mirror: "" });
+  /* WORDS IN STEP WITH THE VOICE — each piece of the Mirror's transcript is held until the audio it belongs to begins to play
+     (the transcript arrives faster than the voice speaks); a finished turn joins the record only when its voice has finished */
+  const revealRef = useRef<{ text: string; at: number }[]>([]);
+  const lastStartRef = useRef(0);
+  const flushTimerRef = useRef<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [turns, setTurns] = useState<LiveTurn[]>([]);
 
@@ -108,7 +113,8 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
     return { low, mid, high, mode: m };
   }, []);
 
-  /* the pill and the captions follow the mode a few times a second (state only when it changes) */
+  /* the pill and the captions follow the mode a few times a second (state only when it changes); the Mirror's words appear as
+     their audio starts */
   useEffect(() => {
     if (status !== "live") {
       setMode("idle");
@@ -118,12 +124,20 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
       if (document.hidden) return;
       const next = sourcesRef.current.length > 0 ? "speaking" : veiledRef.current ? "idle" : read().mode;
       setMode((p) => (p === next ? p : next));
-    }, 150);
+      const now = ctxRef.current?.currentTime ?? Infinity;
+      const shown = revealRef.current.filter((c) => c.at <= now + 0.05).map((c) => c.text).join("");
+      setCaption((c) => (c.mirror === shown ? c : { ...c, mirror: shown }));
+    }, 100);
     return () => window.clearInterval(id);
   }, [status, read]);
 
   /* a finished turn leaves the caption and joins the transcript */
   const commit = useCallback(() => {
+    if (flushTimerRef.current !== null) {
+      window.clearTimeout(flushTimerRef.current);
+      flushTimerRef.current = null;
+    }
+    revealRef.current = [];
     const c = turnRef.current;
     if (!c.user.trim() && !c.mirror.trim()) return;
     const item = { user: c.user.trim(), mirror: c.mirror.trim(), at: Date.now() };
@@ -156,6 +170,11 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
     veiledRef.current = false;
     setVeiledState(false);
     turnRef.current = { user: "", mirror: "" };
+    revealRef.current = [];
+    if (flushTimerRef.current !== null) {
+      window.clearTimeout(flushTimerRef.current);
+      flushTimerRef.current = null;
+    }
   }, [stopMirrorAudio]);
 
   const close = useCallback(() => {
@@ -183,6 +202,7 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
     src.connect(an);
     const at = Math.max(ctx.currentTime + 0.02, nextRef.current);
     src.start(at);
+    lastStartRef.current = at;
     nextRef.current = at + buf.duration;
     sourcesRef.current.push(src);
     src.onended = () => {
@@ -201,17 +221,26 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
       for (const p of sc.modelTurn?.parts ?? []) {
         if (p.inlineData?.data) queueAudio(p.inlineData.data);
       }
-      let touched = false;
       if (sc.inputTranscription?.text) {
+        /* the visitor speaks again: a turn still finishing its voice joins the record first */
+        if (flushTimerRef.current !== null) commit();
         turnRef.current.user += sc.inputTranscription.text;
-        touched = true;
+        setCaption((c) => ({ ...c, user: turnRef.current.user }));
       }
       if (sc.outputTranscription?.text) {
+        if (flushTimerRef.current !== null) commit();
         turnRef.current.mirror += sc.outputTranscription.text;
-        touched = true;
+        const now = ctxRef.current?.currentTime ?? 0;
+        const prev = revealRef.current.at(-1)?.at ?? 0;
+        revealRef.current.push({ text: sc.outputTranscription.text, at: Math.max(prev, sourcesRef.current.length ? lastStartRef.current : now) });
       }
-      if (touched) setCaption({ ...turnRef.current });
-      if (sc.turnComplete) commit();
+      if (sc.turnComplete) {
+        /* the record waits for the voice to finish, so the words never run ahead of it */
+        const ctx = ctxRef.current;
+        const wait = ctx ? Math.max(0, nextRef.current - ctx.currentTime) : 0;
+        if (wait < 0.05) commit();
+        else flushTimerRef.current = window.setTimeout(() => commit(), Math.round(wait * 1000) + 120);
+      }
     },
     [queueAudio, stopMirrorAudio, commit]
   );

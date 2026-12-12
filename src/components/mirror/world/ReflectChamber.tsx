@@ -24,6 +24,7 @@ import { MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
 import { useMiniMirrors } from "@/lib/mirror/mini-mirror-store";
 import { OrbScopes } from "./OrbScopes";
 import { OrbCables } from "./orb/OrbCables";
+import { TurnActions } from "./orb/TurnActions";
 import { useOrbCables } from "@/lib/orb/orb-cables-store";
 import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
@@ -40,6 +41,14 @@ const wordsOnly = (raw: string): string => {
 
 
 type Item = { id: string; role: "you" | "mirror"; text: string; at: number; pending?: boolean };
+
+/** the part of a reply the voice has already spoken, cut at a word's end */
+function spokenPart(text: string, frac: number): string {
+  if (frac >= 1) return text;
+  const n = Math.floor(text.length * Math.max(0, frac));
+  const cut = text.lastIndexOf(" ", n);
+  return text.slice(0, cut > 0 ? cut : 0);
+}
 
 export default function ReflectChamber({ onBack, controls }: { onBack: () => void; controls: ReactNode }) {
   const t = useT();
@@ -262,6 +271,30 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   /* THE CHAMBER SHOWS WHAT IS SAID HERE — the messages that already existed when the chamber opened stay behind; everything said
      after joins the thread. Decided by WHICH messages existed (their ids), never by comparing clocks: a reply's time comes from the
      server, and a device clock a few seconds ahead used to hide a finished reply a moment after it appeared. */
+  /* WORDS IN STEP WITH THE VOICE (the house voice line): while a reply is read aloud, its words appear as they are spoken */
+  const [voiceTick, setVoiceTick] = useState(0);
+  const voicing = voice.voicing;
+  useEffect(() => {
+    if (!voice.open) return;
+    const id = window.setInterval(() => {
+      const v = voicing();
+      const k = v ? (v.phase === "done" ? -1 : Math.round(v.frac * 400)) : -2;
+      setVoiceTick((p) => (p === k ? p : k));
+    }, 120);
+    return () => window.clearInterval(id);
+  }, [voice.open, voicing]);
+  const voiced = useCallback(
+    (raw: string, shown: string): { text: string; pending: boolean } | null => {
+      if (!voice.open) return null;
+      const v = voicing();
+      if (!v || v.text !== raw || v.phase === "done") return null;
+      return v.phase === "waiting" ? { text: "…", pending: true } : { text: spokenPart(shown, v.frac) || "…", pending: true };
+    },
+    // voiceTick re-reads the voice's progress
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [voice.open, voicing, voiceTick]
+  );
+
   const before = useRef<Set<string> | null>(null);
   if (before.current === null) before.current = new Set(useMirror.getState().sessions.interplanetary.messages.map((m) => m.id));
   const items = useMemo<Item[]>(() => {
@@ -270,7 +303,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       /* a mini Mirror shows its own whole thread (spoken turns already joined it) */
       for (const x of miniThread ?? []) {
         if (x.pending && !x.text) continue;
-        out.push({ id: x.id, role: x.role, text: x.failed ? t(x.text) : x.text, at: x.at, pending: x.pending });
+        const sv = x.role === "mirror" && !x.failed ? voiced(x.text, x.text) : null;
+        out.push({ id: x.id, role: x.role, text: sv ? sv.text : x.failed ? t(x.text) : x.text, at: x.at, pending: sv ? true : x.pending });
       }
       if (liveOn && live.caption.user) out.push({ id: "now-u", role: "you", text: live.caption.user, at: Infinity, pending: true });
       if (liveOn && live.caption.mirror) out.push({ id: "now-m", role: "mirror", text: live.caption.mirror, at: Infinity, pending: true });
@@ -283,7 +317,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       const at = Date.parse(m.createdAt) || 0;
       if (m.query?.trim()) out.push({ id: `${m.id}-q`, role: "you", text: m.query.trim(), at });
       const text = m.failed ? t("The reflection could not finish.") : wordsOnly(m.text);
-      if (text) out.push({ id: `${m.id}-a`, role: "mirror", text, at: at + 1 });
+      const sv = !m.failed && text ? voiced(m.text, text) : null;
+      if (text) out.push({ id: `${m.id}-a`, role: "mirror", text: sv ? sv.text : text, at: at + 1, ...(sv ? { pending: true } : {}) });
     }
     live.turns.forEach((u, i) => {
       if (u.user) out.push({ id: `lv${i}-u`, role: "you", text: u.user, at: u.at - 1 });
@@ -296,7 +331,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (!liveOn && voice.open && voice.partial) out.push({ id: "now-v", role: "you", text: voice.partial, at: Infinity, pending: true });
     if (!liveOn && loading) out.push({ id: "now-r", role: "mirror", text: "…", at: Infinity, pending: true });
     return out;
-  }, [scope, miniThread, miniBusy, session.messages, live.turns, live.caption, liveOn, loading, voice.open, voice.partial, t]);
+  }, [scope, miniThread, miniBusy, session.messages, live.turns, live.caption, liveOn, loading, voice.open, voice.partial, t, voiced]);
 
   /* a finished reply asks once for its cables (only when cables may show) */
   useEffect(() => {
@@ -314,13 +349,36 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     void useOrbCables.getState().pull({ replyId: last.id.slice(0, 64), question, answer: last.text, scope, language: lang });
   }, [items, loading, liveOn, cableKinds.length, scope, lang, t]);
 
-  /* the thread follows the newest words unless the reader has climbed away */
+  /* THE READER'S CAMERA (founder): like the best chat rooms — when a new question is asked, the thread glides so that question
+     stands at the top, and the answer grows beneath it in view. The view never chases the end of a long reply; a spacer below
+     the last turn makes room so the question can reach the top even when the thread is short. */
+  const anchorId = useMemo(() => {
+    for (let i = items.length - 1; i >= 0; i--) if (items[i].role === "you") return items[i].id;
+    return null;
+  }, [items]);
+  const spacerRef = useRef<HTMLDivElement>(null);
+  const [spacer, setSpacer] = useState(0);
+  const lastAnchor = useRef<string | null>(null);
   const lastText = items.at(-1)?.text ?? "";
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = scrollRef.current;
-    if (!el) return;
-    if (el.scrollHeight - el.scrollTop - el.clientHeight < 160) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [items.length, lastText]);
+    const end = spacerRef.current;
+    if (!el || !end) return;
+    const a = anchorId ? el.querySelector<HTMLElement>(`[data-turn="${CSS.escape(anchorId)}"]`) : null;
+    if (!a) {
+      setSpacer((v) => (v === 0 ? v : 0));
+      lastAnchor.current = null;
+      return;
+    }
+    const after = end.offsetTop - a.offsetTop;
+    const need = Math.max(0, Math.round(el.clientHeight - after - 16));
+    setSpacer((v) => (Math.abs(v - need) <= 1 ? v : need));
+    if (anchorId !== lastAnchor.current) {
+      lastAnchor.current = anchorId;
+      const top = Math.max(0, a.offsetTop - 8);
+      requestAnimationFrame(() => el.scrollTo({ top, behavior: "smooth" }));
+    }
+  }, [anchorId, items.length, lastText]);
 
   return (
     <div
@@ -372,9 +430,10 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               <LivingMirrorSphere read={readSphere} className="rc-sphere" />
             </div>
           </OrbScopes>
-          <p className="mq-state" role="status" data-testid="rc-voice-state" data-line={liveOn ? "live" : voice.line}>
+          {/* the line's state is a light now (founder): red while the microphone is off, green while the line is open; the words stay for screen readers */}
+          <p className="mq-state" role="status" data-testid="rc-voice-state" data-line={liveOn ? "live" : voice.line} data-on={awake ? "true" : busy ? "pending" : "false"} title={status}>
             <span className="mq-dot" aria-hidden="true" />
-            {status}
+            <span className="sr-only">{status}</span>
           </p>
           <div className="mq-call">
             <button type="button" className="mq-btn mq-entangle" onClick={() => void entangle()} disabled={awake || busy} aria-pressed={awake} data-testid="rc-entangle">
@@ -384,7 +443,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               {t("Sleep")}
             </button>
           </div>
-          {(liveOn || voice.open) && <p className="mq-note" data-testid="rc-voice-notice">{t("Your microphone is on only while the call is open. Press Sleep to end it.")}</p>}
+          {(liveOn || voice.open) && <p className="mq-note sr-only" data-testid="rc-voice-notice">{t("Your microphone is on only while the call is open. Press Sleep to end it.")}</p>}
           {live.error && !voice.open && <p className="rc-error" role="alert">{t(live.error)}</p>}
           {voice.error && <p className="rc-error" role="alert">{t(voice.error)}</p>}
           {cableKinds.length > 0 && (
@@ -422,12 +481,14 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 </div>
               ) : (
                 items.map((it) => (
-                  <article key={it.id} className="mq-turn" data-role={it.role} data-pending={it.pending ? "true" : undefined}>
+                  <article key={it.id} className="mq-turn" data-turn={it.id} data-role={it.role} data-pending={it.pending ? "true" : undefined}>
                     <span className="mq-who">{it.role === "you" ? t("You") : t("The Mirror")}</span>
                     <p>{it.text}</p>
+                    {it.role === "mirror" && !it.pending && it.text.length > 1 && <TurnActions text={it.text} />}
                   </article>
                 ))
               )}
+              <div ref={spacerRef} className="mq-spacer" aria-hidden="true" style={{ height: spacer, flex: "none" }} />
             </div>
             <ReturnToLatest scrollRef={scrollRef} />
           </div>

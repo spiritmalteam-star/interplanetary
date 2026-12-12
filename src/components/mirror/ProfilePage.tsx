@@ -274,7 +274,8 @@ function Guest({ onAuth, loading }: { onAuth: (m: "signin" | "register") => void
         <LoaderCircle className="h-6 w-6 animate-spin opacity-70" aria-label={t("Loading")} />
       ) : (
         <>
-          <div className="ph-cell ph-cell--big" aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="ph-logo" src="/brand/logo.webp" alt="" aria-hidden="true" draggable={false} />
           <h1>{t("Your place in the Mirror")}</h1>
           <p>{t("Sign in to keep your conversations, your library, your credits and your settings — on every device.")}</p>
           <div className="ph-guest__acts">

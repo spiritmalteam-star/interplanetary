@@ -781,3 +781,12 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - Three founder pictures as the hall (`public/chamber/hall-{wide,square,tall}.webp`, chosen by aspect ratio); the Orb floats centred above the platform on every screen (`src/lib/orb/hall-geometry.ts`, unit-tested on 7 sizes). Chat at the right (side) or on the floor below the platform (stack, phones).
 - The Orb's palette is violet (LivingMirrorSphere env), the chat is lavender glass, buttons are small faceted crystals. MercuryField is no longer drawn in the chamber (less GPU).
 - Hotfix #123 (separate): the cables' measuring looped forever in #122.
+
+## 2026-12-12 22:30 — Claude — hall polish (founder's phone test)
+- Logo: the founder's butterfly-faces mark → `src/app/icon.png`, `apple-icon.png`, `public/brand/*`, the profile's guest emblem and the sign-in plate.
+- Profile, sign-in and settings tray recoloured from teal/night-gold to the violet hall (profile/passage backgrounds are the hall pictures under a violet veil).
+- Platform row: ENTANGLE · scope name · SLEEP on the platform; the state text is now a light (red off, green on, pulsing while opening); words kept for screen readers.
+- Chat camera: a new question glides to the top, the reply grows below (spacer); no chasing the end.
+- Copy · Share under each finished reply (`orb/TurnActions.tsx`).
+- Voice sync: live captions release each transcript piece when its audio starts; a turn joins the record after its voice ends. The house-voice fallback reveals a reply as it is read (audio currentTime).
+- Cables are now small single-topic chips (2 ideas, 2 paths, 1 guide), each with its own line; phones: above the Orb in two columns; never cut.

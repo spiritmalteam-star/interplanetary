@@ -1,21 +1,29 @@
 "use client";
 
-/* THE ORB'S CABLES — thin lines of light leave the Orb's edge and open small panels beside it: the heart of the reply (an idea
-   card), new paths to ask, and a guiding line to a scope that sees the subject more closely. The Orb itself is never touched: the
-   lines start at its rim and the panels sit in the free space around it. On a narrow screen the panels become one row under the
-   Orb, without lines. In light visuals nothing moves: the lines simply stand. No video. */
+/* THE ORB'S CABLES — after a reply, a few small chips of light, each holding ONE thing, each joined to the Orb by its own thin line:
+   an idea from the reply (touch: go deeper into it), a new path to ask (touch: ask it), a guiding scope (touch: open it).
+   Wide screens: a column beside the Orb, the lines fanning out of its rim, never under the chat. Phones: chips stand above the Orb
+   in two columns, the lines rising from its top. Chips that do not fit are left out, never cut. In light visuals nothing moves.
+   No video. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { ArrowRight, Lightbulb, Route, Sparkle, X } from "lucide-react";
+import { ArrowUpRight, Lightbulb, Sparkle } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { usePerfMode } from "@/lib/perf-mode";
 import { MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
-import type { Cable } from "@/lib/orb/cables";
 import type { CableKind } from "@/lib/orb/orb-profile";
 import { useOrbCables } from "@/lib/orb/orb-cables-store";
 
-const MAX_PANELS = 4;
-const GAP = 46; // between the Orb's rim and a panel
+const GAP = 40; // between the Orb's rim and a chip (wide screens)
+
+interface Chip {
+  id: string;
+  kind: "idea" | "path" | "guide";
+  text: string;
+  title?: string;
+  scope?: MiniMirrorKey;
+  accent?: string;
+}
 
 interface Wire {
   id: string;
@@ -44,89 +52,120 @@ export function OrbCables({
   const t = useT();
   const lite = usePerfMode((s) => s.lite);
   const all = useOrbCables((s) => s.cables);
-  const close = useOrbCables((s) => s.close);
-  /* stable between renders: the measuring below depends on it (a fresh array every render looped forever — the #122 crash) */
-  const cables = useMemo(() => all.filter((c) => allowed.includes(c.kind)).slice(0, MAX_PANELS), [all, allowed]);
 
-  const [wide, setWide] = useState(false);
+  /* one topic per chip: two ideas, two paths, one guiding scope (stable between renders — measuring depends on it) */
+  const chips = useMemo<Chip[]>(() => {
+    const out: Chip[] = [];
+    for (const c of all) {
+      if (!allowed.includes(c.kind)) continue;
+      if (c.kind === "idea") c.points.slice(0, 2).forEach((p, i) => out.push({ id: `${c.id}-${i}`, kind: "idea", text: p, title: c.title }));
+      if (c.kind === "suggest") c.questions.slice(0, 2).forEach((q, i) => out.push({ id: `${c.id}-${i}`, kind: "path", text: q }));
+      if (c.kind === "guidance" && c.scope) {
+        const m = MINI_BY_KEY[c.scope as MiniMirrorKey];
+        if (m) out.push({ id: c.id, kind: "guide", text: m.name, title: c.reason, scope: m.key, accent: m.accent });
+      }
+    }
+    /* interleave so the nearest places hold different kinds */
+    const order: Chip["kind"][] = ["idea", "path", "guide", "idea", "path"];
+    const pool = [...out];
+    const sorted: Chip[] = [];
+    for (const k of order) {
+      const i = pool.findIndex((c) => c.kind === k);
+      if (i >= 0) sorted.push(pool.splice(i, 1)[0]);
+    }
+    return [...sorted, ...pool].slice(0, 5);
+  }, [all, allowed]);
+
+  const [mode, setMode] = useState<"side" | "stack">("side");
+  const [colW, setColW] = useState(220);
   const [wires, setWires] = useState<Wire[]>([]);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [pos, setPos] = useState<Record<string, { left: number; top: number }>>({});
-  const panels = useRef(new Map<string, HTMLElement>());
+  const els = useRef(new Map<string, HTMLElement>());
 
-  /* measure and place. In the hall's "side" layout the panels stand in a column left of the Orb (then right of it, if the space before
-     the chat allows), each with a curve from the Orb's rim. In "stack" (phones) they are one scrolling row above the Orb, no curves.
-     State is only set when something really changed, so measuring can never feed itself. */
+  /* measure and place; state changes only when something really moved, so measuring never feeds itself */
   const measure = useCallback(() => {
     const stage = stageRef.current;
     const sphere = sphereRef.current;
-    if (!stage) return;
+    if (!stage || !sphere) return;
     const sr = stage.getBoundingClientRect();
     const root = stage.closest<HTMLElement>(".rc-room");
-    const side = root?.dataset.layout === "side";
-    setWide(side);
+    const m: "side" | "stack" = root?.dataset.layout === "stack" ? "stack" : "side";
+    setMode(m);
     setBox((b) => (b.w === sr.width && b.h === sr.height ? b : { w: sr.width, h: sr.height }));
-    if (!side || !sphere) {
-      setWires((w) => (w.length === 0 ? w : []));
-      setPos((p) => (Object.keys(p).length === 0 ? p : {}));
-      return;
-    }
     const or = sphere.getBoundingClientRect();
-    const talk = root?.querySelector(".mq-talk")?.getBoundingClientRect() ?? null;
-    const leftEdge = or.left - sr.left - GAP;
-    const rightStart = or.right - sr.left + GAP;
-    const rightLimit = (talk ? talk.left - sr.left : sr.width) - 14;
-    const top0 = Math.max(78, or.top - sr.top - 6);
-    const bottomLimit = sr.height - 16;
     const cx = or.left + or.width / 2 - sr.left;
     const cy = or.top + or.height / 2 - sr.top;
     const r = (Math.min(or.width, or.height) / 2) * 0.96;
+    const want = m === "stack" ? Math.floor(sr.width / 2 - 16) : 220;
+    setColW((w) => (w === want ? w : want));
+
     const next: Record<string, { left: number; top: number }> = {};
     const out: Wire[] = [];
-    let yL = top0;
-    let yR = top0;
-    for (const c of cables) {
-      const el = panels.current.get(c.id);
-      if (!el) continue;
-      const pw = el.offsetWidth;
-      const ph = el.offsetHeight;
-      const canL = leftEdge - pw >= 12 && yL + ph <= bottomLimit;
-      const canR = rightStart + pw <= rightLimit && yR + ph <= bottomLimit;
-      let left: number;
-      let top: number;
-      if (canL || (!canR && leftEdge - pw >= 12)) {
-        left = leftEdge - pw;
-        top = yL;
-        yL += ph + 14;
-      } else if (canR) {
-        left = rightStart;
-        top = yR;
-        yR += ph + 14;
-      } else continue;
-      next[c.id] = { left: Math.round(left), top: Math.round(top) };
-      const onLeft = left + pw <= cx;
-      const ax = onLeft ? left + pw + 2 : left - 2;
-      const ay = top + Math.min(28, ph / 2);
+    const wire = (id: string, ax: number, ay: number, bend: "h" | "v") => {
       const dx = ax - cx;
       const dy = ay - cy;
       const len = Math.hypot(dx, dy) || 1;
       const sx = cx + (dx / len) * r;
       const sy = cy + (dy / len) * r;
-      const pull = Math.abs(ax - sx) * 0.55;
-      const c1x = sx + (onLeft ? -pull : pull) * 0.6;
-      const c2x = ax + (onLeft ? pull : -pull);
-      out.push({ id: c.id, d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${sy.toFixed(1)}, ${c2x.toFixed(1)} ${ay.toFixed(1)}, ${ax.toFixed(1)} ${ay.toFixed(1)}`, sx, sy, ax, ay });
+      const mx = sx + (ax - sx) * 0.5;
+      const d =
+        bend === "h"
+          ? `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${mx.toFixed(1)} ${sy.toFixed(1)}, ${mx.toFixed(1)} ${ay.toFixed(1)}, ${ax.toFixed(1)} ${ay.toFixed(1)}`
+          : `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${sx.toFixed(1)} ${(sy + (ay - sy) * 0.55).toFixed(1)}, ${ax.toFixed(1)} ${(sy + (ay - sy) * 0.45).toFixed(1)}, ${ax.toFixed(1)} ${ay.toFixed(1)}`;
+      out.push({ id, d, sx, sy, ax, ay });
+    };
+
+    const sized = chips.map((c) => ({ c, el: els.current.get(c.id) })).filter((x): x is { c: Chip; el: HTMLElement } => !!x.el);
+    if (m === "side") {
+      const talk = root?.querySelector(".mq-talk")?.getBoundingClientRect() ?? null;
+      const leftEdge = or.left - sr.left - GAP;
+      const rightStart = or.right - sr.left + GAP;
+      const rightLimit = (talk ? talk.left - sr.left : sr.width) - 12;
+      const heights = sized.map((x) => x.el.offsetHeight);
+      const total = heights.reduce((a, h) => a + h + 12, -12);
+      let y = Math.max(84, Math.min(cy - total / 2, sr.height - 16 - total));
+      let yR = y;
+      sized.forEach(({ c, el }) => {
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        if (leftEdge - w >= 10 && y + h <= sr.height - 12) {
+          next[c.id] = { left: Math.round(leftEdge - w), top: Math.round(y) };
+          wire(c.id, leftEdge + 2, y + h / 2, "h");
+          y += h + 12;
+        } else if (rightStart + w <= rightLimit && yR + h <= sr.height - 12) {
+          next[c.id] = { left: Math.round(rightStart), top: Math.round(yR) };
+          wire(c.id, rightStart - 2, yR + h / 2, "h");
+          yR += h + 12;
+        }
+      });
+    } else {
+      /* above the Orb: two columns, rows from the Orb upward; a chip that would rise under the header is left out */
+      const top = 80;
+      const bottom = or.top - sr.top - 14;
+      const yCol = { l: bottom, r: bottom };
+      sized.forEach(({ c, el }, i) => {
+        const side = i % 2 === 0 ? "l" : "r";
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        const y = yCol[side] - h;
+        if (y < top) return;
+        const left = Math.max(8, side === "l" ? cx - 8 - w : cx + 8);
+        next[c.id] = { left: Math.round(left), top: Math.round(y) };
+        wire(c.id, left + w / 2, y + h + 1, "v");
+        yCol[side] = y - 10;
+      });
     }
     setPos((p) => {
       const same = Object.keys(p).length === Object.keys(next).length && Object.entries(next).every(([k, v]) => p[k]?.left === v.left && p[k]?.top === v.top);
       return same ? p : next;
     });
     setWires((prev) => (prev.length === out.length && prev.every((w, i) => w.id === out[i].id && w.d === out[i].d) ? prev : out));
-  }, [cables, sphereRef, stageRef]);
+  }, [chips, sphereRef, stageRef]);
 
   useLayoutEffect(() => {
     measure();
-  }, [measure, wide]);
+  }, [measure, mode, colW]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -134,7 +173,6 @@ export function OrbCables({
     const ro = new ResizeObserver(() => measure());
     ro.observe(stage);
     if (sphereRef.current) ro.observe(sphereRef.current);
-    /* the panels settle (fonts, slide-in) a moment after they mount */
     const late = window.setTimeout(measure, 450);
     return () => {
       ro.disconnect();
@@ -142,120 +180,59 @@ export function OrbCables({
     };
   }, [measure, sphereRef, stageRef]);
 
-  if (cables.length === 0) return null;
+  if (chips.length === 0) return null;
 
-  const style = { "--oc-c": accent } as CSSProperties;
-
-  const body = (c: Cable) => {
-    switch (c.kind) {
-      case "idea":
-        return (
-          <>
-            <h3 className="oc-title">{c.title}</h3>
-            <ul className="oc-points">
-              {c.points.map((p, i) => (
-                <li key={i}>{p}</li>
-              ))}
-            </ul>
-          </>
-        );
-      case "suggest":
-        return (
-          <div className="oc-paths">
-            {c.questions.map((q) => (
-              <button key={q} type="button" className="oc-path" onClick={() => onAsk(q)} data-testid="oc-path">
-                <span>{q}</span>
-                <ArrowRight className="oc-path__go" aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        );
-      case "guidance": {
-        const m = c.scope ? MINI_BY_KEY[c.scope as MiniMirrorKey] : null;
-        if (!m) return null;
-        return (
-          <>
-            <p className="oc-reason">{c.reason}</p>
-            <div className="oc-actions">
-              <button type="button" className="oc-go" style={{ "--oc-to": m.accent } as CSSProperties} onClick={() => onOpenScope(m.key)} data-testid="oc-open-scope">
-                <span className="oc-go__dot" aria-hidden="true" />
-                {t("Open {scope}", { scope: t(m.name) })}
-              </button>
-              <button type="button" className="oc-stay" onClick={() => close(c.id)}>
-                {t("Stay here")}
-              </button>
-            </div>
-          </>
-        );
-      }
-      default:
-        return null;
-    }
+  const touch = (c: Chip) => {
+    if (c.kind === "guide" && c.scope) onOpenScope(c.scope);
+    else if (c.kind === "path") onAsk(c.text);
+    else onAsk(t("Tell me more about: {topic}", { topic: c.text }));
   };
 
-  const label = (c: Cable) =>
-    c.kind === "idea" ? (
-      <>
-        <Lightbulb className="oc-kind__ico" aria-hidden="true" />
-        {t("Idea")}
-      </>
-    ) : c.kind === "suggest" ? (
-      <>
-        <Route className="oc-kind__ico" aria-hidden="true" />
-        {t("New paths")}
-      </>
-    ) : (
-      <>
-        <Sparkle className="oc-kind__ico" aria-hidden="true" />
-        {t("Guidance")}
-      </>
-    );
-
   return (
-    <div className="oc" data-wide={wide || undefined} data-still={lite || undefined} style={style} data-testid="orb-cables">
-      {wide && (
-        <svg className="oc-wires" width={box.w} height={box.h} viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
-          <defs>
-            <filter id="oc-glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2.2" />
-            </filter>
-          </defs>
-          {wires.map((w, i) => (
-            <g key={w.id} className="oc-wire" style={{ "--oc-i": i } as CSSProperties}>
-              <path d={w.d} className="oc-wire__glow" pathLength={1} filter="url(#oc-glow)" />
-              <path d={w.d} className="oc-wire__line" pathLength={1} />
-              <circle cx={w.sx} cy={w.sy} r={3} className="oc-wire__node" />
-              <circle cx={w.ax} cy={w.ay} r={2.4} className="oc-wire__end" />
-            </g>
-          ))}
-        </svg>
-      )}
-      <div className="oc-panels">
-        {cables.map((c, i) => (
-          <section
-            key={c.id}
-            ref={(el) => {
-              if (el) panels.current.set(c.id, el);
-              else panels.current.delete(c.id);
-            }}
-            className={`oc-panel oc-panel--${c.kind}`}
-            style={
-              (wide
-                ? { "--oc-i": i, left: pos[c.id]?.left ?? 0, top: pos[c.id]?.top ?? 0, visibility: pos[c.id] ? "visible" : "hidden" }
-                : { "--oc-i": i }) as CSSProperties
-            }
-            aria-label={c.kind === "idea" ? c.title : undefined}
-          >
-            <header className="oc-kind">
-              {label(c)}
-              <button type="button" className="oc-x" onClick={() => close(c.id)} aria-label={t("Close the cable")}>
-                <X aria-hidden="true" />
-              </button>
-            </header>
-            {body(c)}
-          </section>
+    <div className="oc" data-mode={mode} data-still={lite || undefined} style={{ "--oc-c": accent } as CSSProperties} data-testid="orb-cables">
+      <svg className="oc-wires" width={box.w} height={box.h} viewBox={`0 0 ${box.w || 1} ${box.h || 1}`} aria-hidden="true">
+        <defs>
+          <filter id="oc-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2" />
+          </filter>
+        </defs>
+        {wires.map((w, i) => (
+          <g key={w.id} className="oc-wire" style={{ "--oc-i": i } as CSSProperties}>
+            <path d={w.d} className="oc-wire__glow" pathLength={1} filter="url(#oc-glow)" />
+            <path d={w.d} className="oc-wire__line" pathLength={1} />
+            <circle cx={w.sx} cy={w.sy} r={2.6} className="oc-wire__node" />
+            <circle cx={w.ax} cy={w.ay} r={2.2} className="oc-wire__end" />
+          </g>
         ))}
-      </div>
+      </svg>
+      {chips.map((c, i) => {
+        const p = pos[c.id];
+        return (
+          <button
+            key={c.id}
+            type="button"
+            ref={(el) => {
+              if (el) els.current.set(c.id, el);
+              else els.current.delete(c.id);
+            }}
+            className={`oc-chip oc-chip--${c.kind}`}
+            style={{ "--oc-i": i, "--oc-to": c.accent, maxWidth: colW, left: p?.left ?? 0, top: p?.top ?? 0, visibility: p ? "visible" : "hidden" } as CSSProperties}
+            title={c.title ?? c.text}
+            onClick={() => touch(c)}
+            data-testid={`oc-${c.kind}`}
+          >
+            {c.kind === "idea" ? (
+              <Lightbulb className="oc-chip__ico" aria-hidden="true" />
+            ) : c.kind === "path" ? (
+              <ArrowUpRight className="oc-chip__ico" aria-hidden="true" />
+            ) : (
+              <span className="oc-chip__dot" aria-hidden="true" />
+            )}
+            <span className="oc-chip__text">{c.kind === "guide" ? t("Open {scope}", { scope: t(c.text) }) : c.text}</span>
+            {c.kind === "guide" && <Sparkle className="oc-chip__ico oc-chip__ico--end" aria-hidden="true" />}
+          </button>
+        );
+      })}
     </div>
   );
 }
