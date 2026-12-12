@@ -10053,3 +10053,46 @@ html[data-lite] .pa-bio__cell { animation: none; }
 .ps-card__note { font-size: 12.5px; color: var(--ph-muted, #9fc4bb); }
 .ps-buy { margin-top: auto; width: 100%; }
 .ps-fine { margin: 0; font-size: 12px; color: var(--ph-muted, #9fc4bb); }
+
+/* ======================================================================
+   DRAWN CHROME, ONE PER CATEGORY — no pictures for frames, Back, Configuration, crowns, music icons or control skins.
+   Everything is drawn from the room's own colour (--chrome-a): the mini Mirror's light, the world's accent, the studio's accent,
+   the scope's light, and gold at last. The painted backgrounds and the mosaic keep their art.
+   ====================================================================== */
+:root, .crystal-world, .cs-root, .kf-room, .rc-room, .ae-room, .lc-root, .ph {
+  --chrome-a: var(--mm-a, var(--cw-accent, var(--cs-accent, var(--scope-a, #e8bf72))));
+  --cx-action: linear-gradient(180deg, rgb(255 255 255 / .16), transparent 55%), linear-gradient(180deg, color-mix(in srgb, var(--chrome-a) 42%, #1b1433), color-mix(in srgb, var(--chrome-a) 20%, #0d0a1c));
+  --cx-action-wide: var(--cx-action);
+  --cx-disabled: linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .03));
+  --cx-input: linear-gradient(180deg, rgb(12 9 26 / .62), rgb(12 9 26 / .62));
+  --cx-toggle-off: linear-gradient(180deg, rgb(255 255 255 / .08), rgb(255 255 255 / .04));
+  --cx-toggle-on: linear-gradient(180deg, color-mix(in srgb, var(--chrome-a) 85%, #fff), var(--chrome-a));
+}
+/* the round hands: Back, Configuration, and every world's Back */
+.sh-jewel, .cw-config-jewel, .cw-hand, .ae-room .cw-hand {
+  width: 46px !important; height: 46px !important; display: inline-grid; place-items: center; border-radius: 50% !important;
+  color: color-mix(in srgb, var(--chrome-a, var(--sh-accent, #e8bf72)) 85%, #fff);
+  background: radial-gradient(circle at 35% 28%, rgb(255 255 255 / .16), transparent 55%), rgb(14 10 30 / .62) !important;
+  border: 1.5px solid color-mix(in srgb, var(--chrome-a, var(--sh-accent, #e8bf72)) 62%, transparent) !important;
+  box-shadow: 0 8px 22px -10px rgb(0 0 0 / .7), 0 0 18px -6px color-mix(in srgb, var(--chrome-a, #e8bf72) 70%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.sh-jewel:hover, .cw-config-jewel:hover, .cw-hand:hover { transform: translateY(-1px) !important; filter: none !important; border-color: var(--chrome-a, #e8bf72) !important; }
+.ch-ico { width: 20px; height: 20px; stroke-width: 2.2; pointer-events: none; }
+@media (max-width: 420px) { .sh-jewel, .cw-config-jewel, .cw-hand { width: 42px !important; height: 42px !important; } }
+/* the frame: a fine line of the room's own light, no painted rim */
+.cw-rim--shared, .ae-rim { border-image: none !important; border-color: transparent !important; }
+.cw-rim--shared::before, .ae-rim::before {
+  content: ""; position: absolute; inset: -9px; border-radius: 22px; pointer-events: none;
+  border: 1.5px solid color-mix(in srgb, var(--chrome-a, #e8bf72) 55%, transparent);
+  box-shadow: 0 0 26px -8px color-mix(in srgb, var(--chrome-a, #e8bf72) 60%, transparent), inset 0 0 26px -14px color-mix(in srgb, var(--chrome-a, #e8bf72) 50%, transparent);
+}
+/* the world's emblem in place of its painted crown */
+.ch-emblem { display: inline-grid; place-items: center; width: 34px !important; height: 38px !important; flex: none;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: radial-gradient(circle at 36% 30%, #fff, color-mix(in srgb, var(--chrome-a, #e8bf72) 85%, #fff) 30%, var(--chrome-a, #e8bf72) 60%, color-mix(in srgb, var(--chrome-a, #e8bf72) 40%, #000));
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--chrome-a, #e8bf72) 60%, transparent)); }
+.ch-emblem span { width: 10px; height: 10px; border-radius: 50%; background: rgb(255 255 255 / .9); box-shadow: 0 0 8px #fff; }
+/* the music room's drawn icons */
+.ax-jewel-img.ch-ico { width: 22px; height: 22px; color: color-mix(in srgb, var(--chrome-a, #e8bf72) 80%, #fff); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--chrome-a, #e8bf72) 50%, transparent)); }
+.cx-jewel-btn { background-image: none !important; background: var(--cx-action) !important; }

@@ -22,6 +22,7 @@ import {
   Mic,
   MoreHorizontal,
   Music4,
+  LibraryBig,
   Pause,
   Play,
   RefreshCw,
@@ -105,9 +106,11 @@ const LC_PILL =
 /** The touch veil — small hands stay honest to 44px fingers: the hit
     area breathes out invisibly past the chip's visible edge. */
 /** A package jewel as the button's face: decoration only (the button keeps its real label). */
+const JEWEL_ICON: Record<string, typeof Play> = { ethermix: AudioLines, library: LibraryBig, next: SkipForward, previous: SkipBack, play: Play, pause: Pause };
 function JewelFace({ name }: { name: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/crystal-world/final/nav/${name}.webp`} alt="" aria-hidden="true" draggable={false} className="ax-jewel-img" />;
+  /* drawn, not painted: the room's own colour, crisp at any size */
+  const Icon = JEWEL_ICON[name] ?? Play;
+  return <Icon className="ax-jewel-img ch-ico" aria-hidden="true" />;
 }
 
 const TOUCH_VEIL =

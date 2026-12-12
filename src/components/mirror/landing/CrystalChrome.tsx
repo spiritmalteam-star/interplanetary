@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { Gem, History, Layers, Maximize2, Minimize2, Moon, Plus, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Gem, History, Layers, Maximize2, Minimize2, Moon, Plus, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
 import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
 import { useT } from "@/lib/i18n";
 import { glassClick } from "@/lib/mirror/glass-audio";
@@ -52,8 +52,8 @@ export function ScopeExit({
       className={`scope-exit sh-jewel ${className ?? ""}`}
       style={color ? ({ "--sh-accent": color } as CSSProperties) : undefined}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`${NAV_ART}back.webp`} alt="" aria-hidden="true" draggable={false} />
+      {/* drawn, not painted: the room's own colour rings the arrow (.ch-btn) */}
+      <ArrowLeft className="ch-ico" aria-hidden="true" />
       <span className="sr-only">{t("Back")}</span>
     </button>
   );
@@ -159,9 +159,9 @@ export function ControlsShard({
           setOpen((v) => !v);
         }}
         className="cw-config-jewel"
+        data-art={art ? "custom" : undefined}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={art ?? `${NAV_ART}configuration.webp`} alt="" aria-hidden="true" draggable={false} />
+        <Settings2 className="ch-ico" aria-hidden="true" />
         <span className="sr-only">{t("Controls")}</span>
       </button>
       {open && (
