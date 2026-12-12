@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { SuggestionTree } from "./SuggestionTree";
+import { BranchFlow } from "./flow/BranchFlow";
 import {
   CHANNELING_BRANCH,
   TREE_DRIFT_EVENT,
@@ -175,7 +175,7 @@ export function BranchHub() {
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent
-        className="max-h-[88dvh] w-[calc(100vw-2rem)] overflow-y-auto sm:max-w-[820px]"
+        className="max-h-[92dvh] w-[calc(100vw-1rem)] overflow-y-auto p-4 sm:max-w-[960px] sm:p-6"
         data-testid="branch-hub"
       >
         <DialogHeader>
@@ -188,22 +188,21 @@ export function BranchHub() {
               : t("The whole grove — every branch, walkable, growable, expandable.")}
           </DialogDescription>
         </DialogHeader>
-        <SuggestionTree
+        {/* THE FLOW — the tree's suggestions as a workflow board: this conversation, the branches grown on the last reply, and the
+            branch's scopes, each a node of touchable questions */}
+        <BranchFlow
           focusBranch={treeBranch}
-          /* THE CATEGORIZATION LAW — a drift opens on the branch the
-             conversation belongs to; the map's board opens the whole
-             grove with no locked branch. */
           lockedBranch={lockedBranch}
           contextText={wiring.context}
+          channeling={wiring.channeling}
           onPick={(q) => {
             if (wiring.loading) return;
             wiring.ask(q);
             handleClose(false);
           }}
           disabled={wiring.loading}
-          testIdPrefix="hub-tree"
-          channeling={wiring.channeling}
           transmitting={wiring.loading}
+          testIdPrefix="hub-flow"
         />
       </DialogContent>
     </Dialog>

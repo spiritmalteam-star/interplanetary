@@ -5,7 +5,7 @@ import { PublicShell } from "@/components/public/PublicShell";
 import { pageMetadata, webPageLd } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Codex Exobiologica — Explore Speculative Alien Civilizations",
+  title: "Codex Exobiologica — Explore Alien Civilizations",
   description:
     "Codex Exobiologica is ReflectMe's extensive exobiological record of imagined civilizations — profiles, fictional conversations and a mosaic of entries, each honestly marked as imagination kept coherent.",
   path: "/codex",
@@ -39,7 +39,7 @@ export default function CodexPage() {
     >
       <JsonLd
         data={webPageLd({
-          title: "Codex Exobiologica — Explore Speculative Alien Civilizations",
+          title: "Codex Exobiologica — Explore Alien Civilizations",
           description:
             "An extensive exobiological record presenting imagined civilizations, environments, technologies and ways of life. Visitors can explore civilization profiles and engage in fictional, record-grounded conversations representing their respective perspectives.",
           path: "/codex",

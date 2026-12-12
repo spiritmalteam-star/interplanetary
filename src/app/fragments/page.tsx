@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Fragments — The Specialized Intelligence Ecosystem",
   description:
-    "Eleven specialized fragments of the Mirror: scientific reasoning, philosophical reflection, quantum exploration, speculative worldbuilding, long-form writing, music, invention, intention, well-being and collective creation.",
+    "Eleven specialized fragments of the Mirror: scientific reasoning, philosophical reflection, quantum exploration, worldbuilding, long-form writing, music, invention, intention, well-being and collective creation.",
   path: "/fragments",
 });
 
@@ -42,7 +42,7 @@ const FRAGMENTS: {
   {
     name: "Interplanetary",
     href: "/interplanetary",
-    line: "Speculative civilizations and worlds.",
+    line: "Star civilizations and worlds.",
   },
   {
     name: "Codex Exobiologica",
@@ -92,7 +92,7 @@ export default function FragmentsPage() {
         data={webPageLd({
           title: "Fragments — The Specialized Intelligence Ecosystem",
           description:
-            "Eleven specialized fragments of the Mirror: scientific reasoning, philosophical reflection, quantum exploration, speculative worldbuilding, long-form writing, music, invention, intention, well-being and collective creation.",
+            "Eleven specialized fragments of the Mirror: scientific reasoning, philosophical reflection, quantum exploration, worldbuilding, long-form writing, music, invention, intention, well-being and collective creation.",
           path: "/fragments",
           type: "CollectionPage",
           breadcrumb: [

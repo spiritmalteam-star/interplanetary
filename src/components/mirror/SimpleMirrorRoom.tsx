@@ -764,7 +764,7 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
       <div className="shrink-0 px-3 pb-3 pt-1 sm:px-4">
 
         <div
-          className="flex items-end gap-2 rounded-2xl border px-2.5 py-1.5"
+          className="rc-field flex items-end gap-2 rounded-2xl border px-2.5 py-1.5"
           style={{
             borderColor:
               "color-mix(in srgb, var(--scope-a,var(--gd)) 32%, transparent)",
@@ -795,7 +795,7 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
             aria-label={t("Send")}
             title={t("Send")}
             data-testid="simple-room-send"
-            className="focus-glow flex size-7 shrink-0 items-center justify-center rounded-full text-[var(--scope-a,var(--gd))] transition-colors duration-300 hover:bg-foreground/5 disabled:cursor-not-allowed disabled:opacity-35"
+            className="rc-send focus-glow flex size-7 shrink-0 items-center justify-center rounded-full text-[var(--scope-a,var(--gd))] transition-colors duration-300 hover:bg-foreground/5 disabled:cursor-not-allowed disabled:opacity-35"
           >
             <Send className="size-3.5" aria-hidden="true" />
           </button>

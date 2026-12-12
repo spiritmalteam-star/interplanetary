@@ -8362,13 +8362,15 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   --rm-glow: rgb(232 201 140 / .5);
   position: absolute; z-index: 30; right: 0; top: calc(100% + 8px); width: min(18.5rem, calc(100vw - 16px));
   display: flex; flex-direction: column; gap: 8px; padding: 16px 14px 18px; isolation: isolate;
-  height: auto; max-height: calc(var(--vh-safe, 100vh) - 90px); overflow-y: auto; overscroll-behavior: contain;
+  height: auto; max-height: calc(var(--vh-safe, 100vh) - 90px); overflow: hidden;
   filter: drop-shadow(0 18px 40px rgb(0 0 0 / .55));
   animation: rm-in .3s cubic-bezier(.22,1,.36,1) both;
 }
 .sh-tray[data-crystal-room]::before, .sh-tray[data-crystal-room]::after { content: ""; position: absolute; z-index: -1; pointer-events: none; clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px); }
 .sh-tray[data-crystal-room]::before { inset: 0; background: linear-gradient(150deg, #ffe9b8, #c5a6ff 38%, #fff 52%, #ffd08a 78%, #b99bff); }
 .sh-tray[data-crystal-room]::after { inset: 1.5px; background: radial-gradient(120% 80% at 80% 0%, rgb(120 90 200 / .38), transparent 60%), linear-gradient(160deg, rgb(34 25 66 / .97), rgb(18 13 40 / .98)); }
+/* the list scrolls INSIDE the faceted glass: the glass (drawn by ::before/::after on the tray) never scrolls away from the buttons */
+.sh-tray__list { display: flex; flex-direction: column; gap: 8px; min-height: 0; max-height: calc(var(--vh-safe, 100vh) - 124px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 2px 2px 4px; scrollbar-width: thin; }
 .sh-item { width: 100%; justify-content: flex-start; text-align: left; }
 .sh-item > span:first-of-type { flex: 1 1 auto; text-align: left; }
 .sh-state { margin-left: auto; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
@@ -9577,10 +9579,120 @@ textarea.cx-field {
 .cx-composer { padding: 4px 8px 4px 14px; }
 .cx-composer:focus-within, .cx-field:focus { outline: 0; box-shadow: 0 0 0 2px rgb(240 200 120 / .7) !important; }
 .cx-composer textarea, .cx-composer input { background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 40px; }
-.crystal-world .cw-input, .cs-root .cw-input, .kf-room .cw-input, .cw-input {
-  border-image: none !important; border-style: solid !important; border-width: 1px !important; border-color: rgb(255 232 190 / .42) !important;
-  border-radius: 26px !important; background: rgb(20 14 46 / .52) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  box-shadow: none !important; padding: 3px 6px 3px 12px !important; min-height: 48px;
+/* ---- THE ROOM'S OWN CHAT LINE (Manifest's line, worn by every category): an open pill of the room's own colour and one round send
+   stone filled with that colour. No crystal rim anywhere. The colour follows the room: --rc-accent if a room names one, else the world's
+   accent, the studio's accent, the scope's light, and gold at last. Works on the pearl (light) floor as on the night rooms. ---- */
+.crystal-world .cw-input, .cs-root .cw-input, .kf-room .cw-input, .cw-input, .rc-field {
+  --rc-a: var(--rc-accent, var(--cw-accent, var(--cs-accent, var(--scope-a, #e8bf72))));
+  border-image: none !important; border-style: solid !important; border-width: 1.5px !important;
+  border-color: color-mix(in srgb, var(--rc-a) 62%, transparent) !important;
+  border-radius: 28px !important;
+  background: color-mix(in srgb, var(--rc-a) 9%, rgb(255 255 255 / .06)) !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: none !important; padding: 4px 5px 4px 14px !important; min-height: 52px; align-items: center !important;
+  transition: box-shadow .25s ease, border-color .25s ease;
 }
-.crystal-world .cw-input:focus-within, .cw-input:focus-within { box-shadow: 0 0 0 2px rgb(240 200 120 / .65) !important; }
-.crystal-world .cw-input textarea, .cw-input textarea { background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 40px; }
+.crystal-world .cw-input:focus-within, .cw-input:focus-within, .rc-field:focus-within {
+  border-color: var(--rc-a) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc-a) 26%, transparent), 0 12px 34px -14px color-mix(in srgb, var(--rc-a) 60%, transparent) !important;
+}
+.crystal-world .cw-input textarea, .cw-input textarea, .rc-field textarea {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 42px; font-size: 16px !important; line-height: 1.45;
+}
+.cw-input textarea::placeholder, .rc-field textarea::placeholder { font-style: italic; color: color-mix(in srgb, currentColor 60%, transparent) !important; }
+.rc-send {
+  --rc-a: var(--rc-accent, var(--cw-accent, var(--cs-accent, var(--scope-a, #e8bf72))));
+  flex: none !important; width: 44px !important; height: 44px !important; margin: 0 !important; border: 0 !important; border-radius: 50% !important;
+  display: grid !important; place-items: center; cursor: pointer;
+  color: #1d1409 !important;
+  background: radial-gradient(circle at 35% 28%, rgb(255 255 255 / .75), transparent 55%), var(--rc-a) !important;
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--rc-a) 80%, transparent) !important;
+  transition: transform .2s ease, opacity .2s ease;
+}
+.rc-send svg { width: 18px !important; height: 18px !important; color: #1d1409 !important; }
+.rc-send:hover:not(:disabled), .rc-send:focus-visible { transform: translateY(-1px) scale(1.04); }
+.rc-send:disabled { opacity: .45 !important; cursor: not-allowed; }
+
+/* ======================================================================
+   LIGHT VISUALS — html[data-lite] (phones, small or saving devices, reduced motion, or the visitor's own choice in Configuration).
+   The words, the tools and the art stay; only what keeps a phone's graphics chip busy every frame rests: the mosaic's swim, its blurred
+   drifting atmosphere, the breathing rims, the equalizer bars, the seal's glow and the slow decorative spins. The WebGL liquid itself
+   rests in MercuryField (no context at all), and the music canvases drop to about fifteen frames a second.
+   ====================================================================== */
+html[data-lite] .mosaic-swim,
+html[data-lite] .frag-rim,
+html[data-lite] .am-eq i,
+html[data-lite] .mfx-seal__glow,
+html[data-lite] .mfx-seal__ray,
+html[data-lite] .animate-spin-slower,
+html[data-lite] .animate-float-y,
+html[data-lite] .animate-pill-breathe,
+html[data-lite] .animate-line-breathe,
+html[data-lite] .in-coil ellipse,
+html[data-lite] .scroll-hint { animation: none !important; will-change: auto !important; }
+html[data-lite] .frag-atmos { display: none !important; }
+html[data-lite] .mosaic-swim { translate: none; rotate: none; }
+
+/* ======================================================================
+   THE FLOW CANVAS — branches as a workflow board (n8n-like): a dotted field that drags and pinches, nodes with a coloured head and side
+   ports, soft wires between them. Used by the living tree (BranchHub) and Manifest's Branches station.
+   ====================================================================== */
+.fl-wrap { position: relative; width: 100%; }
+.fl-view {
+  position: relative; overflow: hidden; border-radius: 16px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+  background-color: #14121c;
+  background-image: radial-gradient(circle, rgb(255 255 255 / .13) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  border: 1px solid rgb(255 255 255 / .1);
+  color: #f4efe4;
+}
+.fl-view[data-dragging="true"] { cursor: grabbing; }
+.fl-world { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; }
+.fl-wires { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.fl-wire { fill: none; stroke: rgb(255 255 255 / .34); stroke-width: 2; }
+.fl-wires[data-flowing] .fl-wire { stroke: rgb(240 200 120 / .6); stroke-dasharray: 6 8; animation: flFlow 1.1s linear infinite; }
+@keyframes flFlow { to { stroke-dashoffset: -28; } }
+.fl-wire__label { fill: rgb(255 255 255 / .6); font-size: 11px; letter-spacing: .04em; }
+.fl-node {
+  position: absolute; box-sizing: border-box; border-radius: 12px;
+  background: #23202d; border: 1px solid rgb(255 255 255 / .12);
+  box-shadow: 0 10px 28px -14px rgb(0 0 0 / .8);
+  cursor: default;
+}
+.fl-node[data-selected] { border-color: var(--fl-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--fl-accent) 35%, transparent), 0 10px 28px -14px rgb(0 0 0 / .8); }
+.fl-node[data-waiting] { animation: flWait 1.6s ease-in-out infinite; }
+@keyframes flWait { 50% { opacity: .62; } }
+.fl-node__head { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 12px; border-bottom: 1px solid rgb(255 255 255 / .07); }
+.fl-node__icon { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: #17120a; background: var(--fl-accent); }
+.fl-node__titles { display: flex; min-width: 0; flex-direction: column; }
+.fl-node__title { font-size: 14px; font-weight: 600; line-height: 1.25; color: #fbf7ee; overflow-wrap: anywhere; }
+.fl-node__sub { font-size: 11.5px; letter-spacing: .03em; color: rgb(244 239 228 / .6); }
+.fl-node__body { display: flex; flex-direction: column; gap: 6px; padding: 10px; }
+.fl-node__text { margin: 0; font-size: 13.5px; line-height: 1.5; color: rgb(244 239 228 / .88); }
+.fl-port { position: absolute; top: 21px; width: 12px; height: 12px; border-radius: 50%; background: #2c2838; border: 2px solid rgb(255 255 255 / .5); }
+.fl-port--in { left: -7px; }
+.fl-port--out { right: -7px; border-color: var(--fl-accent); }
+.fl-item {
+  display: flex; width: 100%; min-height: 42px; align-items: flex-start; gap: 8px; padding: 9px 10px; border-radius: 9px; text-align: left; cursor: pointer;
+  font-size: 13.5px; line-height: 1.4; color: #f4efe4;
+  background: rgb(255 255 255 / .045); border: 1px solid rgb(255 255 255 / .09);
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.fl-item:hover:not(:disabled), .fl-item:focus-visible { border-color: var(--fl-accent); background: color-mix(in srgb, var(--fl-accent) 12%, transparent); outline: none; }
+.fl-item:disabled { opacity: .5; cursor: not-allowed; }
+.fl-item__tag { flex: none; margin-top: 1px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #17120a; background: var(--fl-accent); }
+.fl-item__text { min-width: 0; overflow-wrap: anywhere; }
+.fl-more {
+  display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+  font-size: 12.5px; color: rgb(244 239 228 / .85); background: transparent; border: 1px dashed rgb(255 255 255 / .25);
+}
+.fl-more:hover, .fl-more:focus-visible { border-color: var(--fl-accent); color: #fff; outline: none; }
+.fl-tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 2; }
+.fl-tool { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; cursor: pointer; color: #f4efe4; background: rgb(35 32 45 / .92); border: 1px solid rgb(255 255 255 / .16); }
+.fl-tool:hover, .fl-tool:focus-visible { border-color: rgb(240 200 120 / .8); outline: none; }
+.fl-hint { position: absolute; left: 12px; bottom: 8px; margin: 0; font-size: 11px; letter-spacing: .03em; color: rgb(244 239 228 / .5); pointer-events: none; }
+.mf-flow-path { display: flex; flex-direction: column; gap: 10px; }
+.mf-flow-path .mfx-rate { margin: 0; }
+.fl-plan { align-self: flex-start; }
+@media (prefers-reduced-motion: reduce) { .fl-wires[data-flowing] .fl-wire, .fl-node[data-waiting] { animation: none; } }
+html[data-lite] .fl-wires[data-flowing] .fl-wire { animation: none; }

@@ -11,6 +11,7 @@ import { voiceProfile } from "@/lib/voice-profiles";
 import PublishToGathering from "@/components/gathering/PublishToGathering";
 import { extractVessel, elideFormingFence } from "@/lib/vessel/spec";
 import { VesselRenderer } from "@/components/vessel/VesselRenderer";
+import { FlowCanvas } from "@/components/mirror/flow/FlowCanvas";
 import { MANIFEST_CONFIG, ManifestRoom as ConversationRoom, useSimpleRoom, type RoomTurn, type SimpleRoomConfig } from "@/components/mirror/SimpleMirrorRoom";
 
 /* THE COMPASS — Manifest as a navigator's instrument, not a chat window.
@@ -219,26 +220,9 @@ function ClarityCheck({ questions, scope }: { questions: string[]; scope: string
   );
 }
 
-/* the fork — the trunk of the intention opening into the paths, each a touchable leaf */
-function ForkArt({ names, active, onPick }: { names: string[]; active: number | null; onPick: (i: number) => void }) {
-  const n = Math.max(1, names.length);
-  return (
-    <svg className="mfx-art mfx-fork" viewBox="0 0 320 130" role="group" aria-label="paths">
-      <path d="M160 126V82" className="mfx-fork__trunk" />
-      {names.map((nm, i) => {
-        const x = ((i + 1) / (n + 1)) * 320;
-        return (
-          <g key={i} className="mfx-fork__leaf" data-on={active === i ? "true" : undefined} role="button" tabIndex={0} aria-label={nm} onClick={() => onPick(i)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onPick(i); }}>
-            <path d={`M160 82C160 56 ${x} 66 ${x} 34`} className="mfx-fork__limb" style={{ animationDelay: `${i * 0.15}s` }} />
-            <circle cx={x} cy="30" r="11" className="mfx-fork__node" />
-            <text x={x} y="34" textAnchor="middle" className="mfx-fork__n">{i + 1}</text>
-            <text x={x} y="12" textAnchor="middle" className="mfx-fork__t">{nm.length > 14 ? nm.slice(0, 13) + "…" : nm}</text>
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
+/* the paths' board: each path node stands this far below the last, and wears its own colour */
+const PATH_STEP = 340;
+const PATH_ACCENT = ["#f0c878", "#8fd6c4", "#c8a6ff", "#f29ad0"];
 
 /* the winding path — each step a stone; ticked stones light, and the summit lights when the way is walked */
 function PathArt({ count, ticked }: { count: number; ticked: boolean[] }) {
@@ -356,30 +340,71 @@ function BranchesStation({ turn, onPick }: { turn: RoomTurn | undefined; onPick:
     <div className="mf-station" data-testid="mf-branches">
       <p className="mf-said">{turn.q}</p>
       {turn.loading ? (
-        <Waiting text={t("The paths are being traced")} />
+        <FlowCanvas
+          testId="mf-fork-waiting"
+          ariaLabel={t("The paths")}
+          height={260}
+          flowing
+          nodes={[
+            { id: "choice", x: 0, y: 0, w: 230, title: t("Your choice"), icon: <Compass className="h-4 w-4" />, accent: "#e8d9b0", role: "trigger", children: <p className="fl-node__text">{turn.q.length > 140 ? `${turn.q.slice(0, 138)}…` : turn.q}</p> },
+            { id: "tracing", x: 300, y: 0, w: 250, title: t("The paths are being traced"), icon: <GitBranch className="h-4 w-4" />, accent: "#f0c878", role: "end", waiting: true },
+          ]}
+          edges={[{ from: "choice", to: "tracing" }]}
+        />
       ) : turn.failed ? (
         <p className="mf-err" role="alert">{turn.a}</p>
       ) : (
         <>
-          <ForkArt names={split.map((x) => x.name)} active={focus} onPick={(i) => { setFocus(i); document.getElementById(`mf-b-${i}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }} />
-          <ol className="mf-fork" data-testid="mf-fork">
-            {split.map(({ name, body }, k) => (
-              <li key={k} id={`mf-b-${k}`} className="mf-branch" data-side={k % 2 ? "r" : "l"} data-focus={focus === k ? "true" : undefined} data-testid="mf-branch">
-                <h4 className="mf-branch__name">{name}</h4>
-                <p className="mf-prose"><Streamed id={`br:${turn.q.length}:${turn.a.length}:${k}`} text={body} /></p>
-                <div className="mfx-rate" role="radiogroup" aria-label={t("How well does this path fit you?")}>
-                  <span className="mf-label">{t("Fit")}</span>
-                  {[1, 2, 3, 4, 5].map((v) => (
-                    <button key={v} type="button" role="radio" aria-checked={rate[k] === v} className="mfx-dot" data-on={(rate[k] ?? 0) >= v ? "true" : undefined} aria-label={String(v)} onClick={() => setRate((p) => { const n = p.slice(); while (n.length < split.length) n.push(0); n[k] = v; return n; })} />
-                  ))}
-                </div>
-                <button type="button" className="rm-pill" onClick={() => onPick(`${name}: ${body}`.slice(0, 280))}>
-                  <ListChecks className="h-4 w-4" aria-hidden="true" />
-                  {t("Plan this path")}
-                </button>
-              </li>
-            ))}
-          </ol>
+          {/* THE PATHS AS A FLOW — the choice is the trigger node; each path is its own node wired from it, with its trade-offs, a fit
+              rating and the way on to a plan. Drag to move, pinch to zoom; "Show everything" frames the whole board. */}
+          <FlowCanvas
+            testId="mf-fork"
+            ariaLabel={t("The paths")}
+            height="min(62dvh, 540px)"
+            fitKey={`${turn.q.length}:${split.length}`}
+            nodes={[
+              {
+                id: "choice",
+                x: 0,
+                y: Math.max(0, ((split.length - 1) * PATH_STEP) / 2),
+                w: 230,
+                title: t("Your choice"),
+                icon: <Compass className="h-4 w-4" />,
+                accent: "#e8d9b0",
+                role: "trigger",
+                children: <p className="fl-node__text">{turn.q.length > 180 ? `${turn.q.slice(0, 178)}…` : turn.q}</p>,
+              },
+              ...split.map(({ name, body }, k) => ({
+                id: `p${k}`,
+                x: 300,
+                y: k * PATH_STEP,
+                w: 290,
+                title: name,
+                subtitle: t("Path {n}", { n: k + 1 }),
+                icon: <GitBranch className="h-4 w-4" />,
+                accent: PATH_ACCENT[k % PATH_ACCENT.length],
+                role: "end" as const,
+                selected: focus === k,
+                testId: "mf-branch",
+                children: (
+                  <div id={`mf-b-${k}`} className="mf-flow-path" onPointerDown={() => setFocus(k)}>
+                    <p className="fl-node__text"><Streamed id={`br:${turn.q.length}:${turn.a.length}:${k}`} text={body} /></p>
+                    <div className="mfx-rate" role="radiogroup" aria-label={t("How well does this path fit you?")}>
+                      <span className="mf-label">{t("Fit")}</span>
+                      {[1, 2, 3, 4, 5].map((v) => (
+                        <button key={v} type="button" role="radio" aria-checked={rate[k] === v} className="mfx-dot" data-on={(rate[k] ?? 0) >= v ? "true" : undefined} aria-label={String(v)} onClick={() => setRate((p) => { const n = p.slice(); while (n.length < split.length) n.push(0); n[k] = v; return n; })} />
+                      ))}
+                    </div>
+                    <button type="button" className="rm-pill fl-plan" onClick={() => onPick(`${name}: ${body}`.slice(0, 280))}>
+                      <ListChecks className="h-4 w-4" aria-hidden="true" />
+                      {t("Plan this path")}
+                    </button>
+                  </div>
+                ),
+              })),
+            ]}
+            edges={split.map((_, k) => ({ from: "choice", to: `p${k}` }))}
+          />
           {rate.some((v) => v > 0) && (
             <div className="mfx-bars" data-testid="mf-bars" aria-label={t("How the paths fit you")}>
               {split.map(({ name }, k) => (

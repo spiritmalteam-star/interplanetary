@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { SITE_URL } from "@/lib/site";
+import { GOOGLEBOT, NAV_LINKS } from "@/lib/seo";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
@@ -120,7 +121,12 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+    googleBot: GOOGLEBOT,
   },
+  applicationName: "ReflectMe",
+  category: "education",
+  creator: "ReflectMe",
+  publisher: "ReflectMe",
 };
 
 export const viewport: Viewport = {
@@ -182,7 +188,7 @@ const SITE_JSON_LD = {
         "HyperX — scientific reasoning and discovery",
         "Akashic — philosophical reflection and knowledge exploration",
         "Quantum — physics, mathematics and scientific exploration",
-        "Interplanetary and Codex Exobiologica — speculative worldbuilding",
+        "Interplanetary and Codex Exobiologica — star civilizations and worldbuilding",
         "Book Waver — long-form creative writing",
         "Aether Melody — music creation and harmonic exploration",
         "Invent — inventions and conceptual design",
@@ -190,6 +196,18 @@ const SITE_JSON_LD = {
         "HealX — well-being and reflective exploration",
         "Gathering — collective intelligence and creative cooperation",
       ],
+    },
+    /* the house's own main doors, exactly as the public navigation shows them */
+    {
+      "@type": "ItemList",
+      "@id": `${SITE_URL}/#navigation`,
+      name: "ReflectMe",
+      itemListElement: NAV_LINKS.map((l, i) => ({
+        "@type": "SiteNavigationElement",
+        position: i + 1,
+        name: l.label,
+        url: `${SITE_URL}${l.href}`,
+      })),
     },
   ],
 };

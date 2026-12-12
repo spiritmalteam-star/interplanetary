@@ -36,6 +36,19 @@ export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/* the richest honest previews: large images, full snippets */
+export const GOOGLEBOT = {
+  index: true,
+  follow: true,
+  "max-image-preview": "large",
+  "max-snippet": -1,
+  "max-video-preview": -1,
+} as const;
+
+/* the day the public pages last truly changed — the sitemap reports this instead of "now" on every build, so crawlers can trust it.
+   Move it forward when a public page's words change. */
+export const SITE_UPDATED = "2026-12-12";
+
 interface PageMetaInput {
   title: string;
   description: string;
@@ -80,7 +93,7 @@ export function pageMetadata({
     },
     robots: noIndex
       ? { index: false, follow: false }
-      : { index: true, follow: true },
+      : { index: true, follow: true, googleBot: GOOGLEBOT },
   };
 }
 
@@ -168,6 +181,8 @@ export function articleLd(opts: {
    terms) stay out until they can be published truthfully. */
 export interface PublicRoute {
   path: string;
+  /** ISO date this page last changed (defaults to SITE_UPDATED) */
+  updated?: string;
   changeFrequency: "weekly" | "monthly";
   priority: number;
 }

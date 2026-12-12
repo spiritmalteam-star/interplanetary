@@ -1,7 +1,7 @@
 "use client";
 
 import { WORKSPACES, WORKSPACE_ORDER } from "@/lib/mirror/workspaces";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Compass, FileText, Gem, Info, Landmark, UserRound, Users } from "lucide-react";
 import { bootSound, glassBack, glassClick, glassHover, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
 import { useMirror } from "@/lib/mirror-store";
@@ -159,6 +159,21 @@ export default function FragmentLayer({
     const id = window.setTimeout(() => setCurtain(null), 360);
     return () => window.clearTimeout(id);
   }, [curtain]);
+
+  /* NO BARE FLOOR: in the full-screen Mirror the old chat floor (the canopy's "what do you wish to remember" page) must never stand on its
+     own. Whenever nothing is worn, no room or page stands, and the mosaic is shut — after signing in, after a deep-linked room closes, after
+     a scope is let go — the mosaic (the home) opens again. Laid before paint, so not even one frame of the old floor shows. The conventional
+     landing (?landing=1, ?mosaic=0) keeps its own slot. */
+  const toolOpen = useMirror((s) => s.activeToolTab !== null);
+  const pageOpen = useMirror((s) => s.profilePageOpen || s.gatheringPortalOpen);
+  const fullscreen = useMirror((s) => s.portalFullscreen);
+  useLayoutEffect(() => {
+    if (!enabled || open || active || zoomId || curtain) return;
+    if (!fullscreen && !immersive) return;
+    if (toolOpen || pageOpen) return;
+    if (/[?&](landing=(1|true|yes)|mosaic=0)(&|$)/.test(window.location.search)) return;
+    useFragments.getState().openMosaic();
+  }, [enabled, open, active, zoomId, curtain, fullscreen, immersive, toolOpen, pageOpen]);
 
   /* THE WARM HALLS: while the visitor looks at the mosaic, the rooms' code crosses quietly one by one in idle moments, so the first touch opens a room that is
      already here (never on a saving or slow line, never while the page is busy). */

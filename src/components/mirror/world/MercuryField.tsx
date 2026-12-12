@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { SphereRead } from "./useMirrorLive";
+import { usePerfMode } from "@/lib/perf-mode";
 
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 
@@ -108,8 +109,11 @@ export function MercuryField({ read, centerRef, className, variant = "room" }: {
   const readRef = useRef(read ?? (() => IDLE));
   readRef.current = read ?? (() => IDLE);
   const [failed, setFailed] = useState(false);
+  /* LIGHT VISUALS — on phones, small or saving devices the liquid rests entirely (no WebGL context, no frame loop): the painted ground stays */
+  const lite = usePerfMode((s) => s.lite);
 
   useEffect(() => {
+    if (lite) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const gl = canvas.getContext("webgl", { alpha: variant === "veil", premultipliedAlpha: false, antialias: false, powerPreference: "default" }) as WebGLRenderingContext | null;
@@ -152,10 +156,13 @@ export function MercuryField({ read, centerRef, className, variant = "room" }: {
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0, alive = true, visible = true, w = 2, h = 2;
+    /* the canvas's own box, measured on resize only (never per frame) */
+    let box = { left: 0, top: 0, width: 0, height: 0 };
     /* liquid is soft: a fraction of the screen's pixels is enough, and kinder to phones */
     const size = () => {
       const scale = Math.min(window.devicePixelRatio || 1, 1.5) * 0.5;
       const r = canvas.getBoundingClientRect();
+      box = { left: r.left, top: r.top, width: r.width, height: r.height };
       w = Math.max(2, Math.round(r.width * scale));
       h = Math.max(2, Math.round(r.height * scale));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -172,10 +179,17 @@ export function MercuryField({ read, centerRef, className, variant = "room" }: {
 
     const s = { low: 0, mid: 0, high: 0, listen: 0, speak: 0 };
     const t0 = performance.now();
-    const tick = () => {
+    /* liquid is slow: thirty frames a second are enough, half the heat of sixty */
+    const FRAME_MS = 1000 / 30;
+    let last = 0, frame = 0;
+    let cx = 0.5, cy = 0.55;
+    const tick = (now: number) => {
       if (!alive) return;
       raf = requestAnimationFrame(tick);
       if (!visible || document.hidden) return;
+      if (now - last < FRAME_MS) return;
+      last = now;
+      frame++;
       const a = readRef.current();
       const k = (cur: number, tgt: number) => cur + (tgt - cur) * (tgt > cur ? 0.3 : 0.07);
       const amp = reduce ? 0.2 : 1;
@@ -184,10 +198,9 @@ export function MercuryField({ read, centerRef, className, variant = "room" }: {
       s.speak += ((a.mode === "speaking" ? 1 : 0) - s.speak) * 0.05;
       ptr.x += (ptr.tx - ptr.x) * 0.04; ptr.y += (ptr.ty - ptr.y) * 0.04;
       /* the ripples start at the sphere's own centre */
-      let cx = 0.5, cy = 0.55;
       const el = centerRef?.current;
-      if (el) {
-        const rr = el.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
+      if (el && frame % 15 === 1) {
+        const rr = el.getBoundingClientRect(), cr = box;
         if (cr.width > 0 && cr.height > 0) { cx = (rr.left + rr.width / 2 - cr.left) / cr.width; cy = 1 - (rr.top + rr.height / 2 - cr.top) / cr.height; }
       }
       gl.uniform2f(uRes, w, h);
@@ -211,8 +224,8 @@ export function MercuryField({ read, centerRef, className, variant = "room" }: {
       canvas.removeEventListener("webglcontextlost", lost);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
-  }, [centerRef, variant, className]);
+  }, [centerRef, variant, className, lite]);
 
-  if (failed) return null;
+  if (failed || lite) return null;
   return <canvas ref={canvasRef} className={className} aria-hidden="true" data-testid="mercury-field" />;
 }

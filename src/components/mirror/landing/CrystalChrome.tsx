@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { Gem, History, Layers, Maximize2, Minimize2, Moon, Plus, Sun, Volume2, VolumeX } from "lucide-react";
+import { Gem, History, Layers, Maximize2, Minimize2, Moon, Plus, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
+import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
 import { useT } from "@/lib/i18n";
 import { glassClick } from "@/lib/mirror/glass-audio";
 import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
@@ -117,6 +118,8 @@ export function ControlsShard({
   const chrome = useContext(ChromeContext);
   const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  /* light visuals rest the liquid and the swim (phones by default); the visitor may choose either way here */
+  const lite = usePerfMode((s) => s.lite);
   const btn = useRef<HTMLButtonElement>(null);
   const first = useRef<HTMLButtonElement>(null);
 
@@ -165,6 +168,7 @@ export function ControlsShard({
         <>
           <button type="button" tabIndex={-1} aria-hidden="true" className="sh-scrim" onClick={() => setOpen(false)} />
           <div role="group" aria-label={t("Controls")} data-testid="fragments-tray" data-crystal-room="controls" className="sh-tray">
+            <div className="sh-tray__list">
             {chrome.openHistory && (
               <button ref={first} type="button" data-testid="cw-history" onClick={() => { setOpen(false); chrome.openHistory?.(); }} className="rm-pill sh-item">
                 <History className="h-4 w-4" aria-hidden="true" />
@@ -189,6 +193,11 @@ export function ControlsShard({
               <span>{t("Glass sound")}</span>
               <span className="sh-state">{sound ? t("On") : t("Off")}</span>
             </button>
+            <button type="button" data-testid="fragments-visuals" aria-pressed={!lite} onClick={() => setVisualsChoice(lite ? "full" : "light")} className="rm-pill sh-item">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              <span>{t("Living visuals")}</span>
+              <span className="sh-state">{lite ? t("Light") : t("Full")}</span>
+            </button>
             {onFull && (
               <button
                 type="button"
@@ -205,6 +214,7 @@ export function ControlsShard({
             )}
             {crystalScope && <CrystalOverlayToggle scope={crystalScope} className="rm-pill sh-item" onDone={() => setOpen(false)} />}
             {extra}
+            </div>
           </div>
         </>
       )}

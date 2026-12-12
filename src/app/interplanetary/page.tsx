@@ -5,9 +5,9 @@ import { PublicShell } from "@/components/public/PublicShell";
 import { pageMetadata, webPageLd } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Interplanetary — Speculative Civilizations & Worlds",
+  title: "Interplanetary — Star Civilizations & Worlds",
   description:
-    "Interplanetary is ReflectMe's speculative worldbuilding environment — imagined civilizations, environments, technologies and ways of life, presented as fiction kept coherent, never as fact claimed.",
+    "Interplanetary is ReflectMe's worldbuilding environment for star civilizations — imagined civilizations, environments, technologies and ways of life, presented as fiction kept coherent, never as fact claimed.",
   path: "/interplanetary",
 });
 
@@ -39,9 +39,9 @@ export default function InterplanetaryPage() {
     >
       <JsonLd
         data={webPageLd({
-          title: "Interplanetary — Speculative Civilizations & Worlds",
+          title: "Interplanetary — Star Civilizations & Worlds",
           description:
-            "A speculative worldbuilding environment presenting imagined civilizations, environments, technologies and ways of life.",
+            "A worldbuilding environment presenting imagined civilizations, environments, technologies and ways of life.",
           path: "/interplanetary",
           breadcrumb: [
             { name: "Home", path: "/" },
@@ -53,7 +53,7 @@ export default function InterplanetaryPage() {
 
       <figure className="glass rounded-2xl px-6 py-6 sm:px-8">
         <blockquote className="font-[family-name:var(--font-literata)] text-[16.5px] leading-relaxed text-foreground/85">
-          A speculative worldbuilding environment presenting imagined
+          A worldbuilding environment presenting imagined
           civilizations, environments, technologies and ways of life.
         </blockquote>
         <figcaption className="mono-label mt-4 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">

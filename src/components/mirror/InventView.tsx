@@ -1382,7 +1382,7 @@ function BenchChat() {
               setAttachments((prev) => prev.filter((a) => a.id !== id))
             }
           />
-          <div className="flex w-full items-end gap-2">
+          <div className="rc-field flex w-full items-end gap-2">
             <CanopySummonButton
             open={summoned}
             onToggle={() => setSummoned((v) => !v)}
@@ -1420,7 +1420,7 @@ function BenchChat() {
             aria-label={t("Send to the Forge")}
             data-testid="forge-send"
             className={cn(
-              "focus-glow flex size-11 shrink-0 items-center justify-center rounded-xl border transition-all duration-300",
+              "rc-send focus-glow flex size-11 shrink-0 items-center justify-center rounded-xl border transition-all duration-300",
               canSend ? "hover:glow-sm" : "cursor-not-allowed opacity-45"
             )}
             style={{

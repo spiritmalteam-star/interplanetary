@@ -20,13 +20,52 @@ import { create } from "zustand";
 
 export type PerfTier = "high" | "balanced" | "eco";
 
+/** The visitor's own word about the living visuals ("light" or "full"); null = decided by the device. */
+export type VisualsChoice = "light" | "full" | null;
+
 interface PerfState {
   tier: PerfTier;
   reducedMotion: boolean;
+  /** LIGHT VISUALS — the liquid WebGL backdrops, the mosaic's swim and the music equalizers rest; words and tools stay whole */
+  lite: boolean;
+  choice: VisualsChoice;
+}
+
+const VISUALS_KEY = "mirror:visuals";
+
+function readChoice(): VisualsChoice {
+  try {
+    const v = window.localStorage.getItem(VISUALS_KEY);
+    return v === "light" || v === "full" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/* phones heat first: a touch screen whose short side is a phone's, a device that admits 4 GB or less, a data saver, or reduced motion
+   all take the light visuals unless the visitor chose the full ones */
+function liteFor(base: { tier: PerfTier; reducedMotion: boolean }, choice: VisualsChoice): boolean {
+  if (choice === "light") return true;
+  if (choice === "full") return false;
+  if (base.tier === "eco" || base.reducedMotion) return true;
+  try {
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const short = Math.min(window.screen?.width ?? 9999, window.screen?.height ?? 9999);
+    if (coarse && short < 820) return true;
+  } catch {
+    /* quiet */
+  }
+  return false;
 }
 
 function compute(): PerfState {
-  if (typeof window === "undefined") return { tier: "high", reducedMotion: false };
+  if (typeof window === "undefined") return { tier: "high", reducedMotion: false, lite: false, choice: null };
+  const base = computeBase();
+  const choice = readChoice();
+  return { ...base, choice, lite: liteFor(base, choice) };
+}
+
+function computeBase(): { tier: PerfTier; reducedMotion: boolean } {
   let reduced = false;
   try {
     reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -66,6 +105,23 @@ export function perfEco(): boolean {
   return usePerfMode.getState().tier === "eco";
 }
 
+export function perfLite(): boolean {
+  return usePerfMode.getState().lite;
+}
+
+/** The visitor's own switch: light, full, or back to the device's own measure. */
+export function setVisualsChoice(choice: VisualsChoice): void {
+  try {
+    if (choice) window.localStorage.setItem(VISUALS_KEY, choice);
+    else window.localStorage.removeItem(VISUALS_KEY);
+  } catch {
+    /* the keep stays closed: the choice lives for this page */
+  }
+  const st = usePerfMode.getState();
+  usePerfMode.setState({ choice, lite: liteFor(st, choice) });
+  applyPerfAttribute();
+}
+
 export function perfReducedMotion(): boolean {
   return usePerfMode.getState().reducedMotion;
 }
@@ -74,7 +130,9 @@ export function perfReducedMotion(): boolean {
     stylesheets can dress the eco room without re-rendering React. */
 export function applyPerfAttribute(): void {
   if (typeof document === "undefined") return;
-  const { tier } = usePerfMode.getState();
+  const { tier, lite } = usePerfMode.getState();
+  if (lite) document.documentElement.dataset.lite = "1";
+  else delete document.documentElement.dataset.lite;
   if (tier === "eco") document.documentElement.dataset.perf = "eco";
   else if (tier === "high") document.documentElement.dataset.perf = "high";
   else delete document.documentElement.dataset.perf;
