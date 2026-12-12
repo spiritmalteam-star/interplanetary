@@ -5,7 +5,7 @@
    lines start at its rim and the panels sit in the free space around it. On a narrow screen the panels become one row under the
    Orb, without lines. In light visuals nothing moves: the lines simply stand. No video. */
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { ArrowRight, Lightbulb, Route, Sparkle, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { usePerfMode } from "@/lib/perf-mode";
@@ -14,9 +14,8 @@ import type { Cable } from "@/lib/orb/cables";
 import type { CableKind } from "@/lib/orb/orb-profile";
 import { useOrbCables } from "@/lib/orb/orb-cables-store";
 
-/* where each panel stands in the wide layout (left/right of the Orb, upper/lower) */
-const SLOTS = ["l1", "r1", "l2", "r2"] as const;
-const WIDE_MIN = 860; // below this stage width the panels fall into a row
+const MAX_PANELS = 4;
+const GAP = 46; // between the Orb's rim and a panel
 
 interface Wire {
   id: string;
@@ -46,41 +45,68 @@ export function OrbCables({
   const lite = usePerfMode((s) => s.lite);
   const all = useOrbCables((s) => s.cables);
   const close = useOrbCables((s) => s.close);
-  const cables = all.filter((c) => allowed.includes(c.kind)).slice(0, SLOTS.length);
+  /* stable between renders: the measuring below depends on it (a fresh array every render looped forever — the #122 crash) */
+  const cables = useMemo(() => all.filter((c) => allowed.includes(c.kind)).slice(0, MAX_PANELS), [all, allowed]);
 
   const [wide, setWide] = useState(false);
   const [wires, setWires] = useState<Wire[]>([]);
   const [box, setBox] = useState({ w: 0, h: 0 });
+  const [pos, setPos] = useState<Record<string, { left: number; top: number }>>({});
   const panels = useRef(new Map<string, HTMLElement>());
 
-  /* measure: the Orb's centre and rim, each panel's near edge → one curve per panel */
+  /* measure and place. In the hall's "side" layout the panels stand in a column left of the Orb (then right of it, if the space before
+     the chat allows), each with a curve from the Orb's rim. In "stack" (phones) they are one scrolling row above the Orb, no curves.
+     State is only set when something really changed, so measuring can never feed itself. */
   const measure = useCallback(() => {
     const stage = stageRef.current;
     const sphere = sphereRef.current;
     if (!stage) return;
     const sr = stage.getBoundingClientRect();
-    const isWide = sr.width >= WIDE_MIN;
-    setWide(isWide);
-    setBox({ w: sr.width, h: sr.height });
-    if (!isWide || !sphere) {
-      setWires([]);
+    const root = stage.closest<HTMLElement>(".rc-room");
+    const side = root?.dataset.layout === "side";
+    setWide(side);
+    setBox((b) => (b.w === sr.width && b.h === sr.height ? b : { w: sr.width, h: sr.height }));
+    if (!side || !sphere) {
+      setWires((w) => (w.length === 0 ? w : []));
+      setPos((p) => (Object.keys(p).length === 0 ? p : {}));
       return;
     }
     const or = sphere.getBoundingClientRect();
+    const talk = root?.querySelector(".mq-talk")?.getBoundingClientRect() ?? null;
+    const leftEdge = or.left - sr.left - GAP;
+    const rightStart = or.right - sr.left + GAP;
+    const rightLimit = (talk ? talk.left - sr.left : sr.width) - 14;
+    const top0 = Math.max(78, or.top - sr.top - 6);
+    const bottomLimit = sr.height - 16;
     const cx = or.left + or.width / 2 - sr.left;
     const cy = or.top + or.height / 2 - sr.top;
     const r = (Math.min(or.width, or.height) / 2) * 0.96;
+    const next: Record<string, { left: number; top: number }> = {};
     const out: Wire[] = [];
+    let yL = top0;
+    let yR = top0;
     for (const c of cables) {
       const el = panels.current.get(c.id);
       if (!el) continue;
-      const pr = el.getBoundingClientRect();
-      const left = pr.left - sr.left;
-      const right = pr.right - sr.left;
-      const midY = pr.top - sr.top + Math.min(28, pr.height / 2);
-      const onLeft = right <= cx;
-      const ax = onLeft ? right + 2 : left - 2;
-      const ay = midY;
+      const pw = el.offsetWidth;
+      const ph = el.offsetHeight;
+      const canL = leftEdge - pw >= 12 && yL + ph <= bottomLimit;
+      const canR = rightStart + pw <= rightLimit && yR + ph <= bottomLimit;
+      let left: number;
+      let top: number;
+      if (canL || (!canR && leftEdge - pw >= 12)) {
+        left = leftEdge - pw;
+        top = yL;
+        yL += ph + 14;
+      } else if (canR) {
+        left = rightStart;
+        top = yR;
+        yR += ph + 14;
+      } else continue;
+      next[c.id] = { left: Math.round(left), top: Math.round(top) };
+      const onLeft = left + pw <= cx;
+      const ax = onLeft ? left + pw + 2 : left - 2;
+      const ay = top + Math.min(28, ph / 2);
       const dx = ax - cx;
       const dy = ay - cy;
       const len = Math.hypot(dx, dy) || 1;
@@ -91,12 +117,16 @@ export function OrbCables({
       const c2x = ax + (onLeft ? pull : -pull);
       out.push({ id: c.id, d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${sy.toFixed(1)}, ${c2x.toFixed(1)} ${ay.toFixed(1)}, ${ax.toFixed(1)} ${ay.toFixed(1)}`, sx, sy, ax, ay });
     }
-    setWires(out);
+    setPos((p) => {
+      const same = Object.keys(p).length === Object.keys(next).length && Object.entries(next).every(([k, v]) => p[k]?.left === v.left && p[k]?.top === v.top);
+      return same ? p : next;
+    });
+    setWires((prev) => (prev.length === out.length && prev.every((w, i) => w.id === out[i].id && w.d === out[i].d) ? prev : out));
   }, [cables, sphereRef, stageRef]);
 
   useLayoutEffect(() => {
     measure();
-  }, [measure]);
+  }, [measure, wide]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -209,8 +239,11 @@ export function OrbCables({
               else panels.current.delete(c.id);
             }}
             className={`oc-panel oc-panel--${c.kind}`}
-            data-slot={wide ? SLOTS[i] : undefined}
-            style={{ "--oc-i": i } as CSSProperties}
+            style={
+              (wide
+                ? { "--oc-i": i, left: pos[c.id]?.left ?? 0, top: pos[c.id]?.top ?? 0, visibility: pos[c.id] ? "visible" : "hidden" }
+                : { "--oc-i": i }) as CSSProperties
+            }
             aria-label={c.kind === "idea" ? c.title : undefined}
           >
             <header className="oc-kind">
