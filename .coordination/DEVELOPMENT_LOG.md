@@ -748,6 +748,12 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - No picture chrome outside the mosaic and painted backgrounds: Back and Configuration are lucide icons in round glass rings (.sh-jewel/.cw-config-jewel/.cw-hand); the frame rim (.cw-rim--shared/.ae-rim) is a fine line of the room's colour; world crowns are a drawn hex emblem (.ch-emblem); music nav icons are lucide; the Compact Crystal skins (--cx-*) are gradients; CrystalWorld no longer sets per-world picture skins. Colour: --chrome-a (mini Mirror → world → studio → scope → gold).
 - Chamber bug: replies vanished a second after finishing — the thread filtered by `createdAt >= openedAt`, but a reply's createdAt is the SERVER's time; a device clock ahead of the server hid it. Now filtered by message ids present when the chamber opened.
 
+## 2026-12-12 — Claude — credits at 2× real cost, phase 1: measure (PR agent/claude/credits-2x)
+- New Founder → "Pricing · 2× real cost" tab (src/components/mirror/admin/FounderPricing.tsx).
+  1. Price book: suggested provider prices (src/lib/suggested-prices.ts, from docs.z.ai and ai.google.dev pricing) are SAVED only by the founder, through the existing insert-only /api/admin/founder/provider-prices.
+  2. Measurement: GET /api/admin/founder/cost-report?days=N (founder only, read-only) gives, per operation: calls, measured calls, provider cost, 2× price (also in new credits at $0.001), and what the fixed prices charge today ($0.10 a credit).
+- Billing and balances are NOT changed. The switch to 2× and the ×100 rescale come later, after 1–2 days of numbers and the founder's yes.
+- Only calls where the provider reports tokens AND a saved price exists get a cost; everything else shows "—".
 ## 2026-12-12 — Claude — CLAUDE-60: Orb profile, cable contracts, Shqip pack
 - Founder directive: one Orb workspace; calm Mirror (Pasqyra) by default; HUD with cables only for members who turn it on; no video; no mosaic visuals inside; Quantum and Codex out of the Orb; Shqip first-class.
 - Added `src/lib/orb/orb-profile.ts` (tiers from any plan id, mode, stages, free reflection moments from free credits, fusion, ducking), `cables.ts` (idea/book/audio/guidance + `parseCable`, same-site paths only, video dropped), `orb-prefs-store.ts` (device choices), `orb-words.ts` + 86 Shqip strings.
