@@ -6,8 +6,8 @@
    Default is asleep: no microphone, no sound, until the visitor chooses. If the live line cannot open, the older voice line (the browser's ear and
    the house voice) stands behind it. Back and Configuration keep their places. */
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Send } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowRight, Send } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
 import { AttachmentChips, ChatInputExtras } from "../ChatInputExtras";
@@ -20,6 +20,9 @@ import { LivingMirrorSphere } from "./LivingMirrorSphere";
 import { MercuryField } from "./MercuryField";
 import { extractVessel, elideFormingFence } from "@/lib/vessel/spec";
 import { extractConstellation } from "@/lib/vessel/constellation";
+import { MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
+import { useMiniMirrors } from "@/lib/mirror/mini-mirror-store";
+import { OrbScopes } from "./OrbScopes";
 
 /* the Mirror's instruments (forming fences, constellation and vessel markers) are for the rooms that draw them — in the chamber only the words are shown, never the code beneath them */
 const wordsOnly = (raw: string): string => {
@@ -47,9 +50,25 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   useLayoutEffect(() => {
     useMirror.getState().setMode("interplanetary");
   }, []);
-  const loading = session.status === "loading";
+  /* THE ORB'S SCOPES — null is the central Mirror; a key turns the chamber to one mini Mirror (its colour, tone, voice and own thread) */
+  const [scope, setScope] = useState<MiniMirrorKey | null>(null);
+  const scopeRef = useRef<MiniMirrorKey | null>(null);
+  scopeRef.current = scope;
+  const mini = scope ? MINI_BY_KEY[scope] : null;
+  const hydrateMini = useMiniMirrors((s) => s.hydrate);
+  useEffect(() => hydrateMini(), [hydrateMini]);
+  const miniThread = useMiniMirrors((s) => (scope ? s.threads[scope] : undefined));
+  const miniBusy = useMiniMirrors((s) => (scope ? !!s.busy[scope] : false));
+  const askMini = useMiniMirrors((s) => s.ask);
+  const loading = scope ? miniBusy : session.status === "loading";
   const lang = useMirror((s) => s.language);
-  const live = useMirrorLive({ lang });
+  const miniRecent = useCallback(() => {
+    const k = scopeRef.current;
+    if (!k) return "";
+    const turns = (useMiniMirrors.getState().threads[k] ?? []).filter((x) => !x.pending && !x.failed).slice(-6);
+    return turns.map((x) => `${x.role === "you" ? "Visitor" : "Mirror"}: ${x.text.slice(0, 380)}`).join("\n").slice(0, 2400);
+  }, []);
+  const live = useMirrorLive({ lang, scope, recent: scope ? miniRecent : undefined });
   const liveOn = live.status === "live";
   const liveOnRef = useRef(false);
   liveOnRef.current = liveOn;
@@ -63,6 +82,15 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     /* while the live line is open, the stone speaks INTO it (the Mirror answers aloud) */
     if (liveOnRef.current) {
       if (liveSendRef.current(q)) setDraft("");
+      return;
+    }
+    /* a mini Mirror answers from its own thread, streaming */
+    const k = scopeRef.current;
+    if (k) {
+      if (useMiniMirrors.getState().busy[k]) return;
+      void useMiniMirrors.getState().ask(k, q, useMirror.getState().language);
+      setDraft("");
+      setAttachments([]);
       return;
     }
     if (useMirror.getState().sessions.interplanetary.status === "loading") return;
@@ -101,6 +129,15 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     return { low: Math.max(l, pulse), mid: l * 0.8 + pulse * 0.6, high: l * 0.6, mode };
   }, [readLive]);
 
+  /* the older voice line reads a mini Mirror's finished reply aloud too */
+  const lastMini = useRef("");
+  useEffect(() => {
+    const m = (miniThread ?? []).at(-1);
+    if (!m || m.role !== "mirror" || m.pending || m.failed || m.id === lastMini.current) return;
+    lastMini.current = m.id;
+    if (voice.open && m.text.trim()) void voice.speak(m.text);
+  }, [miniThread, voice]);
+
   /* while the older line is open the Mirror's new reply is read aloud in the house voice */
   const lastReply = useRef(session.messages.at(-1)?.id ?? "");
   useEffect(() => {
@@ -109,6 +146,19 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     lastReply.current = m.id;
     if (voice.open && !m.failed && m.text.trim()) void voice.speak(m.text);
   }, [session.messages, voice]);
+
+  /* spoken turns on a mini Mirror's live line join that scope's own thread (its memory for the next written ask) */
+  const spokenSeen = useRef(0);
+  useEffect(() => {
+    const k = scopeRef.current;
+    if (!k) {
+      spokenSeen.current = live.turns.length;
+      return;
+    }
+    const fresh = live.turns.slice(spokenSeen.current);
+    spokenSeen.current = live.turns.length;
+    for (const u of fresh) useMiniMirrors.getState().addSpoken(k, u.user ?? "", u.mirror ?? "", u.at);
+  }, [live.turns]);
 
   /* ENTANGLE opens the live line (falling back to the older one); SLEEP ends whichever is open */
   const entangle = async () => {
@@ -120,6 +170,17 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (voice.open) voice.veil();
   };
   const awake = liveOn || voice.open;
+  /* turning the orb to another Mirror closes the open line (its voice and memory belong to the scope it was opened in) */
+  const choose = useCallback(
+    (k: MiniMirrorKey | null) => {
+      if (k === scopeRef.current) return;
+      if (liveOnRef.current || live.status === "connecting") live.close();
+      if (voice.open) voice.veil();
+      spokenSeen.current = live.turns.length;
+      setScope(k);
+    },
+    [live, voice]
+  );
   const busy = live.status === "connecting" || voice.line === "requesting";
 
   const LABEL: Record<Line, string> = {
@@ -140,6 +201,18 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const openedAt = useRef(Date.now() - 1500);
   const items = useMemo<Item[]>(() => {
     const out: Item[] = [];
+    if (scope) {
+      /* a mini Mirror shows its own whole thread (spoken turns already joined it) */
+      for (const x of miniThread ?? []) {
+        if (x.pending && !x.text) continue;
+        out.push({ id: x.id, role: x.role, text: x.failed ? t(x.text) : x.text, at: x.at, pending: x.pending });
+      }
+      if (liveOn && live.caption.user) out.push({ id: "now-u", role: "you", text: live.caption.user, at: Infinity, pending: true });
+      if (liveOn && live.caption.mirror) out.push({ id: "now-m", role: "mirror", text: live.caption.mirror, at: Infinity, pending: true });
+      if (!liveOn && voice.open && voice.partial) out.push({ id: "now-v", role: "you", text: voice.partial, at: Infinity, pending: true });
+      if (miniBusy && !(miniThread ?? []).some((x) => x.pending && x.text)) out.push({ id: "now-r", role: "mirror", text: "…", at: Infinity, pending: true });
+      return out;
+    }
     for (const m of session.messages) {
       const at = Date.parse(m.createdAt) || 0;
       if (at < openedAt.current) continue;
@@ -158,7 +231,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (!liveOn && voice.open && voice.partial) out.push({ id: "now-v", role: "you", text: voice.partial, at: Infinity, pending: true });
     if (!liveOn && loading) out.push({ id: "now-r", role: "mirror", text: "…", at: Infinity, pending: true });
     return out;
-  }, [session.messages, live.turns, live.caption, liveOn, loading, voice.open, voice.partial, t]);
+  }, [scope, miniThread, miniBusy, session.messages, live.turns, live.caption, liveOn, loading, voice.open, voice.partial, t]);
 
   /* the thread follows the newest words unless the reader has climbed away */
   const lastText = items.at(-1)?.text ?? "";
@@ -169,7 +242,17 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   }, [items.length, lastText]);
 
   return (
-    <div className="rc-room mq dark" data-testid="reflect-chamber" role="region" aria-label={t("The Living Mirror")} data-awake={awake ? "true" : "false"}>
+    <div
+      className="rc-room mq dark"
+      data-testid="reflect-chamber"
+      role="region"
+      aria-label={t("The Living Mirror")}
+      data-awake={awake ? "true" : "false"}
+      data-scope={scope ?? undefined}
+      style={mini ? ({ "--mm-a": mini.accent, "--mm-g": mini.glow, "--mm-hue": `${mini.hueTurn}deg` } as CSSProperties) : undefined}
+    >
+      {/* the chosen scope's own light washes the chamber */}
+      <div className="mm-wash" aria-hidden="true" />
       {/* the painted backdrop stays beneath the liquid: it shows only if the liquid cannot be drawn */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="rc-bg" src={`${ART}/bg-desktop.webp`} alt="" aria-hidden="true" draggable={false} />
@@ -182,16 +265,23 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           <img src={"/crystal-world/final/nav/back.webp"} alt="" aria-hidden="true" draggable={false} />
         </button>
         <div className="rc-title">
-          <h1>{t("The Living Mirror")}</h1>
+          <h1>{mini ? t(mini.name) : t("The Living Mirror")}</h1>
+          {mini && (
+            <button type="button" className="mm-home" onClick={() => choose(null)} data-testid="mm-home">
+              {t("Return to the central Mirror")}
+            </button>
+          )}
         </div>
         <div className="cw-config"><WorldHands surface="interplanetary">{controls}</WorldHands></div>
       </header>
 
       <main className="mq-body">
         <section className="mq-stage" aria-label={t("The Mirror")}>
-          <div ref={sphereRef} className="mq-sphere">
-            <LivingMirrorSphere read={readSphere} className="rc-sphere" />
-          </div>
+          <OrbScopes current={scope} onChoose={choose}>
+            <div ref={sphereRef} className="mq-sphere">
+              <LivingMirrorSphere read={readSphere} className="rc-sphere" />
+            </div>
+          </OrbScopes>
           <p className="mq-state" role="status" data-testid="rc-voice-state" data-line={liveOn ? "live" : voice.line}>
             <span className="mq-dot" aria-hidden="true" />
             {status}
@@ -212,10 +302,23 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         <section className="mq-talk" aria-label={t("The conversation")}>
           <div className="mq-thread-wrap">
             <div ref={scrollRef} className="mq-thread nice-scroll" data-testid="rc-answer" role="log" aria-live="polite">
-              {items.length === 0 ? (
+              {items.length === 0 && mini ? (
+                <div className="mq-empty" data-testid="mm-welcome">
+                  <h2>{t(mini.name)}</h2>
+                  <p>{t(mini.line)}</p>
+                  <div className="mm-starters">
+                    {mini.starters.map((q) => (
+                      <button key={q} type="button" className="mm-starter" onClick={() => void askMini(mini.key, t(q), lang)} disabled={loading}>
+                        {t(q)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : items.length === 0 ? (
                 <div className="mq-empty" data-testid="rc-welcome">
                   <h2>{t("Welcome to the chamber.")}</h2>
                   <p>{t("Press Entangle to speak with the Mirror live, or write into the stone below.")}</p>
+                  <p className="mm-hint">{t("Hold the orb, or touch the small light beneath it, to choose a focused Mirror.")}</p>
                 </div>
               ) : (
                 items.map((it) => (
@@ -228,6 +331,13 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
             </div>
             <ReturnToLatest scrollRef={scrollRef} />
           </div>
+          {/* THE BOOK waits after every two pages: Proceed writes the next two */}
+          {mini?.pages && !loading && !liveOn && (miniThread ?? []).some((x) => x.role === "mirror" && !x.failed && !x.pending) && (
+            <button type="button" className="mm-proceed" onClick={() => void askMini(mini.key, t("Proceed"), lang)} data-testid="mm-proceed">
+              {t("Proceed")}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </button>
+          )}
 
           <form className="mq-stone" onSubmit={(e) => { e.preventDefault(); send(); }}>
             <AttachmentChips attachments={attachments} onRemove={(id) => setAttachments((p) => p.filter((a) => a.id !== id))} />
@@ -248,7 +358,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                     send();
                   }
                 }}
-                placeholder={liveOn ? t("Speak, or write into the live line…") : t("Place your words here…")}
+                placeholder={liveOn ? t("Speak, or write into the live line…") : mini?.pages ? t("Give the seed of your story…") : mini ? `${t("Ask")} ${t(mini.name)}…` : t("Place your words here…")}
               />
               <ChatInputExtras scope="communion" size="2xs" withCall={false} disabled={loading && !liveOn} attachments={attachments} onAttachmentsChange={setAttachments} />
               <button type="submit" className="mq-send" disabled={!canSend} aria-label={t("Reflect")} data-testid="rc-send">

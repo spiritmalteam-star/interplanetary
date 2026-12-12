@@ -764,7 +764,7 @@ function SimpleMirrorRoom({ config }: { config: SimpleRoomConfig }) {
       <div className="shrink-0 px-3 pb-3 pt-1 sm:px-4">
 
         <div
-          className="rc-field flex items-end gap-2 rounded-2xl border px-2.5 py-1.5"
+          className="rc-line flex items-end gap-2 rounded-2xl border px-2.5 py-1.5"
           style={{
             borderColor:
               "color-mix(in srgb, var(--scope-a,var(--gd)) 32%, transparent)",

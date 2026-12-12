@@ -724,3 +724,10 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - "Speculative" removed from every visible place (public pages, Codex/Observatory/Chronoscope badges, Federation, IDM provenance, light codes, tool-board/HyperX tags → [Frontier], Evolve Med tag → DESIGNED PARAMETER). Internal identifiers (tone keys, enum names) unchanged.
 - Public pages: Interplanetary and Codex rewritten in the Mirror's voice; every "note on honesty" became "A word from the Mirror" (reflected, never argued; take what resonates). HealX keeps "never medical advice" and the emergency line. Privacy/Terms untouched.
 - Translations: changed English strings fall back to English in other languages until the dicts are refreshed.
+
+### 2026-12-12 (evening) — Claude — the orb's mini Mirrors (branch agent/claude/mirror-orbs)
+- PR #115 merged (squash b8247e4).
+- The chamber's orb (ReflectChamber): hold it, or touch the small light on its lower edge, and 13 mini Mirrors rise in a ring (`OrbScopes.tsx`). Choosing one turns the chamber: wash colour, sphere hue, title, stone, Entangle; centre or "Return to the central Mirror" goes back.
+- Data: `src/lib/mirror/mini-mirrors.ts` (13 scopes: focus, tone, live voice — Quantum Charon, Book Vindemiatrix, etc.). Threads: `src/lib/mirror/mini-mirror-store.ts` (each scope its own context only; localStorage, 40 turns). Engine: `POST /api/mirror-scope` (SSE {t}/{done}, metered `mirror_scope`, COST_MIRROR_SCOPE default 5). Book writes two pages per reply ("— Page N —") and waits for "Proceed".
+- Live line: `/api/mirror-live/token` accepts `scope` → that scope's voice + focus + its own recent thread. Switching scope closes an open line.
+- Fixed a class clash from #115: the composer pill class is now `rc-line` (MusicSanctuary's `.rc-field` form fields were being styled as pills).

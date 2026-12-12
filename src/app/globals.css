@@ -9582,7 +9582,7 @@ textarea.cx-field {
 /* ---- THE ROOM'S OWN CHAT LINE (Manifest's line, worn by every category): an open pill of the room's own colour and one round send
    stone filled with that colour. No crystal rim anywhere. The colour follows the room: --rc-accent if a room names one, else the world's
    accent, the studio's accent, the scope's light, and gold at last. Works on the pearl (light) floor as on the night rooms. ---- */
-.crystal-world .cw-input, .cs-root .cw-input, .kf-room .cw-input, .cw-input, .rc-field {
+.crystal-world .cw-input, .cs-root .cw-input, .kf-room .cw-input, .cw-input, .rc-line {
   --rc-a: var(--rc-accent, var(--cw-accent, var(--cs-accent, var(--scope-a, #e8bf72))));
   border-image: none !important; border-style: solid !important; border-width: 1.5px !important;
   border-color: color-mix(in srgb, var(--rc-a) 62%, transparent) !important;
@@ -9592,14 +9592,14 @@ textarea.cx-field {
   box-shadow: none !important; padding: 4px 5px 4px 14px !important; min-height: 52px; align-items: center !important;
   transition: box-shadow .25s ease, border-color .25s ease;
 }
-.crystal-world .cw-input:focus-within, .cw-input:focus-within, .rc-field:focus-within {
+.crystal-world .cw-input:focus-within, .cw-input:focus-within, .rc-line:focus-within {
   border-color: var(--rc-a) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc-a) 26%, transparent), 0 12px 34px -14px color-mix(in srgb, var(--rc-a) 60%, transparent) !important;
 }
-.crystal-world .cw-input textarea, .cw-input textarea, .rc-field textarea {
+.crystal-world .cw-input textarea, .cw-input textarea, .rc-line textarea {
   background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 42px; font-size: 16px !important; line-height: 1.45;
 }
-.cw-input textarea::placeholder, .rc-field textarea::placeholder { font-style: italic; color: color-mix(in srgb, currentColor 60%, transparent) !important; }
+.cw-input textarea::placeholder, .rc-line textarea::placeholder { font-style: italic; color: color-mix(in srgb, currentColor 60%, transparent) !important; }
 .rc-send {
   --rc-a: var(--rc-accent, var(--cw-accent, var(--cs-accent, var(--scope-a, #e8bf72))));
   flex: none !important; width: 44px !important; height: 44px !important; margin: 0 !important; border: 0 !important; border-radius: 50% !important;
@@ -9782,3 +9782,81 @@ html[data-lite] .fl-wires[data-flowing] .fl-wire { animation: none; }
 @media (max-width: 640px) { .xp-hint { display: none; } .xp-scroll { padding-bottom: 80px; } }
 @media (prefers-reduced-motion: reduce) { .xp-lens__img { animation: none; } }
 html[data-lite] .xp-lens__img { animation: none; }
+
+/* ======================================================================
+   THE ORB'S SCOPES — the chamber's mini Mirrors. Hold the orb (or touch the small light beneath it): thirteen orbs rise in a ring.
+   A chosen scope washes the chamber in its own light (--mm-a / --mm-g), turns the sphere's hue (--mm-hue) and tints the stone.
+   ====================================================================== */
+.mm-orb { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; --mm-r: min(36vw, 190px); }
+.mm-orb, .mm-orb__stack, .mm-orb__hold { width: 100%; min-width: 0; }
+.mm-orb__stack { position: relative; display: grid; place-items: center; }
+.mm-orb__hold { display: flex; justify-content: center; }
+.mm-orb__hold { touch-action: manipulation; min-height: 0; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.mm-scope {
+  position: absolute; z-index: 4; left: 50%; bottom: 4%; transform: translateX(-50%); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: #fbf6ff;
+  background: rgb(18 12 40 / .62); border: 1px solid color-mix(in srgb, var(--mm-dot, #d9c6ff) 60%, transparent);
+  box-shadow: 0 0 18px -6px var(--mm-dot, #d9c6ff);
+}
+.mm-scope:hover, .mm-scope:focus-visible { outline: none; border-color: var(--mm-dot, #f5d08a); }
+.mm-scope__dot { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--mm-dot, #d9c6ff) 60%); box-shadow: 0 0 10px var(--mm-dot, #d9c6ff); }
+.mm-ring {
+  position: absolute; z-index: 30; left: 50%; top: 50%;
+  width: calc(var(--mm-r) * 2 + 90px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(12 8 30 / .88) 62%, rgb(12 8 30 / .55) 82%, transparent);
+  animation: mmRing .28s ease-out both;
+}
+@keyframes mmRing { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } }
+.mm-ring__orb, .mm-ring__center {
+  position: absolute; left: 50%; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px;
+  padding: 0; border: 0; background: transparent; cursor: pointer; color: #fbf6ff;
+}
+.mm-ring__orb {
+  transform: translate(calc(-50% + var(--mm-x) * var(--mm-r)), calc(-50% + var(--mm-y) * var(--mm-r)));
+  animation: mmOrb .34s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--mm-d, 0ms);
+}
+@keyframes mmOrb { from { opacity: 0; transform: translate(-50%, -50%) scale(.4); } }
+.mm-ring__center { transform: translate(-50%, -50%); }
+.mm-ring__ball, .mm-ring__core {
+  display: block; width: 42px; height: 42px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0, color-mix(in srgb, var(--mm-c, #d9c6ff) 85%, #fff) 22%, var(--mm-c, #d9c6ff) 52%, color-mix(in srgb, var(--mm-c, #d9c6ff) 40%, #000) 100%);
+  box-shadow: 0 0 16px -2px var(--mm-c, #d9c6ff), inset 0 -4px 10px rgb(0 0 0 / .35);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.mm-ring__core { width: 58px; height: 58px; --mm-c: #e9dcff; }
+.mm-ring__label { max-width: 68px; font-size: 10.5px; line-height: 1.15; letter-spacing: .04em; text-align: center; text-shadow: 0 1px 4px rgb(0 0 0 / .9); }
+.mm-ring__orb:hover .mm-ring__ball, .mm-ring__orb:focus-visible .mm-ring__ball, .mm-ring__center:hover .mm-ring__core { transform: scale(1.12); box-shadow: 0 0 26px 2px var(--mm-c, #d9c6ff); }
+.mm-ring__orb:focus-visible, .mm-ring__center:focus-visible { outline: none; }
+.mm-ring__orb[aria-checked="true"] .mm-ring__ball, .mm-ring__center[aria-checked="true"] .mm-ring__core { outline: 2px solid #fff; outline-offset: 3px; }
+/* the chamber turned to a scope */
+.mm-wash { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .6s ease, background .6s ease; }
+.mq[data-scope] .mm-wash {
+  opacity: 1;
+  background:
+    radial-gradient(70% 55% at 50% 30%, color-mix(in srgb, var(--mm-a) 34%, transparent), transparent 70%),
+    radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--mm-g) 70%, transparent), transparent 70%);
+}
+.mq[data-scope] .rc-sphere { filter: hue-rotate(var(--mm-hue, 0deg)) saturate(1.15); transition: filter .6s ease; }
+.mq[data-scope] .rc-title h1 { color: color-mix(in srgb, var(--mm-a) 70%, #fff); }
+.mq[data-scope] .mq-entangle { background: radial-gradient(120% 160% at 30% 0%, #fff, var(--mm-a) 55%, color-mix(in srgb, var(--mm-a) 50%, #000)); border-color: color-mix(in srgb, var(--mm-a) 70%, #fff); }
+.mq[data-scope] .mq-send { background: radial-gradient(circle at 35% 28%, rgb(255 255 255 / .75), transparent 55%), var(--mm-a); border-color: var(--mm-a); color: #160f05; }
+.mq[data-scope] .mq-input { border-color: color-mix(in srgb, var(--mm-a) 60%, transparent); }
+.mq[data-scope] .mq-input:focus-within { border-color: var(--mm-a); box-shadow: 0 0 24px color-mix(in srgb, var(--mm-a) 35%, transparent); }
+.mq[data-scope] .mq-turn[data-role="mirror"] p { border-color: color-mix(in srgb, var(--mm-a) 45%, transparent); }
+.mq[data-scope] .mq-dot { background: var(--mm-a); box-shadow: 0 0 10px var(--mm-a); }
+.mm-home { min-height: 30px; padding: 0 12px; border-radius: 999px; cursor: pointer; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: #fbf6ff; background: rgb(18 12 40 / .55); border: 1px solid rgb(255 255 255 / .25); }
+.mm-home:hover, .mm-home:focus-visible { outline: none; border-color: #fff; }
+.mm-hint { font-size: 13.5px !important; opacity: .75; }
+.mm-starters { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.mm-starter { min-height: 44px; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-size: 14.5px; line-height: 1.35; text-align: center; color: #fbf6ff; background: rgb(255 255 255 / .06); border: 1px solid color-mix(in srgb, var(--mm-a, #d9c6ff) 55%, transparent); }
+.mm-starter:hover:not(:disabled), .mm-starter:focus-visible { outline: none; border-color: var(--mm-a, #f5d08a); background: color-mix(in srgb, var(--mm-a, #f5d08a) 16%, transparent); }
+.mm-proceed {
+  align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 24px; border-radius: 999px; cursor: pointer;
+  font-family: var(--font-serif); font-size: 16px; font-weight: 600; letter-spacing: .04em; color: #1b1206; border: 0;
+  background: radial-gradient(circle at 30% 25%, rgb(255 255 255 / .7), transparent 55%), var(--mm-a, #f3cf8a);
+  box-shadow: 0 10px 28px -10px var(--mm-a, #f3cf8a);
+}
+.mm-proceed:hover, .mm-proceed:focus-visible { outline: none; transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { .mm-ring, .mm-ring__orb { animation: none; } }
+html[data-lite] .mm-ring, html[data-lite] .mm-ring__orb { animation-duration: .01s; }
