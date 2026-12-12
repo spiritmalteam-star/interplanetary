@@ -97,11 +97,11 @@ export const DEFAULT_PREFERENCES: OrbPreferences = {
 
 /* THE STAGES — the founder's word (2026-12-12). Each tier keeps everything below it.
    free         the Mirror only
-   basic        + Aether (music), Evolve Med, ParticleX (which now carries the quantum work)
+   basic        + Aether (music), HealX, ParticleX (which now carries the quantum work)
    member       + Interplanetary, Manifest, Invent, Akashic, ArtX
-   member_plus  + HealX, Book, and HyperX (fusion)
+   member_plus  + Evolve Med, Book, and HyperX (fusion)
    Enforced only when the founder turns on ORB_TIERS=on (see src/lib/server/orb-tier.ts); until then every scope stays open. */
-const BASIC_SCOPES: readonly OrbScope[] = ["aether", "evolvemed", "particlex"];
+const BASIC_SCOPES: readonly OrbScope[] = ["aether", "healx", "particlex"];
 const MEMBER_SCOPES: readonly OrbScope[] = [...BASIC_SCOPES, "interplanetary", "manifest", "invent", "akashic", "artx"];
 const ALL_CABLES: readonly CableKind[] = ["idea", "book", "audio", "guidance"];
 

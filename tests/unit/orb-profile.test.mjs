@@ -40,7 +40,7 @@ test("members get the HUD only when they turn it on", () => {
   const on = deriveOrbProfile({ ...base, planId: "PRO", preferences: { ...DEFAULT_PREFERENCES, hudModeEnabled: true } });
   assert.equal(on.mode, "hud");
   assert.deepEqual(on.cables, ["idea", "book", "audio", "guidance"]);
-  assert.deepEqual(on.unlockedScopes, ["evolvemed", "particlex", "aether"]);
+  assert.deepEqual(on.unlockedScopes, ["healx", "particlex", "aether"]);
   assert.equal(on.fusionAvailable, false);
 });
 
@@ -84,11 +84,11 @@ test("every Orb word has its Shqip, and none speaks of AI or providers", () => {
 
 import { scopeOpenFor, tierNeededFor, highestTier, orbTiersOn } from "../../src/lib/orb/orb-profile.ts";
 
-test("the founder's tiers: free = Mirror only; basic = music, Evolve Med, ParticleX; middle = the rest; top = HealX, Book, HyperX", () => {
+test("the founder's tiers: free = Mirror only; basic = music, HealX, ParticleX; middle = the rest; top = Evolve Med, Book, HyperX", () => {
   for (const k of ["healx", "book", "aether", "hyperx", "particlex"]) assert.equal(scopeOpenFor("free", k), false, k);
-  for (const k of ["aether", "evolvemed", "particlex"]) assert.equal(tierNeededFor(k), "basic", k);
+  for (const k of ["aether", "healx", "particlex"]) assert.equal(tierNeededFor(k), "basic", k);
   for (const k of ["interplanetary", "manifest", "invent", "akashic", "artx"]) assert.equal(tierNeededFor(k), "member", k);
-  for (const k of ["healx", "book", "hyperx"]) assert.equal(tierNeededFor(k), "member_plus", k);
+  for (const k of ["evolvemed", "book", "hyperx"]) assert.equal(tierNeededFor(k), "member_plus", k);
   assert.ok(scopeOpenFor("member", "aether"), "each tier keeps everything below it");
   assert.ok(!scopeOpenFor("member", "book"));
   assert.ok(scopeOpenFor("member_plus", "hyperx"));

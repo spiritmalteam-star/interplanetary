@@ -767,3 +767,4 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - Server gate `src/lib/server/orb-tier.ts` in /api/mirror-scope and /api/mirror-live/token (a refused call is a 403; the meter refunds 4xx). Founder (Google) has every door. GET /api/orb/profile tells the ring what is open.
 - The ring shows locked scopes dimmed with a lock; touching one opens Profile → Credits on the Membership tab.
 - OFF until `ORB_TIERS=on` is set in Vercel. The mosaic rooms are not gated.
+- Founder, 21:19: HealX and Evolve Med swapped. Cheapest = Aether, HealX, ParticleX; most advanced = Evolve Med, Book, HyperX.
