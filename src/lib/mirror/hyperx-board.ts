@@ -30,7 +30,7 @@ export function toneOf(tag: string | null): Tone | null {
   const t = tag.trim().toLowerCase();
   if (t.startsWith("establish") || t === "supported" || t === "strong") return "established";
   if (t.startsWith("uncertain") || t === "mixed" || t === "contested" || t === "weak") return "uncertain";
-  if (t.startsWith("speculat") || t === "hypothesis" || t === "untested") return "speculative";
+  if (t.startsWith("frontier") || t.startsWith("speculat") || t === "hypothesis" || t === "untested" || t === "open") return "speculative";
   return "other";
 }
 
@@ -63,7 +63,7 @@ export function parseFindings(answer: string): Finding[] {
 }
 
 const TAGGING =
-  "One per line. Begin each line with [Established], [Uncertain] or [Speculative] to say how well it is supported, then the finding.";
+  "One per line. Begin each line with [Established], [Uncertain] or [Frontier] to say how well it is supported, then the finding.";
 
 function carriedBlock(items: CarriedItem[], label: string): string {
   const picked = items.slice(0, 5);

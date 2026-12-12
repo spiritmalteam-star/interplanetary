@@ -26,7 +26,7 @@ const CAPABILITIES: { name: string; body: string }[] = [
   },
   {
     name: "Frontier science as knowledge",
-    body: "New medical research explored as knowledge — clearly separated from personal guidance, with evidence, inference and speculation kept apart.",
+    body: "New medical research explored as knowledge — clearly separated from personal guidance, with evidence, inference and open reflection kept apart.",
   },
 ];
 
@@ -35,7 +35,7 @@ export default function HealXPage() {
     <PublicShell
       eyebrow="A fragment of the Mirror"
       title="HealX"
-      lede="Self-reflection and general well-being, with medical honesty."
+      lede="Self-reflection and gentle well-being, held with the Mirror's care — never medical advice."
     >
       <JsonLd
         data={webPageLd({
@@ -80,7 +80,7 @@ export default function HealXPage() {
         </p>
         <p className="mt-4 text-[15px] leading-relaxed text-foreground/80">
           Frontier medical science is welcome here too — as knowledge. New
-          research is explored with its evidence, inference and speculation
+          research is explored with its evidence, inference and open reflection
           kept visibly apart, and it is never translated into personal
           medical guidance. The line between learning and treatment is the
           foundation of this room, and it never moves.
@@ -113,7 +113,7 @@ export default function HealXPage() {
 
       <aside className="glass-soft mt-12 rounded-2xl border-l-2 border-[color-mix(in_srgb,var(--hairline)_80%,transparent)] px-5 py-5">
         <p className="mono-label text-[10px] uppercase tracking-[0.22em] text-foreground">
-          The medical honesty
+          The Mirror&apos;s care for your body
         </p>
         <p className="mt-2.5 text-[14px] leading-relaxed text-foreground/80">
           HealX is{" "}

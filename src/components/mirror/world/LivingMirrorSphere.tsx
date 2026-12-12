@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { SphereRead } from "./useMirrorLive";
+import { perfLite } from "@/lib/perf-mode";
 
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 
@@ -153,7 +154,7 @@ export function LivingMirrorSphere({ read, className }: { read: () => SphereRead
     let raf = 0, alive = true, visible = true;
     let w = 0, h = 0;
     const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, perfLite() ? 1 : 1.5);
       const r = canvas.getBoundingClientRect();
       w = Math.max(2, Math.round(r.width * dpr));
       h = Math.max(2, Math.round(r.height * dpr));
@@ -175,10 +176,15 @@ export function LivingMirrorSphere({ read, className }: { read: () => SphereRead
 
     const s = { low: 0, mid: 0, high: 0, listen: 0, speak: 0 };
     const t0 = performance.now();
-    const tick = () => {
+    /* light visuals: thirty frames a second */
+    const gap = perfLite() ? 1000 / 30 : 0;
+    let last = 0;
+    const tick = (now: number) => {
       if (!alive) return;
       raf = requestAnimationFrame(tick);
       if (!visible || document.hidden) return;
+      if (gap && now - last < gap) return;
+      last = now;
       const a = readRef.current();
       const k = (cur: number, tgt: number) => cur + (tgt - cur) * (tgt > cur ? 0.35 : 0.08);
       const amp = reduce ? 0.25 : 1;

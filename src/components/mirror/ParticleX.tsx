@@ -724,7 +724,7 @@ function ParticleXChat({ embedded = false }: { embedded?: boolean }) {
               disabled={!canSend}
               aria-label={t("Send to ParticleX")}
               data-testid="px-send"
-              className="focus-glow mb-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-all duration-300 hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-40"
+              className="rc-send focus-glow mb-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-all duration-300 hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Feather className="size-3.5" aria-hidden="true" />
             </button>

@@ -434,7 +434,7 @@ function ExploreRoom() {
         <MeIcon name="question" size={15} />
         <span>
           {t(
-            "Records carry their own honesty — established, hypothesis, speculative — exactly as their sources name them."
+            "Records carry their own nature — established, hypothesis, frontier — exactly as their sources name them."
           )}
         </span>
       </div>

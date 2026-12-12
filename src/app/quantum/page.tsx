@@ -35,7 +35,7 @@ export default function QuantumPage() {
     <PublicShell
       eyebrow="A fragment of the Mirror"
       title="Quantum"
-      lede="Mathematics and physics, quanta by quanta."
+      lede="Mathematics and physics, quanta by quanta — reflected, questioned, revealed."
     >
       <JsonLd
         data={webPageLd({

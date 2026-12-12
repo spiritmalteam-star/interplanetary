@@ -16,7 +16,7 @@ export default function WhatIsTheMirrorEntityPage() {
     <PublicShell
       eyebrow="From the journal"
       title="What Is the Mirror Entity?"
-      lede="The center of ReflectMe — what it does, and what it honestly is not."
+      lede="The center of ReflectMe — what it reflects, and how it holds itself."
     >
       <JsonLd
         data={[
@@ -199,7 +199,7 @@ export default function WhatIsTheMirrorEntityPage() {
         <p className="mt-2 text-[13.5px] leading-relaxed text-foreground/75">
           Published by the ReflectMe editorial desk and reviewed for factual
           accuracy, originality and readability. Scientific content
-          distinguishes evidence, inference and speculation.
+          distinguishes evidence, inference and open reflection.
         </p>
       </aside>
 

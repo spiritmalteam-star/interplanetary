@@ -21,6 +21,7 @@ import {
   useMixPlayer,
   type MixTrack,
 } from "@/lib/mirror/mix-player";
+import { perfLite } from "@/lib/perf-mode";
 
 /* ------------------------------------------------------------------ */
 /*  THE AETHER MIX — one simple way to bring aetheric music into being. */
@@ -84,7 +85,7 @@ function MixLiquid({ accent }: { accent: string }) {
     let H = 0;
     let dpr = 1;
     const resize = () => {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = Math.min(perfLite() ? 1 : 2, window.devicePixelRatio || 1);
       W = canvas.clientWidth;
       H = canvas.clientHeight;
       canvas.width = Math.max(1, Math.round(W * dpr));
@@ -96,10 +97,15 @@ function MixLiquid({ accent }: { accent: string }) {
     ro.observe(canvas);
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     let smooth = { bass: 0, mid: 0, high: 0, all: 0 };
+    let last = 0;
+    const gap = perfLite() ? 66 : 0;
     const start = performance.now();
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
       if (document.hidden || W === 0) return;
+      /* light visuals: about fifteen frames a second, kinder to a phone held for a whole song */
+      if (gap && now - last < gap) return;
+      last = now;
       const t = (now - start) / 1000;
       const lv = readMixLevels();
       const idle = 0.12 + 0.05 * Math.sin(t * 0.9);
@@ -199,7 +205,7 @@ function MixEqualizer({ variant, playing }: { variant: number; playing: boolean 
     let W = 0;
     let H = 0;
     const resize = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(perfLite() ? 1 : 2, window.devicePixelRatio || 1);
       W = canvas.clientWidth;
       H = canvas.clientHeight;
       canvas.width = Math.max(1, Math.round(W * dpr));
@@ -214,10 +220,15 @@ function MixEqualizer({ variant, playing }: { variant: number; playing: boolean 
     const peak = new Array<number>(N).fill(0);
     const hues = EQ_HUES[variant % EQ_HUES.length];
     const color = (i: number, l = 62, a = 1) => `hsla(${hues[0] + ((hues[1] - hues[0]) * i) / N + (i > N / 2 ? (hues[2] - hues[1]) * ((i - N / 2) / (N / 2)) : 0)},95%,${l}%,${a})`;
+    let last = 0;
+    const gap = perfLite() ? 66 : 0;
     const t0 = performance.now();
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
       if (document.hidden || W === 0) return;
+      /* light visuals: about fifteen frames a second, kinder to a phone held for a whole song */
+      if (gap && now - last < gap) return;
+      last = now;
       const t = (now - t0) / 1000;
       const sp = playing ? readMixSpectrum(N) : sm.map((_, i) => 0.06 + 0.04 * Math.sin(t * 1.4 + i * 0.5));
       for (let i = 0; i < N; i++) {

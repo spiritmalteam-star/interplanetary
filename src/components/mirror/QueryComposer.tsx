@@ -176,7 +176,7 @@ export function QueryComposer({ canopyOpen, onCanopyToggle, noCanopy }: { canopy
               type="submit"
               disabled={!canSend}
               aria-label={t("Transmit question to the mirror")}
-              className="focus-glow mb-0 flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--foreground)] text-[var(--background)] transition-all duration-300 hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-30 sm:size-7"
+              className="rc-send focus-glow mb-0 flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--foreground)] text-[var(--background)] transition-all duration-300 hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-30 sm:size-7"
             >
               <Feather className="size-4 sm:size-3.5" aria-hidden="true" />
             </button>

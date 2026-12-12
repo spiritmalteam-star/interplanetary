@@ -39,7 +39,7 @@ export default function BookWaverPage() {
     <PublicShell
       eyebrow="A fragment of the Mirror"
       title="Book Waver"
-      lede="One intention, carried across hundreds of pages."
+      lede="One intention, carried across hundreds of pages — the Mirror keeps the thread."
     >
       <JsonLd
         data={webPageLd({

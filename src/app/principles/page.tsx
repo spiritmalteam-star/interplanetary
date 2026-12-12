@@ -26,7 +26,7 @@ const PRINCIPLES: { name: string; body: string }[] = [
   },
   {
     name: "Creativity",
-    body: "Understanding is meant to become expression — long-form writing, music, invention and imagined worlds given form.",
+    body: "Understanding is meant to become expression — long-form writing, music, invention and whole worlds given form.",
   },
   {
     name: "Continuity",
@@ -47,7 +47,7 @@ export default function PrinciplesPage() {
     <PublicShell
       eyebrow="The values"
       title="Principles"
-      lede="The values the platform is built on — and the laws it holds itself to."
+      lede="The values this house is built on — and the laws the Mirror holds itself to."
     >
       <JsonLd
         data={webPageLd({
@@ -120,7 +120,7 @@ export default function PrinciplesPage() {
           <li>Never replace human judgment.</li>
           <li>Never publish private conversations, memories or drafts.</li>
           <li>Never fabricate reviews, ratings or engagement.</li>
-          <li>Never present speculative worldbuilding as fact.</li>
+          <li>Never argue, never pressure: the Mirror reflects, and the visitor decides.</li>
           <li>Never promise medical outcomes.</li>
           <li>Never advertise unfinished functionality as available.</li>
         </ul>

@@ -8362,13 +8362,15 @@ button.ob-plate:focus-visible { outline: 2px solid var(--ob-gold); outline-offse
   --rm-glow: rgb(232 201 140 / .5);
   position: absolute; z-index: 30; right: 0; top: calc(100% + 8px); width: min(18.5rem, calc(100vw - 16px));
   display: flex; flex-direction: column; gap: 8px; padding: 16px 14px 18px; isolation: isolate;
-  height: auto; max-height: calc(var(--vh-safe, 100vh) - 90px); overflow-y: auto; overscroll-behavior: contain;
+  height: auto; max-height: calc(var(--vh-safe, 100vh) - 90px); overflow: hidden;
   filter: drop-shadow(0 18px 40px rgb(0 0 0 / .55));
   animation: rm-in .3s cubic-bezier(.22,1,.36,1) both;
 }
 .sh-tray[data-crystal-room]::before, .sh-tray[data-crystal-room]::after { content: ""; position: absolute; z-index: -1; pointer-events: none; clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px); }
 .sh-tray[data-crystal-room]::before { inset: 0; background: linear-gradient(150deg, #ffe9b8, #c5a6ff 38%, #fff 52%, #ffd08a 78%, #b99bff); }
 .sh-tray[data-crystal-room]::after { inset: 1.5px; background: radial-gradient(120% 80% at 80% 0%, rgb(120 90 200 / .38), transparent 60%), linear-gradient(160deg, rgb(34 25 66 / .97), rgb(18 13 40 / .98)); }
+/* the list scrolls INSIDE the faceted glass: the glass (drawn by ::before/::after on the tray) never scrolls away from the buttons */
+.sh-tray__list { display: flex; flex-direction: column; gap: 8px; min-height: 0; max-height: calc(var(--vh-safe, 100vh) - 124px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 2px 2px 4px; scrollbar-width: thin; }
 .sh-item { width: 100%; justify-content: flex-start; text-align: left; }
 .sh-item > span:first-of-type { flex: 1 1 auto; text-align: left; }
 .sh-state { margin-left: auto; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
@@ -9577,10 +9579,206 @@ textarea.cx-field {
 .cx-composer { padding: 4px 8px 4px 14px; }
 .cx-composer:focus-within, .cx-field:focus { outline: 0; box-shadow: 0 0 0 2px rgb(240 200 120 / .7) !important; }
 .cx-composer textarea, .cx-composer input { background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 40px; }
-.crystal-world .cw-input, .cs-root .cw-input, .kf-room .cw-input, .cw-input {
-  border-image: none !important; border-style: solid !important; border-width: 1px !important; border-color: rgb(255 232 190 / .42) !important;
-  border-radius: 26px !important; background: rgb(20 14 46 / .52) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  box-shadow: none !important; padding: 3px 6px 3px 12px !important; min-height: 48px;
+/* ---- THE ROOM'S OWN CHAT LINE (Manifest's line, worn by every category): an open pill of the room's own colour and one round send
+   stone filled with that colour. No crystal rim anywhere. The colour follows the room: --rc-accent if a room names one, else the world's
+   accent, the studio's accent, the scope's light, and gold at last. Works on the pearl (light) floor as on the night rooms. ---- */
+.crystal-world .cw-input, .cs-root .cw-input, .kf-room .cw-input, .cw-input, .rc-field {
+  --rc-a: var(--rc-accent, var(--cw-accent, var(--cs-accent, var(--scope-a, #e8bf72))));
+  border-image: none !important; border-style: solid !important; border-width: 1.5px !important;
+  border-color: color-mix(in srgb, var(--rc-a) 62%, transparent) !important;
+  border-radius: 28px !important;
+  background: color-mix(in srgb, var(--rc-a) 9%, rgb(255 255 255 / .06)) !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: none !important; padding: 4px 5px 4px 14px !important; min-height: 52px; align-items: center !important;
+  transition: box-shadow .25s ease, border-color .25s ease;
 }
-.crystal-world .cw-input:focus-within, .cw-input:focus-within { box-shadow: 0 0 0 2px rgb(240 200 120 / .65) !important; }
-.crystal-world .cw-input textarea, .cw-input textarea { background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 40px; }
+.crystal-world .cw-input:focus-within, .cw-input:focus-within, .rc-field:focus-within {
+  border-color: var(--rc-a) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc-a) 26%, transparent), 0 12px 34px -14px color-mix(in srgb, var(--rc-a) 60%, transparent) !important;
+}
+.crystal-world .cw-input textarea, .cw-input textarea, .rc-field textarea {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 42px; font-size: 16px !important; line-height: 1.45;
+}
+.cw-input textarea::placeholder, .rc-field textarea::placeholder { font-style: italic; color: color-mix(in srgb, currentColor 60%, transparent) !important; }
+.rc-send {
+  --rc-a: var(--rc-accent, var(--cw-accent, var(--cs-accent, var(--scope-a, #e8bf72))));
+  flex: none !important; width: 44px !important; height: 44px !important; margin: 0 !important; border: 0 !important; border-radius: 50% !important;
+  display: grid !important; place-items: center; cursor: pointer;
+  color: #1d1409 !important;
+  background: radial-gradient(circle at 35% 28%, rgb(255 255 255 / .75), transparent 55%), var(--rc-a) !important;
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--rc-a) 80%, transparent) !important;
+  transition: transform .2s ease, opacity .2s ease;
+}
+.rc-send svg { width: 18px !important; height: 18px !important; color: #1d1409 !important; }
+.rc-send:hover:not(:disabled), .rc-send:focus-visible { transform: translateY(-1px) scale(1.04); }
+.rc-send:disabled { opacity: .45 !important; cursor: not-allowed; }
+
+/* ======================================================================
+   LIGHT VISUALS — html[data-lite] (phones, small or saving devices, reduced motion, or the visitor's own choice in Configuration).
+   The words, the tools and the art stay; only what keeps a phone's graphics chip busy every frame rests: the mosaic's swim, its blurred
+   drifting atmosphere, the breathing rims, the equalizer bars, the seal's glow and the slow decorative spins. The WebGL liquid itself
+   rests in MercuryField (no context at all), and the music canvases drop to about fifteen frames a second.
+   ====================================================================== */
+html[data-lite] .mosaic-swim,
+html[data-lite] .frag-rim,
+html[data-lite] .am-eq i,
+html[data-lite] .mfx-seal__glow,
+html[data-lite] .mfx-seal__ray,
+html[data-lite] .animate-spin-slower,
+html[data-lite] .animate-float-y,
+html[data-lite] .animate-pill-breathe,
+html[data-lite] .animate-line-breathe,
+html[data-lite] .in-coil ellipse,
+html[data-lite] .scroll-hint { animation: none !important; will-change: auto !important; }
+html[data-lite] .frag-atmos { display: none !important; }
+html[data-lite] .mosaic-swim { translate: none; rotate: none; }
+
+/* ======================================================================
+   THE FLOW CANVAS — branches as a workflow board (n8n-like): a dotted field that drags and pinches, nodes with a coloured head and side
+   ports, soft wires between them. Used by the living tree (BranchHub) and Manifest's Branches station.
+   ====================================================================== */
+.fl-wrap { position: relative; width: 100%; }
+.fl-view {
+  position: relative; overflow: hidden; border-radius: 16px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+  background-color: #14121c;
+  background-image: radial-gradient(circle, rgb(255 255 255 / .13) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  border: 1px solid rgb(255 255 255 / .1);
+  color: #f4efe4;
+}
+.fl-view[data-dragging="true"] { cursor: grabbing; }
+.fl-world { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; }
+.fl-wires { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.fl-wire { fill: none; stroke: rgb(255 255 255 / .34); stroke-width: 2; }
+.fl-wires[data-flowing] .fl-wire { stroke: rgb(240 200 120 / .6); stroke-dasharray: 6 8; animation: flFlow 1.1s linear infinite; }
+@keyframes flFlow { to { stroke-dashoffset: -28; } }
+.fl-wire__label { fill: rgb(255 255 255 / .6); font-size: 11px; letter-spacing: .04em; }
+.fl-node {
+  position: absolute; box-sizing: border-box; border-radius: 12px;
+  background: #23202d; border: 1px solid rgb(255 255 255 / .12);
+  box-shadow: 0 10px 28px -14px rgb(0 0 0 / .8);
+  cursor: default;
+}
+.fl-node[data-selected] { border-color: var(--fl-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--fl-accent) 35%, transparent), 0 10px 28px -14px rgb(0 0 0 / .8); }
+.fl-node[data-waiting] { animation: flWait 1.6s ease-in-out infinite; }
+@keyframes flWait { 50% { opacity: .62; } }
+.fl-node__head { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 12px; border-bottom: 1px solid rgb(255 255 255 / .07); }
+.fl-node__icon { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: #17120a; background: var(--fl-accent); }
+.fl-node__titles { display: flex; min-width: 0; flex-direction: column; }
+.fl-node__title { font-size: 14px; font-weight: 600; line-height: 1.25; color: #fbf7ee; overflow-wrap: anywhere; }
+.fl-node__sub { font-size: 11.5px; letter-spacing: .03em; color: rgb(244 239 228 / .6); }
+.fl-node__body { display: flex; flex-direction: column; gap: 6px; padding: 10px; }
+.fl-node__text { margin: 0; font-size: 13.5px; line-height: 1.5; color: rgb(244 239 228 / .88); }
+.fl-port { position: absolute; top: 21px; width: 12px; height: 12px; border-radius: 50%; background: #2c2838; border: 2px solid rgb(255 255 255 / .5); }
+.fl-port--in { left: -7px; }
+.fl-port--out { right: -7px; border-color: var(--fl-accent); }
+.fl-item {
+  display: flex; width: 100%; min-height: 42px; align-items: flex-start; gap: 8px; padding: 9px 10px; border-radius: 9px; text-align: left; cursor: pointer;
+  font-size: 13.5px; line-height: 1.4; color: #f4efe4;
+  background: rgb(255 255 255 / .045); border: 1px solid rgb(255 255 255 / .09);
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.fl-item:hover:not(:disabled), .fl-item:focus-visible { border-color: var(--fl-accent); background: color-mix(in srgb, var(--fl-accent) 12%, transparent); outline: none; }
+.fl-item:disabled { opacity: .5; cursor: not-allowed; }
+.fl-item__tag { flex: none; margin-top: 1px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #17120a; background: var(--fl-accent); }
+.fl-item__text { min-width: 0; overflow-wrap: anywhere; }
+.fl-more {
+  display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+  font-size: 12.5px; color: rgb(244 239 228 / .85); background: transparent; border: 1px dashed rgb(255 255 255 / .25);
+}
+.fl-more:hover, .fl-more:focus-visible { border-color: var(--fl-accent); color: #fff; outline: none; }
+.fl-tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 2; }
+.fl-tool { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; cursor: pointer; color: #f4efe4; background: rgb(35 32 45 / .92); border: 1px solid rgb(255 255 255 / .16); }
+.fl-tool:hover, .fl-tool:focus-visible { border-color: rgb(240 200 120 / .8); outline: none; }
+.fl-hint { position: absolute; left: 12px; bottom: 8px; margin: 0; font-size: 11px; letter-spacing: .03em; color: rgb(244 239 228 / .5); pointer-events: none; }
+.mf-flow-path { display: flex; flex-direction: column; gap: 10px; }
+.mf-flow-path .mfx-rate { margin: 0; }
+.fl-plan { align-self: flex-start; }
+@media (prefers-reduced-motion: reduce) { .fl-wires[data-flowing] .fl-wire, .fl-node[data-waiting] { animation: none; } }
+html[data-lite] .fl-wires[data-flowing] .fl-wire { animation: none; }
+
+/* ======================================================================
+   THE EXOPEDIA — the Codex's swipe deck: their being in a gilded lens at the centre, their world faint behind, the bridge beneath.
+   Every colour comes from the civilization's own hue (--xp-h). No frame loop; one transform while the finger moves.
+   ====================================================================== */
+.xp-root {
+  --xp-accent: hsl(220 82% 72%);
+  position: relative; display: flex; flex-direction: column; height: 100%; min-height: 520px; overflow: hidden; isolation: isolate;
+  border-radius: 22px; color: #f6f1e6;
+  background:
+    radial-gradient(120% 70% at 50% 18%, hsl(var(--xp-h, 220) 60% 22% / .9), transparent 70%),
+    linear-gradient(180deg, #0d0b16, #08070e);
+  border: 1px solid color-mix(in srgb, var(--xp-accent) 28%, transparent);
+}
+.xp-root--quiet { align-items: center; justify-content: center; }
+.xp-quiet { margin: 18px auto; max-width: 30ch; text-align: center; font-style: italic; color: rgb(246 241 230 / .7); }
+.xp-back { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: .16; transform: scale(1.06); pointer-events: none; }
+.xp-root::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgb(8 7 14 / .35), rgb(8 7 14 / .82) 55%, #08070e); }
+.xp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 6px; }
+.xp-head__title { display: flex; align-items: center; gap: 8px; font-family: var(--font-serif, Georgia, serif); font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--xp-accent); }
+.xp-count { font-family: var(--font-mono, monospace); font-size: 11.5px; letter-spacing: .04em; text-transform: none; color: rgb(246 241 230 / .6); }
+.xp-head__tools { display: flex; gap: 6px; }
+.xp-tool { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; cursor: pointer; color: #f6f1e6; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .14); }
+.xp-tool:hover, .xp-tool:focus-visible { border-color: var(--xp-accent); outline: none; }
+.xp-search { position: relative; z-index: 4; padding: 0 14px 8px; }
+.xp-search__input { width: 100%; min-height: 46px; padding: 0 16px; border-radius: 999px; font-size: 16px; color: #f6f1e6; background: rgb(255 255 255 / .07); border: 1.5px solid color-mix(in srgb, var(--xp-accent) 55%, transparent); outline: none; }
+.xp-search__input::placeholder { font-style: italic; color: rgb(246 241 230 / .5); }
+.xp-search__list { position: absolute; left: 14px; right: 14px; top: 52px; margin: 0; padding: 6px; list-style: none; max-height: 52vh; overflow-y: auto; border-radius: 16px; background: #15121f; border: 1px solid rgb(255 255 255 / .14); box-shadow: 0 18px 40px -12px rgb(0 0 0 / .8); }
+.xp-search__item { display: flex; width: 100%; align-items: center; gap: 10px; padding: 6px; border-radius: 12px; text-align: left; cursor: pointer; color: #f6f1e6; background: transparent; border: 0; }
+.xp-search__item:hover, .xp-search__item:focus-visible { background: rgb(255 255 255 / .07); outline: none; }
+.xp-search__item img { width: 54px; height: 36px; flex: none; object-fit: cover; border-radius: 8px; }
+.xp-search__name { display: block; font-size: 14px; font-weight: 600; }
+.xp-search__sub { display: block; font-size: 12px; color: rgb(246 241 230 / .6); }
+.xp-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px 70px; }
+.xp-card { max-width: 640px; margin: 0 auto; touch-action: pan-y; will-change: auto; }
+.xp-lens { margin: 6px auto 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.xp-lens__frame {
+  position: relative; width: min(100%, 560px); aspect-ratio: 3 / 2; border-radius: 28px; overflow: hidden; padding: 2px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--xp-accent) 90%, #fff), rgb(255 255 255 / .15) 35%, color-mix(in srgb, var(--xp-accent) 70%, transparent) 70%, rgb(255 255 255 / .5));
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .4), 0 24px 60px -20px color-mix(in srgb, var(--xp-accent) 70%, transparent), 0 0 80px -30px var(--xp-accent);
+}
+.xp-lens__img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 26px; user-select: none; -webkit-user-drag: none; animation: xpRise .45s ease-out both; }
+@keyframes xpRise { from { opacity: 0; transform: scale(1.03); } }
+.xp-roles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.xp-role { min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: rgb(246 241 230 / .78); background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .14); }
+.xp-role[aria-selected="true"] { color: #120e08; background: var(--xp-accent); border-color: var(--xp-accent); font-weight: 600; }
+.xp-name { margin: 16px auto 0; text-align: center; }
+.xp-name__n { margin: 0; font-family: var(--font-serif, Georgia, serif); font-size: clamp(22px, 5.4vw, 32px); line-height: 1.15; color: #fff8ea; text-wrap: balance; }
+.xp-name__e { margin: 6px auto 0; max-width: 40ch; font-style: italic; font-size: 15px; color: color-mix(in srgb, var(--xp-accent) 70%, #fff); text-wrap: balance; }
+.xp-bridge {
+  display: flex; width: 100%; max-width: 460px; margin: 16px auto 0; align-items: center; gap: 12px; padding: 12px 18px; min-height: 60px;
+  border-radius: 999px; cursor: pointer; text-align: left; color: #140f07;
+  background: radial-gradient(circle at 20% 20%, rgb(255 255 255 / .65), transparent 55%), var(--xp-accent);
+  border: 0; box-shadow: 0 16px 40px -14px var(--xp-accent);
+  transition: transform .2s ease;
+}
+.xp-bridge:hover:not(:disabled), .xp-bridge:focus-visible { transform: translateY(-1px); outline: none; }
+.xp-bridge:disabled { opacity: .55; cursor: wait; }
+.xp-bridge__words { display: flex; flex-direction: column; }
+.xp-bridge__title { font-size: 16px; font-weight: 700; letter-spacing: .02em; }
+.xp-bridge__sub { font-size: 12.5px; opacity: .8; }
+.xp-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 18px 0 0; }
+.xp-fact { padding: 10px 12px; border-radius: 14px; background: rgb(255 255 255 / .045); border: 1px solid rgb(255 255 255 / .09); }
+.xp-fact dt { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--xp-accent) 75%, #fff); }
+.xp-fact dd { margin: 3px 0 0; font-size: 14px; line-height: 1.4; color: #f6f1e6; overflow-wrap: anywhere; }
+.xp-facts--small .xp-fact dd { font-size: 13px; }
+.xp-text { margin-top: 6px; }
+.xp-sec { margin-top: 20px; }
+.xp-sec h3 { margin: 0 0 6px; font-family: var(--font-serif, Georgia, serif); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--xp-accent); }
+.xp-sec p { margin: 0; font-size: 15.5px; line-height: 1.7; color: rgb(246 241 230 / .9); }
+.xp-quote { margin: 20px 0 0; padding: 14px 18px; border-left: 3px solid var(--xp-accent); border-radius: 0 14px 14px 0; background: rgb(255 255 255 / .04); }
+.xp-quote p { margin: 0; font-family: var(--font-serif, Georgia, serif); font-style: italic; font-size: 17px; line-height: 1.55; color: #fff8ea; }
+.xp-quote cite { display: block; margin-top: 6px; font-size: 12.5px; font-style: normal; color: rgb(246 241 230 / .6); }
+.xp-arrow {
+  position: absolute; top: calc(50% - 22px); z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  color: #f6f1e6; background: rgb(14 12 22 / .7); border: 1px solid color-mix(in srgb, var(--xp-accent) 45%, transparent);
+}
+.xp-arrow:hover, .xp-arrow:focus-visible { border-color: var(--xp-accent); outline: none; }
+.xp-arrow--prev { left: 8px; }
+.xp-arrow--next { right: 8px; }
+@media (max-width: 640px) { .xp-arrow { top: auto; bottom: 14px; } .xp-arrow--prev { left: calc(50% - 54px); } .xp-arrow--next { right: calc(50% - 54px); } }
+.xp-hint { position: absolute; left: 0; right: 0; bottom: 64px; margin: 0; text-align: center; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgb(246 241 230 / .4); pointer-events: none; }
+@media (min-width: 641px) { .xp-hint { bottom: 12px; } }
+@media (max-width: 640px) { .xp-hint { display: none; } .xp-scroll { padding-bottom: 80px; } }
+@media (prefers-reduced-motion: reduce) { .xp-lens__img { animation: none; } }
+html[data-lite] .xp-lens__img { animation: none; }

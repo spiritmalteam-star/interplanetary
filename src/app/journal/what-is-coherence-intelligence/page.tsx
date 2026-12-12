@@ -170,7 +170,7 @@ export default function WhatIsCoherenceIntelligencePage() {
             reason a long book can stay one book. And in an investigation,
             the difference is the evidence. HyperX keeps the state of an
             inquiry — what has been established, what remains hypothesis,
-            what is acknowledged speculation — so an exploration that paused
+            what is still an open reflection — so an exploration that paused
             for weeks resumes with its reasoning intact rather than its
             memory wiped.
           </p>
@@ -213,7 +213,7 @@ export default function WhatIsCoherenceIntelligencePage() {
         <p className="mt-2 text-[13.5px] leading-relaxed text-foreground/75">
           Published by the ReflectMe editorial desk and reviewed for factual
           accuracy, originality and readability. Scientific content
-          distinguishes evidence, inference and speculation.
+          distinguishes evidence, inference and open reflection.
         </p>
       </aside>
 

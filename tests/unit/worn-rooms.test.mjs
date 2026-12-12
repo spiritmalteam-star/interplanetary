@@ -24,6 +24,7 @@ test("the reconnected engines and System are doors of the workspace registry", (
 
 test("a tab piece that IS the opened room keeps its frame, kitted or not", () => {
   const src = readFileSync(new URL("../../src/components/mirror/UrlRooms.tsx", import.meta.url), "utf8");
-  assert.match(src, /cur\.entrance\.key === tab\) return;/);
-  assert.doesNotMatch(src, /cur\.entrance\.key === tab && wornKit\(cur\.id\)\) return;/);
+  /* the room is matched through its host (the Codex register lives inside the Interplanetary crystal, #110) */
+  assert.match(src, /cur\.entrance\.key === (tab|host)\) return;/);
+  assert.doesNotMatch(src, /cur\.entrance\.key === (tab|host) && wornKit\(cur\.id\)\) return;/);
 });

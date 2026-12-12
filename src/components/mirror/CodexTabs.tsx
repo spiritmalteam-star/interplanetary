@@ -23,10 +23,12 @@ import { cn } from "@/lib/utils";
 /* ------------------------------------------------------------------ */
 
 export const CODEX_TABS: {
-  kind: "civilization" | "interdim" | "hyperspace" | "archive";
+  kind: "exopedia" | "civilization" | "interdim" | "hyperspace" | "archive";
   label: string;
-  count: number;
+  count?: number;
 }[] = [
+  /* THE EXOPEDIA — the swipe deck of illustrated profiles, first among the wings */
+  { kind: "exopedia", label: "Exopedia" },
   { kind: "civilization", label: "Civilisations", count: archiveTotals.civilizations },
   { kind: "hyperspace", label: "Hyperspace", count: archiveTotals.innerearth },
   /* THE INTERDIMENSIONAL INSIDE THE CODEX — the visitor named it home:
@@ -43,6 +45,7 @@ const TAB_POSTURE = [
   "sm:rotate-[0.6deg] sm:-translate-y-[2px] sm:translate-x-[2px]",
   "sm:-rotate-[0.4deg] sm:translate-y-[2px]",
   "sm:rotate-[1deg] sm:-translate-y-[1px] sm:translate-x-[1px]",
+  "sm:-rotate-[0.6deg] sm:translate-y-[1px]",
 ] as const;
 
 export function CodexTabs({
@@ -93,9 +96,11 @@ export function CodexTabs({
               )}
             />
             <span className="mono-label truncate tracking-[0.05em]">{t(tab.label)}</span>
-            <span className="mono-label shrink-0 tabular-nums text-[8.5px] text-muted-foreground/70">
-              {tab.count}
-            </span>
+            {tab.count != null && (
+              <span className="mono-label shrink-0 tabular-nums text-[8.5px] text-muted-foreground/70">
+                {tab.count}
+              </span>
+            )}
           </button>
         );
       })}

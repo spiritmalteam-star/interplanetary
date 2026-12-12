@@ -38,7 +38,7 @@ export type Binding =
     };
 
 const STANDARD =
-  "One per line. Begin each line with [Established], [Interpretation] or [Speculative] to say how well it is supported, then the finding.";
+  "One per line. Begin each line with [Established], [Interpretation] or [Frontier] to say how well it is supported, then the finding.";
 
 function carriedBlock(items: Carry[], label: string): string {
   const picked = items.slice(0, 5);

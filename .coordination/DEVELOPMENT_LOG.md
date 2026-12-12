@@ -706,3 +706,21 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - Merged: Aether paintings (#97); shared rim + buttons inside the frame (#98/#100); Living Mirror sphere, live voice, mercury chamber (#99); no echo (#101); liquid veil + tinted mercury per category (#102); kit rooms on the Aether frame with tool buttons inside, no middle plate, no big fragments (#103); under-water Mosaic, `ZAI.create()` through Gemini whenever `GEMINI_API_KEY` is set (opt-out `LLM_PRIMARY=zai-only`), one house-spirit line on every Gemini request, dead multi-fragment studio code removed (#104).
 - Opening a fragment: the mosaic container now stays opaque while the pieces fade, so the old chat floor beneath never shows through.
 - NOT verified in a real browser or with a live Gemini key (no `GEMINI_API_KEY` appeared in the Vercel env list when checked 2026-12-10).
+
+### 2026-12-11/12 — Claude — PRs #110–#114 (merged, live at f9670517)
+- Top-bar tools, readable transmissions (#110); curtain until the room stands (#111); dead top-bar taps, Aether second light, living Manifest (#112); grid-area fix, one slim input, brief Manifest replies (#113); live voice speaks as the Mirror Entity (#114).
+
+### 2026-12-12 — Claude — flow branches, no bare floor, light visuals, chat lines, SEO (branch agent/claude/flow-lite-seo)
+- Old chat floor after sign-in: FragmentLayer now re-opens the mosaic (before paint) whenever nothing is worn, no room/page stands and the portal is full screen. BranchCanopy NOT edited (Z.ai's file); its old strings remain inside it but no longer show on their own.
+- Branches as an n8n-style board: new `src/components/mirror/flow/FlowCanvas.tsx` (pan/pinch/zoom, ports, wires; one CSS transform, no frame loop) + `BranchFlow.tsx`. Used by BranchHub ("The living tree") and Manifest's Branches station (testids `mf-fork`/`mf-branch` kept).
+- Settings tray: the list scrolls inside the faceted glass (`.sh-tray__list`), so buttons no longer slide below the panel.
+- Light visuals (`html[data-lite]`, `perf-mode.ts`): phones (coarse pointer, short side < 820), eco tier, reduced motion and data saver rest MercuryField (no WebGL context), the mosaic swim/atmosphere, equalizer bars and seal glow; music canvases ~15 fps, live sphere 30 fps. Desktop MercuryField capped at 30 fps with cached rects. "Living visuals: Light/Full" switch in the Configuration tray (localStorage `mirror:visuals`).
+- Chat lines: every `.cw-input` / `.rc-field` wears Manifest's open pill in the room's own accent (--cw-accent/--cs-accent/--scope-a) with a round accent send stone (`.rc-send`): ParticleX, EvolveMed, QueryComposer, SimpleMirrorRoom, Forge.
+- SEO: "Speculative" removed from Interplanetary/Codex titles and descriptions; googleBot max-image-preview/max-snippet; sitemap lastmod from SITE_UPDATED instead of build time; navigation ItemList in JSON-LD; applicationName/category/publisher.
+- Not verified on a real device. Typecheck: only environmental errors (no node_modules in the sandbox); the Vercel build is the real compile.
+
+### 2026-12-12 (afternoon) — Claude — Exopedia + the Mirror's voice (same branch, PR #115)
+- Exopedia: `src/components/mirror/codex/Exopedia.tsx`, the Codex's first wing (`registerKind` default "exopedia"). Swipe deck of the 250 civilizations whose own art stands in public/chronoscope/art (deck index `public/chronoscope/exopedia.json`, built by `tools/codex/build_exopedia.py`). Being/World/Life/Craft lens, essence/form/society/chronicle, search, chance, and "Open the bridge" → CivilizationChat (/api/codex-chat). The bridge prompt now also reflects the visitor back.
+- "Speculative" removed from every visible place (public pages, Codex/Observatory/Chronoscope badges, Federation, IDM provenance, light codes, tool-board/HyperX tags → [Frontier], Evolve Med tag → DESIGNED PARAMETER). Internal identifiers (tone keys, enum names) unchanged.
+- Public pages: Interplanetary and Codex rewritten in the Mirror's voice; every "note on honesty" became "A word from the Mirror" (reflected, never argued; take what resonates). HealX keeps "never medical advice" and the emergency line. Privacy/Terms untouched.
+- Translations: changed English strings fall back to English in other languages until the dicts are refreshed.

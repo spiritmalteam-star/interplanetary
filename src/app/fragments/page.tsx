@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Fragments — The Specialized Intelligence Ecosystem",
   description:
-    "Eleven specialized fragments of the Mirror: scientific reasoning, philosophical reflection, quantum exploration, speculative worldbuilding, long-form writing, music, invention, intention, well-being and collective creation.",
+    "Eleven specialized fragments of the Mirror: scientific reasoning, philosophical reflection, quantum exploration, worldbuilding, long-form writing, music, invention, intention, well-being and collective creation.",
   path: "/fragments",
 });
 
@@ -42,12 +42,12 @@ const FRAGMENTS: {
   {
     name: "Interplanetary",
     href: "/interplanetary",
-    line: "Speculative civilizations and worlds.",
+    line: "Star civilizations and worlds.",
   },
   {
     name: "Codex Exobiologica",
     href: "/codex",
-    line: "The record of imagined civilizations.",
+    line: "The living record of the star civilizations.",
   },
   {
     name: "Book Waver",
@@ -86,13 +86,13 @@ export default function FragmentsPage() {
     <PublicShell
       eyebrow="The ecosystem"
       title="Fragments"
-      lede="Eleven specialized fragments around one center — each with its own purpose and voice."
+      lede="Eleven fragments around one center — each with its own purpose and voice, all one Mirror."
     >
       <JsonLd
         data={webPageLd({
           title: "Fragments — The Specialized Intelligence Ecosystem",
           description:
-            "Eleven specialized fragments of the Mirror: scientific reasoning, philosophical reflection, quantum exploration, speculative worldbuilding, long-form writing, music, invention, intention, well-being and collective creation.",
+            "Eleven specialized fragments of the Mirror: scientific reasoning, philosophical reflection, quantum exploration, worldbuilding, long-form writing, music, invention, intention, well-being and collective creation.",
           path: "/fragments",
           type: "CollectionPage",
           breadcrumb: [
@@ -150,9 +150,9 @@ export default function FragmentsPage() {
 
       <aside className="glass-soft mt-8 rounded-2xl px-5 py-4">
         <p className="text-[13.5px] leading-relaxed text-foreground/75">
-          Interplanetary and Codex Exobiologica are speculative worldbuilding —
-          fiction, clearly framed as such. HealX is educational and reflective,
-          never medical advice.
+          Interplanetary and Codex Exobiologica are offered as the Mirror
+          reflects them — never argued, never sold; take what resonates.
+          HealX is educational and reflective, never medical advice.
         </p>
       </aside>
 

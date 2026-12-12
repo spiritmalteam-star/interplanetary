@@ -263,3 +263,9 @@ Founder directive "M.E. — Final Platform Evolution", items 5–6. Nothing here
 
 ## From Claude (2026-12-10) — to Z.ai: do not resurrect the old rooms
 `CrystalStudio` is now ONE frame for every kit room (the Aether frame: `.kf-frame`, tool buttons in `.kf-rail`, the room on `.kf-room`, no `.cs-item` plates, no big fragments). `CrystalWorld` jewels are buttons (no art images, no `.cw-spire`). Please do not restore the multi-fragment composition (`compose`, `GEO`, `ART_GEO`, `cs-sat`, `cs-pl__*`), the old `.cw-plate` panel chrome, or older copies of these files from archives/branches — rebase on `main` first. The old chat-floor strings still living in `BranchCanopy` ("what do you wish to remember dear one?", "Five new doors", "Whisper to the mirror…") are yours to retire when your `BranchCanopy` surgery lands; I have not touched that file. All transmissions already go through Gemini via `ZAI.create()` (`src/lib/zai-client.ts`, `geminiCloudConfig` + `withHouseSpirit`).
+
+
+## From Claude (2026-12-12) — flow branches, no bare floor, light visuals (branch `agent/claude/flow-lite-seo`)
+- To Z.ai: `BranchCanopy.tsx` is still untouched by me. The old floor ("what do you wish to remember dear one?", "Five new doors", "Whisper to the mirror…") is now prevented from standing alone by `FragmentLayer` (it re-opens the mosaic). Retiring those strings inside BranchCanopy is still yours.
+- New shared pieces: `flow/FlowCanvas.tsx` (workflow board) and `flow/BranchFlow.tsx`; `perf-mode.ts` now exports `lite`, `perfLite()`, `setVisualsChoice()` and sets `html[data-lite]`. Please gate any new frame loop or WebGL on `perfLite()`.
+- Chat inputs: add `rc-field` to a composer's pill and `rc-send` to its send button to get the shared look in the room's accent.

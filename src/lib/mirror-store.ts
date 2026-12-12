@@ -271,7 +271,8 @@ export const LANDING_SCOPES: LandingScopeKey[] = [
 /** The standing field of the threshold — THE MIRROR, always. */
 export const LANDING_DEFAULT_SCOPE: LandingScopeKey = "mirror";
 
-export type RegisterKind = DossierKind | "archive" | "hyperspace";
+/** "exopedia" — the swipe deck of illustrated profiles, the Codex's first wing */
+export type RegisterKind = DossierKind | "archive" | "hyperspace" | "exopedia";
 
 /** The codex remembers which profile the visitor last opened —
     kept on the device, so the register marks it red on return. */
@@ -1899,7 +1900,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
   remedy: null,
   remedyError: null,
 
-  registerKind: "civilization",
+  registerKind: "exopedia",
   codexLastViewed: loadCodexLast(),
 
   labStage: "compose",

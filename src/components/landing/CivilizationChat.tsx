@@ -19,6 +19,7 @@ interface Msg {
 
 const STARTERS = [
   "What do you hold most sacred?",
+  "What of yourselves do you see in me?",
   "What would you ask of us?",
   "How do you meet a stranger?",
 ];
