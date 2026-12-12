@@ -107,7 +107,8 @@ function StatCell({ k, v, warn }: { k: string; v: string | number; warn?: boolea
   );
 }
 
-export function AdminConsole() {
+/** part "economy" shows only the economy, members, prices and ledger (the founder panels live in their own tabs of the profile) */
+export function AdminConsole({ part = "all" }: { part?: "all" | "economy" } = {}) {
   const t = useT();
   const refreshWallet = useMirror((s) => s.refreshWallet);
   const [data, setData] = useState<EconomyData | null>(null);
@@ -232,10 +233,14 @@ export function AdminConsole() {
 
   return (
     <div className="space-y-4" data-testid="admin-console">
-      <FounderOverview />
-      <FounderPaypal />
-      <FounderReconciliation />
-      <FounderPerformance />
+      {part === "all" && (
+        <>
+          <FounderOverview />
+          <FounderPaypal />
+          <FounderReconciliation />
+          <FounderPerformance />
+        </>
+      )}
       {flash && (
         <p role="status" className="rounded-lg border hairline bg-[var(--glass-bg-soft)] px-3 py-2 text-[12.5px] text-muted-foreground">
           {flash}
@@ -456,12 +461,14 @@ export function AdminConsole() {
       </section>
 
       {/* ---------- the ledger's thirty days ---------- */}
-      <section>
-        <p className="mono-label mb-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-          {t("The ledger's thirty days")}
-        </p>
-        <EconomyCharts />
-      </section>
+      {part === "all" && (
+        <section>
+          <p className="mono-label mb-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            {t("The ledger's thirty days")}
+          </p>
+          <EconomyCharts />
+        </section>
+      )}
 
       {/* ---------- the ledger's newest movements ---------- */}
       <section>

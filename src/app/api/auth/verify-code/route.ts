@@ -9,7 +9,6 @@ import {
 } from "@/lib/server/access";
 import { rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { verifyCode } from "@/lib/server/codes";
-import { isAdminEmail } from "@/lib/server/admin";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/auth/verify-code — the six doors open the passage.       */
@@ -67,7 +66,7 @@ export async function POST(req: NextRequest) {
           name: user.name,
           image: user.image ?? null,
           tier: user.tier === "light" ? "light" : "crystalline",
-          admin: isAdminEmail(user.email),
+          admin: false /* the founder's console opens only through Google */,
           provider: user.provider,
           emailVerified: true,
         },
@@ -104,7 +103,7 @@ export async function POST(req: NextRequest) {
         name: user.name,
         image: user.image ?? null,
         tier: user.tier === "light" ? "light" : "crystalline",
-        admin: isAdminEmail(user.email),
+        admin: false /* the founder's console opens only through Google */,
         provider: user.provider,
         emailVerified: true,
       },

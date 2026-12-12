@@ -11,7 +11,6 @@ import {
 } from "@/lib/server/access";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { ensureVisitorProvisions } from "@/lib/server/workspace";
-import { isAdminEmail } from "@/lib/server/admin";
 import { mailConfigured } from "@/lib/server/mail";
 import { sendCodeEmail } from "@/lib/server/codes";
 
@@ -87,7 +86,7 @@ export async function POST(req: NextRequest) {
         name: user.name,
         image: user.image ?? null,
         tier: user.tier === "light" ? "light" : "crystalline",
-        admin: isAdminEmail(user.email),
+        admin: false /* the founder's console opens only through Google */,
         provider: user.provider,
         emailVerified:
           Boolean(user.emailVerifiedAt) || user.provider === "google",

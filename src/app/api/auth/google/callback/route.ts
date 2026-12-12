@@ -166,7 +166,7 @@ export async function GET(req: NextRequest) {
     const back = safeReturnPath(req.cookies.get("mirror_g_next")?.value);
     const res = NextResponse.redirect(`${origin}${back ?? "/"}`);
     res.headers.set("cache-control", "private, no-store");
-    setSessionCookie(res, user.id, user.sessionVersion ?? 0, req);
+    setSessionCookie(res, user.id, user.sessionVersion ?? 0, req, "google");
     /* the passage carries its workspace, ledger and gift — and its own
        wallet. THE SESSION'S PRIORITY: these generous provisions are
        best-effort and can NEVER stand between a verified visitor and

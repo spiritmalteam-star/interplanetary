@@ -7,7 +7,7 @@ import {
   renewSessionCookie,
 } from "@/lib/server/access";
 import { ensureWallet } from "@/lib/server/wallet";
-import { isAdminEmail } from "@/lib/server/admin";
+import { isFounderSession } from "@/lib/server/admin";
 
 /* GET /api/auth/me — the visitor's account. Everything in the
    laboratory is free; this only names the passage and counts the
@@ -136,7 +136,7 @@ export async function GET(req: NextRequest) {
        sign in mid-journey; cookie and token expire as one */
     const res = NextResponse.json({
       user,
-      admin: user.role === "ADMIN" || isAdminEmail(user.email),
+      admin: isFounderSession(user),
       googleConfigured,
       /* whether a messenger stands — the "check your email" room and
          the verification banner only speak when letters can fly */

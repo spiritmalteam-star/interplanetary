@@ -7,7 +7,7 @@ import { stripeConfigured, webhookConfigured } from "@/lib/server/billing";
 import { CREDIT_PACKS, PLANS, planOrFree } from "@/lib/server/plans";
 import { ensureVisitorProvisions } from "@/lib/server/workspace";
 import { ensureWallet } from "@/lib/server/wallet";
-import { isAdminEmail } from "@/lib/server/admin";
+import { isFounderSession } from "@/lib/server/admin";
 import { isOwnerEmail } from "@/lib/server/features";
 
 /* ------------------------------------------------------------------ */
@@ -96,7 +96,7 @@ export async function GET(req: NextRequest) {
         provider: user.provider,
         createdAt: gateUser?.createdAt ?? null,
       },
-      admin: isAdminEmail(user.email),
+      admin: isFounderSession(user),
       wallet,
       workspace: { id: provisions.workspaceId, name: null },
       plan: {
