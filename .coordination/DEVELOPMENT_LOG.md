@@ -747,3 +747,10 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - PR #117 merged (squash 8144fbcc).
 - No picture chrome outside the mosaic and painted backgrounds: Back and Configuration are lucide icons in round glass rings (.sh-jewel/.cw-config-jewel/.cw-hand); the frame rim (.cw-rim--shared/.ae-rim) is a fine line of the room's colour; world crowns are a drawn hex emblem (.ch-emblem); music nav icons are lucide; the Compact Crystal skins (--cx-*) are gradients; CrystalWorld no longer sets per-world picture skins. Colour: --chrome-a (mini Mirror → world → studio → scope → gold).
 - Chamber bug: replies vanished a second after finishing — the thread filtered by `createdAt >= openedAt`, but a reply's createdAt is the SERVER's time; a device clock ahead of the server hid it. Now filtered by message ids present when the chamber opened.
+
+## 2026-12-12 — Claude — credits at 2× real cost, phase 1: measure (PR agent/claude/credits-2x)
+- New Founder → "Pricing · 2× real cost" tab (src/components/mirror/admin/FounderPricing.tsx).
+  1. Price book: suggested provider prices (src/lib/suggested-prices.ts, from docs.z.ai and ai.google.dev pricing) are SAVED only by the founder, through the existing insert-only /api/admin/founder/provider-prices.
+  2. Measurement: GET /api/admin/founder/cost-report?days=N (founder only, read-only) gives, per operation: calls, measured calls, provider cost, 2× price (also in new credits at $0.001), and what the fixed prices charge today ($0.10 a credit).
+- Billing and balances are NOT changed. The switch to 2× and the ×100 rescale come later, after 1–2 days of numbers and the founder's yes.
+- Only calls where the provider reports tokens AND a saved price exists get a cost; everything else shows "—".
