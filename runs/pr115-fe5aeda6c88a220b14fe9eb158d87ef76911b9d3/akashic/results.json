@@ -1,0 +1,260 @@
+[
+ {
+  "w": 390,
+  "h": 844,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "visualize",
+    "true"
+   ],
+   [
+    "copy",
+    "true"
+   ],
+   [
+    "share",
+    "true"
+   ],
+   [
+    "listen",
+    "true"
+   ]
+  ],
+  "invitation": null,
+  "invitation_targets": [],
+  "h_scroll": false,
+  "record": null,
+  "record_targets": [],
+  "reading_measure": {
+   "bodyW": 323,
+   "roomW": 362,
+   "shareW": 89,
+   "font": 17.49,
+   "line": "32.8812px",
+   "paragraphs": 20,
+   "charsPerLine": 37
+  },
+  "h_scroll_record": false,
+  "listen_tts_calls": 1,
+  "listen_pressed": "true",
+  "copy_len": 10069,
+  "copy_has_title": true,
+  "shared": [
+   "title",
+   "text"
+  ],
+  "visualize_calls": 1,
+  "alcove_img": [
+   265,
+   148,
+   true
+  ],
+  "h_scroll_visual": false,
+  "engine_calls": {
+   "akashic": 3,
+   "tts": 1,
+   "visualize": 1
+  },
+  "page_errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "visualize",
+    "true"
+   ],
+   [
+    "copy",
+    "true"
+   ],
+   [
+    "share",
+    "true"
+   ],
+   [
+    "listen",
+    "true"
+   ]
+  ],
+  "invitation": null,
+  "invitation_targets": [],
+  "h_scroll": false,
+  "record": null,
+  "record_targets": [],
+  "reading_measure": {
+   "bodyW": 647,
+   "roomW": 724,
+   "shareW": 89,
+   "font": 18.624,
+   "line": "35.0131px",
+   "paragraphs": 20,
+   "charsPerLine": 70
+  },
+  "h_scroll_record": false,
+  "listen_tts_calls": 1,
+  "listen_pressed": "true",
+  "copy_len": 10069,
+  "copy_has_title": true,
+  "shared": [
+   "title",
+   "text"
+  ],
+  "visualize_calls": 1,
+  "alcove_img": [
+   581,
+   326,
+   true
+  ],
+  "h_scroll_visual": false,
+  "engine_calls": {
+   "akashic": 3,
+   "tts": 1,
+   "visualize": 1
+  },
+  "page_errors": []
+ },
+ {
+  "w": 1100,
+  "h": 700,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "visualize",
+    "true"
+   ],
+   [
+    "copy",
+    "true"
+   ],
+   [
+    "share",
+    "true"
+   ],
+   [
+    "listen",
+    "true"
+   ]
+  ],
+  "invitation": null,
+  "invitation_targets": [],
+  "h_scroll": false,
+  "record": null,
+  "record_targets": [],
+  "reading_measure": {
+   "bodyW": 656,
+   "roomW": 1056,
+   "shareW": 62,
+   "font": 19.62,
+   "line": "36.8856px",
+   "paragraphs": 20,
+   "charsPerLine": 67
+  },
+  "h_scroll_record": false,
+  "listen_tts_calls": 1,
+  "listen_pressed": "true",
+  "copy_len": 10069,
+  "copy_has_title": true,
+  "shared": null,
+  "error": "Page.wait_for_selector: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"akashic-visual\\\"]\") to be visible\n",
+  "page_errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "visualize",
+    "true"
+   ],
+   [
+    "copy",
+    "true"
+   ],
+   [
+    "share",
+    "true"
+   ],
+   [
+    "listen",
+    "true"
+   ]
+  ],
+  "invitation": null,
+  "invitation_targets": [],
+  "h_scroll": false,
+  "record": null,
+  "record_targets": [],
+  "reading_measure": {
+   "bodyW": 656,
+   "roomW": 1396,
+   "shareW": 47,
+   "font": 20.5,
+   "line": "38.54px",
+   "paragraphs": 20,
+   "charsPerLine": 64
+  },
+  "h_scroll_record": false,
+  "listen_tts_calls": 1,
+  "listen_pressed": "true",
+  "copy_len": 10069,
+  "copy_has_title": true,
+  "shared": null,
+  "error": "Page.wait_for_selector: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"akashic-visual\\\"]\") to be visible\n",
+  "page_errors": []
+ },
+ {
+  "w": 1920,
+  "h": 1080,
+  "studio": true,
+  "old_header_gone": true,
+  "stones": [
+   [
+    "visualize",
+    "true"
+   ],
+   [
+    "copy",
+    "true"
+   ],
+   [
+    "share",
+    "true"
+   ],
+   [
+    "listen",
+    "true"
+   ]
+  ],
+  "invitation": null,
+  "invitation_targets": [],
+  "h_scroll": false,
+  "record": null,
+  "record_targets": [],
+  "reading_measure": {
+   "bodyW": 656,
+   "roomW": 1860,
+   "shareW": 35,
+   "font": 20.5,
+   "line": "38.54px",
+   "paragraphs": 20,
+   "charsPerLine": 64
+  },
+  "h_scroll_record": false,
+  "listen_tts_calls": 1,
+  "listen_pressed": "true",
+  "copy_len": 10069,
+  "copy_has_title": true,
+  "shared": null,
+  "error": "Page.wait_for_selector: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-testid=\\\"akashic-visual\\\"]\") to be visible\n",
+  "page_errors": []
+ }
+]
