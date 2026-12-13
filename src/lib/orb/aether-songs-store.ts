@@ -5,7 +5,8 @@
    Every finished song lands on the visitor's own shelf (their profile) by itself — the playlist above the chat reads it. */
 
 import { create } from "zustand";
-import { aetherCivilization, aetherStudio, type AetherTune } from "./scope-tune";
+import { aetherCivilization, aetherCount, aetherStudio, type AetherTune } from "./scope-tune";
+import { useMusicPlayer, type PlayTrack } from "./music-player-store";
 
 export type SongTrack = { id: string; title: string; status: string; audioUrl: string | null };
 export type Song = {
@@ -14,6 +15,8 @@ export type Song = {
   localId: string;
   prompt: string;
   at: number;
+  /** songs in this ask: 1, 3 or 6 */
+  count?: number;
   status: "asking" | "rendering" | "ready" | "failed";
   tracks: SongTrack[];
   /** a plain reason when it could not be made (credits, sign-in, the engine resting) */
@@ -21,7 +24,7 @@ export type Song = {
   needCredits?: boolean;
 };
 
-type JobView = { id: string; status: string; tracks: SongTrack[] };
+type JobView = { id: string; status: string; tracks: (SongTrack & { index?: number })[] };
 
 const KEY = "rm.aether.songs.v1";
 const KEEP = 30;
@@ -60,7 +63,18 @@ export const useAetherSongs = create<SongsState>((set, get) => {
     save(songs);
   };
 
-  const follow = (localId: string, jobId: string) => {
+  /* songs that just became ready join the one player's queue in their order (the first of a fresh set starts by itself) */
+  const announce = (localId: string, before: SongTrack[], after: SongTrack[], autoplay: boolean) => {
+    const was = new Set(before.filter((t) => t.status === "ready" && t.audioUrl).map((t) => t.id));
+    const size = after.length;
+    const landed: PlayTrack[] = after
+      .map((t, i) => ({ t, i }))
+      .filter(({ t }) => t.status === "ready" && t.audioUrl && !was.has(t.id))
+      .map(({ t, i }) => ({ id: t.id, title: t.title || "Untitled", url: t.audioUrl!, setId: localId, setIndex: i, setSize: size }));
+    if (landed.length) useMusicPlayer.getState().arrive(landed, autoplay);
+  };
+
+  const follow = (localId: string, jobId: string, autoplay = false) => {
     if (polling.has(jobId)) return;
     polling.add(jobId);
     let tries = 0;
@@ -71,18 +85,25 @@ export const useAetherSongs = create<SongsState>((set, get) => {
         const data = (await res.json().catch(() => ({}))) as { job?: JobView };
         if (data.job) {
           const st = statusOf(data.job);
-          patch(localId, { status: st, tracks: data.job.tracks });
-          if (st === "ready" || st === "failed") {
+          const prior = get().songs.find((x) => x.localId === localId)?.tracks ?? [];
+          const tracks = [...data.job.tracks].sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+          /* a set is "ready" only when no song of it is still being composed */
+          const stillComposing = tracks.some((t) => t.status === "pending" || t.status === "rendering");
+          const status: Song["status"] = st === "ready" && stillComposing ? "rendering" : st;
+          patch(localId, { status, tracks });
+          announce(localId, prior, tracks, autoplay);
+          if (status === "ready" || status === "failed") {
             polling.delete(jobId);
-            if (st === "ready") void get().refreshShelf();
+            void get().refreshShelf();
             return;
           }
+          if (st === "ready") void get().refreshShelf();
         }
       } catch {
         /* the next breath tries again */
       }
       /* a song takes one to four minutes; the shelf keeps it if the visitor leaves before */
-      if (tries < 90) window.setTimeout(tick, tries < 10 ? 5000 : 9000);
+      if (tries < 120) window.setTimeout(tick, tries < 10 ? 5000 : 8000);
       else polling.delete(jobId);
     };
     window.setTimeout(tick, 4000);
@@ -116,7 +137,8 @@ export const useAetherSongs = create<SongsState>((set, get) => {
     },
     compose: async (prompt, tune, language) => {
       const localId = Math.random().toString(36).slice(2, 10);
-      const song: Song = { jobId: null, localId, prompt: prompt.slice(0, 300), at: Date.now(), status: "asking", tracks: [] };
+      const count = aetherCount(tune);
+      const song: Song = { jobId: null, localId, prompt: prompt.slice(0, 300), at: Date.now(), status: "asking", tracks: [], count };
       const songs = [...get().songs, song];
       set({ songs });
       save(songs);
@@ -131,18 +153,19 @@ export const useAetherSongs = create<SongsState>((set, get) => {
             studio: aetherStudio(tune),
             instrumental: !tune.lyrics,
             language,
-            count: 1,
+            count,
           }),
         });
         const data = (await res.json().catch(() => ({}))) as { job?: JobView; error?: string; code?: string };
         if (res.ok && data.job) {
           patch(localId, { jobId: data.job.id, status: statusOf(data.job), tracks: data.job.tracks });
-          follow(localId, data.job.id);
+          follow(localId, data.job.id, true);
           return;
         }
         if (res.status === 402 || data.error === "INSUFFICIENT_CREDITS")
           patch(localId, { status: "failed", needCredits: true, error: "Not enough credits for a song." });
         else if (res.status === 503 && data.code === "shelf_unavailable") patch(localId, { status: "failed", error: "Sign in to keep your songs, then try again." });
+        else if (res.status === 501 || data.code === "nokey") patch(localId, { status: "failed", error: "The music engine is not switched on yet." });
         else if (res.status === 429) patch(localId, { status: "failed", error: "One breath — then ask for the song again." });
         else patch(localId, { status: "failed", error: "The song could not be made just now. Try again in a moment." });
       } catch {

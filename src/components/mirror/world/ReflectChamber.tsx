@@ -28,7 +28,7 @@ import { TurnActions } from "./orb/TurnActions";
 import { OrbBranches } from "./orb/OrbBranches";
 import { BookMenu } from "./orb/BookMenu";
 import { ScopeTuner } from "./orb/ScopeTuner";
-import { Playlist, SongCard } from "./orb/AetherMusic";
+import { Player, SongCard } from "./orb/AetherMusic";
 import { useAetherSongs, type Song } from "@/lib/orb/aether-songs-store";
 import { useMusicPlayer } from "@/lib/orb/music-player-store";
 import { useScopeTune } from "@/lib/orb/scope-tune-store";
@@ -562,7 +562,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         </section>
 
         <section className="mq-talk" aria-label={t("The conversation")}>
-          {musical && <Playlist />}
+          {musical && <Player />}
           <div className="mq-tools">
             {/* THE BOOK, FULL SCREEN (founder): its menu sits top right, beside a small minimize back to the chamber */}
             {zoom && scope === "book" && (

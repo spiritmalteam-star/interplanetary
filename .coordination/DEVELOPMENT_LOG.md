@@ -1,5 +1,7 @@
 # DEVELOPMENT_LOG.md — chronological record of significant changes
 
+## 2026-12-13 — Claude: the Aether's professional player, sets of 3 or 6 songs, spiritual categories (220 tests pass)
+
 ## 2026-12-13 — Claude: the scopes' own hands (wand, time machine, sound panel), songs in the Aether, full-screen branches
 
 See HANDOFF. 131 new phrases in all ten picker languages; tests/unit/scope-tune.test.mjs added (218 pass).

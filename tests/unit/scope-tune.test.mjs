@@ -10,6 +10,7 @@ import {
   cleanBook,
   tuneBrief,
   aetherStudio,
+  aetherCount,
 } from "../../src/lib/orb/scope-tune.ts";
 
 test("the Book's price grows with depth, age, richer forms and length — and never falls below the floor", () => {
@@ -41,7 +42,9 @@ test("each scope's brief carries the choices; an untouched time machine adds not
   assert.match(tuneBrief("akashic", { epoch: "atlantis", year: "9600", era: "BCE" }), /Atlantis.*9600 BCE/);
   assert.match(tuneBrief("aether", { genre: "healing", lyrics: false }), /instrumental/);
   assert.equal(tuneBrief("healx", { anything: 1 }), "");
-  assert.equal(aetherStudio(cleanAether({ genre: "albanian" })).genres[0], "albanian-folk");
+  assert.deepEqual(aetherStudio(cleanAether({ genre: "earth" })).genres, ["shamanic", "ambient"]);
+  assert.equal(cleanAether({ genre: "albanian" }).genre, "relaxing", "the folk categories are gone");
+  assert.match(tuneBrief("aether", { count: "6" }), /a set of 6 different songs/);
 });
 
 test("the price shown is the price charged: the scope route weighs the Book with the same formula", () => {
@@ -59,4 +62,27 @@ test("one player for the house: leaving the Aether and HealX stops the music", (
   const player = readFileSync("src/lib/orb/music-player-store.ts", "utf8");
   assert.equal((player.match(/new Audio\(/g) ?? []).length, 1, "a single audio element");
   assert.match(player, /a\.pause\(\);\s*a\.src = track\.url/, "a new song stops the one before");
+});
+
+test("the Aether composes one song or a set of 3 or 6; every engine genre it names exists", () => {
+  assert.equal(aetherCount(cleanAether({ count: "6" })), 6);
+  assert.equal(aetherCount(cleanAether({ count: "3" })), 3);
+  assert.equal(aetherCount(cleanAether({ count: "12" })), 1, "never more than the panel offers");
+  const genres = readFileSync("src/lib/data/music-genres.ts", "utf8");
+  const known = new Set([...genres.matchAll(/\{ id: "([a-z0-9-]+)", name:/g)].map((m) => m[1]));
+  const tune = readFileSync("src/lib/orb/scope-tune.ts", "utf8");
+  for (const m of tune.matchAll(/genres: \[([^\]]*)\]/g))
+    for (const g of m[1].matchAll(/"([a-z0-9-]+)"/g)) assert.ok(known.has(g[1]), `engine genre ${g[1]} exists`);
+  const interp = readFileSync("src/lib/server/music/interpreter.ts", "utf8");
+  assert.match(interp, /make it a completely different song/, "a set is one vibe in different songs");
+});
+
+test("a set plays as it arrives: the first song starts, later ones join the queue, the end waits for the next", () => {
+  const player = readFileSync("src/lib/orb/music-player-store.ts", "utf8");
+  assert.match(player, /arrive: \(tracks, autoplay\)/);
+  assert.match(player, /waiting: !!current\?\.setId/);
+  assert.match(player, /if \(sameSet && waiting\)/);
+  const songs = readFileSync("src/lib/orb/aether-songs-store.ts", "utf8");
+  assert.match(songs, /useMusicPlayer\.getState\(\)\.arrive\(landed, autoplay\)/);
+  assert.match(songs, /follow\(localId, data\.job\.id, true\)/);
 });

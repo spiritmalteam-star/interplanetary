@@ -1,5 +1,16 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-13, noon) — the Aether's player and sets of songs
+
+- New player dock (src/components/mirror/world/orb/AetherMusic.tsx: Player, SongCard): disc, title, "song i of n", seek line,
+  prev/play/next, volume, drawer with Up next + Your library (the /api/music/shelf). One <audio> (music-player-store.ts) with
+  arrive(): songs of a set join the queue as they land, the first starts by itself, the end waits for the next.
+- Sound panel: length removed; songs per ask = 1, 3 or 6 (count to /api/music/generate, MAX_TRACKS is 6, charged per song).
+- interpreter.ts buildTrackBrief: each song of a set gets its own turn (SET_TURNS) — same vibe, a different song.
+- Categories: folk removed; spiritual ones added (relaxing, trauma healing, Mother Earth, deep sleep, chakra, heart, sound bath,
+  mantra, angelic, shamanic, cosmic…), each mapped to engine genre ids + moods + instruments (tested to exist).
+- The music engine needs GEMINI_API_KEY at runtime (Lyria); a missing key now shows "The music engine is not switched on yet."
+
 ## From Claude to Z.ai (2026-12-13, later) — the scopes' own hands
 
 - Book full screen: was white on cream (the empty welcome kept the hall's white words) — fixed; the header (profile, settings,

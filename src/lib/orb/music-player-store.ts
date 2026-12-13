@@ -3,21 +3,32 @@
 /* THE ONE PLAYER (founder, 2026-12-13): music made in the Aether plays inside the chat, and the playlist plays in
    the Aether and in HealX. There is ONE audio element for the whole house, so two songs never sound at once.
    Leaving those scopes stops it. It keeps playing when the visitor switches to another app or locks the screen
-   (an <audio> element with the system's media controls — the Media Session). */
+   (an <audio> element with the system's media controls — the Media Session).
+   A SET of songs (3 or 6) plays as it arrives: the first ready song starts, every later one joins the queue the
+   moment it is ready, and if the music reaches the end before the next song has landed, it waits and plays it then. */
 
 import { create } from "zustand";
 
-export type PlayTrack = { id: string; title: string; url: string };
+export type PlayTrack = { id: string; title: string; url: string; setId?: string; setIndex?: number; setSize?: number };
 
 type PlayerState = {
   current: PlayTrack | null;
   playing: boolean;
-  /** 0..1 of the current song */
-  progress: number;
+  /** seconds */
+  time: number;
+  duration: number;
+  volume: number;
   queue: PlayTrack[];
+  /** the queue ran out while more songs of the set are still being composed: play the next one as soon as it lands */
+  waiting: boolean;
   play: (track: PlayTrack, queue?: PlayTrack[]) => void;
   toggle: () => void;
   next: () => void;
+  prev: () => void;
+  seek: (fraction: number) => void;
+  setVolume: (v: number) => void;
+  /** songs of a set that just became ready: added to the queue in their order (and started when nothing plays) */
+  arrive: (tracks: PlayTrack[], autoplay: boolean) => void;
   stop: () => void;
 };
 
@@ -31,14 +42,25 @@ function el(): HTMLAudioElement | null {
     audio.setAttribute("playsinline", "true");
     audio.addEventListener("timeupdate", () => {
       const a = audio!;
-      const p = a.duration > 0 ? a.currentTime / a.duration : 0;
-      if (Math.abs(p - useMusicPlayer.getState().progress) > 0.005) useMusicPlayer.setState({ progress: p });
+      if (Math.abs(a.currentTime - useMusicPlayer.getState().time) >= 0.25) useMusicPlayer.setState({ time: a.currentTime });
+      positionState();
     });
+    audio.addEventListener("loadedmetadata", () => useMusicPlayer.setState({ duration: Number.isFinite(audio!.duration) ? audio!.duration : 0 }));
     audio.addEventListener("play", () => useMusicPlayer.setState({ playing: true }));
     audio.addEventListener("pause", () => useMusicPlayer.setState({ playing: false }));
     audio.addEventListener("ended", () => useMusicPlayer.getState().next());
   }
   return audio;
+}
+
+function positionState() {
+  if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !audio) return;
+  try {
+    if (audio.duration > 0 && Number.isFinite(audio.duration))
+      navigator.mediaSession.setPositionState({ duration: audio.duration, position: Math.min(audio.currentTime, audio.duration), playbackRate: 1 });
+  } catch {
+    /* older browsers keep the plain controls */
+  }
 }
 
 function mediaSession(track: PlayTrack | null) {
@@ -49,10 +71,19 @@ function mediaSession(track: PlayTrack | null) {
     return;
   }
   try {
-    ms.metadata = new MediaMetadata({ title: track.title, artist: "ReflectMe", artwork: [{ src: "/brand/icon-192.png", sizes: "192x192", type: "image/png" }] });
+    ms.metadata = new MediaMetadata({
+      title: track.title,
+      artist: "ReflectMe · Aether",
+      artwork: [{ src: "/brand/icon-192.png", sizes: "192x192", type: "image/png" }],
+    });
     ms.setActionHandler("play", () => void el()?.play());
     ms.setActionHandler("pause", () => el()?.pause());
     ms.setActionHandler("nexttrack", () => useMusicPlayer.getState().next());
+    ms.setActionHandler("previoustrack", () => useMusicPlayer.getState().prev());
+    ms.setActionHandler("seekto", (d) => {
+      const a = el();
+      if (a && typeof d.seekTime === "number") a.currentTime = d.seekTime;
+    });
     ms.setActionHandler("stop", () => useMusicPlayer.getState().stop());
   } catch {
     /* an older browser keeps the plain controls */
@@ -62,8 +93,11 @@ function mediaSession(track: PlayTrack | null) {
 export const useMusicPlayer = create<PlayerState>((set, get) => ({
   current: null,
   playing: false,
-  progress: 0,
+  time: 0,
+  duration: 0,
+  volume: 1,
   queue: [],
+  waiting: false,
   play: (track, queue) => {
     const a = el();
     if (!a) return;
@@ -73,7 +107,8 @@ export const useMusicPlayer = create<PlayerState>((set, get) => ({
     }
     a.pause();
     a.src = track.url;
-    set({ current: track, progress: 0, queue: queue ?? get().queue });
+    a.volume = get().volume;
+    set({ current: track, time: 0, duration: 0, waiting: false, queue: queue ?? get().queue });
     mediaSession(track);
     void a.play().catch(() => set({ playing: false }));
   },
@@ -86,10 +121,57 @@ export const useMusicPlayer = create<PlayerState>((set, get) => ({
   next: () => {
     const { queue, current } = get();
     const i = current ? queue.findIndex((t) => t.id === current.id) : -1;
-    const nxt = i >= 0 ? queue[i + 1] : undefined;
-    if (nxt) get().play(nxt);
-    else {
-      set({ playing: false, progress: 0 });
+    const nxt = queue[i + 1];
+    if (nxt) {
+      get().play(nxt);
+      return;
+    }
+    /* the end of what has landed: a set still being composed waits for its next song */
+    set({ playing: false, waiting: !!current?.setId && (current.setIndex ?? 0) + 1 < (current.setSize ?? 1) });
+  },
+  prev: () => {
+    const a = el();
+    const { queue, current } = get();
+    if (a && a.currentTime > 4) {
+      a.currentTime = 0;
+      return;
+    }
+    const i = current ? queue.findIndex((t) => t.id === current.id) : -1;
+    if (i > 0) get().play(queue[i - 1]);
+    else if (a) a.currentTime = 0;
+  },
+  seek: (fraction) => {
+    const a = el();
+    if (!a || !(a.duration > 0)) return;
+    a.currentTime = Math.max(0, Math.min(1, fraction)) * a.duration;
+    set({ time: a.currentTime });
+  },
+  setVolume: (v) => {
+    const a = el();
+    const vol = Math.max(0, Math.min(1, v));
+    if (a) a.volume = vol;
+    set({ volume: vol });
+  },
+  arrive: (tracks, autoplay) => {
+    if (!tracks.length) return;
+    const { queue, current, waiting, playing } = get();
+    const sameSet = current?.setId && tracks[0].setId === current.setId;
+    const fresh = tracks.filter((t) => !queue.some((q) => q.id === t.id));
+    let nextQueue = queue;
+    if (sameSet) nextQueue = [...queue, ...fresh].sort((a, b) => (a.setId === b.setId ? (a.setIndex ?? 0) - (b.setIndex ?? 0) : 0));
+    else if (!current) nextQueue = [...fresh].sort((a, b) => (a.setIndex ?? 0) - (b.setIndex ?? 0));
+    if (nextQueue !== queue) set({ queue: nextQueue });
+    /* the set's next song has landed while the music waited for it */
+    if (sameSet && waiting) {
+      const i = nextQueue.findIndex((t) => t.id === current!.id);
+      const nxt = nextQueue[i + 1];
+      if (nxt) get().play(nxt);
+      return;
+    }
+    /* nothing was playing: the first song of a new set begins (the visitor asked for it a moment ago) */
+    if (autoplay && !playing && (!current || !sameSet)) {
+      const first = [...tracks].sort((a, b) => (a.setIndex ?? 0) - (b.setIndex ?? 0))[0];
+      get().play(first, [...tracks].sort((a, b) => (a.setIndex ?? 0) - (b.setIndex ?? 0)));
     }
   },
   stop: () => {
@@ -100,6 +182,6 @@ export const useMusicPlayer = create<PlayerState>((set, get) => ({
       a.load();
     }
     mediaSession(null);
-    set({ current: null, playing: false, progress: 0 });
+    set({ current: null, playing: false, time: 0, duration: 0, waiting: false, queue: [] });
   },
 }));
