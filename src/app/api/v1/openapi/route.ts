@@ -128,21 +128,6 @@ const spec = {
       patch: { summary: "Reshape one's own publication", security: [{ sessionCookie: [] }], responses: { "200": { description: "reshaped" }, "403": { $ref: "#/components/responses/Forbidden" } } },
       delete: { summary: "Take one's own publication down", security: [{ sessionCookie: [] }], responses: { "200": { description: "taken down" }, "403": { $ref: "#/components/responses/Forbidden" } } },
     },
-    "/api/gathering": {
-      get: { summary: "The hall's offerings (block-walled, membership-scoped)", security: [{ sessionCookie: [] }], responses: { "200": { description: "offerings" } } },
-      post: { summary: "Hang a reflection or question in the hall", security: [{ sessionCookie: [] }], responses: { "200": { description: "created" }, "429": { $ref: "#/components/responses/Rate" } } },
-    },
-    "/api/network/people": { get: { summary: "The makers' directory", security: [{ sessionCookie: [] }], responses: { "200": { description: "people" } } } },
-    "/api/network/circles": {
-      get: { summary: "The circles' square", security: [{ sessionCookie: [] }], responses: { "200": { description: "circles" } } },
-      post: { summary: "Found a circle", security: [{ sessionCookie: [] }], responses: { "200": { description: "founded" }, "429": { $ref: "#/components/responses/Rate" } } },
-    },
-    "/api/network/projects": {
-      get: { summary: "The collaborative works", security: [{ sessionCookie: [] }], responses: { "200": { description: "projects" } } },
-      post: { summary: "Open a project", security: [{ sessionCookie: [] }], responses: { "200": { description: "opened" } } },
-    },
-    "/api/network/messages": { get: { summary: "Conversations with unread truth", security: [{ sessionCookie: [] }], responses: { "200": { description: "conversations" } } } },
-    "/api/network/notifications": { get: { summary: "The bell's truth", security: [{ sessionCookie: [] }], responses: { "200": { description: "notifications" } } } },
     "/api/agents": { get: { summary: "The agents' register: manifests, tool contracts, workflows", security: [{ sessionCookie: [] }], responses: { "200": { description: "registry" } } } },
     "/api/agents/tasks": {
       get: { summary: "One's own tasks", security: [{ sessionCookie: [] }], responses: { "200": { description: "tasks" } } },

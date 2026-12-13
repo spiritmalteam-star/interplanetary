@@ -7,7 +7,7 @@
    the house voice) stands behind it. Back and Configuration keep their places. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Maximize2, Send, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Send, UserRound, X } from "lucide-react";
 import { MOSAIC_HIDDEN } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
@@ -27,6 +27,11 @@ import { OrbCables } from "./orb/OrbCables";
 import { TurnActions } from "./orb/TurnActions";
 import { OrbBranches } from "./orb/OrbBranches";
 import { BookMenu } from "./orb/BookMenu";
+import { ScopeTuner } from "./orb/ScopeTuner";
+import { Playlist, SongCard } from "./orb/AetherMusic";
+import { useAetherSongs, type Song } from "@/lib/orb/aether-songs-store";
+import { useMusicPlayer } from "@/lib/orb/music-player-store";
+import { useScopeTune } from "@/lib/orb/scope-tune-store";
 import { useOrbCables } from "@/lib/orb/orb-cables-store";
 import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
@@ -42,7 +47,7 @@ const wordsOnly = (raw: string): string => {
 };
 
 
-type Item = { id: string; role: "you" | "mirror"; text: string; at: number; pending?: boolean };
+type Item = { id: string; role: "you" | "mirror"; text: string; at: number; pending?: boolean; song?: Song };
 
 /** the part of a reply the voice has already spoken, cut at a word's end */
 function spokenPart(text: string, frac: number): string {
@@ -130,6 +135,12 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (k) {
       if (useMiniMirrors.getState().busy[k]) return;
       void useMiniMirrors.getState().ask(k, q, useMirror.getState().language);
+      /* THE AETHER COMPOSES (founder): the visitor's words become a song inside the chat, with the sound panel's choices */
+      if (k === "aether") {
+        const ts = useScopeTune.getState();
+        if (!ts.loaded) ts.hydrate();
+        void useAetherSongs.getState().compose(q, useScopeTune.getState().tunes.aether, useMirror.getState().language);
+      }
       setDraft("");
       setAttachments([]);
       return;
@@ -251,6 +262,23 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     },
     [send]
   );
+  /* WIDE SCREENS, BEFORE ANY REPLY (founder): the central Mirror offers opening questions and a few scope doors around the Orb */
+  const idleChips = useMemo(
+    () =>
+      scope
+        ? undefined
+        : [
+            { text: t("What is my purpose right now?") },
+            { text: "", scope: "akashic" as MiniMirrorKey },
+            { text: t("Help me understand a dream I had") },
+            { text: "", scope: "book" as MiniMirrorKey },
+            { text: t("What should I focus on today?") },
+            { text: "", scope: "aether" as MiniMirrorKey },
+            { text: t("Show me a new way to see my situation") },
+            { text: "", scope: "healx" as MiniMirrorKey },
+          ],
+    [scope, t]
+  );
   const openScopeFromCable = useCallback(
     (k: MiniMirrorKey) => {
       if (useOrbDoors.getState().isOpen(k)) return choose(k);
@@ -302,6 +330,15 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     [voice.open, voicing, voiceTick]
   );
 
+  /* THE AETHER'S SONGS and the ONE PLAYER: leaving the Aether and HealX stops the music (founder) */
+  const songs = useAetherSongs((s) => s.songs);
+  useEffect(() => useAetherSongs.getState().hydrate(), []);
+  const musical = scope === "aether" || scope === "healx";
+  useEffect(() => {
+    if (!musical) useMusicPlayer.getState().stop();
+  }, [musical]);
+  useEffect(() => () => useMusicPlayer.getState().stop(), []);
+
   const before = useRef<Set<string> | null>(null);
   if (before.current === null) before.current = new Set(useMirror.getState().sessions.interplanetary.messages.map((m) => m.id));
   const items = useMemo<Item[]>(() => {
@@ -316,6 +353,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       if (liveOn && live.caption.user) out.push({ id: "now-u", role: "you", text: live.caption.user, at: Infinity, pending: true });
       if (liveOn && live.caption.mirror) out.push({ id: "now-m", role: "mirror", text: live.caption.mirror, at: Infinity, pending: true });
       if (!liveOn && voice.open && voice.partial) out.push({ id: "now-v", role: "you", text: voice.partial, at: Infinity, pending: true });
+      if (scope === "aether") for (const sg of songs) out.push({ id: `song-${sg.localId}`, role: "mirror", text: "", at: sg.at + 2, song: sg });
+      out.sort((a, b) => a.at - b.at);
       if (miniBusy && !(miniThread ?? []).some((x) => x.pending && x.text)) out.push({ id: "now-r", role: "mirror", text: "…", at: Infinity, pending: true });
       return out;
     }
@@ -338,7 +377,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (!liveOn && voice.open && voice.partial) out.push({ id: "now-v", role: "you", text: voice.partial, at: Infinity, pending: true });
     if (!liveOn && loading) out.push({ id: "now-r", role: "mirror", text: "…", at: Infinity, pending: true });
     return out;
-  }, [scope, miniThread, miniBusy, session.messages, live.turns, live.caption, liveOn, loading, voice.open, voice.partial, t, voiced]);
+  }, [scope, miniThread, miniBusy, session.messages, live.turns, live.caption, liveOn, loading, voice.open, voice.partial, t, voiced, songs]);
 
   /* THE CHAT'S TWO HANDS (founder, 2026-12-13): zoom opens the conversation over the hall in this scope's own form (the Book becomes a
      page); branches opens the board of ways forward from the last topic here (not for the Book or music) */
@@ -517,14 +556,20 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               allowed={cableKinds}
               onAsk={askFromCable}
               onOpenScope={openScopeFromCable}
+              idle={idleChips}
             />
           )}
         </section>
 
         <section className="mq-talk" aria-label={t("The conversation")}>
+          {musical && <Playlist />}
           <div className="mq-tools">
+            {/* THE BOOK, FULL SCREEN (founder): its menu sits top right, beside a small minimize back to the chamber */}
+            {zoom && scope === "book" && (
+              <BookMenu pages={items} full={zoom} onFull={() => setZoom((z) => !z)} lang={lang} scrollTo={scrollToTurn} topPage={topTurn} place="top" />
+            )}
             <button type="button" className="mq-tool" onClick={() => setZoom((z) => !z)} aria-pressed={zoom} aria-label={zoom ? t("Return the conversation to its place") : t("Open the conversation wide")} title={zoom ? t("Return the conversation to its place") : t("Open the conversation wide")} data-testid="rc-zoom">
-              {zoom ? <X aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+              {zoom ? (scope === "book" || scope === "akashic" ? <Minimize2 aria-hidden="true" /> : <X aria-hidden="true" />) : <Maximize2 aria-hidden="true" />}
             </button>
           </div>
           <div className="mq-thread-wrap">
@@ -549,6 +594,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 </div>
               ) : (
                 items.map((it, idx) => (
+                  it.song ? (
+                    <article key={it.id} className="mq-turn mq-turn--song" data-turn={it.id} data-role="mirror">
+                      <SongCard song={it.song} />
+                    </article>
+                  ) : (
                   <article key={it.id} className="mq-turn" data-turn={it.id} data-role={it.role} data-pending={it.pending ? "true" : undefined}>
                     <span className="mq-who">{it.role === "you" ? t("You") : t("The Mirror")}</span>
                     {branchFor === it.id && (
@@ -582,6 +632,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                       />
                     )}
                   </article>
+                  )
                 ))
               )}
               <div ref={spacerRef} className="mq-spacer" aria-hidden="true" style={{ height: spacer, flex: "none" }} />
@@ -617,9 +668,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 }}
                 placeholder={liveOn ? t("Speak, or write into the live line…") : mini?.pages ? t("Give the seed of your story…") : mini ? `${t("Ask")} ${t(mini.name)}…` : t("Place your words here…")}
               />
-              {scope === "book" && (
-                <BookMenu pages={items} full={zoom} onFull={() => setZoom((z) => !z)} lang={lang} scrollTo={scrollToTurn} topPage={topTurn} />
-              )}
+              {(scope === "book" || scope === "akashic" || scope === "aether") && <ScopeTuner scope={scope} />}
               <ChatInputExtras scope="communion" size="2xs" withCall={false} disabled={loading && !liveOn} attachments={attachments} onAttachmentsChange={setAttachments} />
               <button type="submit" className="mq-send" disabled={!canSend} aria-label={t("Reflect")} data-testid="rc-send">
                 <Send className="size-4" aria-hidden="true" />

@@ -1,5 +1,16 @@
 # DEVELOPMENT_LOG.md — chronological record of significant changes
 
+## 2026-12-13 — Claude: the scopes' own hands (wand, time machine, sound panel), songs in the Aether, full-screen branches
+
+See HANDOFF. 131 new phrases in all ten picker languages; tests/unit/scope-tune.test.mjs added (218 pass).
+
+## 2026-12-13 — Claude: the new house (old house deleted, saved on agent/claude/archive-old-house)
+
+The home is the central Mirror alone (`MirrorHome`). Mosaic, Gathering (UI, pages, APIs, network, agent gate),
+About, tour, landing and all old rooms deleted by reachability from src/app. Engines, payments, credits, profile,
+founder console, SEO pages and Privacy/Terms kept. Unit tests for deleted code removed; hall voice checks kept in
+tests/unit/hall-voice.test.mjs. 213 tests pass.
+
 ## 2026-11-27 — Z.ai, ZAI-25: the witness names its rung, the policy whispers, one address only
 
 **Directive anchor:** Structural Engineering & Global Platform Evolution §16 (provider/model

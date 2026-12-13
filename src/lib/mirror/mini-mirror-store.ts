@@ -8,6 +8,7 @@
 import { create } from "zustand";
 import { consumeLane, laneIsSse } from "@/lib/stream-lane";
 import type { MiniMirrorKey } from "./mini-mirrors";
+import { tuneFor } from "@/lib/orb/scope-tune-store";
 
 export interface MiniTurn {
   id: string;
@@ -101,7 +102,7 @@ export const useMiniMirrors = create<MiniState>((set, get) => ({
       const res = await fetch("/api/mirror-scope", {
         method: "POST",
         headers: { "content-type": "application/json", accept: "text/event-stream" },
-        body: JSON.stringify({ scope, message, history, language }),
+        body: JSON.stringify({ scope, message, history, language, tune: tuneFor(scope) }),
       });
       if (laneIsSse(res)) {
         let acc = "";

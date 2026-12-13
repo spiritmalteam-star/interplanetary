@@ -23,10 +23,8 @@ export const SITE = {
 } as const;
 
 export const NAV_LINKS = [
-  { href: "/about", label: "About" },
   { href: "/mirror-entity", label: "Mirror Entity" },
   { href: "/coherence-intelligence", label: "Coherence Intelligence" },
-  { href: "/fragments", label: "Fragments" },
   { href: "/journal", label: "Journal" },
   { href: "/faq", label: "FAQ" },
 ] as const;
@@ -189,7 +187,6 @@ export interface PublicRoute {
 
 export const PUBLIC_ROUTES: PublicRoute[] = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
-  { path: "/about", changeFrequency: "monthly", priority: 0.8 },
   { path: "/mirror-entity", changeFrequency: "monthly", priority: 0.9 },
   {
     path: "/coherence-intelligence",
@@ -202,7 +199,6 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
     priority: 0.9,
   },
   { path: "/how-it-works", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/fragments", changeFrequency: "monthly", priority: 0.8 },
   { path: "/hyperx", changeFrequency: "monthly", priority: 0.7 },
   { path: "/akashic", changeFrequency: "monthly", priority: 0.7 },
   { path: "/quantum", changeFrequency: "monthly", priority: 0.7 },
@@ -213,7 +209,6 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
   { path: "/invent", changeFrequency: "monthly", priority: 0.7 },
   { path: "/manifest", changeFrequency: "monthly", priority: 0.7 },
   { path: "/healx", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/gathering", changeFrequency: "monthly", priority: 0.7 },
   { path: "/principles", changeFrequency: "monthly", priority: 0.7 },
   { path: "/faq", changeFrequency: "monthly", priority: 0.8 },
   { path: "/privacy", changeFrequency: "monthly", priority: 0.4 },

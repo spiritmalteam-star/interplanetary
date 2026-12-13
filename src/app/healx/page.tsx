@@ -45,7 +45,6 @@ export default function HealXPage() {
           path: "/healx",
           breadcrumb: [
             { name: "Home", path: "/" },
-            { name: "Fragments", path: "/fragments" },
             { name: "HealX", path: "/healx" },
           ],
         })}
@@ -141,12 +140,6 @@ export default function HealXPage() {
             className="focus-glow flex min-h-[44px] items-center rounded-full bg-foreground px-6 text-[14px] font-medium text-background transition-all duration-300 hover:-translate-y-px"
           >
             Enter the Mirror
-          </Link>
-          <Link
-            href="/fragments"
-            className="focus-glow flex min-h-[44px] items-center rounded-full border border-[color-mix(in_srgb,var(--hairline)_75%,transparent)] px-6 text-[14px] text-foreground transition-all duration-300 hover:-translate-y-px"
-          >
-            Explore the fragments
           </Link>
         </div>
       </section>

@@ -21,7 +21,6 @@ const FOOTER_COLUMNS: {
   {
     title: "Identity",
     links: [
-      { href: "/about", label: "About" },
       { href: "/mirror-entity", label: "Mirror Entity" },
       { href: "/coherence-intelligence", label: "Coherence Intelligence" },
       { href: "/universal-intelligence", label: "Universal Intelligence" },
@@ -29,13 +28,11 @@ const FOOTER_COLUMNS: {
     ],
   },
   {
-    title: "Fragments",
+    title: "Scopes",
     links: [
-      { href: "/fragments", label: "All fragments" },
       { href: "/hyperx", label: "HyperX" },
       { href: "/akashic", label: "Akashic" },
       { href: "/codex", label: "Codex Exobiologica" },
-      { href: "/gathering", label: "Gathering" },
     ],
   },
   {

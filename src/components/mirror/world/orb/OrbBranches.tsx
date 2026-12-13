@@ -5,7 +5,8 @@
    scope, and the board closes. Grown once per topic (asked again only when the topic changes or the visitor regrows it). */
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { GitBranch, LoaderCircle, RefreshCw, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { GitBranch, LoaderCircle, Maximize2, Minimize2, RefreshCw, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { FlowCanvas, FlowItem, type FlowEdge, type FlowNode } from "@/components/mirror/flow/FlowCanvas";
 import type { BranchTree } from "@/lib/orb/cables";
@@ -36,6 +37,8 @@ export function OrbBranches({
   const [tree, setTree] = useState<BranchTree | null>(null);
   const [state, setState] = useState<"growing" | "ready" | "quiet">("growing");
   const [round, setRound] = useState(0);
+  /* FULL SCREEN (founder): the small board inside the reply opens over the whole screen; a pick or minimize returns it small */
+  const [full, setFull] = useState(false);
   const selfRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (inline) selfRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -71,11 +74,17 @@ export function OrbBranches({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      if (full) setFull(false);
+      else onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, full]);
+  const ask = (q: string) => {
+    setFull(false);
+    onAsk(q);
+  };
 
   const { nodes, edges } = useMemo(() => {
     const nodes: FlowNode[] = [];
@@ -109,7 +118,7 @@ export function OrbBranches({
         children: (
           <div className="fl-items">
             {b.steps.map((q, j) => (
-              <FlowItem key={j} tag={`${j + 1}`} onClick={() => onAsk(q)} testId={`ob-step-${i}-${j}`}>
+              <FlowItem key={j} tag={`${j + 1}`} onClick={() => ask(q)} testId={`ob-step-${i}-${j}`}>
                 {q}
               </FlowItem>
             ))}
@@ -119,10 +128,12 @@ export function OrbBranches({
       edges.push({ from: "root", to: id });
     });
     return { nodes, edges };
+  // ask only closes the full view before asking
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tree, accent, question, scopeName, onAsk, t]);
 
-  return (
-    <section ref={selfRef} className="ob" data-inline={inline || undefined} role={inline ? "region" : "dialog"} aria-label={t("Branches")} style={{ "--ob-a": accent } as CSSProperties} data-testid="orb-branches">
+  const board = (
+    <section ref={selfRef} className="ob" data-inline={inline && !full ? true : undefined} data-full={full || undefined} role={inline ? "region" : "dialog"} aria-label={t("Branches")} style={{ "--ob-a": accent } as CSSProperties} data-testid="orb-branches">
       <header className="ob-head">
         <GitBranch className="ob-head__ico" aria-hidden="true" />
         <h2>{t("Branches")}</h2>
@@ -130,6 +141,11 @@ export function OrbBranches({
         <button type="button" className="ob-btn" onClick={() => setRound((n) => n + 1)} disabled={state === "growing"} aria-label={t("Grow new branches")} title={t("Grow new branches")}>
           <RefreshCw aria-hidden="true" />
         </button>
+        {inline && (
+          <button type="button" className="ob-btn" onClick={() => setFull((f) => !f)} aria-pressed={full} aria-label={full ? t("Return the branches to their place") : t("Open the branches full screen")} title={full ? t("Return the branches to their place") : t("Open the branches full screen")} data-testid="ob-full">
+            {full ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+          </button>
+        )}
         <button type="button" className="ob-btn" onClick={onClose} aria-label={t("Close")} title={t("Close")} data-testid="ob-close">
           <X aria-hidden="true" />
         </button>
@@ -147,8 +163,8 @@ export function OrbBranches({
           <FlowCanvas
             nodes={nodes}
             edges={edges}
-            height={inline ? "calc(min(340px, 56vh) - 48px)" : "calc(100dvh - 170px)"}
-            fitKey={`${round}|${tree?.topic}`}
+            height={inline && !full ? "calc(min(340px, 56vh) - 48px)" : full ? "calc(100dvh - 64px)" : "calc(100dvh - 170px)"}
+            fitKey={`${round}|${tree?.topic}|${full ? "full" : "small"}`}
             testId="ob-canvas"
             ariaLabel={t("Branches")}
           />
@@ -156,4 +172,13 @@ export function OrbBranches({
       </div>
     </section>
   );
+  /* full screen lives above everything (the hall's stacking cannot clip it); the reply keeps a quiet place-holder */
+  if (full && typeof document !== "undefined")
+    return (
+      <>
+        <div className="ob-held" aria-hidden="true" />
+        {createPortal(board, document.body)}
+      </>
+    );
+  return board;
 }

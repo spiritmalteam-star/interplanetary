@@ -1,0 +1,143 @@
+"use client";
+
+/* THE NEW HOUSE (founder, 2026-12-13) — reflectme.space is the central Mirror and nothing else of the old house: the crystal hall, the
+   Orb and its scopes. Beside it stand only what a visitor's account needs: the profile, the passage (sign-in), the purse and the
+   wallet's guard, and the downloads of what the engines make. No landing, no mosaic, no old rooms, no Gathering, no About.
+   The old house is kept whole on the branch agent/claude/archive-old-house. */
+
+import { useEffect, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { FileText } from "lucide-react";
+import { useMirror } from "@/lib/mirror-store";
+import { bootUiLanguage, useDocumentLang, useT } from "@/lib/i18n";
+import { bootSound, glassClick, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
+import { ControlsShard } from "./landing/CrystalChrome";
+import { WalletGuard } from "./WalletGuard";
+import { AuthModal } from "./PassageModal";
+import { PurseReturn } from "./purse/PurseReturn";
+
+const ReflectChamber = dynamic(() => import("./world/ReflectChamber"), { ssr: false });
+const ProfilePage = dynamic(() => import("./ProfilePage").then((m) => ({ default: m.default })), { ssr: false });
+const DownloadWorksTray = dynamic(() => import("./DownloadWorksTray").then((m) => ({ default: m.default })), { ssr: false });
+
+/** a room is mounted the first time its door opens, and stays mounted after */
+function OnFirstOpening({ open, children }: { open: boolean; children: ReactNode }) {
+  const [seen, setSeen] = useState(open);
+  if (open && !seen) setSeen(true);
+  return seen || open ? <>{children}</> : null;
+}
+
+const GOOGLE_NOTES: Record<string, [string, string]> = {
+  state: ["The Google passage lost its key mid-crossing.", "Nothing was harmed — try the Google door once more."],
+  unconfigured: ["The Google passage rests unkeyed — the email passage serves.", "Place GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the vault, then it opens."],
+  token: ["Google did not hand over the passage token.", "Rest a breath, then try the Google door again."],
+  profile: ["Google kept the profile closed.", "Grant the email permission, or pass by the email door."],
+  unverified: ["Google could not vouch for that email.", "Verify the address with Google first, or pass by the email door."],
+  error: ["The Google passage stumbled.", "Rest a breath, then try again — the email door always serves."],
+};
+
+export default function MirrorHome() {
+  const t = useT();
+  useDocumentLang();
+  const profileOpen = useMirror((s) => s.profilePageOpen);
+  const refreshMe = useMirror((s) => s.refreshMe);
+  const [sound, setSound] = useState(true);
+
+  /* the visitor's language, preferences and account; the Mirror's own voice for the home */
+  useEffect(() => {
+    bootUiLanguage();
+    useMirror.getState().bootPreferences();
+    void refreshMe();
+    const m = useMirror.getState();
+    if (m.landingScope !== "mirror") m.setLandingScope("mirror");
+    setSound(bootSound());
+    /* the Google callback sends the visitor home with a reason: speak it gently and clean the address */
+    const params = new URLSearchParams(window.location.search);
+    const reason = params.get("google");
+    if (reason) {
+      window.history.replaceState(null, "", window.location.pathname);
+      const [title, body] = GOOGLE_NOTES[reason] ?? GOOGLE_NOTES.error;
+      void import("sonner").then(({ toast }) => toast.error(t(title), { description: t(body) }));
+    }
+  }, [refreshMe, t]);
+
+  /* the session is re-verified when the tab returns (at most twice a minute) */
+  useEffect(() => {
+    let last = 0;
+    const reverify = () => {
+      const now = Date.now();
+      if (now - last < 30_000 || useMirror.getState().meStatus === "loading") return;
+      last = now;
+      void useMirror.getState().refreshMe(true);
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") reverify();
+    };
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) reverify();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, []);
+
+  /* the frame fits the visible screen, so the phone's keyboard never buries the writing stone (with a sanity clamp for in-app browsers) */
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const apply = () => {
+      const inner = window.innerHeight || vv.height;
+      const keyboard = Math.max(0, inner - vv.height);
+      const height = vv.height >= 200 ? vv.height : inner;
+      const shift = Math.min(Math.max(0, vv.offsetTop), Math.min(keyboard, 260));
+      document.documentElement.style.setProperty("--app-h", `${height}px`);
+      document.documentElement.style.setProperty("--app-shift", `${shift}px`);
+    };
+    apply();
+    vv.addEventListener("resize", apply);
+    vv.addEventListener("scroll", apply);
+    return () => {
+      vv.removeEventListener("resize", apply);
+      vv.removeEventListener("scroll", apply);
+      document.documentElement.style.removeProperty("--app-h");
+      document.documentElement.style.removeProperty("--app-shift");
+    };
+  }, []);
+
+  const toggleSound = () => {
+    const next = !soundEnabled();
+    setSoundEnabled(next);
+    setSound(next);
+    if (next) glassClick(3);
+  };
+
+  /* the only doors left from the old house: the two pages the law and the payment partners require */
+  const doors = (
+    <>
+      <a href="/privacy" className="rm-pill sh-item" data-testid="home-privacy">
+        <FileText className="h-4 w-4" aria-hidden="true" />
+        <span>{t("Privacy")}</span>
+      </a>
+      <a href="/terms" className="rm-pill sh-item" data-testid="home-terms">
+        <FileText className="h-4 w-4" aria-hidden="true" />
+        <span>{t("Terms")}</span>
+      </a>
+    </>
+  );
+
+  return (
+    <div className="mirror-home relative h-[var(--app-h,var(--vh-safe))] overflow-hidden" data-testid="mirror-home">
+      <WalletGuard />
+      <ReflectChamber onBack={() => {}} controls={<ControlsShard sound={sound} onSound={toggleSound} extra={doors} />} />
+      <OnFirstOpening open={profileOpen}>
+        <ProfilePage />
+      </OnFirstOpening>
+      <PurseReturn />
+      <AuthModal />
+      <DownloadWorksTray />
+    </div>
+  );
+}

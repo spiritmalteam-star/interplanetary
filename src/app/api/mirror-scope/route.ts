@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
-import { meterRoute } from "@/lib/server/meter";
+import { meterRoute, type MeterContext } from "@/lib/server/meter";
+import { SCOPE_BASE_CREDITS, bookStepCredits, cleanBook, tuneBrief } from "@/lib/orb/scope-tune";
 import { scopeGate } from "@/lib/server/orb-tier";
 import { classifyAiError, aiFailureMessage } from "@/lib/server/ai-errors";
 import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
@@ -41,7 +42,7 @@ function cleanHistory(raw: unknown): Turn[] {
   return out;
 }
 
-function systemFor(m: MiniMirror, languageName: string, lang: string): string {
+function systemFor(m: MiniMirror, languageName: string, lang: string, tune: string): string {
   const shape = m.pages
     ? [
         "THE BOOK'S LAW (authoritative): you write the book WITH the visitor, two pages at a time.",
@@ -63,10 +64,10 @@ function systemFor(m: MiniMirror, languageName: string, lang: string): string {
     languageName === "English"
       ? "LANGUAGE (critical): the visitor chose English — write everything in English, whatever language they write in."
       : `LANGUAGE (critical): the visitor chose ${languageName} — write everything in fluent, natural ${languageName}, whatever language they write in; never switch.` + (lang === "sq" ? SHQIP_NATURALNESS_LAW : "");
-  return [miniMirrorNature(m), shape, language].filter(Boolean).join("\n\n");
+  return [miniMirrorNature(m), shape, tune, language].filter(Boolean).join("\n\n");
 }
 
-async function postImpl(req: NextRequest): Promise<NextResponse> {
+async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextResponse> {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const scope = body?.scope;
   const message = typeof body?.message === "string" ? body.message.trim().slice(0, MESSAGE_MAX) : "";
@@ -79,7 +80,14 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   const history = cleanHistory(body?.history);
   const lang = typeof body?.language === "string" && /^[a-z]{2}$/.test(body.language) ? body.language : "en";
   const languageName = LANGUAGE_NAMES[lang] ?? "English";
-  const messages = [{ role: "system" as const, content: systemFor(m, languageName, lang) }, ...history, { role: "user" as const, content: message }];
+  /* the scope's own hands (the Book's wand, the Akashic's time machine, the Aether's panel) — cleaned against the known choices */
+  const brief = tuneBrief(scope, body?.tune);
+  /* the Book's two pages weigh what the wand chose (deeper, older readers, richer forms cost more); the house's flat line is the base */
+  if (scope === "book" && body?.tune) {
+    const extra = bookStepCredits(cleanBook(body.tune)) - SCOPE_BASE_CREDITS;
+    if (extra > 0) ctx.chargeExtra(extra, "the book's tuned pages");
+  }
+  const messages = [{ role: "system" as const, content: systemFor(m, languageName, lang, brief) }, ...history, { role: "user" as const, content: message }];
   const max_tokens = m.pages ? 1500 : 700;
 
   try {
