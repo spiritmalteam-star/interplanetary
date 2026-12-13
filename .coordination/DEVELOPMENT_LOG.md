@@ -863,3 +863,8 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - PLAYER: repeat off/all/one, download (fetch → file), download in the list.
 - WELCOME CREDITS: WALLET_BIRTH_GIFT default 500 → 20 for new accounts; existing balances untouched.
 - ProfilePage + PurseShop added to the hall-languages test; every word in 10 languages.
+
+## 2026-12-13 — Claude — The Mirror acts (branch agent/claude/mirror-actions, on top of profile-voice)
+- src/lib/orb/mirror-actions.ts (pure, no model call, no credits): readAction() hears clear requests in 11 languages — make a song → Aether composes; write a book → Book Mirror; grow branches/tree/mind map about X → ask, then open branches on the new answer; take me to <Mirror> [and …] → the Orb turns there and asks the rest.
+- Acts only when a doing word OPENS the request (after courtesy) and names a thing; questions ("how do I…", "…?") stay conversations. Whole words only (hap ≠ happy, crea ≠ creative). Hindi verb-final handled.
+- ReflectChamber: send / askNow / spoken requests go through actRef first; already-in-the-right-Mirror requests are answered there as before. Each Mirror still answers in its own voice.

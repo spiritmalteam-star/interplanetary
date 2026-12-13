@@ -21,6 +21,7 @@ import { extractVessel, elideFormingFence } from "@/lib/vessel/spec";
 import { extractConstellation } from "@/lib/vessel/constellation";
 import { isMiniMirrorKey, MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
 import { useMiniMirrors } from "@/lib/mirror/mini-mirror-store";
+import { actionScope, readAction } from "@/lib/orb/mirror-actions";
 import { OrbScopes } from "./OrbScopes";
 import { OrbCables } from "./orb/OrbCables";
 import { TurnActions } from "./orb/TurnActions";
@@ -124,12 +125,24 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   liveSendRef.current = live.sendText;
   const canSend = draft.trim().length > 0 && (liveOn || !loading) && !hasPendingAttachments(attachments);
 
+  /* the router itself is defined further down (it needs the Orb's own turning); send and askNow reach it through this ref */
+  const actRef = useRef<(text: string) => boolean>(() => false);
+  const treeNext = useRef(false);
+  const treeSince = useRef(0);
+  const treeFor = useRef<MiniMirrorKey | null>(null);
+
   const send = useCallback(() => {
     const q = useMirror.getState().sessions.interplanetary.draft.trim();
     if (!q) return;
     /* while the live line is open, the stone speaks INTO it (the Mirror answers aloud) */
     if (liveOnRef.current) {
       if (liveSendRef.current(q)) setDraft("");
+      return;
+    }
+    /* THE MIRROR ACTS: a clear request ("make me a song…") is carried out at once, in the Mirror it belongs to */
+    if (actRef.current(q)) {
+      setDraft("");
+      setAttachments([]);
       return;
     }
     /* a mini Mirror answers from its own thread, streaming */
@@ -266,6 +279,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       const text = q.trim();
       if (!text) return;
       if (liveOnRef.current && liveSendRef.current(text)) return;
+      if (actRef.current(text)) return;
       const k = scopeRef.current;
       const lang = useMirror.getState().language;
       if (k) {
@@ -435,6 +449,54 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     [askFromCable]
   );
   const closeBranches = useCallback(() => setBranchFor(null), []);
+
+  /* THE MIRROR ACTS (founder, 2026-12-13): src/lib/orb/mirror-actions.ts reads the request; here the hall carries it out.
+     A song → the Aether composes it · a book → the Book Mirror begins it · a tree → the answer grows its branches by itself ·
+     a named Mirror → the Orb turns there (and asks what followed). Each Mirror then answers in its own voice. */
+  actRef.current = (text: string): boolean => {
+    if (liveOnRef.current) return false;
+    const action = readAction(text);
+    if (!action) return false;
+    const lang = useMirror.getState().language;
+    const here = scopeRef.current;
+    if (action.kind === "tree") {
+      const canGrow = here !== "book" && here !== "aether";
+      const k = canGrow ? here : null;
+      if (k ? useMiniMirrors.getState().busy[k] : useMirror.getState().sessions.interplanetary.status === "loading") return false;
+      treeFor.current = k;
+      treeSince.current = Date.now() - 1000;
+      treeNext.current = true;
+      if (!canGrow) choose(null);
+      if (k) void useMiniMirrors.getState().ask(k, action.prompt, lang);
+      else void askMirror(action.prompt);
+      return true;
+    }
+    const target = actionScope(action) as MiniMirrorKey | null;
+    if (!target || target === here) return false; // already in its Mirror: answered there as usual
+    if (useMiniMirrors.getState().busy[target]) return false;
+    choose(target);
+    const words = action.prompt;
+    if (!words) return true;
+    void useMiniMirrors.getState().ask(target, words, lang);
+    if (target === "aether") {
+      const ts = useScopeTune.getState();
+      if (!ts.loaded) ts.hydrate();
+      void useAetherSongs.getState().compose(words, useScopeTune.getState().tunes.aether, lang);
+    }
+    return true;
+  };
+  /* the answer to a tree request opens its branches as soon as it is complete */
+  useEffect(() => {
+    if (!treeNext.current) return;
+    const last = items.at(-1);
+    /* only a reply that arrived after the request (never an older one already on screen) */
+    if (!last || !(last.at >= treeSince.current) || last.role !== "mirror" || last.pending || last.song || last.text.length < 2) return;
+    treeNext.current = false;
+    setBranchFor(last.id);
+  }, [items]);
+  useEffect(() => {
+    if (scope !== treeFor.current) treeNext.current = false; // the visitor turned elsewhere: the tree waits no longer
+  }, [scope]);
 
   /* THE BOOK'S PLACES — bring a kept page into view; tell which page is at the top of the reader's view now */
   const scrollToTurn = useCallback((id: string) => {
