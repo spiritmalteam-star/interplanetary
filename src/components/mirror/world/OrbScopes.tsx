@@ -14,10 +14,13 @@ import { Lock } from "lucide-react";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
 import { useProfileNav } from "@/lib/mirror/profile-nav";
 import { useMirror } from "@/lib/mirror-store";
+import { ORB_SPIN_EVENT } from "./LivingMirrorSphere";
 
 const HOLD_MS = 450;
 const DOUBLE_MS = 280; // a second tap within this opens the scopes instead of waking the line
 const TAP_MS = 320; // longer than this is not a tap
+/** after a swipe, the Orb rests this long before it can turn again (each turn asks for fresh suggestions) */
+export const SWIPE_REST_MS = 6000;
 
 export function OrbScopes({
   current,
@@ -76,7 +79,19 @@ export function OrbScopes({
     if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) cancelHold();
   };
   /* a short press without moving is a tap: the first waits a moment for a second (double tap → scopes), else it wakes/sleeps */
-  const [turn, setTurn] = useState<0 | -1 | 1>(0);
+  /* THE SWIPE'S REST (founder): after a turn the Orb shows, in seconds, when it can turn again */
+  const [restUntil, setRestUntil] = useState(0);
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    if (!restUntil) return;
+    const id = window.setInterval(() => {
+      const n = Date.now();
+      setNow(n);
+      if (n >= restUntil) setRestUntil(0);
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [restUntil]);
+  const restLeft = restUntil ? Math.max(0, restUntil - (now || Date.now())) : 0;
   const onUp = (e: React.PointerEvent) => {
     cancelHold();
     const p = press.current;
@@ -86,9 +101,14 @@ export function OrbScopes({
     const dx = e.clientX - p.x;
     const dy = e.clientY - p.y;
     if (onSwipe && Math.abs(dx) > 48 && Math.abs(dy) < Math.abs(dx) * 0.6 && Date.now() - p.at < 700) {
+      /* resting: the swipe waits for its light (the counter shows when) */
+      if (restUntil && Date.now() < restUntil) return;
       const dir: -1 | 1 = dx < 0 ? -1 : 1;
-      setTurn(dir);
-      window.setTimeout(() => setTurn(0), 700);
+      /* the sphere spins around its own vertical axis — left or right, never over the top */
+      window.dispatchEvent(new CustomEvent(ORB_SPIN_EVENT, { detail: dir }));
+      const until = Date.now() + SWIPE_REST_MS;
+      setNow(Date.now());
+      setRestUntil(until);
       onSwipe(dir);
       return;
     }
@@ -164,7 +184,6 @@ export function OrbScopes({
             }
           }}
           data-awake={awake || undefined}
-          data-turn={turn === 0 ? undefined : turn < 0 ? "left" : "right"}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -174,6 +193,11 @@ export function OrbScopes({
         >
           {children}
         </div>
+        {onSwipe && restLeft > 0 && (
+          <span className="mm-rest" role="status" aria-label={t("The orb can turn again in {s} seconds", { s: Math.ceil(restLeft / 1000) })} style={{ "--rest": restLeft / SWIPE_REST_MS } as CSSProperties} data-testid="mm-rest">
+            <span aria-hidden="true">{Math.ceil(restLeft / 1000)}</span>
+          </span>
+        )}
         {open && (
           <div className="mm-ring" role="menu" aria-label={t("Choose a focused Mirror")} data-testid="mm-ring">
             <button type="button" role="menuitemradio" aria-checked={current === null} className="mm-ring__center" onClick={() => pick(null)} data-testid="mm-pick-mirror">

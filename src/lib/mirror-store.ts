@@ -3586,7 +3586,6 @@ export const useMirror = create<MirrorState>()((set, get) => ({
             mode: "forge",
             language: get().language,
             history,
-            depth: get().sendDepth(),
             ...(payload ?? {}),
           }),
         });
@@ -3603,7 +3602,6 @@ export const useMirror = create<MirrorState>()((set, get) => ({
             mode: "forge",
             language: get().language,
             history,
-            depth: get().sendDepth(),
             ...(payload ?? {}),
             stream: true,
           }),
@@ -4126,7 +4124,6 @@ export const useMirror = create<MirrorState>()((set, get) => ({
           mode: apiMode,
           language: get().language,
           history,
-          depth: get().sendDepth(),
           /* THE CONSTELLATION'S OWN FLAG (ZAI-40) — the chat's store
              channel speaks constellation too; the visitor's mirror mode
              decides whether the windows' law rides. */
@@ -4897,7 +4894,6 @@ export const useMirror = create<MirrorState>()((set, get) => ({
           language: get().language,
           scope: scopeName,
           fusion: fusionNames.length === 2 ? fusionNames : [],
-          depth: get().sendDepth(),
           ...(attachments ? attachmentsToPayload(attachments) : {}),
         }),
       });
@@ -5029,7 +5025,6 @@ export const useMirror = create<MirrorState>()((set, get) => ({
           language: get().language,
           scope: vectorName,
           fusion: fusionNames.length === 2 ? fusionNames : [],
-          depth: get().sendDepth(),
           ...(attachments ? attachmentsToPayload(attachments) : {}),
         }),
       });
@@ -5228,7 +5223,6 @@ export const useMirror = create<MirrorState>()((set, get) => ({
           query,
           history,
           language: get().language,
-          depth: get().sendDepth(),
           window: get().axScope ?? undefined,
           ...(payload ?? {}),
         }),
@@ -5500,7 +5494,6 @@ export const useMirror = create<MirrorState>()((set, get) => ({
           query,
           history,
           language: get().language,
-          depth: get().sendDepth(),
           stream: true,
           ...(payload ?? {}),
         }),

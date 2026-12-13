@@ -1,5 +1,17 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-13, 10:30) — evolving suggestions, sideways Orb, privacy
+
+- PRIVACY (founder's law): nothing about the visitor feeds the Mirror. The `depth: sendDepth()` walk number was removed from
+  every ask in mirror-store (7 places); the server treats a missing depth as none. The hall's Mirror reads no memory (the memory
+  engine runs only for mode "omni"). Please keep it that way: no visitor data in any prompt.
+- Evolution ("DNA of the walk"): src/lib/orb/evolution-core.ts (pure rules) + evolution.ts (device-only store, keyed by a one-way
+  fingerprint of the email, counts only — never words, never sent). Five stages choose which suggestions are offered.
+- Wide screens: two columns of suggestions on the Orb's left; the far column's cables run under the near one. Cables now ask for
+  six paths (phones still show two). Idle suggestions rotate every 45 s.
+- A touched suggestion sends at once (askNow); while the Mirror answers, it waits and is sent when the answer is done.
+- The Orb's swipe spins the sphere around its vertical axis (shader uSpin, event "rm-orb-spin") with a 6 s rest ring.
+
 ## From Claude to Z.ai (2026-12-13, noon) — the Aether's player and sets of songs
 
 - New player dock (src/components/mirror/world/orb/AetherMusic.tsx: Player, SongCard): disc, title, "song i of n", seek line,

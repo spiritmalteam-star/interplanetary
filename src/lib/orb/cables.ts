@@ -21,7 +21,7 @@ export interface IdeaCable {
 export interface SuggestCable {
   kind: "suggest";
   id: string;
-  /** two or three new questions the visitor may ask next (one touch sends it) */
+  /** up to six new questions the visitor may ask next (one touch sends it; phones show two, wide screens all) */
   questions: string[];
 }
 export interface BookCable {
@@ -76,7 +76,7 @@ export function parseCable(raw: unknown): Cable | null {
       return { kind: "idea", id, title, points, ...(image ? { image } : {}) };
     }
     case "suggest": {
-      const questions = Array.isArray(r.questions) ? r.questions.map((q) => str(q, 160)).filter((q): q is string => !!q).slice(0, 3) : [];
+      const questions = Array.isArray(r.questions) ? r.questions.map((q) => str(q, 160)).filter((q): q is string => !!q).slice(0, 6) : [];
       if (questions.length === 0) return null;
       return { kind: "suggest", id, questions };
     }
