@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
-import { rateLimit } from "@/lib/server/rate-limit";
+import { rateLimitShared } from "@/lib/server/rate-limit";
 import {
   publishToGathering,
   editPublication,
@@ -26,7 +26,7 @@ import {
 export async function POST(req: NextRequest) {
   const visitor = await resolveVisitor(req);
   try {
-    const limit = rateLimit(`publish:${visitor.user.id}`, { limit: 10, windowMs: 10 * 60 * 1000 });
+    const limit = await rateLimitShared(`publish:${visitor.user.id}`, { limit: 10, windowMs: 10 * 60 * 1000 });
     if (!limit.ok) {
       return NextResponse.json(
         { error: "The hall rests a moment. Offer again soon.", retryAfter: limit.retryAfterSec },
@@ -116,7 +116,7 @@ export async function GET(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   const visitor = await resolveVisitor(req);
   try {
-    const limit = rateLimit(`publish-adorn:${visitor.user.id}`, {
+    const limit = await rateLimitShared(`publish-adorn:${visitor.user.id}`, {
       limit: 12,
       windowMs: 60 * 1000,
     });
@@ -145,7 +145,7 @@ export async function PUT(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const visitor = await resolveVisitor(req);
   try {
-    const limit = rateLimit(`publish-edit:${visitor.user.id}`, { limit: 30, windowMs: 10 * 60 * 1000 });
+    const limit = await rateLimitShared(`publish-edit:${visitor.user.id}`, { limit: 30, windowMs: 10 * 60 * 1000 });
     if (!limit.ok) return NextResponse.json({ error: "A moment of rest." }, { status: 429 });
     const raw = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const postId = typeof raw.postId === "string" ? raw.postId : "";

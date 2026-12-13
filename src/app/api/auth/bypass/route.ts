@@ -9,7 +9,7 @@ import {
   readAnonId,
   setSessionCookie,
 } from "@/lib/server/access";
-import { rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { randomBytes } from "crypto";
 
 /* ------------------------------------------------------------------ */
@@ -29,7 +29,7 @@ const BYPASS_CREDITS = 5000;
 export async function POST(req: NextRequest) {
   try {
     /* the flood-gates: eight secret hands per hour per IP */
-    const gate = rateLimit(`bypass:${requestIp(req)}`, {
+    const gate = await rateLimitShared(`bypass:${requestIp(req)}`, {
       limit: 8,
       windowMs: 60 * 60 * 1000,
     });

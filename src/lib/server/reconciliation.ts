@@ -182,3 +182,33 @@ export async function applyApproved(db: PrismaClient, id: string, by: string): P
     return { ok: false, reason: "error" };
   }
 }
+
+/** REFUNDED MEANS RETURNED — the automatic twin of applyApproved, for a PayPal refund the founder already decided: claims a fresh proposal
+ *  exactly once, takes back only what is unspent (never below zero, never more than the proposal), and records the rest as an exception. */
+export async function applyRefundRecovery(db: PrismaClient, id: string, by: string): Promise<ApplyResult> {
+  try {
+    return await db.$transaction(async (tx) => {
+      const claim = await tx.refundReconciliation.updateMany({ where: { id, status: "proposed" }, data: { status: "applied", decidedBy: by.slice(0, 120), decidedAt: new Date() } });
+      if (claim.count !== 1) return { ok: false as const, reason: "not_approved" as const };
+      const r = await tx.refundReconciliation.findUniqueOrThrow({ where: { id } });
+      let take = 0;
+      if (r.userId && r.owedCredits > 0) {
+        const w = await tx.userWallet.findUnique({ where: { userId: r.userId } });
+        take = Math.min(r.owedCredits, Math.max(0, w?.paidCreditsRemaining ?? 0));
+        if (take > 0) {
+          const moved = await tx.userWallet.updateMany({ where: { userId: r.userId, paidCreditsRemaining: { gte: take } }, data: { paidCreditsRemaining: { decrement: take } } });
+          if (moved.count !== 1) throw new Error("RACE");
+          await tx.creditLedger.create({ data: { userId: r.userId, actionType: "REFUND_RECOVERY", creditsDeducted: -take, metadata: { reconciliationId: r.id, chargeId: r.chargeId, automatic: true } } });
+          await tx.depositLedger.create({ data: { direction: "in", amount: take, reference: `refund:${r.chargeId}`.slice(0, 200), actorEmail: by.slice(0, 200), userId: r.userId, note: "unspent credits of a refunded payment returned automatically" } });
+        }
+      }
+      const shortfall = Math.max(0, r.owedCredits - take);
+      await tx.refundReconciliation.update({ where: { id }, data: { appliedCredits: take, recoverableCredits: take, exceptionCredits: shortfall, note: shortfall > 0 ? "part was already spent — recorded as an exception" : r.note } });
+      return { ok: true as const, applied: take, shortfall };
+    });
+  } catch (e) {
+    /* a race with spending leaves the proposal untouched (rolled back): the founder's desk shows it and can apply it */
+    console.error("[reconciliation] automatic recovery failed:", e instanceof Error ? e.message : e);
+    return { ok: false, reason: "error" };
+  }
+}

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 import { resolveVisitor, withAnonCookie, type Visitor } from "@/lib/server/access";
-import { rateLimit, GATES } from "@/lib/server/rate-limit";
+import { GATES, rateLimitShared } from "@/lib/server/rate-limit";
 
 export const maxDuration = 120;
 
@@ -106,7 +106,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   /* the flood-gate — the same quiet law every door walks */
   const identity = visitor?.user.id ?? "anon";
-  const gate = rateLimit(`invent-sketch:${identity}`, {
+  const gate = await rateLimitShared(`invent-sketch:${identity}`, {
     limit: GATES.ai.limit,
     windowMs: GATES.ai.windowMs,
   });

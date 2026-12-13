@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/server/access";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
-import { resolveSku } from "@/lib/server/payments/catalog";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
+import { LEGACY_SHOP_RETIRED, resolveSku } from "@/lib/server/payments/catalog";
 import { createCheckoutEntry } from "@/lib/server/payments/ledger";
 import { paypalAllowance, cardAllowance, paymentsMode } from "@/lib/server/payments/mode";
 import { sandboxCheckoutAllowed, SANDBOX_CLOSED_MESSAGE } from "@/lib/server/payments/sandbox-gate";
@@ -21,7 +21,7 @@ export const maxDuration = 30;
 
 export async function POST(req: NextRequest) {
   try {
-    const gate = rateLimit(`payments-checkout:${requestIp(req)}`, GATES.password);
+    const gate = await rateLimitShared(`payments-checkout:${requestIp(req)}`, GATES.password);
     if (!gate.ok) {
       return NextResponse.json({ error: "One moment — the doors rest a little." }, { status: 429 });
     }
@@ -72,7 +72,12 @@ export async function POST(req: NextRequest) {
 
     const resolved = resolveSku(sku);
     if (!resolved) {
-      return NextResponse.json({ error: "That sku is not in the shop." }, { status: 400 });
+      return NextResponse.json(
+        LEGACY_SHOP_RETIRED
+          ? { error: "Credits now come with an Explorer membership. Choose a plan in your profile.", code: "shop_moved" }
+          : { error: "That sku is not in the shop." },
+        { status: LEGACY_SHOP_RETIRED ? 410 : 400 }
+      );
     }
 
     const origin = req.nextUrl.origin;

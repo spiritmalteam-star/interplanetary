@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/server/access";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/auth/password/reset — carving the passage anew.          */
@@ -11,7 +11,7 @@ import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
-    const gate = rateLimit(`reset:${requestIp(req)}`, GATES.password);
+    const gate = await rateLimitShared(`reset:${requestIp(req)}`, GATES.password);
     if (!gate.ok) {
       return NextResponse.json(
         { error: "The doors rest a while. Return in a little." },

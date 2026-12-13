@@ -120,6 +120,11 @@ export default function TermsPage() {
           </li>
           <li>Memberships renew until you cancel. You can cancel at any time, and you keep what you paid for until the period ends.</li>
           <li>If something you paid for did not work, write to us and we will make it right.</li>
+          <li>
+            To ask for a refund of a web payment, open your profile&apos;s purchases and choose the payment. We review every request. When a
+            refund is approved, PayPal returns the money to the way you paid, and the unspent credits that payment gave you are removed. Credits
+            you already used are not charged back.
+          </li>
         </ul>
       </Section>
 
@@ -138,6 +143,13 @@ export default function TermsPage() {
         <p>
           When we change these terms we update this page and its date. If a change is important, we tell you in the app before it takes effect.
           Continuing to use ReflectMe after that means you accept the new terms.
+        </p>
+      </Section>
+
+      <Section id="t-who" title="Who we are">
+        <p>
+          ReflectMe is offered by Kind X, Nr. 45, Rruga Isuf Balta, Tirana, Albania. These terms are governed by the law of Albania. If you
+          live elsewhere, you keep the consumer protections your own country&apos;s law gives you, and you may bring a claim where you live.
         </p>
       </Section>
 

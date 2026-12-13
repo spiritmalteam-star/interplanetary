@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveVisitor } from "@/lib/server/access";
-import { rateLimit } from "@/lib/server/rate-limit";
+import { rateLimitShared } from "@/lib/server/rate-limit";
 import { db } from "@/lib/db";
 
 /* POST /api/report — A REFLECTION FLAGGED (founder, 2026-12-13; Google Play's AI-generated content policy: every generated
@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   const visitor = await resolveVisitor(req).catch(() => null);
   const u = visitor?.user;
   const who = u?.id ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "guest";
-  const rl = rateLimit(`report:${who}`, { limit: 20, windowMs: 60 * 60_000 });
+  const rl = await rateLimitShared(`report:${who}`, { limit: 20, windowMs: 60 * 60_000 });
   if (!rl.ok) return NextResponse.json({ error: "One breath." }, { status: 429, headers: noStore });
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const reason = typeof body?.reason === "string" && REASONS.has(body.reason) ? body.reason : "other";

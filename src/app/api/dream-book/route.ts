@@ -5,7 +5,7 @@ import { resolveVisitor, saveLibrary, updateLibrary, archiveLibraryKind, withAno
 import { describeSketch } from "@/lib/server/attachments";
 import { LANGUAGE_NAMES, isLanguageCode } from "@/lib/i18n/core";
 import { meterRoute } from "@/lib/server/meter";
-import { rateLimit } from "@/lib/server/rate-limit";
+import { rateLimitShared } from "@/lib/server/rate-limit";
 import { generateImage } from "@/lib/image-engine";
 import { detectShortBookAsk, topicHoldsGround } from "@/lib/book-length";
 import { BOOK_PLAN, NOVEL_ASK } from "@/lib/book-pricing";
@@ -1077,7 +1077,7 @@ async function weaveImpl(
        mender, gallery) breathe gently: bounded per visitor per hour,
        so a script can never wear out the house. */
     if (STUDIO_PHASES.has(phase) && visitor.user.id) {
-      const rl = rateLimit(`dreambook-studio:${visitor.user.id}`, {
+      const rl = await rateLimitShared(`dreambook-studio:${visitor.user.id}`, {
         limit: 90,
         windowMs: 3_600_000,
       });

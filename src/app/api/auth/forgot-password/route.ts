@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { sendCodeEmail } from "@/lib/server/codes";
 import { mailConfigured } from "@/lib/server/mail";
 import { founderEmailGoogleOnly } from "@/lib/server/admin";
@@ -19,7 +19,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function POST(req: NextRequest) {
   try {
-    const ipGate = rateLimit(`forgot-ip:${requestIp(req)}`, GATES.password);
+    const ipGate = await rateLimitShared(`forgot-ip:${requestIp(req)}`, GATES.password);
     if (!ipGate.ok) {
       return NextResponse.json(
         { error: "The letters rest a while. Return in a little." },
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const emailGate = rateLimit(`forgot:${email}`, { limit: 3, windowMs: 60 * 60 * 1000 });
+    const emailGate = await rateLimitShared(`forgot:${email}`, { limit: 3, windowMs: 60 * 60 * 1000 });
     if (!emailGate.ok) {
       /* the same honest shape even under the flood-gate */
       return NextResponse.json({

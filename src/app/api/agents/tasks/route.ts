@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
-import { rateLimit } from "@/lib/server/rate-limit";
+import { rateLimitShared } from "@/lib/server/rate-limit";
 import { createTask, runTask, newCorrelationId } from "@/lib/agents/orchestrator";
 import { getWorkflow } from "@/lib/agents/workflows";
 import { getTool } from "@/lib/agents/tools";
@@ -18,7 +18,7 @@ import { db } from "@/lib/db";
 export async function POST(req: NextRequest) {
   const visitor = await resolveVisitor(req);
   try {
-    const limit = rateLimit(`agent-task:${visitor.user.id}`, { limit: 20, windowMs: 10 * 60 * 1000 });
+    const limit = await rateLimitShared(`agent-task:${visitor.user.id}`, { limit: 20, windowMs: 10 * 60 * 1000 });
     if (!limit.ok) {
       return NextResponse.json({ error: "The desk rests a moment." }, { status: 429 });
     }

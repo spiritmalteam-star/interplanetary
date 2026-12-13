@@ -58,6 +58,10 @@ export class PaypalClient {
   getSubscription(id: string) { return this.call("GET", `/v1/billing/subscriptions/${encodeURIComponent(id)}`); }
   cancelSubscription(id: string, reason: string, requestId: string) { return this.call("POST", `/v1/billing/subscriptions/${encodeURIComponent(id)}/cancel`, { reason: reason.slice(0, 120) }, requestId); }
   getCapture(id: string) { return this.call("GET", `/v2/payments/captures/${encodeURIComponent(id)}`); }
+  /** a membership charge is a PayPal "sale" (PAYMENT.SALE.COMPLETED): it is refunded by its sale id */
+  refundSale(saleId: string, amountValue: string, currency: string, requestId: string) {
+    return this.call("POST", `/v1/payments/sale/${encodeURIComponent(saleId)}/refund`, { amount: { total: amountValue, currency } }, requestId);
+  }
   refundCapture(captureId: string, amountValue: string, currency: string, note: string, requestId: string) {
     return this.call("POST", `/v2/payments/captures/${encodeURIComponent(captureId)}/refund`, { amount: { value: amountValue, currency_code: currency }, note_to_payer: note.slice(0, 255) }, requestId);
   }

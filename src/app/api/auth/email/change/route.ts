@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSessionUser, hashPassword } from "@/lib/server/access";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { envelope, mailConfigured, sendLetter } from "@/lib/server/mail";
 import { randomBytes } from "crypto";
 
@@ -24,7 +24,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function POST(req: NextRequest) {
   try {
-    const gate = rateLimit(`email-change:${requestIp(req)}`, GATES.password);
+    const gate = await rateLimitShared(`email-change:${requestIp(req)}`, GATES.password);
     if (!gate.ok) {
       return NextResponse.json(
         { error: "The letters rest a while. Return in a little." },

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clearSessionCookie, resolveVisitor } from "@/lib/server/access";
-import { rateLimit } from "@/lib/server/rate-limit";
+import { rateLimitShared } from "@/lib/server/rate-limit";
 import { db } from "@/lib/db";
 
 /* POST /api/account/delete — THE VISITOR LEAVES, WHOLE (founder, 2026-12-13; Apple 5.1.1(v), Google Play account deletion).
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
   const u = visitor?.user;
   if (!u || u.anon || u.provider === "anon" || u.id.startsWith("stateless:"))
     return NextResponse.json({ error: "Sign in to the account you wish to delete." }, { status: 401, headers: noStore });
-  const rl = rateLimit(`account:delete:${u.id}`, { limit: 5, windowMs: 60 * 60_000 });
+  const rl = await rateLimitShared(`account:delete:${u.id}`, { limit: 5, windowMs: 60 * 60_000 });
   if (!rl.ok) return NextResponse.json({ error: "One breath." }, { status: 429, headers: noStore });
   const body = (await req.json().catch(() => null)) as { confirm?: unknown } | null;
   if (body?.confirm !== "DELETE") return NextResponse.json({ error: "Confirm by sending DELETE." }, { status: 400, headers: noStore });

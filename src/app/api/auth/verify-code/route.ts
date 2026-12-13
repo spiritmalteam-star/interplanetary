@@ -7,7 +7,7 @@ import {
   readAnonId,
   setSessionCookie,
 } from "@/lib/server/access";
-import { rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { verifyCode } from "@/lib/server/codes";
 import { founderEmailGoogleOnly } from "@/lib/server/admin";
 
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   try {
     /* eight verify attempts per quarter hour per IP — six digits and
        ten minutes cannot be crossed through so narrow a door */
-    const gate = rateLimit(`verify-code:${requestIp(req)}`, {
+    const gate = await rateLimitShared(`verify-code:${requestIp(req)}`, {
       limit: 8,
       windowMs: 15 * 60 * 1000,
     });

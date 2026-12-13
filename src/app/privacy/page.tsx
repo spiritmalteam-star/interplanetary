@@ -176,6 +176,14 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
+      <Section id="p-controller" title="Who looks after your data">
+        <p>
+          Kind X, Nr. 45, Rruga Isuf Balta, Tirana, Albania, is responsible for your data on ReflectMe. You can ask us at any time to see,
+          correct, export or delete what we hold about you, and you may also complain to the data protection authority where you live or to
+          Albania&apos;s Information and Data Protection Commissioner.
+        </p>
+      </Section>
+
       <Section id="p-contact" title="Talk to a person">
         <p>
           Questions, requests or worries — write to{" "}
