@@ -46,3 +46,14 @@ test("the voice comes first: music whispers under a live call or the Mirror's vo
   assert.match(p, /export const HOUSE_PLAYLIST/);
   assert.match(read("src/components/mirror/landing/CrystalChrome.tsx"), /data-testid="hall-music"/);
 });
+
+test("the house's ten songs: founder-made, never charged, the only songs anyone may play without owning them", () => {
+  const house = read("src/lib/server/music/house.ts");
+  assert.equal([...house.matchAll(/count: (\d+)/g)].reduce((n, m) => n + Number(m[1]), 0), 10);
+  assert.match(read("src/lib/server/music/job.ts"), /const spend = house \? \{ ok: true as const, ledgerId: null \} : await spendWalletCredits/);
+  assert.match(read("src/app/api/music-audio/[file]/route.ts"), /if \(!admin && !\(await isHouseFile\(file\)\)\)/);
+  const r = read("src/app/api/admin/house-songs/route.ts");
+  assert.equal((r.match(/if \(!\(await isAdminRequest\(req\)\)\) return/g) ?? []).length, 2, "founder only, both ways");
+  assert.match(r, /jobs\.push\(job\.id\);\s*await writeHouse/, "named as house jobs before any song is claimed");
+  assert.match(read("src/components/mirror/world/useHallMusic.ts"), /house\.length \? house : HOUSE_PLAYLIST/);
+});

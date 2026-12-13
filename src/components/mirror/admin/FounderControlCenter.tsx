@@ -8,7 +8,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Crown, LoaderCircle, X } from "lucide-react";
+import { Crown, LoaderCircle, Music2, X } from "lucide-react";
 
 type Config = {
   websiteMultiplier: number;
@@ -49,6 +49,83 @@ function Count({ value, onChange, label, hint, testId, max }: { value: number; o
       </span>
       <input type="number" min={0} max={max} value={value} onChange={(e) => onChange(Math.max(0, Math.min(max, Math.round(Number(e.target.value) || 0))))} data-testid={testId} />
     </label>
+  );
+}
+
+/* THE HOUSE'S TEN SONGS (founder, 2026-12-13): made once, from here; they become the hall's own music for every visitor */
+type House = { started: boolean; total: number; ready: number; making: number; failed: number; tracks: { id: string; title: string }[] };
+function HouseSongs() {
+  const [house, setHouse] = useState<House | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    let alive = true;
+    const look = async () => {
+      try {
+        const r = await fetch("/api/admin/house-songs", { cache: "no-store" });
+        if (r.ok && alive) setHouse((await r.json()) as House);
+      } catch {
+        /* the next look tries again */
+      }
+    };
+    void look();
+    /* while songs are being made, look every 20 seconds (each look also moves them along) */
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      void look();
+    }, 20_000);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, []);
+  const make = async (again: boolean) => {
+    setBusy(true);
+    setNote("");
+    try {
+      const r = await fetch("/api/admin/house-songs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ again }) });
+      const d = (await r.json().catch(() => ({}))) as House & { error?: string };
+      if (r.ok) setHouse(d);
+      else setNote(d.error ?? "The songs could not be started.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <h3>
+        <Music2 className="fc-ico" aria-hidden="true" /> The hall's own songs
+      </h3>
+      {!house ? (
+        <p className="fc-fine">Reading…</p>
+      ) : !house.started ? (
+        <>
+          <p className="fc-fine">Ten real songs for the hall's music (Settings → Music in the hall → House), made once and never charged to anyone. Each is named for its vibe.</p>
+          <button type="button" className="fc-save" disabled={busy} onClick={() => void make(false)} data-testid="fc-house-make">
+            {busy ? "Starting…" : "Make the 10 songs"}
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="fc-fine" data-testid="fc-house-progress">
+            {house.ready} of {house.total} ready{house.making ? ` · ${house.making} being made` : ""}{house.failed ? ` · ${house.failed} failed` : ""}. Keep this open; each look moves them along.
+          </p>
+          {house.tracks.length > 0 && (
+            <ol className="fc-songs">
+              {house.tracks.map((x) => (
+                <li key={x.id}>{x.title}</li>
+              ))}
+            </ol>
+          )}
+          {!house.making && (
+            <button type="button" className="fc-save" disabled={busy} onClick={() => void make(true)}>
+              {busy ? "Starting…" : "Make 10 more"}
+            </button>
+          )}
+        </>
+      )}
+      {note && <p className="fc-err">{note}</p>}
+    </>
   );
 }
 
@@ -118,6 +195,8 @@ export function FounderControlCenter({ open, onClose }: { open: boolean; onClose
             <Switch label="Voice for members" hint="Guests can never use the voice." on={cfg.registeredVoiceEnabled} onChange={(v) => set({ registeredVoiceEnabled: v })} testId="fc-voice" />
             <Switch label="External API" hint="Developers' keys at /api/v1. Off refuses every external call." on={cfg.apiEnabled} onChange={(v) => set({ apiEnabled: v })} testId="fc-api" />
             <Switch label="Gemini for outside callers" hint="Keep off until you confirm Google's terms allow it. External answers run on Z.ai meanwhile." on={cfg.externalGeminiAllowed} onChange={(v) => set({ externalGeminiAllowed: v })} testId="fc-gemini" />
+
+            <HouseSongs />
 
             <h3>Saved for the next stages</h3>
             <p className="fc-fine">

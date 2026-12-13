@@ -5,16 +5,24 @@
    flows on (repeat all). Leaving the Aether no longer silences it while it is chosen; turning it Off does. */
 
 import { useEffect } from "react";
-import { HOUSE_PLAYLIST, useMusicPlayer } from "@/lib/orb/music-player-store";
+import { HOUSE_PLAYLIST, useMusicPlayer, type PlayTrack } from "@/lib/orb/music-player-store";
 import { useAetherSongs } from "@/lib/orb/aether-songs-store";
 
 export function useHallMusic(choice: "off" | "house" | "mine", untitled: string): void {
   useEffect(() => {
     if (choice === "off") return;
     if (choice === "mine") void useAetherSongs.getState().refreshShelf();
+    /* the house's own ten songs, when the founder has made them (until then, the house's frequencies) */
+    let house: PlayTrack[] = [];
+    void fetch("/api/music/house")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { tracks?: PlayTrack[] } | null) => {
+        house = (d?.tracks ?? []).map((x) => ({ id: x.id, title: x.title, url: x.url, setId: "house" }));
+      })
+      .catch(() => undefined);
     const start = () => {
       const mine = useAetherSongs.getState().shelf.flatMap((sg) => (sg.audioUrl ? [{ id: sg.id, title: sg.title || untitled, url: sg.audioUrl }] : []));
-      const list = choice === "mine" && mine.length ? mine : HOUSE_PLAYLIST;
+      const list = choice === "mine" && mine.length ? mine : house.length ? house : HOUSE_PLAYLIST;
       const p = useMusicPlayer.getState();
       if (p.playing) return;
       if (p.repeat === "off") p.cycleRepeat();

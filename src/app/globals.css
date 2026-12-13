@@ -10910,3 +10910,5 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .rc-hall .mq-sphere { transition: transform .9s cubic-bezier(.2, .9, .2, 1.15); transform: scale(.95); transform-origin: 50% 50%; }
 .rc-hall[data-awake="true"] .mq-sphere { transform: scale(1.07); }
 @media (prefers-reduced-motion: reduce) { .rc-hall .mq-sphere { transition: none; } }
+.fc h3 .fc-ico { width: 14px; height: 14px; vertical-align: -2px; margin-inline-end: 4px; }
+.fc-songs { margin: 8px 0 10px; padding-inline-start: 20px; font-size: 13.5px; line-height: 1.6; }

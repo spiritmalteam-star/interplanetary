@@ -8007,4 +8007,5 @@ export const sq: TranslationDict = {
   "Frequencies": "Frekuenca",
   "My songs": "Këngët e mia",
   "The language is chosen in the app's settings, beside the Orb.": "Gjuha zgjidhet te cilësimet e aplikacionit, pranë Orbit.",
+  "House": "E shtëpisë",
 };
