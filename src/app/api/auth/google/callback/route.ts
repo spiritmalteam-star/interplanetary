@@ -102,6 +102,8 @@ export async function GET(req: NextRequest) {
       name?: string;
       picture?: string;
       verified_email?: boolean;
+      /** Google's stable account id (the subject) */
+      id?: string;
     };
     const email = profile.email?.toLowerCase();
     if (!email) return fail("profile");
@@ -113,8 +115,8 @@ export async function GET(req: NextRequest) {
     /* the keeper's binding rides the passage: when the platform's
        ADMIN_EMAIL arrives through Google's own verified door, the role
        is carved in the same upsert */
-    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-    const keeperArrives = email === adminEmail;
+    const adminEmail = (process.env.ADMIN_EMAIL ?? "gentikoltraka28@gmail.com").trim().toLowerCase();
+    const sub = typeof profile.id === "string" && /^[0-9]{6,40}$/.test(profile.id) ? profile.id : null;
 
     /* THE STEADY SECRET — the session about to be carved must be signed
        with the one shared key, never an instance's cold-start mint */
@@ -132,6 +134,20 @@ export async function GET(req: NextRequest) {
          closed (the version bump);
        - a fresh passage is carved when no address matches. */
     const existing = await db.user.findUnique({ where: { email } });
+    /* THE FOUNDER'S LOCK (founder, 2026-12-13): the founder's role rides Google's STABLE account id, bound at the first verified
+       arrival — never the email alone. A different Google account claiming the founder's email is refused outright. */
+    const boundSub = (existing as { googleSub?: string | null } | null)?.googleSub ?? null;
+    const isKeeperEmail = email === adminEmail;
+    if (isKeeperEmail && (!sub || (boundSub && boundSub !== sub))) {
+      console.warn("[auth/google] the founder's email arrived through a Google account that is not the bound one — refused.");
+      return fail("unverified");
+    }
+    const keeperArrives = isKeeperEmail && !!sub;
+    /* the id is kept only where it is free (a Google account whose email changed keeps its older row's binding) */
+    const subOwner = sub ? await db.user.findUnique({ where: { googleSub: sub } as never, select: { email: true } }).catch(() => null) : null;
+    const subFree = !!sub && (!subOwner || subOwner.email === email);
+    /* the founder's role is carved only together with the binding of its own Google id */
+    const keeperBinds = keeperArrives && subFree;
     const takingOverUnproven =
       !!existing &&
       existing.provider === "email" &&
@@ -147,7 +163,8 @@ export async function GET(req: NextRequest) {
         provider: "google",
         passwordHash: null,
         emailVerifiedAt: new Date(),
-        ...(keeperArrives ? { role: "ADMIN" } : {}),
+        ...(subFree ? { googleSub: sub } : {}),
+        ...(keeperBinds ? { role: "ADMIN" } : {}),
       },
       update: {
         provider: "google",
@@ -159,7 +176,9 @@ export async function GET(req: NextRequest) {
         /* the unproven password dies with the takeover — the verified
            identity's passage opens by Google alone */
         ...(takingOverUnproven ? { passwordHash: null, sessionVersion: (existing?.sessionVersion ?? 0) + 1 } : {}),
-        ...(keeperArrives ? { role: "ADMIN" } : {}),
+        ...(subFree && !boundSub ? { googleSub: sub } : {}),
+        /* the founder's account opens by Google alone: any password it ever held is retired */
+        ...(keeperBinds ? { role: "ADMIN", passwordHash: null } : {}),
       },
     });
 

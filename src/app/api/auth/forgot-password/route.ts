@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { sendCodeEmail } from "@/lib/server/codes";
 import { mailConfigured } from "@/lib/server/mail";
+import { founderEmailGoogleOnly } from "@/lib/server/admin";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -28,6 +29,9 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json().catch(() => null);
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    /* the founder signs in through Google alone (founder, 2026-12-13) */
+    if (founderEmailGoogleOnly(email))
+      return NextResponse.json({ error: "This account signs in with Google only.", code: "google_only" }, { status: 403 });
 
     if (!EMAIL_RE.test(email) || email.length > 160) {
       /* the shape is still the same — the field was simply not usable */

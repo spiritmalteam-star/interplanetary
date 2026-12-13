@@ -7,6 +7,7 @@ import { recordUsage, estimateTokens } from "@/lib/server/usage";
 import { planOrFree } from "@/lib/server/plans";
 import { generateImage } from "@/lib/image-engine";
 import { KEY_PREFIX_LEN, keyMatches } from "@/lib/server/api-key";
+import { gateApi, gateExternalGemini } from "@/lib/server/allowance";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/v1/images — the public sky's atelier, version one.       */
@@ -45,7 +46,7 @@ async function authenticateKey(req: NextRequest): Promise<
    door answers with one honest refusal and no brush is ever knocked. */
 const IMAGES_REST = true;
 
-export async function POST(req: NextRequest) {
+async function postInner(req: NextRequest) {
   if (IMAGES_REST) {
     return NextResponse.json(
       { code: "disabled", error: "Image creation is disabled in ReflectMe." },
@@ -165,3 +166,6 @@ export async function GET() {
     channel: "every vision is channeled through the Higher Self",
   });
 }
+
+/* the founder's switch for the external API (Exchange settings) */
+export const POST = gateApi(gateExternalGemini(postInner));

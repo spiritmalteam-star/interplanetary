@@ -1,5 +1,3 @@
-import { db } from "@/lib/db";
-import { hashPassword } from "@/lib/server/access";
 
 /* ------------------------------------------------------------------ */
 /*  THE KEEPER'S KEY — the admin passage.                              */
@@ -38,36 +36,13 @@ export async function isAdminRequest(req: Request): Promise<boolean> {
 export function isFounderSession(
   user: { email: string; role?: string | null; via?: string | null } | null | undefined
 ): boolean {
+  /* THE FOUNDER'S LOCK (founder, 2026-12-13): a Google session, the ADMIN role (carved only after Google's stable account id was
+     bound — see the Google callback) AND the keeper's email. An email match alone never opens the door. */
   if (!user || user.via !== "google") return false;
-  return user.role === "ADMIN" || isAdminEmail(user.email);
+  return user.role === "ADMIN" && isAdminEmail(user.email);
 }
 
-/**
- * The keeper's account, laid down idempotently: the admin passage exists,
- * carries a working password, and is verified — so the keeper can always
- * sign in and reach the Fuel Engine. Called by the seed script and by the
- * fuel status route's first breath.
- */
-export async function ensureAdminAccount(password: string): Promise<{ email: string; created: boolean }> {
-  const existing = await db.user.findUnique({ where: { email: ADMIN_EMAIL } });
-  if (existing) {
-    await db.user.update({
-      where: { email: ADMIN_EMAIL },
-      data: {
-        passwordHash: hashPassword(password),
-        provider: "email",
-        emailVerifiedAt: existing.emailVerifiedAt ?? new Date(),
-      },
-    });
-    return { email: ADMIN_EMAIL, created: false };
-  }
-  await db.user.create({
-    data: {
-      email: ADMIN_EMAIL,
-      passwordHash: hashPassword(password),
-      provider: "email",
-      emailVerifiedAt: new Date(),
-    },
-  });
-  return { email: ADMIN_EMAIL, created: true };
+/** the founder's email signs in through Google alone: every password, code or registration door refuses it */
+export function founderEmailGoogleOnly(email: string | null | undefined): boolean {
+  return isAdminEmail(email);
 }

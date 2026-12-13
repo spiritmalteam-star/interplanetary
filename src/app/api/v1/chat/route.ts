@@ -8,6 +8,7 @@ import { recordUsage, estimateTokens } from "@/lib/server/usage";
 import { planOrFree } from "@/lib/server/plans";
 import ZAI from "@/lib/zai-client";
 import { KEY_PREFIX_LEN, keyMatches } from "@/lib/server/api-key";
+import { gateApi } from "@/lib/server/allowance";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/v1/chat — the public sky, version one.                   */
@@ -47,7 +48,7 @@ async function authenticateKey(req: NextRequest): Promise<
   return { ok: true, workspaceId: key.workspaceId, keyId: key.id };
 }
 
-export async function POST(req: NextRequest) {
+async function postInner(req: NextRequest) {
   const started = Date.now();
   let auth: Awaited<ReturnType<typeof authenticateKey>> | null = null;
 
@@ -170,3 +171,6 @@ export async function GET() {
     note: "Create keys in the account dashboard. Every image is channeled through the Higher Self.",
   });
 }
+
+/* the founder's switch for the external API (Exchange settings) */
+export const POST = gateApi(postInner);

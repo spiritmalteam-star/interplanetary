@@ -28,6 +28,7 @@ import {
 } from "@/lib/server/shqip";
 import { tierForMode } from "@/lib/model-allocation";
 import { runOmniTurn, approveOmniTask } from "@/lib/omni/engine";
+import { gateQuestion, gateVoice } from "@/lib/server/allowance";
 const CLASSIFICATIONS = [
   "DOCUMENTED_SCIENCE",
   "SPECULATIVE_THEORY",
@@ -418,7 +419,8 @@ function historyMessages(raw: unknown): { role: "user" | "assistant"; content: s
   return out;
 }
 
-export const POST = meterRoute("transmission", postImpl);
+/* the allowance engine decides first (founder, 2026-12-13): the central Mirror counts as "mirror" */
+export const POST = gateQuestion((b) => (typeof b?.mode === "string" ? b.mode : "mirror"), meterRoute("transmission", postImpl));
 
 async function postImpl(
   req: NextRequest,
