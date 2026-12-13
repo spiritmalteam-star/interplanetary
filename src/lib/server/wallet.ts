@@ -307,7 +307,7 @@ export interface WalletSnapshot {
   total: number;
 }
 
-const BIRTH_GIFT = intEnvGift("WALLET_BIRTH_GIFT", 500); // the free lights every passage is born holding
+const BIRTH_GIFT = intEnvGift("WALLET_BIRTH_GIFT", 20); // founder, 2026-12-13: every new account starts with 20 credits (was 500); existing balances are untouched
 
 /** The full free gift a new passage may be born with (before any brake). */
 export function fullBirthGift(): number {
@@ -338,7 +338,7 @@ export async function ensureWallet(
         userId,
         actionType: "SUBSCRIPTION_GRANT",
         creditsDeducted: gift,
-        metadata: { source: "birth", description: "The passage's first five hundred lights" },
+        metadata: { source: "birth", description: "Welcome credits" },
       },
     });
     return snapshotOf(fresh);

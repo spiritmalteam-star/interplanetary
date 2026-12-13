@@ -8,9 +8,9 @@
      plays by itself, and every next one joins the queue the moment it is ready. One player for the whole house. */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ChevronDown, ListMusic, Loader2, Pause, Play, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "lucide-react";
+import { ChevronDown, Download, ListMusic, Loader2, Pause, Play, Repeat, Repeat1, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import { useMusicPlayer, type PlayTrack } from "@/lib/orb/music-player-store";
+import { downloadTrack, useMusicPlayer, type PlayTrack } from "@/lib/orb/music-player-store";
 import { useAetherSongs, type Song, type SongTrack } from "@/lib/orb/aether-songs-store";
 import { useMirror } from "@/lib/mirror-store";
 import { useProfileNav } from "@/lib/mirror/profile-nav";
@@ -54,6 +54,7 @@ export function Player() {
   const volume = useMusicPlayer((s) => s.volume);
   const queue = useMusicPlayer((s) => s.queue);
   const waiting = useMusicPlayer((s) => s.waiting);
+  const repeat = useMusicPlayer((s) => s.repeat);
   const shelf = useAetherSongs((s) => s.shelf);
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"next" | "library">("next");
@@ -101,8 +102,22 @@ export function Player() {
           >
             {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
           </button>
-          <button type="button" className="ap-btn" onClick={() => p.next()} disabled={!current || idx < 0 || idx >= queue.length - 1} aria-label={t("Next")} title={t("Next")}>
+          <button type="button" className="ap-btn" onClick={() => p.next()} disabled={!current || idx < 0 || (idx >= queue.length - 1 && repeat !== "all")} aria-label={t("Next")} title={t("Next")}>
             <SkipForward aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="ap-btn ap-btn--s"
+            data-on={repeat !== "off" ? "true" : undefined}
+            onClick={() => p.cycleRepeat()}
+            aria-label={repeat === "one" ? t("Repeat this song") : repeat === "all" ? t("Repeat all") : t("Repeat off")}
+            title={repeat === "one" ? t("Repeat this song") : repeat === "all" ? t("Repeat all") : t("Repeat off")}
+            data-testid="ap-repeat"
+          >
+            {repeat === "one" ? <Repeat1 aria-hidden="true" /> : <Repeat aria-hidden="true" />}
+          </button>
+          <button type="button" className="ap-btn ap-btn--s" onClick={() => current && void downloadTrack(current)} disabled={!current} aria-label={t("Download")} title={t("Download")} data-testid="ap-download">
+            <Download aria-hidden="true" />
           </button>
           <button type="button" className="ap-btn ap-more" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t("Queue and library")} title={t("Queue and library")} data-testid="ap-drawer">
             <ChevronDown aria-hidden="true" />
@@ -168,6 +183,9 @@ export function Player() {
                     <span className="ap-n">{on && playing ? <span className="ap-eq" aria-hidden="true"><i /><i /><i /></span> : i + 1}</span>
                     <Disc id={tr.id} spinning={false} size={30} />
                     <span className="ap-row__t">{tr.title}</span>
+                  </button>
+                  <button type="button" className="ap-btn ap-btn--s ap-row__dl" onClick={() => void downloadTrack(tr)} aria-label={t("Download {name}", { name: tr.title })} title={t("Download")}>
+                    <Download aria-hidden="true" />
                   </button>
                 </li>
               );

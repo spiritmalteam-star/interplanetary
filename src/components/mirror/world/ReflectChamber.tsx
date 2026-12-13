@@ -525,6 +525,16 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     []
   );
 
+  /* THE LIBRARY'S DOOR (founder, 2026-12-13): "Continue this conversation" in the profile opens it here */
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (typeof id === "string" && id) void pickConversation(id);
+    };
+    window.addEventListener("rm-open-chat", onOpen);
+    return () => window.removeEventListener("rm-open-chat", onOpen);
+  }, [pickConversation]);
+
   /* the walk deepens with each finished exchange — only its lengths are counted, on this device */
   const counted = useRef<string | null>(null);
   const countedScope = useRef<MiniMirrorKey | null | undefined>(undefined);
