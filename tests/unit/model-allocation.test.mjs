@@ -13,7 +13,9 @@ test("the six advanced workspaces ride the flash rung", () => {
 });
 
 test("unassigned workspaces keep their existing provider (no tier)", () => {
-  for (const m of ["interplanetary", "healing", "artx", "unknown", "", null, undefined]) assert.equal(tierForMode(m), undefined, String(m));
+  for (const m of ["healing", "artx", "unknown", "", null, undefined]) assert.equal(tierForMode(m), undefined, String(m));
+  // Z.ai, fd44207 (2026-12-13): the Living Mirror chamber's own channel rides the flash rung on purpose
+  assert.equal(tierForMode("interplanetary"), "flash");
   for (const o of ["transmission", "poem", "music", "tts", "visualize", "light_codes", "artx", "remedy", null]) assert.equal(tierForOperation(o), undefined, String(o));
 });
 

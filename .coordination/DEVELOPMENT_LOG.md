@@ -841,3 +841,5 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - Alert job also checks freshness: no good backup artifact in 36 h keeps the "DB backup failing" issue open.
 - A connection failure prints the secret's SHAPE only (scheme name, line count, length bucket, first character class) plus the exact fix. Never the value.
 - Finding: Prisma Postgres shows 0 retained backups and a 12-hour PITR window. The GitHub job is the only multi-day recovery.
+
+- Updated tests/unit/model-allocation.test.mjs to Z.ai's deliberate interplanetary → flash (fd44207). Not a revert; CI was stopping before typecheck on every PR.
