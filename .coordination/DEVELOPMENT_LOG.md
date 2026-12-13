@@ -844,3 +844,8 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 
 - Updated tests/unit/model-allocation.test.mjs to Z.ai's deliberate interplanetary → flash (fd44207). Not a revert; CI was stopping before typecheck on every PR.
 - docs/tsc-baseline.txt had been empty since 8c6b801 (2026-12-11), so CI failed on every PR. Baseline now records the 71 existing errors from CI's own list: 46 in BranchCanopy.tsx (imports deleted modules; nothing imports it), 15 in light-codes library/playlists/save/audio[id] (LightCode* models were never in the schema; only /generate is used), 10 in scripts/collect-*. New errors fail again.
+
+## 2026-12-13 — Claude — Preview database isolation
+- New Prisma Postgres database reflectme-preview (us-east-1, own project) — Preview and Development only.
+- Vercel: DATABASE_URL, POSTGRES_URL, PRISMA_DATABASE_URL and PRODUCTION_DATABASE_URL now target Production only; Preview+Development have their own DATABASE_URL/POSTGRES_URL/PRISMA_DATABASE_URL to reflectme-preview.
+- Preview builds' db-guard therefore shapes the preview database, never production. PayPal, Stripe and AI keys were already Production-only.
