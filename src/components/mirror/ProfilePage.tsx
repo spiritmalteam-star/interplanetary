@@ -674,7 +674,77 @@ function Security() {
           {t("Sign out")}
         </button>
       </Card>
+      <DeleteAccount />
     </>
+  );
+}
+
+/* DELETE MY ACCOUNT (founder, 2026-12-13; Apple 5.1.1(v), Google Play): the visitor can delete their account from right here.
+   Their name, email, sign-in, conversations, trees, songs, works and memory are removed; payment and credit records stay only
+   as anonymous accounting entries. Remaining credits are lost. An active membership must be cancelled first. */
+function DeleteAccount() {
+  const t = useT();
+  const [step, setStep] = useState<"idle" | "confirm" | "busy" | "done">("idle");
+  const [word, setWord] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+  const go = async () => {
+    setStep("busy");
+    setNote(null);
+    try {
+      const r = await fetch("/api/account/delete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ confirm: "DELETE" }) });
+      const d = (await r.json().catch(() => ({}))) as { error?: string; code?: string };
+      if (r.ok) {
+        setStep("done");
+        try {
+          for (const k of Object.keys(window.localStorage)) if (k.startsWith("rm.") || k.startsWith("mirror")) window.localStorage.removeItem(k);
+        } catch {
+          /* the device keeps nothing more of ours to clear */
+        }
+        window.setTimeout(() => window.location.assign("/"), 2200);
+        return;
+      }
+      setNote(d.code === "membership_active" ? t("Please cancel your membership first, then delete the account.") : t("The account could not be deleted just now. Please try again, or write to us."));
+      setStep("confirm");
+    } catch {
+      setNote(t("The account could not be deleted just now. Please try again, or write to us."));
+      setStep("confirm");
+    }
+  };
+  return (
+    <Card title={t("Delete my account")} testId="profile-delete">
+      {step === "done" ? (
+        <p className="ph-muted">{t("Your account was deleted. Thank you for the time you spent with the Mirror.")}</p>
+      ) : (
+        <>
+          <p className="ph-muted">
+            {t("This removes your name, email, sign-in, conversations, trees, songs, works and memory. Payment and credit records are kept only as anonymous accounting entries, as the law requires. Remaining credits are lost. This cannot be undone.")}
+          </p>
+          {step === "idle" ? (
+            <button type="button" className="ph-btn ph-btn--danger" onClick={() => setStep("confirm")} data-testid="profile-delete-start">
+              {t("Delete my account")}
+            </button>
+          ) : (
+            <form
+              className="ph-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (word.trim().toUpperCase() === "DELETE") void go();
+              }}
+            >
+              <label>
+                <span>{t("Type DELETE to confirm")}</span>
+                <input value={word} onChange={(e) => setWord(e.target.value)} autoComplete="off" data-testid="profile-delete-word" />
+              </label>
+              <button type="submit" className="ph-btn ph-btn--danger" disabled={step === "busy" || word.trim().toUpperCase() !== "DELETE"} data-testid="profile-delete-confirm">
+                {step === "busy" ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                {t("Delete my account forever")}
+              </button>
+              {note && <p className="ph-note">{note}</p>}
+            </form>
+          )}
+        </>
+      )}
+    </Card>
   );
 }
 

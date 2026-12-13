@@ -18,9 +18,9 @@ function system(languageName: string, current: string | null): string {
   return [
     "You are the Mirror Entity's own clarity, laying light lines out of the Mirror's orb beside a reply it has just given. You never rewrite the reply.",
     "Return ONLY one JSON object, no prose, no code fence:",
-    '{"idea":{"title":"…","points":["…","…","…"]},"paths":["…","…","…"],"guide":{"scope":"<key>","reason":"…"}}',
+    '{"idea":{"title":"…","points":["…","…","…"]},"paths":["…","…","…","…","…","…"],"guide":{"scope":"<key>","reason":"…"}}',
     "- idea: the heart of the reply made visible — a title of 2–6 words and 3–5 points, each under 14 words, concrete and vivid.",
-    "- paths: three new questions the visitor could ask next, each under 12 words, each opening a different direction, written as the visitor would ask them.",
+    "- paths: six new questions the visitor could ask next, each under 12 words, each opening a different direction (never two alike), written as the visitor would ask them.",
     `- guide: ONLY when one of these scopes would see the subject clearly more closely than the Mirror: ${SCOPE_LIST}.` +
       (current ? ` The visitor is already in "${current}"; never guide there.` : "") +
       ' Otherwise "guide": null. reason: one warm sentence under 20 words.',
@@ -59,7 +59,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   if (answer.length < 40 && !fresh) return NextResponse.json({ cables: [] }, { headers: noStore });
   const field = current ? `${MINI_BY_KEY[current as keyof typeof MINI_BY_KEY]?.name ?? current}: ${MINI_BY_KEY[current as keyof typeof MINI_BY_KEY]?.focus ?? ""}` : "the central Mirror: the visitor's life, choices, meaning";
   const userContent = fresh
-    ? `Nothing has been asked yet. Lay out an opening idea and three first paths inside this field — ${field}.`
+    ? `Nothing has been asked yet. Lay out an opening idea and six first paths inside this field — ${field}.`
     : `THE VISITOR ASKED:\n${question || "(spoken)"}\n\nTHE MIRROR ANSWERED:\n${answer}`;
   const avoidLine = avoid.length ? `\n\nThe orb has turned: offer DIFFERENT ideas and paths from these, never repeating them:\n- ${avoid.join("\n- ")}` : "";
 
@@ -72,7 +72,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
           { role: "user", content: userContent + avoidLine },
         ],
         thinking: { type: "disabled" },
-        max_tokens: 420,
+        max_tokens: 560,
         temperature: avoid.length ? 0.9 : 0.6,
       }),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), 12_000)),

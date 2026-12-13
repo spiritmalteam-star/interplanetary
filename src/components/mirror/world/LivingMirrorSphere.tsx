@@ -9,11 +9,14 @@ import { useEffect, useRef, useState } from "react";
 import type { SphereRead } from "./useMirrorLive";
 import { perfLite } from "@/lib/perf-mode";
 
+/** the window event that spins the Orb sideways (detail: -1 left, 1 right) */
+export const ORB_SPIN_EVENT = "rm-orb-spin";
+
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 
 const FRAG = `
 precision highp float;
-uniform vec2 uRes; uniform float uTime; uniform vec3 uAudio; uniform float uListen; uniform float uSpeak; uniform vec2 uTilt; uniform float uDark;
+uniform vec2 uRes; uniform float uTime; uniform vec3 uAudio; uniform float uListen; uniform float uSpeak; uniform vec2 uTilt; uniform float uDark; uniform float uSpin;
 
 float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float noise(vec3 x){
@@ -27,7 +30,7 @@ float energy(){ return 0.35 + uAudio.x * 0.9 + uAudio.y * 0.6; }
 
 float map(vec3 p){
   vec3 q = p;
-  q.xz = rot(uTilt.x * 0.6 + uTime * 0.05) * q.xz;
+  q.xz = rot(uTilt.x * 0.6 + uTime * 0.05 + uSpin) * q.xz;
   q.yz = rot(uTilt.y * 0.4) * q.yz;
   float t = uTime;
   float n1 = noise(q * 1.6 + vec3(0.0, t * 0.35, 0.0));
@@ -39,7 +42,7 @@ float map(vec3 p){
 }
 
 vec3 env(vec3 d){
-  d.xz = rot(uTime * 0.04) * d.xz;
+  d.xz = rot(uTime * 0.04 + uSpin) * d.xz;
   /* THE VIOLET HALL (founder, 2026-12-12): the Orb mirrors the crystal hall around it — indigo below, lavender above, a pale
      light band at the horizon and prism glints — instead of the old deep night */
   /* the darker hall: deep night-violet below, a violet glow above */
@@ -153,7 +156,7 @@ export function LivingMirrorSphere({ read, className, dark = false }: { read: ()
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = (n: string) => gl.getUniformLocation(prog, n);
-    const uRes = U("uRes"), uTime = U("uTime"), uAudio = U("uAudio"), uListen = U("uListen"), uSpeak = U("uSpeak"), uTilt = U("uTilt"), uDark = U("uDark");
+    const uRes = U("uRes"), uTime = U("uTime"), uAudio = U("uAudio"), uListen = U("uListen"), uSpeak = U("uSpeak"), uTilt = U("uTilt"), uDark = U("uDark"), uSpin = U("uSpin");
     let darkNow = darkRef.current;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -174,6 +177,15 @@ export function LivingMirrorSphere({ read, className, dark = false }: { read: ()
     io.observe(canvas);
 
     const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+    /* THE ORB TURNS SIDEWAYS (founder): a swipe spins the sphere around its own vertical axis — left or right, never over the top */
+    const spin = { v: 0, from: 0, to: 0, at: 0 };
+    const onSpin = (e: Event) => {
+      const dir = (e as CustomEvent<number>).detail === -1 ? -1 : 1;
+      spin.from = spin.v;
+      spin.to = spin.v + dir * Math.PI * 2;
+      spin.at = performance.now();
+    };
+    window.addEventListener(ORB_SPIN_EVENT, onSpin);
     const onMove = (e: PointerEvent) => {
       tilt.tx = (e.clientX / window.innerWidth - 0.5) * 2;
       tilt.ty = (e.clientY / window.innerHeight - 0.5) * 2;
@@ -206,6 +218,12 @@ export function LivingMirrorSphere({ read, className, dark = false }: { read: ()
       gl.uniform1f(uListen, s.listen);
       gl.uniform1f(uSpeak, s.speak);
       gl.uniform2f(uTilt, tilt.x, tilt.y);
+      if (spin.v !== spin.to) {
+        const p = Math.min(1, (performance.now() - spin.at) / (reduce ? 300 : 1100));
+        const ease = 1 - Math.pow(1 - p, 3);
+        spin.v = p >= 1 ? spin.to : spin.from + (spin.to - spin.from) * ease;
+      }
+      gl.uniform1f(uSpin, spin.v);
       darkNow += (darkRef.current - darkNow) * 0.08; // the hall's change of light passes over the orb softly
       gl.uniform1f(uDark, darkNow);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -220,6 +238,7 @@ export function LivingMirrorSphere({ read, className, dark = false }: { read: ()
       ro.disconnect();
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener(ORB_SPIN_EVENT, onSpin);
       canvas.removeEventListener("webglcontextlost", lost);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };

@@ -23,6 +23,8 @@ interface Chip {
   title?: string;
   scope?: MiniMirrorKey;
   accent?: string;
+  /** wide screens: 0 the column beside the Orb, 1 the column further out */
+  col?: 0 | 1;
 }
 
 interface Wire {
@@ -57,24 +59,25 @@ export function OrbCables({
   const all = useOrbCables((s) => s.cables);
   const [mode, setMode] = useState<"side" | "stack">("side");
 
-  /* one topic per chip: two ideas, two paths, one guiding scope (stable between renders — measuring depends on it) */
-  /* wide screens hold more (founder): up to eight chips on the Orb's left, three of each kind */
+  /* one topic per chip (stable between renders — measuring depends on it).
+     Phones: two ideas, two paths, one guiding scope. WIDE SCREENS (founder): two columns on the Orb's left — the near column
+     holds the reply's own ideas, paths and guide (or, before any reply, the evolving suggestions); the far column holds
+     more: the reply's remaining paths, then the evolving suggestions, so the left side is always alive. */
   const wide = mode === "side";
   const chips = useMemo<Chip[]>(() => {
-    const out: Chip[] = [];
-    const each = wide ? 3 : 2;
-    if (all.length === 0 && wide && idle?.length) {
-      for (const [i, x] of idle.entries()) {
+    const fromIdle = (list: NonNullable<typeof idle>, tag: string): Chip[] =>
+      list.flatMap((x, i): Chip[] => {
         const m = x.scope ? MINI_BY_KEY[x.scope] : null;
-        if (m) out.push({ id: `idle-g${i}`, kind: "guide", text: m.name, scope: m.key, accent: m.accent });
-        else out.push({ id: `idle-p${i}`, kind: "path", text: x.text });
-      }
-      return out.slice(0, 8);
-    }
+        if (m) return [{ id: `${tag}-g${i}`, kind: "guide", text: m.name, scope: m.key, accent: m.accent }];
+        return x.text ? [{ id: `${tag}-p${i}`, kind: "path", text: x.text }] : [];
+      });
+    const out: Chip[] = [];
+    const ideas = wide ? 3 : 2;
+    const paths = wide ? 6 : 2;
     for (const c of all) {
       if (!allowed.includes(c.kind)) continue;
-      if (c.kind === "idea") c.points.slice(0, each).forEach((p, i) => out.push({ id: `${c.id}-${i}`, kind: "idea", text: p, title: c.title }));
-      if (c.kind === "suggest") c.questions.slice(0, each).forEach((q, i) => out.push({ id: `${c.id}-${i}`, kind: "path", text: q }));
+      if (c.kind === "idea") c.points.slice(0, ideas).forEach((p, i) => out.push({ id: `${c.id}-${i}`, kind: "idea", text: p, title: c.title }));
+      if (c.kind === "suggest") c.questions.slice(0, paths).forEach((q, i) => out.push({ id: `${c.id}-${i}`, kind: "path", text: q }));
       if (c.kind === "guidance" && c.scope) {
         const m = MINI_BY_KEY[c.scope as MiniMirrorKey];
         if (m) out.push({ id: c.id, kind: "guide", text: m.name, title: c.reason, scope: m.key, accent: m.accent });
@@ -88,7 +91,15 @@ export function OrbCables({
       const i = pool.findIndex((c) => c.kind === k);
       if (i >= 0) sorted.push(pool.splice(i, 1)[0]);
     }
-    return [...sorted, ...pool].slice(0, wide ? 8 : 5);
+    if (!wide) return [...sorted, ...pool].slice(0, 5).map((c) => ({ ...c, col: 0 as const }));
+    const near: Chip[] = sorted.length ? sorted : fromIdle(idle ?? [], "idle").slice(0, 7);
+    const used = new Set(near.map((c) => c.text));
+    const far = [...pool, ...(sorted.length ? fromIdle(idle ?? [], "more") : fromIdle(idle ?? [], "idle").slice(7))].filter((c) => {
+      if (used.has(c.text)) return false;
+      used.add(c.text);
+      return true;
+    });
+    return [...near.slice(0, 7).map((c) => ({ ...c, col: 0 as const })), ...far.slice(0, 6).map((c) => ({ ...c, col: 1 as const }))];
   }, [all, allowed, wide, idle]);
   const [colW, setColW] = useState(220);
   const [wires, setWires] = useState<Wire[]>([]);
@@ -135,23 +146,42 @@ export function OrbCables({
       const leftEdge = or.left - sr.left - GAP;
       const rightStart = or.right - sr.left + GAP;
       const rightLimit = (talk ? talk.left - sr.left : sr.width) - 12;
-      const heights = sized.map((x) => x.el.offsetHeight);
-      const step = sized.length > 5 ? 10 : 12;
-      const total = heights.reduce((a, h) => a + h + step, -step);
-      let y = Math.max(84, Math.min(cy - total / 2, sr.height - 16 - total));
+      const near = sized.filter((x) => x.c.col !== 1);
+      const far = sized.filter((x) => x.c.col === 1);
+      const stack = (list: typeof sized, gap: number) => {
+        const total = list.reduce((acc, x) => acc + x.el.offsetHeight + gap, -gap);
+        return Math.max(84, Math.min(cy - total / 2, sr.height - 16 - total));
+      };
+      /* the near column, beside the Orb (what does not fit there may stand between the Orb and the chat) */
+      const step = near.length > 5 ? 10 : 12;
+      let y = stack(near, step);
       let yR = y;
-      sized.forEach(({ c, el }) => {
+      let nearWidth = 0;
+      near.forEach(({ c, el }) => {
         const w = el.offsetWidth;
         const h = el.offsetHeight;
         if (leftEdge - w >= 10 && y + h <= sr.height - 12) {
           next[c.id] = { left: Math.round(leftEdge - w), top: Math.round(y) };
           wire(c.id, leftEdge + 2, y + h / 2, "h");
+          nearWidth = Math.max(nearWidth, w);
           y += h + step;
         } else if (rightStart + w <= rightLimit && yR + h <= sr.height - 12) {
           next[c.id] = { left: Math.round(rightStart), top: Math.round(yR) };
           wire(c.id, rightStart - 2, yR + h / 2, "h");
           yR += h + 12;
         }
+      });
+      /* THE FAR COLUMN (founder): further out on the left; its longer cables run from the Orb underneath the near column's
+         chips (the chips are drawn above the lines) to stand where nothing else stands — a chip that would not fit is left out */
+      const farEdge = leftEdge - (nearWidth || 220) - 52;
+      let yF = stack(far, 12);
+      far.forEach(({ c, el }) => {
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        if (farEdge - w < 10 || yF + h > sr.height - 12) return;
+        next[c.id] = { left: Math.round(farEdge - w), top: Math.round(yF) };
+        wire(c.id, farEdge + 2, yF + h / 2, "h");
+        yF += h + 12;
       });
     } else {
       /* above the Orb: two columns, rows from the Orb upward; a chip that would rise under the header is left out */
@@ -230,6 +260,7 @@ export function OrbCables({
               else els.current.delete(c.id);
             }}
             className={`oc-chip oc-chip--${c.kind}`}
+            data-col={c.col === 1 ? "far" : undefined}
             style={{ "--oc-i": i, "--oc-to": c.accent, maxWidth: colW, left: p?.left ?? 0, top: p?.top ?? 0, visibility: p ? "visible" : "hidden" } as CSSProperties}
             title={c.title ?? c.text}
             onClick={() => touch(c)}

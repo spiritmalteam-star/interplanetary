@@ -10,28 +10,30 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Send, UserRound, X } from "lucide-react";
 import { MOSAIC_HIDDEN } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
-import { useMirror } from "@/lib/mirror-store";
+import { useMirror, type ChatMessage } from "@/lib/mirror-store";
 import { AttachmentChips, ChatInputExtras } from "../ChatInputExtras";
 import { hasPendingAttachments, type ChatAttachment } from "../attachments";
 import { ReturnToLatest } from "./CrystalEmpty";
-import { WorldHands } from "./WorldHands";
 import { useChamberVoice, type Line } from "./useChamberVoice";
 import { useMirrorLive, type SphereRead } from "./useMirrorLive";
 import { LivingMirrorSphere } from "./LivingMirrorSphere";
 import { extractVessel, elideFormingFence } from "@/lib/vessel/spec";
 import { extractConstellation } from "@/lib/vessel/constellation";
-import { MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
+import { isMiniMirrorKey, MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
 import { useMiniMirrors } from "@/lib/mirror/mini-mirror-store";
 import { OrbScopes } from "./OrbScopes";
 import { OrbCables } from "./orb/OrbCables";
 import { TurnActions } from "./orb/TurnActions";
 import { OrbBranches } from "./orb/OrbBranches";
 import { BookMenu } from "./orb/BookMenu";
+import { HallHistory, HallHistoryButton } from "./orb/HallHistory";
+import { getShelf, saveShelf } from "@/lib/orb/hall-shelf";
 import { ScopeTuner } from "./orb/ScopeTuner";
-import { Playlist, SongCard } from "./orb/AetherMusic";
+import { Player, SongCard } from "./orb/AetherMusic";
 import { useAetherSongs, type Song } from "@/lib/orb/aether-songs-store";
 import { useMusicPlayer } from "@/lib/orb/music-player-store";
 import { useScopeTune } from "@/lib/orb/scope-tune-store";
+import { questionsFor, stageOf, useEvolution } from "@/lib/orb/evolution";
 import { useOrbCables } from "@/lib/orb/orb-cables-store";
 import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
@@ -255,30 +257,67 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     const tier: MembershipTier = doorsEnforced && doorsTier in TIER_RULES ? (doorsTier as MembershipTier) : "member_plus";
     return TIER_RULES[tier].cables;
   }, [cablesOn, doorsEnforced, doorsTier]);
-  const askFromCable = useCallback(
+  /* A TOUCHED SUGGESTION ASKS AT ONCE (founder): no waiting for the send button. It goes straight to the line that is open
+     (the live voice, the scope, or the central Mirror); while the Mirror is still answering, it waits and is asked the moment
+     the answer is done. The writing stone keeps whatever the visitor had typed. */
+  const waitingAsk = useRef<string | null>(null);
+  const askNow = useCallback(
     (q: string) => {
-      useMirror.getState().setDraft(q);
-      window.setTimeout(send, 0);
+      const text = q.trim();
+      if (!text) return;
+      if (liveOnRef.current && liveSendRef.current(text)) return;
+      const k = scopeRef.current;
+      const lang = useMirror.getState().language;
+      if (k) {
+        if (useMiniMirrors.getState().busy[k]) {
+          waitingAsk.current = text;
+          return;
+        }
+        void useMiniMirrors.getState().ask(k, text, lang);
+        if (k === "aether") {
+          const ts = useScopeTune.getState();
+          if (!ts.loaded) ts.hydrate();
+          void useAetherSongs.getState().compose(text, useScopeTune.getState().tunes.aether, lang);
+        }
+        return;
+      }
+      if (useMirror.getState().sessions.interplanetary.status === "loading") {
+        waitingAsk.current = text;
+        return;
+      }
+      void askMirror(text);
     },
-    [send]
+    [askMirror]
   );
-  /* WIDE SCREENS, BEFORE ANY REPLY (founder): the central Mirror offers opening questions and a few scope doors around the Orb */
-  const idleChips = useMemo(
-    () =>
-      scope
-        ? undefined
-        : [
-            { text: t("What is my purpose right now?") },
-            { text: "", scope: "akashic" as MiniMirrorKey },
-            { text: t("Help me understand a dream I had") },
-            { text: "", scope: "book" as MiniMirrorKey },
-            { text: t("What should I focus on today?") },
-            { text: "", scope: "aether" as MiniMirrorKey },
-            { text: t("Show me a new way to see my situation") },
-            { text: "", scope: "healx" as MiniMirrorKey },
-          ],
-    [scope, t]
-  );
+  useEffect(() => {
+    if (loading || !waitingAsk.current) return;
+    const q = waitingAsk.current;
+    waitingAsk.current = null;
+    askNow(q);
+  }, [loading, askNow]);
+  useEffect(() => {
+    waitingAsk.current = null;
+  }, [scope]);
+  const askFromCable = askNow;
+  /* THE EVOLVING SUGGESTIONS (founder): wide screens hold a second column of suggestions; they change every 45 seconds and grow
+     with the visitor's own walk (src/lib/orb/evolution.ts — kept on this device only, counts never words, never sent) */
+  const me = useMirror((s) => s.me);
+  useEffect(() => {
+    useEvolution.getState().bind(me && me.provider !== "anon" ? me.email : null);
+  }, [me]);
+  const stage = useEvolution((s) => stageOf(s.walk.score));
+  const [round, setRound] = useState(() => Math.floor(Date.now() / 45000));
+  useEffect(() => {
+    const id = window.setInterval(() => setRound(Math.floor(Date.now() / 45000)), 5000);
+    return () => window.clearInterval(id);
+  }, []);
+  const idleChips = useMemo(() => {
+    const qs = questionsFor(stage, round, 8).map((q) => ({ text: t(q) }));
+    if (scope) return qs;
+    const doors: MiniMirrorKey[] = ["akashic", "book", "aether", "healx", "manifest", "hyperx", "invent"];
+    const pick = doors.slice(round % doors.length).concat(doors.slice(0, round % doors.length)).slice(0, 3);
+    return [qs[0], { text: "", scope: pick[0] }, qs[1], { text: "", scope: pick[1] }, qs[2], { text: "", scope: pick[2] }, ...qs.slice(3)];
+  }, [scope, t, stage, round]);
   const openScopeFromCable = useCallback(
     (k: MiniMirrorKey) => {
       if (useOrbDoors.getState().isOpen(k)) return choose(k);
@@ -430,6 +469,84 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     void useOrbCables.getState().turn({ question, answer, scope, language: lang });
   }, [cableKinds.length, items, scope, lang]);
 
+  /* YOUR CONVERSATIONS (founder): each conversation — the central Mirror's and each scope's — is kept by itself after every
+     finished reply: in the visitor's account when signed in, on this device otherwise. One id per open conversation. */
+  const chatIds = useRef<Record<string, string | null>>({});
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const shelfKey = scope ?? "mirror";
+  useEffect(() => {
+    if (loading) return;
+    const turns = items
+      .filter((x) => !x.pending && !x.song && x.text.trim().length > 0 && x.at !== Infinity)
+      .map((x) => ({ role: x.role, text: x.text, at: Number.isFinite(x.at) ? x.at : Date.now() }));
+    if (!turns.some((x) => x.role === "mirror") || !turns.some((x) => x.role === "you")) return;
+    const key = shelfKey;
+    const title = turns.find((x) => x.role === "you")?.text.slice(0, 80) ?? "";
+    const id = window.setTimeout(() => {
+      void saveShelf("chats", { id: chatIds.current[key] ?? null, scope: key, title, payload: turns }).then((saved) => {
+        if (saved) chatIds.current[key] = saved;
+      });
+    }, 1500);
+    return () => window.clearTimeout(id);
+  }, [items, loading, shelfKey]);
+  const newConversation = useCallback(() => {
+    chatIds.current[shelfKey] = null;
+    if (scope) useMiniMirrors.getState().clear(scope);
+    else useMirror.getState().newChat("interplanetary");
+    setHistoryOpen(false);
+  }, [scope, shelfKey]);
+  const pickConversation = useCallback(
+    async (id: string) => {
+      const item = await getShelf<{ role: "you" | "mirror"; text: string; at: number }[]>("chats", id);
+      if (!item || !Array.isArray(item.payload)) return;
+      const turns = item.payload;
+      const k = item.scope !== "mirror" && isMiniMirrorKey(item.scope) ? item.scope : null;
+      if (k) {
+        useMiniMirrors.setState((st) => ({
+          threads: { ...st.threads, [k]: turns.map((x, i) => ({ id: `h${i}-${x.at}`, role: x.role, text: x.text, at: x.at || i })) },
+        }));
+      } else {
+        /* the central Mirror's thread: each answer with the question that called it */
+        const messages: ChatMessage[] = [];
+        let pendingQ = "";
+        for (const [i, x] of turns.entries()) {
+          if (x.role === "you") pendingQ = x.text;
+          else {
+            messages.push({ id: `h${i}-${x.at}`, query: pendingQ, text: x.text, classification: "reflection", createdAt: new Date(x.at || Date.now()).toISOString() } as ChatMessage);
+            pendingQ = "";
+          }
+        }
+        useMirror.setState((st) => ({ sessions: { ...st.sessions, interplanetary: { ...st.sessions.interplanetary, messages, status: "idle" } } }));
+      }
+      chatIds.current[k ?? "mirror"] = item.id;
+      setScope(k);
+      setHistoryOpen(false);
+    },
+    []
+  );
+
+  /* the walk deepens with each finished exchange — only its lengths are counted, on this device */
+  const counted = useRef<string | null>(null);
+  const countedScope = useRef<MiniMirrorKey | null | undefined>(undefined);
+  useEffect(() => {
+    const last = items[items.length - 1];
+    /* what is already on screen when the chamber opens (or a scope is turned to) is never counted again */
+    if (countedScope.current !== scope) {
+      countedScope.current = scope;
+      counted.current = last?.id ?? "";
+      return;
+    }
+    if (loading) return;
+    if (!last || last.role !== "mirror" || last.pending || last.song || last.text.length < 2 || last.id === counted.current) return;
+    counted.current = last.id;
+    let qLen = 0;
+    for (let i = items.length - 2; i >= 0; i--) if (items[i].role === "you") {
+      qLen = items[i].text.length;
+      break;
+    }
+    useEvolution.getState().record(qLen, last.text.length, !!scope);
+  }, [items, loading, scope]);
+
   /* a finished reply asks once for its cables (only when cables may show) */
   useEffect(() => {
     if (cableKinds.length === 0 || loading || liveOn) return;
@@ -520,7 +637,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           {/* the names stay for screen readers; the hall shows only the mark (founder) */}
           <h1 className="sr-only">{mini ? t(mini.name) : t("The Living Mirror")}</h1>
         </div>
-        <div className="cw-config"><WorldHands surface="interplanetary">{controls}</WorldHands></div>
+        <div className="cw-config"><div className="cw-hands">{controls}</div></div>
       </header>
 
       <main className="mq-body">
@@ -562,8 +679,10 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         </section>
 
         <section className="mq-talk" aria-label={t("The conversation")}>
-          {musical && <Playlist />}
+          {musical && <Player />}
+          <HallHistory open={historyOpen} onClose={() => setHistoryOpen(false)} onPick={(id) => void pickConversation(id)} onNew={newConversation} current={chatIds.current[shelfKey] ?? null} />
           <div className="mq-tools">
+            <HallHistoryButton onOpen={() => setHistoryOpen(true)} />
             {/* THE BOOK, FULL SCREEN (founder): its menu sits top right, beside a small minimize back to the chamber */}
             {zoom && scope === "book" && (
               <BookMenu pages={items} full={zoom} onFull={() => setZoom((z) => !z)} lang={lang} scrollTo={scrollToTurn} topPage={topTurn} place="top" />
@@ -618,6 +737,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                     {it.role === "mirror" && !it.pending && it.text.length > 1 && (
                       <TurnActions
                         text={it.text}
+                        scope={scope}
                         branches={branchFor === it.id}
                         onBranches={
                           branchable

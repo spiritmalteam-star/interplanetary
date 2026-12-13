@@ -205,6 +205,16 @@ export function buildJobBrief(args: BriefArgs): TrackBrief {
 
 const MUSIC_LIMIT_SAFE = 4;
 
+/** what each song of a set turns to, so the set is one vibe in six different songs */
+const SET_TURNS = [
+  "a slow, spacious opening that blooms gradually, led by soft pads and piano",
+  "a gently pulsing rhythm, led by plucked strings or harp",
+  "a warm, flowing middle tempo, led by strings and a soaring lead",
+  "a deep, grounded feel with hand drums and low drones",
+  "a bright, uplifting arc that rises to a luminous peak, led by bells and choir textures",
+  "a still, intimate close: minimal, breath-like, led by a single solo instrument",
+];
+
 /** one track's own walk of the brief — each song of a set is a real
     variation, never a copy: its turn rotates the palette honestly */
 export function buildTrackBrief(
@@ -216,9 +226,12 @@ export function buildTrackBrief(
 ): TrackBrief {
   const h = hashStr(`${base.title}|${index}`);
   const suffix = TITLE_SUFFIXES[h % TITLE_SUFFIXES.length];
+  /* A SET OF SONGS (founder, 2026-12-13): the same vibe, but each a truly different song — its own melody, key, pulse and
+     lead voice, chosen by its place in the set so no two songs of one set share them */
+  const turn = SET_TURNS[index % SET_TURNS.length];
   const variation =
     total > 1
-      ? `\n\nThis is take ${index + 1} of ${total} in one set: keep the same contract, but let this take find its own face — vary the arrangement, the opening and the small details, so no two takes are twins.`
+      ? `\n\nThis is song ${index + 1} of ${total} in one set. Keep the same mood, world and intention as the others, but make it a completely different song: a new melody and hook, a different key, ${turn}. It must never sound like a variation of another song in the set.`
       : "";
   return {
     ...base,

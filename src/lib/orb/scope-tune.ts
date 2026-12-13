@@ -1,7 +1,7 @@
 /* THE SCOPES' OWN HANDS (founder, 2026-12-13) — each focused Mirror may be tuned before it answers:
    · the BOOK's wand: reader's age, category, depth, the narrator's voice, the book's length and its form (novel, comic…)
    · the AKASHIC's time machine: epoch, millennium, century, year and day — the lens turns to that moment
-   · the AETHER's sound panel: genre, civilisation, lyrics or none, the vocal, the length of a song
+   · the AETHER's sound panel: genre, civilisation, lyrics or none, the vocal, and how many songs (one, or a set of 3 or 6)
    One truth for the panel (client) and the scope route (server): the options, the cleaning, the words the Mirror
    receives, and the Book's price of two pages. Shared by both sides, so it imports nothing. */
 
@@ -95,18 +95,22 @@ export const AKASHIC_DEFAULT: AkashicTune = { epoch: "any", millennium: "any", y
 /* ----------------------------- THE AETHER --------------------------- */
 
 export const AE_GENRES: Opt[] = [
-  { id: "ambient", label: "Ambient" },
+  { id: "relaxing", label: "Relaxing" },
+  { id: "trauma", label: "Trauma healing" },
+  { id: "earth", label: "Mother Earth" },
   { id: "healing", label: "Healing frequencies" },
-  { id: "cinematic", label: "Cinematic" },
-  { id: "classical", label: "Classical" },
-  { id: "electronic", label: "Electronic" },
-  { id: "pop", label: "Pop" },
-  { id: "folk", label: "Celtic folk" },
-  { id: "albanian", label: "Albanian folk" },
-  { id: "world", label: "Mediterranean" },
-  { id: "chant", label: "Sacred chant" },
   { id: "meditation", label: "Meditation" },
-];
+  { id: "sleep", label: "Deep sleep" },
+  { id: "chakra", label: "Chakra balancing" },
+  { id: "heart", label: "Heart opening" },
+  { id: "soundbath", label: "Sound bath" },
+  { id: "mantra", label: "Mantra" },
+  { id: "chant", label: "Sacred chant" },
+  { id: "angelic", label: "Angelic" },
+  { id: "shamanic", label: "Shamanic journey" },
+  { id: "cosmic", label: "Cosmic" },
+  { id: "classical", label: "Classical" },
+]
 export const AE_CIVS: Opt[] = [
   { id: "none", label: "Earth today" },
   { id: "pleiadian", label: "Pleiadian" },
@@ -125,14 +129,15 @@ export const AE_VOCALS: Opt[] = [
   { id: "whisper", label: "Whispered" },
   { id: "duet", label: "Duet" },
 ];
-export const AE_LENGTHS: Opt[] = [
-  { id: "short", label: "Short (about 1 minute)" },
-  { id: "medium", label: "Medium (about 2 minutes)" },
-  { id: "full", label: "Full song (about 3 minutes)" },
-];
+/** how many songs one ask composes: one, or a set of three or six in the same vibe (each a different song) */
+export const AE_COUNTS: Opt[] = [
+  { id: "1", label: "One song" },
+  { id: "3", label: "A set of 3 songs" },
+  { id: "6", label: "A set of 6 songs" },
+]
 
-export type AetherTune = { genre: string; civ: string; lyrics: boolean; vocal: string; length: string };
-export const AETHER_DEFAULT: AetherTune = { genre: "ambient", civ: "none", lyrics: false, vocal: "female", length: "medium" };
+export type AetherTune = { genre: string; civ: string; lyrics: boolean; vocal: string; count: string };
+export const AETHER_DEFAULT: AetherTune = { genre: "relaxing", civ: "none", lyrics: false, vocal: "female", count: "1" };
 
 export type ScopeTunes = { book: BookTune; akashic: AkashicTune; aether: AetherTune };
 export const TUNE_DEFAULTS: ScopeTunes = { book: BOOK_DEFAULT, akashic: AKASHIC_DEFAULT, aether: AETHER_DEFAULT };
@@ -174,7 +179,7 @@ export function cleanAether(raw: unknown): AetherTune {
     civ: pick(AE_CIVS, r.civ, AETHER_DEFAULT.civ),
     lyrics: r.lyrics === true,
     vocal: pick(AE_VOCALS, r.vocal, AETHER_DEFAULT.vocal),
-    length: pick(AE_LENGTHS, r.length, AETHER_DEFAULT.length),
+    count: pick(AE_COUNTS, r.count, AETHER_DEFAULT.count),
   };
 }
 
@@ -240,7 +245,7 @@ export function tuneBrief(scope: string, raw: unknown): string {
     const t = cleanAether(raw);
     return [
       "THE VISITOR TUNED THE MUSIC (a song is being composed from their words as you answer):",
-      `- Genre: ${labelOf(AE_GENRES, t.genre)} · civilisation: ${labelOf(AE_CIVS, t.civ)} · ${t.lyrics ? `with lyrics, ${labelOf(AE_VOCALS, t.vocal)}` : "instrumental"} · ${labelOf(AE_LENGTHS, t.length)}.`,
+      `- Genre: ${labelOf(AE_GENRES, t.genre)} · civilisation: ${labelOf(AE_CIVS, t.civ)} · ${t.lyrics ? `with lyrics, ${labelOf(AE_VOCALS, t.vocal)}` : "instrumental"} · ${t.count === "1" ? "one song" : `a set of ${t.count} different songs in one vibe`}.`,
       "- In 2–4 sentences, tell what the song will carry and how it will feel. Do not write the lyrics out; never promise a link or a file.",
     ].join("\n");
   }
@@ -248,33 +253,45 @@ export function tuneBrief(scope: string, raw: unknown): string {
 }
 
 /** the music engine's own genre ids for the panel's choices */
-const AE_ENGINE_GENRE: Record<string, string> = {
-  ambient: "ambient",
-  healing: "healing-ambient",
-  cinematic: "cinematic",
-  classical: "classical",
-  electronic: "house",
-  pop: "pop",
-  folk: "celtic",
-  albanian: "albanian-folk",
-  world: "mediterranean",
-  chant: "sacred-chant",
-  meditation: "meditation",
+const AE_ENGINE: Record<string, { genres: string[]; moods: string[]; instruments: string }> = {
+  relaxing: { genres: ["ambient", "solo-piano"], moods: ["calm", "soothing", "peaceful"], instruments: "soft piano, warm pads, gentle strings" },
+  trauma: { genres: ["healing-ambient", "neoclassical"], moods: ["gentle", "safe", "tender", "slowly releasing"], instruments: "soft strings, warm cello, slow piano, no sudden sounds" },
+  earth: { genres: ["shamanic", "ambient"], moods: ["grounded", "nurturing", "alive"], instruments: "frame drum like a heartbeat, rain, forest, wooden flute, low earth drones" },
+  healing: { genres: ["healing-ambient", "binaural"], moods: ["restorative", "luminous"], instruments: "solfeggio tones, crystal bowls, soft pads" },
+  meditation: { genres: ["meditation"], moods: ["still", "centered"], instruments: "singing bowls, tanpura drone, soft breath-like pads" },
+  sleep: { genres: ["ambient", "drone"], moods: ["deep rest", "slow", "weightless"], instruments: "very soft pads, distant waves, no percussion" },
+  chakra: { genres: ["binaural", "healing-ambient"], moods: ["balancing", "rising"], instruments: "seven singing bowls tuned to the chakras, gentle drones" },
+  heart: { genres: ["devotional", "neoclassical"], moods: ["loving", "compassionate", "open"], instruments: "harp, warm strings, soft choir" },
+  soundbath: { genres: ["meditation", "drone"], moods: ["immersive", "resonant"], instruments: "crystal and Tibetan singing bowls, gongs, chimes" },
+  mantra: { genres: ["mantra"], moods: ["devotional", "repetitive", "peaceful"], instruments: "tanpura, harmonium, soft hand drums" },
+  chant: { genres: ["sacred-chant"], moods: ["sacred", "reverent"], instruments: "voices in a vast stone space, soft drone" },
+  angelic: { genres: ["choral", "ambient"], moods: ["celestial", "radiant", "pure"], instruments: "angelic choir, harp, shimmering bells" },
+  shamanic: { genres: ["shamanic"], moods: ["journeying", "primal", "visionary"], instruments: "shamanic frame drum, rattles, didgeridoo, overtone voice" },
+  cosmic: { genres: ["cinematic", "ambient"], moods: ["vast", "awe", "stellar"], instruments: "deep space pads, slow evolving synths, distant choir" },
+  classical: { genres: ["neoclassical", "solo-piano"], moods: ["elegant", "reflective"], instruments: "piano, string quartet" },
 };
 
 /** the studio tuning the music engine receives for an Aether song */
 export function aetherStudio(t: AetherTune): {
   genres: string[];
+  moods: string[];
+  instruments: string;
   vocalMode: string;
-  duration: string;
   lyricsMode: string;
 } {
+  const e = AE_ENGINE[t.genre] ?? AE_ENGINE.relaxing;
   return {
-    genres: [AE_ENGINE_GENRE[t.genre] ?? "ambient"],
+    genres: e.genres,
+    moods: e.moods,
+    instruments: e.instruments,
     vocalMode: t.lyrics ? labelOf(AE_VOCALS, t.vocal) : "instrumental",
-    duration: t.length === "short" ? "short" : t.length === "full" ? "full" : "medium",
     lyricsMode: t.lyrics ? "generate" : "none",
   };
+}
+
+/** songs in one ask: 1, 3 or 6 */
+export function aetherCount(t: AetherTune): number {
+  return t.count === "6" ? 6 : t.count === "3" ? 3 : 1;
 }
 
 export function aetherCivilization(t: AetherTune): string | null {

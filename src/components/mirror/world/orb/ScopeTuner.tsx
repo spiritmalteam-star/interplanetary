@@ -14,7 +14,7 @@ import { useScopeTune } from "@/lib/orb/scope-tune-store";
 import {
   AE_CIVS,
   AE_GENRES,
-  AE_LENGTHS,
+  AE_COUNTS,
   AE_VOCALS,
   AK_EPOCHS,
   AK_MILLENNIA,
@@ -168,9 +168,16 @@ function AetherPanel() {
           </select>
         </label>
         <Field label={t("Vocal")} value={tune.vocal} options={AE_VOCALS} onChange={(v) => set("aether", { vocal: v })} testId="st-vocal" />
-        <Field label={t("Length")} value={tune.length} options={AE_LENGTHS} onChange={(v) => set("aether", { length: v })} testId="st-length" />
+        <Field label={t("Songs")} value={tune.count} options={AE_COUNTS} onChange={(v) => set("aether", { count: v })} testId="st-count" />
       </div>
-      <p className="st-fine">{perSong !== null ? t("Each song: {n} credits.", { n: perSong }) : t("Each song is priced before it is made.")} {t("Write what the song should carry, and the Mirror composes it here.")}</p>
+      <p className="st-fine">
+        {perSong !== null
+          ? tune.count === "1"
+            ? t("Each song: {n} credits.", { n: perSong })
+            : t("{c} songs: {n} credits ({p} each).", { c: Number(tune.count), n: perSong * Number(tune.count), p: perSong })
+          : t("Each song is priced before it is made.")}{" "}
+        {tune.count === "1" ? t("Write what the song should carry, and the Mirror composes it here.") : t("One vibe, every song different: the first plays as soon as it is ready, and the rest follow one by one.")}
+      </p>
     </>
   );
 }

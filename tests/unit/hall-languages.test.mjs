@@ -14,6 +14,7 @@ const FILES = [
   "src/components/mirror/landing/CrystalChrome.tsx",
   "src/components/mirror/world/orb/ScopeTuner.tsx",
   "src/components/mirror/world/orb/AetherMusic.tsx",
+  "src/components/mirror/world/orb/HallHistory.tsx",
 ];
 const PICKER = ["sq", "ar", "zh", "de", "nl", "fr", "hi", "pt", "ru", "es"];
 
@@ -35,6 +36,10 @@ test("every word of the Mirror's hall exists in every picker language", () => {
   const songs = readFileSync("src/lib/orb/aether-songs-store.ts", "utf8");
   for (const m of songs.matchAll(/error: "((?:[^"\\]|\\.)*)"/g)) keys.add(JSON.parse(`"${m[1]}"`));
   for (const k of ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "BCE", "CE", "The book's wand", "The time machine", "The sound panel"]) keys.add(k);
+  /* the evolving suggestions of every stage of the walk */
+  const evo = readFileSync("src/lib/orb/evolution-core.ts", "utf8");
+  const pool = evo.slice(evo.indexOf("STAGE_QUESTIONS"), evo.indexOf("};", evo.indexOf("STAGE_QUESTIONS")));
+  for (const m of pool.matchAll(/^    "((?:[^"\\]|\\.)*)",$/gm)) keys.add(JSON.parse(`"${m[1]}"`));
   for (const code of PICKER) {
     const dict = readFileSync(`src/lib/i18n/dicts/${code}.ts`, "utf8");
     const have = new Set([...dict.matchAll(/^  ("(?:[^"\\]|\\.)*"):/gm)].map((m) => JSON.parse(m[1])));

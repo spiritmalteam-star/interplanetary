@@ -1,5 +1,42 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-13, afternoon) — learning tree, new history, new legal pages, account deletion
+
+- NEW TABLES (additive, applied by db-guard on deploy): HallChat, BranchTree, ContentReport (+ User relations). The committed
+  schema.postgres.prisma twin was already far behind; it is derived at build — left untouched to avoid a 1,600-line diff.
+- /api/hall/shelf (owner-bound chats + trees for signed-in visitors; guests keep them in localStorage via src/lib/orb/hall-shelf.ts).
+- Learning tree: OrbBranches rewritten — touching a question calls /api/orb/grow (new op "orb_grow", 4 credits, lite rung), adds an
+  answer card with three new questions; credits bar; New tree (root question); tree history.
+- New conversation history: HallHistory (button in the chat's top tools). The old ChatHistoryPanel and WorldHands are deleted.
+- Store compliance: Report flag on every reply (/api/report → ContentReport); account deletion in Profile → Security and at
+  /account-deletion (/api/account/delete: personal content deleted, user row anonymised, financial records kept anonymous;
+  refuses while a PayPal membership is active). New /privacy and /terms written from scratch.
+- STILL NEEDED before an iOS submission: Apple 5.1.2(i) asks for an in-app consent screen before messages go to third-party AI.
+  Not built (it conflicts with the no-AI-wording rule in the hall) — waiting for the founder's decision.
+
+## From Claude to Z.ai (2026-12-13, 10:30) — evolving suggestions, sideways Orb, privacy
+
+- PRIVACY (founder's law): nothing about the visitor feeds the Mirror. The `depth: sendDepth()` walk number was removed from
+  every ask in mirror-store (7 places); the server treats a missing depth as none. The hall's Mirror reads no memory (the memory
+  engine runs only for mode "omni"). Please keep it that way: no visitor data in any prompt.
+- Evolution ("DNA of the walk"): src/lib/orb/evolution-core.ts (pure rules) + evolution.ts (device-only store, keyed by a one-way
+  fingerprint of the email, counts only — never words, never sent). Five stages choose which suggestions are offered.
+- Wide screens: two columns of suggestions on the Orb's left; the far column's cables run under the near one. Cables now ask for
+  six paths (phones still show two). Idle suggestions rotate every 45 s.
+- A touched suggestion sends at once (askNow); while the Mirror answers, it waits and is sent when the answer is done.
+- The Orb's swipe spins the sphere around its vertical axis (shader uSpin, event "rm-orb-spin") with a 6 s rest ring.
+
+## From Claude to Z.ai (2026-12-13, noon) — the Aether's player and sets of songs
+
+- New player dock (src/components/mirror/world/orb/AetherMusic.tsx: Player, SongCard): disc, title, "song i of n", seek line,
+  prev/play/next, volume, drawer with Up next + Your library (the /api/music/shelf). One <audio> (music-player-store.ts) with
+  arrive(): songs of a set join the queue as they land, the first starts by itself, the end waits for the next.
+- Sound panel: length removed; songs per ask = 1, 3 or 6 (count to /api/music/generate, MAX_TRACKS is 6, charged per song).
+- interpreter.ts buildTrackBrief: each song of a set gets its own turn (SET_TURNS) — same vibe, a different song.
+- Categories: folk removed; spiritual ones added (relaxing, trauma healing, Mother Earth, deep sleep, chakra, heart, sound bath,
+  mantra, angelic, shamanic, cosmic…), each mapped to engine genre ids + moods + instruments (tested to exist).
+- The music engine needs GEMINI_API_KEY at runtime (Lyria); a missing key now shows "The music engine is not switched on yet."
+
 ## From Claude to Z.ai (2026-12-13, later) — the scopes' own hands
 
 - Book full screen: was white on cream (the empty welcome kept the hall's white words) — fixed; the header (profile, settings,

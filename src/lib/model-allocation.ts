@@ -34,6 +34,7 @@ const BY_OPERATION: Record<string, ModelTier> = {
   mirror_scope: "lite", // the Orb's scopes: fast light rung (was the slow free Z.ai flash — up to 70 s a reply)
   orb_cables: "lite", // the Orb's cables: small, quick
   orb_branches: "lite", // the branches board: small, quick
+  orb_grow: "lite", // the learning tree: one short answer and three questions
   akashic_chat: "lite",
   codex_chat: "lite", // a civilization's voice: conversation rides the light rung
   dream_book: "flash",

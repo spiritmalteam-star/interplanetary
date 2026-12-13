@@ -21,7 +21,7 @@ export interface IdeaCable {
 export interface SuggestCable {
   kind: "suggest";
   id: string;
-  /** two or three new questions the visitor may ask next (one touch sends it) */
+  /** up to six new questions the visitor may ask next (one touch sends it; phones show two, wide screens all) */
   questions: string[];
 }
 export interface BookCable {
@@ -76,7 +76,7 @@ export function parseCable(raw: unknown): Cable | null {
       return { kind: "idea", id, title, points, ...(image ? { image } : {}) };
     }
     case "suggest": {
-      const questions = Array.isArray(r.questions) ? r.questions.map((q) => str(q, 160)).filter((q): q is string => !!q).slice(0, 3) : [];
+      const questions = Array.isArray(r.questions) ? r.questions.map((q) => str(q, 160)).filter((q): q is string => !!q).slice(0, 6) : [];
       if (questions.length === 0) return null;
       return { kind: "suggest", id, questions };
     }
@@ -149,4 +149,16 @@ export function branchesFrom(obj: Record<string, unknown> | null): BranchTree | 
     if (title && steps.length) branches.push({ title, steps });
   }
   return topic && branches.length ? { topic, branches } : null;
+}
+
+/* THE LEARNING TREE (founder, 2026-12-13): one grown answer inside the branches — its title, the answer, and three new questions */
+export type Growth = { title: string; answer: string; questions: string[] };
+
+export function growthFrom(raw: Record<string, unknown> | null): Growth | null {
+  if (!raw) return null;
+  const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+  const answer = clean(raw.answer, 1800);
+  const questions = Array.isArray(raw.questions) ? raw.questions.map((q) => clean(q, 160)).filter((q) => q.length > 2).slice(0, 3) : [];
+  if (answer.length < 20 || questions.length === 0) return null;
+  return { title: clean(raw.title, 80) || answer.split(/[.!?]/)[0].slice(0, 60), answer, questions };
 }
