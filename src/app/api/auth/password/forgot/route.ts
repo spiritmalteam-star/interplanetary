@@ -49,11 +49,12 @@ export async function POST(req: NextRequest) {
     const origin = process.env.APP_URL || req.nextUrl.origin;
     const link = `${origin}/?reset=${raw}`;
     const bodyText =
-      "A key to carve your passage anew. It opens for one hour, then rests forever.";
-    const { text, html } = envelope(bodyText, link, "Choose a new password");
+      "We received a request to reset your ReflectMe password. The button works once, for one hour. If you didn't ask for this, ignore this email — your password stays the same.";
+    const { text, html } = envelope(bodyText, link, "Choose a new password", "Reset your password");
     const outcome = await sendLetter({
       to: email,
-      subject: "A new key for your passage — Reflective Me",
+      subject: "Reset your ReflectMe password",
+      tag: "reset_password_link",
       text,
       html,
     });

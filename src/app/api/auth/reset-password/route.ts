@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { mailContext, sendLetter } from "@/lib/server/mail";
+import { passwordChanged } from "@/lib/server/email-templates";
 import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/server/access";
 import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
@@ -75,8 +77,12 @@ export async function POST(req: NextRequest) {
       data: {
         passwordHash: hashPassword(password),
         emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
+        /* every session signed before this moment closes (all devices sign in again) */
+        sessionVersion: { increment: 1 },
       },
     });
+    /* the security notice, as every careful house sends */
+    void sendLetter({ to: user.email, ...passwordChanged(mailContext(req, body)) }).catch(() => undefined);
 
     return NextResponse.json({
       reset: true,

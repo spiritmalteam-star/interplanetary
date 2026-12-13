@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { sendCodeEmail } from "@/lib/server/codes";
-import { mailConfigured } from "@/lib/server/mail";
+import { mailConfigured, mailContext, sendLetter } from "@/lib/server/mail";
+import { googleAccount } from "@/lib/server/email-templates";
 import { founderEmailGoogleOnly } from "@/lib/server/admin";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -61,7 +62,10 @@ export async function POST(req: NextRequest) {
       user.passwordHash &&
       mailConfigured()
     ) {
-      await sendCodeEmail(email, "password_code");
+      await sendCodeEmail(email, "password_code", mailContext(req, body));
+    } else if (user && user.provider === "google" && !user.passwordHash && mailConfigured()) {
+      /* a Google account has no password: tell its owner how they sign in (the answer on screen stays the same) */
+      await sendLetter({ to: email, ...googleAccount(mailContext(req, body)) });
     }
 
     return NextResponse.json({

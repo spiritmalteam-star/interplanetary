@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { mailContext, sendLetter } from "@/lib/server/mail";
+import { passwordChanged } from "@/lib/server/email-templates";
 import { db } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/server/access";
 import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
@@ -58,10 +60,11 @@ export async function POST(req: NextRequest) {
       }),
       db.user.update({
         where: { email: matched.identifier },
-        data: { passwordHash: hashPassword(password), provider: "email" },
+        data: { passwordHash: hashPassword(password), provider: "email", sessionVersion: { increment: 1 } },
       }),
     ]);
 
+    void sendLetter({ to: matched.identifier, ...passwordChanged(mailContext(req, body)) }).catch(() => undefined);
     return NextResponse.json({ message: "The passage is carved anew. Sign in with your new secret." });
   } catch (err) {
     console.error("[auth/password/reset] failed:", err);

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { sendCodeEmail } from "@/lib/server/codes";
-import { mailConfigured } from "@/lib/server/mail";
+import { mailConfigured, mailContext } from "@/lib/server/mail";
 import { founderEmailGoogleOnly } from "@/lib/server/admin";
 
 /* ------------------------------------------------------------------ */
@@ -58,13 +58,13 @@ export async function POST(req: NextRequest) {
     if (flow === "register") {
       /* only an existing, still-unconfirmed passage receives a code */
       if (user && !user.emailVerifiedAt) {
-        await sendCodeEmail(email, "email_code");
+        await sendCodeEmail(email, "email_code", mailContext(req, body));
       }
     } else {
       /* a reset code flies whenever the passage exists (a confirmed
          email+password passage is the only one that can lose a password) */
       if (user && user.provider === "email" && user.passwordHash) {
-        await sendCodeEmail(email, "password_code");
+        await sendCodeEmail(email, "password_code", mailContext(req, body));
       }
     }
 
