@@ -7,7 +7,7 @@
    the house voice) stands behind it. Back and Configuration keep their places. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Send, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Maximize2, Send, UserRound, X } from "lucide-react";
 import { MOSAIC_HIDDEN } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
@@ -444,7 +444,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/logo.webp" alt="" aria-hidden="true" draggable={false} />
           </button>
-          <h1>{mini ? t(mini.name) : t("The Living Mirror")}</h1>
+          {/* the names stay for screen readers; the hall shows only the mark (founder) */}
+          <h1 className="sr-only">{mini ? t(mini.name) : t("The Living Mirror")}</h1>
         </div>
         <div className="cw-config"><WorldHands surface="interplanetary">{controls}</WorldHands></div>
       </header>
@@ -488,9 +489,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
 
         <section className="mq-talk" aria-label={t("The conversation")}>
           <div className="mq-tools">
-            {zoom && <span className="mq-tools__name">{mini ? t(mini.name) : t("The Living Mirror")}</span>}
             <button type="button" className="mq-tool" onClick={() => setZoom((z) => !z)} aria-pressed={zoom} aria-label={zoom ? t("Return the conversation to its place") : t("Open the conversation wide")} title={zoom ? t("Return the conversation to its place") : t("Open the conversation wide")} data-testid="rc-zoom">
-              {zoom ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+              {zoom ? <X aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
             </button>
           </div>
           <div className="mq-thread-wrap">
