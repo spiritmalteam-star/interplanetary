@@ -855,3 +855,11 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - REFUNDED MEANS RETURNED: every refund files its recovery and applyRefundRecovery() takes back the unspent credits at once, atomically, never below zero; spent credits are an exception. A desk-recorded refund still recovers when PayPal confirms (keyed, once). Partial refunds count earlier recoveries (bug fixed: the second used to take back twice).
 - SHARED ABUSE LIMITS: RateBucket table + rateLimitShared(); 45 gates in 36 routes. Hashed keys, atomic INSERT…ON CONFLICT (40 concurrent hits → exactly 40 on a real Postgres). Falls back to the instance gate if the DB cannot answer.
 - LEGAL: Kind X, Nr. 45, Rruga Isuf Balta, Tirana, Albania on Terms and Privacy; Albanian law with the visitor's own consumer protections; the web refund rule.
+
+## 2026-12-13 — Claude — Profile rebuild, real voices, player, 20 welcome credits (branch agent/claude/profile-voice)
+- PROFILE: five places (Home · Credits · Library · Settings · Account, + Founder); phones get a bottom tab bar. Security+Developer merged into Account (developer keys folded). Duplicate Sounds switch removed (it lives in the hall's settings tray). Old section names (overview/security/developer) still open the right place.
+- LIBRARY by kind: Conversations (read + "Continue" → rm-open-chat event handled in ReflectChamber), Songs (play, download), Books, Learning trees (readable outline), Saved replies; work in progress sits inside its own kind ("Making…").
+- VOICES: every register used the same engine voice, so choosing changed nothing. Each voice now maps to its own OpenAI / Google / Z.ai voice (core.ts VOICES). Chamber + live calls send the chosen voice (chosen: true, only when one was picked); without a choice every door keeps its old default. Free /api/tts/preview (fixed line, cached, shared-limited). Voice machinery moved to src/lib/server/voice-engines.ts.
+- PLAYER: repeat off/all/one, download (fetch → file), download in the list.
+- WELCOME CREDITS: WALLET_BIRTH_GIFT default 500 → 20 for new accounts; existing balances untouched.
+- ProfilePage + PurseShop added to the hall-languages test; every word in 10 languages.

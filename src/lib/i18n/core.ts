@@ -230,61 +230,34 @@ export const FEMALE_ENGINE = "tongtong";
 export interface VoiceMeta {
   id: VoiceId;
   name: string;
+  /** how the voice sounds, shown under its name */
   character: string;
-  /** Underlying synthesis engine voice. */
+  /** the house engine's own voice (Z.ai) */
   engine: string;
+  /** the matched voice when the OpenAI engine speaks (live calls) */
+  openai: string;
+  /** the matched voice when the Google engine speaks (the Mirror chamber) */
+  google: string;
+  /** a short delivery note every engine receives */
+  style: string;
 }
 
+/* EIGHT REAL VOICES (founder, 2026-12-13) — before this, every register was the same engine voice and choosing one changed nothing.
+   Each voice now has its own matched voice in every engine that may speak it. */
 export const VOICES: VoiceMeta[] = [
-  {
-    id: "aurora",
-    name: "Aurora",
-    character: "A man · warm documentary narrator",
-    engine: MALE_ENGINE,
-  },
-  {
-    id: "sage",
-    name: "Sage",
-    character: "A man · calm, steady, professional",
-    engine: MALE_ENGINE,
-  },
-  {
-    id: "regent",
-    name: "Regent",
-    character: "A man · classic narrator's register",
-    engine: MALE_ENGINE,
-  },
-  {
-    id: "harbor",
-    name: "Harbor",
-    character: "A man · natural, flowing storyteller",
-    engine: MALE_ENGINE,
-  },
-  {
-    id: "nova",
-    name: "Nova",
-    character: "A man · expressive cinematic narrator",
-    engine: MALE_ENGINE,
-  },
-  {
-    id: "pixie",
-    name: "Pixie",
-    character: "A man · bright, luminous tone",
-    engine: MALE_ENGINE,
-  },
-  {
-    id: "lumen",
-    name: "Lumen",
-    character: "A man · clear, precise signal",
-    engine: MALE_ENGINE,
-  },
-  {
-    id: "reader",
-    name: "Reader",
-    character: "A woman · the kind lady reader of the books",
-    engine: FEMALE_ENGINE,
-  },
+  { id: "aurora", name: "Aurora", character: "Deep and warm · the signature narrator", engine: MALE_ENGINE, openai: "onyx", google: "Charon", style: "deep, warm and unhurried, a wise documentary narrator" },
+  { id: "sage", name: "Sage", character: "Calm, steady, reassuring", engine: "chuichui", openai: "sage", google: "Orus", style: "calm, steady and reassuring" },
+  { id: "regent", name: "Regent", character: "Classic storyteller", engine: "douji", openai: "fable", google: "Gacrux", style: "a classic, mature storyteller" },
+  { id: "harbor", name: "Harbor", character: "Natural and flowing", engine: "jam", openai: "echo", google: "Algieba", style: "natural, smooth and flowing" },
+  { id: "nova", name: "Nova", character: "Expressive and cinematic", engine: "luodo", openai: "nova", google: "Sadachbia", style: "expressive and cinematic, full of life" },
+  { id: "pixie", name: "Pixie", character: "Bright and light", engine: "kazi", openai: "shimmer", google: "Autonoe", style: "bright, light and luminous" },
+  { id: "lumen", name: "Lumen", character: "Clear and precise", engine: "tongtong", openai: "alloy", google: "Iapetus", style: "clear, precise and even" },
+  { id: "reader", name: "Reader", character: "Gentle · the reader of the books", engine: FEMALE_ENGINE, openai: "coral", google: "Sulafat", style: "gentle, kind and warm, reading aloud" },
 ];
+
+export function voiceMeta(id: VoiceId): VoiceMeta {
+  return VOICES.find((v) => v.id === id) ?? VOICES[0];
+}
 
 export const DEFAULT_VOICE: VoiceId = "aurora";
 

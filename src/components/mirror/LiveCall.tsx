@@ -26,6 +26,7 @@ import {
 } from "@/lib/browser-voice";
 import { readFileAsDataUrl } from "./attachments";
 import { MirrorChanneling, SCOPE_CHANNELING } from "./MirrorChanneling";
+import { chosenVoiceFields } from "@/lib/mirror/chosen-voice";
 
 /* ------------------------------------------------------------------ */
 /*  LiveCall — the direct call. Held for 1.5 seconds, the microphone   */
@@ -281,6 +282,7 @@ export function LiveCall({
           body: JSON.stringify({
             text,
             voice: cfg.voice,
+            ...chosenVoiceFields(),
             pace: Math.min(1.15, cfg.pace + 0.08),
             /* THE CALM MALE VOICE — the call asks the OpenAI speech
                door first (engine "openai", voice Onyx); the Google
@@ -330,6 +332,7 @@ export function LiveCall({
             body: JSON.stringify({
               text,
               voice: cfg.voice,
+              ...chosenVoiceFields(),
               pace: Math.min(1.15, cfg.pace + 0.08),
             }),
           });

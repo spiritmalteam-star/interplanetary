@@ -1,47 +1,46 @@
 "use client";
 
 /* ------------------------------------------------------------------ */
-/*  THE PROFILE — rebuilt from nothing: one clean, professional hall.  */
+/*  THE PROFILE — rebuilt (founder, 2026-12-13): simpler, phone-first. */
 /*                                                                     */
-/*  Seven places, always in the same order:                            */
-/*    Overview · Credits & membership · Library & work · Settings ·    */
-/*    Security · Developer · Founder (the founder alone, Google only)  */
-/*  Desktop: a slim rail on the left, the page on the right (the ONLY  */
-/*  scrolling container). Phone: the same places as a sliding strip    */
-/*  under the header. Every panel is a module-level component with     */
-/*  stable props, so typing never remounts a field.                    */
+/*  Five places, always in the same order (and Founder for him alone): */
+/*    Home · Credits · Library · Settings · Account                   */
+/*  Phone: a bottom tab bar like any app, the page above it. Desktop:  */
+/*  a slim rail on the left. Nothing appears twice: sounds live in the */
+/*  hall's own settings; developer keys sit inside Account.            */
 /*                                                                     */
-/*  Data comes from the house's own doors, unchanged:                  */
-/*    /api/account/summary · /api/library · /api/processes ·           */
-/*    /api/account/keys · /api/account/password · /api/auth/verify/... */
-/*  and the purse from the store (refreshWallet). Purchases live in    */
-/*  the PayPal panels; the founder's console reuses the founder        */
-/*  panels (overview, payments, reconciliation, performance, economy,  */
-/*  fuel). Nothing here touches the ledger directly.                   */
+/*  The Library is organised by what a thing IS — Conversations,       */
+/*  Songs, Books, Learning trees, Saved replies — and work still being */
+/*  made appears inside its own kind, marked "Making…".                */
 /* ------------------------------------------------------------------ */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
-  Activity,
   ArrowLeft,
-  BarChart3,
+  BookOpen,
   Check,
   Copy,
   Crown,
-  Dna,
+  Download,
+  GitBranch,
+  Home as HomeIcon,
   KeyRound,
   LibraryBig,
   LoaderCircle,
   LogIn,
   LogOut,
   Mail,
+  MessageCircle,
+  Music2,
+  Play,
   RotateCcw,
   Settings2,
   ShieldCheck,
   Sparkles,
   Trash2,
   UserPlus,
+  Volume2,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -49,7 +48,6 @@ import { VOICES, useT, type VoiceId } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
 import { LanguageButton } from "@/components/mirror/LanguageButton";
 import { AppearanceSelect } from "@/components/mirror/AppearanceSelect";
-import { bootSound, setSoundEnabled } from "@/lib/mirror/glass-audio";
 import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
 import { Slider } from "@/components/ui/slider";
 import { PaypalAccountPanel } from "./PaypalAccountPanel";
@@ -65,23 +63,26 @@ import { FounderPerformance } from "./admin/FounderPerformance";
 import { EconomyCharts } from "./admin/EconomyCharts";
 import { FounderPricing } from "./admin/FounderPricing";
 import { SUGGESTED_PRICES } from "@/lib/suggested-prices";
+import { getShelf, listShelf, removeShelf, type ShelfSummary } from "@/lib/orb/hall-shelf";
+import { downloadTrack, useMusicPlayer, type PlayTrack } from "@/lib/orb/music-player-store";
 
-type SectionId = "overview" | "credits" | "library" | "settings" | "security" | "developer" | "founder";
+type SectionId = "home" | "credits" | "library" | "settings" | "account" | "founder";
 
 const SECTIONS: { id: SectionId; label: string; icon: LucideIcon; founder?: boolean }[] = [
-  { id: "overview", label: "Overview", icon: Dna },
-  { id: "credits", label: "Credits & membership", icon: Wallet },
-  { id: "library", label: "Library & work", icon: LibraryBig },
+  { id: "home", label: "Home", icon: HomeIcon },
+  { id: "credits", label: "Credits", icon: Wallet },
+  { id: "library", label: "Library", icon: LibraryBig },
   { id: "settings", label: "Settings", icon: Settings2 },
-  { id: "security", label: "Security", icon: ShieldCheck },
-  { id: "developer", label: "Developer", icon: KeyRound },
+  { id: "account", label: "Account", icon: ShieldCheck },
   { id: "founder", label: "Founder", icon: Crown, founder: true },
 ];
+/* older doors still ask for the places by their former names */
+const ALIASES: Record<string, SectionId> = { overview: "home", security: "account", developer: "account" };
 
 interface Summary {
   plan: { id?: string; label: string; monthlyCredits: number; apiAccess?: boolean };
   credits: { balance: number | null };
-  usage: { events30d: number; credits30d: number; byOperation?: { operation: string; count: number; credits: number }[] };
+  usage: { events30d: number; credits30d: number };
   libraryCount: number;
 }
 
@@ -104,6 +105,17 @@ interface ProcessJob {
   updatedAt: string;
 }
 
+interface MusicJob {
+  id: string;
+  status: string;
+  intention?: string | null;
+  createdAt: string;
+  readyCount: number;
+  pendingCount: number;
+  trackCount: number;
+  tracks: { id: string; index: number; title: string; status: string; audioUrl: string | null }[];
+}
+
 interface KeyRow {
   id: string;
   name: string;
@@ -113,12 +125,14 @@ interface KeyRow {
   createdAt: string;
 }
 
+const MEMBERSHIP_LABEL: Record<string, string> = { explorer: "Explorer", expansion: "Expansion", "infinite-explorer": "Infinite Explorer" };
+const BOOK_SECTORS = new Set(["dreambook", "dreambook_archive"]);
 const SECTOR_LABEL: Record<string, string> = {
-  observatory: "Transmissions",
+  observatory: "The Mirror",
   manifest: "Manifesting",
   invent: "The Forge",
-  dreambook: "Books",
-  dreambook_archive: "Kept volumes",
+  dreambook: "Book",
+  dreambook_archive: "Book",
   quantum: "Quantum",
   evolvemed: "Evolve Med",
 };
@@ -143,11 +157,12 @@ export function ProfilePage() {
   const wallet = useMirror((s) => s.wallet);
   const signedIn = meStatus === "ready" && Boolean(me && !me.email.startsWith("anon:"));
   const founder = signedIn && Boolean(me?.admin);
-  const [section, setSection] = useState<SectionId>("overview");
+  const [section, setSection] = useState<SectionId>("home");
   const [summary, setSummary] = useState<Summary | null>(null);
+  const [membership, setMembership] = useState<string | null>(null);
+  const [libraryKind, setLibraryKind] = useState<LibKind>("all");
   const mainRef = useRef<HTMLElement>(null);
 
-  /* the purse is read fresh whenever the hall opens */
   useEffect(() => {
     if (open) void useMirror.getState().refreshWallet();
   }, [open]);
@@ -159,6 +174,15 @@ export function ProfilePage() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d: Summary | null) => alive && d?.plan && setSummary(d))
       .catch(() => {});
+    /* the membership is the PayPal subscription itself — never a label invented from an old plan table */
+    fetch("/api/payments/paypal/history", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { subscriptions?: { planKey: string; status: string }[] } | null) => {
+        if (!alive) return;
+        const active = (d?.subscriptions ?? []).find((x) => x.status === "active");
+        setMembership(active ? (MEMBERSHIP_LABEL[active.planKey] ?? active.planKey) : "");
+      })
+      .catch(() => alive && setMembership(""));
     return () => {
       alive = false;
     };
@@ -174,23 +198,23 @@ export function ProfilePage() {
   }, [open, close]);
 
   useEffect(() => {
-    if (section === "founder" && !founder) setSection("overview");
+    if (section === "founder" && !founder) setSection("home");
   }, [section, founder]);
 
-  /* another part of the house may ask the profile to open at one place (the PayPal return asks for Credits) */
   const want = useProfileNav((s) => s.want);
   useEffect(() => {
     if (!open || !want) return;
-    if (SECTIONS.some((s) => s.id === want)) setSection(want as SectionId);
+    const id = (ALIASES[want] ?? want) as SectionId;
+    if (SECTIONS.some((s) => s.id === id)) setSection(id);
     useProfileNav.getState().take();
   }, [open, want]);
 
-  const go = useCallback((id: SectionId) => {
+  const go = useCallback((id: SectionId, kind?: LibKind) => {
     setSection(id);
+    if (kind) setLibraryKind(kind);
     mainRef.current?.scrollTo({ top: 0 });
   }, []);
 
-  /* doors that open another room close this one first (the profile rests above the dialogs) */
   const openAuth = useCallback(
     (mode: "signin" | "register") => {
       close();
@@ -201,7 +225,8 @@ export function ProfilePage() {
 
   if (!open || typeof document === "undefined") return null;
   const places = SECTIONS.filter((s) => !s.founder || founder);
-  const title = places.find((s) => s.id === section)?.label ?? "Overview";
+  const title = places.find((s) => s.id === section)?.label ?? "Home";
+  const balance = wallet?.total ?? summary?.credits.balance ?? null;
 
   return createPortal(
     <div className="ph dark" data-testid="profile-page" role="dialog" aria-modal="true" aria-label={t("Your profile")}>
@@ -212,10 +237,12 @@ export function ProfilePage() {
           <span>{t("Back")}</span>
         </button>
         <span className="ph-head__title">{signedIn ? t(title) : t("Your profile")}</span>
-        <span className="ph-head__balance" data-testid="profile-purse-balance" aria-label={t("Credits")}>
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          {fmt(wallet?.total ?? summary?.credits.balance)}
-        </span>
+        {signedIn && (
+          <button type="button" className="ph-head__balance" onClick={() => go("credits")} data-testid="profile-purse-balance" aria-label={t("Credits")}>
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            {fmt(balance)}
+          </button>
+        )}
       </header>
 
       {!signedIn ? (
@@ -223,7 +250,7 @@ export function ProfilePage() {
       ) : (
         <div className="ph-body">
           <nav className="ph-rail" aria-label={t("Profile sections")}>
-            <Identity me={me!} summary={summary} founder={founder} />
+            <Identity me={me!} membership={membership} founder={founder} />
             <ul className="ph-nav">
               {places.map((s) => (
                 <li key={s.id}>
@@ -241,19 +268,14 @@ export function ProfilePage() {
                 </li>
               ))}
             </ul>
-            <button type="button" className="ph-signout" onClick={() => void useMirror.getState().signOut()} data-testid="profile-signout">
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              {t("Sign out")}
-            </button>
           </nav>
           <main ref={mainRef} className="ph-main nice-scroll" aria-label={t(title)}>
             <div className="ph-page">
-              {section === "overview" && <Overview summary={summary} onGo={go} />}
-              {section === "credits" && <Credits summary={summary} />}
-              {section === "library" && <Library />}
+              {section === "home" && <HomePage me={me!} membership={membership} founder={founder} balance={balance} onGo={go} />}
+              {section === "credits" && <Credits membership={membership} balance={balance} />}
+              {section === "library" && <Library kind={libraryKind} onKind={setLibraryKind} />}
               {section === "settings" && <SettingsPanel />}
-              {section === "security" && <Security />}
-              {section === "developer" && <Developer summary={summary} />}
+              {section === "account" && <Account summary={summary} />}
               {section === "founder" && founder && <Founder />}
             </div>
           </main>
@@ -294,7 +316,9 @@ function Guest({ onAuth, loading }: { onAuth: (m: "signin" | "register") => void
   );
 }
 
-function Identity({ me, summary, founder }: { me: { email: string; name: string | null; image?: string | null; emailVerified?: boolean }; summary: Summary | null; founder: boolean }) {
+type Me = { email: string; name: string | null; image?: string | null; emailVerified?: boolean };
+
+function Identity({ me, membership, founder, big }: { me: Me; membership: string | null; founder: boolean; big?: boolean }) {
   const t = useT();
   const name = me.name?.trim() || me.email.split("@")[0];
   const initials = name
@@ -304,7 +328,7 @@ function Identity({ me, summary, founder }: { me: { email: string; name: string 
     .map((w) => w[0]?.toUpperCase())
     .join("");
   return (
-    <div className="ph-id" data-testid="profile-identity-card">
+    <div className="ph-id" data-big={big || undefined} data-testid={big ? "profile-identity-home" : "profile-identity-card"}>
       <div className="ph-cell" data-testid="profile-avatar">
         {me.image ? <img src={me.image} alt="" referrerPolicy="no-referrer" /> : <span>{initials || "∞"}</span>}
       </div>
@@ -312,7 +336,7 @@ function Identity({ me, summary, founder }: { me: { email: string; name: string 
         <p className="ph-id__name">{name}</p>
         <p className="ph-id__mail">{me.email}</p>
         <p className="ph-id__tags">
-          <span className="ph-tag" data-testid="profile-plan-pill">{summary ? t(summary.plan.label) : "…"}</span>
+          <span className="ph-tag" data-testid="profile-plan-pill">{membership === null ? "…" : membership ? t(membership) : t("Free")}</span>
           {me.emailVerified && <span className="ph-tag ph-tag--ok">{t("Verified")}</span>}
           {founder && <span className="ph-tag ph-tag--gold">{t("Founder")}</span>}
         </p>
@@ -323,213 +347,361 @@ function Identity({ me, summary, founder }: { me: { email: string; name: string 
 
 /* ---------------------------------------------------------------- */
 
-function Overview({ summary, onGo }: { summary: Summary | null; onGo: (s: SectionId) => void }) {
+function HomePage({ me, membership, founder, balance, onGo }: { me: Me; membership: string | null; founder: boolean; balance: number | null; onGo: (s: SectionId, k?: LibKind) => void }) {
   const t = useT();
-  const wallet = useMirror((s) => s.wallet);
-  const ops = (summary?.usage.byOperation ?? []).slice().sort((a, b) => b.credits - a.credits).slice(0, 6);
-  const top = Math.max(1, ...ops.map((o) => o.credits));
+  const counts = useLibraryCounts();
   return (
     <>
-      <Heading title={t("Overview")} line={t("Everything that is yours, in one place.")} />
-      <div className="ph-grid">
-        <Stat label={t("Credits available")} value={fmt(wallet?.total ?? summary?.credits.balance)} accent onClick={() => onGo("credits")} testId="profile-purse" />
-        <Stat label={t("Membership")} value={summary ? t(summary.plan.label) : "…"} onClick={() => onGo("credits")} />
-        <Stat label={t("Credits used · 30 days")} value={fmt(summary?.usage.credits30d)} />
-        <Stat label={t("Saved works")} value={fmt(summary?.libraryCount)} onClick={() => onGo("library")} />
-      </div>
-      {wallet && (
-        <Card title={t("Where your credits come from")}>
-          <dl className="ph-split">
-            <div>
-              <dt>{t("Monthly")}</dt>
-              <dd>{fmt(wallet.freeCreditsRemaining)}</dd>
-            </div>
-            <div>
-              <dt>{t("Purchased")}</dt>
-              <dd>{fmt(wallet.paidCreditsRemaining)}</dd>
-            </div>
-            {wallet.depositCredits ? (
-              <div>
-                <dt>{t("Deposit")}</dt>
-                <dd>{fmt(wallet.depositCredits)}</dd>
-              </div>
-            ) : null}
-          </dl>
-        </Card>
-      )}
-      <Card title={t("What you used most · 30 days")} icon={BarChart3}>
-        {ops.length ? (
-          <ul className="ph-bars">
-            {ops.map((o) => (
-              <li key={o.operation}>
-                <span className="ph-bars__name">{o.operation.replace(/_/g, " ")}</span>
-                <span className="ph-bars__track">
-                  <span className="ph-bars__fill" style={{ width: `${(o.credits / top) * 100}%` }} />
-                </span>
-                <span className="ph-bars__num">{fmt(o.credits)}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="ph-muted">{summary ? t("Nothing used yet this month.") : t("Reading your usage…")}</p>
-        )}
-      </Card>
-      <div className="ph-acts">
-        <button type="button" className="ph-btn ph-btn--glow" onClick={() => onGo("credits")}>
-          <Wallet className="h-4 w-4" aria-hidden="true" />
-          {t("Add credits")}
-        </button>
-        <button type="button" className="ph-btn" onClick={() => onGo("library")}>
-          <LibraryBig className="h-4 w-4" aria-hidden="true" />
-          {t("Open my library")}
-        </button>
-        <button type="button" className="ph-btn" onClick={() => onGo("settings")}>
-          <Settings2 className="h-4 w-4" aria-hidden="true" />
-          {t("Settings")}
-        </button>
+      <Identity me={me} membership={membership} founder={founder} big />
+      <button type="button" className="ph-balance ph-balance--link" onClick={() => onGo("credits")} data-testid="profile-purse">
+        <span className="ph-balance__label">{t("Your credits")}</span>
+        <span className="ph-balance__num">{fmt(balance)}</span>
+        <span className="ph-balance__sub">{membership ? t("{plan} membership", { plan: t(membership) }) : t("Free · choose a membership for monthly credits")}</span>
+      </button>
+      <div className="ph-tiles">
+        {LIB_KINDS.filter((k) => k.id !== "all").map((k) => (
+          <button key={k.id} type="button" className="ph-tile" onClick={() => onGo("library", k.id)} data-testid={`profile-home-${k.id}`}>
+            <k.icon className="h-5 w-5" aria-hidden="true" />
+            <span className="ph-tile__n">{counts ? fmt(counts[k.id]) : "…"}</span>
+            <span className="ph-tile__l">{t(k.label)}</span>
+          </button>
+        ))}
       </div>
     </>
   );
 }
 
-function Credits({ summary }: { summary: Summary | null }) {
+function Credits({ membership, balance }: { membership: string | null; balance: number | null }) {
   const t = useT();
-  const wallet = useMirror((s) => s.wallet);
   return (
     <>
-      <Heading title={t("Credits & membership")} line={t("Your balance, your membership and every purchase — kept in order.")} />
       <div className="ph-balance" data-testid="profile-deposit">
         <span className="ph-balance__label">{t("Available now")}</span>
-        <span className="ph-balance__num">{fmt(wallet?.total ?? summary?.credits.balance)}</span>
-        <span className="ph-balance__sub">
-          {summary ? `${t(summary.plan.label)} · ${fmt(summary.plan.monthlyCredits)} ${t("credits each month")}` : ""}
-        </span>
+        <span className="ph-balance__num">{fmt(balance)}</span>
+        <span className="ph-balance__sub">{membership ? t("{plan} membership", { plan: t(membership) }) : t("Free")}</span>
       </div>
-      <Card title={t("Buy credits · become a member")} icon={Sparkles}>
+      <Card title={t("Memberships")} icon={Sparkles}>
         <PurseShop />
       </Card>
-      <Card title={t("Your purchases, refunds and subscriptions")} testId="profile-purse-account">
+      <Card title={t("Purchases and refunds")} testId="profile-purse-account">
         <PaypalAccountPanel />
       </Card>
-      <Card title={t("Credit movements")} icon={Activity}>
+      <Card title={t("Credit history")}>
         <TransactionsPanel />
       </Card>
     </>
   );
 }
 
-function Library() {
-  const t = useT();
-  const [entries, setEntries] = useState<LibraryEntry[] | null>(null);
-  const [counts, setCounts] = useState<Record<string, number>>({});
-  const [jobs, setJobs] = useState<ProcessJob[] | null>(null);
-  const [resuming, setResuming] = useState<string | null>(null);
+/* ---------------------------------------------------------------- */
+/*  THE LIBRARY — by what each thing IS.                             */
+/* ---------------------------------------------------------------- */
 
-  const readJobs = useCallback(async () => {
+type LibKind = "all" | "chats" | "songs" | "books" | "trees" | "saved";
+const LIB_KINDS: { id: LibKind; label: string; icon: LucideIcon }[] = [
+  { id: "all", label: "All", icon: LibraryBig },
+  { id: "chats", label: "Conversations", icon: MessageCircle },
+  { id: "songs", label: "Songs", icon: Music2 },
+  { id: "books", label: "Books", icon: BookOpen },
+  { id: "trees", label: "Learning trees", icon: GitBranch },
+  { id: "saved", label: "Saved replies", icon: Sparkles },
+];
+
+type LibData = { chats: ShelfSummary[]; trees: ShelfSummary[]; music: MusicJob[]; entries: LibraryEntry[]; jobs: ProcessJob[] };
+
+async function readLibrary(): Promise<LibData> {
+  const json = async <T,>(url: string, fallback: T): Promise<T> => {
     try {
-      const r = await fetch("/api/processes", { cache: "no-store" });
-      const d = (await r.json().catch(() => null)) as { jobs?: ProcessJob[] } | null;
-      setJobs(d?.jobs ?? []);
+      const r = await fetch(url, { cache: "no-store" });
+      return r.ok ? ((await r.json()) as T) : fallback;
     } catch {
-      setJobs([]);
+      return fallback;
     }
-  }, []);
+  };
+  const [chats, trees, music, lib, proc] = await Promise.all([
+    listShelf("chats").catch(() => [] as ShelfSummary[]),
+    listShelf("trees").catch(() => [] as ShelfSummary[]),
+    json<{ jobs?: MusicJob[] }>("/api/music/shelf", {}),
+    json<{ entries?: LibraryEntry[] }>("/api/library", {}),
+    json<{ jobs?: ProcessJob[] }>("/api/processes", {}),
+  ]);
+  return { chats, trees, music: music.jobs ?? [], entries: lib.entries ?? [], jobs: proc.jobs ?? [] };
+}
 
+const unfinished = (j: ProcessJob) => !["done", "completed", "cancelled"].includes(j.status);
+const kindOfJob = (j: ProcessJob): LibKind => (/book|dream/i.test(j.kind) ? "books" : /music|song/i.test(j.kind) ? "songs" : "saved");
+
+function countsOf(d: LibData): Record<LibKind, number> {
+  const books = d.entries.filter((e) => BOOK_SECTORS.has(e.sector)).length;
+  const songs = d.music.reduce((n, j) => n + j.tracks.filter((x) => x.status === "ready").length, 0);
+  const c = { chats: d.chats.length, songs, books, trees: d.trees.length, saved: d.entries.length - books };
+  return { all: c.chats + c.songs + c.books + c.trees + c.saved, ...c };
+}
+
+function useLibraryCounts(): Record<LibKind, number> | null {
+  const [c, setC] = useState<Record<LibKind, number> | null>(null);
   useEffect(() => {
     let alive = true;
-    fetch("/api/library", { cache: "no-store" })
-      .then((r) => r.json().catch(() => null))
-      .then((d: { entries?: LibraryEntry[]; counts?: Record<string, number> } | null) => {
-        if (!alive) return;
-        setEntries(d?.entries ?? []);
-        setCounts(d?.counts ?? {});
-      })
-      .catch(() => alive && setEntries([]));
-    void readJobs();
+    void readLibrary().then((d) => alive && setC(countsOf(d)));
     return () => {
       alive = false;
     };
-  }, [readJobs]);
+  }, []);
+  return c;
+}
+
+function Library({ kind, onKind }: { kind: LibKind; onKind: (k: LibKind) => void }) {
+  const t = useT();
+  const [data, setData] = useState<LibData | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [resuming, setResuming] = useState<string | null>(null);
+  const load = useCallback(async () => setData(await readLibrary()), []);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const resume = async (id: string) => {
     setResuming(id);
     try {
       await fetch("/api/processes/resume", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) });
-      await readJobs();
+      await load();
     } finally {
       setResuming(null);
     }
   };
 
-  const openLib = () => {
+  if (!data) return <p className="ph-muted">{t("Reading…")}</p>;
+  const counts = countsOf(data);
+  const show = (k: LibKind) => kind === "all" || kind === k;
+  const making = data.jobs.filter(unfinished);
+  const songsReady: PlayTrack[] = data.music.flatMap((j) =>
+    j.tracks
+      .filter((x) => x.status === "ready" && x.audioUrl)
+      .sort((a, b) => a.index - b.index)
+      .map((x) => ({ id: x.id, title: x.title || j.intention || t("Song"), url: x.audioUrl!, setId: j.id, setIndex: x.index, setSize: j.trackCount }))
+  );
+  const songsMaking = data.music.filter((j) => j.pendingCount > 0);
+  const books = data.entries.filter((e) => BOOK_SECTORS.has(e.sector));
+  const saved = data.entries.filter((e) => !BOOK_SECTORS.has(e.sector));
+  const nothing = counts.all === 0 && making.length === 0 && songsMaking.length === 0;
+
+  const openWholeLibrary = () => {
     useMirror.getState().closeProfilePage();
     useMirror.getState().openLibrary();
   };
+  const continueChat = (id: string) => {
+    useMirror.getState().closeProfilePage();
+    window.dispatchEvent(new CustomEvent("rm-open-chat", { detail: id }));
+  };
 
-  const active = (jobs ?? []).filter((j) => j.status !== "done" && j.status !== "completed").slice(0, 8);
+  const Making = ({ jobs }: { jobs: ProcessJob[] }) =>
+    jobs.length ? (
+      <>
+        {jobs.map((j) => (
+          <li key={j.id} className="ph-row" data-making="true">
+            <LoaderCircle className="h-4 w-4 animate-spin ph-row__ico" aria-hidden="true" />
+            <span className="ph-row__main">
+              <span className="ph-row__title">{j.title}</span>
+              <span className="ph-row__sub">
+                {j.error || j.status === "failed" || j.status === "paused" ? t("Paused") : t("Making…")} · {Math.round(j.progress)}%
+              </span>
+            </span>
+            {(j.error || j.status === "failed" || j.status === "paused") && (
+              <button type="button" className="ph-mini" onClick={() => void resume(j.id)} disabled={resuming === j.id}>
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                {t("Resume")}
+              </button>
+            )}
+          </li>
+        ))}
+      </>
+    ) : null;
+
   return (
     <>
-      <Heading title={t("Library & work")} line={t("What you saved, and what is still being made.")} />
-      <div className="ph-grid">
-        {Object.entries(counts).length ? (
-          Object.entries(counts).map(([k, n]) => <Stat key={k} label={t(SECTOR_LABEL[k] ?? k)} value={fmt(Number(n))} />)
-        ) : (
-          <Stat label={t("Saved works")} value={entries ? "0" : "…"} />
-        )}
+      <div className="ph-chips" role="tablist" aria-label={t("Library")}>
+        {LIB_KINDS.map((k) => (
+          <button key={k.id} type="button" role="tab" aria-selected={kind === k.id} className="ph-chip" onClick={() => onKind(k.id)} data-testid={`library-kind-${k.id}`}>
+            <k.icon className="h-3.5 w-3.5" aria-hidden="true" />
+            {t(k.label)}
+            <em>{fmt(counts[k.id])}</em>
+          </button>
+        ))}
       </div>
-      <Card title={t("Still being made")} icon={Activity}>
-        {jobs === null ? (
-          <p className="ph-muted">{t("Reading…")}</p>
-        ) : active.length === 0 ? (
-          <p className="ph-muted">{t("Nothing is waiting. Everything you began is finished.")}</p>
-        ) : (
-          <ul className="ph-list">
-            {active.map((j) => (
-              <li key={j.id} className="ph-row">
-                <span className="ph-row__main">
-                  <span className="ph-row__title">{j.title}</span>
-                  <span className="ph-row__sub">
-                    {j.error ? t("Paused") : j.stage || t("Working")} · {Math.round(j.progress)}%
-                  </span>
-                </span>
-                {(j.error || j.status === "failed" || j.status === "paused") && (
-                  <button type="button" className="ph-mini" onClick={() => void resume(j.id)} disabled={resuming === j.id}>
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t("Resume")}
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-      <Card title={t("Recently saved")} icon={LibraryBig}>
-        {entries === null ? (
-          <p className="ph-muted">{t("Reading…")}</p>
-        ) : entries.length === 0 ? (
-          <p className="ph-muted">{t("Your library is empty for now. What you keep from any room arrives here.")}</p>
-        ) : (
-          <ul className="ph-list">
-            {entries.slice(0, 8).map((e) => (
-              <li key={e.id} className="ph-row">
-                <span className="ph-row__main">
-                  <span className="ph-row__title">{e.title}</span>
-                  <span className="ph-row__sub">
-                    {t(SECTOR_LABEL[e.sector] ?? e.sector)} · {when(e.createdAt)}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <button type="button" className="ph-btn" onClick={openLib}>
-          <LibraryBig className="h-4 w-4" aria-hidden="true" />
-          {t("Open the whole library")}
-        </button>
-      </Card>
+
+      {nothing && <p className="ph-muted">{t("Your library is empty for now. What you make and keep in any room arrives here.")}</p>}
+
+      {show("chats") && (counts.chats > 0 || kind === "chats") && (
+        <LibSection title={t("Conversations")} icon={MessageCircle} empty={counts.chats === 0 ? t("Your conversations with the Mirror are kept here.") : null}>
+          {data.chats.map((c) => (
+            <ShelfRow
+              key={c.id}
+              kind="chats"
+              item={c}
+              open={openId === c.id}
+              onToggle={() => setOpenId(openId === c.id ? null : c.id)}
+              onContinue={() => continueChat(c.id)}
+              onRemoved={load}
+            />
+          ))}
+        </LibSection>
+      )}
+
+      {show("songs") && (counts.songs > 0 || songsMaking.length > 0 || kind === "songs") && (
+        <LibSection title={t("Songs")} icon={Music2} empty={counts.songs === 0 && songsMaking.length === 0 ? t("Songs you make in the Aether are kept here.") : null}>
+          {songsMaking.map((j) => (
+            <li key={j.id} className="ph-row" data-making="true">
+              <LoaderCircle className="h-4 w-4 animate-spin ph-row__ico" aria-hidden="true" />
+              <span className="ph-row__main">
+                <span className="ph-row__title">{j.intention || t("A set of songs")}</span>
+                <span className="ph-row__sub">{t("Making… {ready} of {n} ready", { ready: j.readyCount, n: j.trackCount })}</span>
+              </span>
+            </li>
+          ))}
+          {songsReady.map((tr) => (
+            <li key={tr.id} className="ph-row">
+              <button type="button" className="ph-mini ph-mini--round" onClick={() => useMusicPlayer.getState().play(tr, songsReady)} aria-label={t("Play {name}", { name: tr.title })}>
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              <span className="ph-row__main">
+                <span className="ph-row__title">{tr.title}</span>
+              </span>
+              <button type="button" className="ph-mini ph-mini--round" onClick={() => void downloadTrack(tr)} aria-label={t("Download {name}", { name: tr.title })}>
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </LibSection>
+      )}
+
+      {show("books") && (counts.books > 0 || kind === "books" || making.some((j) => kindOfJob(j) === "books")) && (
+        <LibSection title={t("Books")} icon={BookOpen} empty={counts.books === 0 && !making.some((j) => kindOfJob(j) === "books") ? t("Books you write with the Mirror are kept here.") : null}>
+          <Making jobs={making.filter((j) => kindOfJob(j) === "books")} />
+          {books.map((e) => (
+            <EntryRow key={e.id} entry={e} onOpen={openWholeLibrary} />
+          ))}
+        </LibSection>
+      )}
+
+      {show("trees") && (counts.trees > 0 || kind === "trees") && (
+        <LibSection title={t("Learning trees")} icon={GitBranch} empty={counts.trees === 0 ? t("Trees you grow from an answer are kept here.") : null}>
+          {data.trees.map((c) => (
+            <ShelfRow key={c.id} kind="trees" item={c} open={openId === c.id} onToggle={() => setOpenId(openId === c.id ? null : c.id)} onRemoved={load} />
+          ))}
+        </LibSection>
+      )}
+
+      {show("saved") && (counts.saved > 0 || kind === "saved" || making.some((j) => kindOfJob(j) !== "books")) && (
+        <LibSection title={t("Saved replies")} icon={Sparkles} empty={counts.saved === 0 && !making.some((j) => kindOfJob(j) !== "books") ? t("Replies you keep from any room are kept here.") : null}>
+          <Making jobs={making.filter((j) => kindOfJob(j) !== "books")} />
+          {saved.map((e) => (
+            <EntryRow key={e.id} entry={e} onOpen={openWholeLibrary} />
+          ))}
+        </LibSection>
+      )}
     </>
   );
 }
+
+function LibSection({ title, icon: Icon, empty, children }: { title: string; icon: LucideIcon; empty: string | null; children: ReactNode }) {
+  return (
+    <section className="ph-card ph-lib">
+      <h2 className="ph-card__title">
+        <Icon className="h-4 w-4" aria-hidden="true" />
+        {title}
+      </h2>
+      {empty ? <p className="ph-muted">{empty}</p> : <ul className="ph-list">{children}</ul>}
+    </section>
+  );
+}
+
+function EntryRow({ entry, onOpen }: { entry: LibraryEntry; onOpen: () => void }) {
+  const t = useT();
+  return (
+    <li className="ph-row">
+      <button type="button" className="ph-row__main ph-row__btn" onClick={onOpen}>
+        <span className="ph-row__title">{entry.title}</span>
+        <span className="ph-row__sub">
+          {t(SECTOR_LABEL[entry.sector] ?? entry.sector)} · {when(entry.createdAt)}
+        </span>
+      </button>
+    </li>
+  );
+}
+
+type Turn = { role: "you" | "mirror"; text: string; at?: number };
+type Node = { id: string; parent: string | null; title: string; answer?: string };
+
+function ShelfRow({ kind, item, open, onToggle, onContinue, onRemoved }: { kind: "chats" | "trees"; item: ShelfSummary; open: boolean; onToggle: () => void; onContinue?: () => void; onRemoved: () => void }) {
+  const t = useT();
+  const [body, setBody] = useState<Turn[] | Node[] | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  useEffect(() => {
+    if (!open || body) return;
+    void getShelf<Turn[] | Node[]>(kind, item.id).then((x) => setBody(Array.isArray(x?.payload) ? x!.payload : []));
+  }, [open, body, kind, item.id]);
+  const remove = async () => {
+    await removeShelf(kind, item.id);
+    onRemoved();
+  };
+  return (
+    <li className="ph-row ph-row--col" data-open={open || undefined}>
+      <div className="ph-row__head">
+        <button type="button" className="ph-row__main ph-row__btn" onClick={onToggle} aria-expanded={open}>
+          <span className="ph-row__title">{item.title || t("Untitled")}</span>
+          <span className="ph-row__sub">{when(item.updatedAt)}</span>
+        </button>
+        {confirm ? (
+          <button type="button" className="ph-mini ph-mini--danger" onClick={() => void remove()}>
+            {t("Delete")}
+          </button>
+        ) : (
+          <button type="button" className="ph-mini ph-mini--round" onClick={() => setConfirm(true)} aria-label={t("Delete")}>
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      {open && (
+        <div className="ph-read nice-scroll">
+          {body === null ? (
+            <p className="ph-muted">{t("Reading…")}</p>
+          ) : kind === "chats" ? (
+            <>
+              {(body as Turn[]).slice(-12).map((x, i) => (
+                <p key={i} className="ph-turn" data-role={x.role}>
+                  <b>{x.role === "you" ? t("You") : t("The Mirror")}</b> {x.text}
+                </p>
+              ))}
+              {onContinue && (
+                <button type="button" className="ph-btn ph-btn--glow" onClick={onContinue}>
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  {t("Continue this conversation")}
+                </button>
+              )}
+            </>
+          ) : (
+            <TreeOutline nodes={body as Node[]} />
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function TreeOutline({ nodes }: { nodes: Node[] }) {
+  const kids = (id: string | null) => nodes.filter((n) => n.parent === id);
+  const draw = (id: string | null, depth: number): ReactNode =>
+    kids(id).map((n) => (
+      <li key={n.id} style={{ marginInlineStart: depth ? 14 : 0 }}>
+        <p className="ph-node__t">{n.title}</p>
+        {n.answer && <p className="ph-node__a">{n.answer}</p>}
+        {kids(n.id).length > 0 && <ul className="ph-tree">{draw(n.id, depth + 1)}</ul>}
+      </li>
+    ));
+  return <ul className="ph-tree">{draw(null, 0)}</ul>;
+}
+
+/* ---------------------------------------------------------------- */
 
 function SettingsPanel() {
   const t = useT();
@@ -538,11 +710,24 @@ function SettingsPanel() {
   const pace = useMirror((s) => s.pace);
   const setPace = useMirror((s) => s.setPace);
   const lite = usePerfMode((s) => s.lite);
-  const [sound, setSound] = useState(true);
-  useEffect(() => setSound(bootSound()), []);
+  const [hearing, setHearing] = useState<VoiceId | null>(null);
+  const sampleRef = useRef<HTMLAudioElement | null>(null);
+  const hear = async (id: VoiceId) => {
+    sampleRef.current?.pause();
+    setHearing(id);
+    try {
+      const el = new Audio(`/api/tts/preview?voice=${id}`);
+      sampleRef.current = el;
+      el.addEventListener("ended", () => setHearing(null));
+      el.addEventListener("error", () => setHearing(null));
+      await el.play();
+    } catch {
+      setHearing(null);
+    }
+  };
+  useEffect(() => () => sampleRef.current?.pause(), []);
   return (
     <>
-      <Heading title={t("Settings")} line={t("How the Mirror looks, sounds and speaks to you. Saved on this device.")} />
       <Card title={t("Language and appearance")}>
         <Row label={t("Language")}>
           <LanguageButton testId="profile-language" />
@@ -553,31 +738,56 @@ function SettingsPanel() {
         <Row label={t("Living visuals")} hint={t("Light keeps phones cool; Full shows every motion.")}>
           <Toggle on={!lite} labels={[t("Light"), t("Full")]} onChange={(full) => setVisualsChoice(full ? "full" : "light")} testId="profile-visuals" />
         </Row>
-        <Row label={t("Sounds")}>
-          <Toggle
-            on={sound}
-            labels={[t("Off"), t("On")]}
-            onChange={(v) => {
-              setSound(v);
-              setSoundEnabled(v);
-            }}
-            testId="profile-sound"
-          />
-        </Row>
       </Card>
-      <Card title={t("The Mirror's voice")}>
+      <Card title={t("The Mirror's voice")} icon={Volume2}>
+        <p className="ph-muted">{t("The voice you choose speaks the Mirror's replies aloud and answers your live calls, in every category. Books keep their own reader.")}</p>
         <div className="ph-voices" role="radiogroup" aria-label={t("Voice")}>
-          {VOICES.map((v) => (
-            <button key={v.id} type="button" role="radio" aria-checked={voice === v.id} className="ph-voice" onClick={() => setVoice(v.id as VoiceId)}>
-              <span className="ph-voice__name">{v.name}</span>
-              <span className="ph-voice__char">{t(v.character)}</span>
-            </button>
+          {VOICES.filter((v) => v.id !== "reader").map((v) => (
+            <div key={v.id} className="ph-voice" role="radio" aria-checked={voice === v.id} tabIndex={0} onClick={() => setVoice(v.id as VoiceId)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setVoice(v.id as VoiceId)} data-testid={`voice-${v.id}`}>
+              <span className="ph-voice__words">
+                <span className="ph-voice__name">
+                  {v.name}
+                  {voice === v.id && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                </span>
+                <span className="ph-voice__char">{t(v.character)}</span>
+              </span>
+              <button
+                type="button"
+                className="ph-mini ph-mini--round"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void hear(v.id as VoiceId);
+                }}
+                aria-label={t("Hear {name}", { name: v.name })}
+              >
+                {hearing === v.id ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
+              </button>
+            </div>
           ))}
         </div>
         <Row label={t("Speaking pace")} hint={`${pace.toFixed(2)}×`}>
           <Slider value={[pace]} min={0.7} max={1.3} step={0.05} onValueChange={(v) => setPace(v[0] ?? pace)} aria-label={t("Speaking pace")} className="w-48" />
         </Row>
       </Card>
+    </>
+  );
+}
+
+/* ACCOUNT — how you sign in, leaving, deleting; and, for those who build, the developer keys (folded away) */
+function Account({ summary }: { summary: Summary | null }) {
+  const t = useT();
+  const [dev, setDev] = useState(false);
+  return (
+    <>
+      <Security />
+      <section className="ph-card">
+        <button type="button" className="ph-fold" onClick={() => setDev((d) => !d)} aria-expanded={dev} data-testid="profile-developer-fold">
+          <KeyRound className="h-4 w-4" aria-hidden="true" />
+          <span>{t("For developers")}</span>
+          <em>{dev ? "−" : "+"}</em>
+        </button>
+        {dev && <Developer summary={summary} />}
+      </section>
     </>
   );
 }
@@ -622,7 +832,6 @@ function Security() {
 
   return (
     <>
-      <Heading title={t("Security")} line={t("How you sign in, and how your account is protected.")} />
       <Card title={t("Sign-in")}>
         <Row label={t("Email")} hint={me?.email}>
           {me?.emailVerified ? (
@@ -794,7 +1003,7 @@ function Developer({ summary }: { summary: Summary | null }) {
   const live = (keys ?? []).filter((k) => !k.revokedAt);
   return (
     <>
-      <Heading title={t("Developer")} line={t("Keys for calling the Mirror from your own apps. Each call uses your credits.")} />
+      <p className="ph-muted">{t("Keys for calling the Mirror from your own apps. Each call uses your credits.")}</p>
       {summary && summary.plan.apiAccess === false && <p className="ph-note">{t("Your membership does not include API access yet.")}</p>}
       <Card title={t("Your keys")} icon={KeyRound}>
         {keys === null ? (
@@ -924,16 +1133,6 @@ function Card({ title, icon: Icon, children, testId }: { title: string; icon?: L
       </h2>
       {children}
     </section>
-  );
-}
-
-function Stat({ label, value, accent, onClick, testId }: { label: string; value: string; accent?: boolean; onClick?: () => void; testId?: string }) {
-  const Tag = onClick ? "button" : "div";
-  return (
-    <Tag type={onClick ? "button" : undefined} className="ph-stat" data-accent={accent || undefined} onClick={onClick} data-testid={testId}>
-      <span className="ph-stat__label">{label}</span>
-      <span className="ph-stat__value">{value}</span>
-    </Tag>
   );
 }
 

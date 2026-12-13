@@ -15,6 +15,8 @@ const FILES = [
   "src/components/mirror/world/orb/ScopeTuner.tsx",
   "src/components/mirror/world/orb/AetherMusic.tsx",
   "src/components/mirror/world/orb/HallHistory.tsx",
+  "src/components/mirror/ProfilePage.tsx",
+  "src/components/mirror/purse/PurseShop.tsx",
 ];
 const PICKER = ["sq", "ar", "zh", "de", "nl", "fr", "hi", "pt", "ru", "es"];
 

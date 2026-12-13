@@ -21,6 +21,9 @@ type PlayerState = {
   queue: PlayTrack[];
   /** the queue ran out while more songs of the set are still being composed: play the next one as soon as it lands */
   waiting: boolean;
+  /** off · all (the list starts again) · one (this song again) */
+  repeat: "off" | "all" | "one";
+  cycleRepeat: () => void;
   play: (track: PlayTrack, queue?: PlayTrack[]) => void;
   toggle: () => void;
   next: () => void;
@@ -48,7 +51,15 @@ function el(): HTMLAudioElement | null {
     audio.addEventListener("loadedmetadata", () => useMusicPlayer.setState({ duration: Number.isFinite(audio!.duration) ? audio!.duration : 0 }));
     audio.addEventListener("play", () => useMusicPlayer.setState({ playing: true }));
     audio.addEventListener("pause", () => useMusicPlayer.setState({ playing: false }));
-    audio.addEventListener("ended", () => useMusicPlayer.getState().next());
+    audio.addEventListener("ended", () => {
+      const st = useMusicPlayer.getState();
+      if (st.repeat === "one" && audio) {
+        audio.currentTime = 0;
+        void audio.play().catch(() => undefined);
+        return;
+      }
+      st.next();
+    });
   }
   return audio;
 }
@@ -98,6 +109,8 @@ export const useMusicPlayer = create<PlayerState>((set, get) => ({
   volume: 1,
   queue: [],
   waiting: false,
+  repeat: "off",
+  cycleRepeat: () => set({ repeat: get().repeat === "off" ? "all" : get().repeat === "all" ? "one" : "off" }),
   play: (track, queue) => {
     const a = el();
     if (!a) return;
@@ -124,6 +137,12 @@ export const useMusicPlayer = create<PlayerState>((set, get) => ({
     const nxt = queue[i + 1];
     if (nxt) {
       get().play(nxt);
+      return;
+    }
+    /* REPEAT ALL: the list begins again (unless a set is still being composed: its next song comes first) */
+    const composing = !!current?.setId && (current.setIndex ?? 0) + 1 < (current.setSize ?? 1);
+    if (get().repeat === "all" && queue.length > 0 && !composing) {
+      get().play(queue[0]);
       return;
     }
     /* the end of what has landed: a set still being composed waits for its next song */
@@ -185,3 +204,24 @@ export const useMusicPlayer = create<PlayerState>((set, get) => ({
     set({ current: null, playing: false, time: 0, duration: 0, waiting: false, queue: [] });
   },
 }));
+
+/** DOWNLOAD A SONG (founder, 2026-12-13): saved to the device with its own name. The bytes are fetched and handed over as a file,
+ *  so it works where the browser ignores the download attribute on another origin; if that is refused, the song opens to be saved. */
+export async function downloadTrack(track: { title: string; url: string }): Promise<void> {
+  const name = `${(track.title || "ReflectMe song").replace(/[^\p{L}\p{N} ._-]+/gu, "").trim().slice(0, 80) || "ReflectMe song"}.mp3`;
+  try {
+    const res = await fetch(track.url);
+    if (!res.ok) throw new Error(String(res.status));
+    const blob = await res.blob();
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = /audio\/wav/.test(blob.type) ? name.replace(/\.mp3$/, ".wav") : name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(href), 30_000);
+  } catch {
+    window.open(track.url, "_blank", "noopener");
+  }
+}

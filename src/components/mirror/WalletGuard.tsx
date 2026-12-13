@@ -330,7 +330,7 @@ export function CreditsNeededModal({
           <div className="rounded-xl border hairline bg-[var(--glass-bg-soft)] p-4">
             <p className="text-[14.5px] leading-relaxed text-foreground/85">
               {t(
-                "The purse belongs to a passage. Open yours — it arrives already holding five hundred lights."
+                "The purse belongs to a passage. Open yours — it arrives with twenty welcome credits."
               )}
             </p>
             <button

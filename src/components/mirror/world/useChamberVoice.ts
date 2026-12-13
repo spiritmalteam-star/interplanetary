@@ -8,6 +8,7 @@
    no raw audio is kept, and a failure falls back to the text stone (never a fake answer). */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { chosenVoiceFields } from "@/lib/mirror/chosen-voice";
 
 export type Line = "veiled" | "requesting" | "listening" | "speaking-user" | "muted" | "reflecting" | "speaking" | "error";
 type Rec = { start(): void; stop(): void; abort(): void; lang: string; continuous: boolean; interimResults: boolean; onresult: ((e: unknown) => void) | null; onerror: ((e: unknown) => void) | null; onend: (() => void) | null };
@@ -194,7 +195,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
       if (!activeRef.current || !text.trim()) return;
       voicedRef.current = { text, el: null, phase: "waiting" };
       try {
-        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 1800), voice: "sage", engine: "google", persona: "mirror", pace: 0.92 }) });
+        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 1800), voice: "sage", engine: "google", persona: "mirror", pace: 0.92, ...chosenVoiceFields() }) });
         if (!res.ok || !activeRef.current) throw new Error("quiet");
         const url = URL.createObjectURL(await res.blob());
         const el = new Audio(url);
