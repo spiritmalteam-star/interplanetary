@@ -61,8 +61,8 @@ function systemFor(m: MiniMirror, languageName: string, lang: string): string {
       ].join("\n");
   const language =
     languageName === "English"
-      ? ""
-      : `LANGUAGE (critical): write everything in fluent, natural ${languageName}.` + (lang === "sq" ? SHQIP_NATURALNESS_LAW : "");
+      ? "LANGUAGE (critical): the visitor chose English — write everything in English, whatever language they write in."
+      : `LANGUAGE (critical): the visitor chose ${languageName} — write everything in fluent, natural ${languageName}, whatever language they write in; never switch.` + (lang === "sq" ? SHQIP_NATURALNESS_LAW : "");
   return [miniMirrorNature(m), shape, language].filter(Boolean).join("\n\n");
 }
 

@@ -26,6 +26,7 @@ import { OrbScopes } from "./OrbScopes";
 import { OrbCables } from "./orb/OrbCables";
 import { TurnActions } from "./orb/TurnActions";
 import { OrbBranches } from "./orb/OrbBranches";
+import { BookMenu } from "./orb/BookMenu";
 import { useOrbCables } from "@/lib/orb/orb-cables-store";
 import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
@@ -357,6 +358,39 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   );
   const closeBranches = useCallback(() => setBranchFor(null), []);
 
+  /* THE BOOK'S PLACES — bring a kept page into view; tell which page is at the top of the reader's view now */
+  const scrollToTurn = useCallback((id: string) => {
+    const el = scrollRef.current;
+    const a = el?.querySelector<HTMLElement>(`[data-turn="${CSS.escape(id)}"]`);
+    if (!el || !a) return false;
+    el.scrollTo({ top: Math.max(0, a.offsetTop - 8), behavior: "smooth" });
+    return true;
+  }, []);
+  const topTurn = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return null;
+    const turns = el.querySelectorAll<HTMLElement>('.mq-turn[data-role="mirror"]');
+    for (const a of turns) if (a.offsetTop + a.offsetHeight > el.scrollTop + 12) return a.dataset.turn ?? null;
+    return null;
+  }, []);
+
+  /* THE ORB TURNS (founder): a sideways swipe brings new suggestions inside the scope we are in, different from those shown */
+  const turnOrb = useCallback(() => {
+    if (cableKinds.length === 0) return;
+    let question = "";
+    let answer = "";
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (it.pending) continue;
+      if (it.role === "mirror" && !answer && !question) answer = it.text;
+      else if (it.role === "you" && !question) {
+        question = it.text;
+        break;
+      }
+    }
+    void useOrbCables.getState().turn({ question, answer, scope, language: lang });
+  }, [cableKinds.length, items, scope, lang]);
+
   /* a finished reply asks once for its cables (only when cables may show) */
   useEffect(() => {
     if (cableKinds.length === 0 || loading || liveOn) return;
@@ -452,7 +486,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
 
       <main className="mq-body">
         <section ref={stageRef} className="mq-stage" aria-label={t("The Mirror")}>
-          <OrbScopes current={scope} onChoose={choose} awake={awake} onTap={() => (busy ? undefined : awake ? sleep() : void entangle())}>
+          <OrbScopes current={scope} onChoose={choose} awake={awake} onTap={() => (busy ? undefined : awake ? sleep() : void entangle())} onSwipe={turnOrb}>
             <div ref={sphereRef} className="mq-sphere">
               <LivingMirrorSphere read={readSphere} className="rc-sphere" dark={dark} />
             </div>
@@ -471,7 +505,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               {t("Sleep")}
             </button>
           </div>
-          {(liveOn || voice.open) && <p className="mq-note sr-only" data-testid="rc-voice-notice">{t("Your microphone is on only while the call is open. Press Sleep to end it.")}</p>}
+          {(liveOn || voice.open) && <p className="mq-note sr-only" data-testid="rc-voice-notice">{t("Your microphone is on only while the call is open. Touch the orb to end it.")}</p>}
           {live.error && !voice.open && <p className="rc-error sr-only" role="alert">{t(live.error)}</p>}
           {/* the line's troubles are told by its light (red) and to screen readers — no red words over the hall */}
           {voice.error && <p className="rc-error sr-only" role="alert">{t(voice.error)}</p>}
@@ -583,6 +617,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 }}
                 placeholder={liveOn ? t("Speak, or write into the live line…") : mini?.pages ? t("Give the seed of your story…") : mini ? `${t("Ask")} ${t(mini.name)}…` : t("Place your words here…")}
               />
+              {scope === "book" && (
+                <BookMenu pages={items} full={zoom} onFull={() => setZoom((z) => !z)} lang={lang} scrollTo={scrollToTurn} topPage={topTurn} />
+              )}
               <ChatInputExtras scope="communion" size="2xs" withCall={false} disabled={loading && !liveOn} attachments={attachments} onAttachmentsChange={setAttachments} />
               <button type="submit" className="mq-send" disabled={!canSend} aria-label={t("Reflect")} data-testid="rc-send">
                 <Send className="size-4" aria-hidden="true" />

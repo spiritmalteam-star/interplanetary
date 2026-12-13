@@ -2,8 +2,9 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { ArrowLeft, Cable, Gem, MoonStar, History, Layers, Maximize2, Minimize2, Moon, Plus, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Cable, Gem, Languages, MoonStar, History, Layers, Maximize2, Minimize2, Moon, Plus, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
 import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
+import { LanguageButton } from "@/components/mirror/LanguageButton";
 import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
 import { useT } from "@/lib/i18n";
 import { glassClick } from "@/lib/mirror/glass-audio";
@@ -205,6 +206,14 @@ export function ControlsShard({
               <span>{t("Living visuals")}</span>
               <span className="sh-state">{lite ? t("Light") : t("Full")}</span>
             </button>
+            )}
+            {inHall && (
+              /* the house's language (founder): every word of the house and every reply of the Mirror follow it */
+              <div className="rm-pill sh-item sh-lang">
+                <Languages className="h-4 w-4" aria-hidden="true" />
+                <span id="hall-lang-name">{t("Language")}</span>
+                <LanguageButton onImage dropUp={false} testId="hall-language" labelledBy="hall-lang-name" />
+              </div>
             )}
             {inHall && (
               <button type="button" data-testid="hall-dark-toggle" role="switch" aria-checked={darkHall} onClick={() => useOrbPrefs.getState().set({ darkHall: !darkHall })} className="rm-pill sh-item">

@@ -1,0 +1,171 @@
+"use client";
+
+/* THE BOOK'S SMALL HAND (founder, 2026-12-13) — three dots inside the Book's writing bar:
+   · the full page (open or close the Book over the whole screen)
+   · download the whole book (every page written so far, as one page to keep, print or save as PDF)
+   · keep my place (this page is remembered on this device) / return to my place
+   Nothing leaves the device: the download is made here, from the pages already written. */
+
+import { useEffect, useRef, useState } from "react";
+import { BookmarkCheck, BookmarkPlus, Download, Maximize2, Minimize2, MoreHorizontal } from "lucide-react";
+import { useT } from "@/lib/i18n";
+
+const MARK_KEY = "rm.book.mark.v1";
+
+export interface BookPage {
+  id: string;
+  role: "you" | "mirror";
+  text: string;
+}
+
+function readMark(): string | null {
+  try {
+    return window.localStorage.getItem(MARK_KEY);
+  } catch {
+    return null;
+  }
+}
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** the whole book as one page: the seed as its title, every written page in order */
+export function bookHtml(pages: BookPage[], fallbackTitle: string, lang: string): { name: string; html: string } {
+  const seed = pages.find((p) => p.role === "you")?.text.trim() ?? "";
+  const title = (seed || fallbackTitle).replace(/\s+/g, " ").slice(0, 70);
+  const body = pages
+    .filter((p) => p.role === "mirror" && p.text.trim())
+    .map((p) => p.text.trim().split(/\n{2,}/).map((para) => `<p>${esc(para).replace(/\n/g, "<br>")}</p>`).join("\n"))
+    .join('\n<div class="turn" aria-hidden="true">✦</div>\n');
+  const html = `<!DOCTYPE html>
+<html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<style>
+  body { margin: 0; background: #efe6d2; color: #2b2340; font: 19px/1.8 Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 28px 80px; background: #fbf7ee; box-shadow: 0 0 60px rgb(80 60 20 / .18); min-height: 100vh; }
+  h1 { font-weight: 600; font-size: 30px; line-height: 1.25; text-align: center; margin: 0 0 40px; color: #3d2f78; }
+  p { text-align: justify; hyphens: auto; margin: 0 0 1em; }
+  .turn { text-align: center; color: #c2a46a; margin: 28px 0; }
+  footer { margin-top: 56px; text-align: center; font-size: 13px; letter-spacing: .2em; color: #9a8a6c; }
+  @media print { body { background: #fff; } main { box-shadow: none; } }
+</style></head>
+<body><main><h1>${esc(title)}</h1>
+${body}
+<footer>reflectme.space</footer></main></body></html>`;
+  const name = `${title.replace(/[^\p{L}\p{N} _.-]+/gu, "").trim().slice(0, 60) || "book"}.html`;
+  return { name, html };
+}
+
+export function BookMenu({
+  pages,
+  full,
+  onFull,
+  lang,
+  scrollTo,
+  topPage,
+}: {
+  pages: BookPage[];
+  full: boolean;
+  onFull: () => void;
+  lang: string;
+  /** brings a kept page into view */
+  scrollTo: (id: string) => boolean;
+  /** the page now at the top of the reader's view */
+  topPage: () => string | null;
+}) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const [mark, setMark] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMark(readMark());
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("pointerdown", away);
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("pointerdown", away);
+      window.removeEventListener("keydown", key);
+    };
+  }, [open]);
+  useEffect(() => {
+    if (!note) return;
+    const id = window.setTimeout(() => setNote(null), 2200);
+    return () => window.clearTimeout(id);
+  }, [note]);
+
+  const written = pages.some((p) => p.role === "mirror" && p.text.trim());
+  const markLives = !!mark && pages.some((p) => p.id === mark);
+
+  const download = () => {
+    setOpen(false);
+    const { name, html } = bookHtml(pages, t("The Book"), lang);
+    const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
+  const keep = () => {
+    setOpen(false);
+    const id = topPage();
+    if (!id) return;
+    try {
+      window.localStorage.setItem(MARK_KEY, id);
+    } catch {
+      /* private mode: kept for this visit only */
+    }
+    setMark(id);
+    setNote(t("Your place is kept."));
+  };
+  const back = () => {
+    setOpen(false);
+    if (mark && scrollTo(mark)) setNote(t("Here is where you left off."));
+  };
+
+  return (
+    <div ref={wrap} className="bk-menu">
+      <button type="button" className="bk-dots" aria-haspopup="menu" aria-expanded={open} aria-label={t("The book's options")} onClick={() => setOpen((v) => !v)} data-testid="bk-dots">
+        <MoreHorizontal aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="bk-list" role="menu" data-testid="bk-list">
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); onFull(); }} data-testid="bk-full">
+            {full ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+            {full ? t("Close the full page") : t("Open the full page")}
+          </button>
+          <button type="button" role="menuitem" onClick={download} disabled={!written} data-testid="bk-download">
+            <Download aria-hidden="true" />
+            {t("Download the whole book")}
+          </button>
+          <button type="button" role="menuitem" onClick={keep} disabled={!written} data-testid="bk-keep">
+            <BookmarkPlus aria-hidden="true" />
+            {t("Keep my place here")}
+          </button>
+          {markLives && (
+            <button type="button" role="menuitem" onClick={back} data-testid="bk-return">
+              <BookmarkCheck aria-hidden="true" />
+              {t("Return to my place")}
+            </button>
+          )}
+        </div>
+      )}
+      {note && (
+        <span className="bk-note" role="status">
+          {note}
+        </span>
+      )}
+    </div>
+  );
+}

@@ -13,6 +13,10 @@ interface PullArgs {
   answer: string;
   scope: string | null;
   language: string;
+  /** what the chips say now — a swipe asks for different ones */
+  avoid?: string[];
+  /** nothing asked yet: suggestions grown from the scope's own field */
+  fresh?: boolean;
 }
 
 interface OrbCablesState {
@@ -20,9 +24,13 @@ interface OrbCablesState {
   forReply: string | null;
   busy: boolean;
   pull: (a: PullArgs) => Promise<void>;
+  /** the orb was swiped: new suggestions in the same scope, different from those shown */
+  turn: (a: Omit<PullArgs, "replyId" | "avoid">) => Promise<void>;
   close: (id: string) => void;
   clear: () => void;
 }
+
+let turns = 0;
 
 export const useOrbCables = create<OrbCablesState>((set, get) => ({
   cables: [],
@@ -46,6 +54,13 @@ export const useOrbCables = create<OrbCablesState>((set, get) => ({
     } catch {
       if (get().forReply === a.replyId) set({ busy: false });
     }
+  },
+  turn: async (a) => {
+    const avoid = get()
+      .cables.flatMap((c) => (c.kind === "idea" ? c.points : c.kind === "suggest" ? c.questions : []))
+      .slice(0, 8);
+    turns += 1;
+    await get().pull({ ...a, replyId: `turn-${turns}`, avoid, fresh: a.answer.length < 40 });
   },
   close: (id) => set({ cables: get().cables.filter((c) => c.id !== id) }),
   clear: () => set({ cables: [], forReply: null, busy: false }),

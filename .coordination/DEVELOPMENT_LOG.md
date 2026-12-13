@@ -801,3 +801,10 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - Chamber settings: "Living visuals", "Normal view" and the page theme switch are gone from the hall's tray; new "Darker hall" switch (light is the default). `html[data-hall]` carries it to the profile and the passage; dark pictures `public/chamber/hall-*-dark.webp` (same composition, same geometry); the Orb's shader blends to a night palette (uDark).
 - Fix: the hall's placement rules made sr-only text (ENTANGLE/SLEEP, notes, errors) visible; a firm `.rc-hall .sr-only` now hides it. Welcome words follow the Orb's touch.
 - 2026-12-13 08:00 Claude: branches board fixed (FlowCanvas got height 100% of a flexible body = 0 → empty, untouchable); logo alone centred at the top (names sr-only); X leaves zoom; small corner arrow.
+
+## 2026-12-13 09:30 — Claude — the orb turns, the Book's page, one language everywhere
+- Cable chips stand higher above the Orb and step aside while the scope ring is open (no overlap).
+- Swipe the Orb left/right: it spins once and `useOrbCables.turn()` asks /api/orb/cables for DIFFERENT ideas/paths in the same scope (`avoid`, `fresh` when nothing was asked yet).
+- The Book: zoom = the whole screen; a small writing bar with a ⋯ menu (open/close the full page · download the whole book as a styled HTML page made on the device · keep my place / return to my place, localStorage `rm.book.mark.v1`).
+- Settings (hall): Language picker (the house's LanguageButton). The Mirror answers ONLY in the chosen language — English included — in /api/transmission (system law), /api/mirror-scope and the live line (/api/mirror-live/token).
+- Translations: every word of the hall (153) and of the profile, passage and purse (179) written in all ten non-English picker languages; `tests/unit/hall-languages.test.mjs` guards the hall's set.
