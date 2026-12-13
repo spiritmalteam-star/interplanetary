@@ -20,6 +20,7 @@ const BY_MODE: Record<string, ModelTier> = {
   mirror: "lite",
   absolute: "lite",
   omni: "lite", // Mirror Prime's ordinary conversation stays on the light rung
+  interplanetary: "flash", // the Living Mirror chamber's own channel: the whole Mirror Entity rides the flash rung (the createMirror door exists for exactly this)
   hyperx: "flash",
   forge: "flash", // the Invent book's own line
   manifesting: "flash",

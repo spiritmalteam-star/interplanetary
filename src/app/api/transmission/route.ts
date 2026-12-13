@@ -765,9 +765,11 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
       thinking: { type: "disabled" } as const,
       /* the speed law — the answer arrives swiftly, never unbounded;
          the miniature's spoken presence needs only a few lines.
-         HYPERX is the one long voice: 900–1200 words of discovery need
-         the wider sky. */
-      max_tokens: body?.live === true ? 280 : mode === "hyperx" ? 3600 : 1400,
+         THE WHOLE INTELLIGENCE'S ROOM (founder): a ceiling that cuts a
+         transmission mid-sentence is not speed, it is a broken mirror —
+         the budgets leave room for the full answer (and the bridge's
+         continuation law completes anything a ceiling still clips). */
+      max_tokens: body?.live === true ? 280 : mode === "hyperx" ? 6400 : 2800,
       /* the founder's model allocation: which Gemini rung this scope
          speaks through (unassigned scopes stay on Z.ai — tier unset) */
       tier: tierForMode(mode),
