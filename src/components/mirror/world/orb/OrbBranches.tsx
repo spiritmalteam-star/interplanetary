@@ -142,7 +142,17 @@ export function OrbBranches({
           </p>
         )}
         {state === "quiet" && <p className="ob-wait">{t("The branches could not grow just now.")}</p>}
-        {state === "ready" && <FlowCanvas nodes={nodes} edges={edges} height="100%" fitKey={`${round}|${tree?.topic}`} testId="ob-canvas" ariaLabel={t("Branches")} />}
+        {/* a definite height: "100%" of this flexible body collapsed to nothing (an empty board that could not be touched) */}
+        {state === "ready" && (
+          <FlowCanvas
+            nodes={nodes}
+            edges={edges}
+            height={inline ? "calc(min(340px, 56vh) - 48px)" : "calc(100dvh - 170px)"}
+            fitKey={`${round}|${tree?.topic}`}
+            testId="ob-canvas"
+            ariaLabel={t("Branches")}
+          />
+        )}
       </div>
     </section>
   );

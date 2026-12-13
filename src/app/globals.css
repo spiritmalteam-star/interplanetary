@@ -10462,3 +10462,15 @@ html[data-hall="dark"] .pa-stage.pa-bio { background: linear-gradient(rgb(14 10 
   html[data-hall="dark"] .pa-stage.pa-bio { background: linear-gradient(rgb(14 10 44 / .5), rgb(8 6 28 / .78)), url(/chamber/hall-wide-dark.webp) center / cover no-repeat !important; }
 }
 html[data-hall="dark"] .ph-card, html[data-hall="dark"] .ph .ph-card { background: rgb(18 12 52 / .62); }
+
+/* 2026-12-13 08:00 — founder's third phone test */
+.ob[data-inline] { height: min(340px, 56vh); }
+.ob-body .fl-wrap, .ob-body .fl-view { border-radius: 0 0 16px 16px; }
+/* the mark alone, centred at the top (the names are for screen readers only) */
+.rc-hall .rc-title { justify-content: center; }
+.rc-hall .rc-logo { width: 46px; height: 46px; }
+/* back to the newest words: a small arrow in the very corner of the conversation */
+.rc-hall .cc-latest { bottom: 6px !important; right: 6px !important; width: 26px !important; height: 26px !important; min-height: 26px !important; z-index: 6; }
+.rc-hall .cc-latest svg { width: 14px; height: 14px; }
+/* leaving the wide conversation: a clear X in both lights */
+.rc-hall .mq-tool[aria-pressed="true"], .rc-hall[data-tone="dark"] .mq-tool[aria-pressed="true"] { color: #2a1f6b; background: linear-gradient(180deg, #fff, #e4dcff); border-color: #fff; }
