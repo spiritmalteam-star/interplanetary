@@ -8002,4 +8002,5 @@ export const sq: TranslationDict = {
   "Bright and light": "I ndritshëm dhe i lehtë",
   "Clear and precise": "I qartë dhe i saktë",
   "Gentle · the reader of the books": "I butë · lexuesi i librave",
+  "Page light": "Drita e faqes",
 };

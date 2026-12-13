@@ -5,7 +5,7 @@ import { COSTS } from "@/lib/server/costs";
 import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
 import { isMiniMirrorKey, MINI_BY_KEY } from "@/lib/mirror/mini-mirrors";
 import { scopeGate } from "@/lib/server/orb-tier";
-import { growthFrom } from "@/lib/orb/cables";
+import { growthFrom, looseObject } from "@/lib/orb/cables";
 import { gateQuestion, gateVoice } from "@/lib/server/allowance";
 
 /* POST /api/orb/grow — THE LEARNING TREE (founder, 2026-12-13). A question touched inside the branches board: the Mirror answers it
@@ -15,22 +15,6 @@ import { gateQuestion, gateVoice } from "@/lib/server/allowance";
 export const dynamic = "force-dynamic";
 
 const noStore = { "cache-control": "no-store" };
-
-function firstJsonObject(raw: string): Record<string, unknown> | null {
-  const text = raw.replace(/```(?:json)?/gi, "").trim();
-  const m = text.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  try {
-    const v = JSON.parse(m[0]);
-    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
-
-export async function GET() {
-  return NextResponse.json({ cost: COSTS.orb_grow ?? 4 }, { headers: noStore });
-}
 
 async function postImpl(req: NextRequest): Promise<NextResponse> {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
@@ -65,24 +49,34 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   ].join("\n");
   const user = `${trail.length ? `THE PATH OF THIS BRANCH (questions already walked, oldest first):\n- ${trail.join("\n- ")}\n\n` : ""}THE QUESTION TO ANSWER NOW:\n${question}`;
 
-  try {
+  const ask = async (nudge: string) => {
     const zai = await ZAI.create();
     const done = await Promise.race([
       zai.chat.completions.create({
         messages: [
           { role: "system", content: system },
-          { role: "user", content: user },
+          { role: "user", content: user + nudge },
         ],
         thinking: { type: "disabled" },
-        max_tokens: 700,
+        max_tokens: 900,
         temperature: 0.7,
       }),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 20_000)),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 18_000)),
     ]);
-    const grown = growthFrom(firstJsonObject(done?.choices?.[0]?.message?.content ?? ""));
+    return done?.choices?.[0]?.message?.content ?? "";
+  };
+  try {
+    let raw = await ask("");
+    let grown = growthFrom(looseObject(raw));
+    if (!grown) {
+      console.warn("[orb/grow] unreadable answer", JSON.stringify({ chars: raw.length, first: raw.trim().slice(0, 1), hasAnswer: /"answer"/.test(raw) }));
+      raw = await ask('\n\nAnswer with the JSON object only, exactly: {"title":"…","answer":"…","questions":["…","…","…"]}');
+      grown = growthFrom(looseObject(raw));
+    }
     if (!grown) return NextResponse.json({ error: "This branch could not grow just now." }, { status: 502, headers: noStore });
     return NextResponse.json({ grown }, { headers: noStore });
-  } catch {
+  } catch (e) {
+    console.error("[orb/grow] failed:", e instanceof Error ? e.message.slice(0, 160) : "unknown");
     return NextResponse.json({ error: "This branch could not grow just now." }, { status: 502, headers: noStore });
   }
 }

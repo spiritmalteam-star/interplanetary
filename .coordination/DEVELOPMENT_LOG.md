@@ -868,3 +868,9 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - src/lib/orb/mirror-actions.ts (pure, no model call, no credits): readAction() hears clear requests in 11 languages — make a song → Aether composes; write a book → Book Mirror; grow branches/tree/mind map about X → ask, then open branches on the new answer; take me to <Mirror> [and …] → the Orb turns there and asks the rest.
 - Acts only when a doing word OPENS the request (after courtesy) and names a thing; questions ("how do I…", "…?") stay conversations. Whole words only (hap ≠ happy, crea ≠ creative). Hindi verb-final handled.
 - ReflectChamber: send / askNow / spoken requests go through actRef first; already-in-the-right-Mirror requests are answered there as before. Each Mirror still answers in its own voice.
+
+## 2026-12-13 — Claude — Branches fixed, books open as pages, reading mode + lamp, cooler phones (branch agent/claude/branches-perf)
+- BRANCHES: production logs showed /api/orb/branches returning 502 after the model answered — the strict reader rejected wrapped JSON. cables.ts looseJson/looseObject read lists, fences, trailing commas, curly quotes, key aliases; a missing topic uses the visitor's question. branches + grow retry once with a shape reminder; failures log only the answer's shape.
+- LIBRARY → BOOK: Book-Mirror chats are filed under Books (not Conversations); tapping a book opens it in the Book's own full-screen pages (rm-open-book: a chat via pickConversation, a kept volume page by page).
+- READING: BookLamp — scrolling down hides every button (data-reading), up/tap brings them back; swipe from the top edge lights the lamp (dim ↔ bright, kept on device).
+- HEAT/LATENCY: the sphere rests at 15 fps when nothing moves (active: light 30 / phones 40 / desktop full), phones draw at ≤1.25× even in Full. Prisma no longer logs every query in production (warn/error only).

@@ -3,24 +3,12 @@ import ZAI from "@/lib/zai-client";
 import { meterRoute } from "@/lib/server/meter";
 import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
 import { isMiniMirrorKey, MINI_BY_KEY } from "@/lib/mirror/mini-mirrors";
-import { branchesFrom } from "@/lib/orb/cables";
+import { branchesFrom, looseObject } from "@/lib/orb/cables";
 import { scopeGate } from "@/lib/server/orb-tier";
 
 /* POST /api/orb/branches — THE BRANCHES BOARD. From the scope the visitor is in and the last topic spoken there, three branches
    to continue along, each with two or three questions. Books and music have their own ways forward and are not asked here. */
 export const dynamic = "force-dynamic";
-
-function firstJsonObject(raw: string): Record<string, unknown> | null {
-  const text = raw.replace(/```(?:json)?/gi, "").trim();
-  const m = text.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  try {
-    const v = JSON.parse(m[0]);
-    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
 
 async function postImpl(req: NextRequest): Promise<NextResponse> {
   const noStore = { "cache-control": "no-store" };
@@ -51,24 +39,35 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   ].join("\n");
   const user = question || answer ? `THE LAST QUESTION:\n${question || "(none)"}\n\nTHE MIRROR'S LAST ANSWER:\n${answer || "(none)"}` : "Nothing has been asked yet in this scope.";
 
-  try {
+  /* one ask, and — when its answer cannot be read — one more, reminded of the exact shape (the visitor never sees the first slip) */
+  const ask = async (nudge: string) => {
     const zai = await ZAI.create();
     const done = await Promise.race([
       zai.chat.completions.create({
         messages: [
           { role: "system", content: system },
-          { role: "user", content: user },
+          { role: "user", content: user + nudge },
         ],
         thinking: { type: "disabled" },
-        max_tokens: 520,
-        temperature: 0.7,
+        max_tokens: 700,
+        temperature: 0.6,
       }),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 14_000)),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 12_000)),
     ]);
-    const tree = branchesFrom(firstJsonObject(done?.choices?.[0]?.message?.content ?? ""));
+    return done?.choices?.[0]?.message?.content ?? "";
+  };
+  try {
+    let raw = await ask("");
+    let tree = branchesFrom(looseObject(raw), question);
+    if (!tree) {
+      console.warn("[orb/branches] unreadable answer", JSON.stringify({ chars: raw.length, first: raw.trim().slice(0, 1), hasBranches: /"branches"/.test(raw) }));
+      raw = await ask('\n\nAnswer with the JSON object only, exactly in the shape given: {"topic":"…","branches":[{"title":"…","steps":["…","…"]}]}');
+      tree = branchesFrom(looseObject(raw), question);
+    }
     if (!tree) return NextResponse.json({ tree: null, error: "The branches could not grow just now." }, { status: 502, headers: noStore });
     return NextResponse.json({ tree }, { headers: noStore });
-  } catch {
+  } catch (e) {
+    console.error("[orb/branches] failed:", e instanceof Error ? e.message.slice(0, 160) : "unknown");
     return NextResponse.json({ tree: null, error: "The branches could not grow just now." }, { status: 502, headers: noStore });
   }
 }

@@ -3662,4 +3662,5 @@ export const nl: TranslationDict = {
   "Bright and light": "Helder en licht",
   "Clear and precise": "Duidelijk en precies",
   "Gentle · the reader of the books": "Zacht · de voorlezer van de boeken",
+  "Page light": "Paginalicht",
 };

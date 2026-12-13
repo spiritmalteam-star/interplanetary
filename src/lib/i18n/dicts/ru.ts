@@ -4013,4 +4013,5 @@ export const ru: TranslationDict = {
   "Bright and light": "Яркий и лёгкий",
   "Clear and precise": "Чёткий и точный",
   "Gentle · the reader of the books": "Мягкий · чтец книг",
+  "Page light": "Яркость страницы",
 };

@@ -4372,4 +4372,5 @@ export const ar: TranslationDict = {
   "Bright and light": "مشرق وخفيف",
   "Clear and precise": "واضح ودقيق",
   "Gentle · the reader of the books": "لطيف · قارئ الكتب",
+  "Page light": "إضاءة الصفحة",
 };

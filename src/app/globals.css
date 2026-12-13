@@ -10887,3 +10887,17 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
   .ph-back span { display: none; }
   .ph-back { padding: 0 12px; }
 }
+
+/* THE BOOK, READ LIKE A BOOK (founder, 2026-12-13): while reading, every button rests out of sight; the lamp dims or brightens */
+.rc-hall[data-zoom][data-scope="book"] .mq-tools,
+.rc-hall[data-zoom][data-scope="book"] .mq-stone,
+.rc-hall[data-zoom][data-scope="book"] .mq-acts { transition: opacity .35s ease, transform .35s ease; }
+.rc-hall[data-reading] .mq-tools { opacity: 0; transform: translateY(-14px); pointer-events: none; }
+.rc-hall[data-reading] .mq-stone { opacity: 0; transform: translateY(18px); pointer-events: none; }
+.rc-hall[data-reading] .mq-acts { opacity: 0; pointer-events: none; }
+.bl-dim { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: #0b0716; transition: opacity .15s linear; }
+.bl-lamp { position: absolute; inset: 0 0 auto 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: 14px 22px 10px; animation: bl-in .25s ease-out; }
+.bl-glow { position: absolute; left: 10%; right: 10%; top: 8px; height: 3px; border-radius: 99px; background: linear-gradient(90deg, transparent, #ffe9b0, #fff6dc, #ffe9b0, transparent); box-shadow: 0 0 18px 4px rgb(255 226 150 / .55); pointer-events: none; }
+.bl-range { width: min(420px, 82%); height: 34px; margin-top: 10px; accent-color: #e9c46a; cursor: pointer; background: transparent; }
+@keyframes bl-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bl-lamp { animation: none; } .rc-hall[data-zoom][data-scope="book"] .mq-tools, .rc-hall[data-zoom][data-scope="book"] .mq-stone { transition: none; } }

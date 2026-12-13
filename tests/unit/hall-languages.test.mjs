@@ -17,6 +17,7 @@ const FILES = [
   "src/components/mirror/world/orb/HallHistory.tsx",
   "src/components/mirror/ProfilePage.tsx",
   "src/components/mirror/purse/PurseShop.tsx",
+  "src/components/mirror/world/orb/BookLamp.tsx",
 ];
 const PICKER = ["sq", "ar", "zh", "de", "nl", "fr", "hi", "pt", "ru", "es"];
 
