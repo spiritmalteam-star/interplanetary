@@ -93,13 +93,7 @@ export default function MirrorEntityPage() {
             the form of scientific reasoning, philosophical reflection,
             star civilizations and worlds, long-form writing, music, invention and
             more — one center, many expressions. The fragments are gathered on
-            the{" "}
-            <Link
-              href="/fragments"
-              className="focus-glow font-medium text-foreground underline decoration-[color-mix(in_srgb,var(--hairline)_80%,transparent)] underline-offset-4 transition-colors hover:decoration-foreground"
-            >
-              Fragments
-            </Link>{" "}
+            the{" "}{" "}
             page.
           </p>
         </div>

@@ -105,13 +105,7 @@ export default function HowItWorksPage() {
           reflection, worldbuilding, writing, music, invention and the rest —
           keep their own purpose and expressive voice while sharing the same
           context. They are siblings around one center, not competitors behind
-          separate doors. The full mosaic is on the{" "}
-          <Link
-            href="/fragments"
-            className="focus-glow font-medium text-foreground underline decoration-[color-mix(in_srgb,var(--hairline)_80%,transparent)] underline-offset-4 transition-colors hover:decoration-foreground"
-          >
-            Fragments
-          </Link>{" "}
+          separate doors. The full mosaic is on the{" "}{" "}
           page.
         </p>
       </section>

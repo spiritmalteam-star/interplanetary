@@ -13,8 +13,8 @@ test("play money on the live site opens checkout only for the founder", () => {
   assert.match(read("src/app/api/payments/paypal/subscribe/route.ts"), /sandboxCheckoutAllowed\(cfg\.mode, user\)/);
 });
 
-test("the PayPal return is always heard: the shell mounts PurseReturn, which captures and opens Credits", () => {
-  assert.match(read("src/components/mirror/AppShell.tsx"), /<PurseReturn \/>/);
+test("the PayPal return is always heard: the home mounts PurseReturn, which captures and opens Credits", () => {
+  assert.match(read("src/components/mirror/MirrorHome.tsx"), /<PurseReturn \/>/);
   const ret = read("src/components/mirror/purse/PurseReturn.tsx");
   assert.match(ret, /\/api\/payments\/capture/);
   assert.match(ret, /ask\("credits"\)/);
