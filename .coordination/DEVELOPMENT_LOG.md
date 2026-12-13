@@ -1,5 +1,7 @@
 # DEVELOPMENT_LOG.md — chronological record of significant changes
 
+## 2026-12-13 — Claude: learning tree, new conversation history (database / device), new Privacy and Terms, account deletion, report flag (231 tests)
+
 ## 2026-12-13 — Claude: evolving two-column suggestions, sideways swipe with rest, instant suggestion asks, no visitor data to the Mirror (225 tests)
 
 ## 2026-12-13 — Claude: the Aether's professional player, sets of 3 or 6 songs, spiritual categories (220 tests pass)

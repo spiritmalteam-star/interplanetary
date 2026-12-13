@@ -4,7 +4,7 @@
    there is one (phones), otherwise it copies. Nothing leaves the device unless the visitor chooses where to send it. */
 
 import { useState } from "react";
-import { Check, Copy, GitBranch, Share2 } from "lucide-react";
+import { Check, Copy, Flag, GitBranch, Share2 } from "lucide-react";
 import { useT } from "@/lib/i18n";
 
 async function copyText(text: string): Promise<boolean> {
@@ -16,7 +16,57 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function TurnActions({ text, branches, onBranches }: { text: string; branches?: boolean; onBranches?: () => void }) {
+/* REPORT (founder, 2026-12-13; the stores' AI-content law): any reflection can be flagged from inside the app — offensive, harmful
+   or wrong. Only the reason and the reported words are sent, for the founder to review and improve the Mirror. */
+function ReportButton({ text, scope }: { text: string; scope?: string | null }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const [sent, setSent] = useState<"no" | "sending" | "yes" | "failed">("no");
+  const send = async (reason: string) => {
+    setSent("sending");
+    try {
+      const r = await fetch("/api/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ reason, excerpt: text, scope }) });
+      setSent(r.ok ? "yes" : "failed");
+    } catch {
+      setSent("failed");
+    }
+    window.setTimeout(() => setOpen(false), 1800);
+  };
+  return (
+    <span className="mq-report">
+      <button type="button" className="mq-act" onClick={() => { setOpen((o) => !o); setSent("no"); }} aria-expanded={open} aria-label={t("Report this reflection")} title={t("Report this reflection")} data-testid="rc-report">
+        <Flag aria-hidden="true" />
+      </button>
+      {open && (
+        <span className="mq-report__menu" role="menu">
+          {sent === "yes" ? (
+            <em>{t("Thank you — it was reported.")}</em>
+          ) : sent === "failed" ? (
+            <em>{t("The report could not be sent just now.")}</em>
+          ) : (
+            <>
+              <em>{t("Why are you reporting this?")}</em>
+              {(
+                [
+                  ["offensive", "Offensive"],
+                  ["harmful", "Harmful or unsafe"],
+                  ["wrong", "Wrong or misleading"],
+                  ["other", "Something else"],
+                ] as const
+              ).map(([id, label]) => (
+                <button key={id} type="button" role="menuitem" disabled={sent === "sending"} onClick={() => void send(id)}>
+                  {t(label)}
+                </button>
+              ))}
+            </>
+          )}
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function TurnActions({ text, branches, onBranches, scope }: { text: string; branches?: boolean; onBranches?: () => void; scope?: string | null }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -53,6 +103,7 @@ export function TurnActions({ text, branches, onBranches }: { text: string; bran
           <span>{t("Branches")}</span>
         </button>
       )}
+      <ReportButton text={text} scope={scope} />
     </div>
   );
 }

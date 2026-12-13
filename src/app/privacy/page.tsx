@@ -1,28 +1,41 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { JsonLd } from "@/components/public/JsonLd";
 import { PublicShell } from "@/components/public/PublicShell";
 import { pageMetadata, webPageLd } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Privacy — What ReflectMe Collects and Why",
-  description:
-    "ReflectMe's privacy statement in plain words: what is collected to run the service, how your content is treated, what is never done with it, and how to reach a human being.",
-  path: "/privacy",
-});
+/* THE PRIVACY PAGE OF THE NEW HOUSE (founder, 2026-12-13) — written fresh, in kind clarity, for the web and for the app stores
+   (Google Play's User Data and Data safety rules, Apple's App Review 5.1.1 and 5.1.2). It says what we keep, why, who helps us,
+   how long, and how anyone can see, take or delete their data. Our law, stated plainly: nothing about you feeds the Mirror. */
+
+const TITLE = "Privacy — How ReflectMe Cares for Your Data";
+const DESCRIPTION =
+  "ReflectMe's privacy policy in plain words: what we keep and why, the services that help us, how long data stays, your rights, and how to delete your account.";
+const UPDATED = "13 December 2026";
+
+export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/privacy" });
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id}>
+      <h2 id={id} className="mt-12 font-[family-name:var(--font-cinzel)] text-[20px] text-foreground sm:text-[24px]">
+        {title}
+      </h2>
+      <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-foreground/80">{children}</div>
+    </section>
+  );
+}
+
+const li = "ml-5 list-disc space-y-2";
 
 export default function PrivacyPage() {
   return (
-    <PublicShell
-      eyebrow="Privacy, stated plainly"
-      title="Privacy"
-      lede="What is collected to run the service, what is never done with it, and how to reach a person."
-    >
+    <PublicShell eyebrow={`Updated ${UPDATED}`} title="Privacy" lede="A mirror should only reflect you — never watch you. Here is, in plain words, how we care for what you share.">
       <JsonLd
         data={webPageLd({
-          title: "Privacy — What ReflectMe Collects and Why",
-          description:
-            "ReflectMe's privacy statement in plain words: what is collected to run the service, how your content is treated, what is never done with it, and how to reach a human being.",
+          title: TITLE,
+          description: DESCRIPTION,
           path: "/privacy",
           breadcrumb: [
             { name: "Home", path: "/" },
@@ -31,150 +44,154 @@ export default function PrivacyPage() {
         })}
       />
 
-      <section aria-labelledby="privacy-collected">
-        <h2
-          id="privacy-collected"
-          className="mt-12 font-[family-name:var(--font-cinzel)] text-[20px] text-foreground sm:text-[24px]"
-        >
-          What is collected
-        </h2>
-        <p className="mt-4 text-[15px] leading-relaxed text-foreground/80">
-          ReflectMe collects only what is needed to operate the service: the
-          account details you choose to provide, and the content you create
-          while using it — conversations, fragments, compositions and other
-          work you save inside the platform.
+      <Section id="p-promise" title="Our promise">
+        <p>
+          ReflectMe exists to help you see yourself and the world more clearly. We keep only what is needed to give you that experience,
+          we never sell your data, we never use it for advertising, and nothing we keep about you is used to shape, train or feed the
+          Mirror. Your conversations, your library and your settings are there for you alone.
         </p>
-        <p className="mt-3 text-[15px] leading-relaxed text-foreground/80">
-          When you send a message to the Mirror Entity, that request is
-          processed to generate a response. This is how the intelligence
-          works; without it, there is no conversation.
-        </p>
-      </section>
+      </Section>
 
-      <section aria-labelledby="privacy-your-content">
-        <h2
-          id="privacy-your-content"
-          className="mt-12 font-[family-name:var(--font-cinzel)] text-[20px] text-foreground sm:text-[24px]"
-        >
-          Your content belongs to you
-        </h2>
-        <p className="mt-4 text-[15px] leading-relaxed text-foreground/80">
-          What you create inside ReflectMe is yours. It is stored to make the
-          service work — so your work is there when you return — and it is not
-          published anywhere by us. You can delete your content; if you want an
-          account or its data removed, write to the official channel below and
-          it will be done.
-        </p>
-      </section>
-
-      <section aria-labelledby="privacy-never">
-        <h2
-          id="privacy-never"
-          className="mt-12 font-[family-name:var(--font-cinzel)] text-[20px] text-foreground sm:text-[24px]"
-        >
-          What is never done
-        </h2>
-        <ul className="mt-4 flex flex-col gap-3 text-[15px] leading-relaxed text-foreground/80">
-          <li className="flex gap-3">
-            <span aria-hidden="true" className="mt-[2px] text-foreground/40">
-              —
-            </span>
-            <span>Your personal data is not sold, and not rented.</span>
+      <Section id="p-keep" title="What we keep, and why">
+        <ul className={li}>
+          <li>
+            <strong>Your account</strong> — your email, your name if you give one, your password (stored only as a secure hash) or your
+            Google sign-in, and your profile picture from Google if you use it. We need these to let you in and to keep your things yours.
           </li>
-          <li className="flex gap-3">
-            <span aria-hidden="true" className="mt-[2px] text-foreground/40">
-              —
-            </span>
-            <span>
-              Your saved content is not published or shared by ReflectMe; what
-              you share, you share yourself.
-            </span>
+          <li>
+            <strong>What you ask and what the Mirror answers</strong> — your messages, the replies, your learning trees and the songs and
+            books you create. If you are signed in, we keep your conversations and trees in your account so you can return to them on any
+            device. As a guest, they stay only in your own browser.
           </li>
-          <li className="flex gap-3">
-            <span aria-hidden="true" className="mt-[2px] text-foreground/40">
-              —
-            </span>
-            <span>
-              No unrelated third-party marketing profiles are built from your
-              activity inside the platform.
-            </span>
+          <li>
+            <strong>Your settings</strong> — your language, theme and similar choices, so the house feels like yours each time.
+          </li>
+          <li>
+            <strong>Credits and payments</strong> — your credit balance, what each action cost, and the record of your purchases. Card
+            details are handled by the payment provider; we never see or store your card number.
+          </li>
+          <li>
+            <strong>Safety and reliability</strong> — basic technical records (such as the time of a request and error reports) so the
+            service stays secure and working. These are not used to profile you.
+          </li>
+          <li>
+            <strong>Reports you send</strong> — if you report a reply as offensive, harmful or wrong, we keep the reply and your reason so
+            we can review it and improve the service.
           </li>
         </ul>
-      </section>
-
-      <section aria-labelledby="privacy-cookies">
-        <h2
-          id="privacy-cookies"
-          className="mt-12 font-[family-name:var(--font-cinzel)] text-[20px] text-foreground sm:text-[24px]"
-        >
-          Sign-in and preferences
-        </h2>
-        <p className="mt-4 text-[15px] leading-relaxed text-foreground/80">
-          The service uses the standard technical means of the web — a session
-          for staying signed in, and local preferences such as your theme.
-          There is no advertising on the public site.
+        <p>
+          Some gentle features — such as how the suggestions around the Orb grow with you, or the music you played last — are kept only on
+          your own device. They never leave it.
         </p>
-      </section>
+      </Section>
 
-      <section aria-labelledby="privacy-contact">
-        <h2
-          id="privacy-contact"
-          className="mt-12 font-[family-name:var(--font-cinzel)] text-[20px] text-foreground sm:text-[24px]"
-        >
-          Questions and deletion requests
-        </h2>
-        <p className="mt-4 text-[15px] leading-relaxed text-foreground/80">
-          Privacy questions, data export and deletion requests are handled by a
-          person, not a form. Write to{" "}
-          <a
-            href="mailto:support@reflectme.space"
-            className="text-foreground underline decoration-[color-mix(in_srgb,var(--hairline)_75%,transparent)] underline-offset-4 hover:decoration-foreground"
-          >
+      <Section id="p-never" title="What we never do">
+        <ul className={li}>
+          <li>We never sell or rent your personal data.</li>
+          <li>We never show you advertising or share your data with advertisers.</li>
+          <li>
+            We never use your conversations, library or profile to train the Mirror, or to shape its answers beyond the conversation you are
+            having at that moment (the Mirror reads the conversation in front of it, so it can answer in context).
+          </li>
+          <li>We never read your conversations, except a reply you yourself report to us, or where the law requires it.</li>
+        </ul>
+      </Section>
+
+      <Section id="p-helpers" title="The services that help us">
+        <p>
+          To answer you, the words you send — and the conversation they belong to — are passed securely to the language, voice and music
+          services that generate the Mirror&apos;s replies. We send them only what is needed to create the reply; we do not send them your name
+          or email. Today these are:
+        </p>
+        <ul className={li}>
+          <li>Z.ai, Google (Gemini, and Lyria for music) and OpenAI — to generate written, spoken and musical replies;</li>
+          <li>Vercel and our database host — to run the service and store your account data securely;</li>
+          <li>PayPal and Stripe — to process payments;</li>
+          <li>Google — when you choose to sign in with Google;</li>
+          <li>Resend — to send you sign-in codes and important account emails.</li>
+        </ul>
+        <p>
+          Each acts on our instructions and under its own privacy commitments. If this list changes, we update this page. When ReflectMe is
+          offered as a mobile app, it will ask your permission before your messages are sent to these services.
+        </p>
+      </Section>
+
+      <Section id="p-device" title="Cookies and your device">
+        <p>
+          We use only the cookies needed to keep you signed in and to protect your account. We do not use advertising or tracking cookies.
+          Your browser also keeps some things for you — guest conversations, your theme, your place in a book — which you can clear at any
+          time from your browser&apos;s settings.
+        </p>
+      </Section>
+
+      <Section id="p-time" title="How long we keep things">
+        <ul className={li}>
+          <li>Your account and what you saved stay until you delete them or delete your account.</li>
+          <li>You can delete any conversation or tree yourself, at any time, from its history.</li>
+          <li>
+            Records of payments and credits are kept as long as tax and accounting law requires. After your account is deleted they are kept
+            only as anonymous entries that no longer name you.
+          </li>
+          <li>Technical records are kept only briefly, for security and to fix problems.</li>
+        </ul>
+      </Section>
+
+      <Section id="p-delete" title="Deleting your account">
+        <p>
+          You can delete your account whenever you wish: open your <strong>Profile → Security → Delete my account</strong>, or visit{" "}
+          <Link className="underline underline-offset-4" href="/account-deletion">
+            reflectme.space/account-deletion
+          </Link>
+          . This removes your name, email, sign-in, conversations, trees, songs, works and saved memory. Remaining credits are lost, and an
+          active membership must be cancelled first so you are never charged again.
+        </p>
+      </Section>
+
+      <Section id="p-rights" title="Your rights">
+        <p>
+          Wherever you live, you may ask to see the data we hold about you, to receive a copy, to correct it, to delete it, or to object to how
+          it is used. Write to us and we will answer within 30 days. If you live in the European Union, the United Kingdom or a place with
+          similar laws, you may also complain to your local data protection authority.
+        </p>
+      </Section>
+
+      <Section id="p-young" title="Young people">
+        <p>
+          ReflectMe is meant for people aged 16 and over. It is not directed to children, and we do not knowingly collect data from children
+          under 13. If you believe a child has given us personal data, write to us and we will delete it.
+        </p>
+      </Section>
+
+      <Section id="p-safe" title="Keeping it safe">
+        <p>
+          Your data travels encrypted, passwords are stored only as secure hashes, and access to stored data is limited to what is needed
+          to run the service. No system is perfect; if something ever goes wrong that affects you, we will tell you.
+        </p>
+      </Section>
+
+      <Section id="p-changes" title="Changes to this page">
+        <p>
+          When we change how we care for your data, we update this page and its date. If a change is important, we tell you in the app before
+          it takes effect.
+        </p>
+      </Section>
+
+      <Section id="p-contact" title="Talk to a person">
+        <p>
+          Questions, requests or worries — write to{" "}
+          <a className="underline underline-offset-4" href="mailto:support@reflectme.space">
             support@reflectme.space
-          </a>{" "}
-          — the official written channel named on the{" "}
-          <Link
-            href="/contact"
-            className="text-foreground underline decoration-[color-mix(in_srgb,var(--hairline)_75%,transparent)] underline-offset-4 hover:decoration-foreground"
-          >
-            Contact
-          </Link>{" "}
-          page.
+          </a>
+          . A person reads every message.
         </p>
-      </section>
-
-      <aside className="glass-soft mt-12 rounded-2xl px-5 py-4">
-        <p className="mono-label text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-          A note on honesty
-        </p>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-foreground/75">
-          This page describes the service as it actually works. If the service
-          changes in a way that matters here, this page changes with it.
-        </p>
-      </aside>
-
-      <section aria-labelledby="privacy-cta" className="mt-12 text-center">
-        <h2 id="privacy-cta" className="sr-only">
-          Continue
-        </h2>
-        <p className="font-[family-name:var(--font-literata)] text-[15px] italic text-foreground/70">
-          Privacy is not a wall. It is a kept promise.
-        </p>
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/terms"
-            className="focus-glow flex min-h-[44px] items-center rounded-full border border-[color-mix(in_srgb,var(--hairline)_75%,transparent)] px-6 text-[14px] text-foreground transition-all duration-300 hover:-translate-y-px"
-          >
-            Read the Terms
+        <p>
+          See also our{" "}
+          <Link className="underline underline-offset-4" href="/terms">
+            Terms
           </Link>
-          <Link
-            href="/"
-            className="focus-glow flex min-h-[44px] items-center rounded-full bg-foreground px-6 text-[14px] font-medium text-background transition-all duration-300 hover:-translate-y-px"
-          >
-            Enter the Mirror
-          </Link>
-        </div>
-      </section>
+          .
+        </p>
+      </Section>
     </PublicShell>
   );
 }

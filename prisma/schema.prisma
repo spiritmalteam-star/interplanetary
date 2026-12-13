@@ -87,6 +87,8 @@ model User {
   networkEventAttendances     NetworkEventAttendee[] @relation("NetworkEventAttendances")
   networkEventMessages        NetworkEventMessage[] @relation("NetworkEventMessages")
   memoryItems                 MemoryItem[]
+  hallChats                   HallChat[]
+  branchTrees                 BranchTree[]
   networkMirrorSuggested      NetworkMirrorSuggestion[] @relation("NetworkMirrorSuggested")
   agentTasks                  AgentTask[]
   gatheringDrafts             GatheringDraft[]
@@ -1773,3 +1775,59 @@ model PaypalPlan {
 
   @@unique([key, version])
 }
+
+/* ------------------------------------------------------------------ */
+/*  THE NEW HOUSE'S OWN SHELVES (founder, 2026-12-13)                  */
+/*  For a SIGNED-IN visitor only (a guest keeps these on their own     */
+/*  device): their conversations with the Mirror and their learning    */
+/*  trees, so nothing is lost between devices. They exist only for     */
+/*  the visitor's own experience: never read to feed the Mirror, never */
+/*  analysed, and deleted with the account.                            */
+/* ------------------------------------------------------------------ */
+
+model HallChat {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // "mirror" for the central Mirror, else the scope's key
+  scope     String   @default("mirror")
+  title     String
+  // [{ role: "you" | "mirror", text, at }] — the conversation as the visitor saw it
+  turns     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+model BranchTree {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scope     String   @default("mirror")
+  // the root question the tree grew from
+  title     String
+  // the tree's nodes: questions, the Mirror's answers and the questions each answer grew
+  nodes     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+/* A reflection a visitor flagged as offensive or wrong (the stores' AI-content law: every generated answer can be reported from
+   inside the app). Kept so the founder can review and improve the Mirror's filters; holds only what the visitor chose to send. */
+model ContentReport {
+  id        String   @id @default(cuid())
+  // the reporter's account, when signed in (a guest may report too)
+  userId    String?
+  scope     String?
+  reason    String
+  // the reported words, as the visitor saw them (capped)
+  excerpt   String
+  status    String   @default("open") // open | reviewed
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+}
+

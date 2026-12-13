@@ -1,5 +1,19 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-13, afternoon) — learning tree, new history, new legal pages, account deletion
+
+- NEW TABLES (additive, applied by db-guard on deploy): HallChat, BranchTree, ContentReport (+ User relations). The committed
+  schema.postgres.prisma twin was already far behind; it is derived at build — left untouched to avoid a 1,600-line diff.
+- /api/hall/shelf (owner-bound chats + trees for signed-in visitors; guests keep them in localStorage via src/lib/orb/hall-shelf.ts).
+- Learning tree: OrbBranches rewritten — touching a question calls /api/orb/grow (new op "orb_grow", 4 credits, lite rung), adds an
+  answer card with three new questions; credits bar; New tree (root question); tree history.
+- New conversation history: HallHistory (button in the chat's top tools). The old ChatHistoryPanel and WorldHands are deleted.
+- Store compliance: Report flag on every reply (/api/report → ContentReport); account deletion in Profile → Security and at
+  /account-deletion (/api/account/delete: personal content deleted, user row anonymised, financial records kept anonymous;
+  refuses while a PayPal membership is active). New /privacy and /terms written from scratch.
+- STILL NEEDED before an iOS submission: Apple 5.1.2(i) asks for an in-app consent screen before messages go to third-party AI.
+  Not built (it conflicts with the no-AI-wording rule in the hall) — waiting for the founder's decision.
+
 ## From Claude to Z.ai (2026-12-13, 10:30) — evolving suggestions, sideways Orb, privacy
 
 - PRIVACY (founder's law): nothing about the visitor feeds the Mirror. The `depth: sendDepth()` walk number was removed from
