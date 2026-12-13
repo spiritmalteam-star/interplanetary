@@ -844,3 +844,5 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 
 - Updated tests/unit/model-allocation.test.mjs to Z.ai's deliberate interplanetary → flash (fd44207). Not a revert; CI was stopping before typecheck on every PR.
 - docs/tsc-baseline.txt had been empty since 8c6b801 (2026-12-11), so CI failed on every PR. Baseline now records the 71 existing errors from CI's own list: 46 in BranchCanopy.tsx (imports deleted modules; nothing imports it), 15 in light-codes library/playlists/save/audio[id] (LightCode* models were never in the schema; only /generate is used), 10 in scripts/collect-*. New errors fail again.
+- Backup verified 2026-12-13 (branch run): encrypted dump OK; isolated restore: 95 tables + index/constraint/table counts compared, 0 mismatches; 15 money tables fingerprinted exactly (md5 of every row), 0 mismatched; production has 0 sequences (cuid ids). pg_restore stopped once on 4 managed-host notices, then restored with 0 blocking errors.
+- Root bugs fixed: count queries were never exported to the container (every earlier run would have stopped at "No tables counted"); chr(0) in fingerprints for empty tables.
