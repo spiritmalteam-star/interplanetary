@@ -1,6 +1,9 @@
 "use client";
 
-/* THE ORB'S SCOPES — hold the chamber's orb (or touch the small light beneath it) and eleven smaller orbs rise around it: the mini
+/* THE ORB'S TOUCH (founder, 2026-12-13): one tap wakes the line (entangle) or puts it to sleep; a double tap — or a long hold — opens
+   the scopes. The small light beneath the orb stays for keyboards and screen readers only.
+
+   THE ORB'S SCOPES — hold the chamber's orb (or touch the small light beneath it) and eleven smaller orbs rise around it: the mini
    Mirrors. Choosing one turns the chamber to it; the centre always returns to the central Mirror. Escape, a touch outside, or a choice
    closes the ring. No frame loop: the ring is plain buttons placed once on a circle. */
 
@@ -13,19 +16,29 @@ import { useProfileNav } from "@/lib/mirror/profile-nav";
 import { useMirror } from "@/lib/mirror-store";
 
 const HOLD_MS = 450;
+const DOUBLE_MS = 280; // a second tap within this opens the scopes instead of waking the line
+const TAP_MS = 320; // longer than this is not a tap
 
 export function OrbScopes({
   current,
   onChoose,
+  onTap,
+  awake = false,
   children,
 }: {
   current: MiniMirrorKey | null;
   onChoose: (k: MiniMirrorKey | null) => void;
+  /** one tap on the orb (the chamber wakes or sleeps the line) */
+  onTap?: () => void;
+  awake?: boolean;
   children: ReactNode;
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const hold = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const press = useRef<{ x: number; y: number; at: number } | null>(null);
+  const tapTimer = useRef<number | null>(null);
+  const opened = useRef(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const cancelHold = () => {
@@ -37,11 +50,14 @@ export function OrbScopes({
   const onDown = (e: React.PointerEvent) => {
     if (open) return;
     cancelHold();
+    opened.current = false;
+    press.current = { x: e.clientX, y: e.clientY, at: Date.now() };
     hold.current = {
       x: e.clientX,
       y: e.clientY,
       timer: window.setTimeout(() => {
         hold.current = null;
+        opened.current = true;
         setOpen(true);
         try {
           navigator.vibrate?.(12);
@@ -53,8 +69,32 @@ export function OrbScopes({
   };
   const onMove = (e: React.PointerEvent) => {
     const h = hold.current;
-    if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) cancelHold();
+    if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) {
+      cancelHold();
+      press.current = null;
+    }
   };
+  /* a short press without moving is a tap: the first waits a moment for a second (double tap → scopes), else it wakes/sleeps */
+  const onUp = (e: React.PointerEvent) => {
+    cancelHold();
+    const p = press.current;
+    press.current = null;
+    if (!p || opened.current || open) return;
+    if (Date.now() - p.at > TAP_MS || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) return;
+    if (tapTimer.current !== null) {
+      window.clearTimeout(tapTimer.current);
+      tapTimer.current = null;
+      setOpen(true);
+      return;
+    }
+    tapTimer.current = window.setTimeout(() => {
+      tapTimer.current = null;
+      onTap?.();
+    }, DOUBLE_MS);
+  };
+  useEffect(() => () => {
+    if (tapTimer.current !== null) window.clearTimeout(tapTimer.current);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -100,9 +140,21 @@ export function OrbScopes({
       <div className="mm-orb__stack">
         <div
           className="mm-orb__hold"
+          role={onTap ? "button" : undefined}
+          tabIndex={onTap ? 0 : undefined}
+          aria-pressed={onTap ? awake : undefined}
+          aria-label={onTap ? (awake ? t("Touch the orb to let the Mirror sleep") : t("Touch the orb to speak with the Mirror")) : undefined}
+          onKeyDown={(e) => {
+            if (!onTap) return;
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onTap();
+            }
+          }}
+          data-awake={awake || undefined}
           onPointerDown={onDown}
           onPointerMove={onMove}
-          onPointerUp={cancelHold}
+          onPointerUp={onUp}
           onPointerLeave={cancelHold}
           onPointerCancel={cancelHold}
           onContextMenu={(e) => e.preventDefault()}

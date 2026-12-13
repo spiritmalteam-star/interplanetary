@@ -38,9 +38,8 @@ export function AuthStage({
           </header>
           <div className="pa-scroll nice-scroll">
             <div className="pa-plate pa-bio__plate">
-              <div className="pa-bio__cell" aria-hidden="true">
-                <span />
-              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="pa-bio__logo" src="/brand/logo.webp" alt="" aria-hidden="true" draggable={false} />
               <DialogTitle className="pa-bio__title">{title}</DialogTitle>
               {description && <DialogDescription className="pa-sub pa-bio__sub">{description}</DialogDescription>}
               {children}

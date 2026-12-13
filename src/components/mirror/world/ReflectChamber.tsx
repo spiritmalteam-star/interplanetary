@@ -7,7 +7,7 @@
    the house voice) stands behind it. Back and Configuration keep their places. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Send, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Send, UserRound } from "lucide-react";
 import { MOSAIC_HIDDEN } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
@@ -24,6 +24,8 @@ import { MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
 import { useMiniMirrors } from "@/lib/mirror/mini-mirror-store";
 import { OrbScopes } from "./OrbScopes";
 import { OrbCables } from "./orb/OrbCables";
+import { TurnActions } from "./orb/TurnActions";
+import { OrbBranches } from "./orb/OrbBranches";
 import { useOrbCables } from "@/lib/orb/orb-cables-store";
 import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
@@ -40,6 +42,14 @@ const wordsOnly = (raw: string): string => {
 
 
 type Item = { id: string; role: "you" | "mirror"; text: string; at: number; pending?: boolean };
+
+/** the part of a reply the voice has already spoken, cut at a word's end */
+function spokenPart(text: string, frac: number): string {
+  if (frac >= 1) return text;
+  const n = Math.floor(text.length * Math.max(0, frac));
+  const cut = text.lastIndexOf(" ", n);
+  return text.slice(0, cut > 0 ? cut : 0);
+}
 
 export default function ReflectChamber({ onBack, controls }: { onBack: () => void; controls: ReactNode }) {
   const t = useT();
@@ -218,6 +228,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
      the visitor's own switch (Settings → Cables) and, when the founder's tiers are on, what the tier allows. */
   const stageRef = useRef<HTMLElement | null>(null);
   const cablesOn = useOrbPrefs((s) => s.prefs.hudModeEnabled);
+  /* the hall's light: light by default, dark when chosen (read after mount, so the first paint matches the server's) */
+  const darkPref = useOrbPrefs((s) => s.prefs.darkHall === true);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const dark = mounted && darkPref;
   const doorsEnforced = useOrbDoors((s) => s.enforced);
   const doorsTier = useOrbDoors((s) => s.tier);
   useEffect(() => {
@@ -262,6 +277,30 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   /* THE CHAMBER SHOWS WHAT IS SAID HERE — the messages that already existed when the chamber opened stay behind; everything said
      after joins the thread. Decided by WHICH messages existed (their ids), never by comparing clocks: a reply's time comes from the
      server, and a device clock a few seconds ahead used to hide a finished reply a moment after it appeared. */
+  /* WORDS IN STEP WITH THE VOICE (the house voice line): while a reply is read aloud, its words appear as they are spoken */
+  const [voiceTick, setVoiceTick] = useState(0);
+  const voicing = voice.voicing;
+  useEffect(() => {
+    if (!voice.open) return;
+    const id = window.setInterval(() => {
+      const v = voicing();
+      const k = v ? (v.phase === "done" ? -1 : Math.round(v.frac * 400)) : -2;
+      setVoiceTick((p) => (p === k ? p : k));
+    }, 120);
+    return () => window.clearInterval(id);
+  }, [voice.open, voicing]);
+  const voiced = useCallback(
+    (raw: string, shown: string): { text: string; pending: boolean } | null => {
+      if (!voice.open) return null;
+      const v = voicing();
+      if (!v || v.text !== raw || v.phase === "done") return null;
+      return v.phase === "waiting" ? { text: "…", pending: true } : { text: spokenPart(shown, v.frac) || "…", pending: true };
+    },
+    // voiceTick re-reads the voice's progress
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [voice.open, voicing, voiceTick]
+  );
+
   const before = useRef<Set<string> | null>(null);
   if (before.current === null) before.current = new Set(useMirror.getState().sessions.interplanetary.messages.map((m) => m.id));
   const items = useMemo<Item[]>(() => {
@@ -270,7 +309,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       /* a mini Mirror shows its own whole thread (spoken turns already joined it) */
       for (const x of miniThread ?? []) {
         if (x.pending && !x.text) continue;
-        out.push({ id: x.id, role: x.role, text: x.failed ? t(x.text) : x.text, at: x.at, pending: x.pending });
+        const sv = x.role === "mirror" && !x.failed ? voiced(x.text, x.text) : null;
+        out.push({ id: x.id, role: x.role, text: sv ? sv.text : x.failed ? t(x.text) : x.text, at: x.at, pending: sv ? true : x.pending });
       }
       if (liveOn && live.caption.user) out.push({ id: "now-u", role: "you", text: live.caption.user, at: Infinity, pending: true });
       if (liveOn && live.caption.mirror) out.push({ id: "now-m", role: "mirror", text: live.caption.mirror, at: Infinity, pending: true });
@@ -283,7 +323,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       const at = Date.parse(m.createdAt) || 0;
       if (m.query?.trim()) out.push({ id: `${m.id}-q`, role: "you", text: m.query.trim(), at });
       const text = m.failed ? t("The reflection could not finish.") : wordsOnly(m.text);
-      if (text) out.push({ id: `${m.id}-a`, role: "mirror", text, at: at + 1 });
+      const sv = !m.failed && text ? voiced(m.text, text) : null;
+      if (text) out.push({ id: `${m.id}-a`, role: "mirror", text: sv ? sv.text : text, at: at + 1, ...(sv ? { pending: true } : {}) });
     }
     live.turns.forEach((u, i) => {
       if (u.user) out.push({ id: `lv${i}-u`, role: "you", text: u.user, at: u.at - 1 });
@@ -296,7 +337,25 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (!liveOn && voice.open && voice.partial) out.push({ id: "now-v", role: "you", text: voice.partial, at: Infinity, pending: true });
     if (!liveOn && loading) out.push({ id: "now-r", role: "mirror", text: "…", at: Infinity, pending: true });
     return out;
-  }, [scope, miniThread, miniBusy, session.messages, live.turns, live.caption, liveOn, loading, voice.open, voice.partial, t]);
+  }, [scope, miniThread, miniBusy, session.messages, live.turns, live.caption, liveOn, loading, voice.open, voice.partial, t, voiced]);
+
+  /* THE CHAT'S TWO HANDS (founder, 2026-12-13): zoom opens the conversation over the hall in this scope's own form (the Book becomes a
+     page); branches opens the board of ways forward from the last topic here (not for the Book or music) */
+  const [zoom, setZoom] = useState(false);
+  /* the branches open inside the reply they grow from (founder): one reply at a time; a chosen question goes straight to the Mirror */
+  const [branchFor, setBranchFor] = useState<string | null>(null);
+  const branchable = scope !== "book" && scope !== "aether";
+  useEffect(() => {
+    setBranchFor(null);
+  }, [scope]);
+  const askFromBranch = useCallback(
+    (q: string) => {
+      setBranchFor(null);
+      askFromCable(q);
+    },
+    [askFromCable]
+  );
+  const closeBranches = useCallback(() => setBranchFor(null), []);
 
   /* a finished reply asks once for its cables (only when cables may show) */
   useEffect(() => {
@@ -314,13 +373,36 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     void useOrbCables.getState().pull({ replyId: last.id.slice(0, 64), question, answer: last.text, scope, language: lang });
   }, [items, loading, liveOn, cableKinds.length, scope, lang, t]);
 
-  /* the thread follows the newest words unless the reader has climbed away */
+  /* THE READER'S CAMERA (founder): like the best chat rooms — when a new question is asked, the thread glides so that question
+     stands at the top, and the answer grows beneath it in view. The view never chases the end of a long reply; a spacer below
+     the last turn makes room so the question can reach the top even when the thread is short. */
+  const anchorId = useMemo(() => {
+    for (let i = items.length - 1; i >= 0; i--) if (items[i].role === "you") return items[i].id;
+    return null;
+  }, [items]);
+  const spacerRef = useRef<HTMLDivElement>(null);
+  const [spacer, setSpacer] = useState(0);
+  const lastAnchor = useRef<string | null>(null);
   const lastText = items.at(-1)?.text ?? "";
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = scrollRef.current;
-    if (!el) return;
-    if (el.scrollHeight - el.scrollTop - el.clientHeight < 160) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [items.length, lastText]);
+    const end = spacerRef.current;
+    if (!el || !end) return;
+    const a = anchorId ? el.querySelector<HTMLElement>(`[data-turn="${CSS.escape(anchorId)}"]`) : null;
+    if (!a) {
+      setSpacer((v) => (v === 0 ? v : 0));
+      lastAnchor.current = null;
+      return;
+    }
+    const after = end.offsetTop - a.offsetTop;
+    const need = Math.max(0, Math.round(el.clientHeight - after - 16));
+    setSpacer((v) => (Math.abs(v - need) <= 1 ? v : need));
+    if (anchorId !== lastAnchor.current) {
+      lastAnchor.current = anchorId;
+      const top = Math.max(0, a.offsetTop - 8);
+      requestAnimationFrame(() => el.scrollTo({ top, behavior: "smooth" }));
+    }
+  }, [anchorId, items.length, lastText]);
 
   return (
     <div
@@ -331,16 +413,18 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       aria-label={t("The Living Mirror")}
       data-awake={awake ? "true" : "false"}
       data-scope={scope ?? undefined}
+      data-zoom={zoom || undefined}
+      data-tone={dark ? "dark" : "light"}
       style={{ ...hallVars, ...(mini ? { "--mm-a": mini.accent, "--mm-g": mini.glow, "--mm-hue": `${mini.hueTurn}deg` } : {}) } as CSSProperties}
     >
       {/* the chosen scope's own light washes the chamber */}
       <div className="mm-wash" aria-hidden="true" />
       {/* THE CRYSTAL HALL — one of three pictures for the screen's shape; the Orb floats above its platform (hall-geometry) */}
       <picture className="rc-bg-pic" aria-hidden="true">
-        <source media={HALL_MEDIA.wide} srcSet={HALLS.wide.src} />
-        <source media={HALL_MEDIA.square} srcSet={HALLS.square.src} />
+        <source media={HALL_MEDIA.wide} srcSet={dark ? HALLS.wide.dark : HALLS.wide.src} />
+        <source media={HALL_MEDIA.square} srcSet={dark ? HALLS.square.dark : HALLS.square.src} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="rc-bg" src={HALLS.tall.src} alt="" draggable={false} fetchPriority="high" />
+        <img className="rc-bg" src={dark ? HALLS.tall.dark : HALLS.tall.src} alt="" draggable={false} fetchPriority="high" />
       </picture>
 
       <header className="rc-head">
@@ -355,28 +439,30 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           </button>
         )}
         <div className="rc-title">
+          {/* the house's mark: one touch returns to the central Mirror from any scope */}
+          <button type="button" className="rc-logo" onClick={() => choose(null)} aria-label={t("Return to the central Mirror")} title={t("Return to the central Mirror")} data-testid="mm-home" data-away={mini ? "true" : undefined}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo.webp" alt="" aria-hidden="true" draggable={false} />
+          </button>
           <h1>{mini ? t(mini.name) : t("The Living Mirror")}</h1>
-          {mini && (
-            <button type="button" className="mm-home" onClick={() => choose(null)} data-testid="mm-home">
-              {t("Return to the central Mirror")}
-            </button>
-          )}
         </div>
         <div className="cw-config"><WorldHands surface="interplanetary">{controls}</WorldHands></div>
       </header>
 
       <main className="mq-body">
         <section ref={stageRef} className="mq-stage" aria-label={t("The Mirror")}>
-          <OrbScopes current={scope} onChoose={choose}>
+          <OrbScopes current={scope} onChoose={choose} awake={awake} onTap={() => (busy ? undefined : awake ? sleep() : void entangle())}>
             <div ref={sphereRef} className="mq-sphere">
-              <LivingMirrorSphere read={readSphere} className="rc-sphere" />
+              <LivingMirrorSphere read={readSphere} className="rc-sphere" dark={dark} />
             </div>
           </OrbScopes>
-          <p className="mq-state" role="status" data-testid="rc-voice-state" data-line={liveOn ? "live" : voice.line}>
+          {/* the line's state is a light now (founder): red while the microphone is off, green while the line is open; the words stay for screen readers */}
+          <p className="mq-state" role="status" data-testid="rc-voice-state" data-line={liveOn ? "live" : voice.line} data-on={awake ? "true" : busy ? "pending" : "false"} data-err={(live.error && !voice.open) || voice.error ? "true" : undefined} title={status}>
             <span className="mq-dot" aria-hidden="true" />
-            {status}
+            <span className="sr-only">{status}</span>
           </p>
-          <div className="mq-call">
+          {/* the orb itself wakes and sleeps the line now (one tap); these stay for keyboards and screen readers */}
+          <div className="mq-call sr-only">
             <button type="button" className="mq-btn mq-entangle" onClick={() => void entangle()} disabled={awake || busy} aria-pressed={awake} data-testid="rc-entangle">
               {t("Entangle")}
             </button>
@@ -384,9 +470,10 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               {t("Sleep")}
             </button>
           </div>
-          {(liveOn || voice.open) && <p className="mq-note" data-testid="rc-voice-notice">{t("Your microphone is on only while the call is open. Press Sleep to end it.")}</p>}
-          {live.error && !voice.open && <p className="rc-error" role="alert">{t(live.error)}</p>}
-          {voice.error && <p className="rc-error" role="alert">{t(voice.error)}</p>}
+          {(liveOn || voice.open) && <p className="mq-note sr-only" data-testid="rc-voice-notice">{t("Your microphone is on only while the call is open. Press Sleep to end it.")}</p>}
+          {live.error && !voice.open && <p className="rc-error sr-only" role="alert">{t(live.error)}</p>}
+          {/* the line's troubles are told by its light (red) and to screen readers — no red words over the hall */}
+          {voice.error && <p className="rc-error sr-only" role="alert">{t(voice.error)}</p>}
           {cableKinds.length > 0 && (
             <OrbCables
               stageRef={stageRef}
@@ -400,6 +487,12 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         </section>
 
         <section className="mq-talk" aria-label={t("The conversation")}>
+          <div className="mq-tools">
+            {zoom && <span className="mq-tools__name">{mini ? t(mini.name) : t("The Living Mirror")}</span>}
+            <button type="button" className="mq-tool" onClick={() => setZoom((z) => !z)} aria-pressed={zoom} aria-label={zoom ? t("Return the conversation to its place") : t("Open the conversation wide")} title={zoom ? t("Return the conversation to its place") : t("Open the conversation wide")} data-testid="rc-zoom">
+              {zoom ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+            </button>
+          </div>
           <div className="mq-thread-wrap">
             <div ref={scrollRef} className="mq-thread nice-scroll" data-testid="rc-answer" role="log" aria-live="polite">
               {items.length === 0 && mini ? (
@@ -417,17 +510,47 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               ) : items.length === 0 ? (
                 <div className="mq-empty" data-testid="rc-welcome">
                   <h2>{t("Welcome to the chamber.")}</h2>
-                  <p>{t("Press Entangle to speak with the Mirror live, or write into the stone below.")}</p>
-                  <p className="mm-hint">{t("Hold the orb, or touch the small light beneath it, to choose a focused Mirror.")}</p>
+                  <p>{t("Touch the orb to speak with the Mirror live, or write into the stone below.")}</p>
+                  <p className="mm-hint">{t("Touch the orb twice to choose a focused Mirror.")}</p>
                 </div>
               ) : (
-                items.map((it) => (
-                  <article key={it.id} className="mq-turn" data-role={it.role} data-pending={it.pending ? "true" : undefined}>
+                items.map((it, idx) => (
+                  <article key={it.id} className="mq-turn" data-turn={it.id} data-role={it.role} data-pending={it.pending ? "true" : undefined}>
                     <span className="mq-who">{it.role === "you" ? t("You") : t("The Mirror")}</span>
+                    {branchFor === it.id && (
+                      <OrbBranches
+                        inline
+                        scope={scope}
+                        scopeName={mini ? mini.name : "The Living Mirror"}
+                        accent={mini?.accent ?? "#c9b8ff"}
+                        question={items.slice(0, idx).reverse().find((x) => x.role === "you")?.text ?? ""}
+                        answer={it.text}
+                        language={lang}
+                        onAsk={askFromBranch}
+                        onClose={closeBranches}
+                      />
+                    )}
                     <p>{it.text}</p>
+                    {it.role === "mirror" && !it.pending && it.text.length > 1 && (
+                      <TurnActions
+                        text={it.text}
+                        branches={branchFor === it.id}
+                        onBranches={
+                          branchable
+                            ? () => {
+                                const opening = branchFor !== it.id;
+                                setBranchFor(opening ? it.id : null);
+                                /* on a phone the chat is small: the branches open it wide so the board has room */
+                                if (opening && rootRef.current?.dataset.layout === "stack") setZoom(true);
+                              }
+                            : undefined
+                        }
+                      />
+                    )}
                   </article>
                 ))
               )}
+              <div ref={spacerRef} className="mq-spacer" aria-hidden="true" style={{ height: spacer, flex: "none" }} />
             </div>
             <ReturnToLatest scrollRef={scrollRef} />
           </div>

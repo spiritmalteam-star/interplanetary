@@ -124,3 +124,29 @@ export function cablesFrom(obj: Record<string, unknown> | null, replyId: string,
   }
   return out;
 }
+
+/* THE BRANCHES BOARD — the continuations of the topic now open in a scope: a few branches, each a short title and two or three
+   questions to follow it with. Checked like the cables: anything malformed is dropped. */
+export interface Branch {
+  title: string;
+  steps: string[];
+}
+export interface BranchTree {
+  topic: string;
+  branches: Branch[];
+}
+
+export function branchesFrom(obj: Record<string, unknown> | null): BranchTree | null {
+  if (!obj) return null;
+  const topic = typeof obj.topic === "string" && obj.topic.trim() ? obj.topic.trim().slice(0, 80) : null;
+  const raw = Array.isArray(obj.branches) ? obj.branches : [];
+  const branches: Branch[] = [];
+  for (const b of raw.slice(0, 4)) {
+    if (!b || typeof b !== "object") continue;
+    const r = b as Record<string, unknown>;
+    const title = typeof r.title === "string" && r.title.trim() ? r.title.trim().slice(0, 60) : null;
+    const steps = Array.isArray(r.steps) ? r.steps.filter((x): x is string => typeof x === "string" && !!x.trim()).map((x) => x.trim().slice(0, 140)).slice(0, 3) : [];
+    if (title && steps.length) branches.push({ title, steps });
+  }
+  return topic && branches.length ? { topic, branches } : null;
+}

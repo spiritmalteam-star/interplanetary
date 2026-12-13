@@ -51,6 +51,8 @@ export interface OrbPreferences {
   duckLevel: number;
   /** scopes chosen for HyperX fusion (2 or 3) */
   fusedScopes: OrbScope[];
+  /** the darker hall (the light hall is the default) */
+  darkHall?: boolean;
 }
 
 export interface OrbProfileInput {

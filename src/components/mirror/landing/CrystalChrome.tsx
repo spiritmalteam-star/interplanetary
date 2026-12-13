@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { ArrowLeft, Cable, Gem, History, Layers, Maximize2, Minimize2, Moon, Plus, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Cable, Gem, MoonStar, History, Layers, Maximize2, Minimize2, Moon, Plus, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
 import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
 import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
 import { useT } from "@/lib/i18n";
@@ -123,6 +123,9 @@ export function ControlsShard({
   const lite = usePerfMode((s) => s.lite);
   /* the Orb's cables (the lines and panels around the central Mirror) — only in the Mirror chamber's tray */
   const cablesOn = useOrbPrefs((s) => s.prefs.hudModeEnabled);
+  const darkHall = useOrbPrefs((s) => s.prefs.darkHall === true);
+  /* the central Mirror's tray keeps only what it needs (founder): no visuals switch, no "normal view" */
+  const inHall = chrome.surface === "interplanetary";
   const btn = useRef<HTMLButtonElement>(null);
   const first = useRef<HTMLButtonElement>(null);
 
@@ -184,7 +187,7 @@ export function ControlsShard({
                 <span>{t("Begin a new conversation")}</span>
               </button>
             )}
-            {theme && (
+            {theme && !inHall && (
             <button type="button" data-testid="fragments-theme" onClick={flipTheme} className="rm-pill sh-item">
               {resolvedTheme === "dark" ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
               <span>{t("Toggle theme")}</span>
@@ -196,11 +199,20 @@ export function ControlsShard({
               <span>{t("Glass sound")}</span>
               <span className="sh-state">{sound ? t("On") : t("Off")}</span>
             </button>
+            {!inHall && (
             <button type="button" data-testid="fragments-visuals" aria-pressed={!lite} onClick={() => setVisualsChoice(lite ? "full" : "light")} className="rm-pill sh-item">
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               <span>{t("Living visuals")}</span>
               <span className="sh-state">{lite ? t("Light") : t("Full")}</span>
             </button>
+            )}
+            {inHall && (
+              <button type="button" data-testid="hall-dark-toggle" role="switch" aria-checked={darkHall} onClick={() => useOrbPrefs.getState().set({ darkHall: !darkHall })} className="rm-pill sh-item">
+                <MoonStar className="h-4 w-4" aria-hidden="true" />
+                <span>{t("Darker hall")}</span>
+                <span className="sh-state">{darkHall ? t("On") : t("Off")}</span>
+              </button>
+            )}
             {chrome.surface === "interplanetary" && (
               <button type="button" data-testid="orb-cables-toggle" aria-pressed={cablesOn} onClick={() => useOrbPrefs.getState().set({ hudModeEnabled: !cablesOn })} className="rm-pill sh-item">
                 <Cable className="h-4 w-4" aria-hidden="true" />
@@ -222,7 +234,7 @@ export function ControlsShard({
                 <span>{fullOn ? t("Leave full screen") : t("Full screen")}</span>
               </button>
             )}
-            {crystalScope && <CrystalOverlayToggle scope={crystalScope} className="rm-pill sh-item" onDone={() => setOpen(false)} />}
+            {crystalScope && !inHall && <CrystalOverlayToggle scope={crystalScope} className="rm-pill sh-item" onDone={() => setOpen(false)} />}
             {extra}
             </div>
           </div>

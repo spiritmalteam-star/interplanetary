@@ -142,3 +142,14 @@ test("the chat beside the Orb never covers it; phones keep the chat on the floor
   for (const [w, h] of [[390, 844], [360, 640], [820, 1180], [768, 1024]]) assert.equal(hallMode(w, h), "stack", `${w}x${h}`);
   assert.equal(hallMode(844, 390), "side");
 });
+
+import { branchesFrom } from "../../src/lib/orb/cables.ts";
+
+test("the branches board: a topic and up to four branches of two–three questions; anything malformed is dropped", () => {
+  const tree = branchesFrom({ topic: "Plasma flames", branches: [{ title: "Deeper", steps: ["Why?", "How?", "When?", "Extra"] }, { title: "", steps: ["x"] }, { title: "Applied", steps: [] }, { title: "Wider", steps: ["What else?"] }] });
+  assert.equal(tree.topic, "Plasma flames");
+  assert.deepEqual(tree.branches.map((b) => b.title), ["Deeper", "Wider"]);
+  assert.equal(tree.branches[0].steps.length, 3);
+  assert.equal(branchesFrom({ topic: "x", branches: [] }), null);
+  assert.equal(branchesFrom(null), null);
+});
