@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getSessionUser, hashPassword, verifyPassword } from "@/lib/server/access";
+import { getSessionUser, hashPassword, setSessionCookie, verifyPassword } from "@/lib/server/access";
+import { mailContext, sendLetter } from "@/lib/server/mail";
+import { passwordChanged } from "@/lib/server/email-templates";
 import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 
 /* ------------------------------------------------------------------ */
@@ -43,12 +45,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await db.user.update({
+    /* every OTHER device is signed out (the version moves); this one is signed again with the new version */
+    const updated = await db.user.update({
       where: { id: user.id },
-      data: { passwordHash: hashPassword(next), provider: user.provider === "google" ? "email" : user.provider },
+      data: { passwordHash: hashPassword(next), provider: user.provider === "google" ? "email" : user.provider, sessionVersion: { increment: 1 } },
+      select: { sessionVersion: true },
     });
-
-    return NextResponse.json({ message: "The new secret holds the door." });
+    void sendLetter({ to: user.email, ...passwordChanged(mailContext(req, body)) }).catch(() => undefined);
+    const res = NextResponse.json({ message: "The new secret holds the door." });
+    res.headers.set("cache-control", "private, no-store");
+    setSessionCookie(res, user.id, updated.sessionVersion, req, session.via ?? "email");
+    return res;
   } catch (err) {
     console.error("[account/password] failed:", err);
     return NextResponse.json({ error: "The secret could not be carved. Rest, then try again." }, { status: 500 });

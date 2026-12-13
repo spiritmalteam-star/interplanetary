@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { mailContext, sendLetter } from "@/lib/server/mail";
+import { welcome } from "@/lib/server/email-templates";
 import { db } from "@/lib/db";
 import {
   clearForeignSessionCookies,
@@ -96,10 +98,13 @@ export async function POST(req: NextRequest) {
     }
 
     /* the passage is confirmed — one honest stroke, then the session */
-    await db.user.update({
-      where: { id: user.id },
-      data: { emailVerifiedAt: new Date() },
-    });
+    await db.$transaction([
+      db.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } }),
+      /* the same letter's one-tap button is spent too */
+      db.verificationToken.updateMany({ where: { identifier: email, type: "verify_email", usedAt: null }, data: { usedAt: new Date() } }),
+    ]);
+    /* the welcome letter — once per account (the key keeps a double tap from sending twice) */
+    void sendLetter({ to: user.email, ...welcome({ ...mailContext(req, body), name: user.name }), idempotencyKey: `welcome:${user.id}` }).catch(() => undefined);
 
     const res = NextResponse.json({
       user: {

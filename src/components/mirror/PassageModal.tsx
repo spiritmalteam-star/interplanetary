@@ -127,7 +127,23 @@ export function AuthModal() {
       const verified = params.get("verified");
       const verify = params.get("verify");
       const next = params.get("next");
-      if (reset && reset.length >= 20 && reset.length <= 200) {
+      /* THE RESET LETTER'S BUTTON (?resetcode=…&email=…): the reset room opens with the code already in hand */
+      const resetCode = (params.get("resetcode") ?? "").replace(/\D/g, "");
+      const resetEmail = (params.get("email") ?? "").trim().toLowerCase();
+      const forgot = params.get("forgot");
+      if (resetCode.length === 6 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(resetEmail)) {
+        setPendingEmail(resetEmail);
+        setEmail(resetEmail);
+        setCode(resetCode);
+        setPassword("");
+        setView("reset-code");
+        setDoorNote(null);
+        useMirror.getState().openAuth("signin");
+      } else if (forgot) {
+        setView("forgot");
+        setDoorNote(null);
+        useMirror.getState().openAuth("signin");
+      } else if (reset && reset.length >= 20 && reset.length <= 200) {
         setResetToken(reset);
         setView("reset");
         setDoorNote(null);
@@ -146,7 +162,10 @@ export function AuthModal() {
             : t("That key has already rested or was never carved. You can ask for a fresh letter anytime.")
         );
       }
-      if (reset || verified || verify || next) {
+      if (reset || verified || verify || next || resetCode || forgot) {
+        params.delete("resetcode");
+        params.delete("email");
+        params.delete("forgot");
         params.delete("reset");
         params.delete("verified");
         params.delete("verify");
@@ -249,7 +268,7 @@ export function AuthModal() {
       const res = await fetch("/api/auth/verify/confirm", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: verifyToken, next: verifyNext }),
+        body: JSON.stringify({ token: verifyToken, next: verifyNext, language: useMirror.getState().language }),
       });
       const data = (await res.json().catch(() => null)) as
         | {
@@ -305,7 +324,7 @@ export function AuthModal() {
         const res = await fetch("/api/auth/forgot-password", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({ email, language: useMirror.getState().language }),
         });
         const data = (await res.json().catch(() => null)) as
           | { message?: string; configured?: boolean; error?: string }
@@ -356,8 +375,9 @@ export function AuthModal() {
                 /* the room the visitor stands in rides the passage —
                    the verification letter's click returns them here */
                 next: window.location.pathname + window.location.search,
+                language: useMirror.getState().language,
               }
-            : { email, password }
+            : { email, password, language: useMirror.getState().language }
         ),
       });
       const data = (await res.json().catch(() => null)) as
@@ -438,7 +458,7 @@ export function AuthModal() {
       const res = await fetch("/api/auth/resend-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: target, flow }),
+        body: JSON.stringify({ email: target, flow, language: useMirror.getState().language }),
       });
       const data = (await res.json().catch(() => null)) as { message?: string; error?: string } | null;
       if (!res.ok) {
@@ -465,7 +485,7 @@ export function AuthModal() {
       const res = await fetch("/api/auth/verify-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: pendingEmail, code }),
+        body: JSON.stringify({ email: pendingEmail, code, language: useMirror.getState().language }),
       });
       const data = (await res.json().catch(() => null)) as
         | {
@@ -499,7 +519,7 @@ export function AuthModal() {
       const res = await fetch("/api/auth/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: pendingEmail, code, password }),
+        body: JSON.stringify({ email: pendingEmail, code, password, language: useMirror.getState().language }),
       });
       const data = (await res.json().catch(() => null)) as { error?: string } | null;
       if (!res.ok) {

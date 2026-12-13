@@ -93,13 +93,15 @@ export async function POST(req: NextRequest) {
     });
     const origin = process.env.APP_URL || req.nextUrl.origin;
     const { text, html } = envelope(
-      "One tap and your email is part of your passage — your library stays yours, forever.",
+      "Confirm this address to finish setting up your ReflectMe account. The button works for 24 hours.",
       `${origin}/?verify=${raw}`,
-      "Verify my email"
+      "Confirm my email",
+      "Confirm your new email"
     );
     const outcome = await sendLetter({
       to: email,
-      subject: "Your new address — Reflective Me",
+      subject: "Confirm your new ReflectMe email",
+      tag: "verify_email_link",
       text,
       html,
     });
