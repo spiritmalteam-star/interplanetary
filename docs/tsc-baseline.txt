@@ -1,0 +1,71 @@
+scripts/collect-dynamic-i18n.ts TS18046 'meta' is of type 'unknown'.
+scripts/collect-dynamic-i18n.ts TS18046 'meta' is of type 'unknown'.
+scripts/collect-dynamic-i18n.ts TS18046 'meta' is of type 'unknown'.
+scripts/collect-dynamic-i18n.ts TS2307 Cannot find module '../src/lib/data/federation' or its corresponding type declarations.
+scripts/collect-dynamic-i18n.ts TS2307 Cannot find module '../src/lib/data/lexicon' or its corresponding type declarations.
+scripts/collect-dynamic-i18n.ts TS2307 Cannot find module '../src/lib/data/metaphysics' or its corresponding type declarations.
+scripts/collect-dynamic-i18n.ts TS2307 Cannot find module '../src/lib/data/mirroros' or its corresponding type declarations.
+scripts/collect-dynamic-i18n.ts TS2307 Cannot find module '../src/lib/entity-utils' or its corresponding type declarations.
+scripts/collect-dynamic-i18n.ts TS2345 Argument of type '{}' is not assignable to parameter of type 'string'.
+scripts/collect-mirror-os-keys.ts TS2307 Cannot find module '../src/lib/data/mirroros' or its corresponding type declarations.
+src/app/api/light-codes/audio/[id]/route.ts TS2339 Property 'lightCodeTrack' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/library/route.ts TS2339 Property 'lightCodePlaylist' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/library/route.ts TS2339 Property 'lightCodeTrack' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/library/route.ts TS2339 Property 'lightCodeTrack' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/playlists/route.ts TS2339 Property 'lightCodePlaylist' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/playlists/route.ts TS2339 Property 'lightCodePlaylist' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/playlists/route.ts TS2339 Property 'lightCodePlaylist' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/playlists/route.ts TS2339 Property 'lightCodePlaylist' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/playlists/route.ts TS2339 Property 'lightCodePlaylist' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/playlists/route.ts TS2339 Property 'lightCodePlaylistItem' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/playlists/route.ts TS2339 Property 'lightCodePlaylistItem' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/playlists/route.ts TS2339 Property 'lightCodePlaylistItem' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/playlists/route.ts TS2339 Property 'lightCodeTrack' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/save/route.ts TS2339 Property 'lightCodeTrack' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/app/api/light-codes/save/route.ts TS2339 Property 'lightCodeTrack' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './ChannelingSigils' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './ComposerField' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './CreationReveal' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './ExpansionMirror' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './FloorAskForm' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './HyperXFusion' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './HyperXPanel' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './ListenButton' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './PrimeAmbient' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './PrimeAmbient' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './PrimeAmbient' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './PrimeMotion' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './ResonantCardViewer' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './ScopeLabDeck' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './SideArtifactLazy' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './TransmissionView' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './ZoomableLightbox' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module './useFloatingBar' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/components/ui/intelligence-orb' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/components/vessel/ConstellationLayer' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/components/vessel/VesselRenderer' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/book-shelf' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/channeling-sdk' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/copy-clean' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/data/suggestion-banks' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/data/suggestions-easy' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/expansion' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/genealogy' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/i18n/sky-words' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/mirror/landing-bridge' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/mirror/tab-meta' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/mirror/workspaces' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/question-voice' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/resonance' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/resonance-walk' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/room-narrator' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/spatial/thread-bridge' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/text-flow' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/vessel/state' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2307 Cannot find module '@/lib/workspace-memory' or its corresponding type declarations.
+src/components/mirror/BranchCanopy.tsx TS2698 Spread types may only be created from object types.
+src/components/mirror/BranchCanopy.tsx TS2769 No overload matches this call.
+src/components/mirror/BranchCanopy.tsx TS2769 No overload matches this call.
+src/components/mirror/BranchCanopy.tsx TS2769 No overload matches this call.
+src/components/mirror/BranchCanopy.tsx TS2769 No overload matches this call.
+src/components/mirror/BranchCanopy.tsx TS2769 No overload matches this call.

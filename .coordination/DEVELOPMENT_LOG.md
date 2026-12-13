@@ -834,3 +834,13 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - Founder Control Center: crown in the settings tray (me.admin) → /api/admin/exchange GET/PUT (founder only). Multipliers, provider budget and MCP are saved but not yet used (Stage 2 ledger, Stage 5 MCP).
 - NOT done yet: rate limits are still in-memory per instance (rate-limit.ts) — Stage 1b.
 - Z.ai: please don't wrap these routes again with another allowance; the gates sit outside meterRoute.
+
+## 2026-12-13 — Claude — Backup hardening (branch agent/claude/backup-hardening)
+- db-backup.yml: pg_restore runs with --exit-on-error; any blocking error fails the drill (managed-host extension/role/publication notices are listed and allowed). An empty restore fails.
+- Drill now also compares index, constraint and table counts with production at dump time.
+- Alert job also checks freshness: no good backup artifact in 36 h keeps the "DB backup failing" issue open.
+- A connection failure prints the secret's SHAPE only (scheme name, line count, length bucket, first character class) plus the exact fix. Never the value.
+- Finding: Prisma Postgres shows 0 retained backups and a 12-hour PITR window. The GitHub job is the only multi-day recovery.
+
+- Updated tests/unit/model-allocation.test.mjs to Z.ai's deliberate interplanetary → flash (fd44207). Not a revert; CI was stopping before typecheck on every PR.
+- docs/tsc-baseline.txt had been empty since 8c6b801 (2026-12-11), so CI failed on every PR. Baseline now records the 71 existing errors from CI's own list: 46 in BranchCanopy.tsx (imports deleted modules; nothing imports it), 15 in light-codes library/playlists/save/audio[id] (LightCode* models were never in the schema; only /generate is used), 10 in scripts/collect-*. New errors fail again.

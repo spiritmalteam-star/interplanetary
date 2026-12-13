@@ -65,7 +65,21 @@ jobs:
             done
             shape=$(python3 -c 'import os,re;v=os.environ["DB"];print("postgresql-uri" if re.match(r"^postgresql://",v) else "PRISMA ACCELERATE/PROXY URL (prisma+postgres://) - pg_dump cannot use it; put the DIRECT Postgres URL (POSTGRES_URL in Vercel) in the secret" if re.match(r"^prisma(\+postgres)?://",v,re.I) else "libpq-keywords" if re.search(r"\bhost=",v) else "other (no postgres scheme)")')
             hasat=$(python3 -c 'import os;print("yes" if "@" in os.environ["DB"] else "no")')
-            echo "Cannot connect to the production database. Cause class: $cls | shape: $shape | has user@host part: $hasat"
+            # what the value LOOKS like, never what it IS: a known scheme name (or "none"), line count, length bucket, first char class
+            look=$(python3 - <<'PY'
+          import os, re
+          v = os.environ["DB"]
+          m = re.match(r"\s*([A-Za-z][A-Za-z0-9+.-]{0,20})://", v)
+          known = {"postgres", "postgresql", "prisma", "prisma+postgres", "mysql", "https", "http"}
+          scheme = (m.group(1).lower() if m and m.group(1).lower() in known else ("unknown" if m else "none"))
+          first = v[:1]
+          fc = "empty" if not first else "letter" if first.isalpha() else "digit" if first.isdigit() else "space" if first.isspace() else "quote" if first in "\"'" else "symbol"
+          n = len(v); bucket = "<20" if n < 20 else "20-60" if n < 60 else "60-200" if n < 200 else ">200"
+          print(f"scheme={scheme} lines={v.count(chr(10)) + 1} length={bucket} first={fc}")
+          PY
+          )
+            echo "Cannot connect to the production database. Cause class: $cls | shape: $shape | has user@host part: $hasat | $look"
+            echo "FIX: GitHub → Settings → Secrets and variables → Actions → PRODUCTION_DATABASE_URL = the DIRECT Postgres URL (starts postgres://, host db.prisma.io, port 5432). A dedicated Prisma connection named github-backup is best: it can be revoked alone."
             rm -f conn.err
             exit 1
           fi
@@ -76,12 +90,14 @@ jobs:
           docker pull -q postgres:$V >/dev/null
           Q="select table_name, (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', table_schema, table_name), false, true, '')))[1]::text from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by 1"
           counts() { docker run --rm -e DB -e Q postgres:$V sh -c 'psql "$DB" -At -F "	" -c "$Q"' 2>/dev/null; }
-          counts > counts_before.tsv
+          S="select 'schema:indexes', count(*)::text from pg_indexes where schemaname='public' union all select 'schema:constraints', count(*)::text from pg_constraint c join pg_namespace n on n.oid=c.connamespace where n.nspname='public' union all select 'schema:tables', count(*)::text from information_schema.tables where table_schema='public' and table_type='BASE TABLE'"
+          schema() { docker run --rm -e DB -e S postgres:$V sh -c 'psql "$DB" -At -F "	" -c "$S"' 2>/dev/null; }
+          { counts; schema; } > counts_before.tsv
           start=$(date +%s)
           docker run --rm -e DB -v "$PWD":/out postgres:$V sh -c 'pg_dump -Fc "$DB" -f /out/reflectme.dump' 2>/dev/null \
             || { echo "pg_dump failed (details suppressed)."; exit 1; }
           echo "dump_seconds=$(( $(date +%s) - start ))" >> backup_metrics.txt
-          counts > counts_after.tsv
+          { counts; schema; } > counts_after.tsv
           [ -s counts_before.tsv ] || { echo "No tables counted — refusing to publish an empty backup."; exit 1; }
           echo "tables=$(wc -l < counts_before.tsv)" >> backup_metrics.txt
 
@@ -132,11 +148,24 @@ jobs:
           for i in $(seq 1 30); do docker exec restore-drill pg_isready -U postgres >/dev/null 2>&1 && break; sleep 2; done
           docker exec restore-drill createdb -U postgres drill
           docker cp reflectme.dump restore-drill:/tmp/reflectme.dump
-          docker exec restore-drill pg_restore -U postgres -d drill --no-owner --no-privileges /tmp/reflectme.dump 2> restore.err || true
+          rc=0
+          docker exec restore-drill pg_restore -U postgres -d drill --no-owner --no-privileges --exit-on-error /tmp/reflectme.dump 2> restore.err || rc=$?
           restore_seconds=$(( $(date +%s) - start ))
-          echo "restore errors (count only): $(grep -c . restore.err || true)"
+          # only error lines decide; a managed host's extensions/roles/publications are not ours to restore and are listed, then allowed
+          errs=$(grep -iE '^pg_restore: error' restore.err | grep -viE 'extension|must be owner|role .* does not exist|publication|event trigger|schema "public" already exists' | wc -l || true)
+          echo "pg_restore exit: $rc · blocking errors: $errs · ignorable notices: $(grep -ciE 'extension|must be owner|role .* does not exist|publication|event trigger' restore.err || true)"
+          if [ "$rc" -ne 0 ] && [ "$errs" -gt 0 ]; then echo "RESTORE FAILED — refusing to report success."; exit 1; fi
+          if [ "$rc" -ne 0 ]; then
+            # --exit-on-error stopped at an ignorable line: finish the restore without it, then judge only by the comparison below
+            docker exec restore-drill dropdb -U postgres drill && docker exec restore-drill createdb -U postgres drill
+            docker exec restore-drill pg_restore -U postgres -d drill --no-owner --no-privileges /tmp/reflectme.dump 2> restore2.err || true
+            errs=$(grep -iE '^pg_restore: error' restore2.err | grep -viE 'extension|must be owner|role .* does not exist|publication|event trigger|schema "public" already exists' | wc -l || true)
+            [ "$errs" -eq 0 ] || { echo "RESTORE FAILED ($errs blocking errors) — refusing to report success."; exit 1; }
+          fi
           Q="select table_name, (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', table_schema, table_name), false, true, '')))[1]::text from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by 1"
-          docker exec restore-drill psql -U postgres -d drill -At -F "	" -c "$Q" > counts_restored.tsv
+          S="select 'schema:indexes', count(*)::text from pg_indexes where schemaname='public' union all select 'schema:constraints', count(*)::text from pg_constraint c join pg_namespace n on n.oid=c.connamespace where n.nspname='public' union all select 'schema:tables', count(*)::text from information_schema.tables where table_schema='public' and table_type='BASE TABLE'"
+          { docker exec restore-drill psql -U postgres -d drill -At -F "	" -c "$Q"; docker exec restore-drill psql -U postgres -d drill -At -F "	" -c "$S"; } > counts_restored.tsv
+          [ "$(wc -l < counts_restored.tsv)" -gt 3 ] || { echo "Restored database is empty — refusing to report success."; exit 1; }
           awk -F'\t' '
             FNR==NR && FILENAME=="counts_before.tsv" { lo[$1]=$2; next }
             FILENAME=="counts_after.tsv" { hi[$1]=$2; next }
@@ -146,7 +175,8 @@ jobs:
           ' counts_before.tsv counts_after.tsv counts_restored.tsv
           { echo "### Restore drill (isolated container, production untouched)";
             echo "- restore wall time: ${restore_seconds}s (RTO evidence for this data size)";
-            echo "- completeness: every table present, row counts inside the before/after dump window"; } >> "$GITHUB_STEP_SUMMARY"
+            echo "- completeness: every table present, row counts inside the before/after dump window"
+            echo "- schema: $(grep '^schema:' counts_restored.tsv | tr '\t\n' '= ' )(equal to production at dump time)"; } >> "$GITHUB_STEP_SUMMARY"
           docker rm -f restore-drill >/dev/null
 
   alert:
@@ -156,6 +186,7 @@ jobs:
     permissions:
       issues: write
       contents: read
+      actions: read
     steps:
       - name: Open or update the failure issue (or close it on success)
         env:
@@ -167,10 +198,14 @@ jobs:
           set -eu
           T="DB backup failing"
           n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$T\" in:title" --json number --jq '.[0].number // empty')
-          if [ "$RESULT_BACKUP" = success ] && [ "$RESULT_VERIFY" = success ]; then
+          # freshness: the newest backup artifact must be under 36 hours old, whatever this run did
+          newest=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '[.artifacts[]|select(.name|startswith("reflectme-db-backup-"))|select(.expired|not)|.created_at]|max // ""')
+          age_ok=no; if [ -n "$newest" ]; then [ $(( $(date +%s) - $(date -d "$newest" +%s) )) -lt 129600 ] && age_ok=yes; fi
+          echo "newest backup: ${newest:-none} · fresh: $age_ok"
+          if [ "$RESULT_BACKUP" = success ] && [ "$RESULT_VERIFY" = success ] && [ "$age_ok" = yes ]; then
             [ -n "$n" ] && gh issue close "$n" -R "$GITHUB_REPOSITORY" -c "Recovered: backup and restore drill passed. $RUN_URL"
             exit 0
           fi
-          body="Backup: $RESULT_BACKUP · Restore drill: $RESULT_VERIFY · $RUN_URL"
+          body="Backup: $RESULT_BACKUP · Restore drill: $RESULT_VERIFY · newest good backup: ${newest:-none} · $RUN_URL"
           if [ -n "$n" ]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" -b "$body"
           else gh issue create -R "$GITHUB_REPOSITORY" -t "$T" -b "$body"; fi
