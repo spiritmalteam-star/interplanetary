@@ -4019,4 +4019,5 @@ export const ru: TranslationDict = {
   "My songs": "Мои песни",
   "The language is chosen in the app's settings, beside the Orb.": "Язык выбирается в настройках приложения, рядом со Сферой.",
   "House": "Дома",
+  "On hold · speak to continue": "На паузе · говорите, чтобы продолжить",
 };

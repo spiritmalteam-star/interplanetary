@@ -3668,4 +3668,5 @@ export const nl: TranslationDict = {
   "My songs": "Mijn nummers",
   "The language is chosen in the app's settings, beside the Orb.": "De taal kies je in de app-instellingen, naast de Orb.",
   "House": "Huis",
+  "On hold · speak to continue": "In de wacht · spreek om verder te gaan",
 };

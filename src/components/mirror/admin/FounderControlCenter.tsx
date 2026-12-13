@@ -53,11 +53,30 @@ function Count({ value, onChange, label, hint, testId, max }: { value: number; o
 }
 
 /* THE HOUSE'S TEN SONGS (founder, 2026-12-13): made once, from here; they become the hall's own music for every visitor */
-type House = { started: boolean; total: number; ready: number; making: number; failed: number; tracks: { id: string; title: string }[] };
+type House = { started: boolean; total: number; ready: number; making: number; failed: number; tracks: { id: string; title: string; on: boolean; url?: string }[] };
+const SONG_MOODS: { mode: string; label: string }[] = [
+  { mode: "calming-frequencies", label: "Calm" },
+  { mode: "restorative", label: "Healing" },
+  { mode: "light-transmission", label: "Starlight" },
+  { mode: "freestyle", label: "Free" },
+  { mode: "other-stars", label: "Other stars" },
+  { mode: "reprogramming", label: "New pattern" },
+  { mode: "mirror-transmission", label: "Mirror" },
+  { mode: "soundtrack", label: "Soundtrack" },
+];
+
+/* THE HALL'S MUSIC (founder, 2026-12-13): the founder writes songs here, hears them, and publishes them into the player under
+   Settings → Music in the hall → House. Never charged. Taking a song out only hides it. */
 function HouseSongs() {
   const [house, setHouse] = useState<House | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
+  const [words, setWords] = useState("");
+  const [mode, setMode] = useState("calming-frequencies");
+  const [count, setCount] = useState(1);
+  const [withWords, setWithWords] = useState(false);
+  const [lyrics, setLyrics] = useState("");
+  const [playing, setPlaying] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
     const look = async () => {
@@ -79,52 +98,95 @@ function HouseSongs() {
       window.clearInterval(id);
     };
   }, []);
-  const make = async (again: boolean) => {
+  const send = async (body: object, fail: string) => {
     setBusy(true);
     setNote("");
     try {
-      const r = await fetch("/api/admin/house-songs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ again }) });
+      const r = await fetch("/api/admin/house-songs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const d = (await r.json().catch(() => ({}))) as House & { error?: string };
       if (r.ok) setHouse(d);
-      else setNote(d.error ?? "The songs could not be started.");
+      else setNote(d.error ?? fail);
+      return r.ok;
     } finally {
       setBusy(false);
+    }
+  };
+  const create = async () => {
+    const ok = await send({ action: "create", words, mode, count, instrumental: !withWords, lyrics: withWords ? lyrics : undefined }, "The song could not be started.");
+    if (ok) {
+      setWords("");
+      setLyrics("");
+      setNote(count > 1 ? "Your songs are being made. They wait here as drafts until you publish them." : "Your song is being made. It waits here as a draft until you publish it.");
     }
   };
   return (
     <>
       <h3>
-        <Music2 className="fc-ico" aria-hidden="true" /> The hall's own songs
+        <Music2 className="fc-ico" aria-hidden="true" /> The hall's music
       </h3>
+      <p className="fc-fine">Songs here play for everyone under Settings → Music in the hall → House. Never charged. Each is named for its vibe.</p>
+
+      <div className="fc-studio" data-testid="fc-studio">
+        <label className="fc-fine" htmlFor="fc-song-words">Make a song</label>
+        <textarea id="fc-song-words" className="fc-input" rows={3} maxLength={600} placeholder="What should it feel like? e.g. warm piano at sunrise, slow and hopeful" value={words} onChange={(e) => setWords(e.target.value)} />
+        <div className="fc-studio__row">
+          <select className="fc-input" value={mode} onChange={(e) => setMode(e.target.value)} aria-label="Mood">
+            {SONG_MOODS.map((m) => (
+              <option key={m.mode} value={m.mode}>{m.label}</option>
+            ))}
+          </select>
+          <select className="fc-input" value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label="How many">
+            {[1, 2, 3, 4].map((n) => (
+              <option key={n} value={n}>{n === 1 ? "1 song" : `${n} songs`}</option>
+            ))}
+          </select>
+          <label className="fc-fine fc-studio__check">
+            <input type="checkbox" checked={withWords} onChange={(e) => setWithWords(e.target.checked)} /> With singing
+          </label>
+        </div>
+        {withWords && <textarea className="fc-input" rows={5} maxLength={3000} placeholder="The words to sing" value={lyrics} onChange={(e) => setLyrics(e.target.value)} aria-label="Words to sing" />}
+        <button type="button" className="fc-save" disabled={busy || words.trim().length < 3 || (withWords && !lyrics.trim())} onClick={() => void create()} data-testid="fc-song-create">
+          {busy ? "Starting…" : "Create"}
+        </button>
+      </div>
+
       {!house ? (
         <p className="fc-fine">Reading…</p>
-      ) : !house.started ? (
-        <>
-          <p className="fc-fine">Ten real songs for the hall's music (Settings → Music in the hall → House), made once and never charged to anyone. Each is named for its vibe.</p>
-          <button type="button" className="fc-save" disabled={busy} onClick={() => void make(false)} data-testid="fc-house-make">
-            {busy ? "Starting…" : "Make the 10 songs"}
-          </button>
-        </>
       ) : (
         <>
-          <p className="fc-fine" data-testid="fc-house-progress">
-            {house.ready} of {house.total} ready{house.making ? ` · ${house.making} being made` : ""}{house.failed ? ` · ${house.failed} failed` : ""}. Keep this open; each look moves them along.
-          </p>
+          {house.total > 0 && (
+            <p className="fc-fine" data-testid="fc-house-progress">
+              {house.ready} of {house.total} ready{house.making ? ` · ${house.making} being made` : ""}{house.failed ? ` · ${house.failed} failed` : ""}. Keep this open; each look moves them along.
+            </p>
+          )}
           {house.tracks.length > 0 && (
-            <ol className="fc-songs">
+            <ul className="fc-songs fc-songs--studio">
               {house.tracks.map((x) => (
-                <li key={x.id}>{x.title}</li>
+                <li key={x.id} data-on={x.on ? "true" : "false"}>
+                  {x.url && (
+                    <button type="button" className="fc-mini" onClick={() => setPlaying(playing === x.id ? null : x.id)} aria-pressed={playing === x.id}>
+                      {playing === x.id ? "Stop" : "Play"}
+                    </button>
+                  )}
+                  <span className="fc-songs__title">{x.title}</span>
+                  <button type="button" className="fc-mini" disabled={busy} onClick={() => void send({ action: "publish", id: x.id, on: !x.on }, "That could not be changed.")} data-testid="fc-song-publish">
+                    {x.on ? "In the player · take out" : "Draft · publish"}
+                  </button>
+                </li>
               ))}
-            </ol>
+            </ul>
+          )}
+          {playing && house.tracks.find((x) => x.id === playing)?.url && (
+            <audio key={playing} src={house.tracks.find((x) => x.id === playing)!.url} autoPlay controls onEnded={() => setPlaying(null)} className="fc-audio" />
           )}
           {!house.making && (
-            <button type="button" className="fc-save" disabled={busy} onClick={() => void make(true)}>
-              {busy ? "Starting…" : "Make 10 more"}
+            <button type="button" className="fc-save fc-save--quiet" disabled={busy} onClick={() => void send({ again: house.started }, "The songs could not be started.")} data-testid="fc-house-make">
+              {busy ? "Starting…" : house.started ? "Make 10 more house songs" : "Make the 10 house songs"}
             </button>
           )}
         </>
       )}
-      {note && <p className="fc-err">{note}</p>}
+      {note && <p className={note.startsWith("Your song") ? "fc-fine" : "fc-err"}>{note}</p>}
     </>
   );
 }

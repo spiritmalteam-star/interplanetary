@@ -27,6 +27,7 @@ import { OrbCables } from "./orb/OrbCables";
 import { TurnActions } from "./orb/TurnActions";
 import { OrbBranches } from "./orb/OrbBranches";
 import { BookMenu } from "./orb/BookMenu";
+import { ChromeContext } from "@/components/mirror/landing/CrystalChrome";
 import { BookLamp } from "./orb/BookLamp";
 import { HallHistory, HallHistoryButton } from "./orb/HallHistory";
 import { getShelf, saveShelf } from "@/lib/orb/hall-shelf";
@@ -81,9 +82,13 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (!el) return;
     const apply = () => {
       const L = hallLayout(el.clientWidth, el.clientHeight);
+      /* THE ORB RISES A LITTLE ON PHONES (founder, 2026-12-13): room for the taller chat below, never under the top buttons */
+      const stacked = hallMode(el.clientWidth, el.clientHeight) === "stack";
+      const lift = stacked ? Math.round(el.clientHeight * 0.045) : 0;
+      const orbY = Math.max(Math.round(L.orbD / 2) + 96, L.orbY - lift);
       setHallVars({
         "--orb-x": `${L.orbX}px`,
-        "--orb-y": `${L.orbY}px`,
+        "--orb-y": `${orbY}px`,
         "--orb-d": `${L.orbD}px`,
         "--plat-top": `${L.platTop}px`,
         "--plat-bottom": `${L.platBottom}px`,
@@ -370,7 +375,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     speaking: t("The Mirror is speaking"),
     error: t("Voice line unavailable · the stone is open"),
   };
-  const liveLabel = live.status === "connecting" ? LABEL.requesting : live.mode === "speaking" ? LABEL.speaking : live.mode === "listening" ? LABEL["speaking-user"] : LABEL.listening;
+  const liveLabel = live.status === "connecting" ? LABEL.requesting : live.held ? t("On hold · speak to continue") : live.mode === "speaking" ? LABEL.speaking : live.mode === "listening" ? LABEL["speaking-user"] : LABEL.listening;
   const status = liveOn || live.status === "connecting" ? liveLabel : loading ? LABEL.reflecting : LABEL[voice.line];
 
   /* THE TRANSCRIPT — typed and spoken turns in one thread, in the order they happened */
@@ -472,14 +477,23 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   useEffect(() => {
     setBranchFor(null);
   }, [scope]);
+  /* THE CONVERSATION FOLLOWS THE BRANCHES (founder, 2026-12-13): a question picked from a branch is asked, and its answer opens
+     the next branches by itself — the learning tree keeps growing, one step at a time, until the visitor closes it */
   const askFromBranch = useCallback(
     (q: string) => {
       setBranchFor(null);
+      const here = scopeRef.current;
+      treeFor.current = here;
+      treeSince.current = Date.now() - 1000;
+      treeNext.current = here !== "book" && here !== "aether";
       askFromCable(q);
     },
     [askFromCable]
   );
-  const closeBranches = useCallback(() => setBranchFor(null), []);
+  const closeBranches = useCallback(() => {
+    treeNext.current = false;
+    setBranchFor(null);
+  }, []);
 
   /* THE MIRROR ACTS (founder, 2026-12-13): src/lib/orb/mirror-actions.ts reads the request; here the hall carries it out.
      A song → the Aether composes it · a book → the Book Mirror begins it · a tree → the answer grows its branches by itself ·
@@ -607,6 +621,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     useOrbCables.getState().clear();
     newConversation();
   }, [lang, newConversation]);
+  /* only "this is the hall": the chat keeps its own history button, so the tray does not repeat it */
+  const chromeValue = useMemo(() => ({ surface: "interplanetary" }), []);
   const pickConversation = useCallback(
     async (id: string) => {
       const item = await getShelf<{ role: "you" | "mirror"; text: string; at: number }[]>("chats", id);
@@ -787,7 +803,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           {/* the names stay for screen readers; the hall shows only the mark (founder) */}
           <h1 className="sr-only">{mini ? t(mini.name) : t("The Living Mirror")}</h1>
         </div>
-        <div className="cw-config"><div className="cw-hands">{controls}</div></div>
+        {/* THE TRAY KNOWS IT IS IN THE HALL (founder, 2026-12-13): without this, language, music, the darker hall and the cables
+            all hid — the provider that named the surface had been lost */}
+        <ChromeContext.Provider value={chromeValue}>
+          <div className="cw-config"><div className="cw-hands">{controls}</div></div>
+        </ChromeContext.Provider>
       </header>
 
       <main className="mq-body">
@@ -797,8 +817,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               <LivingMirrorSphere read={readSphere} className="rc-sphere" dark={dark} />
             </div>
           </OrbScopes>
-          {/* the line's state is a light now (founder): red while the microphone is off, green while the line is open; the words stay for screen readers */}
-          <p className="mq-state" role="status" data-testid="rc-voice-state" data-line={liveOn ? "live" : voice.line} data-on={awake ? "true" : busy ? "pending" : "false"} data-err={(live.error && !voice.open) || voice.error ? "true" : undefined} title={status}>
+          {/* the line's state is a light in the middle of the orb (founder, 2026-12-13): green listening, red asleep, orange on hold —
+              quiet after the Mirror spoke, nothing is spent until the visitor speaks again; the words stay for screen readers */}
+          <p className="mq-state" role="status" data-testid="rc-voice-state" data-line={liveOn ? "live" : voice.line} data-on={live.held ? "hold" : awake ? "true" : busy ? "pending" : "false"} data-err={(live.error && !voice.open) || voice.error ? "true" : undefined} title={status}>
             <span className="mq-dot" aria-hidden="true" />
             <span className="sr-only">{status}</span>
           </p>

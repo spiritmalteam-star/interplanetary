@@ -1494,4 +1494,5 @@ export const zh: TranslationDict = {
   "My songs": "我的歌曲",
   "The language is chosen in the app's settings, beside the Orb.": "语言在应用设置中选择，就在光球旁边。",
   "House": "本馆音乐",
+  "On hold · speak to continue": "等待中 · 开口即可继续",
 };

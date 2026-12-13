@@ -10912,3 +10912,22 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 @media (prefers-reduced-motion: reduce) { .rc-hall .mq-sphere { transition: none; } }
 .fc h3 .fc-ico { width: 14px; height: 14px; vertical-align: -2px; margin-inline-end: 4px; }
 .fc-songs { margin: 8px 0 10px; padding-inline-start: 20px; font-size: 13.5px; line-height: 1.6; }
+
+/* THE ORB'S LIGHT SITS IN ITS MIDDLE (founder, 2026-12-13): green listening, red asleep, orange on hold */
+.rc-hall .mq-state { top: var(--orb-y, 50%); left: var(--orb-x, 50%); transform: translate(-50%, -50%); z-index: 4; pointer-events: none; }
+.rc-hall .mq-state[data-on="hold"] .mq-dot { background: #fb923c; box-shadow: 0 0 6px 1px rgb(251 146 60 / .95), 0 0 16px rgb(251 146 60 / .65); animation: hall-led 2.4s ease-in-out infinite; }
+.rc-hall[data-zoom] .mq-state { visibility: hidden; }
+
+/* the founder's music studio */
+.fc-studio { display: grid; gap: 8px; margin: 6px 0 14px; }
+.fc-studio__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fc-studio__check { display: inline-flex; align-items: center; gap: 6px; }
+.fc-input { font: inherit; font-size: 14px; color: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid rgb(255 255 255 / .28); background: rgb(255 255 255 / .08); }
+.fc-songs--studio { list-style: none; padding: 0; }
+.fc-songs--studio li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.fc-songs--studio li[data-on="false"] .fc-songs__title { opacity: .65; font-style: italic; }
+.fc-songs__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-mini { flex: none; font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; cursor: pointer; color: inherit; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .3); }
+.fc-mini:disabled { opacity: .5; cursor: default; }
+.fc-audio { width: 100%; margin: 4px 0 10px; }
+.fc-save--quiet { background: rgb(255 255 255 / .12); color: inherit; border: 1px solid rgb(255 255 255 / .3); }

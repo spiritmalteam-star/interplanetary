@@ -6370,4 +6370,5 @@ export const de: TranslationDict = {
   "My songs": "Meine Songs",
   "The language is chosen in the app's settings, beside the Orb.": "Die Sprache wählst du in den App-Einstellungen, neben dem Orb.",
   "House": "Haus",
+  "On hold · speak to continue": "Pausiert · sprich, um weiterzumachen",
 };
