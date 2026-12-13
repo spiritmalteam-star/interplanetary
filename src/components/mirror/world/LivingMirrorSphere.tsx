@@ -160,10 +160,12 @@ export function LivingMirrorSphere({ read, className, dark = false }: { read: ()
     let darkNow = darkRef.current;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
     let raf = 0, alive = true, visible = true;
     let w = 0, h = 0;
     const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, perfLite() ? 1 : 1.5);
+      /* phones draw at a gentler resolution even in Full: the shader runs per pixel, and heat follows pixels (founder, 2026-12-13) */
+      const dpr = Math.min(window.devicePixelRatio || 1, perfLite() ? 1 : coarse ? 1.25 : 1.5);
       const r = canvas.getBoundingClientRect();
       w = Math.max(2, Math.round(r.width * dpr));
       h = Math.max(2, Math.round(r.height * dpr));
@@ -194,16 +196,22 @@ export function LivingMirrorSphere({ read, className, dark = false }: { read: ()
 
     const s = { low: 0, mid: 0, high: 0, listen: 0, speak: 0 };
     const t0 = performance.now();
-    /* light visuals: thirty frames a second */
-    const gap = perfLite() ? 1000 / 30 : 0;
+    /* THE ORB RESTS WHEN NOTHING MOVES (founder, 2026-12-13 — phones were heating): while it speaks, listens, turns or follows a
+       finger it draws smoothly (light visuals 30 fps, phones 40, desktops full speed); at rest it breathes at 15 frames a second */
+    const activeGap = perfLite() ? 1000 / 30 : coarse ? 1000 / 40 : 0;
+    const restGap = 1000 / 15;
     let last = 0;
     const tick = (now: number) => {
       if (!alive) return;
       raf = requestAnimationFrame(tick);
       if (!visible || document.hidden) return;
+      const a = readRef.current();
+      const moving =
+        a.low + a.mid + a.high > 0.02 || s.low + s.mid + s.high > 0.02 || s.listen > 0.02 || s.speak > 0.02 || a.mode !== "idle" ||
+        spin.v !== spin.to || Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) > 0.004;
+      const gap = moving ? activeGap : restGap;
       if (gap && now - last < gap) return;
       last = now;
-      const a = readRef.current();
       const k = (cur: number, tgt: number) => cur + (tgt - cur) * (tgt > cur ? 0.35 : 0.08);
       const amp = reduce ? 0.25 : 1;
       s.low = k(s.low, a.low * amp); s.mid = k(s.mid, a.mid * amp); s.high = k(s.high, a.high * amp);

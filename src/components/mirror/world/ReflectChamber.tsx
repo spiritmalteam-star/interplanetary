@@ -27,6 +27,7 @@ import { OrbCables } from "./orb/OrbCables";
 import { TurnActions } from "./orb/TurnActions";
 import { OrbBranches } from "./orb/OrbBranches";
 import { BookMenu } from "./orb/BookMenu";
+import { BookLamp } from "./orb/BookLamp";
 import { HallHistory, HallHistoryButton } from "./orb/HallHistory";
 import { getShelf, saveShelf } from "@/lib/orb/hall-shelf";
 import { ScopeTuner } from "./orb/ScopeTuner";
@@ -435,6 +436,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   /* THE CHAT'S TWO HANDS (founder, 2026-12-13): zoom opens the conversation over the hall in this scope's own form (the Book becomes a
      page); branches opens the board of ways forward from the last topic here (not for the Book or music) */
   const [zoom, setZoom] = useState(false);
+  /* the Book, read like a book: while scrolling down every button rests out of sight */
+  const [reading, setReading] = useState(false);
   /* the branches open inside the reply they grow from (founder): one reply at a time; a chosen question goes straight to the Mirror */
   const [branchFor, setBranchFor] = useState<string | null>(null);
   const branchable = scope !== "book" && scope !== "aether";
@@ -597,6 +600,31 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     return () => window.removeEventListener("rm-open-chat", onOpen);
   }, [pickConversation]);
 
+  /* A BOOK FROM THE LIBRARY opens straight into the Book's own pages, full screen (founder, 2026-12-13):
+     a book written in the Book Mirror returns as itself; a kept volume returns page by page */
+  useEffect(() => {
+    const onBook = (e: Event) => {
+      const d = (e as CustomEvent<{ id: string } | { title: string; pages: string[] }>).detail;
+      if (!d) return;
+      if ("id" in d) {
+        void pickConversation(d.id).then(() => setZoom(true));
+        return;
+      }
+      const now = Date.now();
+      useMiniMirrors.setState((st) => ({
+        threads: {
+          ...st.threads,
+          book: [{ id: `vol-${now}`, role: "you" as const, text: d.title, at: now }, ...d.pages.map((text, i) => ({ id: `vol-${now}-${i}`, role: "mirror" as const, text, at: now + 1 + i }))],
+        },
+      }));
+      chatIds.current.book = null;
+      setScope("book");
+      setZoom(true);
+    };
+    window.addEventListener("rm-open-book", onBook);
+    return () => window.removeEventListener("rm-open-book", onBook);
+  }, [pickConversation]);
+
   /* the walk deepens with each finished exchange — only its lengths are counted, on this device */
   const counted = useRef<string | null>(null);
   const countedScope = useRef<MiniMirrorKey | null | undefined>(undefined);
@@ -676,6 +704,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       data-awake={awake ? "true" : "false"}
       data-scope={scope ?? undefined}
       data-zoom={zoom || undefined}
+      data-reading={reading && zoom && scope === "book" ? "true" : undefined}
       data-tone={dark ? "dark" : "light"}
       style={{ ...hallVars, ...(mini ? { "--mm-a": mini.accent, "--mm-g": mini.glow, "--mm-hue": `${mini.hueTurn}deg` } : {}) } as CSSProperties}
     >
@@ -764,6 +793,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
             </button>
           </div>
           <div className="mq-thread-wrap">
+            <BookLamp active={zoom && scope === "book"} scroller={scrollRef} onReading={setReading} />
             <div ref={scrollRef} className="mq-thread nice-scroll" data-testid="rc-answer" role="log" aria-live="polite">
               {items.length === 0 && mini ? (
                 <div className="mq-empty" data-testid="mm-welcome">

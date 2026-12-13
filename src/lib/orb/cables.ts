@@ -136,18 +136,82 @@ export interface BranchTree {
   branches: Branch[];
 }
 
-export function branchesFrom(obj: Record<string, unknown> | null): BranchTree | null {
+/* A MODEL'S JSON, READ KINDLY (founder, 2026-12-13): the branches failed whenever the answer came wrapped in a list, with a
+   trailing comma, curly quotes, a code fence or a sentence around it. This finds the first well-formed object (or list) in the
+   text, repairing only those harmless slips; it never invents content. */
+export function looseJson(raw: string): unknown {
+  const text = raw.replace(/```(?:json)?/gi, "").replace(/[\u201c\u201d]/g, '"').trim();
+  const tryParse = (t: string): unknown => {
+    try {
+      return JSON.parse(t);
+    } catch {
+      try {
+        return JSON.parse(t.replace(/,\s*([}\]])/g, "$1"));
+      } catch {
+        return undefined;
+      }
+    }
+  };
+  const whole = tryParse(text);
+  if (whole !== undefined) return whole;
+  /* the first balanced { … } or [ … ], strings respected */
+  for (let start = 0; start < text.length; start++) {
+    const open = text[start];
+    if (open !== "{" && open !== "[") continue;
+    const close = open === "{" ? "}" : "]";
+    let depth = 0;
+    let inStr = false;
+    for (let i = start; i < text.length; i++) {
+      const c = text[i];
+      if (inStr) {
+        if (c === "\\") i++;
+        else if (c === '"') inStr = false;
+        continue;
+      }
+      if (c === '"') inStr = true;
+      else if (c === open) depth++;
+      else if (c === close && --depth === 0) {
+        const v = tryParse(text.slice(start, i + 1));
+        if (v !== undefined) return v;
+        break;
+      }
+    }
+  }
+  return undefined;
+}
+
+/** the first object inside whatever the model returned (an object, or a list holding one) */
+export function looseObject(raw: string): Record<string, unknown> | null {
+  const v = looseJson(raw);
+  if (Array.isArray(v)) {
+    const o = v.find((x) => x && typeof x === "object" && !Array.isArray(x));
+    /* a bare list of branches is a tree without its topic line */
+    if (o && ("title" in (o as object) || "steps" in (o as object))) return { branches: v };
+    return (o as Record<string, unknown>) ?? null;
+  }
+  return v && typeof v === "object" ? (v as Record<string, unknown>) : null;
+}
+
+const textOf = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+
+export function branchesFrom(obj: Record<string, unknown> | null, fallbackTopic = ""): BranchTree | null {
   if (!obj) return null;
-  const topic = typeof obj.topic === "string" && obj.topic.trim() ? obj.topic.trim().slice(0, 80) : null;
-  const raw = Array.isArray(obj.branches) ? obj.branches : [];
+  const raw = Array.isArray(obj.branches) ? obj.branches : Array.isArray(obj.paths) ? obj.paths : Array.isArray(obj.directions) ? obj.directions : [];
   const branches: Branch[] = [];
   for (const b of raw.slice(0, 4)) {
     if (!b || typeof b !== "object") continue;
     const r = b as Record<string, unknown>;
-    const title = typeof r.title === "string" && r.title.trim() ? r.title.trim().slice(0, 60) : null;
-    const steps = Array.isArray(r.steps) ? r.steps.filter((x): x is string => typeof x === "string" && !!x.trim()).map((x) => x.trim().slice(0, 140)).slice(0, 3) : [];
+    const title = textOf(r.title, 60) ?? textOf(r.name, 60) ?? textOf(r.label, 60);
+    const list = Array.isArray(r.steps) ? r.steps : Array.isArray(r.questions) ? r.questions : [];
+    const steps = list
+      .map((x) => (typeof x === "string" ? x : x && typeof x === "object" ? ((x as Record<string, unknown>).question ?? (x as Record<string, unknown>).text) : null))
+      .filter((x): x is string => typeof x === "string" && !!x.trim())
+      .map((x) => x.trim().slice(0, 140))
+      .slice(0, 3);
     if (title && steps.length) branches.push({ title, steps });
   }
+  /* a missing topic line never loses a good tree: the visitor's own subject stands in */
+  const topic = textOf(obj.topic, 80) ?? textOf(obj.subject, 80) ?? (fallbackTopic.trim() ? fallbackTopic.trim().split(/\s+/).slice(0, 6).join(" ").slice(0, 80) : null);
   return topic && branches.length ? { topic, branches } : null;
 }
 

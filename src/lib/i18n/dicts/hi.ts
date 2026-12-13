@@ -816,4 +816,6 @@ export const hi: TranslationDict = {
   "Bright and light": "उजली और हल्की",
   "Clear and precise": "स्पष्ट और सटीक",
   "Gentle · the reader of the books": "कोमल · किताबों की पाठिका",
+  "Page light": "पृष्ठ की रोशनी",
+  "Open {name}": "{name} खोलें",
 };

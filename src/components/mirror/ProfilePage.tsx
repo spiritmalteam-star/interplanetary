@@ -91,6 +91,7 @@ interface LibraryEntry {
   sector: string;
   title: string;
   excerpt: string;
+  content?: unknown;
   createdAt: string;
 }
 
@@ -431,10 +432,32 @@ async function readLibrary(): Promise<LibData> {
 const unfinished = (j: ProcessJob) => !["done", "completed", "cancelled"].includes(j.status);
 const kindOfJob = (j: ProcessJob): LibKind => (/book|dream/i.test(j.kind) ? "books" : /music|song/i.test(j.kind) ? "songs" : "saved");
 
+/* a book written in the Book Mirror is kept as that Mirror's conversation: it belongs with the Books, not the Conversations */
+const isBookChat = (c: ShelfSummary) => c.scope === "book";
+
+/** a kept volume's pages as the Book's own pages (chapter line, then its paragraphs) */
+function volumePages(content: unknown): string[] {
+  const pages = content && typeof content === "object" && Array.isArray((content as { pages?: unknown }).pages) ? ((content as { pages: unknown[] }).pages) : [];
+  return pages
+    .map((p) => {
+      if (!p || typeof p !== "object") return "";
+      const r = p as { chapter?: unknown; paragraphs?: unknown; text?: unknown };
+      const paras = Array.isArray(r.paragraphs) ? r.paragraphs.filter((x): x is string => typeof x === "string") : typeof r.text === "string" ? [r.text] : [];
+      return [typeof r.chapter === "string" ? r.chapter : "", ...paras].filter(Boolean).join("\n\n");
+    })
+    .filter((x) => x.trim());
+}
+
+/** open a book straight into the Book's own pages, full screen */
+function openBook(detail: { id: string } | { title: string; pages: string[] }) {
+  useMirror.getState().closeProfilePage();
+  window.dispatchEvent(new CustomEvent("rm-open-book", { detail }));
+}
+
 function countsOf(d: LibData): Record<LibKind, number> {
-  const books = d.entries.filter((e) => BOOK_SECTORS.has(e.sector)).length;
+  const books = d.entries.filter((e) => BOOK_SECTORS.has(e.sector)).length + d.chats.filter(isBookChat).length;
   const songs = d.music.reduce((n, j) => n + j.tracks.filter((x) => x.status === "ready").length, 0);
-  const c = { chats: d.chats.length, songs, books, trees: d.trees.length, saved: d.entries.length - books };
+  const c = { chats: d.chats.filter((x) => !isBookChat(x)).length, songs, books, trees: d.trees.length, saved: d.entries.filter((e) => !BOOK_SECTORS.has(e.sector)).length };
   return { all: c.chats + c.songs + c.books + c.trees + c.saved, ...c };
 }
 
@@ -533,7 +556,7 @@ function Library({ kind, onKind }: { kind: LibKind; onKind: (k: LibKind) => void
 
       {show("chats") && (counts.chats > 0 || kind === "chats") && (
         <LibSection title={t("Conversations")} icon={MessageCircle} empty={counts.chats === 0 ? t("Your conversations with the Mirror are kept here.") : null}>
-          {data.chats.map((c) => (
+          {data.chats.filter((c) => !isBookChat(c)).map((c) => (
             <ShelfRow
               key={c.id}
               kind="chats"
@@ -577,9 +600,13 @@ function Library({ kind, onKind }: { kind: LibKind; onKind: (k: LibKind) => void
       {show("books") && (counts.books > 0 || kind === "books" || making.some((j) => kindOfJob(j) === "books")) && (
         <LibSection title={t("Books")} icon={BookOpen} empty={counts.books === 0 && !making.some((j) => kindOfJob(j) === "books") ? t("Books you write with the Mirror are kept here.") : null}>
           <Making jobs={making.filter((j) => kindOfJob(j) === "books")} />
-          {books.map((e) => (
-            <EntryRow key={e.id} entry={e} onOpen={openWholeLibrary} />
+          {data.chats.filter(isBookChat).map((c) => (
+            <BookRow key={c.id} title={c.title || t("Untitled")} sub={when(c.updatedAt)} onOpen={() => openBook({ id: c.id })} />
           ))}
+          {books.map((e) => {
+            const pages = volumePages(e.content);
+            return <BookRow key={e.id} title={e.title} sub={`${t("Book")} · ${when(e.createdAt)}`} onOpen={() => (pages.length ? openBook({ title: e.title, pages }) : openWholeLibrary())} />;
+          })}
         </LibSection>
       )}
 
@@ -612,6 +639,19 @@ function LibSection({ title, icon: Icon, empty, children }: { title: string; ico
       </h2>
       {empty ? <p className="ph-muted">{empty}</p> : <ul className="ph-list">{children}</ul>}
     </section>
+  );
+}
+
+function BookRow({ title, sub, onOpen }: { title: string; sub: string; onOpen: () => void }) {
+  const t = useT();
+  return (
+    <li className="ph-row">
+      <BookOpen className="h-4 w-4 ph-row__ico" aria-hidden="true" />
+      <button type="button" className="ph-row__main ph-row__btn" onClick={onOpen} aria-label={t("Open {name}", { name: title })}>
+        <span className="ph-row__title">{title}</span>
+        <span className="ph-row__sub">{sub}</span>
+      </button>
+    </li>
   );
 }
 

@@ -6364,4 +6364,5 @@ export const de: TranslationDict = {
   "Bright and light": "Hell und leicht",
   "Clear and precise": "Klar und präzise",
   "Gentle · the reader of the books": "Sanft · die Vorleserin der Bücher",
+  "Page light": "Seitenlicht",
 };

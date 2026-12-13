@@ -1487,4 +1487,6 @@ export const zh: TranslationDict = {
   "Bright and light": "明亮轻快",
   "Clear and precise": "清晰精准",
   "Gentle · the reader of the books": "温柔 · 书籍朗读者",
+  "Page light": "页面亮度",
+  "Open {name}": "打开 {name}",
 };
