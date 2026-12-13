@@ -10334,3 +10334,86 @@ html[data-lite] .ph-logo { animation: none; }
 .oc[data-mode="stack"] .oc-chip__text { -webkit-line-clamp: 2; }
 .oc[data-still] .oc-chip { animation: none; opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .oc-chip { animation: none; opacity: 1; transform: none; } }
+
+/* THE ORB'S TOUCH (founder, 2026-12-13): no buttons on the platform — one tap wakes or sleeps, a double tap opens the scopes */
+.rc-hall .mm-scope { position: absolute !important; width: 1px !important; height: 1px !important; min-width: 0 !important; padding: 0 !important; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0 !important; }
+.rc-hall .mm-orb__hold { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 50%; outline: none; }
+.rc-hall .mm-orb__hold:focus-visible { box-shadow: 0 0 0 3px rgb(255 255 255 / .85), 0 0 24px rgb(201 184 255 / .9); }
+.rc-hall .mm-orb__hold[data-awake] .mq-sphere { filter: drop-shadow(0 0 18px rgb(74 222 128 / .35)); }
+/* the light sits on the platform's top, centred under the orb */
+.rc-hall .mq-state { top: calc(var(--plat-top, 80%) + 10px); }
+.rc-hall .mq-state[data-err] .mq-dot { animation: hall-led .8s ease-in-out 4; }
+/* the house's mark beside the title: home from any scope */
+.rc-hall .rc-title { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.rc-logo { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: transparent;
+  filter: drop-shadow(0 0 8px rgb(221 214 254 / .8)); transition: transform .25s ease, filter .25s ease; }
+.rc-logo img { width: 100%; height: 100%; object-fit: contain; }
+.rc-logo:hover, .rc-logo:focus-visible { transform: scale(1.08); filter: drop-shadow(0 0 12px #fff); outline: none; }
+.rc-logo[data-away] { animation: rc-logo-call 2.6s ease-in-out infinite; }
+@keyframes rc-logo-call { 50% { filter: drop-shadow(0 0 14px #fff) drop-shadow(0 0 6px rgb(201 184 255 / .9)); } }
+html[data-lite] .rc-logo[data-away] { animation: none; }
+.rc-hall .mm-home { display: none; }
+/* back to the newest words: a small round arrow at the side */
+.cc-latest { left: auto !important; right: 10px !important; transform: none !important; width: 34px; height: 34px; min-height: 34px !important; padding: 0 !important; border-radius: 50% !important; display: grid !important; place-items: center; }
+.cc-latest__words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rc-hall .cc-latest { color: #2a1f6b; border: 1px solid rgb(255 255 255 / .8) !important; background: linear-gradient(180deg, #fff, #e4dcff) !important; box-shadow: 0 6px 16px rgb(40 26 130 / .35) !important; }
+
+/* THE CHAT'S TWO HANDS — branches and zoom, small crystal circles at the panel's top corner */
+.mq-tools { position: absolute; top: 8px; right: 10px; z-index: 6; display: flex; align-items: center; gap: 6px; }
+.mq-tool { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; cursor: pointer; color: #fff;
+  background: linear-gradient(180deg, rgb(255 255 255 / .26), rgb(255 255 255 / .06)); border: 1px solid rgb(255 255 255 / .5); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45); }
+.mq-tool:hover, .mq-tool:focus-visible { border-color: #fff; background: linear-gradient(180deg, rgb(255 255 255 / .4), rgb(255 255 255 / .12)); outline: none; }
+.mq-tool svg { width: 15px; height: 15px; }
+.mq-tool[aria-pressed="true"] { color: #2a1f6b; background: linear-gradient(180deg, #fff, #e4dcff); }
+.mq-tools__name { margin-right: 6px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: rgb(255 255 255 / .85); }
+.rc-hall .mq-talk { padding-top: 44px !important; }
+
+/* ZOOM — the conversation opens over the hall (the Orb rests behind); every scope keeps its own light */
+.rc-hall[data-zoom] .mq-talk { left: 10px !important; right: 10px !important; top: 70px !important; bottom: 10px !important; width: auto !important; z-index: 9;
+  border-color: color-mix(in srgb, var(--mm-a, #ffffff) 55%, #fff); box-shadow: 0 0 0 1px rgb(255 255 255 / .2), 0 0 60px -10px color-mix(in srgb, var(--mm-a, #c9b8ff) 70%, transparent), 0 30px 80px -20px rgb(30 18 110 / .7); }
+.rc-hall[data-zoom] .mq-thread { padding-inline: max(14px, calc((100% - 820px) / 2)); }
+.rc-hall[data-zoom] .mq-turn p { font-size: 17px; line-height: 1.7; }
+.rc-hall[data-zoom] .mq-stone { width: min(100%, 820px); margin-inline: auto; }
+.rc-hall[data-zoom] .oc, .rc-hall[data-zoom] .mq-state { visibility: hidden; }
+
+/* ZOOM IN THE BOOK — the conversation becomes a page: warm paper, ink, a serif hand, a first letter that opens each passage;
+   on wide screens the page opens into a two-column spread */
+.rc-hall[data-zoom][data-scope="book"] .mq-talk { background: linear-gradient(90deg, rgb(0 0 0 / .06), transparent 3%, transparent 97%, rgb(0 0 0 / .06)), linear-gradient(180deg, #fbf7ee, #f2eadb);
+  color: #2b2340; border: 1px solid #e4d7bf; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 0 60px rgb(120 90 40 / .12), 0 30px 80px -20px rgb(30 18 80 / .7); }
+.rc-hall[data-zoom][data-scope="book"] .mq-talk::before { display: none; }
+.rc-hall[data-zoom][data-scope="book"] .mq-tools__name { color: #6b5a3a; font-family: var(--font-serif); letter-spacing: .3em; }
+.rc-hall[data-zoom][data-scope="book"] .mq-tool { color: #4a3d73; border-color: #d8c8a8; background: #fffaf0; box-shadow: none; }
+.rc-hall[data-zoom][data-scope="book"] .mq-thread { padding-inline: max(22px, calc((100% - 760px) / 2)); }
+.rc-hall[data-zoom][data-scope="book"] .mq-who { display: none; }
+.rc-hall[data-zoom][data-scope="book"] .mq-turn p { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0; color: #2b2340; text-shadow: none;
+  font-family: var(--font-serif); font-size: 19px; line-height: 1.8; text-align: justify; hyphens: auto; }
+.rc-hall[data-zoom][data-scope="book"] .mq-turn[data-role="mirror"] p::first-letter { float: left; font-size: 3.2em; line-height: .9; padding: 4px 8px 0 0; color: #5b3fb0; font-weight: 600; }
+.rc-hall[data-zoom][data-scope="book"] .mq-turn[data-role="you"] p { font-size: 14px; font-style: italic; text-align: center; color: #7a6a4c; letter-spacing: .04em; }
+.rc-hall[data-zoom][data-scope="book"] .mq-turn[data-role="you"] p::before, .rc-hall[data-zoom][data-scope="book"] .mq-turn[data-role="you"] p::after { content: " ✦ "; color: #c2a46a; font-style: normal; }
+.rc-hall[data-zoom][data-scope="book"] .mq-act { color: #4a3d73; border-color: #d8c8a8; background: #fffaf0; }
+.rc-hall[data-zoom][data-scope="book"] .mq-input { background: #fffaf0; border-color: #d8c8a8; box-shadow: none; }
+.rc-hall[data-zoom][data-scope="book"] .mq-input textarea { color: #2b2340; }
+.rc-hall[data-zoom][data-scope="book"] .mq-input textarea::placeholder { color: #9a8a6c; }
+.rc-hall[data-zoom][data-scope="book"] .mm-proceed { position: relative; z-index: 10; }
+@media (min-width: 1180px) {
+  .rc-hall[data-zoom][data-scope="book"] .mq-turn[data-role="mirror"] p { column-count: 2; column-gap: 56px; column-rule: 1px solid #e4d7bf; }
+}
+
+/* THE BRANCHES BOARD — over the hall, under the header */
+.ob { position: absolute; left: 10px; right: 10px; top: 70px; bottom: 10px; z-index: 12; display: flex; flex-direction: column; overflow: hidden; color: #fff;
+  border-radius: 22px; border: 1px solid rgb(255 255 255 / .55);
+  background: linear-gradient(165deg, rgb(255 255 255 / .18), rgb(255 255 255 / .04) 45%), rgb(46 36 128 / .78); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 0 60px -10px color-mix(in srgb, var(--ob-a, #c9b8ff) 70%, transparent), 0 30px 80px -20px rgb(20 12 80 / .8); animation: oc-rise .3s ease both; }
+.ob-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid rgb(255 255 255 / .18); }
+.ob-head h2 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: .04em; }
+.ob-head__ico { width: 16px; height: 16px; color: var(--ob-a, #c9b8ff); }
+.ob-head__scope { margin-right: auto; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: .8; }
+.ob-btn { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; color: #fff; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .4); }
+.ob-btn:hover, .ob-btn:focus-visible { border-color: #fff; outline: none; }
+.ob-btn:disabled { opacity: .45; cursor: default; }
+.ob-btn svg { width: 15px; height: 15px; }
+.ob-body { position: relative; flex: 1; min-height: 0; }
+.ob-wait { display: flex; align-items: center; justify-content: center; gap: 8px; height: 100%; margin: 0; font-size: 14px; opacity: .9; }
+.ob-spin { width: 18px; height: 18px; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

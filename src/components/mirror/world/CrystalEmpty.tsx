@@ -90,10 +90,12 @@ export function ReturnToLatest({ scrollRef }: { scrollRef: RefObject<HTMLDivElem
       type="button"
       className="cc-latest"
       data-testid="cc-latest"
+      aria-label={t("Return to latest")}
+      title={t("Return to latest")}
       onClick={() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" })}
     >
       <ArrowDown className="size-4" aria-hidden="true" />
-      {t("Return to latest")}
+      <span className="cc-latest__words">{t("Return to latest")}</span>
     </button>
   );
 }

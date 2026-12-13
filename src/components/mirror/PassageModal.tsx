@@ -601,7 +601,6 @@ export function AuthModal() {
       <div className="relative isolate px-5 pb-6 sm:px-6">
         {/* the house's name, drawn in light (no pictures at the door) */}
         <div className="mb-3 flex items-center justify-center gap-2.5" data-testid="auth-brand">
-          <span className="pa-bio__mark" aria-hidden="true" />
           <span className="pa-bio__brand">reflectme.space</span>
         </div>
         <span

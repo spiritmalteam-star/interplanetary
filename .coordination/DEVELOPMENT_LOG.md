@@ -790,3 +790,8 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - Copy · Share under each finished reply (`orb/TurnActions.tsx`).
 - Voice sync: live captions release each transcript piece when its audio starts; a turn joins the record after its voice ends. The house-voice fallback reveals a reply as it is read (audio currentTime).
 - Cables are now small single-topic chips (2 ideas, 2 paths, 1 guide), each with its own line; phones: above the Orb in two columns; never cut.
+
+## 2026-12-13 07:20 — Claude — the Orb's touch, zoom, branches (founder's second phone test, PR #125)
+- No red words over the hall (errors sr-only; the light blinks red). The logo beside the title returns to the central Mirror (replaces the pill). The sign-in's hexagon before "reflectme.space" removed. "Return to latest" is a small round arrow at the side.
+- ENTANGLE/SLEEP and the scope pill are gone from view: one tap on the Orb wakes or sleeps the line, a double tap (or a hold) opens the scopes; Enter/Space on the focused Orb also taps. The old buttons stay for screen readers.
+- Chat hands: zoom opens the conversation wide in the scope's light; the Book becomes a page (paper, serif, drop letter, two columns on wide screens). Branches opens an n8n-like board (FlowCanvas) grown by POST /api/orb/branches (op `orb_branches`, 2 credits, light rung) from the last topic in this scope; not for the Book or Aether (music).
