@@ -41,6 +41,7 @@ export function OrbCables({
   allowed,
   onAsk,
   onOpenScope,
+  idle,
 }: {
   stageRef: RefObject<HTMLElement | null>;
   sphereRef: RefObject<HTMLElement | null>;
@@ -48,35 +49,47 @@ export function OrbCables({
   allowed: readonly CableKind[];
   onAsk: (question: string) => void;
   onOpenScope: (scope: MiniMirrorKey) => void;
+  /** wide screens, before any reply: opening questions and scope doors around the Orb (founder) */
+  idle?: { text: string; scope?: MiniMirrorKey }[];
 }) {
   const t = useT();
   const lite = usePerfMode((s) => s.lite);
   const all = useOrbCables((s) => s.cables);
+  const [mode, setMode] = useState<"side" | "stack">("side");
 
   /* one topic per chip: two ideas, two paths, one guiding scope (stable between renders — measuring depends on it) */
+  /* wide screens hold more (founder): up to eight chips on the Orb's left, three of each kind */
+  const wide = mode === "side";
   const chips = useMemo<Chip[]>(() => {
     const out: Chip[] = [];
+    const each = wide ? 3 : 2;
+    if (all.length === 0 && wide && idle?.length) {
+      for (const [i, x] of idle.entries()) {
+        const m = x.scope ? MINI_BY_KEY[x.scope] : null;
+        if (m) out.push({ id: `idle-g${i}`, kind: "guide", text: m.name, scope: m.key, accent: m.accent });
+        else out.push({ id: `idle-p${i}`, kind: "path", text: x.text });
+      }
+      return out.slice(0, 8);
+    }
     for (const c of all) {
       if (!allowed.includes(c.kind)) continue;
-      if (c.kind === "idea") c.points.slice(0, 2).forEach((p, i) => out.push({ id: `${c.id}-${i}`, kind: "idea", text: p, title: c.title }));
-      if (c.kind === "suggest") c.questions.slice(0, 2).forEach((q, i) => out.push({ id: `${c.id}-${i}`, kind: "path", text: q }));
+      if (c.kind === "idea") c.points.slice(0, each).forEach((p, i) => out.push({ id: `${c.id}-${i}`, kind: "idea", text: p, title: c.title }));
+      if (c.kind === "suggest") c.questions.slice(0, each).forEach((q, i) => out.push({ id: `${c.id}-${i}`, kind: "path", text: q }));
       if (c.kind === "guidance" && c.scope) {
         const m = MINI_BY_KEY[c.scope as MiniMirrorKey];
         if (m) out.push({ id: c.id, kind: "guide", text: m.name, title: c.reason, scope: m.key, accent: m.accent });
       }
     }
     /* interleave so the nearest places hold different kinds */
-    const order: Chip["kind"][] = ["idea", "path", "guide", "idea", "path"];
+    const order: Chip["kind"][] = wide ? ["idea", "path", "guide", "idea", "path", "idea", "path"] : ["idea", "path", "guide", "idea", "path"];
     const pool = [...out];
     const sorted: Chip[] = [];
     for (const k of order) {
       const i = pool.findIndex((c) => c.kind === k);
       if (i >= 0) sorted.push(pool.splice(i, 1)[0]);
     }
-    return [...sorted, ...pool].slice(0, 5);
-  }, [all, allowed]);
-
-  const [mode, setMode] = useState<"side" | "stack">("side");
+    return [...sorted, ...pool].slice(0, wide ? 8 : 5);
+  }, [all, allowed, wide, idle]);
   const [colW, setColW] = useState(220);
   const [wires, setWires] = useState<Wire[]>([]);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -123,7 +136,8 @@ export function OrbCables({
       const rightStart = or.right - sr.left + GAP;
       const rightLimit = (talk ? talk.left - sr.left : sr.width) - 12;
       const heights = sized.map((x) => x.el.offsetHeight);
-      const total = heights.reduce((a, h) => a + h + 12, -12);
+      const step = sized.length > 5 ? 10 : 12;
+      const total = heights.reduce((a, h) => a + h + step, -step);
       let y = Math.max(84, Math.min(cy - total / 2, sr.height - 16 - total));
       let yR = y;
       sized.forEach(({ c, el }) => {
@@ -132,7 +146,7 @@ export function OrbCables({
         if (leftEdge - w >= 10 && y + h <= sr.height - 12) {
           next[c.id] = { left: Math.round(leftEdge - w), top: Math.round(y) };
           wire(c.id, leftEdge + 2, y + h / 2, "h");
-          y += h + 12;
+          y += h + step;
         } else if (rightStart + w <= rightLimit && yR + h <= sr.height - 12) {
           next[c.id] = { left: Math.round(rightStart), top: Math.round(yR) };
           wire(c.id, rightStart - 2, yR + h / 2, "h");

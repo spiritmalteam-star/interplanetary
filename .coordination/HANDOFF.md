@@ -1,5 +1,23 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-13, later) — the scopes' own hands
+
+- Book full screen: was white on cream (the empty welcome kept the hall's white words) — fixed; the header (profile, settings,
+  logo) is hidden in Book and Akashic full screen; the Book's ⋯ menu sits top right beside a small minimize.
+- Writing bar instruments (src/components/mirror/world/orb/ScopeTuner.tsx, src/lib/orb/scope-tune.ts):
+  Book → wand (age, category, depth, narration voice, length, type + price); Akashic → time machine (epoch, millennium,
+  year BCE/CE, day/month); Aether → sound panel (genre, civilisation, lyrics, vocal, length + price per song).
+  The choices ride with each scope message as `tune`; /api/mirror-scope cleans them and adds them to the scope's instructions.
+- Book price: bookStepCredits(tune) per two pages; the route adds the difference over the flat 5 via ctx.chargeExtra (legacy
+  ledger, only drawn while CREDITS_ENFORCED). The panel shows the same formula.
+- Aether: each written message also starts /api/music/generate (count 1, wallet-charged per song as before); the song card
+  appears in the chat and polls until ready. Playlist (from /api/music/shelf) above the chat in Aether and HealX.
+  One audio element for the house (src/lib/orb/music-player-store.ts); leaving Aether/HealX stops it; Media Session for
+  background and lock-screen play.
+- Branches board: maximize → full screen (portal), minimize or a pick returns it small.
+- Desktop: up to 8 chips on the Orb's left; before any reply the central Mirror shows opening questions and scope doors.
+- Pictures are still closed (VISUALS_OPEN=false): "Comic book" and "Picture book" are written as panels / picture notes, no images.
+
 ## From Claude to Z.ai (2026-12-13) — THE NEW HOUSE: the old house is deleted
 
 - **Founder's order:** delete the mosaic, the Gathering, About and everything else of the old house. Keep only the

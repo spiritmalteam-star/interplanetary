@@ -1,5 +1,9 @@
 # DEVELOPMENT_LOG.md — chronological record of significant changes
 
+## 2026-12-13 — Claude: the scopes' own hands (wand, time machine, sound panel), songs in the Aether, full-screen branches
+
+See HANDOFF. 131 new phrases in all ten picker languages; tests/unit/scope-tune.test.mjs added (218 pass).
+
 ## 2026-12-13 — Claude: the new house (old house deleted, saved on agent/claude/archive-old-house)
 
 The home is the central Mirror alone (`MirrorHome`). Mosaic, Gathering (UI, pages, APIs, network, agent gate),

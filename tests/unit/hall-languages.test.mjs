@@ -12,6 +12,8 @@ const FILES = [
   "src/components/mirror/world/orb/TurnActions.tsx",
   "src/components/mirror/world/orb/BookMenu.tsx",
   "src/components/mirror/landing/CrystalChrome.tsx",
+  "src/components/mirror/world/orb/ScopeTuner.tsx",
+  "src/components/mirror/world/orb/AetherMusic.tsx",
 ];
 const PICKER = ["sq", "ar", "zh", "de", "nl", "fr", "hi", "pt", "ru", "es"];
 
@@ -27,6 +29,12 @@ test("every word of the Mirror's hall exists in every picker language", () => {
   const mm = readFileSync("src/lib/mirror/mini-mirrors.ts", "utf8");
   for (const m of mm.matchAll(/\n    (?:name|line): "((?:[^"\\]|\\.)*)"/g)) keys.add(JSON.parse(`"${m[1]}"`));
   for (const m of mm.matchAll(/starters: \[(.*?)\]/gs)) for (const q of m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)) keys.add(JSON.parse(`"${q[1]}"`));
+  /* the scopes' own panels: every choice's label, the months and the songs' plain reasons */
+  const tune = readFileSync("src/lib/orb/scope-tune.ts", "utf8");
+  for (const m of tune.matchAll(/label: "((?:[^"\\]|\\.)*)"/g)) keys.add(JSON.parse(`"${m[1]}"`));
+  const songs = readFileSync("src/lib/orb/aether-songs-store.ts", "utf8");
+  for (const m of songs.matchAll(/error: "((?:[^"\\]|\\.)*)"/g)) keys.add(JSON.parse(`"${m[1]}"`));
+  for (const k of ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "BCE", "CE", "The book's wand", "The time machine", "The sound panel"]) keys.add(k);
   for (const code of PICKER) {
     const dict = readFileSync(`src/lib/i18n/dicts/${code}.ts`, "utf8");
     const have = new Set([...dict.matchAll(/^  ("(?:[^"\\]|\\.)*"):/gm)].map((m) => JSON.parse(m[1])));

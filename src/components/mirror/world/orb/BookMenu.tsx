@@ -62,6 +62,7 @@ export function BookMenu({
   lang,
   scrollTo,
   topPage,
+  place = "bar",
 }: {
   pages: BookPage[];
   full: boolean;
@@ -71,6 +72,8 @@ export function BookMenu({
   scrollTo: (id: string) => boolean;
   /** the page now at the top of the reader's view */
   topPage: () => string | null;
+  /** "top": the full page's corner (the list opens downward); "bar": inside the writing bar */
+  place?: "top" | "bar";
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -135,7 +138,7 @@ export function BookMenu({
   };
 
   return (
-    <div ref={wrap} className="bk-menu">
+    <div ref={wrap} className="bk-menu" data-place={place}>
       <button type="button" className="bk-dots" aria-haspopup="menu" aria-expanded={open} aria-label={t("The book's options")} onClick={() => setOpen((v) => !v)} data-testid="bk-dots">
         <MoreHorizontal aria-hidden="true" />
       </button>
