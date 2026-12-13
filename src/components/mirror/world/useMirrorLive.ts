@@ -17,6 +17,13 @@ export type LiveMode = "idle" | "listening" | "speaking";
 export type LiveTurn = { user: string; mirror: string; at: number };
 export type SphereRead = { low: number; mid: number; high: number; mode: LiveMode };
 
+/** quiet this long after the Mirror finishes, and the line goes on hold */
+export const HOLD_AFTER_MS = 8000;
+/** the voice level that wakes a held line */
+export const HOLD_WAKE_LEVEL = 0.09;
+/** ~64 ms frames kept while held: about half a second */
+const HOLD_KEEP_FRAMES = 8;
+
 /* mic float32 @ device rate → Int16 PCM @ 16 kHz, in ~64 ms frames */
 const WORKLET = `
 class MirrorPcm extends AudioWorkletProcessor {
@@ -53,6 +60,13 @@ function band(data: Uint8Array, a: number, b: number): number {
   let s = 0;
   for (let i = a; i < b; i++) s += data[i];
   return s / ((b - a) * 255);
+}
+
+/** the microphone's level on the device (0..1), read even while the line is on hold */
+function levelOf(an: AnalyserNode | null, data: Uint8Array): number {
+  if (!an) return 0;
+  an.getByteFrequencyData(data as unknown as Uint8Array<ArrayBuffer>);
+  return Math.min(1, band(data, 0, 6) * 1.5) + Math.min(1, band(data, 6, 28) * 1.7) + Math.min(1, band(data, 28, 64) * 1.9);
 }
 
 /* the channel's own memory travels with the call: the last exchanges of the Mirror's chat, so the voice continues the one conversation */
@@ -96,6 +110,15 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
   const sourcesRef = useRef<AudioBufferSourceNode[]>([]);
   const nextRef = useRef(0);
   const veiledRef = useRef(false);
+  /* ON HOLD (founder, 2026-12-13): after the Mirror has finished speaking, a quiet visitor costs nothing — the microphone stops
+     sending, keeps listening on the device, and the line wakes by itself the moment they speak (the last half second is kept, so
+     the first word is not lost) */
+  const [held, setHeldState] = useState(false);
+  const heldRef = useRef(false);
+  const holdBufRef = useRef<ArrayBuffer[]>([]);
+  const mirrorDoneAtRef = useRef(0);
+  const userVoiceAtRef = useRef(0);
+  const wasSpeakingRef = useRef(false);
   const openingRef = useRef(false);
   const turnRef = useRef({ user: "", mirror: "" });
 
@@ -121,11 +144,35 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
       return;
     }
     const id = window.setInterval(() => {
+      const now = Date.now();
+      const speakingNow = sourcesRef.current.length > 0;
+      if (wasSpeakingRef.current && !speakingNow) mirrorDoneAtRef.current = now;
+      wasSpeakingRef.current = speakingNow;
+      if (!speakingNow && !veiledRef.current) {
+        const voiceLevel = levelOf(inAnRef.current, inData.current);
+        if (voiceLevel > HOLD_WAKE_LEVEL) userVoiceAtRef.current = now;
+        if (heldRef.current && voiceLevel > HOLD_WAKE_LEVEL) {
+          /* the visitor speaks again: the kept half second goes first, then the line is open */
+          const s = sessionRef.current;
+          const kept = holdBufRef.current;
+          holdBufRef.current = [];
+          heldRef.current = false;
+          setHeldState(false);
+          if (s) for (const f of kept) { try { s.sendRealtimeInput({ audio: { data: b64FromBytes(new Uint8Array(f)), mimeType: "audio/pcm;rate=16000" } }); } catch { /* closing */ } }
+        } else if (!heldRef.current && mirrorDoneAtRef.current > userVoiceAtRef.current && now - mirrorDoneAtRef.current > HOLD_AFTER_MS) {
+          heldRef.current = true;
+          setHeldState(true);
+          try { sessionRef.current?.sendRealtimeInput({ audioStreamEnd: true }); } catch { /* closing */ }
+        }
+      } else if (speakingNow && heldRef.current) {
+        heldRef.current = false;
+        setHeldState(false);
+      }
       if (document.hidden) return;
-      const next = sourcesRef.current.length > 0 ? "speaking" : veiledRef.current ? "idle" : read().mode;
+      const next = speakingNow ? "speaking" : veiledRef.current ? "idle" : read().mode;
       setMode((p) => (p === next ? p : next));
-      const now = ctxRef.current?.currentTime ?? Infinity;
-      const shown = revealRef.current.filter((c) => c.at <= now + 0.05).map((c) => c.text).join("");
+      const at = ctxRef.current?.currentTime ?? Infinity;
+      const shown = revealRef.current.filter((c) => c.at <= at + 0.05).map((c) => c.text).join("");
       setCaption((c) => (c.mirror === shown ? c : { ...c, mirror: shown }));
     }, 100);
     return () => window.clearInterval(id);
@@ -169,6 +216,12 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
     try { s?.close(); } catch { /* already closed */ }
     veiledRef.current = false;
     setVeiledState(false);
+    heldRef.current = false;
+    setHeldState(false);
+    holdBufRef.current = [];
+    mirrorDoneAtRef.current = 0;
+    userVoiceAtRef.current = 0;
+    wasSpeakingRef.current = false;
     turnRef.current = { user: "", mirror: "" };
     revealRef.current = [];
     if (flushTimerRef.current !== null) {
@@ -322,6 +375,11 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
       node.port.onmessage = (e: MessageEvent<ArrayBuffer>) => {
         const s = sessionRef.current;
         if (!s || veiledRef.current) return;
+        if (heldRef.current) {
+          holdBufRef.current.push(e.data);
+          if (holdBufRef.current.length > HOLD_KEEP_FRAMES) holdBufRef.current.shift();
+          return;
+        }
         try { s.sendRealtimeInput({ audio: { data: b64FromBytes(new Uint8Array(e.data)), mimeType: "audio/pcm;rate=16000" } }); } catch { /* socket closing */ }
       };
       veiledRef.current = false;
@@ -367,5 +425,5 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
 
   useEffect(() => () => teardown(), [teardown]);
 
-  return { status, veiled, mode, caption, turns, error, read, open, close, setVeiled, sendText };
+  return { status, veiled, held, mode, caption, turns, error, read, open, close, setVeiled, sendText };
 }

@@ -823,4 +823,5 @@ export const hi: TranslationDict = {
   "My songs": "मेरे गाने",
   "The language is chosen in the app's settings, beside the Orb.": "भाषा ऐप की सेटिंग्स में, ऑर्ब के पास चुनी जाती है।",
   "House": "घर का संगीत",
+  "On hold · speak to continue": "रुका हुआ · आगे बढ़ने के लिए बोलें",
 };

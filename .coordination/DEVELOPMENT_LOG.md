@@ -888,3 +888,11 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - /api/admin/house-songs (founder only): POST starts them (jobs recorded as house jobs before any claim); GET moves them along and lists finished files. /api/music/house: public titles + urls.
 - /api/music-audio: a house file plays for every visitor; every other song still answers only to its owner.
 - Control Center: "The hall's own songs" with progress. Hall music "House" plays them (frequencies until they exist).
+
+## 2026-12-13 — Claude: hall tray, orb light and hold, branch tree, founder music studio (branch agent/claude/orb-indicators)
+- ReflectChamber now provides ChromeContext { surface: "interplanetary" } around the tray: Language, Music in the hall, Darker hall and Cables show again (no provider existed, so `inHall` was false).
+- Cables on by default (orb-prefs-store `hudModeEnabled !== false`); phone chips start at 92px, below the top buttons. Orb lifted 4.5% of height on phones.
+- The state light sits in the orb's middle: green awake, red asleep, orange on hold. useMirrorLive gains `held`: 8 s of quiet after the Mirror finishes → mic frames stop going out (kept ~0.5 s locally) and resume when the visitor speaks.
+- askFromBranch keeps the tree growing (treeNext); closing branches stops it.
+- House songs: founder create (drafts), publish/unpublish (hidden only, never deleted), play; "Make 10 more" no longer drops earlier jobs. Public list = published only.
+- BranchCanopy.tsx untouched.

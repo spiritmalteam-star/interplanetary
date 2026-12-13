@@ -886,4 +886,5 @@ export const pt: TranslationDict = {
   "My songs": "As minhas músicas",
   "The language is chosen in the app's settings, beside the Orb.": "O idioma escolhe-se nas definições da app, junto à Orbe.",
   "House": "Da casa",
+  "On hold · speak to continue": "Em espera · fale para continuar",
 };

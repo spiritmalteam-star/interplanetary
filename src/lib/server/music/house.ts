@@ -7,9 +7,12 @@ import { db } from "@/lib/db";
 const KEY = "house-songs";
 
 export type HouseTrack = { id: string; title: string; file: string };
-export type HouseState = { ownerId: string | null; jobs: string[]; tracks: HouseTrack[] };
+/* THE FOUNDER'S STUDIO (founder, 2026-12-13): songs the founder writes wait as drafts (`off`) until published into the player;
+   taking a song out only hides it — nothing is deleted. `custom` names the founder's own jobs, whose new songs start as drafts. */
+export type HouseState = { ownerId: string | null; jobs: string[]; tracks: HouseTrack[]; off: string[]; custom: string[] };
 
-const EMPTY: HouseState = { ownerId: null, jobs: [], tracks: [] };
+const EMPTY: HouseState = { ownerId: null, jobs: [], tracks: [], off: [], custom: [] };
+const ids = (x: unknown): string[] => (Array.isArray(x) ? x.filter((y): y is string => typeof y === "string") : []);
 let cache: { at: number; v: HouseState } | null = null;
 
 export async function readHouse(fresh = false): Promise<HouseState> {
@@ -19,7 +22,9 @@ export async function readHouse(fresh = false): Promise<HouseState> {
     const v = (row?.value ?? {}) as Partial<HouseState>;
     const state: HouseState = {
       ownerId: typeof v.ownerId === "string" ? v.ownerId : null,
-      jobs: Array.isArray(v.jobs) ? v.jobs.filter((x): x is string => typeof x === "string") : [],
+      jobs: ids(v.jobs),
+      off: ids(v.off),
+      custom: ids(v.custom),
       tracks: Array.isArray(v.tracks)
         ? v.tracks.filter((x): x is HouseTrack => !!x && typeof x.id === "string" && typeof x.file === "string").map((x) => ({ id: x.id, title: String(x.title ?? ""), file: x.file }))
         : [],
@@ -41,9 +46,17 @@ export async function isHouseJob(jobId: string): Promise<boolean> {
   return (await readHouse()).jobs.includes(jobId);
 }
 
-export async function isHouseFile(file: string): Promise<boolean> {
-  return (await readHouse()).tracks.some((t) => t.file === file);
+/** the songs every visitor hears: the house's songs minus the ones held back */
+export function publishedTracks(state: HouseState): HouseTrack[] {
+  return state.tracks.filter((t) => !state.off.includes(t.id));
 }
+
+export async function isHouseFile(file: string): Promise<boolean> {
+  return publishedTracks(await readHouse()).some((t) => t.file === file);
+}
+
+/** the moods a founder's song may take (the engine's own modes) */
+export const HOUSE_MODES = ["calming-frequencies", "restorative", "light-transmission", "freestyle", "other-stars", "reprogramming", "mirror-transmission", "soundtrack"] as const;
 
 /** the ten songs: three sets, each one vibe in its own songs (6 + 3 + 1) */
 export const HOUSE_SETS: { mode: string; intention: string; count: number }[] = [

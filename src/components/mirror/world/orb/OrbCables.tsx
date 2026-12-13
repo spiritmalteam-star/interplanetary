@@ -185,7 +185,7 @@ export function OrbCables({
       });
     } else {
       /* above the Orb: two columns, rows from the Orb upward; a chip that would rise under the header is left out */
-      const top = 80;
+      const top = 92; // below the profile and settings buttons, with clear space (founder, 2026-12-13)
       const bottom = or.top - sr.top - 38; // a clear band of light between the chips and the orb (no overlap with its ring)
       const yCol = { l: bottom, r: bottom };
       sized.forEach(({ c, el }, i) => {

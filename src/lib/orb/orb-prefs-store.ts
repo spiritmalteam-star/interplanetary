@@ -14,7 +14,7 @@ function load(): OrbPreferences {
     const raw = JSON.parse(window.localStorage.getItem(KEY) || "null") as Partial<OrbPreferences> | null;
     if (!raw || typeof raw !== "object") return DEFAULT_PREFERENCES;
     return {
-      hudModeEnabled: raw.hudModeEnabled === true,
+      hudModeEnabled: raw.hudModeEnabled !== false, // the cables are on unless the visitor turned them off (founder, 2026-12-13)
       audioDuckingEnabled: raw.audioDuckingEnabled !== false,
       musicVolume: typeof raw.musicVolume === "number" ? raw.musicVolume : DEFAULT_PREFERENCES.musicVolume,
       duckLevel: typeof raw.duckLevel === "number" ? raw.duckLevel : DEFAULT_PREFERENCES.duckLevel,
