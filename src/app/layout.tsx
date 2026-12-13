@@ -194,7 +194,6 @@ const SITE_JSON_LD = {
         "Invent — inventions and conceptual design",
         "Manifest — intention, clarity and personal progression",
         "HealX — well-being and reflective exploration",
-        "Gathering — collective intelligence and creative cooperation",
       ],
     },
     /* the house's own main doors, exactly as the public navigation shows them */
