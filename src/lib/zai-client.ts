@@ -782,6 +782,13 @@ async function withRetry<T>(
 
 /* ------------------------- the cloud sky --------------------------- */
 
+/* THE CONTINUATION'S OWN NUDGE — the words handed back when a sky stops
+   at its token ceiling mid-piece. Written to serve every lane at once:
+   prose continues as prose; a JSON envelope cut mid-string continues as
+   the same JSON string (the route's own extractor reads the whole). */
+const CONTINUATION_NUDGE =
+  "Continue exactly where the text above stopped — pick up mid-thought if that is where it stopped. Do not repeat any earlier words, do not restate or summarise what was already written, do not apologise or comment on the continuation. Write ONLY the natural continuation of the same piece, in the same voice, language and format, and finish it properly.";
+
 class CloudBackend implements ZAIClient {
   /* the voice rides the Z.ai sky alone (CogTTS — the house voices
      xiaochen and tongtong are its own) — independent of which brain
@@ -828,9 +835,27 @@ class CloudBackend implements ZAIClient {
     params: ChatParams,
     model: string
   ): Promise<ChatCompletion> {
+    const completion = await this.completeOnceRaw(params, model, params.messages);
+    /* THE UNFINISHED WORD'S OWN LAW — a sky that stops at its token ceiling
+       (finish_reason "length") has not finished speaking: the answer was cut
+       in the middle. The same rung is asked to continue exactly where the
+       words stopped (the partial text rides back as the assistant's own last
+       words), and what arrives is appended — up to two continuations, so a
+       long answer always lands whole. Every one-breath door of the house
+       inherits this law; no visitor ever reads a sentence that ended only
+       because a budget ran out. */
+    await this.continueIfTruncated(params, model, completion);
+    return completion;
+  }
+
+  private async completeOnceRaw(
+    params: ChatParams,
+    model: string,
+    messages: any[]
+  ): Promise<ChatCompletion> {
     const body: Record<string, unknown> = {
       model,
-      messages: this.cfg.provider === "gemini" ? withHouseSpirit(params.messages) : params.messages,
+      messages: this.cfg.provider === "gemini" ? withHouseSpirit(messages) : messages,
     };
     if (typeof params.max_tokens === "number") {
       body.max_tokens = params.max_tokens;
@@ -870,6 +895,38 @@ class CloudBackend implements ZAIClient {
     noteServedModel(completion.model ?? model, this.cfg.provider);
     noteProviderUsage(parseProviderUsage(completion.usage));
     return completion;
+  }
+
+  /* the unfinished word's own law — one-breath lanes (see completeOnce) */
+  private async continueIfTruncated(
+    params: ChatParams,
+    model: string,
+    completion: ChatCompletion
+  ): Promise<void> {
+    for (let round = 0; round < 2; round++) {
+      const choice = completion.choices?.[0];
+      if (!choice || choice.finish_reason !== "length") return;
+      const soFar = choice.message?.content ?? "";
+      if (!soFar.trim()) return;
+      let cont: ChatCompletion;
+      try {
+        cont = await this.completeOnceRaw(
+          params,
+          model,
+          [
+            ...params.messages,
+            { role: "assistant", content: soFar },
+            { role: "user", content: CONTINUATION_NUDGE },
+          ]
+        );
+      } catch {
+        return; /* the words already spoken stay; a storm adds nothing */
+      }
+      const add = cont.choices?.[0]?.message?.content ?? "";
+      if (!add.trim()) return;
+      choice.message!.content = soFar + add;
+      choice.finish_reason = cont.choices?.[0]?.finish_reason ?? choice.finish_reason;
+    }
   }
 
   private completeWithPatience(
@@ -956,10 +1013,121 @@ class CloudBackend implements ZAIClient {
           );
         }
         noteServedModel(servedRung, this.cfg.provider);
-        return tapResponseUsage(res);
+        return tapResponseUsage(this.continuedStream(res, params, servedRung));
       },
     },
   };
+
+  /* THE UNFINISHED STREAM'S OWN LAW — the streamed lanes' companion to
+     continueIfTruncated: when a sky stops at its token ceiling
+     (finish_reason "length") with words already spoken, the same rung is
+     asked ONCE to continue exactly where the words stopped, and the
+     continuation's own stream is appended to the same body — the route
+     reading the stream sees one seamless telling that ends whole. The
+     upstream's closing [DONE] is held until the words' fate is known: it
+     is dropped when the words continue (the continuation carries its own
+     [DONE]) and flushed when they do not. */
+  private continuedStream(res: Response, params: ChatParams, model: string): Response {
+    if (!res.body) return res;
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+    let carry = "";
+    let soFar = "";
+    let finished: string | null = null;
+    let heldDone: string | null = null;
+    let continued = false;
+    const streamOnce = (messages: unknown[]) =>
+      fetch(`${this.cfg.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${this.cfg.apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          messages: this.cfg.provider === "gemini" ? withHouseSpirit(messages as any[]) : messages,
+          stream: true,
+          ...(typeof params.max_tokens === "number" ? { max_tokens: params.max_tokens } : {}),
+          ...(typeof params.temperature === "number" ? { temperature: params.temperature } : {}),
+          ...(this.cfg.allowThinking && params.thinking !== undefined ? { thinking: params.thinking } : {}),
+          ...(geminiReasoningEffort(this.cfg.provider, model) ? { reasoning_effort: geminiReasoningEffort(this.cfg.provider, model) } : {}),
+        }),
+        signal: AbortSignal.timeout(CLOUD_TIMEOUT_MS),
+      });
+    const tap = new TransformStream<Uint8Array, Uint8Array>({
+      transform: async (chunk, controller) => {
+        const text = carry + dec.decode(chunk, { stream: true });
+        const lines = text.split("\n");
+        carry = lines.pop() ?? "";
+        for (const line of lines) {
+          const trimmed = line.trim();
+          /* the lane's closing line is held back — it may not be the real ending */
+          if (trimmed === "data: [DONE]") {
+            heldDone = line;
+            continue;
+          }
+          if (trimmed.startsWith("data:")) {
+            try {
+              const j = JSON.parse(trimmed.slice(5).trim()) as {
+                choices?: { delta?: { content?: string }; finish_reason?: string | null }[];
+              };
+              const c0 = j.choices?.[0];
+              if (c0?.delta?.content) soFar += c0.delta.content;
+              if (c0?.finish_reason) finished = c0.finish_reason;
+            } catch {
+              /* a partial or non-JSON line passes untouched */
+            }
+            /* THE CEILING'S OWN BREATH — the sky stopped at its budget with
+               words spoken: continue once, in place, before anything else
+               travels. Upstream lines after this point are only the held
+               [DONE] and are laid down at flush. */
+            if (finished === "length" && soFar.trim() && !continued) {
+              continued = true;
+              heldDone = null;
+              controller.enqueue(enc.encode(line + "\n"));
+              try {
+                const cont = await streamOnce([
+                  ...params.messages,
+                  { role: "assistant", content: soFar },
+                  { role: "user", content: CONTINUATION_NUDGE },
+                ]);
+                if (cont.ok && cont.body) {
+                  const r2 = cont.body.getReader();
+                  const d2 = new TextDecoder();
+                  let c2 = "";
+                  while (true) {
+                    const { done, value } = await r2.read();
+                    if (done) break;
+                    c2 += d2.decode(value, { stream: true });
+                    const ls = c2.split("\n");
+                    c2 = ls.pop() ?? "";
+                    for (const l of ls) {
+                      controller.enqueue(enc.encode(l + "\n"));
+                    }
+                  }
+                  if (c2) controller.enqueue(enc.encode(c2 + "\n"));
+                }
+              } catch {
+                /* the continuation stumbled — the words already spoken stay,
+                   the lane closes with the plain end-of-stream */
+              }
+              continue;
+            }
+          }
+          controller.enqueue(enc.encode(line + "\n"));
+        }
+      },
+      flush(controller) {
+        if (heldDone !== null && !continued) controller.enqueue(enc.encode(heldDone + "\n"));
+        if (carry) controller.enqueue(enc.encode(carry));
+      },
+    });
+    return new Response(res.body.pipeThrough(tap), {
+      status: res.status,
+      statusText: res.statusText,
+      headers: res.headers,
+    });
+  }
 
   get audio(): AudioEngine {
     /* the house voice is the ONLY reader — it sings through the Z.ai

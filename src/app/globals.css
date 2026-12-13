@@ -10345,7 +10345,8 @@ html[data-lite] .ph-logo { animation: none; }
 .rc-hall .mq-state[data-err] .mq-dot { animation: hall-led .8s ease-in-out 4; }
 /* the house's mark beside the title: home from any scope */
 .rc-hall .rc-title { display: flex; align-items: center; justify-content: center; gap: 8px; }
-.rc-logo { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: transparent;
+/* the seal sits 3px more to the right (founder's placement) — `translate` rides beside the hover's scale, never fighting it */
+.rc-logo { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: transparent; translate: 3px 0;
   filter: drop-shadow(0 0 8px rgb(221 214 254 / .8)); transition: transform .25s ease, filter .25s ease; }
 .rc-logo img { width: 100%; height: 100%; object-fit: contain; }
 .rc-logo:hover, .rc-logo:focus-visible { transform: scale(1.08); filter: drop-shadow(0 0 12px #fff); outline: none; }
