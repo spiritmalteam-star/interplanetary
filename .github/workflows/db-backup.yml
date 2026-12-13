@@ -34,8 +34,8 @@ jobs:
           PASS: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           set -eu
-          [ -n "$DB" ] && [ -n "$PASS" ] || { echo "NOT CONFIGURED: PRODUCTION_DATABASE_URL / BACKUP_PASSPHRASE missing."; exit 1; }
-          [ "${#PASS}" -ge 24 ] || { echo "BACKUP_PASSPHRASE is shorter than 24 characters (length only reported). Use a long random passphrase: artifacts of a public repo are downloadable."; exit 1; }
+          [ -n "$DB" ] && [ -n "$PASS" ] || { echo "::error::NOT CONFIGURED: PRODUCTION_DATABASE_URL / BACKUP_PASSPHRASE missing."; exit 1; }
+          [ "${#PASS}" -ge 24 ] || { echo "::error::BACKUP_PASSPHRASE is shorter than 24 characters (length only reported). Use a long random passphrase: artifacts of a public repo are downloadable."; exit 1; }
 
       - name: Detect server version and dump (read-only)
         id: meta
@@ -78,7 +78,7 @@ jobs:
           print(f"scheme={scheme} lines={v.count(chr(10)) + 1} length={bucket} first={fc}")
           PY
           )
-            echo "Cannot connect to the production database. Cause class: $cls | shape: $shape | has user@host part: $hasat | $look"
+            echo "::error::Cannot connect to the production database. Cause class: $cls | shape: $shape | has user@host part: $hasat | $look"
             echo "FIX: GitHub → Settings → Secrets and variables → Actions → PRODUCTION_DATABASE_URL = the DIRECT Postgres URL (starts postgres://, host db.prisma.io, port 5432). A dedicated Prisma connection named github-backup is best: it can be revoked alone."
             rm -f conn.err
             exit 1
@@ -91,14 +91,21 @@ jobs:
           Q="select table_name, (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', table_schema, table_name), false, true, '')))[1]::text from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by 1"
           counts() { docker run --rm -e DB -e Q postgres:$V sh -c 'psql "$DB" -At -F "	" -c "$Q"' 2>/dev/null; }
           S="select 'schema:indexes', count(*)::text from pg_indexes where schemaname='public' union all select 'schema:constraints', count(*)::text from pg_constraint c join pg_namespace n on n.oid=c.connamespace where n.nspname='public' union all select 'schema:tables', count(*)::text from information_schema.tables where table_schema='public' and table_type='BASE TABLE'"
+          F="select 'fin:'||c.relname, coalesce((xpath('/row/h/text()', query_to_xml(format('select md5(coalesce(string_agg(t::text, chr(10) order by t::text), ''(empty)'')) as h from %I.%I t', n.nspname, c.relname), false, true, '')))[1]::text, '-') from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and c.relname in ('CreditAccount','CreditTransaction','Subscription','Payment','PaymentEvent','PaymentFee','RefundReconciliation','UserWallet','CreditLedger','CreditReservation','PaymentSource','DepositLedger','PaymentLedger','PaypalRefund','PaypalSubscription') union all select 'seq:'||sequencename, coalesce(last_value::text,'unset') from pg_sequences where schemaname='public' union all select 'schema:sequences', count(*)::text from pg_sequences where schemaname='public'"
+          export Q S F # docker run -e NAME passes only EXPORTED variables
+          prints() { docker run --rm -e DB -e F postgres:$V sh -c 'psql "$DB" -At -F "	" -c "$F"' 2>/dev/null; }
           schema() { docker run --rm -e DB -e S postgres:$V sh -c 'psql "$DB" -At -F "	" -c "$S"' 2>/dev/null; }
           { counts; schema; } > counts_before.tsv
+          prints > prints_before.tsv || { echo "::error::Could not fingerprint the money tables (query failed)."; exit 1; }
           start=$(date +%s)
-          docker run --rm -e DB -v "$PWD":/out postgres:$V sh -c 'pg_dump -Fc "$DB" -f /out/reflectme.dump' 2>/dev/null \
-            || { echo "pg_dump failed (details suppressed)."; exit 1; }
+          docker run --rm -e DB -v "$PWD":/out postgres:$V sh -c 'pg_dump -Fc "$DB" -f /out/reflectme.dump' 2>dump.err \
+            || { c=$(grep -oiE 'server version mismatch|permission denied|could not connect|SSL|out of memory|lock|timeout' dump.err | head -1); echo "::error::pg_dump failed (class: ${c:-unclassified}; details suppressed)."; rm -f dump.err; exit 1; }
+          rm -f dump.err
           echo "dump_seconds=$(( $(date +%s) - start ))" >> backup_metrics.txt
           { counts; schema; } > counts_after.tsv
-          [ -s counts_before.tsv ] || { echo "No tables counted — refusing to publish an empty backup."; exit 1; }
+          prints > prints_after.tsv || { echo "::error::Could not fingerprint the money tables after the dump."; exit 1; }
+          echo "::notice::money tables fingerprinted: $(grep -c '^fin:' prints_before.tsv) · sequences: $(grep -c '^seq:' prints_before.tsv)"
+          [ -s counts_before.tsv ] || { echo "::error::No tables counted — refusing to publish an empty backup."; exit 1; }
           echo "tables=$(wc -l < counts_before.tsv)" >> backup_metrics.txt
 
       - name: Encrypt (AES-256) and checksum
@@ -106,9 +113,9 @@ jobs:
           PASS: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           set -euo pipefail
-          tar cf bundle.tar reflectme.dump counts_before.tsv counts_after.tsv
+          tar cf bundle.tar reflectme.dump counts_before.tsv counts_after.tsv prints_before.tsv prints_after.tsv
           gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 -o reflectme.bundle.gpg bundle.tar
-          rm -f reflectme.dump bundle.tar counts_before.tsv counts_after.tsv
+          rm -f reflectme.dump bundle.tar counts_before.tsv counts_after.tsv prints_before.tsv prints_after.tsv
           sha256sum reflectme.bundle.gpg > reflectme.bundle.gpg.sha256
           { echo "### Backup"; echo "- encrypted size: $(du -h reflectme.bundle.gpg | cut -f1)"; cat backup_metrics.txt | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
 
@@ -153,25 +160,36 @@ jobs:
           restore_seconds=$(( $(date +%s) - start ))
           # only error lines decide; a managed host's extensions/roles/publications are not ours to restore and are listed, then allowed
           errs=$(grep -iE '^pg_restore: error' restore.err | grep -viE 'extension|must be owner|role .* does not exist|publication|event trigger|schema "public" already exists' | wc -l || true)
-          echo "pg_restore exit: $rc · blocking errors: $errs · ignorable notices: $(grep -ciE 'extension|must be owner|role .* does not exist|publication|event trigger' restore.err || true)"
-          if [ "$rc" -ne 0 ] && [ "$errs" -gt 0 ]; then echo "RESTORE FAILED — refusing to report success."; exit 1; fi
+          echo "::notice::pg_restore exit: $rc · blocking errors: $errs · ignorable notices: $(grep -ciE 'extension|must be owner|role .* does not exist|publication|event trigger' restore.err || true)"
+          if [ "$rc" -ne 0 ] && [ "$errs" -gt 0 ]; then echo "::error::RESTORE FAILED — refusing to report success."; exit 1; fi
           if [ "$rc" -ne 0 ]; then
             # --exit-on-error stopped at an ignorable line: finish the restore without it, then judge only by the comparison below
             docker exec restore-drill dropdb -U postgres drill && docker exec restore-drill createdb -U postgres drill
             docker exec restore-drill pg_restore -U postgres -d drill --no-owner --no-privileges /tmp/reflectme.dump 2> restore2.err || true
             errs=$(grep -iE '^pg_restore: error' restore2.err | grep -viE 'extension|must be owner|role .* does not exist|publication|event trigger|schema "public" already exists' | wc -l || true)
-            [ "$errs" -eq 0 ] || { echo "RESTORE FAILED ($errs blocking errors) — refusing to report success."; exit 1; }
+            [ "$errs" -eq 0 ] || { echo "::error::RESTORE FAILED ($errs blocking errors) — refusing to report success."; exit 1; }
           fi
           Q="select table_name, (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', table_schema, table_name), false, true, '')))[1]::text from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by 1"
           S="select 'schema:indexes', count(*)::text from pg_indexes where schemaname='public' union all select 'schema:constraints', count(*)::text from pg_constraint c join pg_namespace n on n.oid=c.connamespace where n.nspname='public' union all select 'schema:tables', count(*)::text from information_schema.tables where table_schema='public' and table_type='BASE TABLE'"
           { docker exec restore-drill psql -U postgres -d drill -At -F "	" -c "$Q"; docker exec restore-drill psql -U postgres -d drill -At -F "	" -c "$S"; } > counts_restored.tsv
-          [ "$(wc -l < counts_restored.tsv)" -gt 3 ] || { echo "Restored database is empty — refusing to report success."; exit 1; }
+          [ "$(wc -l < counts_restored.tsv)" -gt 3 ] || { echo "::error::Restored database is empty — refusing to report success."; exit 1; }
+          F="select 'fin:'||c.relname, coalesce((xpath('/row/h/text()', query_to_xml(format('select md5(coalesce(string_agg(t::text, chr(10) order by t::text), ''(empty)'')) as h from %I.%I t', n.nspname, c.relname), false, true, '')))[1]::text, '-') from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and c.relname in ('CreditAccount','CreditTransaction','Subscription','Payment','PaymentEvent','PaymentFee','RefundReconciliation','UserWallet','CreditLedger','CreditReservation','PaymentSource','DepositLedger','PaymentLedger','PaypalRefund','PaypalSubscription') union all select 'seq:'||sequencename, coalesce(last_value::text,'unset') from pg_sequences where schemaname='public' union all select 'schema:sequences', count(*)::text from pg_sequences where schemaname='public'"
+          docker exec restore-drill psql -U postgres -d drill -At -F "	" -c "$F" > prints_restored.tsv || { echo "::error::Could not fingerprint the restored money tables."; exit 1; }
+          awk -F'\t' '
+            FILENAME=="prints_before.tsv" { b[$1]=$2; next }
+            FILENAME=="prints_after.tsv" { a[$1]=$2; next }
+            { r[$1]=$2 }
+            END { for (k in b) { if (!(k in r)) { miss++; continue }
+                    if (b[k]==a[k]) { checked++; if (r[k]!=b[k]) bad++ } else moving++ }
+                  printf "::notice::money+sequence fingerprints: %d exact, %d changed during the dump (row counts judged them), %d missing, %d mismatched\n", checked, moving+0, miss+0, bad+0
+                  if (checked==0 || miss>0 || bad>0) exit 1 }
+          ' prints_before.tsv prints_after.tsv prints_restored.tsv || { echo "::error::Financial records or sequences differ after restore — refusing to report success."; exit 1; }
           awk -F'\t' '
             FNR==NR && FILENAME=="counts_before.tsv" { lo[$1]=$2; next }
             FILENAME=="counts_after.tsv" { hi[$1]=$2; next }
             { seen[$1]=1; r=$2+0; a=lo[$1]+0; b=hi[$1]+0; if (a>b) { t=a; a=b; b=t }
               if (!($1 in lo)) { bad++ ; next } if (r<a || r>b) bad++ }
-            END { for (t in lo) if (!(t in seen)) bad++; printf "tables compared: %d, mismatches: %d\n", length(lo), bad+0; exit (bad>0) }
+            END { for (t in lo) if (!(t in seen)) bad++; printf "::notice::tables compared: %d, mismatches: %d\n", length(lo), bad+0; exit (bad>0) }
           ' counts_before.tsv counts_after.tsv counts_restored.tsv
           { echo "### Restore drill (isolated container, production untouched)";
             echo "- restore wall time: ${restore_seconds}s (RTO evidence for this data size)";
