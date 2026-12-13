@@ -23,6 +23,7 @@ export function OrbScopes({
   current,
   onChoose,
   onTap,
+  onSwipe,
   awake = false,
   children,
 }: {
@@ -30,6 +31,8 @@ export function OrbScopes({
   onChoose: (k: MiniMirrorKey | null) => void;
   /** one tap on the orb (the chamber wakes or sleeps the line) */
   onTap?: () => void;
+  /** a sideways swipe across the orb: it turns, and new suggestions come (-1 left, 1 right) */
+  onSwipe?: (dir: -1 | 1) => void;
   awake?: boolean;
   children: ReactNode;
 }) {
@@ -69,17 +72,26 @@ export function OrbScopes({
   };
   const onMove = (e: React.PointerEvent) => {
     const h = hold.current;
-    if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) {
-      cancelHold();
-      press.current = null;
-    }
+    /* a move cancels the hold (it may be a swipe — the press is kept to judge it on release) */
+    if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) cancelHold();
   };
   /* a short press without moving is a tap: the first waits a moment for a second (double tap → scopes), else it wakes/sleeps */
+  const [turn, setTurn] = useState<0 | -1 | 1>(0);
   const onUp = (e: React.PointerEvent) => {
     cancelHold();
     const p = press.current;
     press.current = null;
     if (!p || opened.current || open) return;
+    /* a sideways swipe: the orb turns that way and new suggestions come */
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    if (onSwipe && Math.abs(dx) > 48 && Math.abs(dy) < Math.abs(dx) * 0.6 && Date.now() - p.at < 700) {
+      const dir: -1 | 1 = dx < 0 ? -1 : 1;
+      setTurn(dir);
+      window.setTimeout(() => setTurn(0), 700);
+      onSwipe(dir);
+      return;
+    }
     if (Date.now() - p.at > TAP_MS || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) return;
     if (tapTimer.current !== null) {
       window.clearTimeout(tapTimer.current);
@@ -152,6 +164,7 @@ export function OrbScopes({
             }
           }}
           data-awake={awake || undefined}
+          data-turn={turn === 0 ? undefined : turn < 0 ? "left" : "right"}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}

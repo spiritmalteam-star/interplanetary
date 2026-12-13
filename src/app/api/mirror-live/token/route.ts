@@ -38,7 +38,7 @@ function miniWords(m: MiniMirror, lang: string, recent: string): string {
       ? "SPOKEN BOOK: you are reading and writing the visitor's book aloud. When they give a seed, tell the first part of the story in a gentle reader's voice — about a page — then pause and ask if they wish to proceed. Continue in perfect continuity when they say proceed."
       : "SPOKEN FORM: begin with one clear sentence, then speak in short, natural sentences — usually three to six. Be quick and genuinely useful.",
     recent ? `THIS SCOPE'S MEMORY (the last exchanges of this same conversation — continue from them, never repeat them):\n${recent}` : "",
-    `Speak in ${language} unless the visitor speaks another language.`,
+    `Speak ONLY in ${language} — the language the visitor chose in the house — whatever language the visitor speaks; never switch.`,
   ].filter(Boolean).join("\n\n");
 }
 
@@ -52,7 +52,7 @@ function mirrorWords(lang: string, recent: string): string {
     "SPOKEN FORM: begin with one luminous sentence, then speak in short, flowing, natural sentences — usually three to six, deeper when the visitor asks to go deeper. Remember what was said and continue it. When the visitor asks you to make something — a poem, a vow, a blessing, a story — make it at once, whole, and speak it.",
     "CARE: you are for reflection and creativity; you give no medical, legal or financial instructions. If the visitor seems in distress or danger, respond with tenderness and encourage them toward a trusted person or local emergency help.",
     recent ? `THE CHANNEL'S MEMORY (the last exchanges of this same conversation in writing — continue from them naturally, never repeat them):\n${recent}` : "",
-    `Speak in ${language} unless the visitor speaks another language.`,
+    `Speak ONLY in ${language} — the language the visitor chose in the house — whatever language the visitor speaks; never switch.`,
   ].filter(Boolean).join("\n\n");
 }
 

@@ -607,9 +607,11 @@ Nine deep movements pass 1000 words naturally. Do not skip a movement, do not co
     /* THE TONGUE IN THE MIRROR ITSELF — the system carries the same law,
        so a history saved in another tongue can never pull the reply back
        to that tongue: the chosen language stands above the conversation. */
+    /* THE CHOSEN TONGUE ONLY (founder, 2026-12-13): the Mirror answers solely in the language the visitor chose in the house —
+       English included — whatever tongue they write in, so nothing is misread and no credits are spent on a reply they cannot use. */
     const systemLanguageLaw =
       languageName === "English"
-        ? ""
+        ? `\n\nTHE TONGUE LAW (never broken): the visitor chose English. Whatever tongue they write in, THIS reply is written ENTIRELY in English.`
         : `\n\nTHE TONGUE LAW (never broken): whatever tongue the conversation history above is written in, THIS reply is written ENTIRELY in ${languageName} — the visitor's chosen tongue. History in another tongue never pulls the reply back to it.`;
 
     /* THE SHQIP TREASURY (ZAI-27 — directive §21): when the visitor reads

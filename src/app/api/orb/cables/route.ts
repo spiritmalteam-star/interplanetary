@@ -54,7 +54,14 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   const lang = typeof body?.language === "string" && /^[a-z]{2}$/.test(body.language) ? body.language : "en";
   const languageName = LANGUAGE_NAMES[lang] ?? "English";
   const noStore = { "cache-control": "no-store" };
-  if (answer.length < 40) return NextResponse.json({ cables: [] }, { headers: noStore });
+  const fresh = body?.fresh === true;
+  const avoid = Array.isArray(body?.avoid) ? (body!.avoid as unknown[]).filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 160)).slice(0, 8) : [];
+  if (answer.length < 40 && !fresh) return NextResponse.json({ cables: [] }, { headers: noStore });
+  const field = current ? `${MINI_BY_KEY[current as keyof typeof MINI_BY_KEY]?.name ?? current}: ${MINI_BY_KEY[current as keyof typeof MINI_BY_KEY]?.focus ?? ""}` : "the central Mirror: the visitor's life, choices, meaning";
+  const userContent = fresh
+    ? `Nothing has been asked yet. Lay out an opening idea and three first paths inside this field — ${field}.`
+    : `THE VISITOR ASKED:\n${question || "(spoken)"}\n\nTHE MIRROR ANSWERED:\n${answer}`;
+  const avoidLine = avoid.length ? `\n\nThe orb has turned: offer DIFFERENT ideas and paths from these, never repeating them:\n- ${avoid.join("\n- ")}` : "";
 
   try {
     const zai = await ZAI.create();
@@ -62,11 +69,11 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
       zai.chat.completions.create({
         messages: [
           { role: "system", content: system(languageName, current) },
-          { role: "user", content: `THE VISITOR ASKED:\n${question || "(spoken)"}\n\nTHE MIRROR ANSWERED:\n${answer}` },
+          { role: "user", content: userContent + avoidLine },
         ],
         thinking: { type: "disabled" },
         max_tokens: 420,
-        temperature: 0.6,
+        temperature: avoid.length ? 0.9 : 0.6,
       }),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), 12_000)),
     ]);
