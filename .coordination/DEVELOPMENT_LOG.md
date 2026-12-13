@@ -882,3 +882,9 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - SONGS: src/lib/server/music/titles.ts names each song of a set for its vibe in the visitor's language (one quick ask, 4 s; fallback = the request's own words + each song's character). buildTrackBrief keeps a named song's title.
 - HALL MUSIC: tray switch Off · Frequencies (6 house tones) · My songs; useHallMusic starts only when chosen and after a touch; repeat all. Player gains duck (glide); the hall ducks to 10% while a call is live or the Mirror speaks (orb prefs audioDuckingEnabled).
 - Living visuals switch also in the hall tray.
+
+## 2026-12-13 — Claude — The house's ten songs (branch agent/claude/house-songs)
+- src/lib/server/music/house.ts: PlatformConfig "house-songs" {ownerId, jobs, tracks}. Three sets (6+3+1) of instrumental songs, owned by the founder's account, never charged (claimAndChargeTrack skips the wallet for house jobs), named for their vibe.
+- /api/admin/house-songs (founder only): POST starts them (jobs recorded as house jobs before any claim); GET moves them along and lists finished files. /api/music/house: public titles + urls.
+- /api/music-audio: a house file plays for every visitor; every other song still answers only to its owner.
+- Control Center: "The hall's own songs" with progress. Hall music "House" plays them (frequencies until they exist).

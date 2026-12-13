@@ -6389,4 +6389,5 @@ export const fr: TranslationDict = {
   "Frequencies": "Fréquences",
   "My songs": "Mes chansons",
   "The language is chosen in the app's settings, beside the Orb.": "La langue se choisit dans les réglages de l'application, à côté de l'Orbe.",
+  "House": "Maison",
 };

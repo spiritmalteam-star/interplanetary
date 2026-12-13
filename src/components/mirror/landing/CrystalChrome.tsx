@@ -237,7 +237,7 @@ export function ControlsShard({
               >
                 <Music2 className="h-4 w-4" aria-hidden="true" />
                 <span>{t("Music in the hall")}</span>
-                <span className="sh-state">{hallMusic === "house" ? t("Frequencies") : hallMusic === "mine" ? t("My songs") : t("Off")}</span>
+                <span className="sh-state">{hallMusic === "house" ? t("House") : hallMusic === "mine" ? t("My songs") : t("Off")}</span>
               </button>
             )}
             {inHall && (

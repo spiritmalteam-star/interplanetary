@@ -50,7 +50,9 @@ export async function GET(
 
     visitor = await resolveVisitor(req);
     const admin = await isAdminRequest(req);
-    if (!admin) {
+    /* the house's own songs play for every visitor (founder, 2026-12-13); every other song answers only to its owner */
+    const { isHouseFile } = await import("@/lib/server/music/house");
+    if (!admin && !(await isHouseFile(file))) {
       const row = await db.musicTrack.findFirst({
         where: { localFile: file },
         select: { userId: true },

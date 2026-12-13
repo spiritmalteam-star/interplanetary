@@ -484,7 +484,10 @@ async function claimAndChargeTrack(
   const charged = parseCharged(job);
   if (charged.includes(track.index)) return track; // already held — never twice
 
-  const spend = await spendWalletCredits(job.visitorId, "LIGHT_CODES", {
+  /* the house's own songs are the founder's gift to the hall: never charged to anyone */
+  const { isHouseJob } = await import("@/lib/server/music/house");
+  const house = await isHouseJob(job.id);
+  const spend = house ? { ok: true as const, ledgerId: null } : await spendWalletCredits(job.visitorId, "LIGHT_CODES", {
     cost: perTrackCost(),
     description: "A song of the durable shelf — held before its weave",
     metadata: { referenceId: `musicjob:${job.id}:t${track.index}` },

@@ -4377,4 +4377,5 @@ export const ar: TranslationDict = {
   "Frequencies": "ترددات",
   "My songs": "أغانيّ",
   "The language is chosen in the app's settings, beside the Orb.": "تُختار اللغة من إعدادات التطبيق، بجانب الكرة.",
+  "House": "موسيقى البيت",
 };
