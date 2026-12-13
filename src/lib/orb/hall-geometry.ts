@@ -8,6 +8,8 @@ export type HallKey = "wide" | "square" | "tall";
 
 export interface Hall {
   src: string;
+  /** the darker hall: the same picture's night (same composition, so the same geometry) */
+  dark: string;
   w: number;
   h: number;
   /** the Orb's centre and diameter */
@@ -20,9 +22,9 @@ export interface Hall {
 }
 
 export const HALLS: Record<HallKey, Hall> = {
-  wide: { src: "/chamber/hall-wide.webp", w: 1672, h: 941, cx: 836, cy: 470, d: 370, platTop: 700, platBottom: 815 },
-  square: { src: "/chamber/hall-square.webp", w: 1448, h: 1086, cx: 724, cy: 525, d: 390, platTop: 765, platBottom: 880 },
-  tall: { src: "/chamber/hall-tall.webp", w: 941, h: 1672, cx: 470, cy: 790, d: 430, platTop: 1050, platBottom: 1195 },
+  wide: { src: "/chamber/hall-wide.webp", dark: "/chamber/hall-wide-dark.webp", w: 1672, h: 941, cx: 836, cy: 470, d: 370, platTop: 700, platBottom: 815 },
+  square: { src: "/chamber/hall-square.webp", dark: "/chamber/hall-square-dark.webp", w: 1448, h: 1086, cx: 724, cy: 525, d: 390, platTop: 765, platBottom: 880 },
+  tall: { src: "/chamber/hall-tall.webp", dark: "/chamber/hall-tall-dark.webp", w: 941, h: 1672, cx: 470, cy: 790, d: 430, platTop: 1050, platBottom: 1195 },
 };
 
 /** the same choice the <picture> makes with its media queries: wide from 3:2, the 4:3 picture from 21:20, the tall one below */

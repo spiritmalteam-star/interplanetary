@@ -7,7 +7,7 @@
    the house voice) stands behind it. Back and Configuration keep their places. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, GitBranch, Maximize2, Minimize2, Send, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Send, UserRound } from "lucide-react";
 import { MOSAIC_HIDDEN } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
@@ -228,6 +228,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
      the visitor's own switch (Settings → Cables) and, when the founder's tiers are on, what the tier allows. */
   const stageRef = useRef<HTMLElement | null>(null);
   const cablesOn = useOrbPrefs((s) => s.prefs.hudModeEnabled);
+  /* the hall's light: light by default, dark when chosen (read after mount, so the first paint matches the server's) */
+  const darkPref = useOrbPrefs((s) => s.prefs.darkHall === true);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const dark = mounted && darkPref;
   const doorsEnforced = useOrbDoors((s) => s.enforced);
   const doorsTier = useOrbDoors((s) => s.tier);
   useEffect(() => {
@@ -337,30 +342,20 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   /* THE CHAT'S TWO HANDS (founder, 2026-12-13): zoom opens the conversation over the hall in this scope's own form (the Book becomes a
      page); branches opens the board of ways forward from the last topic here (not for the Book or music) */
   const [zoom, setZoom] = useState(false);
-  const [branchesOpen, setBranchesOpen] = useState(false);
+  /* the branches open inside the reply they grow from (founder): one reply at a time; a chosen question goes straight to the Mirror */
+  const [branchFor, setBranchFor] = useState<string | null>(null);
   const branchable = scope !== "book" && scope !== "aether";
   useEffect(() => {
-    setBranchesOpen(false);
+    setBranchFor(null);
   }, [scope]);
-  const lastTopic = useMemo(() => {
-    let question = "";
-    let answer = "";
-    for (let i = items.length - 1; i >= 0 && (!question || !answer); i--) {
-      const it = items[i];
-      if (it.pending) continue;
-      if (it.role === "mirror" && !answer && !question) answer = it.text;
-      else if (it.role === "you" && !question) question = it.text;
-    }
-    return { question, answer };
-  }, [items]);
   const askFromBranch = useCallback(
     (q: string) => {
-      setBranchesOpen(false);
+      setBranchFor(null);
       askFromCable(q);
     },
     [askFromCable]
   );
-  const closeBranches = useCallback(() => setBranchesOpen(false), []);
+  const closeBranches = useCallback(() => setBranchFor(null), []);
 
   /* a finished reply asks once for its cables (only when cables may show) */
   useEffect(() => {
@@ -419,16 +414,17 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       data-awake={awake ? "true" : "false"}
       data-scope={scope ?? undefined}
       data-zoom={zoom || undefined}
+      data-tone={dark ? "dark" : "light"}
       style={{ ...hallVars, ...(mini ? { "--mm-a": mini.accent, "--mm-g": mini.glow, "--mm-hue": `${mini.hueTurn}deg` } : {}) } as CSSProperties}
     >
       {/* the chosen scope's own light washes the chamber */}
       <div className="mm-wash" aria-hidden="true" />
       {/* THE CRYSTAL HALL — one of three pictures for the screen's shape; the Orb floats above its platform (hall-geometry) */}
       <picture className="rc-bg-pic" aria-hidden="true">
-        <source media={HALL_MEDIA.wide} srcSet={HALLS.wide.src} />
-        <source media={HALL_MEDIA.square} srcSet={HALLS.square.src} />
+        <source media={HALL_MEDIA.wide} srcSet={dark ? HALLS.wide.dark : HALLS.wide.src} />
+        <source media={HALL_MEDIA.square} srcSet={dark ? HALLS.square.dark : HALLS.square.src} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="rc-bg" src={HALLS.tall.src} alt="" draggable={false} fetchPriority="high" />
+        <img className="rc-bg" src={dark ? HALLS.tall.dark : HALLS.tall.src} alt="" draggable={false} fetchPriority="high" />
       </picture>
 
       <header className="rc-head">
@@ -457,7 +453,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         <section ref={stageRef} className="mq-stage" aria-label={t("The Mirror")}>
           <OrbScopes current={scope} onChoose={choose} awake={awake} onTap={() => (busy ? undefined : awake ? sleep() : void entangle())}>
             <div ref={sphereRef} className="mq-sphere">
-              <LivingMirrorSphere read={readSphere} className="rc-sphere" />
+              <LivingMirrorSphere read={readSphere} className="rc-sphere" dark={dark} />
             </div>
           </OrbScopes>
           {/* the line's state is a light now (founder): red while the microphone is off, green while the line is open; the words stay for screen readers */}
@@ -493,11 +489,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         <section className="mq-talk" aria-label={t("The conversation")}>
           <div className="mq-tools">
             {zoom && <span className="mq-tools__name">{mini ? t(mini.name) : t("The Living Mirror")}</span>}
-            {branchable && (
-              <button type="button" className="mq-tool" onClick={() => setBranchesOpen(true)} aria-label={t("Branches")} title={t("Branches")} data-testid="rc-branches">
-                <GitBranch aria-hidden="true" />
-              </button>
-            )}
             <button type="button" className="mq-tool" onClick={() => setZoom((z) => !z)} aria-pressed={zoom} aria-label={zoom ? t("Return the conversation to its place") : t("Open the conversation wide")} title={zoom ? t("Return the conversation to its place") : t("Open the conversation wide")} data-testid="rc-zoom">
               {zoom ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
             </button>
@@ -519,15 +510,43 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               ) : items.length === 0 ? (
                 <div className="mq-empty" data-testid="rc-welcome">
                   <h2>{t("Welcome to the chamber.")}</h2>
-                  <p>{t("Press Entangle to speak with the Mirror live, or write into the stone below.")}</p>
-                  <p className="mm-hint">{t("Hold the orb, or touch the small light beneath it, to choose a focused Mirror.")}</p>
+                  <p>{t("Touch the orb to speak with the Mirror live, or write into the stone below.")}</p>
+                  <p className="mm-hint">{t("Touch the orb twice to choose a focused Mirror.")}</p>
                 </div>
               ) : (
-                items.map((it) => (
+                items.map((it, idx) => (
                   <article key={it.id} className="mq-turn" data-turn={it.id} data-role={it.role} data-pending={it.pending ? "true" : undefined}>
                     <span className="mq-who">{it.role === "you" ? t("You") : t("The Mirror")}</span>
+                    {branchFor === it.id && (
+                      <OrbBranches
+                        inline
+                        scope={scope}
+                        scopeName={mini ? mini.name : "The Living Mirror"}
+                        accent={mini?.accent ?? "#c9b8ff"}
+                        question={items.slice(0, idx).reverse().find((x) => x.role === "you")?.text ?? ""}
+                        answer={it.text}
+                        language={lang}
+                        onAsk={askFromBranch}
+                        onClose={closeBranches}
+                      />
+                    )}
                     <p>{it.text}</p>
-                    {it.role === "mirror" && !it.pending && it.text.length > 1 && <TurnActions text={it.text} />}
+                    {it.role === "mirror" && !it.pending && it.text.length > 1 && (
+                      <TurnActions
+                        text={it.text}
+                        branches={branchFor === it.id}
+                        onBranches={
+                          branchable
+                            ? () => {
+                                const opening = branchFor !== it.id;
+                                setBranchFor(opening ? it.id : null);
+                                /* on a phone the chat is small: the branches open it wide so the board has room */
+                                if (opening && rootRef.current?.dataset.layout === "stack") setZoom(true);
+                              }
+                            : undefined
+                        }
+                      />
+                    )}
                   </article>
                 ))
               )}
@@ -572,18 +591,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           </form>
         </section>
       </main>
-      {branchesOpen && branchable && (
-        <OrbBranches
-          scope={scope}
-          scopeName={mini ? mini.name : "The Living Mirror"}
-          accent={mini?.accent ?? "#c9b8ff"}
-          question={lastTopic.question}
-          answer={lastTopic.answer}
-          language={lang}
-          onAsk={askFromBranch}
-          onClose={closeBranches}
-        />
-      )}
     </div>
   );
 }

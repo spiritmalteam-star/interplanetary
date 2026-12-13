@@ -4,7 +4,7 @@
    house's n8n-like board (pan, pinch, wheel). Each branch holds two or three questions in order; one touch asks it here, in the same
    scope, and the board closes. Grown once per topic (asked again only when the topic changes or the visitor regrows it). */
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { GitBranch, LoaderCircle, RefreshCw, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { FlowCanvas, FlowItem, type FlowEdge, type FlowNode } from "@/components/mirror/flow/FlowCanvas";
@@ -19,6 +19,7 @@ export function OrbBranches({
   language,
   onAsk,
   onClose,
+  inline = false,
 }: {
   scope: string | null;
   scopeName: string;
@@ -28,11 +29,17 @@ export function OrbBranches({
   language: string;
   onAsk: (q: string) => void;
   onClose: () => void;
+  /** drawn inside the reply it grows from (above its words), not over the hall */
+  inline?: boolean;
 }) {
   const t = useT();
   const [tree, setTree] = useState<BranchTree | null>(null);
   const [state, setState] = useState<"growing" | "ready" | "quiet">("growing");
   const [round, setRound] = useState(0);
+  const selfRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (inline) selfRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [inline]);
 
   useEffect(() => {
     let live = true;
@@ -115,7 +122,7 @@ export function OrbBranches({
   }, [tree, accent, question, scopeName, onAsk, t]);
 
   return (
-    <section className="ob" role="dialog" aria-label={t("Branches")} style={{ "--ob-a": accent } as CSSProperties} data-testid="orb-branches">
+    <section ref={selfRef} className="ob" data-inline={inline || undefined} role={inline ? "region" : "dialog"} aria-label={t("Branches")} style={{ "--ob-a": accent } as CSSProperties} data-testid="orb-branches">
       <header className="ob-head">
         <GitBranch className="ob-head__ico" aria-hidden="true" />
         <h2>{t("Branches")}</h2>

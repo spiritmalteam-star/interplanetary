@@ -4,7 +4,7 @@
    there is one (phones), otherwise it copies. Nothing leaves the device unless the visitor chooses where to send it. */
 
 import { useState } from "react";
-import { Check, Copy, Share2 } from "lucide-react";
+import { Check, Copy, GitBranch, Share2 } from "lucide-react";
 import { useT } from "@/lib/i18n";
 
 async function copyText(text: string): Promise<boolean> {
@@ -16,7 +16,7 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export function TurnActions({ text }: { text: string }) {
+export function TurnActions({ text, branches, onBranches }: { text: string; branches?: boolean; onBranches?: () => void }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -47,6 +47,12 @@ export function TurnActions({ text }: { text: string }) {
         <Share2 aria-hidden="true" />
         <span>{t("Share")}</span>
       </button>
+      {onBranches && (
+        <button type="button" className="mq-act" onClick={onBranches} aria-pressed={!!branches} aria-label={branches ? t("Close the branches") : t("Branches")} title={branches ? t("Close the branches") : t("Branches")} data-testid="rc-branches">
+          <GitBranch aria-hidden="true" />
+          <span>{t("Branches")}</span>
+        </button>
+      )}
     </div>
   );
 }

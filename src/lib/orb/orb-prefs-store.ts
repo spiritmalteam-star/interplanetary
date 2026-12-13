@@ -19,10 +19,18 @@ function load(): OrbPreferences {
       musicVolume: typeof raw.musicVolume === "number" ? raw.musicVolume : DEFAULT_PREFERENCES.musicVolume,
       duckLevel: typeof raw.duckLevel === "number" ? raw.duckLevel : DEFAULT_PREFERENCES.duckLevel,
       fusedScopes: Array.isArray(raw.fusedScopes) ? raw.fusedScopes.filter(isOrbScope).slice(0, 3) : [],
+      darkHall: raw.darkHall === true,
     };
   } catch {
     return DEFAULT_PREFERENCES;
   }
+}
+
+/* THE HALL'S LIGHT — light by default; the darker hall is the visitor's choice. Written on <html> so every room (the chamber, the
+   profile, the passage) follows it */
+function applyHall(p: OrbPreferences) {
+  if (typeof document === "undefined") return;
+  document.documentElement.dataset.hall = p.darkHall ? "dark" : "light";
 }
 
 function save(p: OrbPreferences) {
@@ -39,11 +47,15 @@ interface OrbPrefsState {
   toggleFused: (s: OrbScope) => void;
 }
 
+const initial = load();
+applyHall(initial);
+
 export const useOrbPrefs = create<OrbPrefsState>((set, get) => ({
-  prefs: load(),
+  prefs: initial,
   set: (patch) => {
     const prefs = { ...get().prefs, ...patch };
     save(prefs);
+    applyHall(prefs);
     set({ prefs });
   },
   toggleFused: (s) => {

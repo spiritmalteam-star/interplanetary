@@ -7578,4 +7578,8 @@ export const sq: TranslationDict = {
   "Return to the central Mirror": "Kthehu te Pasqyra qendrore",
   "Return to latest": "Kthehu te më e reja",
   "Begin anywhere — every branch is open.": "Fillo kudo — çdo degë është e hapur.",
+  "Touch the orb to speak with the Mirror live, or write into the stone below.": "Prek sferën për të folur drejtpërdrejt me Pasqyrën, ose shkruaj në gurin më poshtë.",
+  "Touch the orb twice to choose a focused Mirror.": "Prek sferën dy herë për të zgjedhur një Pasqyrë të përqendruar.",
+  "Close the branches": "Mbyll degët",
+  "Darker hall": "Salla më e errët",
 };

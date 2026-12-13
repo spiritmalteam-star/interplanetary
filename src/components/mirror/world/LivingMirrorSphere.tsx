@@ -13,7 +13,7 @@ const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`
 
 const FRAG = `
 precision highp float;
-uniform vec2 uRes; uniform float uTime; uniform vec3 uAudio; uniform float uListen; uniform float uSpeak; uniform vec2 uTilt;
+uniform vec2 uRes; uniform float uTime; uniform vec3 uAudio; uniform float uListen; uniform float uSpeak; uniform vec2 uTilt; uniform float uDark;
 
 float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float noise(vec3 x){
@@ -42,8 +42,9 @@ vec3 env(vec3 d){
   d.xz = rot(uTime * 0.04) * d.xz;
   /* THE VIOLET HALL (founder, 2026-12-12): the Orb mirrors the crystal hall around it — indigo below, lavender above, a pale
      light band at the horizon and prism glints — instead of the old deep night */
-  vec3 deep = vec3(0.20, 0.20, 0.52);
-  vec3 mid = vec3(0.62, 0.55, 0.97);
+  /* the darker hall: deep night-violet below, a violet glow above */
+  vec3 deep = mix(vec3(0.20, 0.20, 0.52), vec3(0.04, 0.03, 0.16), uDark);
+  vec3 mid = mix(vec3(0.62, 0.55, 0.97), vec3(0.36, 0.22, 0.78), uDark);
   vec3 col = mix(deep, mid, smoothstep(-0.7, 0.8, d.y));
   vec3 gold = vec3(0.99, 0.88, 0.80);
   col += gold * exp(-pow((d.y + 0.1) * 5.0, 2.0)) * 0.38;
@@ -123,7 +124,9 @@ function compile(gl: WebGLRenderingContext, type: number, src: string): WebGLSha
   return s;
 }
 
-export function LivingMirrorSphere({ read, className }: { read: () => SphereRead; className?: string }) {
+export function LivingMirrorSphere({ read, className, dark = false }: { read: () => SphereRead; className?: string; dark?: boolean }) {
+  const darkRef = useRef(dark ? 1 : 0);
+  darkRef.current = dark ? 1 : 0;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const readRef = useRef(read);
   readRef.current = read;
@@ -150,7 +153,8 @@ export function LivingMirrorSphere({ read, className }: { read: () => SphereRead
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = (n: string) => gl.getUniformLocation(prog, n);
-    const uRes = U("uRes"), uTime = U("uTime"), uAudio = U("uAudio"), uListen = U("uListen"), uSpeak = U("uSpeak"), uTilt = U("uTilt");
+    const uRes = U("uRes"), uTime = U("uTime"), uAudio = U("uAudio"), uListen = U("uListen"), uSpeak = U("uSpeak"), uTilt = U("uTilt"), uDark = U("uDark");
+    let darkNow = darkRef.current;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0, alive = true, visible = true;
@@ -202,6 +206,8 @@ export function LivingMirrorSphere({ read, className }: { read: () => SphereRead
       gl.uniform1f(uListen, s.listen);
       gl.uniform1f(uSpeak, s.speak);
       gl.uniform2f(uTilt, tilt.x, tilt.y);
+      darkNow += (darkRef.current - darkNow) * 0.08; // the hall's change of light passes over the orb softly
+      gl.uniform1f(uDark, darkNow);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     raf = requestAnimationFrame(tick);
