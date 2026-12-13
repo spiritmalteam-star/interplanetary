@@ -6,6 +6,7 @@ import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
 import { isMiniMirrorKey, MINI_BY_KEY } from "@/lib/mirror/mini-mirrors";
 import { scopeGate } from "@/lib/server/orb-tier";
 import { growthFrom } from "@/lib/orb/cables";
+import { gateQuestion, gateVoice } from "@/lib/server/allowance";
 
 /* POST /api/orb/grow — THE LEARNING TREE (founder, 2026-12-13). A question touched inside the branches board: the Mirror answers it
    right there (a short, clear answer) and from that answer grows three new questions — a tree that never ends. The trail of the
@@ -86,4 +87,5 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   }
 }
 
-export const POST = meterRoute("orb_grow", postImpl);
+/* a tree's answer is a question too: it draws on the same daily allowance of its scope (founder, 2026-12-13) */
+export const POST = gateQuestion((b) => (typeof b?.scope === "string" ? b.scope : "mirror"), meterRoute("orb_grow", postImpl));

@@ -357,3 +357,8 @@ Founder's tiers written and enforced on the server behind ORB_TIERS=on (off by d
 
 ### 2026-12-12 Claude — PR #122: chamber without frame + Orb cables + scope speed + picture-ask fix
 Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and audio cables remain yours; reuse `OrbCables` and `useOrbCables`.
+
+### Claude — 2026-12-13 — Exchange Stage 1 open as a PR
+- New gates wrap transmission, mirror-scope, orb/grow, mirror-live/token and v1/{chat,channel,images}. Keep them outermost.
+- Founder-only Control Center lives in CrystalChrome's settings tray (founder check on the server).
+- tests/unit/model-allocation.test.mjs "unassigned workspaces keep their existing provider (no tier)" still fails on main since fd44207 — Z.ai's to fix.

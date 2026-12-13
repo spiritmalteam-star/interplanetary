@@ -1,0 +1,87 @@
+/* THE EXCHANGE'S PURE RULES (founder, 2026-12-13) — the settings' shape, the founder's defaults, the cleaning that keeps every value
+   in bounds, the day in the founder's time zone and the one name of each category. No database here, so it can be tested alone. */
+
+export type ExchangeConfig = {
+  /** price multipliers over the metered cost (applied by the unified ledger, Stage 2) */
+  websiteMultiplier: number;
+  mcpMultiplier: number;
+  apiMultiplier: number;
+  /** free questions per day in each category a guest may enter */
+  guestDailyAllowancePerEligibleCategory: number;
+  /** free questions per day in each standard category, for signed-in members */
+  memberDailyAllowancePerEligibleCategory: number;
+  registeredVoiceEnabled: boolean;
+  mcpEnabled: boolean;
+  apiEnabled: boolean;
+  /** outside callers (API, MCP) may reach Gemini-powered tools — OFF until the founder confirms Google's terms allow it */
+  externalGeminiAllowed: boolean;
+  /** the platform's daily spend on intelligence providers, in US dollars (the emergency limit, Stage 2) */
+  dailyProviderBudget: number;
+  /** the only categories a guest may enter */
+  guestCategories: string[];
+  /** categories outside every free allowance (credits or a gift needed) */
+  paidOnlyCategories: string[];
+  /** the IANA time zone in which each day's allowance begins anew */
+  resetTimeZone: string;
+};
+
+export const EXCHANGE_DEFAULTS: ExchangeConfig = {
+  websiteMultiplier: 2,
+  mcpMultiplier: 4.1,
+  apiMultiplier: 4.5,
+  guestDailyAllowancePerEligibleCategory: 10,
+  memberDailyAllowancePerEligibleCategory: 86,
+  registeredVoiceEnabled: true,
+  mcpEnabled: true,
+  apiEnabled: true,
+  externalGeminiAllowed: false,
+  dailyProviderBudget: 100,
+  guestCategories: ["mirror", "healx"],
+  paidOnlyCategories: ["hyperx", "evolvemed", "akashic", "book"],
+  resetTimeZone: "Europe/Tirane",
+};
+
+const num = (v: unknown, fb: number, min: number, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fb);
+const bool = (v: unknown, fb: boolean) => (typeof v === "boolean" ? v : fb);
+const keys = (v: unknown, fb: string[]) =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && /^[a-z]{2,24}$/.test(x)).slice(0, 40) : fb;
+
+/** every value cleaned and bounded — a typo can never open the doors wide or set a negative price */
+export function cleanExchange(raw: unknown): ExchangeConfig {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const d = EXCHANGE_DEFAULTS;
+  let tz = typeof r.resetTimeZone === "string" ? r.resetTimeZone : d.resetTimeZone;
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone: tz });
+  } catch {
+    tz = d.resetTimeZone;
+  }
+  return {
+    websiteMultiplier: num(r.websiteMultiplier, d.websiteMultiplier, 1, 20),
+    mcpMultiplier: num(r.mcpMultiplier, d.mcpMultiplier, 1, 20),
+    apiMultiplier: num(r.apiMultiplier, d.apiMultiplier, 1, 20),
+    guestDailyAllowancePerEligibleCategory: Math.round(num(r.guestDailyAllowancePerEligibleCategory, d.guestDailyAllowancePerEligibleCategory, 0, 1000)),
+    memberDailyAllowancePerEligibleCategory: Math.round(num(r.memberDailyAllowancePerEligibleCategory, d.memberDailyAllowancePerEligibleCategory, 0, 10000)),
+    registeredVoiceEnabled: bool(r.registeredVoiceEnabled, d.registeredVoiceEnabled),
+    mcpEnabled: bool(r.mcpEnabled, d.mcpEnabled),
+    apiEnabled: bool(r.apiEnabled, d.apiEnabled),
+    externalGeminiAllowed: bool(r.externalGeminiAllowed, d.externalGeminiAllowed),
+    dailyProviderBudget: num(r.dailyProviderBudget, d.dailyProviderBudget, 0, 1_000_000),
+    guestCategories: keys(r.guestCategories, d.guestCategories),
+    paidOnlyCategories: keys(r.paidOnlyCategories, d.paidOnlyCategories),
+    resetTimeZone: tz,
+  };
+}
+
+
+export function dayIn(tz: string, at = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+}
+
+/** the categories' own names, so a scope alias can never open a second allowance */
+export function categoryOf(scopeOrMode: string | null | undefined): string {
+  const k = (scopeOrMode ?? "").toLowerCase();
+  if (!k || k === "mirror" || k === "interplanetary" || k === "central") return "mirror";
+  if (k === "healing") return "healx";
+  return k;
+}

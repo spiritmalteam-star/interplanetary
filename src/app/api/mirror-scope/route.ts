@@ -8,6 +8,7 @@ import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
 import { SHQIP_NATURALNESS_LAW } from "@/lib/server/shqip";
 import { sseResponse } from "@/lib/server/sse-lane";
 import { MINI_BY_KEY, isMiniMirrorKey, miniMirrorNature, type MiniMirror } from "@/lib/mirror/mini-mirrors";
+import { gateQuestion, gateVoice } from "@/lib/server/allowance";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/mirror-scope — the chamber's mini Mirrors.               */
@@ -210,4 +211,5 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
   }
 }
 
-export const POST = meterRoute("mirror_scope", postImpl);
+/* the allowance engine decides first (founder, 2026-12-13): each scope is its own category */
+export const POST = gateQuestion((b) => (typeof b?.scope === "string" ? b.scope : "mirror"), meterRoute("mirror_scope", postImpl));

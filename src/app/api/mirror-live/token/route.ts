@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { meterRoute } from "@/lib/server/meter";
 import { MINI_BY_KEY, isMiniMirrorKey, miniMirrorNature, type MiniMirror } from "@/lib/mirror/mini-mirrors";
 import { scopeGate } from "@/lib/server/orb-tier";
+import { gateQuestion, gateVoice } from "@/lib/server/allowance";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/mirror-live/token — the Living Mirror's live voice door.  */
@@ -111,4 +112,5 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   }
 }
 
-export const POST = meterRoute("tts", postImpl);
+/* voice: members only (and the founder), while the founder keeps it open (founder, 2026-12-13) */
+export const POST = gateVoice(meterRoute("tts", postImpl));

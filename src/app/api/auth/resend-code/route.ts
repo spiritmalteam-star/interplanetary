@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { sendCodeEmail } from "@/lib/server/codes";
 import { mailConfigured } from "@/lib/server/mail";
+import { founderEmailGoogleOnly } from "@/lib/server/admin";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/auth/resend-code — a fresh six-digit letter.             */
@@ -25,6 +26,9 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json().catch(() => null);
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    /* the founder signs in through Google alone (founder, 2026-12-13) */
+    if (founderEmailGoogleOnly(email))
+      return NextResponse.json({ error: "This account signs in with Google only.", code: "google_only" }, { status: 403 });
     const flow = body?.flow === "reset" ? "reset" : "register";
 
     if (!email) {

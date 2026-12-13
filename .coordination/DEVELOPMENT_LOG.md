@@ -825,3 +825,12 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - The Book: zoom = the whole screen; a small writing bar with a ⋯ menu (open/close the full page · download the whole book as a styled HTML page made on the device · keep my place / return to my place, localStorage `rm.book.mark.v1`).
 - Settings (hall): Language picker (the house's LanguageButton). The Mirror answers ONLY in the chosen language — English included — in /api/transmission (system law), /api/mirror-scope and the live line (/api/mirror-live/token).
 - Translations: every word of the hall (153) and of the profile, passage and purse (179) written in all ten non-English picker languages; `tests/unit/hall-languages.test.mjs` guards the hall's set.
+
+## 2026-12-13 — Claude — Exchange Stage 1 "Safety first" (branch agent/claude/exchange-stage1)
+- Founder lock: User.googleSub (unique) binds the founder to Google's stable id; isFounderSession needs a Google session; every password/code door refuses the founder email (403 google_only); ensureAdminAccount removed.
+- Allowance engine: AllowanceCounter (subject, category, day) atomic counter; exchange-rules.ts (pure) + exchange-config.ts (PlatformConfig "exchange", 15s cache) + allowance.ts gates.
+  Guests: Mirror + HealX only, 10/day per passage and 30/day per network; members: 86/day per standard category; HyperX/EvolveMed/Akashic/Book are paid only. Day resets at midnight Europe/Tirane. Failed answers (>=500) give the question back.
+- Voice: guests never; members while registeredVoiceEnabled. External API: gateApi (apiEnabled); /api/v1/images also gateExternalGemini (off by default). External text stays Z.ai-only.
+- Founder Control Center: crown in the settings tray (me.admin) → /api/admin/exchange GET/PUT (founder only). Multipliers, provider budget and MCP are saved but not yet used (Stage 2 ledger, Stage 5 MCP).
+- NOT done yet: rate limits are still in-memory per instance (rate-limit.ts) — Stage 1b.
+- Z.ai: please don't wrap these routes again with another allowance; the gates sit outside meterRoute.

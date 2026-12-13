@@ -247,7 +247,8 @@ export async function ensureAdminBinding(): Promise<void> {
   if (!adminEmail) return;
   try {
     const user = await db.user.findUnique({ where: { email: adminEmail } });
-    if (user && user.role !== "ADMIN") {
+    /* only a row whose Google identity was already bound (the founder's lock) — never by the email alone */
+    if (user && user.role !== "ADMIN" && (user as { googleSub?: string | null }).googleSub) {
       await db.user.update({ where: { id: user.id }, data: { role: "ADMIN" } });
       console.info("[access] the keeper's role was bound in the database.");
     }

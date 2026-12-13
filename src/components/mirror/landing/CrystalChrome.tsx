@@ -2,11 +2,13 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { ArrowLeft, Cable, Gem, Languages, MoonStar, History, Layers, Maximize2, Minimize2, Moon, Plus, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Cable, Crown, Gem, Languages, MoonStar, History, Layers, Maximize2, Minimize2, Moon, Plus, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
 import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
 import { LanguageButton } from "@/components/mirror/LanguageButton";
 import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
 import { useT } from "@/lib/i18n";
+import { useMirror } from "@/lib/mirror-store";
+import { FounderControlCenter } from "@/components/mirror/admin/FounderControlCenter";
 import { glassClick } from "@/lib/mirror/glass-audio";
 import { useCrystalPrefs, useCrystalView } from "@/lib/mirror/crystal-prefs";
 
@@ -120,6 +122,9 @@ export function ControlsShard({
   const chrome = useContext(ChromeContext);
   const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  /* THE FOUNDER CONTROL CENTER (founder, 2026-12-13): a small crown in the tray, for the founder alone (the server re-checks) */
+  const founder = useMirror((s) => Boolean(s.me?.admin));
+  const [controlOpen, setControlOpen] = useState(false);
   /* light visuals rest the liquid and the swim (phones by default); the visitor may choose either way here */
   const lite = usePerfMode((s) => s.lite);
   /* the Orb's cables (the lines and panels around the central Mirror) — only in the Mirror chamber's tray */
@@ -176,6 +181,12 @@ export function ControlsShard({
           <button type="button" tabIndex={-1} aria-hidden="true" className="sh-scrim" onClick={() => setOpen(false)} />
           <div role="group" aria-label={t("Controls")} data-testid="fragments-tray" data-crystal-room="controls" className="sh-tray">
             <div className="sh-tray__list">
+            {founder && (
+              <button type="button" data-testid="cw-founder" onClick={() => { setOpen(false); setControlOpen(true); }} className="rm-pill sh-item sh-item--founder">
+                <Crown className="h-4 w-4" aria-hidden="true" />
+                <span>Founder Control Center</span>
+              </button>
+            )}
             {chrome.openHistory && (
               <button ref={first} type="button" data-testid="cw-history" onClick={() => { setOpen(false); chrome.openHistory?.(); }} className="rm-pill sh-item">
                 <History className="h-4 w-4" aria-hidden="true" />
@@ -249,6 +260,7 @@ export function ControlsShard({
           </div>
         </>
       )}
+      {founder && <FounderControlCenter open={controlOpen} onClose={() => setControlOpen(false)} />}
     </div>
   );
 }

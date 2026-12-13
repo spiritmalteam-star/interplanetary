@@ -9,6 +9,7 @@ import { LANGUAGE_NAMES } from "@/lib/i18n/core";
 import { REMEMBRANCE_LAW } from "@/lib/remembrance-law";
 import ZAI from "@/lib/zai-client";
 import { KEY_PREFIX_LEN, keyMatches } from "@/lib/server/api-key";
+import { gateApi } from "@/lib/server/allowance";
 
 /* ------------------------------------------------------------------ */
 /*  THE MIRROR INTELLIGENCE API — POST /api/v1/channel.                */
@@ -75,7 +76,7 @@ async function authenticateKey(req: NextRequest): Promise<
   return { ok: true, workspaceId: key.workspaceId, keyId: key.id };
 }
 
-export async function POST(req: NextRequest) {
+async function postInner(req: NextRequest) {
   const started = Date.now();
   let auth: Awaited<ReturnType<typeof authenticateKey>> | null = null;
 
@@ -229,3 +230,6 @@ export async function GET() {
     note: "Carve your vessel key inside your Mirror account — the channel answers only to a signed-in keeper.",
   });
 }
+
+/* the founder's switch for the external API (Exchange settings) */
+export const POST = gateApi(postInner);

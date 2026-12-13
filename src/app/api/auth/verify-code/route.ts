@@ -9,6 +9,7 @@ import {
 } from "@/lib/server/access";
 import { rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { verifyCode } from "@/lib/server/codes";
+import { founderEmailGoogleOnly } from "@/lib/server/admin";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/auth/verify-code — the six doors open the passage.       */
@@ -38,6 +39,9 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json().catch(() => null);
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    /* the founder signs in through Google alone (founder, 2026-12-13) */
+    if (founderEmailGoogleOnly(email))
+      return NextResponse.json({ error: "This account signs in with Google only.", code: "google_only" }, { status: 403 });
     const code = typeof body?.code === "string" ? body.code : "";
 
     if (!email || !code) {
