@@ -6385,4 +6385,8 @@ export const es: TranslationDict = {
   "Clear and precise": "Clara y precisa",
   "Gentle · the reader of the books": "Suave · la lectora de los libros",
   "Page light": "Luz de la página",
+  "Music in the hall": "Música en la sala",
+  "Frequencies": "Frecuencias",
+  "My songs": "Mis canciones",
+  "The language is chosen in the app's settings, beside the Orb.": "El idioma se elige en los ajustes de la app, junto al Orbe.",
 };

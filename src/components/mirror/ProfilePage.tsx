@@ -46,7 +46,6 @@ import {
 } from "lucide-react";
 import { VOICES, useT, type VoiceId } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
-import { LanguageButton } from "@/components/mirror/LanguageButton";
 import { AppearanceSelect } from "@/components/mirror/AppearanceSelect";
 import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
 import { Slider } from "@/components/ui/slider";
@@ -768,10 +767,8 @@ function SettingsPanel() {
   useEffect(() => () => sampleRef.current?.pause(), []);
   return (
     <>
-      <Card title={t("Language and appearance")}>
-        <Row label={t("Language")}>
-          <LanguageButton testId="profile-language" />
-        </Row>
+      <Card title={t("Appearance")}>
+        <p className="ph-muted">{t("The language is chosen in the app's settings, beside the Orb.")}</p>
         <Row label={t("Appearance")}>
           <AppearanceSelect testId="profile-appearance" />
         </Row>

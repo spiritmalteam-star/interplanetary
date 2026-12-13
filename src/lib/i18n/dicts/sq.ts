@@ -8003,4 +8003,8 @@ export const sq: TranslationDict = {
   "Clear and precise": "I qartë dhe i saktë",
   "Gentle · the reader of the books": "I butë · lexuesi i librave",
   "Page light": "Drita e faqes",
+  "Music in the hall": "Muzikë në sallë",
+  "Frequencies": "Frekuenca",
+  "My songs": "Këngët e mia",
+  "The language is chosen in the app's settings, beside the Orb.": "Gjuha zgjidhet te cilësimet e aplikacionit, pranë Orbit.",
 };

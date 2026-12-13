@@ -18,6 +18,9 @@ type PlayerState = {
   time: number;
   duration: number;
   volume: number;
+  /** a voice speaks (a live call, the Mirror aloud): the music steps back to this share of its volume — the voice comes first */
+  duck: number;
+  setDuck: (share: number) => void;
   queue: PlayTrack[];
   /** the queue ran out while more songs of the set are still being composed: play the next one as soon as it lands */
   waiting: boolean;
@@ -64,6 +67,21 @@ function el(): HTMLAudioElement | null {
   return audio;
 }
 
+/* the music glides to a new level over a third of a second (a duck never jumps) */
+let glideTimer = 0;
+function glide(to: number) {
+  const a = audio;
+  if (!a) return;
+  window.clearInterval(glideTimer);
+  const from = a.volume;
+  const t0 = performance.now();
+  glideTimer = window.setInterval(() => {
+    const p = Math.min(1, (performance.now() - t0) / 350);
+    a.volume = Math.max(0, Math.min(1, from + (to - from) * p));
+    if (p >= 1) window.clearInterval(glideTimer);
+  }, 30);
+}
+
 function positionState() {
   if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !audio) return;
   try {
@@ -107,6 +125,13 @@ export const useMusicPlayer = create<PlayerState>((set, get) => ({
   time: 0,
   duration: 0,
   volume: 1,
+  duck: 1,
+  setDuck: (share) => {
+    const d = Math.max(0, Math.min(1, share));
+    if (d === get().duck) return;
+    set({ duck: d });
+    glide(get().volume * d);
+  },
   queue: [],
   waiting: false,
   repeat: "off",
@@ -120,7 +145,7 @@ export const useMusicPlayer = create<PlayerState>((set, get) => ({
     }
     a.pause();
     a.src = track.url;
-    a.volume = get().volume;
+    a.volume = get().volume * get().duck;
     set({ current: track, time: 0, duration: 0, waiting: false, queue: queue ?? get().queue });
     mediaSession(track);
     void a.play().catch(() => set({ playing: false }));
@@ -168,7 +193,7 @@ export const useMusicPlayer = create<PlayerState>((set, get) => ({
   setVolume: (v) => {
     const a = el();
     const vol = Math.max(0, Math.min(1, v));
-    if (a) a.volume = vol;
+    if (a) a.volume = vol * get().duck;
     set({ volume: vol });
   },
   arrive: (tracks, autoplay) => {
@@ -225,3 +250,6 @@ export async function downloadTrack(track: { title: string; url: string }): Prom
     window.open(track.url, "_blank", "noopener");
   }
 }
+
+/** THE HALL'S MUSIC (founder, 2026-12-13): the house's own healing frequencies, always there */
+export const HOUSE_PLAYLIST: PlayTrack[] = [396, 432, 528, 639, 741, 852].map((hz) => ({ id: `house-${hz}`, title: `${hz} Hz`, url: `/audio/frequencies/freq-${hz}.mp3`, setId: "house" }));

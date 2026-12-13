@@ -34,6 +34,7 @@ import { ScopeTuner } from "./orb/ScopeTuner";
 import { Player, SongCard } from "./orb/AetherMusic";
 import { useAetherSongs, type Song } from "@/lib/orb/aether-songs-store";
 import { useMusicPlayer } from "@/lib/orb/music-player-store";
+import { useHallMusic } from "./useHallMusic";
 import { useScopeTune } from "@/lib/orb/scope-tune-store";
 import { questionsFor, stageOf, useEvolution } from "@/lib/orb/evolution";
 import { useOrbCables } from "@/lib/orb/orb-cables-store";
@@ -189,7 +190,12 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const { read: readLive } = live;
   /* the sphere and the room read the live line's real levels; without it, the older line's level (and a soft pulse while the Mirror reflects) */
   const readSphere = useCallback((): SphereRead => {
-    if (liveOnRef.current) return readLive();
+    /* ENTANGLED, THE ORB IS ALIVE (founder, 2026-12-13): while the line is open it never sits still — a living breath under its voice */
+    if (liveOnRef.current) {
+      const r = readLive();
+      const breath = 0.16 + 0.09 * Math.sin(performance.now() / 360) + 0.05 * Math.sin(performance.now() / 137);
+      return { ...r, low: Math.max(r.low, breath), mid: Math.max(r.mid, breath * 0.7) };
+    }
     const l = levelNow.current;
     const line = lineRef.current;
     const mode = line === "speaking" ? "speaking" : line === "listening" || line === "speaking-user" ? "listening" : "idle";
@@ -238,6 +244,18 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (voice.open) voice.veil();
   };
   const awake = liveOn || voice.open;
+  /* the hand feels it too: a short pulse the moment the line turns live (where the device can vibrate) */
+  const wasAwake = useRef(false);
+  useEffect(() => {
+    if (awake && !wasAwake.current) {
+      try {
+        navigator.vibrate?.([35, 45, 70]);
+      } catch {
+        /* no vibration on this device */
+      }
+    }
+    wasAwake.current = awake;
+  }, [awake]);
   /* turning the orb to another Mirror closes the open line (its voice and memory belong to the scope it was opened in) */
   const choose = useCallback(
     (k: MiniMirrorKey | null) => {
@@ -388,10 +406,20 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const songs = useAetherSongs((s) => s.songs);
   useEffect(() => useAetherSongs.getState().hydrate(), []);
   const musical = scope === "aether" || scope === "healx";
+  /* THE HALL'S MUSIC (founder, 2026-12-13): chosen in the app's settings — the house's frequencies or the visitor's own songs.
+     While it is on, leaving the Aether no longer silences it. */
+  const hallMusic = useOrbPrefs((s) => s.prefs.hallMusic ?? "off");
   useEffect(() => {
-    if (!musical) useMusicPlayer.getState().stop();
-  }, [musical]);
+    if (!musical && hallMusic === "off") useMusicPlayer.getState().stop();
+  }, [musical, hallMusic]);
   useEffect(() => () => useMusicPlayer.getState().stop(), []);
+  useHallMusic(hallMusic, t("Untitled"));
+  /* THE VOICE COMES FIRST: while a call is live or the Mirror speaks aloud, the music steps back to a whisper */
+  const duckOn = useOrbPrefs((s) => s.prefs.audioDuckingEnabled !== false);
+  const voiceSpeaking = voice.line === "speaking" || voice.line === "listening" || voice.line === "speaking-user";
+  useEffect(() => {
+    useMusicPlayer.getState().setDuck(duckOn && (liveOn || voiceSpeaking) ? 0.1 : 1);
+  }, [duckOn, liveOn, voiceSpeaking]);
 
   const before = useRef<Set<string> | null>(null);
   if (before.current === null) before.current = new Set(useMirror.getState().sessions.interplanetary.messages.map((m) => m.id));
@@ -537,6 +565,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   /* YOUR CONVERSATIONS (founder): each conversation — the central Mirror's and each scope's — is kept by itself after every
      finished reply: in the visitor's account when signed in, on this device otherwise. One id per open conversation. */
   const chatIds = useRef<Record<string, string | null>>({});
+  const convGen = useRef(0);
   const [historyOpen, setHistoryOpen] = useState(false);
   const shelfKey = scope ?? "mirror";
   useEffect(() => {
@@ -547,23 +576,43 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (!turns.some((x) => x.role === "mirror") || !turns.some((x) => x.role === "you")) return;
     const key = shelfKey;
     const title = turns.find((x) => x.role === "you")?.text.slice(0, 80) ?? "";
-    const id = window.setTimeout(() => {
+    const gen = convGen.current;
+    const save = () => {
+      pendingSave.current = null;
       void saveShelf("chats", { id: chatIds.current[key] ?? null, scope: key, title, payload: turns }).then((saved) => {
-        if (saved) chatIds.current[key] = saved;
+        /* a save that lands after a new conversation began belongs to the old one, never to the new */
+        if (saved && convGen.current === gen) chatIds.current[key] = saved;
       });
-    }, 1500);
+    };
+    pendingSave.current = save;
+    const id = window.setTimeout(save, 1500);
     return () => window.clearTimeout(id);
   }, [items, loading, shelfKey]);
+  /* a conversation still waiting to be kept is kept at once before a new one begins (a new chat, a new language) */
+  const pendingSave = useRef<(() => void) | null>(null);
   const newConversation = useCallback(() => {
+    pendingSave.current?.();
+    convGen.current += 1;
     chatIds.current[shelfKey] = null;
     if (scope) useMiniMirrors.getState().clear(scope);
     else useMirror.getState().newChat("interplanetary");
     setHistoryOpen(false);
   }, [scope, shelfKey]);
+  /* A NEW LANGUAGE, A NEW PAGE (founder, 2026-12-13): the conversation so far is already kept in the history; the hall opens a
+     fresh one in the new language, and suggestions written in the old language are cleared (the house's own words follow at once) */
+  const langSeen = useRef(lang);
+  useEffect(() => {
+    if (langSeen.current === lang) return;
+    langSeen.current = lang;
+    useOrbCables.getState().clear();
+    newConversation();
+  }, [lang, newConversation]);
   const pickConversation = useCallback(
     async (id: string) => {
       const item = await getShelf<{ role: "you" | "mirror"; text: string; at: number }[]>("chats", id);
       if (!item || !Array.isArray(item.payload)) return;
+      pendingSave.current?.(); // the conversation on screen is kept before another is opened
+      convGen.current += 1;
       const turns = item.payload;
       const k = item.scope !== "mirror" && isMiniMirrorKey(item.scope) ? item.scope : null;
       if (k) {

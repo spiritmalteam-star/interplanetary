@@ -5821,7 +5821,17 @@ export const useMirror = create<MirrorState>()((set, get) => ({
       depth?: number;
       seeds?: string[];
     };
-    if (s.language && isLanguageCode(s.language)) {
+    /* THE APP'S OWN LANGUAGE COMES FIRST (founder, 2026-12-13): a language chosen on this device is never overwritten by the
+       account's copy — the device's choice is sent up instead; the account's language applies only where none was chosen */
+    let deviceLang: string | null = null;
+    try {
+      deviceLang = localStorage.getItem("mirror-entity-language");
+    } catch {
+      deviceLang = null;
+    }
+    if (deviceLang && isLanguageCode(deviceLang)) {
+      if (s.language !== deviceLang) void get().pushSettings();
+    } else if (s.language && isLanguageCode(s.language)) {
       set({ language: s.language });
       void setUiLanguage(s.language);
       try {

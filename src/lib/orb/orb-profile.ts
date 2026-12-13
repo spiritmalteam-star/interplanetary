@@ -53,6 +53,8 @@ export interface OrbPreferences {
   fusedScopes: OrbScope[];
   /** the darker hall (the light hall is the default) */
   darkHall?: boolean;
+  /** music in the hall: off, the house's own frequencies, or the visitor's own songs (founder, 2026-12-13) */
+  hallMusic?: "off" | "house" | "mine";
 }
 
 export interface OrbProfileInput {

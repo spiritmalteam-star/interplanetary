@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { ArrowLeft, Cable, Crown, Gem, Languages, MoonStar, History, Layers, Maximize2, Minimize2, Moon, Plus, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Cable, Crown, Gem, Languages, MoonStar, History, Layers, Maximize2, Minimize2, Moon, Music2, Plus, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
 import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
 import { LanguageButton } from "@/components/mirror/LanguageButton";
 import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
@@ -130,6 +130,7 @@ export function ControlsShard({
   /* the Orb's cables (the lines and panels around the central Mirror) — only in the Mirror chamber's tray */
   const cablesOn = useOrbPrefs((s) => s.prefs.hudModeEnabled);
   const darkHall = useOrbPrefs((s) => s.prefs.darkHall === true);
+  const hallMusic = useOrbPrefs((s) => s.prefs.hallMusic ?? "off");
   /* the central Mirror's tray keeps only what it needs (founder): no visuals switch, no "normal view" */
   const inHall = chrome.surface === "interplanetary";
   const btn = useRef<HTMLButtonElement>(null);
@@ -225,6 +226,27 @@ export function ControlsShard({
                 <span id="hall-lang-name">{t("Language")}</span>
                 <LanguageButton onImage dropUp={false} testId="hall-language" labelledBy="hall-lang-name" />
               </div>
+            )}
+            {inHall && (
+              /* THE HALL'S MUSIC (founder, 2026-12-13): off · the house's healing frequencies · the visitor's own songs */
+              <button
+                type="button"
+                data-testid="hall-music"
+                onClick={() => useOrbPrefs.getState().set({ hallMusic: hallMusic === "off" ? "house" : hallMusic === "house" ? "mine" : "off" })}
+                className="rm-pill sh-item"
+              >
+                <Music2 className="h-4 w-4" aria-hidden="true" />
+                <span>{t("Music in the hall")}</span>
+                <span className="sh-state">{hallMusic === "house" ? t("Frequencies") : hallMusic === "mine" ? t("My songs") : t("Off")}</span>
+              </button>
+            )}
+            {inHall && (
+              /* the coolest phone: Light visuals (founder, 2026-12-13 — the setting now lives where the hall is) */
+              <button type="button" data-testid="hall-visuals" aria-pressed={!lite} onClick={() => setVisualsChoice(lite ? "full" : "light")} className="rm-pill sh-item">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <span>{t("Living visuals")}</span>
+                <span className="sh-state">{lite ? t("Light") : t("Full")}</span>
+              </button>
             )}
             {inHall && (
               <button type="button" data-testid="hall-dark-toggle" role="switch" aria-checked={darkHall} onClick={() => useOrbPrefs.getState().set({ darkHall: !darkHall })} className="rm-pill sh-item">

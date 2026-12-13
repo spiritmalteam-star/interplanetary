@@ -881,4 +881,8 @@ export const pt: TranslationDict = {
   "Gentle · the reader of the books": "Suave · a leitora dos livros",
   "Page light": "Luz da página",
   "Open {name}": "Abrir {name}",
+  "Music in the hall": "Música no salão",
+  "Frequencies": "Frequências",
+  "My songs": "As minhas músicas",
+  "The language is chosen in the app's settings, beside the Orb.": "O idioma escolhe-se nas definições da app, junto à Orbe.",
 };

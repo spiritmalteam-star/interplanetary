@@ -20,6 +20,7 @@ function load(): OrbPreferences {
       duckLevel: typeof raw.duckLevel === "number" ? raw.duckLevel : DEFAULT_PREFERENCES.duckLevel,
       fusedScopes: Array.isArray(raw.fusedScopes) ? raw.fusedScopes.filter(isOrbScope).slice(0, 3) : [],
       darkHall: raw.darkHall === true,
+      hallMusic: raw.hallMusic === "house" || raw.hallMusic === "mine" ? raw.hallMusic : "off",
     };
   } catch {
     return DEFAULT_PREFERENCES;

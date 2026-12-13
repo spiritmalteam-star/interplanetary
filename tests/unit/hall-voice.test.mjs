@@ -15,3 +15,11 @@ test("the hall's voice: veiled by default, the microphone only on the visitor's 
   assert.match(veilFn, /setLine\("veiled"\)/);
   assert.match(hook, /useState<Line>\("veiled"\)/);
 });
+
+test("the hall's music never starts by itself: only when chosen in settings, and after a touch", async () => {
+  const { readFileSync } = await import("node:fs");
+  const h = readFileSync("src/components/mirror/world/useHallMusic.ts", "utf8");
+  assert.match(h, /if \(choice === "off"\) return;/);
+  assert.match(h, /window\.addEventListener\("pointerdown", once, \{ once: true \}\)/);
+  assert.doesNotMatch(h, /getUserMedia|autoPlay/);
+});
