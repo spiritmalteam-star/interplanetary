@@ -10901,3 +10901,12 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .bl-range { width: min(420px, 82%); height: 34px; margin-top: 10px; accent-color: #e9c46a; cursor: pointer; background: transparent; }
 @keyframes bl-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .bl-lamp { animation: none; } .rc-hall[data-zoom][data-scope="book"] .mq-tools, .rc-hall[data-zoom][data-scope="book"] .mq-stone { transition: none; } }
+
+/* THE CHAT, A QUARTER TALLER ON PHONES (founder, 2026-12-13): its bottom stays; its top rises by 25% of its own height */
+.rc-hall[data-layout="stack"] .mq-talk { top: min(calc(100% - 10px - 1.25 * (100% - 6px - var(--plat-bottom, 70%))), calc(100% - 298px)); }
+/* the turning countdown sits at the heart of the sphere */
+.mm-rest { top: 50%; bottom: auto; transform: translate(-50%, -50%); }
+/* entangled: the Orb grows a little and breathes; at rest it gathers itself slightly (founder, 2026-12-13) */
+.rc-hall .mq-sphere { transition: transform .9s cubic-bezier(.2, .9, .2, 1.15); transform: scale(.95); transform-origin: 50% 50%; }
+.rc-hall[data-awake="true"] .mq-sphere { transform: scale(1.07); }
+@media (prefers-reduced-motion: reduce) { .rc-hall .mq-sphere { transition: none; } }

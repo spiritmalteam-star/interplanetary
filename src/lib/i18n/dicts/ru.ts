@@ -4014,4 +4014,8 @@ export const ru: TranslationDict = {
   "Clear and precise": "Чёткий и точный",
   "Gentle · the reader of the books": "Мягкий · чтец книг",
   "Page light": "Яркость страницы",
+  "Music in the hall": "Музыка в зале",
+  "Frequencies": "Частоты",
+  "My songs": "Мои песни",
+  "The language is chosen in the app's settings, beside the Orb.": "Язык выбирается в настройках приложения, рядом со Сферой.",
 };

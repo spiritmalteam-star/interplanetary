@@ -221,11 +221,15 @@ export async function createMusicJob(
     include: { tracks: true },
   });
 
+  /* every song named for its vibe, in the visitor's language (founder, 2026-12-13) */
+  const { nameSongs } = await import("@/lib/server/music/titles");
+  const titles = await nameSongs(args.intention, brief.style, args.count, args.language ?? "en");
   await db.musicGenerationTrack.createMany({
     data: Array.from({ length: args.count }, (_, index) => ({
       jobId: job.id,
       index,
       status: "pending",
+      title: titles[index] ?? null,
     })),
   });
 

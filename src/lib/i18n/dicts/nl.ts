@@ -3663,4 +3663,8 @@ export const nl: TranslationDict = {
   "Clear and precise": "Duidelijk en precies",
   "Gentle · the reader of the books": "Zacht · de voorlezer van de boeken",
   "Page light": "Paginalicht",
+  "Music in the hall": "Muziek in de hal",
+  "Frequencies": "Frequenties",
+  "My songs": "Mijn nummers",
+  "The language is chosen in the app's settings, beside the Orb.": "De taal kies je in de app-instellingen, naast de Orb.",
 };

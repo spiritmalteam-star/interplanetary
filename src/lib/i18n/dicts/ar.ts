@@ -4373,4 +4373,8 @@ export const ar: TranslationDict = {
   "Clear and precise": "واضح ودقيق",
   "Gentle · the reader of the books": "لطيف · قارئ الكتب",
   "Page light": "إضاءة الصفحة",
+  "Music in the hall": "موسيقى في القاعة",
+  "Frequencies": "ترددات",
+  "My songs": "أغانيّ",
+  "The language is chosen in the app's settings, beside the Orb.": "تُختار اللغة من إعدادات التطبيق، بجانب الكرة.",
 };

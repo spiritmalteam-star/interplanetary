@@ -1489,4 +1489,8 @@ export const zh: TranslationDict = {
   "Gentle · the reader of the books": "温柔 · 书籍朗读者",
   "Page light": "页面亮度",
   "Open {name}": "打开 {name}",
+  "Music in the hall": "大厅音乐",
+  "Frequencies": "频率",
+  "My songs": "我的歌曲",
+  "The language is chosen in the app's settings, beside the Orb.": "语言在应用设置中选择，就在光球旁边。",
 };

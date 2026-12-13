@@ -235,7 +235,8 @@ export function buildTrackBrief(
       : "";
   return {
     ...base,
-    title: total > 1 ? `${base.title} · ${suffix}` : base.title,
+    /* a song already named for its vibe keeps its own name; only an unnamed one borrows the set's */
+    title: base.title.trim() ? base.title : total > 1 ? `${TITLE_POOLS[mode]?.[0] ?? "Aether"} · ${suffix}` : TITLE_POOLS[mode]?.[0] ?? "Aether",
     promptText: `${base.promptText}${variation}`,
     style: base.style,
     notes: total > 1 ? `${base.notes} (take ${index + 1} of ${total})` : base.notes,

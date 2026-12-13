@@ -874,3 +874,11 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - LIBRARY → BOOK: Book-Mirror chats are filed under Books (not Conversations); tapping a book opens it in the Book's own full-screen pages (rm-open-book: a chat via pickConversation, a kept volume page by page).
 - READING: BookLamp — scrolling down hides every button (data-reading), up/tap brings them back; swipe from the top edge lights the lamp (dim ↔ bright, kept on device).
 - HEAT/LATENCY: the sphere rests at 15 fps when nothing moves (active: light 30 / phones 40 / desktop full), phones draw at ≤1.25× even in Full. Prisma no longer logs every query in production (warn/error only).
+
+## 2026-12-13 — Claude — Hall settings, entangling, song names, hall music, voice-first ducking (branch agent/claude/hall-settings, on top of branches-perf)
+- LANGUAGE: the device's choice wins (applyRemoteSettings never overwrites a stored mirror-entity-language; it pushes the device's up). Profile picker removed: one place, the app's settings tray.
+- NEW LANGUAGE → clean chat: cables cleared, newConversation(); a pending autosave is flushed first; convGen stops a late save from landing on the new conversation (also on pickConversation).
+- HALL: phone chat 25% taller (stack layout top rule); swipe countdown at the sphere's centre; entangle vibrates (35-45-70 ms); Orb scale 1.07 live / .95 at rest, with a living breath under the live voice.
+- SONGS: src/lib/server/music/titles.ts names each song of a set for its vibe in the visitor's language (one quick ask, 4 s; fallback = the request's own words + each song's character). buildTrackBrief keeps a named song's title.
+- HALL MUSIC: tray switch Off · Frequencies (6 house tones) · My songs; useHallMusic starts only when chosen and after a touch; repeat all. Player gains duck (glide); the hall ducks to 10% while a call is live or the Mirror speaks (orb prefs audioDuckingEnabled).
+- Living visuals switch also in the hall tray.
