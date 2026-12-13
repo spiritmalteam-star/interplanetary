@@ -9,7 +9,7 @@ import {
   setSessionCookie,
   verifyPassword,
 } from "@/lib/server/access";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { ensureVisitorProvisions } from "@/lib/server/workspace";
 import { mailConfigured } from "@/lib/server/mail";
 import { sendCodeEmail } from "@/lib/server/codes";
@@ -18,7 +18,7 @@ import { founderEmailGoogleOnly } from "@/lib/server/admin";
 export async function POST(req: NextRequest) {
   try {
     /* the flood-gates: twelve door attempts per quarter hour per IP */
-    const gate = rateLimit(`login:${requestIp(req)}`, GATES.auth);
+    const gate = await rateLimitShared(`login:${requestIp(req)}`, GATES.auth);
     if (!gate.ok) {
       return NextResponse.json(
         { error: "The doors rest a while. Return in a little." },

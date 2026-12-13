@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { costOf } from "@/lib/server/costs";
 import { creditsEnforced, spendCredits } from "@/lib/server/credits";
-import { GATES, rateLimit } from "@/lib/server/rate-limit";
+import { GATES, rateLimitShared } from "@/lib/server/rate-limit";
 import { recordUsage, estimateTokens } from "@/lib/server/usage";
 import { planOrFree } from "@/lib/server/plans";
 import { LANGUAGE_NAMES } from "@/lib/i18n/core";
@@ -134,7 +134,7 @@ async function postInner(req: NextRequest) {
         { status: 403 }
       );
     }
-    const gate = rateLimit(`v1channel:${auth.keyId}`, {
+    const gate = await rateLimitShared(`v1channel:${auth.keyId}`, {
       limit: plan.rateLimitPerMinute,
       windowMs: GATES.api.windowMs,
     });

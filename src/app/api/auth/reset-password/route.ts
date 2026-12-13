@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/server/access";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { verifyCode } from "@/lib/server/codes";
 import { founderEmailGoogleOnly } from "@/lib/server/admin";
 
@@ -18,7 +18,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function POST(req: NextRequest) {
   try {
-    const gate = rateLimit(`reset:${requestIp(req)}`, { limit: 8, windowMs: 15 * 60 * 1000 });
+    const gate = await rateLimitShared(`reset:${requestIp(req)}`, { limit: 8, windowMs: 15 * 60 * 1000 });
     if (!gate.ok) {
       return NextResponse.json(
         { error: "The doors rest a while. Return in a little." },

@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { verifyPassword } from "@/lib/server/access";
 import { costOf } from "@/lib/server/costs";
 import { creditsEnforced, spendCredits } from "@/lib/server/credits";
-import { GATES, rateLimit } from "@/lib/server/rate-limit";
+import { GATES, rateLimitShared } from "@/lib/server/rate-limit";
 import { recordUsage, estimateTokens } from "@/lib/server/usage";
 import { planOrFree } from "@/lib/server/plans";
 import ZAI from "@/lib/zai-client";
@@ -92,7 +92,7 @@ async function postInner(req: NextRequest) {
         { status: 403 }
       );
     }
-    const gate = rateLimit(`v1:${auth.keyId}`, { limit: plan.rateLimitPerMinute, windowMs: GATES.api.windowMs });
+    const gate = await rateLimitShared(`v1:${auth.keyId}`, { limit: plan.rateLimitPerMinute, windowMs: GATES.api.windowMs });
     if (!gate.ok) {
       return NextResponse.json(
         { error: "Rate limit reached for this key.", retry_after: gate.retryAfterSec },

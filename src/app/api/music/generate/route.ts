@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
 import { ensureWallet } from "@/lib/server/wallet";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import {
   clampCount,
   createMusicJob,
@@ -61,7 +61,7 @@ async function requireVisitor(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const started = Date.now();
   try {
-    const gate = rateLimit(`music-gen:${requestIp(req)}`, GATES.ai);
+    const gate = await rateLimitShared(`music-gen:${requestIp(req)}`, GATES.ai);
     if (!gate.ok) {
       return NextResponse.json(
         { error: "The sky needs a breath. Try again in a moment." },

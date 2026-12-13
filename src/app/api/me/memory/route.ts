@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { resolveVisitor } from "@/lib/server/access";
-import { rateLimit } from "@/lib/server/rate-limit";
+import { rateLimitShared } from "@/lib/server/rate-limit";
 import { db } from "@/lib/db";
 
 /* ------------------------------------------------------------------ */
@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
   try {
     const visitor = await resolveVisitor(req);
     if (!visitor.user || visitor.user.id.startsWith("stateless:")) return unauth();
-    const rl = rateLimit(`me:memory:${visitor.user.id}`, { limit: 60, windowMs: 60_000 });
+    const rl = await rateLimitShared(`me:memory:${visitor.user.id}`, { limit: 60, windowMs: 60_000 });
     if (!rl.ok) {
       return NextResponse.json(
         { ok: false, error: { code: "RATE_LIMITED", message: `rest ${rl.retryAfterSec}s` } },
@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
         { status: 403 }
       );
     }
-    const rl = rateLimit(`me:memorize:${visitor.user.id}`, { limit: 30, windowMs: 60_000 });
+    const rl = await rateLimitShared(`me:memorize:${visitor.user.id}`, { limit: 30, windowMs: 60_000 });
     if (!rl.ok) {
       return NextResponse.json(
         { ok: false, error: { code: "RATE_LIMITED", message: `rest ${rl.retryAfterSec}s` } },
@@ -156,7 +156,7 @@ export async function DELETE(req: NextRequest) {
   try {
     const visitor = await resolveVisitor(req);
     if (!visitor.user || visitor.user.id.startsWith("stateless:")) return unauth();
-    const rl = rateLimit(`me:forget:${visitor.user.id}`, { limit: 30, windowMs: 60_000 });
+    const rl = await rateLimitShared(`me:forget:${visitor.user.id}`, { limit: 30, windowMs: 60_000 });
     if (!rl.ok) {
       return NextResponse.json(
         { ok: false, error: { code: "RATE_LIMITED", message: `rest ${rl.retryAfterSec}s` } },

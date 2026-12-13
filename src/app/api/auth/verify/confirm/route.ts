@@ -7,7 +7,7 @@ import {
   setSessionCookie,
   verifyPassword,
 } from "@/lib/server/access";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { ensureVisitorProvisions } from "@/lib/server/workspace";
 import { ensureWallet } from "@/lib/server/wallet";
 
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
   try {
     /* the flood-gates: the letter's key is tried at most a handful of
        times per quarter hour per address — guessing never pays */
-    const gate = rateLimit(`verify-confirm:${requestIp(req)}`, GATES.password);
+    const gate = await rateLimitShared(`verify-confirm:${requestIp(req)}`, GATES.password);
     if (!gate.ok) {
       return NextResponse.json(
         { error: "The keys rest a while. Return in a little.", code: "rate_limited" },

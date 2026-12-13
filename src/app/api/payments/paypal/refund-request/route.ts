@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { getSessionUser } from "@/lib/server/access";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { db } from "@/lib/db";
 import { maxRefundable, parseMinor } from "@/lib/server/payments/paypal/money";
 import { paypalTablesPresent, prismaRefundStore } from "@/lib/server/payments/paypal/prisma-store";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 const D = db as unknown as Record<string, any>;
 
 export async function POST(req: NextRequest) {
-  const gate = rateLimit(`paypal-refund:${requestIp(req)}`, GATES.password);
+  const gate = await rateLimitShared(`paypal-refund:${requestIp(req)}`, GATES.password);
   if (!gate.ok) return NextResponse.json({ error: "One moment." }, { status: 429 });
   const user = await getSessionUser(req);
   if (!user || user.email.startsWith("anon:")) return NextResponse.json({ error: "Sign in first." }, { status: 401 });

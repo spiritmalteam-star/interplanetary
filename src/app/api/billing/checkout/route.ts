@@ -17,7 +17,7 @@ import {
   type PlanTier,
 } from "@/lib/server/wallet";
 import { ensureVisitorProvisions } from "@/lib/server/workspace";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import {
   allocationFor,
   getComplimentaryConfig,
@@ -61,7 +61,7 @@ async function walletCustomerId(
 
 export async function POST(req: NextRequest) {
   try {
-    const gate = rateLimit(`checkout:${requestIp(req)}`, GATES.password);
+    const gate = await rateLimitShared(`checkout:${requestIp(req)}`, GATES.password);
     if (!gate.ok) {
       return NextResponse.json({ error: "One moment — the doors rest a little." }, { status: 429 });
     }

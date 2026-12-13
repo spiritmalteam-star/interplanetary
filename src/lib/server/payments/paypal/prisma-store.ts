@@ -59,11 +59,22 @@ export function prismaPaypalStore(): PaypalStore {
     },
     async proposeCreditReview(r) {
       const { planRefundRecovery } = await import("../../refund-recovery");
-      const plan = planRefundRecovery({ grantedCredits: r.grantedCredits, purchaseCents: r.purchaseCents, refundedCumulativeCents: r.refundedCumulativeCents, alreadyRecoveredCredits: 0, alreadyExceptionCredits: 0, paidBalance: r.paidBalance });
+      /* earlier refunds of the same payment already took their share: count them, so a second partial refund never takes back twice */
+      const prior = await D.refundReconciliation.findMany({ where: { chargeId: r.captureId, status: { in: ["applied", "approved", "proposed"] } }, select: { appliedCredits: true, recoverableCredits: true, exceptionCredits: true, status: true } });
+      const already = prior.reduce((a: number, p: { appliedCredits: number | null; recoverableCredits: number; status: string }) => a + (p.status === "applied" ? (p.appliedCredits ?? 0) : p.recoverableCredits), 0);
+      const alreadyEx = prior.reduce((a: number, p: { exceptionCredits: number }) => a + (p.exceptionCredits ?? 0), 0);
+      const plan = planRefundRecovery({ grantedCredits: r.grantedCredits, purchaseCents: r.purchaseCents, refundedCumulativeCents: r.refundedCumulativeCents, alreadyRecoveredCredits: already, alreadyExceptionCredits: alreadyEx, paidBalance: r.paidBalance });
       if (!plan.ok) return;
+      let created: { id: string } | null = null;
       try {
-        await D.refundReconciliation.create({ data: { stripeEventId: r.key, chargeId: r.captureId, userId: r.userId, grantedCredits: r.grantedCredits, purchaseCents: r.purchaseCents, refundedCumulativeCents: r.refundedCumulativeCents, targetCredits: plan.targetCredits, owedCredits: plan.owedCredits, recoverableCredits: plan.recoverableCredits, exceptionCredits: plan.exceptionCredits, note: `paypal ${r.kind}` } });
+        created = await D.refundReconciliation.create({ data: { stripeEventId: r.key, chargeId: r.captureId, userId: r.userId, grantedCredits: r.grantedCredits, purchaseCents: r.purchaseCents, refundedCumulativeCents: r.refundedCumulativeCents, targetCredits: plan.targetCredits, owedCredits: plan.owedCredits, recoverableCredits: plan.recoverableCredits, exceptionCredits: plan.exceptionCredits, note: `paypal ${r.kind}` } });
       } catch { /* the unique key: this notification was already reviewed */ }
+      /* REFUNDED MEANS RETURNED (founder, 2026-12-13): money that went back takes its unspent credits back with it, at once and atomically.
+         Credits already spent are recorded as an exception for the founder, never driven below zero. */
+      if (created) {
+        const { applyRefundRecovery } = await import("../../reconciliation");
+        await applyRefundRecovery(db, created.id, `auto:paypal-${r.kind}`);
+      }
     },
     async subscription(providerSubId) {
       const s = await D.paypalSubscription.findUnique({ where: { providerSubId } });
@@ -78,6 +89,13 @@ export function prismaPaypalStore(): PaypalStore {
       if (!sub) return "duplicate";
       try { await D.paypalPeriodGrant.create({ data: { providerTxnId, subscriptionId: subId, credits } }); } catch { return "duplicate"; }
       await grantWalletCredits(sub.userId, { credits, actionType: "SUBSCRIPTION_GRANT", referenceId: `paypal:${providerTxnId}`, description: "Membership allowance", extraMetadata: { subscriptionId: subId } });
+      /* every membership charge is a purchase on the member's own record: it can be seen in their history, asked back and refunded like any other */
+      try {
+        const led = await D.paymentLedger.create({ data: { visitorId: sub.userId, userId: sub.userId, provider: "paypal", providerRef: `paypal-sale:${providerTxnId}`, kind: "membership", sku: `plan:${sub.planKey}:v${sub.planVersion}`, amountCents: sub.priceMinor, currency: sub.currency, coinsCredited: credits, planId: sub.planKey, status: "captured", metadata: { subscriptionId: subId, saleId: providerTxnId } } });
+        await D.paypalCapture.create({ data: { captureId: providerTxnId, ledgerId: led.id } });
+      } catch (e) {
+        console.error("[paypal] membership charge record failed:", e instanceof Error ? e.message : e); // the credits stand; the record is reconciled
+      }
       return "granted";
     },
     async paidBalance(userId) {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
-import { rateLimit } from "@/lib/server/rate-limit";
+import { rateLimitShared } from "@/lib/server/rate-limit";
 import { networkName, wallIdsFor } from "@/lib/server/network";
 
 /* ------------------------------------------------------------------ */
@@ -62,7 +62,7 @@ async function acceptedConnectionIds(userId: string): Promise<Set<string>> {
 export async function GET(req: NextRequest) {
   const visitor = await resolveVisitor(req);
   try {
-    const limit = rateLimit(`discover:${visitor.user.id}`, { limit: 120, windowMs: 60 * 1000 });
+    const limit = await rateLimitShared(`discover:${visitor.user.id}`, { limit: 120, windowMs: 60 * 1000 });
     if (!limit.ok) {
       return NextResponse.json({ error: "The current rests a moment." }, { status: 429 });
     }

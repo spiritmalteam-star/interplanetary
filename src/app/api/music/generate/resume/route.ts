@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { resumeMusicJob } from "@/lib/server/music/job";
 
 export const maxDuration = 300;
@@ -16,7 +16,7 @@ export const maxDuration = 300;
 
 export async function POST(req: NextRequest) {
   try {
-    const gate = rateLimit(`music-resume:${requestIp(req)}`, GATES.ai);
+    const gate = await rateLimitShared(`music-resume:${requestIp(req)}`, GATES.ai);
     if (!gate.ok) {
       return NextResponse.json(
         { error: "The sky needs a breath. Try again in a moment." },

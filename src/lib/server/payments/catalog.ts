@@ -30,7 +30,18 @@ export interface ShopCatalog {
   coins: CatalogCoins[];
 }
 
+/* ONE PRICE LIST (founder, 2026-12-13): the Explorer memberships (PayPal subscriptions — Explorer, Expansion, Infinite Explorer)
+   are the only things for sale. The older Seeker / Mirror Pro passes and the one-time credit packs are retired: the catalog
+   answers empty and the checkout refuses their skus. Payments already approved still confirm — capture reads its own ledger. */
+export const LEGACY_SHOP_RETIRED = true;
+
 export function shopCatalog(): ShopCatalog {
+  if (LEGACY_SHOP_RETIRED) return { memberships: [], coins: [] };
+  return legacyCatalog();
+}
+
+/** the retired list, kept only so old records stay readable */
+export function legacyCatalog(): ShopCatalog {
   return {
     memberships: [
       {
@@ -74,7 +85,8 @@ export interface ResolvedSku {
 
 /** The sku's own truth — the checkout never trusts the browser's price. */
 export function resolveSku(sku: string): ResolvedSku | null {
-  const catalog = shopCatalog();
+  if (LEGACY_SHOP_RETIRED) return null;
+  const catalog = legacyCatalog();
 
   const membership = catalog.memberships.find(
     (m) => m.sku === sku || m.planId.toLowerCase() === sku.toLowerCase()

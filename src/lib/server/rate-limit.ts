@@ -1,4 +1,5 @@
-import { NextRequest } from "next/server";
+import { createHash } from "node:crypto";
+import type { NextRequest } from "next/server";
 
 /* ------------------------------------------------------------------ */
 /*  THE FLOOD-GATES — a gentle but firm rate limiter.                  */
@@ -7,10 +8,10 @@ import { NextRequest } from "next/server";
 /*  (IP for the doors, user id / api key for the worlds). Configured   */
 /*  per endpoint; the plan can raise a visitor's allowance.            */
 /*                                                                     */
-/*  Honest limitation (documented, not hidden): in serverless skies    */
-/*  the map lives per warm instance — it stops brute force bursts      */
-/*  and abusive loops, and for hard global ceilings a hosted counter   */
-/*  (e.g. Upstash) can be dropped in behind the same interface later.  */
+/*  Two layers (founder, 2026-12-13): this warm-instance map turns a   */
+/*  burst away at once, and rateLimitShared() adds one counter in the  */
+/*  database that every server shares, so spreading requests across    */
+/*  servers no longer multiplies the allowance.                         */
 /* ------------------------------------------------------------------ */
 
 export interface RateLimitRule {
@@ -83,3 +84,44 @@ export const GATES: Record<string, RateLimitRule> = {
   /* dashboard reads: 120 per minute */
   account: { limit: 120, windowMs: 60 * 1000 },
 };
+
+/* ------------------------------------------------------------------ */
+/*  THE SHARED GATE — one count for every server.                       */
+/*  Fixed windows in the database (RateBucket), raised atomically with  */
+/*  INSERT … ON CONFLICT … RETURNING. Identities are hashed. If the     */
+/*  database cannot answer, the instance gate above still stands (the   */
+/*  door never locks honest visitors out because a counter failed).     */
+/* ------------------------------------------------------------------ */
+
+let sweptAt = 0;
+
+export function sharedBucketId(key: string, rule: RateLimitRule, now = Date.now()): { id: string; windowEnd: number } {
+  const n = Math.floor(now / rule.windowMs);
+  const id = createHash("sha256").update(`${key}|${rule.windowMs}|${n}`).digest("hex").slice(0, 40);
+  return { id, windowEnd: (n + 1) * rule.windowMs };
+}
+
+export async function rateLimitShared(key: string, rule: RateLimitRule): Promise<RateLimitResult> {
+  const local = rateLimit(key, rule);
+  if (!local.ok) return local;
+  const now = Date.now();
+  const { id, windowEnd } = sharedBucketId(key, rule, now);
+  try {
+    const { db } = await import("@/lib/db");
+    const rows = (await db.$queryRawUnsafe(
+      `INSERT INTO "RateBucket" ("id", "count", "expiresAt") VALUES ($1, 1, $2) ON CONFLICT ("id") DO UPDATE SET "count" = "RateBucket"."count" + 1 RETURNING "count"`,
+      id,
+      new Date(windowEnd)
+    )) as { count: number | bigint }[];
+    const count = Number(rows?.[0]?.count ?? 1);
+    if (now - sweptAt > 10 * 60 * 1000) {
+      sweptAt = now;
+      void db.$executeRawUnsafe(`DELETE FROM "RateBucket" WHERE "expiresAt" < $1`, new Date(now - 60 * 60 * 1000)).catch(() => {});
+    }
+    if (count > rule.limit) return { ok: false, remaining: 0, retryAfterSec: Math.max(1, Math.ceil((windowEnd - now) / 1000)) };
+    return { ok: true, remaining: Math.min(local.remaining, rule.limit - count), retryAfterSec: 0 };
+  } catch (e) {
+    console.error("[rate-limit] shared counter unavailable:", e instanceof Error ? e.message.slice(0, 120) : e);
+    return local;
+  }
+}

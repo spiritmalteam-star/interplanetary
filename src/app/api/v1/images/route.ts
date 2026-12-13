@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { costOf } from "@/lib/server/costs";
 import { creditsEnforced, spendCredits } from "@/lib/server/credits";
-import { GATES, rateLimit } from "@/lib/server/rate-limit";
+import { GATES, rateLimitShared } from "@/lib/server/rate-limit";
 import { recordUsage, estimateTokens } from "@/lib/server/usage";
 import { planOrFree } from "@/lib/server/plans";
 import { generateImage } from "@/lib/image-engine";
@@ -88,7 +88,7 @@ async function postInner(req: NextRequest) {
         { status: 403 }
       );
     }
-    const gate = rateLimit(`v1img:${auth.keyId}`, { limit: Math.max(1, Math.floor(plan.rateLimitPerMinute / 5)), windowMs: GATES.api.windowMs });
+    const gate = await rateLimitShared(`v1img:${auth.keyId}`, { limit: Math.max(1, Math.floor(plan.rateLimitPerMinute / 5)), windowMs: GATES.api.windowMs });
     if (!gate.ok) {
       return NextResponse.json(
         { error: "Rate limit reached for this key.", retry_after: gate.retryAfterSec },

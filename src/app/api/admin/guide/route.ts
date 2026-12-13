@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/server/admin";
 import ZAI from "@/lib/zai-client";
-import { GATES, rateLimit } from "@/lib/server/rate-limit";
+import { GATES, rateLimitShared } from "@/lib/server/rate-limit";
 
 /* ------------------------------------------------------------------ */
 /*  THE GUIDE ENGINE — /api/admin/guide                                */
@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "The guide speaks only with its keeper." }, { status: 404 });
   }
   try {
-    const gate = rateLimit("admin-guide", { limit: 20, windowMs: 60_000 });
+    const gate = await rateLimitShared("admin-guide", { limit: 20, windowMs: 60_000 });
     if (!gate.ok) {
       return NextResponse.json({ error: "The guide rests a breath." }, { status: 429 });
     }

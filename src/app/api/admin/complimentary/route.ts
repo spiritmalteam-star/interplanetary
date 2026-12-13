@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/server/access";
 import { isAdminRequest } from "@/lib/server/admin";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import {
   getComplimentaryConfig,
   isAdminKey,
@@ -36,7 +36,7 @@ async function authorize(req: NextRequest): Promise<boolean> {
 
 export async function GET(req: NextRequest) {
   try {
-    const gate = rateLimit(`admin:${requestIp(req)}`, GATES.account);
+    const gate = await rateLimitShared(`admin:${requestIp(req)}`, GATES.account);
     if (!gate.ok) {
       return NextResponse.json({ error: "One moment — the doors rest a little." }, { status: 429 });
     }
@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const gate = rateLimit(`admin-write:${requestIp(req)}`, { limit: 30, windowMs: 60 * 60 * 1000 });
+    const gate = await rateLimitShared(`admin-write:${requestIp(req)}`, { limit: 30, windowMs: 60 * 60 * 1000 });
     if (!gate.ok) {
       return NextResponse.json({ error: "One moment — the doors rest a little." }, { status: 429 });
     }

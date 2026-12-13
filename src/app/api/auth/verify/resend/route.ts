@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSessionUser, hashPassword, safeVerifyNext } from "@/lib/server/access";
 import { sendLetter, mailConfigured, envelope } from "@/lib/server/mail";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { randomBytes } from "crypto";
 
 /* ------------------------------------------------------------------ */
@@ -13,7 +13,7 @@ import { randomBytes } from "crypto";
 
 export async function POST(req: NextRequest) {
   try {
-    const gate = rateLimit(`verify:${requestIp(req)}`, GATES.password);
+    const gate = await rateLimitShared(`verify:${requestIp(req)}`, GATES.password);
     if (!gate.ok) {
       return NextResponse.json(
         { error: "The letters rest a while. Return in a little." },

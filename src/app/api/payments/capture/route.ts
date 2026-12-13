@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/server/access";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { captureEntry, markApproved } from "@/lib/server/payments/ledger";
 import { paymentsMode } from "@/lib/server/payments/mode";
 
@@ -19,7 +19,7 @@ export const maxDuration = 30;
 
 export async function POST(req: NextRequest) {
   try {
-    const gate = rateLimit(`payments-capture:${requestIp(req)}`, GATES.password);
+    const gate = await rateLimitShared(`payments-capture:${requestIp(req)}`, GATES.password);
     if (!gate.ok) {
       return NextResponse.json({ error: "One moment — the doors rest a little." }, { status: 429 });
     }

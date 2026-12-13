@@ -72,18 +72,7 @@ async function apply(store: PaypalStore, type: string, r: Record<string, unknown
     }
     case "PAYMENT.CAPTURE.REFUNDED": {
       const captureId = captureOfRefund(r);
-      const row = captureId ? await store.ledgerByCapture(captureId) : null;
-      if (!row) return { status: "ignored", note: "refund of a capture we do not hold" };
-      const cur = str(nested(r, "amount", "currency_code")) || row.currency;
-      const amount = parseMinor(str(nested(r, "amount", "value")), cur);
-      if (amount === null || cur.toUpperCase() !== row.currency.toUpperCase()) throw new Error("refund amount/currency unreadable");
-      const fact = await store.recordRefundFact({ providerRefundId: str(r.id), ledgerId: row.id, amountMinor: amount, currency: cur.toUpperCase(), origin: "external-or-provider" });
-      if (fact === "new") {
-        const total = await store.refundedSoFar(row.id);
-        await store.setLedgerStatus(row.id, total >= row.amountCents ? "refunded" : "partially_refunded", `refund ${str(r.id)}`);
-        if (row.userId) await store.proposeCreditReview({ key: `paypal:refund:${str(r.id)}`, ledgerId: row.id, captureId, userId: row.userId, grantedCredits: row.coinsCredited, purchaseCents: row.amountCents, refundedCumulativeCents: total, paidBalance: await store.paidBalance(row.userId), kind: "refund" });
-      }
-      return { status: "processed" };
+      return refundFact(store, captureId, str(r.id), str(nested(r, "amount", "value")), str(nested(r, "amount", "currency_code")));
     }
     case "PAYMENT.CAPTURE.REVERSED": {
       const row = await store.ledgerByCapture(str(r.id));
@@ -117,11 +106,34 @@ async function apply(store: PaypalStore, type: string, r: Record<string, unknown
       return { status: "processed", note: g === "granted" ? "period allowance granted once" : "already granted for this transaction" };
     }
     case "PAYMENT.SALE.REFUNDED":
-    case "PAYMENT.SALE.REVERSED":
-      return { status: "processed", note: "subscription refund/reversal recorded for founder review" };
+      /* a membership charge refunded (by the founder's desk or in PayPal itself): the same fact, the same credit recovery */
+      return refundFact(store, str(r.sale_id), str(r.id), str(nested(r, "amount", "total")), str(nested(r, "amount", "currency")));
+    case "PAYMENT.SALE.REVERSED": {
+      const row = await store.ledgerByCapture(str(r.id));
+      if (!row) return { status: "ignored", note: "reversal of a sale we do not hold" };
+      await store.setLedgerStatus(row.id, "reversed", "membership charge reversed");
+      if (row.userId) await store.proposeCreditReview({ key: `paypal:reversal:${str(r.id)}`, ledgerId: row.id, captureId: str(r.id), userId: row.userId, grantedCredits: row.coinsCredited, purchaseCents: row.amountCents, refundedCumulativeCents: row.amountCents, paidBalance: await store.paidBalance(row.userId), kind: "reversal" });
+      return { status: "processed" };
+    }
     default:
       return { status: "ignored", note: "unsupported event type" };
   }
+}
+
+/** one refund fact, whichever PayPal door it came through (capture or sale): recorded once, the ledger status moved, the credits' recovery filed */
+async function refundFact(store: PaypalStore, captureId: string, refundId: string, value: string, currency: string): Promise<{ status: "processed" | "ignored"; note?: string }> {
+  const row = captureId ? await store.ledgerByCapture(captureId) : null;
+  if (!row) return { status: "ignored", note: "refund of a payment we do not hold" };
+  const cur = currency || row.currency;
+  const amount = parseMinor(value, cur);
+  if (amount === null || cur.toUpperCase() !== row.currency.toUpperCase()) throw new Error("refund amount/currency unreadable");
+  await store.recordRefundFact({ providerRefundId: refundId, ledgerId: row.id, amountMinor: amount, currency: cur.toUpperCase(), origin: "external-or-provider" });
+  /* a refund the founder's desk already recorded comes back here as a "duplicate" fact: the status and the credit recovery still follow,
+     both keyed to this refund, so they happen exactly once whichever path arrives first */
+  const total = await store.refundedSoFar(row.id);
+  await store.setLedgerStatus(row.id, total >= row.amountCents ? "refunded" : "partially_refunded", `refund ${refundId}`);
+  if (row.userId) await store.proposeCreditReview({ key: `paypal:refund:${refundId}`, ledgerId: row.id, captureId, userId: row.userId, grantedCredits: row.coinsCredited, purchaseCents: row.amountCents, refundedCumulativeCents: total, paidBalance: await store.paidBalance(row.userId), kind: "refund" });
+  return { status: "processed" };
 }
 
 /** the same arithmetic the founder sees before approving: what a refund would take back, and what is left to refund */

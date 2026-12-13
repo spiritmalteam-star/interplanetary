@@ -5,7 +5,7 @@ import {
   withAnonCookie,
   type Visitor,
 } from "@/lib/server/access";
-import { rateLimit, GATES } from "@/lib/server/rate-limit";
+import { GATES, rateLimitShared } from "@/lib/server/rate-limit";
 import { LANGUAGE_NAMES, isLanguageCode } from "@/lib/i18n/core";
 
 export const maxDuration = 120;
@@ -119,7 +119,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   /* the flood-gate — the same quiet law every door walks */
   const identity = visitor?.user.id ?? "anon";
-  const gate = rateLimit(`dream-cover:${identity}`, {
+  const gate = await rateLimitShared(`dream-cover:${identity}`, {
     limit: GATES.ai.limit,
     windowMs: GATES.ai.windowMs,
   });

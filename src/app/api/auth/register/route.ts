@@ -9,7 +9,7 @@ import {
   safeVerifyNext,
   setSessionCookie,
 } from "@/lib/server/access";
-import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
+import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { ensureVisitorProvisions } from "@/lib/server/workspace";
 import { ensureWallet } from "@/lib/server/wallet";
 import { mailConfigured } from "@/lib/server/mail";
@@ -40,7 +40,7 @@ function publicUser(u: {
 export async function POST(req: NextRequest) {
   try {
     /* the flood-gates: twelve passage attempts per quarter hour per IP */
-    const gate = rateLimit(`register:${requestIp(req)}`, GATES.auth);
+    const gate = await rateLimitShared(`register:${requestIp(req)}`, GATES.auth);
     if (!gate.ok) {
       return NextResponse.json(
         { error: "The doors rest a while. Return in a little." },
@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
       );
     }
     if (existing && !existing.emailVerifiedAt) {
-      const codeGate = rateLimit(`code-issue:${email}`, GATES.password);
+      const codeGate = await rateLimitShared(`code-issue:${email}`, GATES.password);
       if (!codeGate.ok) {
         return NextResponse.json(
           { error: "The letters rest a while. Return in a little." },
@@ -134,7 +134,7 @@ export async function POST(req: NextRequest) {
        development vault) the birth itself is the confirmation — honest,
        nothing faked. */
     if (mailConfigured()) {
-      const codeGate = rateLimit(`code-issue:${email}`, GATES.password);
+      const codeGate = await rateLimitShared(`code-issue:${email}`, GATES.password);
       if (!codeGate.ok) {
         return NextResponse.json(
           { error: "The letters rest a while. Return in a little." },

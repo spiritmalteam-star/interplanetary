@@ -16,7 +16,7 @@ export interface RefundStore {
 export type DeskResult = { ok: true; status: RefundStatus } | { ok: false; reason: "not_found" | "bad_state" | "over_limit" | "provider_error" };
 
 /** founder approval: reserve (mark pending_provider) FIRST, then call PayPal with the stored idempotency key */
-export async function approveRefund(store: RefundStore, client: Pick<PaypalClient, "refundCapture">, id: string, actor: string): Promise<DeskResult> {
+export async function approveRefund(store: RefundStore, client: Pick<PaypalClient, "refundCapture"> & Partial<Pick<PaypalClient, "refundSale">>, id: string, actor: string): Promise<DeskResult> {
   const row = await store.get(id);
   if (!row) return { ok: false, reason: "not_found" };
   if (row.status !== "requested" && row.status !== "pending_provider") return { ok: false, reason: "bad_state" };
@@ -28,10 +28,14 @@ export async function approveRefund(store: RefundStore, client: Pick<PaypalClien
   let res: { status: number; data: unknown };
   try {
     res = await client.refundCapture(row.captureId, formatMinor(row.amountMinor, row.currency), row.currency, "ReflectMe refund", row.idempotencyKey);
+    /* a membership charge is not a v2 capture: PayPal answers 404 there, and the same charge is refunded as a sale (same idempotency key) */
+    if (res.status === 404 && client.refundSale) res = await client.refundSale(row.captureId, formatMinor(row.amountMinor, row.currency), row.currency, row.idempotencyKey);
   } catch {
     return { ok: false, reason: "provider_error" }; // stays pending_provider; reconciliation settles it
   }
-  const d = (res.data ?? {}) as { id?: string; status?: string };
+  const raw = (res.data ?? {}) as { id?: string; status?: string; state?: string };
+  /* the sale API says state "completed"/"pending"; the capture API says status "COMPLETED"/"PENDING" */
+  const d = { id: raw.id, status: raw.status ?? (raw.state ? raw.state.toUpperCase() : undefined) };
   if ((res.status === 200 || res.status === 201) && d.status === "COMPLETED" && d.id) {
     await store.update(id, { status: "completed", providerRefundId: d.id });
     return { ok: true, status: "completed" };

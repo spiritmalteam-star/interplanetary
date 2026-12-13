@@ -1847,3 +1847,12 @@ model AllowanceCounter {
   @@index([day])
 }
 
+// SHARED ABUSE LIMITS (founder, 2026-12-13) — one counter per (hashed identity, rule, window), shared by every server.
+// The key is a one-way hash: no IP address or email is stored. Rows expire with their window and are swept.
+model RateBucket {
+  id        String   @id // sha256(bucket | identity | window)
+  count     Int      @default(0)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
