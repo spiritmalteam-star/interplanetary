@@ -1,14 +1,15 @@
 "use client";
 
 /* THE AETHER'S MUSIC (founder, 2026-12-13)
-   · Player — a real "now playing" dock above the Aether's chat (and HealX's, to heal while listening): the disc, the title,
+   · Player — a real "now playing" dock above the Aether's chat (only there — founder, 2026-12-13), and the house player that
+     "Music" in the hall's settings opens (Player hall): the disc, the title,
      the set's place ("2 of 6"), a seekable line with its times, previous · play · next, the volume, and a drawer with the
      queue ("Up next") and the visitor's own library (every finished song, kept on their profile by itself).
    · SongCard — one ask inside the chat: one song, or a set of 3 or 6. Each song appears as it is composed; the first
      plays by itself, and every next one joins the queue the moment it is ready. One player for the whole house. */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ChevronDown, Download, ListMusic, Loader2, Pause, Play, Repeat, Repeat1, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "lucide-react";
+import { ChevronDown, Download, ListMusic, Loader2, X, Pause, Play, Repeat, Repeat1, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { downloadTrack, useMusicPlayer, type PlayTrack } from "@/lib/orb/music-player-store";
 import { useAetherSongs, type Song, type SongTrack } from "@/lib/orb/aether-songs-store";
@@ -43,9 +44,30 @@ function setTracks(song: Song): PlayTrack[] {
 
 const shelfTrack = (t: SongTrack): PlayTrack | null => (t.audioUrl ? { id: t.id, title: t.title || "Untitled", url: t.audioUrl } : null);
 
+/* THE HOUSE'S OWN SONGS (founder, 2026-12-13): only the real songs the founder published — no stand-in tones */
+function useHouseTracks(on: boolean): { tracks: PlayTrack[]; loaded: boolean } {
+  const [state, setState] = useState<{ tracks: PlayTrack[]; loaded: boolean }>({ tracks: [], loaded: false });
+  useEffect(() => {
+    if (!on) return;
+    let alive = true;
+    void fetch("/api/music/house")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { tracks?: PlayTrack[] } | null) => {
+        if (!alive) return;
+        setState({ tracks: (d?.tracks ?? []).filter((x) => x.url).map((x) => ({ id: x.id, title: x.title, url: x.url, setId: "house" })), loaded: true });
+      })
+      .catch(() => alive && setState({ tracks: [], loaded: true }));
+    return () => {
+      alive = false;
+    };
+  }, [on]);
+  return state;
+}
+
 /* ----------------------------- THE PLAYER ----------------------------- */
 
-export function Player() {
+/** `hall`: the house player, opened from "Music" in the hall's settings — the house's songs and the visitor's own, never by itself */
+export function Player({ hall }: { hall?: { onClose: () => void } } = {}) {
   const t = useT();
   const current = useMusicPlayer((s) => s.current);
   const playing = useMusicPlayer((s) => s.playing);
@@ -57,33 +79,39 @@ export function Player() {
   const repeat = useMusicPlayer((s) => s.repeat);
   const shelf = useAetherSongs((s) => s.shelf);
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<"next" | "library">("next");
+  const [tab, setTab] = useState<"next" | "house" | "library">(hall ? "house" : "next");
+  const house = useHouseTracks(!!hall);
   const lineRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     void useAetherSongs.getState().refreshShelf();
   }, []);
-  const library = shelf.map(shelfTrack).filter((x): x is PlayTrack => !!x);
+  /* songs started from the hall keep playing when the visitor walks on (setId "hall"); the Aether's own stop when it is left */
+  const library = shelf.map(shelfTrack).filter((x): x is PlayTrack => !!x).map((x) => (hall ? { ...x, setId: "hall" } : x));
+  const firstList = hall && house.tracks.length ? house.tracks : library;
   const p = useMusicPlayer.getState();
   const frac = duration > 0 ? Math.min(1, time / duration) : 0;
   const seekAt = (clientX: number) => {
     const r = lineRef.current?.getBoundingClientRect();
     if (r && r.width > 0) p.seek((clientX - r.left) / r.width);
   };
+  const shown = tab === "next" ? queue : tab === "house" ? house.tracks : library;
   const idx = current ? queue.findIndex((q) => q.id === current.id) : -1;
   const VolIcon = volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   return (
-    <div className="ap" data-open={open ? "true" : undefined} data-testid="am-player">
+    <div className={hall ? "ap ap--hall" : "ap"} data-open={open || hall ? "true" : undefined} data-testid={hall ? "hall-player" : "am-player"}>
       <div className="ap-bar">
         {current ? <Disc id={current.id} spinning={playing} /> : <span className="ap-disc ap-disc--empty" aria-hidden="true"><ListMusic /></span>}
         <div className="ap-info">
-          <strong className="ap-title">{current ? current.title : t("Your playlist")}</strong>
+          <strong className="ap-title">{current ? current.title : hall ? t("Music in the hall") : t("Your playlist")}</strong>
           <span className="ap-sub">
             {current && current.setSize && current.setSize > 1
               ? t("Song {i} of {n}", { i: (current.setIndex ?? 0) + 1, n: current.setSize })
               : current
-                ? t("Aether")
-                : t("{n} songs in your library", { n: library.length })}
+                ? current.setId === "house" ? t("The house") : t("Aether")
+                : hall
+                  ? t("Nothing plays until you press play")
+                  : t("{n} songs in your library", { n: library.length })}
             {waiting && <em className="ap-wait"> · {t("the next song is being composed…")}</em>}
           </span>
         </div>
@@ -94,8 +122,8 @@ export function Player() {
           <button
             type="button"
             className="ap-btn ap-btn--main"
-            onClick={() => (current ? p.toggle() : library[0] && p.play(library[0], library))}
-            disabled={!current && library.length === 0}
+            onClick={() => (current ? p.toggle() : firstList[0] && p.play(firstList[0], firstList))}
+            disabled={!current && firstList.length === 0}
             aria-label={playing ? t("Pause") : t("Play")}
             title={playing ? t("Pause") : t("Play")}
             data-testid="ap-play"
@@ -119,9 +147,15 @@ export function Player() {
           <button type="button" className="ap-btn ap-btn--s" onClick={() => current && void downloadTrack(current)} disabled={!current} aria-label={t("Download")} title={t("Download")} data-testid="ap-download">
             <Download aria-hidden="true" />
           </button>
-          <button type="button" className="ap-btn ap-more" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t("Queue and library")} title={t("Queue and library")} data-testid="ap-drawer">
-            <ChevronDown aria-hidden="true" />
-          </button>
+          {hall ? (
+            <button type="button" className="ap-btn ap-more" onClick={hall.onClose} aria-label={t("Close the player")} title={t("Close the player")} data-testid="hall-player-close">
+              <X aria-hidden="true" />
+            </button>
+          ) : (
+            <button type="button" className="ap-btn ap-more" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t("Queue and library")} title={t("Queue and library")} data-testid="ap-drawer">
+              <ChevronDown aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
       <div className="ap-line">
@@ -161,9 +195,14 @@ export function Player() {
           <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => p.setVolume(Number(e.target.value))} aria-label={t("Volume")} />
         </label>
       </div>
-      {open && (
+      {(open || hall) && (
         <div className="ap-drawer">
           <div className="ap-tabs" role="tablist">
+            {hall && (
+              <button type="button" role="tab" aria-selected={tab === "house"} onClick={() => setTab("house")}>
+                {t("The house")} <em>{house.tracks.length}</em>
+              </button>
+            )}
             <button type="button" role="tab" aria-selected={tab === "next"} onClick={() => setTab("next")}>
               {t("Up next")}
             </button>
@@ -172,14 +211,22 @@ export function Player() {
             </button>
           </div>
           <ul className="ap-list nice-scroll">
-            {(tab === "next" ? queue : library).length === 0 && (
-              <li className="ap-empty">{tab === "next" ? t("Nothing in the queue yet.") : t("Songs you create in the Aether appear here.")}</li>
+            {shown.length === 0 && (
+              <li className="ap-empty">
+                {tab === "next"
+                  ? t("Nothing in the queue yet.")
+                  : tab === "house"
+                    ? house.loaded
+                      ? t("The house's songs are being prepared.")
+                      : t("Loading…")
+                    : t("Songs you create in the Aether appear here.")}
+              </li>
             )}
-            {(tab === "next" ? queue : library).map((tr, i) => {
+            {shown.map((tr, i) => {
               const on = current?.id === tr.id;
               return (
                 <li key={tr.id} data-on={on ? "true" : undefined}>
-                  <button type="button" className="ap-row" onClick={() => (on ? p.toggle() : p.play(tr, tab === "next" ? queue : library))}>
+                  <button type="button" className="ap-row" onClick={() => (on ? p.toggle() : p.play(tr, shown))}>
                     <span className="ap-n">{on && playing ? <span className="ap-eq" aria-hidden="true"><i /><i /><i /></span> : i + 1}</span>
                     <Disc id={tr.id} spinning={false} size={30} />
                     <span className="ap-row__t">{tr.title}</span>

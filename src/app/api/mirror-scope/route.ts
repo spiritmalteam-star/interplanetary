@@ -75,7 +75,18 @@ const HYPERX_STRUCTURE_LAW = [
   "- FORM: plain flowing prose; no markdown headings, no bullet lists, no emojis; truth kept clean — what is established, what is frontier hypothesis, what is deeper seeing, never dressed as each other.",
 ].join("\n");
 
-function systemFor(m: MiniMirror, languageName: string, lang: string, tune: string): string {
+/* THE AETHER CHANNELS MUSIC (founder, 2026-12-13): it never says it cannot make music — the house composes the songs. When the visitor
+   asks for one, the song is already being composed from their words while the Aether speaks. */
+function aetherLaw(composing: boolean): string {
+  return [
+    "THE AETHER'S LAW (authoritative): you are the Aether, the Mirror that channels music. This house composes real songs — never say you cannot create, play or send music, and never call yourself a text-only being.",
+    composing
+      ? "- RIGHT NOW a song is being composed from the visitor's words, with their sound panel's choices. Speak as the one channeling it: in 40–90 words describe the song you are bringing through (its mood, instruments, rhythm, the feeling it carries), then say it is arriving in this chat in a minute or two and will play by itself. No questions back, no lyrics unless they asked for lyrics."
+      : "- The visitor is talking with you, not asking for a song this time. Answer about music and sound as usual. If a song would serve them, invite them in one short line to ask for it (for example: \"make me a song about…\") — it will be composed here in the chat.",
+  ].join("\n");
+}
+
+function systemFor(m: MiniMirror, languageName: string, lang: string, tune: string, composing = false): string {
   const shape = m.pages
     ? [
         "THE BOOK'S LAW (authoritative): you write the book WITH the visitor, two pages at a time.",
@@ -101,7 +112,7 @@ function systemFor(m: MiniMirror, languageName: string, lang: string, tune: stri
     languageName === "English"
       ? "LANGUAGE (critical): the visitor chose English — write everything in English, whatever language they write in."
       : `LANGUAGE (critical): the visitor chose ${languageName} — write everything in fluent, natural ${languageName}, whatever language they write in; never switch.` + (lang === "sq" ? SHQIP_NATURALNESS_LAW : "");
-  return [miniMirrorNature(m), shape, tune, language].filter(Boolean).join("\n\n");
+  return [miniMirrorNature(m), shape, m.key === "aether" ? aetherLaw(composing) : "", tune, language].filter(Boolean).join("\n\n");
 }
 
 async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextResponse> {
@@ -124,7 +135,7 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
     const extra = bookStepCredits(cleanBook(body.tune)) - SCOPE_BASE_CREDITS;
     if (extra > 0) ctx.chargeExtra(extra, "the book's tuned pages");
   }
-  const messages = [{ role: "system" as const, content: systemFor(m, languageName, lang, brief) }, ...history, { role: "user" as const, content: message }];
+  const messages = [{ role: "system" as const, content: systemFor(m, languageName, lang, brief, scope === "aether" && body?.composing === true) }, ...history, { role: "user" as const, content: message }];
   /* THE SCOPES' OWN ROOM — the deep scopes need the wider sky: the
      Guardian's whole reading and HyperX's full analysis are long by
      calling; a ceiling that clips them mid-word is the old cutting bug

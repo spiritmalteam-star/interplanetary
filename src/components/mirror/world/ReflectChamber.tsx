@@ -21,12 +21,14 @@ import { extractVessel, elideFormingFence } from "@/lib/vessel/spec";
 import { extractConstellation } from "@/lib/vessel/constellation";
 import { isMiniMirrorKey, MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
 import { useMiniMirrors } from "@/lib/mirror/mini-mirror-store";
-import { actionScope, readAction } from "@/lib/orb/mirror-actions";
+import { actionScope, asksForMusic, readAction } from "@/lib/orb/mirror-actions";
 import { OrbScopes } from "./OrbScopes";
 import { OrbCables } from "./orb/OrbCables";
 import { TurnActions } from "./orb/TurnActions";
 import { OrbBranches } from "./orb/OrbBranches";
-import { BookMenu } from "./orb/BookMenu";
+import { BookMenu, NarratorPlay, readablePages } from "./orb/BookMenu";
+import { useBookNarrator } from "@/lib/orb/book-narrator";
+import { useHallPlayer } from "@/lib/orb/hall-player-store";
 import { ChromeContext } from "@/components/mirror/landing/CrystalChrome";
 import { BookLamp } from "./orb/BookLamp";
 import { HallHistory, HallHistoryButton } from "./orb/HallHistory";
@@ -35,7 +37,6 @@ import { ScopeTuner } from "./orb/ScopeTuner";
 import { Player, SongCard } from "./orb/AetherMusic";
 import { useAetherSongs, type Song } from "@/lib/orb/aether-songs-store";
 import { useMusicPlayer } from "@/lib/orb/music-player-store";
-import { useHallMusic } from "./useHallMusic";
 import { useScopeTune } from "@/lib/orb/scope-tune-store";
 import { questionsFor, stageOf, useEvolution } from "@/lib/orb/evolution";
 import { useOrbCables } from "@/lib/orb/orb-cables-store";
@@ -156,9 +157,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     const k = scopeRef.current;
     if (k) {
       if (useMiniMirrors.getState().busy[k]) return;
-      void useMiniMirrors.getState().ask(k, q, useMirror.getState().language);
-      /* THE AETHER COMPOSES (founder): the visitor's words become a song inside the chat, with the sound panel's choices */
-      if (k === "aether") {
+      /* THE AETHER COMPOSES WHEN ASKED (founder, 2026-12-13): a request for music becomes a song inside the chat, with the sound
+         panel's choices, while the Aether speaks as the one channeling it; talk about music stays talk */
+      const song = k === "aether" && asksForMusic(q);
+      void useMiniMirrors.getState().ask(k, q, useMirror.getState().language, { composing: song });
+      if (song) {
         const ts = useScopeTune.getState();
         if (!ts.loaded) ts.hydrate();
         void useAetherSongs.getState().compose(q, useScopeTune.getState().tunes.aether, useMirror.getState().language);
@@ -203,6 +206,20 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     }
     const l = levelNow.current;
     const line = lineRef.current;
+    /* THE AETHER CHANNELS (founder, 2026-12-13): while it speaks, while a song is being composed and while its music plays, the orb
+       moves with a song's pulse — a beat, a swell and a shimmer above them */
+    if (scopeRef.current === "aether" && line !== "speaking" && line !== "listening" && line !== "speaking-user") {
+      const now = performance.now();
+      const composing = useAetherSongs.getState().songs.some((sg) => (sg.status === "asking" || sg.status === "rendering") && Date.now() - sg.at < 15 * 60_000);
+      const playing = useMusicPlayer.getState().playing;
+      if (composing || playing || loadingRef.current) {
+        const beat = Math.pow(Math.max(0, Math.sin(now / 290)), 6);
+        const swell = 0.5 + 0.5 * Math.sin(now / 1900);
+        const shimmer = 0.5 + 0.5 * Math.sin(now / 97) * Math.sin(now / 233);
+        const k = playing ? 1 : 0.75;
+        return { low: k * (0.2 + 0.32 * beat + 0.1 * swell), mid: k * (0.16 + 0.2 * swell + 0.1 * beat), high: k * (0.1 + 0.22 * shimmer), mode: "speaking" };
+      }
+    }
     const mode = line === "speaking" ? "speaking" : line === "listening" || line === "speaking-user" ? "listening" : "idle";
     const pulse = loadingRef.current ? 0.22 + 0.12 * Math.sin(performance.now() / 420) : 0;
     return { low: Math.max(l, pulse), mid: l * 0.8 + pulse * 0.6, high: l * 0.6, mode };
@@ -311,8 +328,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           waitingAsk.current = text;
           return;
         }
-        void useMiniMirrors.getState().ask(k, text, lang);
-        if (k === "aether") {
+        const song = k === "aether" && asksForMusic(text);
+        void useMiniMirrors.getState().ask(k, text, lang, { composing: song });
+        if (song) {
           const ts = useScopeTune.getState();
           if (!ts.loaded) ts.hydrate();
           void useAetherSongs.getState().compose(text, useScopeTune.getState().tunes.aether, lang);
@@ -410,20 +428,21 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   /* THE AETHER'S SONGS and the ONE PLAYER: leaving the Aether and HealX stops the music (founder) */
   const songs = useAetherSongs((s) => s.songs);
   useEffect(() => useAetherSongs.getState().hydrate(), []);
-  const musical = scope === "aether" || scope === "healx";
-  /* THE HALL'S MUSIC (founder, 2026-12-13): chosen in the app's settings — the house's frequencies or the visitor's own songs.
-     While it is on, leaving the Aether no longer silences it. */
-  const hallMusic = useOrbPrefs((s) => s.prefs.hallMusic ?? "off");
+  /* THE PLAYER LIVES IN THE AETHER'S CHAT ONLY (founder, 2026-12-13); the house player opens from "Music" in the hall's settings.
+     Nothing plays by itself on entering. Leaving the Aether stops its songs; music started from the house player plays on. */
+  const musical = scope === "aether";
+  const hallPlayerOpen = useHallPlayer((s) => s.open);
   useEffect(() => {
-    if (!musical && hallMusic === "off") useMusicPlayer.getState().stop();
-  }, [musical, hallMusic]);
+    const from = useMusicPlayer.getState().current?.setId;
+    if (!musical && from !== "house" && from !== "hall") useMusicPlayer.getState().stop();
+  }, [musical]);
   useEffect(() => () => useMusicPlayer.getState().stop(), []);
-  useHallMusic(hallMusic, t("Untitled"));
   /* THE VOICE COMES FIRST: while a call is live or the Mirror speaks aloud, the music steps back to a whisper */
   const duckOn = useOrbPrefs((s) => s.prefs.audioDuckingEnabled !== false);
   const voiceSpeaking = voice.line === "speaking" || voice.line === "listening" || voice.line === "speaking-user";
   useEffect(() => {
-    useMusicPlayer.getState().setDuck(duckOn && (liveOn || voiceSpeaking) ? 0.1 : 1);
+    const narrating = useBookNarrator.getState().status === "playing" || useBookNarrator.getState().status === "loading";
+    useMusicPlayer.getState().setDuck(duckOn && (liveOn || voiceSpeaking) ? 0.1 : narrating ? 0.12 : 1);
   }, [duckOn, liveOn, voiceSpeaking]);
 
   const before = useRef<Set<string> | null>(null);
@@ -465,6 +484,28 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (!liveOn && loading) out.push({ id: "now-r", role: "mirror", text: "…", at: Infinity, pending: true });
     return out;
   }, [scope, miniThread, miniBusy, session.messages, live.turns, live.caption, liveOn, loading, voice.open, voice.partial, t, voiced, songs]);
+
+  /* THE BOOK'S NARRATOR (founder, 2026-12-13): a book written by text is read aloud when the visitor asks (the three dots or the small
+     play at the beginning). With "read new pages by themselves" on, each finished page joins the reading — not while the voice line
+     is open (it already reads the pages aloud). The pages that were already there when the Book opened are not read by themselves.
+     Leaving the Book stops the narrator. */
+  const narrAuto = useBookNarrator((s) => s.prefs.auto);
+  const bookPages = useMemo(() => (scope === "book" ? readablePages(items) : []), [scope, items]);
+  const bookSeen = useRef(false);
+  useEffect(() => {
+    if (scope !== "book") {
+      bookSeen.current = false;
+      useBookNarrator.getState().stop();
+      return;
+    }
+    if (!bookSeen.current) {
+      bookSeen.current = true;
+      useBookNarrator.getState().markHeard(bookPages.map((p) => p.id));
+      return;
+    }
+    if (narrAuto && !voice.open && !liveOn) useBookNarrator.getState().enqueue(bookPages);
+    else useBookNarrator.getState().markHeard(bookPages.map((p) => p.id));
+  }, [scope, bookPages, narrAuto, voice.open, liveOn]);
 
   /* THE CHAT'S TWO HANDS (founder, 2026-12-13): zoom opens the conversation over the hall in this scope's own form (the Book becomes a
      page); branches opens the board of ways forward from the last topic here (not for the Book or music) */
@@ -522,7 +563,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     choose(target);
     const words = action.prompt;
     if (!words) return true;
-    void useMiniMirrors.getState().ask(target, words, lang);
+    void useMiniMirrors.getState().ask(target, words, lang, { composing: target === "aether" });
     if (target === "aether") {
       const ts = useScopeTune.getState();
       if (!ts.loaded) ts.hydrate();
@@ -855,7 +896,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           <div className="mq-tools">
             <HallHistoryButton onOpen={() => setHistoryOpen(true)} />
             {/* THE BOOK, FULL SCREEN (founder): its menu sits top right, beside a small minimize back to the chamber */}
-            {zoom && scope === "book" && (
+            {scope === "book" && (
               <BookMenu pages={items} full={zoom} onFull={() => setZoom((z) => !z)} lang={lang} scrollTo={scrollToTurn} topPage={topTurn} place="top" />
             )}
             <button type="button" className="mq-tool" onClick={() => setZoom((z) => !z)} aria-pressed={zoom} aria-label={zoom ? t("Return the conversation to its place") : t("Open the conversation wide")} title={zoom ? t("Return the conversation to its place") : t("Open the conversation wide")} data-testid="rc-zoom">
@@ -865,13 +906,14 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           <div className="mq-thread-wrap">
             <BookLamp active={zoom && scope === "book"} scroller={scrollRef} onReading={setReading} />
             <div ref={scrollRef} className="mq-thread nice-scroll" data-testid="rc-answer" role="log" aria-live="polite">
+              {scope === "book" && <NarratorPlay pages={items} />}
               {items.length === 0 && mini ? (
                 <div className="mq-empty" data-testid="mm-welcome">
                   <h2>{t(mini.name)}</h2>
                   <p>{t(mini.line)}</p>
                   <div className="mm-starters">
                     {mini.starters.map((q) => (
-                      <button key={q} type="button" className="mm-starter" onClick={() => void askMini(mini.key, t(q), lang)} disabled={loading}>
+                      <button key={q} type="button" className="mm-starter" onClick={() => askNow(t(q))} disabled={loading}>
                         {t(q)}
                       </button>
                     ))}
@@ -969,6 +1011,12 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           </form>
         </section>
       </main>
+      {/* THE HOUSE PLAYER floats over the hall — not in the chat (founder, 2026-12-13) */}
+      {!musical && hallPlayerOpen && (
+        <div className="hall-dock" data-testid="hall-dock">
+          <Player hall={{ onClose: () => useHallPlayer.getState().setOpen(false) }} />
+        </div>
+      )}
     </div>
   );
 }

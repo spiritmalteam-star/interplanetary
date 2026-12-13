@@ -251,5 +251,3 @@ export async function downloadTrack(track: { title: string; url: string }): Prom
   }
 }
 
-/** THE HALL'S MUSIC (founder, 2026-12-13): the house's own healing frequencies, always there */
-export const HOUSE_PLAYLIST: PlayTrack[] = [396, 432, 528, 639, 741, 852].map((hz) => ({ id: `house-${hz}`, title: `${hz} Hz`, url: `/audio/frequencies/freq-${hz}.mp3`, setId: "house" }));

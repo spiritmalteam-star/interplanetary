@@ -151,3 +151,32 @@ export function readAction(input: string): MirrorAction | null {
 export function actionScope(a: MirrorAction): ActionScope | null {
   return a.kind === "music" ? "aether" : a.kind === "book" ? "book" : a.kind === "scope" ? a.scope : null;
 }
+
+/* INSIDE THE AETHER (founder, 2026-12-13): a song is composed only when the visitor asks for one — "make me a song", "play
+   something calm for sleep", "a beat for running", "këndo diçka", "dua një këngë". Talking about music stays a conversation. */
+const ASK = word([
+  "play", "shape", "bring", "channel", "give me", "i want", "i'd like", "i need", "let me hear", "another", "one more", "again",
+  "luaj", "më jep", "me jep", "dua", "një tjetër", "nje tjeter", "përsëri", "perseri",
+  "spiel", "spiele", "gib mir", "ich will", "speel", "geef me", "joue", "donne-moi", "toca", "dame", "quiero", "toque", "me dá", "quero",
+  "сыграй", "дай", "хочу", "बजाओ", "चाहिए",
+]);
+const PIECE = stem([
+  "piece", "track", "beat", "composition", "instrumental", "rhythm", "frequenc", "soundscape", "ambient", "ballad", "anthem", "hymn",
+  "pjesë", "pjese", "ritëm", "ritem", "frekuenc", "himn", "baladë", "balade",
+  "stück", "stueck", "morceau", "pieza", "peça", "трек", "पीस",
+]);
+
+export function asksForMusic(input: string): boolean {
+  const text = clean(input);
+  if (text.length < 3 || text.length > 600) return false;
+  if (readAction(text)?.kind === "music") return true;
+  if ((QUESTION.test(text) || /[?？؟]$/u.test(text)) && !COURTESY.test(text)) return false;
+  let lead = text;
+  for (let i = 0; i < 3; i++) lead = lead.replace(COURTESY, "");
+  const head = lead.split(" ").slice(0, 4).join(" ");
+  const doing = MAKE.test(head) || ASK.test(head) || MAKE_JOINED.test(lead.slice(0, 8)) || /[ऀ-ॿ]/u.test(lead) && (MAKE.test(lead) || ASK.test(lead));
+  const thing = has(text, SONG, SONG_JOINED) || PIECE.test(text);
+  if (doing && thing) return true;
+  /* "something calm for sleep", "again", "another one" inside the Aether after a song */
+  return ASK.test(head) && /(?<![\p{L}])(?:something|one|it|diçka|dicka|një|nje|etwas|iets|quelque chose|algo|что-нибудь)(?![\p{L}])/iu.test(text);
+}

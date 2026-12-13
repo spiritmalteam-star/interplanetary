@@ -4,11 +4,15 @@
    · the full page (open or close the Book over the whole screen)
    · download the whole book (every page written so far, as one page to keep, print or save as PDF)
    · keep my place (this page is remembered on this device) / return to my place
+   · THE NARRATOR (founder, 2026-12-13): read the book aloud from the beginning, read new pages by themselves, the narrator's
+     voice and pace. A small play/pause for the narrator alone stands at the beginning of the book (NarratorPlay).
    Nothing leaves the device: the download is made here, from the pages already written. */
 
 import { useEffect, useRef, useState } from "react";
-import { BookmarkCheck, BookmarkPlus, Download, Maximize2, Minimize2, MoreHorizontal } from "lucide-react";
+import { BookmarkCheck, BookmarkPlus, Download, Gauge, Loader2, Maximize2, Mic2, Minimize2, MoreHorizontal, Pause, Play, Square, Volume2 } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { PACES, VOICES, voiceMeta } from "@/lib/i18n/core";
+import { useBookNarrator } from "@/lib/orb/book-narrator";
 
 const MARK_KEY = "rm.book.mark.v1";
 
@@ -53,6 +57,46 @@ ${body}
 <footer>reflectme.space</footer></main></body></html>`;
   const name = `${title.replace(/[^\p{L}\p{N} _.-]+/gu, "").trim().slice(0, 60) || "book"}.html`;
   return { name, html };
+}
+
+/** the written pages a narrator can read (finished pages of the Mirror, in order) */
+export function readablePages(pages: (BookPage & { pending?: boolean; song?: unknown })[]): { id: string; text: string }[] {
+  return pages.filter((p) => p.role === "mirror" && !p.pending && !p.song && p.text.trim().length > 1).map((p) => ({ id: p.id, text: p.text }));
+}
+
+const PACE_NAMES: Record<number, string> = { 0.85: "Slow", 0.95: "Calm", 1.1: "Natural" };
+
+/* THE NARRATOR'S SMALL PLAY · PAUSE — at the beginning of the book; it moves only the narrator, never the music */
+export function NarratorPlay({ pages }: { pages: (BookPage & { pending?: boolean })[] }) {
+  const t = useT();
+  const status = useBookNarrator((s) => s.status);
+  const voice = useBookNarrator((s) => s.prefs.voice);
+  const readable = readablePages(pages);
+  if (readable.length === 0) return null;
+  const n = useBookNarrator.getState();
+  const on = status === "playing";
+  const label = status === "loading" ? t("The narrator is preparing…") : on ? t("Pause the narrator") : status === "paused" ? t("Continue the narrator") : t("Read the book aloud");
+  return (
+    <div className="bk-narr" data-testid="bk-narrator">
+      <button
+        type="button"
+        className="bk-narr__btn"
+        data-on={on ? "true" : undefined}
+        onClick={() => (status === "idle" ? n.readPages(readable) : n.toggle())}
+        aria-label={label}
+        title={label}
+        data-testid="bk-narrator-play"
+      >
+        {status === "loading" ? <Loader2 className="bk-spin" aria-hidden="true" /> : on ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+      </button>
+      <span className="bk-narr__t">{status === "error" ? t("The narrator's voice is quiet — touch to try again.") : `${t("Narrator")} · ${voiceMeta(voice).name}`}</span>
+      {status !== "idle" && (
+        <button type="button" className="bk-narr__btn bk-narr__btn--s" onClick={() => n.stop()} aria-label={t("Stop the narrator")} title={t("Stop the narrator")}>
+          <Square aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
 }
 
 export function BookMenu({
@@ -106,6 +150,20 @@ export function BookMenu({
   }, [note]);
 
   const written = pages.some((p) => p.role === "mirror" && p.text.trim());
+  const narr = useBookNarrator((s) => s.prefs);
+  const narrStatus = useBookNarrator((s) => s.status);
+  const readFromStart = () => {
+    setOpen(false);
+    useBookNarrator.getState().readPages(readablePages(pages));
+  };
+  const nextVoice = () => {
+    const i = VOICES.findIndex((v) => v.id === narr.voice);
+    useBookNarrator.getState().setPrefs({ voice: VOICES[(i + 1) % VOICES.length].id });
+  };
+  const nextPace = () => {
+    const i = PACES.findIndex((p) => p.value === narr.pace);
+    useBookNarrator.getState().setPrefs({ pace: PACES[(i + 1) % PACES.length].value });
+  };
   const markLives = !!mark && pages.some((p) => p.id === mark);
 
   const download = () => {
@@ -162,6 +220,27 @@ export function BookMenu({
               {t("Return to my place")}
             </button>
           )}
+          <span className="bk-sep" role="separator" aria-hidden="true" />
+          <span className="bk-head">{t("Narrator")}</span>
+          <button type="button" role="menuitem" onClick={readFromStart} disabled={!written} data-testid="bk-narr-start">
+            <Volume2 aria-hidden="true" />
+            {narrStatus === "idle" ? t("Read the book aloud") : t("Read again from the beginning")}
+          </button>
+          <button type="button" role="menuitemcheckbox" aria-checked={narr.auto} onClick={() => useBookNarrator.getState().setPrefs({ auto: !narr.auto })} data-testid="bk-narr-auto">
+            <Play aria-hidden="true" />
+            {t("Read new pages by themselves")}
+            <em className="bk-state">{narr.auto ? t("On") : t("Off")}</em>
+          </button>
+          <button type="button" role="menuitem" onClick={nextVoice} data-testid="bk-narr-voice">
+            <Mic2 aria-hidden="true" />
+            {t("Voice")}
+            <em className="bk-state">{voiceMeta(narr.voice).name}</em>
+          </button>
+          <button type="button" role="menuitem" onClick={nextPace} data-testid="bk-narr-pace">
+            <Gauge aria-hidden="true" />
+            {t("Pace")}
+            <em className="bk-state">{t(PACE_NAMES[narr.pace] ?? "Calm")}</em>
+          </button>
         </div>
       )}
       {note && (

@@ -1,5 +1,27 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-13, evening) — quiet entry, house player, Book narrator, the Aether channels
+
+- NOTHING PLAYS ON ENTRY: useHallMusic.ts (auto-start on the first touch) and the stand-in frequency playlist (HOUSE_PLAYLIST,
+  /audio/frequencies) are removed. "Music in the hall" in the hall's settings now opens the HOUSE PLAYER (src/lib/orb/hall-player-store.ts;
+  <Player hall> in AetherMusic.tsx, floating bottom-left as .hall-dock): the founder's published songs (/api/music/house) + the visitor's
+  own songs. Nothing starts until play is pressed. The old prefs.hallMusic value is no longer read.
+- THE CHAT PLAYER IS THE AETHER'S ONLY (no longer in HealX). Leaving the Aether stops its songs; songs started from the house player
+  (setId "house" | "hall") play on.
+- BOOK NARRATOR (src/lib/orb/book-narrator.ts): the Book's ⋯ is now shown in the Book always (not only full screen) with a Narrator
+  section — read aloud from the beginning, read new pages by themselves (on/off, default off), voice (the 8 VOICES), pace. A small
+  play · pause · stop for the narrator alone sits at the beginning of the book (NarratorPlay). /api/tts with chosen voice, pieces ≤1500
+  letters, next piece prefetched, music ducked while it reads. Not used while the voice line is open (that line already reads pages).
+- THE AETHER COMPOSES WHEN ASKED: asksForMusic() in mirror-actions.ts (make/play/give me… + song/music/piece/beat…, any language the
+  readers know; questions stay talk). Only then /api/music/generate runs, and the scope call carries composing:true — /api/mirror-scope
+  adds the Aether's law (it never says it cannot make music; when composing it speaks as the one channeling the song). The starter
+  chips now go through askNow, so "Shape a calm piece for sleep" composes too.
+- THE ORB CHANNELS in the Aether: while it answers, while a song is being composed and while its music plays, readSphere gives the orb
+  a song's pulse (beat · swell · shimmer). It is a drawn rhythm, not an analyser on the audio (an analyser would route the music through
+  Web Audio and break lock-screen play on phones).
+- Verified: tsc clean for every touched file, eslint shows no new errors (the 15 react-hooks errors in ReflectChamber/BookMenu were
+  there before), asksForMusic checked on 12 phrases, dev server serves /. Not verified in a browser (no browser in this sandbox).
+
 ## From Claude to Z.ai (2026-12-13, afternoon) — learning tree, new history, new legal pages, account deletion
 
 - NEW TABLES (additive, applied by db-guard on deploy): HallChat, BranchTree, ContentReport (+ User relations). The committed
