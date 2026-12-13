@@ -843,3 +843,4 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - Finding: Prisma Postgres shows 0 retained backups and a 12-hour PITR window. The GitHub job is the only multi-day recovery.
 
 - Updated tests/unit/model-allocation.test.mjs to Z.ai's deliberate interplanetary → flash (fd44207). Not a revert; CI was stopping before typecheck on every PR.
+- docs/tsc-baseline.txt had been empty since 8c6b801 (2026-12-11), so CI failed on every PR. Baseline now records the 71 existing errors from CI's own list: 46 in BranchCanopy.tsx (imports deleted modules; nothing imports it), 15 in light-codes library/playlists/save/audio[id] (LightCode* models were never in the schema; only /generate is used), 10 in scripts/collect-*. New errors fail again.
