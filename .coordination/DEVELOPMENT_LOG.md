@@ -801,3 +801,8 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - Chamber settings: "Living visuals", "Normal view" and the page theme switch are gone from the hall's tray; new "Darker hall" switch (light is the default). `html[data-hall]` carries it to the profile and the passage; dark pictures `public/chamber/hall-*-dark.webp` (same composition, same geometry); the Orb's shader blends to a night palette (uDark).
 - Fix: the hall's placement rules made sr-only text (ENTANGLE/SLEEP, notes, errors) visible; a firm `.rc-hall .sr-only` now hides it. Welcome words follow the Orb's touch.
 - 2026-12-13 08:00 Claude: branches board fixed (FlowCanvas got height 100% of a flexible body = 0 → empty, untouchable); logo alone centred at the top (names sr-only); X leaves zoom; small corner arrow.
+
+## 2026-12-13 09:50 — Claude — the mosaic removed (temporarily, recoverable)
+- Founder: delete the mosaic for now; delete for good if nothing breaks. The mosaic's screen (the stained-glass grid, its veil and its launcher gem) is removed from FragmentLayer. Its last full form is kept on the branch `agent/claude/archive-mosaic` (= main at 94f3c1cb, before removal); revert this PR to restore. (A git tag was refused by the proxy.)
+- Kept: the rooms, the fragment store, the pieces' pictures in public/mirror-fragments (other rooms' crystal skins use them), the /fragments page.
+- The house's doors that lived only in the mosaic (The Gathering, System, About/privacy/terms, Welcome tour, the public pages, the long introduction) now sit in the central Mirror's settings tray; translated into every picker language.

@@ -3089,4 +3089,17 @@ export const nl: TranslationDict = {
   "weaving…": "weven…",
   "works": "werken",
   "works together": "werken samen",
+  /* THE HOUSE'S DOORS, now in the Mirror's settings (2026-12-13) */
+  "System — how institutions and societies work": "Systeem — hoe instellingen en samenlevingen werken",
+  "About us, privacy and terms": "Over ons, privacy en voorwaarden",
+  "Welcome tour": "Welkomstrondleiding",
+  "The long introduction": "De uitgebreide introductie",
+  "FAQ": "Veelgestelde vragen",
+  "How it works": "Hoe het werkt",
+  "Coherence Intelligence": "Coherentie-intelligentie",
+  "Universal Intelligence": "Universele intelligentie",
+  "All fragments": "Alle fragmenten",
+  "Journal": "Logboek",
+  "Updates": "Updates",
+  "Contact": "Contact",
 };

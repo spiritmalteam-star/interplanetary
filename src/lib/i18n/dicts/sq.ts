@@ -7582,4 +7582,10 @@ export const sq: TranslationDict = {
   "Touch the orb twice to choose a focused Mirror.": "Prek sferën dy herë për të zgjedhur një Pasqyrë të përqendruar.",
   "Close the branches": "Mbyll degët",
   "Darker hall": "Salla më e errët",
+  /* THE HOUSE'S DOORS, now in the Mirror's settings (2026-12-13) */
+  "System — how institutions and societies work": "Sistemi — si funksionojnë institucionet dhe shoqëritë",
+  "About us, privacy and terms": "Rreth nesh, privatësia dhe kushtet",
+  "Welcome tour": "Turi i mirëseardhjes",
+  "The long introduction": "Hyrja e gjatë",
+  "How it works": "Si funksionon",
 };

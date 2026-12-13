@@ -3449,4 +3449,18 @@ export const ru: TranslationDict = {
   "What needs my attention today?": "Что сегодня требует моего внимания?",
   "Find a circle about dreams": "Найди круг о снах",
   "Search the Gathering for music creations": "Поищи в Собрании музыкальные творения",
+  /* THE HOUSE'S DOORS, now in the Mirror's settings (2026-12-13) */
+  "The Gathering": "Собрание",
+  "System — how institutions and societies work": "Система — как устроены институты и общества",
+  "About us, privacy and terms": "О нас, конфиденциальность и условия",
+  "Welcome tour": "Приветственный тур",
+  "The long introduction": "Подробное введение",
+  "FAQ": "Частые вопросы",
+  "How it works": "Как это работает",
+  "Coherence Intelligence": "Интеллект когерентности",
+  "Universal Intelligence": "Вселенский разум",
+  "All fragments": "Все фрагменты",
+  "Journal": "Журнал",
+  "Updates": "Обновления",
+  "Contact": "Контакты",
 };

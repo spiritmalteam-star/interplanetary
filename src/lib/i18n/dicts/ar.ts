@@ -3829,4 +3829,18 @@ export const ar: TranslationDict = {
   "What needs my attention today?": "ما الذي يحتاج انتباهي اليوم؟",
   "Find a circle about dreams": "اعثر على دائرة عن الأحلام",
   "Search the Gathering for music creations": "ابحث في التجمع عن إبداعات موسيقية",
+  /* THE HOUSE'S DOORS, now in the Mirror's settings (2026-12-13) */
+  "The Gathering": "التجمّع",
+  "System — how institutions and societies work": "النظام — كيف تعمل المؤسسات والمجتمعات",
+  "About us, privacy and terms": "من نحن، والخصوصية والشروط",
+  "Welcome tour": "جولة الترحيب",
+  "The long introduction": "المقدّمة الطويلة",
+  "FAQ": "الأسئلة الشائعة",
+  "How it works": "كيف يعمل",
+  "Coherence Intelligence": "ذكاء الاتساق",
+  "Universal Intelligence": "الذكاء الكوني",
+  "All fragments": "كل الشظايا",
+  "Journal": "المذكّرات",
+  "Updates": "التحديثات",
+  "Contact": "التواصل",
 };

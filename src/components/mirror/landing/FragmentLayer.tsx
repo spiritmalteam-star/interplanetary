@@ -2,22 +2,15 @@
 
 import { WORKSPACES, WORKSPACE_ORDER } from "@/lib/mirror/workspaces";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Compass, FileText, Gem, Info, Landmark, UserRound, Users } from "lucide-react";
+import { Compass, FileText, Info, Landmark, Users } from "lucide-react";
 import { bootSound, glassBack, glassClick, glassHover, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
 import { useMirror } from "@/lib/mirror-store";
 import { HOME_FRAGMENT, MOSAIC_HIDDEN, useFragments } from "@/lib/mirror/fragment-store";
 import {
   FRAGMENTS,
   FRAGMENT_BY_ID,
-  FRAGMENT_CANVAS,
-  FRAGMENT_PLATE,
-  PROFILE_SHARD,
   centerPct,
   fragmentSrc,
-  localClipPath,
-  profileClipPath,
-  profileShardSrc,
-  zoomFactor,
   type FragmentDef,
   type FragmentId,
 } from "@/lib/mirror/fragments";
@@ -34,7 +27,6 @@ import { HouseIndex, HOUSE_PAGES } from "./HouseIndex";
 /* the dock rides in its own chunk — the first paint never carries the music room's code */
 const AetherMixDock = dynamic(() => import("../music/AetherMix").then((m) => m.AetherMixDock), { ssr: false });
 const ReflectChamber = dynamic(() => import("../world/ReflectChamber"), { ssr: false });
-const MercuryField = dynamic(() => import("../world/MercuryField").then((m) => m.MercuryField), { ssr: false });
 const CrystalWorldHost = dynamic(() => import("../world/CrystalWorldHost"), { ssr: false });
 
 /* THE MIRROR'S FRAGMENTS — one crystal, fourteen pieces.
@@ -259,12 +251,10 @@ export default function FragmentLayer({
   };
   /* ONE CONTROLS SHARD holds the glass sound, the full screen and (inside a worn fragment) the crystal/normal view */
   const doorPill = "rm-pill sh-item";
+  /* the house's doors once lived in the mosaic; with the mosaic gone they live in the central Mirror's settings tray
+     (the profile has its own corner in the hall) */
   const homeDoors = (
     <>
-      <button type="button" data-testid="home-profile" className={doorPill} onClick={() => useMirror.getState().openProfilePage()}>
-        <UserRound className="h-4 w-4" aria-hidden="true" />
-        <span>{t("Profile and sign in")}</span>
-      </button>
       <button type="button" data-testid="home-gathering" className={doorPill} onClick={() => useMirror.getState().openGatheringPortal()}>
         <Users className="h-4 w-4" aria-hidden="true" />
         <span>{t("The Gathering")}</span>
@@ -318,19 +308,6 @@ export default function FragmentLayer({
     <>
       {/* the Aether Mix keeps playing while other realms are explored — a small indicator with a pause hand */}
       <AetherMixDock />
-      {/* the launcher — a small crystal at the window's corner */}
-      {!open && !frag && (
-        <button
-          type="button"
-          data-testid="fragments-launch"
-          aria-label={t("Open the Mirror's fragments")}
-          onClick={() => useFragments.getState().openMosaic()}
-          style={{ "--sh-accent": "var(--scope-a, #d8b571)" } as CSSProperties}
-          className="sh-shard sh-shard--gem absolute left-2 top-2 z-[6]"
-        >
-          <Gem className="h-4 w-4" aria-hidden="true" />
-        </button>
-      )}
       {!open && !frag && (
         <div className="absolute left-[4.25rem] top-2 z-[6] flex items-center gap-2">
           {controls()}
@@ -348,107 +325,8 @@ export default function FragmentLayer({
         />
       )}
 
-      {/* the mosaic */}
-      {open && (
-        <div
-          data-testid="fragments-mosaic"
-          role="dialog"
-          aria-label={t("The Mirror's fragments")}
-          className="absolute inset-0 z-[8] flex items-center justify-center overflow-hidden bg-[#0a0912]"
-          style={{ containerType: "size" }}
-        >
-          {/* the pieces fade INTO the mosaic's own dark ground, never into whatever stands beneath it (the old chat floor showed through the
-              fading container for a breath before the category opened): the container itself stays opaque until the room replaces it */}
-          <div
-            ref={scroller}
-            className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-contain"
-            style={{ opacity: zoomId ? 0 : 1, transition: `opacity ${ZOOM_MS}ms ease-in` }}
-          >
-          <div
-            className="relative mx-auto"
-            style={{
-              aspectRatio: `${FRAGMENT_CANVAS.width} / ${FRAGMENT_CANVAS.height}`,
-              width: "max(100cqw, 150cqh)",
-              top: "50%",
-              translate: "0 -50%",
-              ...(zoomId
-                ? ({
-                    transform: `scale(${zoomFactor(FRAGMENT_BY_ID[zoomId])})`,
-                    transformOrigin: `${centerPct(FRAGMENT_BY_ID[zoomId]).x}% ${centerPct(FRAGMENT_BY_ID[zoomId]).y}%`,
-                    transition: `transform ${ZOOM_MS}ms cubic-bezier(.5,0,.2,1)`,
-                  } as CSSProperties)
-                : { animation: "fragSettle 480ms cubic-bezier(.2,.7,.2,1) both" }),
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={FRAGMENT_PLATE} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-40" />
-            {FRAGMENTS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                data-testid={`fragment-${f.id}`}
-                aria-label={t(f.label)}
-                onClick={() => pick(f)}
-                onPointerEnter={(e) => e.pointerType !== "touch" && glassHover(f.position - 1)}
-                onFocus={() => glassHover(f.position - 1)}
-                className="mosaic-swim group absolute p-0 outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] active:scale-[0.98]"
-                style={{
-                  ["--wx" as string]: (f.bounds.x + f.bounds.width / 2) / FRAGMENT_CANVAS.width,
-                  ["--wy" as string]: (f.bounds.y + f.bounds.height / 2) / FRAGMENT_CANVAS.height,
-                  left: `${(f.bounds.x / FRAGMENT_CANVAS.width) * 100}%`,
-                  top: `${(f.bounds.y / FRAGMENT_CANVAS.height) * 100}%`,
-                  width: `${(f.bounds.width / FRAGMENT_CANVAS.width) * 100}%`,
-                  height: `${(f.bounds.height / FRAGMENT_CANVAS.height) * 100}%`,
-                  clipPath: localClipPath(f),
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={fragmentSrc(f)} alt={f.alt} draggable={false} loading="lazy" className="h-full w-full select-none object-fill" />
-              </button>
-            ))}
-            {/* THE PROFILE SHARD — the one approved addition: a symbolic portrait in the corner,
-                opening the visitor's own page. It sits above the starfield corner of the Healing
-                piece and takes nothing from any other piece's art or hit region. */}
-            <button
-              type="button"
-              data-testid="mosaic-profile"
-              aria-haspopup="dialog"
-              aria-label={t("Profile")}
-              title={t("Profile")}
-              onClick={() => {
-                glassClick(0);
-                useMirror.getState().openProfilePage();
-              }}
-              onPointerEnter={(e) => e.pointerType !== "touch" && glassHover(0)}
-              className="group absolute z-[3] p-0 outline-none transition-transform duration-200 hover:scale-[1.06] focus-visible:scale-[1.06] active:scale-[0.97]"
-              style={{
-                left: `${(PROFILE_SHARD.bounds.x / FRAGMENT_CANVAS.width) * 100}%`,
-                top: `${(PROFILE_SHARD.bounds.y / FRAGMENT_CANVAS.height) * 100}%`,
-                width: `${(PROFILE_SHARD.bounds.width / FRAGMENT_CANVAS.width) * 100}%`,
-                height: `${(PROFILE_SHARD.bounds.height / FRAGMENT_CANVAS.height) * 100}%`,
-                clipPath: profileClipPath(),
-              }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={profileShardSrc(false)}
-                srcSet={`${profileShardSrc(true)} 240w, ${profileShardSrc(false)} 331w`}
-                sizes="(max-width: 700px) 22vw, 10vw"
-                alt=""
-                draggable={false}
-                className="h-full w-full select-none object-fill"
-              />
-            </button>
-          </div>
-          </div>
-          {/* the liquid veil — a nearly transparent mercury sheen over the pieces; it never takes a touch */}
-          <MercuryField variant="veil" className="mosaic-veil" />
-          {/* home: ONE Configuration jewel — Profile, the Gathering, About / Terms / Privacy and the view settings live inside it */}
-          <div className="absolute right-2 top-2 z-[2] flex items-center gap-2" style={{ top: "max(0.5rem, env(safe-area-inset-top))", right: "max(0.5rem, env(safe-area-inset-right))" }}>
-            {controls(undefined, undefined, undefined, homeDoors, true)}
-          </div>
-        </div>
-      )}
+      {/* THE MOSAIC WAS REMOVED (founder, 2026-12-13): the central Mirror is the home. Its last full form is kept in git at the tag
+          "mosaic-before-removal" (restore by reverting this change). The rooms, their pieces and their pictures stay in the house. */}
 
       {/* the worn fragment — light, cut and the way back; the chat below is untouched */}
       {/* a crystal world: the rim, the jewels, the plate and the hands are one thing (its own full-viewport shell) */}
@@ -464,7 +342,7 @@ export default function FragmentLayer({
           <div className="cc-scroll nice-scroll" data-testid="system-room"><SystemRoom /></div>
         </CrystalWorld>
       )}
-      {frag && chamber && <ReflectChamber onBack={back} controls={controls(frag.id, frag.accent)} />}
+      {frag && chamber && <ReflectChamber onBack={back} controls={controls(frag.id, frag.accent, undefined, homeDoors)} />}
       {frag && !world && !chamber && (
         <>
           {!kitted && (

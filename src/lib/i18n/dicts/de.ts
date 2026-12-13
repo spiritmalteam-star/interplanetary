@@ -5821,4 +5821,17 @@ export const de: TranslationDict = {
   "No door stands closed — every maker's word may reach you.": "Keine Tür bleibt geschlossen — das Wort jedes Machenden kann dich erreichen.",
   "The walls are being read…": "Die Mauern werden gelesen…",
   "Open the door again": "Öffne die Tür wieder",
+  /* THE HOUSE'S DOORS, now in the Mirror's settings (2026-12-13) */
+  "System — how institutions and societies work": "System — wie Institutionen und Gesellschaften funktionieren",
+  "About us, privacy and terms": "Über uns, Datenschutz und Bedingungen",
+  "Welcome tour": "Willkommensrundgang",
+  "The long introduction": "Die ausführliche Einführung",
+  "FAQ": "FAQ",
+  "How it works": "So funktioniert es",
+  "Coherence Intelligence": "Kohärenz-Intelligenz",
+  "Universal Intelligence": "Universelle Intelligenz",
+  "All fragments": "Alle Fragmente",
+  "Journal": "Journal",
+  "Updates": "Neuigkeiten",
+  "Contact": "Kontakt",
 };
