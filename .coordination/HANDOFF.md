@@ -11,6 +11,8 @@
   sign_in_required, free accounts 403 membership_required, founder always open. NOT tied to ORB_TIERS (founder asked now).
   /api/orb/profile returns branches:boolean; the Branches button shows a lock and mayGrowBranches() opens sign-in or the plans;
   the fetch watcher opens the plans on any membership_required answer.
+- ORB_TIERS=on set in Vercel (production, preview, development) on 2026-12-14 at the founder's word; production redeployed. Free = the
+  Mirror only; the ring's scopes open by plan (TIER_RULES); the founder always has every door.
 
 ## From Claude to Z.ai (2026-12-14, morning) — sign-in room for guests, the founder's library in the hall, ring fits, ideas on entry
 
