@@ -4,7 +4,7 @@ import { meterRoute } from "@/lib/server/meter";
 import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
 import { isMiniMirrorKey, MINI_BY_KEY } from "@/lib/mirror/mini-mirrors";
 import { branchesFrom, looseObject } from "@/lib/orb/cables";
-import { scopeGate } from "@/lib/server/orb-tier";
+import { branchesGate, scopeGate } from "@/lib/server/orb-tier";
 
 /* POST /api/orb/branches — THE BRANCHES BOARD. From the scope the visitor is in and the last topic spoken there, three branches
    to continue along, each with two or three questions. Books and music have their own ways forward and are not asked here. */
@@ -72,4 +72,6 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   }
 }
 
-export const POST = meterRoute("orb_branches", postImpl);
+const metered = meterRoute("orb_branches", postImpl);
+/* members only: decided before anything is metered (founder, 2026-12-14) */
+export const POST = async (req: NextRequest) => (await branchesGate(req)) ?? metered(req);

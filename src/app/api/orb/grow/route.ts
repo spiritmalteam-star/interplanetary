@@ -4,7 +4,7 @@ import { meterRoute } from "@/lib/server/meter";
 import { COSTS } from "@/lib/server/costs";
 import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
 import { isMiniMirrorKey, MINI_BY_KEY } from "@/lib/mirror/mini-mirrors";
-import { scopeGate } from "@/lib/server/orb-tier";
+import { branchesGate, scopeGate } from "@/lib/server/orb-tier";
 import { growthFrom, looseObject } from "@/lib/orb/cables";
 import { gateQuestion, gateVoice } from "@/lib/server/allowance";
 
@@ -82,4 +82,6 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
 }
 
 /* a tree's answer is a question too: it draws on the same daily allowance of its scope (founder, 2026-12-13) */
-export const POST = gateQuestion((b) => (typeof b?.scope === "string" ? b.scope : "mirror"), meterRoute("orb_grow", postImpl));
+const metered = gateQuestion((b) => (typeof b?.scope === "string" ? b.scope : "mirror"), meterRoute("orb_grow", postImpl));
+/* members only: decided before the day's questions or credits are touched (founder, 2026-12-14) */
+export const POST = async (req: NextRequest) => (await branchesGate(req)) ?? metered(req);

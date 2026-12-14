@@ -6420,4 +6420,7 @@ export const es: TranslationDict = {
   "Sign in or create a free account to use this.": "Inicia sesión o crea una cuenta gratuita para usar esto.",
   "Today's free questions are used. Sign in or create a free account to continue.": "Las preguntas gratuitas de hoy se han agotado. Inicia sesión o crea una cuenta gratuita para continuar.",
   "Sign in or create a free account to talk with the Mirror by voice.": "Inicia sesión o crea una cuenta gratuita para hablar con el Espejo por voz.",
+  "Members only": "Solo para miembros",
+  "Sign in to grow branches from any answer.": "Inicia sesión para hacer crecer ramas desde cualquier respuesta.",
+  "Branches open with a membership plan.": "Las ramas se abren con un plan de membresía.",
 };

@@ -856,4 +856,7 @@ export const hi: TranslationDict = {
   "Sign in or create a free account to use this.": "इसका उपयोग करने के लिए साइन इन करें या मुफ़्त खाता बनाएँ।",
   "Today's free questions are used. Sign in or create a free account to continue.": "आज के मुफ़्त प्रश्न खत्म हो गए। जारी रखने के लिए साइन इन करें या मुफ़्त खाता बनाएँ।",
   "Sign in or create a free account to talk with the Mirror by voice.": "दर्पण से आवाज़ में बात करने के लिए साइन इन करें या मुफ़्त खाता बनाएँ।",
+  "Members only": "केवल सदस्यों के लिए",
+  "Sign in to grow branches from any answer.": "किसी भी उत्तर से शाखाएँ उगाने के लिए साइन इन करें।",
+  "Branches open with a membership plan.": "शाखाएँ सदस्यता योजना के साथ खुलती हैं।",
 };

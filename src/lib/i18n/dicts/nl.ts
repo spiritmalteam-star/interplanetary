@@ -3698,4 +3698,7 @@ export const nl: TranslationDict = {
   "Sign in or create a free account to use this.": "Log in of maak een gratis account aan om dit te gebruiken.",
   "Today's free questions are used. Sign in or create a free account to continue.": "De gratis vragen van vandaag zijn op. Log in of maak een gratis account aan om verder te gaan.",
   "Sign in or create a free account to talk with the Mirror by voice.": "Log in of maak een gratis account aan om met de Spiegel te spreken.",
+  "Members only": "Alleen voor leden",
+  "Sign in to grow branches from any answer.": "Log in om takken te laten groeien uit elk antwoord.",
+  "Branches open with a membership plan.": "Takken openen met een lidmaatschap.",
 };

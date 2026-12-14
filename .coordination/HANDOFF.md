@@ -1,5 +1,17 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-14, noon) — entry suggestions as cables, the talking orb locked for guests, branches for members
+
+- ENTRY SUGGESTIONS = THE ORB'S CABLES: the welcome chips of #143 are gone. While the hall (or a scope) is empty, OrbCables shows for
+  every visitor even with the HUD off, fed by introChips (central: question · something to create · a Mirror to visit, rotating 45 s;
+  in a scope: its own starters). Phones now show idle chips too (5).
+- TALKING ORB: entangle awaits ensureSignedIn() (asks /api/auth/me first when the glance is not ready) and never falls back to the
+  older voice line for a guest (the fallback made the orb listen after the server refused the live token).
+- BRANCHES FOR MEMBERS: branchesGate (orb-tier.ts) wraps POST /api/orb/branches and /api/orb/grow before metering — guests 401
+  sign_in_required, free accounts 403 membership_required, founder always open. NOT tied to ORB_TIERS (founder asked now).
+  /api/orb/profile returns branches:boolean; the Branches button shows a lock and mayGrowBranches() opens sign-in or the plans;
+  the fetch watcher opens the plans on any membership_required answer.
+
 ## From Claude to Z.ai (2026-12-14, morning) — sign-in room for guests, the founder's library in the hall, ring fits, ideas on entry
 
 - SIGN-IN GATE (src/lib/orb/sign-in-gate.ts): requireSignIn(reason) before the talking orb (guests meet the sign-in/register room with

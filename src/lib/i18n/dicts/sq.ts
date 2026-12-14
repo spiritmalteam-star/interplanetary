@@ -8038,4 +8038,7 @@ export const sq: TranslationDict = {
   "Sign in or create a free account to use this.": "Hyr ose krijo një llogari falas për ta përdorur këtë.",
   "Today's free questions are used. Sign in or create a free account to continue.": "Pyetjet falas të sotme u përdorën. Hyr ose krijo një llogari falas për të vazhduar.",
   "Sign in or create a free account to talk with the Mirror by voice.": "Hyr ose krijo një llogari falas për të folur me Pasqyrën me zë.",
+  "Members only": "Vetëm për anëtarët",
+  "Sign in to grow branches from any answer.": "Hyr për të rritur degë nga çdo përgjigje.",
+  "Branches open with a membership plan.": "Degët hapen me një plan anëtarësimi.",
 };

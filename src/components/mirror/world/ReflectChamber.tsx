@@ -29,7 +29,7 @@ import { OrbBranches } from "./orb/OrbBranches";
 import { BookMenu, NarratorPlay, readablePages } from "./orb/BookMenu";
 import { useBookNarrator } from "@/lib/orb/book-narrator";
 import { useHallPlayer } from "@/lib/orb/hall-player-store";
-import { requireSignIn } from "@/lib/orb/sign-in-gate";
+import { ensureSignedIn, isGuest, mayGrowBranches } from "@/lib/orb/sign-in-gate";
 import { ChromeContext } from "@/components/mirror/landing/CrystalChrome";
 import { BookLamp } from "./orb/BookLamp";
 import { HallHistory, HallHistoryButton } from "./orb/HallHistory";
@@ -271,9 +271,10 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   /* ENTANGLE opens the live line (falling back to the older one); SLEEP ends whichever is open */
   const entangle = async () => {
     /* the talking orb is for signed-in visitors: a guest meets the sign-in room (founder, 2026-12-14) */
-    if (!requireSignIn("Sign in or create a free account to talk with the Mirror by voice.")) return;
+    if (!(await ensureSignedIn("Sign in or create a free account to talk with the Mirror by voice."))) return;
     const ok = await live.open();
-    if (!ok) void voice.bridge();
+    /* the older line is a fallback for members only — a refused guest never gets a listening orb */
+    if (!ok && !isGuest()) void voice.bridge();
   };
   const sleep = () => {
     if (liveOnRef.current || live.status === "connecting") live.close();
@@ -388,24 +389,30 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     const pick = doors.slice(round % doors.length).concat(doors.slice(0, round % doors.length)).slice(0, 3);
     return [qs[0], { text: "", scope: pick[0] }, qs[1], { text: "", scope: pick[1] }, qs[2], { text: "", scope: pick[2] }, ...qs.slice(3)];
   }, [scope, t, stage, round]);
-  /* SUGGESTIONS ON ENTRY (founder, 2026-12-14): every visitor meets a few ideas in the welcome — three questions to ask and three
-     things the Mirror can do (a song, a book, a focused Mirror). They change every 45 seconds; a touch asks at once. */
-  const welcomeChips = useMemo(() => {
+  /* SUGGESTIONS ON ENTRY AS BRANCHES (founder, 2026-12-14): when the hall (or a scope) is still empty, the Orb's cables open for
+     EVERY visitor — even with the HUD off — and carry introductions: questions to begin with, things the Mirror can create (a
+     song, a book) and focused Mirrors to visit. Inside a scope they carry that scope's own first questions. They change every
+     45 seconds; a touch asks at once. Once the visitor has spoken they rest (unless the visitor keeps the cables on). */
+  const introChips = useMemo(() => {
+    if (scope) {
+      const m = MINI_BY_KEY[scope];
+      return (m?.starters ?? []).map((q) => ({ text: t(q) }));
+    }
     const DO = [
       "Make me a calm song for sleep",
       "Write me a short book about the stars",
-      "Open the Akashic records",
       "Create a song about the sea",
-      "Take me to HealX",
       "Write a book about courage",
       "Make me a song for a fresh morning",
       "Write me a gentle book about healing",
     ];
-    const qs = questionsFor(stage, round, 3);
-    const start = (round * 3) % DO.length;
-    const does = [0, 1, 2].map((i) => DO[(start + i) % DO.length]);
-    return { ask: qs, act: does };
-  }, [stage, round]);
+    const doors: MiniMirrorKey[] = ["akashic", "healx", "book", "aether", "manifest", "invent", "interplanetary"];
+    const qs = questionsFor(stage, round, 6).map((q) => ({ text: t(q) }));
+    const make = (i: number) => ({ text: t(DO[(round * 2 + i) % DO.length]) });
+    const door = (i: number) => ({ text: "", scope: doors[(round * 2 + i) % doors.length] });
+    /* the nearest places hold one of each kind: a question, something to create, a Mirror to visit */
+    return [qs[0], make(0), door(0), qs[1], make(1), door(1), qs[2], ...qs.slice(3)];
+  }, [scope, t, stage, round]);
   const openScopeFromCable = useCallback(
     (k: MiniMirrorKey) => {
       if (useOrbDoors.getState().isOpen(k)) return choose(k);
@@ -546,6 +553,15 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const [reading, setReading] = useState(false);
   /* the branches open inside the reply they grow from (founder): one reply at a time; a chosen question goes straight to the Mirror */
   const [branchFor, setBranchFor] = useState<string | null>(null);
+  /* THE BRANCHES ARE FOR MEMBERS (founder, 2026-12-14): the button shows a small lock for guests and free accounts; a touch opens
+     the sign-in room or the plans. The doors are asked again whenever the visitor changes (sign-in, sign-out, a purchase). */
+  const meKey = useMirror((s) => (s.meStatus === "ready" ? `${s.me?.email ?? "guest"}|${s.wallet?.planTier ?? ""}` : null));
+  const meAdmin = useMirror((s) => !!s.me?.admin);
+  const branchesDoor = useOrbDoors((s) => s.branches);
+  useEffect(() => {
+    if (meKey) void useOrbDoors.getState().load(true);
+  }, [meKey]);
+  const branchesLocked = meKey !== null && !meAdmin && (meKey.startsWith("guest|") || isGuest() || branchesDoor === false);
   const branchable = scope !== "book" && scope !== "aether";
   useEffect(() => {
     setBranchFor(null);
@@ -610,7 +626,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     /* only a reply that arrived after the request (never an older one already on screen) */
     if (!last || !(last.at >= treeSince.current) || last.role !== "mirror" || last.pending || last.song || last.text.length < 2) return;
     treeNext.current = false;
-    setBranchFor(last.id);
+    if (mayGrowBranches()) setBranchFor(last.id);
   }, [items]);
   useEffect(() => {
     if (scope !== treeFor.current) treeNext.current = false; // the visitor turned elsewhere: the tree waits no longer
@@ -909,7 +925,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           {live.error && !voice.open && <p className="rc-error sr-only" role="alert">{t(live.error)}</p>}
           {/* the line's troubles are told by its light (red) and to screen readers — no red words over the hall */}
           {voice.error && <p className="rc-error sr-only" role="alert">{t(voice.error)}</p>}
-          {cableKinds.length > 0 && (
+          {(cableKinds.length > 0 || (items.length === 0 && !liveOn && !voice.open)) && (
             <OrbCables
               stageRef={stageRef}
               sphereRef={sphereRef}
@@ -917,7 +933,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               allowed={cableKinds}
               onAsk={askFromCable}
               onOpenScope={openScopeFromCable}
-              idle={idleChips}
+              idle={items.length === 0 ? introChips : idleChips}
             />
           )}
         </section>
@@ -955,24 +971,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 <div className="mq-empty" data-testid="rc-welcome">
                   <h2>{t("Welcome to the chamber.")}</h2>
                   <p>{t("Touch the orb to speak with the Mirror live, or write into the stone below.")}</p>
-                  <div className="rc-ideas" data-testid="rc-ideas">
-                    <span className="rc-ideas__h">{t("Ask the Mirror")}</span>
-                    <div className="mm-starters">
-                      {welcomeChips.ask.map((q) => (
-                        <button key={q} type="button" className="mm-starter" onClick={() => askNow(t(q))} disabled={loading}>
-                          {t(q)}
-                        </button>
-                      ))}
-                    </div>
-                    <span className="rc-ideas__h">{t("Or let it create")}</span>
-                    <div className="mm-starters">
-                      {welcomeChips.act.map((q) => (
-                        <button key={q} type="button" className="mm-starter mm-starter--do" onClick={() => askNow(t(q))} disabled={loading}>
-                          {t(q)}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                   <p className="mm-hint">{t("Touch the orb twice to choose a focused Mirror.")}</p>
                 </div>
               ) : (
@@ -1003,10 +1001,12 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                         text={it.text}
                         scope={scope}
                         branches={branchFor === it.id}
+                        branchesLocked={branchesLocked}
                         onBranches={
                           branchable
                             ? () => {
                                 const opening = branchFor !== it.id;
+                                if (opening && !mayGrowBranches()) return;
                                 setBranchFor(opening ? it.id : null);
                                 /* on a phone the chat is small: the branches open it wide so the board has room */
                                 if (opening && rootRef.current?.dataset.layout === "stack") setZoom(true);

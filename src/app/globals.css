@@ -10957,8 +10957,6 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .rc-hall .mm-orb[data-open] { transform: translate(-50%, calc(-1 * var(--ring-lift, 0px))); }
 @media (prefers-reduced-motion: reduce) { .rc-hall .mm-orb { transition: none; } }
 
-/* SUGGESTIONS ON ENTRY (founder, 2026-12-14): questions to ask and things to create, in the hall's welcome */
-.rc-ideas { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
-.rc-ideas__h { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .65; margin-top: 4px; }
-.rc-ideas .mm-starters { margin: 0; }
-.mm-starter--do { border-style: dashed; }
+
+/* the branches' small lock (founder, 2026-12-14): members only */
+.mq-act__lock { width: 11px !important; height: 11px !important; margin-left: 2px; opacity: .8; }

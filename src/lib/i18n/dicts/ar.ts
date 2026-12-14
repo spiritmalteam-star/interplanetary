@@ -4408,4 +4408,7 @@ export const ar: TranslationDict = {
   "Sign in or create a free account to use this.": "سجّل الدخول أو أنشئ حسابًا مجانيًا لاستخدام هذا.",
   "Today's free questions are used. Sign in or create a free account to continue.": "انتهت أسئلة اليوم المجانية. سجّل الدخول أو أنشئ حسابًا مجانيًا للمتابعة.",
   "Sign in or create a free account to talk with the Mirror by voice.": "سجّل الدخول أو أنشئ حسابًا مجانيًا للتحدث مع المرآة بالصوت.",
+  "Members only": "للأعضاء فقط",
+  "Sign in to grow branches from any answer.": "سجّل الدخول لتنمية الفروع من أي إجابة.",
+  "Branches open with a membership plan.": "تُفتح الفروع مع خطة عضوية.",
 };

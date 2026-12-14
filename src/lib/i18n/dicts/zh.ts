@@ -1526,4 +1526,7 @@ export const zh: TranslationDict = {
   "Sign in or create a free account to use this.": "登录或创建免费账户即可使用此功能。",
   "Today's free questions are used. Sign in or create a free account to continue.": "今天的免费提问已用完。登录或创建免费账户以继续。",
   "Sign in or create a free account to talk with the Mirror by voice.": "登录或创建免费账户，即可用语音与镜子交谈。",
+  "Members only": "仅限会员",
+  "Sign in to grow branches from any answer.": "登录后即可从任何回答中生长分支。",
+  "Branches open with a membership plan.": "分支功能随会员计划开放。",
 };

@@ -4049,4 +4049,7 @@ export const ru: TranslationDict = {
   "Sign in or create a free account to use this.": "Войди или создай бесплатный аккаунт, чтобы пользоваться этим.",
   "Today's free questions are used. Sign in or create a free account to continue.": "Бесплатные вопросы на сегодня закончились. Войди или создай бесплатный аккаунт, чтобы продолжить.",
   "Sign in or create a free account to talk with the Mirror by voice.": "Войди или создай бесплатный аккаунт, чтобы говорить с Зеркалом голосом.",
+  "Members only": "Только для участников",
+  "Sign in to grow branches from any answer.": "Войди, чтобы выращивать ветви из любого ответа.",
+  "Branches open with a membership plan.": "Ветви открываются с планом участника.",
 };
