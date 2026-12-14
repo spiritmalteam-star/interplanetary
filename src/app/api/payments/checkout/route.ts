@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/server/access";
 import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { LEGACY_SHOP_RETIRED, resolveSku } from "@/lib/server/payments/catalog";
+import { resolveTopUp } from "@/lib/server/payments/topups";
 import { createCheckoutEntry } from "@/lib/server/payments/ledger";
 import { paypalAllowance, cardAllowance, paymentsMode } from "@/lib/server/payments/mode";
 import { sandboxCheckoutAllowed, SANDBOX_CLOSED_MESSAGE } from "@/lib/server/payments/sandbox-gate";
@@ -70,7 +71,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const resolved = resolveSku(sku);
+    /* CREDIT TOP-UPS (founder, 2026-12-14): one-time credits on top of whatever membership the member has */
+    const topUp = kind === "coins" ? await resolveTopUp(sku) : null;
+    const resolved = topUp
+      ? {
+          kind: "coins" as const,
+          amountCents: topUp.priceMinor,
+          currency: topUp.currency.toLowerCase(),
+          coinsCredited: topUp.credits,
+          planId: null,
+          label: `${topUp.credits.toLocaleString("en-US")} credits`,
+        }
+      : resolveSku(sku);
     if (!resolved) {
       return NextResponse.json(
         LEGACY_SHOP_RETIRED

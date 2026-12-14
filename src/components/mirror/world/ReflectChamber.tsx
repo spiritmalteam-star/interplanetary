@@ -29,7 +29,7 @@ import { OrbBranches } from "./orb/OrbBranches";
 import { BookMenu, NarratorPlay, readablePages } from "./orb/BookMenu";
 import { useBookNarrator } from "@/lib/orb/book-narrator";
 import { useHallPlayer } from "@/lib/orb/hall-player-store";
-import { ensureSignedIn, isGuest, mayGrowBranches } from "@/lib/orb/sign-in-gate";
+import { ensureSignedIn, isGuest, mayGrowBranches, openLockedScope, resumeNextStep } from "@/lib/orb/sign-in-gate";
 import { ChromeContext } from "@/components/mirror/landing/CrystalChrome";
 import { BookLamp } from "./orb/BookLamp";
 import { HallHistory, HallHistoryButton } from "./orb/HallHistory";
@@ -271,7 +271,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   /* ENTANGLE opens the live line (falling back to the older one); SLEEP ends whichever is open */
   const entangle = async () => {
     /* the talking orb is for signed-in visitors: a guest meets the sign-in room (founder, 2026-12-14) */
-    if (!(await ensureSignedIn("Sign in or create a free account to talk with the Mirror by voice."))) return;
+    if (!(await ensureSignedIn("Sign in or create a free account to talk with the Mirror by voice.", { kind: "voice" }))) return;
     const ok = await live.open();
     /* the older line is a fallback for members only — a refused guest never gets a listening orb */
     if (!ok && !isGuest()) void voice.bridge();
@@ -416,10 +416,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const openScopeFromCable = useCallback(
     (k: MiniMirrorKey) => {
       if (useOrbDoors.getState().isOpen(k)) return choose(k);
-      useProfileNav.getState().ask("credits", "membership");
-      useMirror.getState().openProfilePage();
+      openLockedScope(k, t(MINI_BY_KEY[k].name));
     },
-    [choose]
+    [choose, t]
   );
 
   const LABEL: Record<Line, string> = {
@@ -563,6 +562,28 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   }, [meKey]);
   const branchesLocked = meKey !== null && !meAdmin && (meKey.startsWith("guest|") || isGuest() || branchesDoor === false);
   const branchable = scope !== "book" && scope !== "aether";
+  /* THE NEXT STEP (founder, 2026-12-14): once a visitor who was sent to sign in is in — or comes back from the plans — and no room
+     is open over the hall, the house takes them where they were going: the scope opens, the branches open on the latest answer,
+     or the plans / top-ups follow when their plan does not reach it yet. */
+  const authOpen = useMirror((s) => s.authOpen);
+  const profileOpen = useMirror((s) => s.profilePageOpen);
+  const lastAnswerId = useMemo(() => [...items].reverse().find((x) => x.role === "mirror" && !x.pending)?.id ?? null, [items]);
+  const lastAnswerRef = useRef<string | null>(null);
+  useEffect(() => {
+    lastAnswerRef.current = lastAnswerId;
+  }, [lastAnswerId]);
+  useEffect(() => {
+    if (!meKey || meKey.startsWith("guest|") || authOpen || profileOpen) return;
+    void resumeNextStep({
+      openScope: (k) => {
+        if (isMiniMirrorKey(k)) choose(k);
+      },
+      openBranches: () => {
+        if (lastAnswerRef.current) setBranchFor(lastAnswerRef.current);
+        else void import("sonner").then(({ toast }) => toast(t("Branches are open — touch Branches under any answer.")));
+      },
+    });
+  }, [meKey, authOpen, profileOpen, choose, t]);
   useEffect(() => {
     setBranchFor(null);
   }, [scope]);

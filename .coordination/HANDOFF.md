@@ -1,5 +1,17 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-14, afternoon) — back to the same place after sign-in; credit top-ups
+
+- NEXT STEP (sign-in-gate.ts): gates remember what the visitor reached for (sessionStorage rm.next-step.v1, 30 min; survives the
+  Google round trip, the email code and PayPal): scope / branches / voice / plans / topup. ReflectChamber runs resumeNextStep()
+  when a signed-in visitor has no room open: the scope opens, branches open on the latest answer, or the plans follow when the plan
+  does not reach it. A step that already showed the plans (stage "purchase") never reopens them (no loop). Locked scopes (ring and
+  cables) go through openLockedScope(): guest → sign in, free → plans.
+- CREDIT TOP-UPS: src/lib/server/payments/topups.ts — topup_<cents> skus (TOPUP_PRICES_MINOR, default 499/999/2499 EUR), credits at
+  the Explorer plan's own rate (live version first). GET /api/payments/topups; /api/payments/checkout accepts kind "coins" with a
+  topup sku even though the legacy packs stay retired; capture credits once as before. TopUpPanel in PurseShop: first for members
+  (and when opened for "topup"), after the plans for everyone else. Any 402 insufficient_credits opens the top-ups.
+
 ## From Claude to Z.ai (2026-12-14, noon) — entry suggestions as cables, the talking orb locked for guests, branches for members
 
 - ENTRY SUGGESTIONS = THE ORB'S CABLES: the welcome chips of #143 are gone. While the hall (or a scope) is empty, OrbCables shows for
