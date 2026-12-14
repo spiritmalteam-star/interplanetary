@@ -23,8 +23,9 @@ test("the cables are on unless the visitor turned them off, and keep below the t
   assert.match(read("src/components/mirror/world/orb/OrbCables.tsx"), /const top = 92;/);
 });
 
-test("the orb rises a little on phones, never under the top buttons", () => {
-  assert.match(chamber, /const lift = stacked \? Math\.round\(el\.clientHeight \* 0\.045\) : 0;/);
+test("the orb rises a little (more on phones), never under the top buttons; the scopes' ring always fits", () => {
+  assert.match(chamber, /const lift = Math\.round\(H \* \(stacked \? 0\.045 : 0\.035\)\);/);
+  assert.match(chamber, /const ringLift = Math\.max\(0, Math\.min\(below, room\)\);/);
   assert.match(chamber, /Math\.max\(Math\.round\(L\.orbD \/ 2\) \+ 96, L\.orbY - lift\)/);
 });
 
@@ -54,8 +55,9 @@ test("the founder's studio: own songs wait as drafts, publishing only shows or h
   const route = read("src/app/api/admin/house-songs/route.ts");
   const pub = read("src/app/api/music/house/route.ts");
   assert.match(house, /export function publishedTracks/);
-  assert.match(house, /return publishedTracks\(await readHouse\(\)\)\.some\(\(t\) => t\.file === file\)/);
-  assert.match(pub, /publishedTracks\(await readHouse\(\)\)/);
+  assert.match(house, /const house = publishedTracks\(state\);/, "only published house songs reach the hall");
+  assert.match(house, /return \(await hallTracks\(\)\)\.some\(\(t\) => t\.file === file\)/);
+  assert.match(pub, /const tracks = await hallTracks\(\);/);
   assert.match(route, /body\.action === "publish"/);
   assert.match(route, /body\.action === "create"/);
   assert.match(route, /custom: \[\.\.\.current\.custom, job\.id\]/);

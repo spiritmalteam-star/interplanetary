@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { ArrowLeft, Cable, Crown, Gem, Languages, MoonStar, History, Layers, Maximize2, Minimize2, Moon, Music2, Plus, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
+import { useHallPlayer } from "@/lib/orb/hall-player-store";
 import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
 import { LanguageButton } from "@/components/mirror/LanguageButton";
 import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
@@ -130,7 +131,7 @@ export function ControlsShard({
   /* the Orb's cables (the lines and panels around the central Mirror) — only in the Mirror chamber's tray */
   const cablesOn = useOrbPrefs((s) => s.prefs.hudModeEnabled);
   const darkHall = useOrbPrefs((s) => s.prefs.darkHall === true);
-  const hallMusic = useOrbPrefs((s) => s.prefs.hallMusic ?? "off");
+  const hallPlayerOpen = useHallPlayer((s) => s.open);
   /* the central Mirror's tray keeps only what it needs (founder): no visuals switch, no "normal view" */
   const inHall = chrome.surface === "interplanetary";
   const btn = useRef<HTMLButtonElement>(null);
@@ -228,16 +229,17 @@ export function ControlsShard({
               </div>
             )}
             {inHall && (
-              /* THE HALL'S MUSIC (founder, 2026-12-13): off · the house's healing frequencies · the visitor's own songs */
+              /* THE HALL'S MUSIC (founder, 2026-12-13): opens the house player — nothing plays until the visitor presses play */
               <button
                 type="button"
                 data-testid="hall-music"
-                onClick={() => useOrbPrefs.getState().set({ hallMusic: hallMusic === "off" ? "house" : hallMusic === "house" ? "mine" : "off" })}
+                aria-pressed={hallPlayerOpen}
+                onClick={() => useHallPlayer.getState().setOpen(!hallPlayerOpen)}
                 className="rm-pill sh-item"
               >
                 <Music2 className="h-4 w-4" aria-hidden="true" />
                 <span>{t("Music in the hall")}</span>
-                <span className="sh-state">{hallMusic === "house" ? t("House") : hallMusic === "mine" ? t("My songs") : t("Off")}</span>
+                <span className="sh-state">{hallPlayerOpen ? t("Open") : t("Closed")}</span>
               </button>
             )}
             {inHall && (

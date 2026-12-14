@@ -51,7 +51,8 @@ interface MiniState {
   busy: Partial<Record<MiniMirrorKey, boolean>>;
   loaded: boolean;
   hydrate: () => void;
-  ask: (scope: MiniMirrorKey, text: string, language: string) => Promise<void>;
+  /** opts.composing: the Aether is composing a song from these words right now (it answers as the one channeling it) */
+  ask: (scope: MiniMirrorKey, text: string, language: string, opts?: { composing?: boolean }) => Promise<void>;
   /** spoken turns from the live line join the scope's own thread */
   addSpoken: (scope: MiniMirrorKey, you: string, mirror: string, at: number) => void;
   clear: (scope: MiniMirrorKey) => void;
@@ -82,7 +83,7 @@ export const useMiniMirrors = create<MiniState>((set, get) => ({
     set({ threads });
     save(threads);
   },
-  ask: async (scope, text, language) => {
+  ask: async (scope, text, language, opts) => {
     const message = text.trim();
     if (!message || get().busy[scope]) return;
     const prior = (get().threads[scope] ?? []).filter((x) => !x.pending && !x.failed);
@@ -102,7 +103,7 @@ export const useMiniMirrors = create<MiniState>((set, get) => ({
       const res = await fetch("/api/mirror-scope", {
         method: "POST",
         headers: { "content-type": "application/json", accept: "text/event-stream" },
-        body: JSON.stringify({ scope, message, history, language, tune: tuneFor(scope) }),
+        body: JSON.stringify({ scope, message, history, language, tune: tuneFor(scope), ...(opts?.composing ? { composing: true } : {}) }),
       });
       if (laneIsSse(res)) {
         let acc = "";

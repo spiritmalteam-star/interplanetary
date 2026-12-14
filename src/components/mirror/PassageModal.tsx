@@ -54,6 +54,7 @@ export function AuthModal() {
   const t = useT();
   const authOpen = useMirror((s) => s.authOpen);
   const authMode = useMirror((s) => s.authMode);
+  const authReason = useMirror((s) => s.authReason);
   const googleConfigured = useMirror((s) => s.googleConfigured);
   const mailConfigured = useMirror((s) => s.mailConfigured);
   const me = useMirror((s) => s.me);
@@ -1020,6 +1021,18 @@ export function AuthModal() {
                 {t("Back to the passage")}
               </button>
             </div>
+          </div>
+        )}
+
+        {/* WHY THE ROOM OPENED (founder, 2026-12-14): a guest reached for a members' feature — say what signing in unlocks */}
+        {authReason && (view === "signin" || view === "register") && (
+          <div
+            role="status"
+            data-testid="passage-reason"
+            className="mb-3 flex items-start gap-2 rounded-xl border border-[color-mix(in_srgb,#a78bfa_40%,transparent)] bg-[color-mix(in_srgb,#a78bfa_9%,var(--background))] px-3.5 py-3 text-[13.5px] leading-relaxed text-foreground/90"
+          >
+            <KeyRound className="mt-0.5 size-3.5 shrink-0 text-[#a78bfa]" aria-hidden="true" />
+            <span>{t(authReason)}</span>
           </div>
         )}
 

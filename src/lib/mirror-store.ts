@@ -715,7 +715,9 @@ interface MirrorState {
 
   refreshMe: (force?: boolean, attempt?: number) => Promise<void>;
   setMe: (user: MeUser | null) => void;
-  openAuth: (mode?: "signin" | "register" | "check") => void;
+  /** why the sign-in room opened (an English key the room translates) — e.g. a guest tapped a members' feature */
+  authReason: string | null;
+  openAuth: (mode?: "signin" | "register" | "check", reason?: string | null) => void;
   closeAuth: () => void;
   openAccount: () => void;
   closeAccount: () => void;
@@ -1980,6 +1982,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
   authOpen: false,
   workspaceZoomed: false,
   authMode: "signin" as const,
+  authReason: null,
   profilePageOpen: false,
   portalFullscreen: false,
   gatheringPortalOpen: false,
@@ -4747,7 +4750,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
   openWalletModal: (notice) => set({ walletModalOpen: true, walletNotice: notice ?? null }),
   closeWalletModal: () => set({ walletModalOpen: false, walletNotice: null }),
 
-  openAuth: (mode = "signin") => set({ authOpen: true, authMode: mode }),
+  openAuth: (mode = "signin", reason = null) => set({ authOpen: true, authMode: mode, authReason: reason }),
   closeAuth: () => set({ authOpen: false }),
 
   /* the visitor's own page — an INDIVIDUAL page over the whole website

@@ -10502,6 +10502,21 @@ html[data-hall="dark"] .ph-card, html[data-hall="dark"] .ph .ph-card { backgroun
 .bk-list button:disabled { opacity: .45; cursor: default; }
 .bk-list svg { width: 16px; height: 16px; color: #5b3fb0; }
 .bk-note { position: absolute; bottom: calc(100% + 10px); right: -40px; white-space: nowrap; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; color: #fff; background: #5b3fb0; box-shadow: 0 8px 20px rgb(40 26 90 / .35); }
+/* THE BOOK'S NARRATOR (founder, 2026-12-13): its settings in the three dots; a small play · pause at the beginning of the book */
+.bk-list { max-height: min(70vh, 560px); overflow-y: auto; }
+.bk-sep { display: block; height: 1px; margin: 4px 8px; background: #e6d8bb; }
+.bk-head { padding: 4px 12px 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #9a8a6c; }
+.bk-state { margin-left: auto; font-style: normal; font-size: 12.5px; color: #7a6a9c; }
+.bk-narr { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 10px; align-self: center; width: fit-content; margin: 0 auto 10px;
+  padding: 5px 12px 5px 5px; border-radius: 999px; background: #fffaf0; border: 1px solid #d8c8a8; color: #4a3d73; font-size: 13px; box-shadow: 0 6px 18px -10px rgb(40 26 90 / .45); }
+.bk-narr__btn { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 0; cursor: pointer; color: #fff; background: #5b3fb0; }
+.bk-narr__btn[data-on] { background: #7a55e0; }
+.bk-narr__btn--s { width: 24px; height: 24px; color: #5b3fb0; background: transparent; border: 1px solid #d8c8a8; }
+.bk-narr__btn svg { width: 14px; height: 14px; }
+.bk-narr__btn--s svg { width: 10px; height: 10px; }
+.bk-narr__t { white-space: nowrap; }
+.bk-spin { animation: bk-spin 1s linear infinite; }
+@keyframes bk-spin { to { transform: rotate(360deg); } }
 .rc-hall .sh-tray .sh-lang { cursor: default; }
 .rc-hall .sh-tray .sh-lang > span { flex: 1 1 auto; }
 
@@ -10931,3 +10946,19 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .fc-mini:disabled { opacity: .5; cursor: default; }
 .fc-audio { width: 100%; margin: 4px 0 10px; }
 .fc-save--quiet { background: rgb(255 255 255 / .12); color: inherit; border: 1px solid rgb(255 255 255 / .3); }
+
+/* THE HOUSE PLAYER (founder, 2026-12-13): opened from "Music" in the hall's settings; it floats over the hall, never inside the chat */
+.hall-dock { position: fixed; z-index: 60; left: max(12px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); width: min(380px, calc(100vw - 24px)); }
+.hall-dock .ap { margin: 0; box-shadow: 0 22px 50px -18px rgb(20 10 60 / .6); }
+.hall-dock .ap-list { max-height: min(40vh, 300px); }
+
+/* THE WHOLE RING SHOWS (founder, 2026-12-14): the scopes' ring fits the screen (--ring-r) and the orb rises while it is open (--ring-lift) */
+.rc-hall .mm-orb { --mm-r: var(--ring-r, calc(var(--orb-d, 300px) * .68)); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.rc-hall .mm-orb[data-open] { transform: translate(-50%, calc(-1 * var(--ring-lift, 0px))); }
+@media (prefers-reduced-motion: reduce) { .rc-hall .mm-orb { transition: none; } }
+
+/* SUGGESTIONS ON ENTRY (founder, 2026-12-14): questions to ask and things to create, in the hall's welcome */
+.rc-ideas { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
+.rc-ideas__h { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .65; margin-top: 4px; }
+.rc-ideas .mm-starters { margin: 0; }
+.mm-starter--do { border-style: dashed; }

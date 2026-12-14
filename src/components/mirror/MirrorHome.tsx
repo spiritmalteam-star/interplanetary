@@ -6,6 +6,7 @@
    The old house is kept whole on the branch agent/claude/archive-old-house. */
 
 import { useEffect, useState, type ReactNode } from "react";
+import { installSignInGate } from "@/lib/orb/sign-in-gate";
 import dynamic from "next/dynamic";
 import { FileText } from "lucide-react";
 import { useMirror } from "@/lib/mirror-store";
@@ -44,6 +45,8 @@ export default function MirrorHome() {
   const [sound, setSound] = useState(true);
 
   /* the visitor's language, preferences and account; the Mirror's own voice for the home */
+  /* guests who reach for a members' feature meet the sign-in room, not a quiet failure (founder, 2026-12-14) */
+  useEffect(() => installSignInGate(), []);
   useEffect(() => {
     bootUiLanguage();
     useMirror.getState().bootPreferences();

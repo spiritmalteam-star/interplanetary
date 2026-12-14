@@ -55,10 +55,10 @@ test("the price shown is the price charged: the scope route weighs the Book with
   assert.match(costs, /mirror_scope: cost\("mirror_scope", 5\)/, "the base the formula assumes");
 });
 
-test("one player for the house: leaving the Aether and HealX stops the music", () => {
+test("one player for the house: the chat player is the Aether's only; leaving it stops its songs", () => {
   const room = readFileSync("src/components/mirror/world/ReflectChamber.tsx", "utf8");
-  assert.match(room, /const musical = scope === "aether" \|\| scope === "healx"/);
-  assert.match(room, /if \(!musical && hallMusic === "off"\) useMusicPlayer\.getState\(\)\.stop\(\)/, "only the founder's hall music outlives the Aether");
+  assert.match(room, /const musical = scope === "aether";/);
+  assert.match(room, /if \(!musical && from !== "house" && from !== "hall"\) useMusicPlayer\.getState\(\)\.stop\(\)/, "only music started from the house player outlives the Aether");
   const player = readFileSync("src/lib/orb/music-player-store.ts", "utf8");
   assert.equal((player.match(/new Audio\(/g) ?? []).length, 1, "a single audio element");
   assert.match(player, /a\.pause\(\);\s*a\.src = track\.url/, "a new song stops the one before");
