@@ -40,14 +40,14 @@ test("entangling: a pulse in the hand, a larger breathing Orb; at rest it gather
 
 test("the voice comes first: music whispers under a live call or the Mirror's voice", () => {
   const rc = read("src/components/mirror/world/ReflectChamber.tsx");
-  assert.match(rc, /setDuck\(duckOn && \(liveOn \|\| voiceSpeaking\) \? 0\.1 : 1\)/);
+  assert.match(rc, /setDuck\(duckOn && \(liveOn \|\| voiceSpeaking\) \? 0\.1 : narrating \? 0\.12 : 1\)/);
   const p = read("src/lib/orb/music-player-store.ts");
   assert.match(p, /a\.volume = get\(\)\.volume \* get\(\)\.duck;/);
-  assert.match(p, /export const HOUSE_PLAYLIST/);
+  assert.doesNotMatch(p, /HOUSE_PLAYLIST/, "no stand-in tones: the hall plays only real songs");
   assert.match(read("src/components/mirror/landing/CrystalChrome.tsx"), /data-testid="hall-music"/);
 });
 
-test("the house's ten songs: founder-made, never charged, the only songs anyone may play without owning them", () => {
+test("the house's ten songs: founder-made, never charged; with the founder's library, the only songs anyone may play without owning them", () => {
   const house = read("src/lib/server/music/house.ts");
   assert.equal([...house.matchAll(/count: (\d+)/g)].reduce((n, m) => n + Number(m[1]), 0), 10);
   assert.match(read("src/lib/server/music/job.ts"), /const spend = house \? \{ ok: true as const, ledgerId: null \} : await spendWalletCredits/);
@@ -55,5 +55,8 @@ test("the house's ten songs: founder-made, never charged, the only songs anyone 
   const r = read("src/app/api/admin/house-songs/route.ts");
   assert.equal((r.match(/if \(!\(await isAdminRequest\(req\)\)\) return/g) ?? []).length, 2, "founder only, both ways");
   assert.match(r, /jobs\.push\(job\.id\);\s*await writeHouse/, "named as house jobs before any song is claimed");
-  assert.match(read("src/components/mirror/world/useHallMusic.ts"), /house\.length \? house : HOUSE_PLAYLIST/);
+  /* the hall plays the house's songs and the founder's library — never stand-in tones */
+  assert.match(house, /const v = \[\.\.\.house, \.\.\.library\.filter/);
+  assert.match(house, /where: \{ userId: founder\.id, status: \{ in: \["ready", "mirrored"\] \}, localFile: \{ not: null \} \}/);
+  assert.match(read("src/components/mirror/world/orb/AetherMusic.tsx"), /fetch\("\/api\/music\/house"\)/);
 });
