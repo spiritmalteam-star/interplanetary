@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { paypalConfig, membershipsOpen, purchasesOpen } from "@/lib/server/payments/paypal/config";
+import { paypalConfigLive } from "@/lib/server/payments/paypal/connect";
+import { membershipsOpen, purchasesOpen } from "@/lib/server/payments/paypal/config";
 import { paypalPlansPresent, prismaPlanStore } from "@/lib/server/payments/paypal/prisma-store";
 import { publicOffers } from "@/lib/server/payments/paypal/plans";
 
@@ -8,7 +9,7 @@ import { publicOffers } from "@/lib/server/payments/paypal/plans";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const cfg = paypalConfig();
+  const cfg = await paypalConfigLive();
   const tables = await paypalPlansPresent();
   return NextResponse.json(
     {

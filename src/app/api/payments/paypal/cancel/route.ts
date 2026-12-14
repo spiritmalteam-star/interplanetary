@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { paypalConfigLive } from "@/lib/server/payments/paypal/connect";
 import { getSessionUser } from "@/lib/server/access";
 import { db } from "@/lib/db";
-import { paypalConfig } from "@/lib/server/payments/paypal/config";
 import { PaypalClient } from "@/lib/server/payments/paypal/client";
 import { paypalTablesPresent } from "@/lib/server/payments/paypal/prisma-store";
 
@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   const user = await getSessionUser(req);
   if (!user || user.email.startsWith("anon:")) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   const body = (await req.json().catch(() => null)) as { subscriptionId?: string } | null;
-  const cfg = paypalConfig();
+  const cfg = await paypalConfigLive();
   if (!cfg.ready || !(await paypalTablesPresent())) return NextResponse.json({ error: "Memberships are not open yet." }, { status: 503 });
   const sub = body?.subscriptionId ? await D.paypalSubscription.findUnique({ where: { id: body.subscriptionId } }) : null;
   if (!sub || sub.userId !== user.id) return NextResponse.json({ error: "Not found." }, { status: 404 });

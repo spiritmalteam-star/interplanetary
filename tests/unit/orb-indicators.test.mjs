@@ -24,7 +24,7 @@ test("the cables are on unless the visitor turned them off, and keep below the t
 });
 
 test("the orb rises a little (more on phones), never under the top buttons; the scopes' ring always fits", () => {
-  assert.match(chamber, /const lift = Math\.round\(H \* \(stacked \? 0\.045 : 0\.035\)\);/);
+  assert.match(chamber, /const lift = Math\.round\(H \* \(stacked \? 0\.045 : 0\.035\)\) \+ \(stacked \? 10 : 0\);/);
   assert.match(chamber, /const ringLift = Math\.max\(0, Math\.min\(below, room\)\);/);
   assert.match(chamber, /Math\.max\(Math\.round\(L\.orbD \/ 2\) \+ 96, L\.orbY - lift\)/);
 });

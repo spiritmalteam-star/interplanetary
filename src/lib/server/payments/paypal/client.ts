@@ -24,9 +24,9 @@ export class PaypalClient {
     return j.access_token;
   }
 
-  async call<T = unknown>(method: "GET" | "POST" | "PATCH", path: string, body?: unknown, requestId?: string): Promise<{ status: number; data: T }> {
+  async call<T = unknown>(method: "GET" | "POST" | "PATCH", path: string, body?: unknown, requestId?: string, extra?: Record<string, string>): Promise<{ status: number; data: T }> {
     const tok = await this.auth();
-    const headers: Record<string, string> = { Authorization: `Bearer ${tok}`, "Content-Type": "application/json" };
+    const headers: Record<string, string> = { Authorization: `Bearer ${tok}`, "Content-Type": "application/json", ...(extra ?? {}) };
     if (requestId) headers["PayPal-Request-Id"] = requestId;
     const res = await this.fetcher(`${this.cfg.apiBase}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     const text = await res.text();

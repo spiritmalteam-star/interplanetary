@@ -27,3 +27,13 @@ test("credit top-ups: one-time credits on top of the plan, priced by the server 
   const gate = read("src/lib/orb/sign-in-gate.ts");
   assert.match(gate, /res\.status === 402 && \(code === "insufficient_credits" \|\| code === "INSUFFICIENT_CREDITS"\)/, "out of credits opens the top-ups");
 });
+
+test("one-tap PayPal connect: webhook found or made, merchant learned from PayPal, kept per mode; every PayPal route reads it", () => {
+  const c = read("src/lib/server/payments/paypal/connect.ts");
+  assert.match(c, /list\.data\.webhooks\?\.find\(\(w\) => w\.url === url\)\?\.id/);
+  assert.match(c, /\{ Prefer: "return=representation" \}/);
+  assert.match(c, /key: keyFor\(mode\)/);
+  for (const f of ["src/app/api/payments/paypal/subscribe/route.ts", "src/app/api/payments/paypal/offers/route.ts", "src/app/api/webhooks/paypal/route.ts"])
+    assert.match(read(f), /await paypalConfigLive\(\)/, f);
+  assert.match(read("src/lib/server/payments/paypal/config.ts"), /env\[`\$\{P\}WEBHOOK_ID`\] \?\? connected\?\.webhookId/);
+});

@@ -27,7 +27,10 @@ export interface PaypalConfig {
 
 const on = (v: string | undefined) => (v ?? "").trim().toLowerCase() === "true";
 
-export function paypalConfig(env: Env = process.env): PaypalConfig {
+/** the webhook id and merchant id the founder's one-tap connect found (PlatformConfig "paypal_connect_<mode>") — env wins */
+export interface ConnectedIds { webhookId?: string; merchantId?: string }
+
+export function paypalConfig(env: Env = process.env, connected: ConnectedIds | null = null): PaypalConfig {
   const legacyEnv = (env.PAYPAL_ENV ?? "").trim().toLowerCase();
   const raw = (env.PAYPAL_MODE ?? legacyEnv ?? "").trim().toLowerCase();
   const mode: PaypalMode = raw === "live" ? "live" : "sandbox";
@@ -36,8 +39,8 @@ export function paypalConfig(env: Env = process.env): PaypalConfig {
   const legacyOk = (legacyEnv || "sandbox") === mode;
   const clientId = (env[`${P}CLIENT_ID`] ?? (legacyOk ? env.PAYPAL_CLIENT_ID : "") ?? "").trim();
   const clientSecret = (env[`${P}CLIENT_SECRET`] ?? (legacyOk ? env.PAYPAL_CLIENT_SECRET : "") ?? "").trim();
-  const webhookId = (env[`${P}WEBHOOK_ID`] ?? "").trim();
-  const merchantId = (env[`${P}MERCHANT_ID`] ?? "").trim();
+  const webhookId = (env[`${P}WEBHOOK_ID`] ?? connected?.webhookId ?? "").trim();
+  const merchantId = (env[`${P}MERCHANT_ID`] ?? connected?.merchantId ?? "").trim();
   const paymentsEnabled = on(env.PAYPAL_PAYMENTS_ENABLED);
   const membershipsEnabled = on(env.PAYPAL_MEMBERSHIPS_ENABLED);
   const liveApproved = on(env.PAYPAL_LIVE_APPROVED);

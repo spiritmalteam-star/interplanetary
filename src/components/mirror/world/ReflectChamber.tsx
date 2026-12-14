@@ -88,7 +88,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       const stacked = hallMode(el.clientWidth, el.clientHeight) === "stack";
       /* …and a little higher on wide screens too (founder, 2026-12-14), so the scopes' ring has room below it */
       const H = el.clientHeight;
-      const lift = Math.round(H * (stacked ? 0.045 : 0.035));
+      /* phones: 10 px more (founder, 2026-12-14 evening) so the spheres' names below the orb show */
+      const lift = Math.round(H * (stacked ? 0.045 : 0.035)) + (stacked ? 10 : 0);
       const orbY = Math.max(Math.round(L.orbD / 2) + 96, L.orbY - lift);
       /* THE WHOLE RING SHOWS (founder, 2026-12-14): a double tap opens the scopes around the orb; the ring's radius shrinks to the
          screen when it must, and the orb rises while the ring is open until the lowest sphere and its name are in view */

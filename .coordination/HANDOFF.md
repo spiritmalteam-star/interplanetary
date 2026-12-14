@@ -1,5 +1,15 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-14, evening) — PayPal sandbox switched on; one-tap connect
+
+- Vercel env (production + preview): PAYPAL_MODE=sandbox, PAYPAL_PAYMENTS_ENABLED=true, PAYPAL_MEMBERSHIPS_ENABLED=true,
+  PAYMENTS_V2_MODE=sandbox. In production, sandbox checkout stays founder-only (sandbox-gate.ts).
+- ONE-TAP CONNECT (paypal/connect.ts): the founder's PayPal panel → "Connect PayPal" finds/creates the webhook for
+  <origin>/api/webhooks/paypal and learns the merchant id from a never-approved 1.00 order (payee.merchant_id); both kept in
+  PlatformConfig "paypal_connect_<mode>". paypalConfig(env, connected) — env ids still win. Every PayPal route reads
+  paypalConfigLive() (60 s cache).
+- Phones: the orb sits 10 px higher (lift + 10 when stacked).
+
 ## From Claude to Z.ai (2026-12-14, afternoon) — back to the same place after sign-in; credit top-ups
 
 - NEXT STEP (sign-in-gate.ts): gates remember what the visitor reached for (sessionStorage rm.next-step.v1, 30 min; survives the
