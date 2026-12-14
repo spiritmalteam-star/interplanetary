@@ -29,6 +29,7 @@ import { OrbBranches } from "./orb/OrbBranches";
 import { BookMenu, NarratorPlay, readablePages } from "./orb/BookMenu";
 import { useBookNarrator } from "@/lib/orb/book-narrator";
 import { useHallPlayer } from "@/lib/orb/hall-player-store";
+import { requireSignIn } from "@/lib/orb/sign-in-gate";
 import { ChromeContext } from "@/components/mirror/landing/CrystalChrome";
 import { BookLamp } from "./orb/BookLamp";
 import { HallHistory, HallHistoryButton } from "./orb/HallHistory";
@@ -85,12 +86,23 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       const L = hallLayout(el.clientWidth, el.clientHeight);
       /* THE ORB RISES A LITTLE ON PHONES (founder, 2026-12-13): room for the taller chat below, never under the top buttons */
       const stacked = hallMode(el.clientWidth, el.clientHeight) === "stack";
-      const lift = stacked ? Math.round(el.clientHeight * 0.045) : 0;
+      /* …and a little higher on wide screens too (founder, 2026-12-14), so the scopes' ring has room below it */
+      const H = el.clientHeight;
+      const lift = Math.round(H * (stacked ? 0.045 : 0.035));
       const orbY = Math.max(Math.round(L.orbD / 2) + 96, L.orbY - lift);
+      /* THE WHOLE RING SHOWS (founder, 2026-12-14): a double tap opens the scopes around the orb; the ring's radius shrinks to the
+         screen when it must, and the orb rises while the ring is open until the lowest sphere and its name are in view */
+      const BALL = 56; // a sphere and its name below it
+      const ringR = Math.max(90, Math.min(Math.round(L.orbD * 0.68), Math.floor((H - 64 - 16) / 2) - BALL));
+      const below = orbY + ringR + BALL - (H - 16);
+      const room = orbY - ringR - BALL / 2 - 64;
+      const ringLift = Math.max(0, Math.min(below, room));
       setHallVars({
         "--orb-x": `${L.orbX}px`,
         "--orb-y": `${orbY}px`,
         "--orb-d": `${L.orbD}px`,
+        "--ring-r": `${ringR}px`,
+        "--ring-lift": `${ringLift}px`,
         "--plat-top": `${L.platTop}px`,
         "--plat-bottom": `${L.platBottom}px`,
       });
@@ -258,6 +270,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
 
   /* ENTANGLE opens the live line (falling back to the older one); SLEEP ends whichever is open */
   const entangle = async () => {
+    /* the talking orb is for signed-in visitors: a guest meets the sign-in room (founder, 2026-12-14) */
+    if (!requireSignIn("Sign in or create a free account to talk with the Mirror by voice.")) return;
     const ok = await live.open();
     if (!ok) void voice.bridge();
   };
@@ -374,6 +388,24 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     const pick = doors.slice(round % doors.length).concat(doors.slice(0, round % doors.length)).slice(0, 3);
     return [qs[0], { text: "", scope: pick[0] }, qs[1], { text: "", scope: pick[1] }, qs[2], { text: "", scope: pick[2] }, ...qs.slice(3)];
   }, [scope, t, stage, round]);
+  /* SUGGESTIONS ON ENTRY (founder, 2026-12-14): every visitor meets a few ideas in the welcome — three questions to ask and three
+     things the Mirror can do (a song, a book, a focused Mirror). They change every 45 seconds; a touch asks at once. */
+  const welcomeChips = useMemo(() => {
+    const DO = [
+      "Make me a calm song for sleep",
+      "Write me a short book about the stars",
+      "Open the Akashic records",
+      "Create a song about the sea",
+      "Take me to HealX",
+      "Write a book about courage",
+      "Make me a song for a fresh morning",
+      "Write me a gentle book about healing",
+    ];
+    const qs = questionsFor(stage, round, 3);
+    const start = (round * 3) % DO.length;
+    const does = [0, 1, 2].map((i) => DO[(start + i) % DO.length]);
+    return { ask: qs, act: does };
+  }, [stage, round]);
   const openScopeFromCable = useCallback(
     (k: MiniMirrorKey) => {
       if (useOrbDoors.getState().isOpen(k)) return choose(k);
@@ -923,6 +955,24 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 <div className="mq-empty" data-testid="rc-welcome">
                   <h2>{t("Welcome to the chamber.")}</h2>
                   <p>{t("Touch the orb to speak with the Mirror live, or write into the stone below.")}</p>
+                  <div className="rc-ideas" data-testid="rc-ideas">
+                    <span className="rc-ideas__h">{t("Ask the Mirror")}</span>
+                    <div className="mm-starters">
+                      {welcomeChips.ask.map((q) => (
+                        <button key={q} type="button" className="mm-starter" onClick={() => askNow(t(q))} disabled={loading}>
+                          {t(q)}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="rc-ideas__h">{t("Or let it create")}</span>
+                    <div className="mm-starters">
+                      {welcomeChips.act.map((q) => (
+                        <button key={q} type="button" className="mm-starter mm-starter--do" onClick={() => askNow(t(q))} disabled={loading}>
+                          {t(q)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <p className="mm-hint">{t("Touch the orb twice to choose a focused Mirror.")}</p>
                 </div>
               ) : (

@@ -51,8 +51,50 @@ export function publishedTracks(state: HouseState): HouseTrack[] {
   return state.tracks.filter((t) => !state.off.includes(t.id));
 }
 
+/* THE HALL'S MUSIC (founder, 2026-12-14): the house player plays the house's songs AND the songs in the founder's own library
+   (the founder's Aether songs, minus those hidden from the shelf). Visitors see only titles — never whose library they come from. */
+let hallCache: { at: number; v: HouseTrack[] } | null = null;
+
+async function founderLibrary(state: HouseState): Promise<HouseTrack[]> {
+  const { ADMIN_EMAIL } = await import("@/lib/server/admin");
+  const founder = state.ownerId
+    ? { id: state.ownerId }
+    : await db.user.findFirst({ where: { email: ADMIN_EMAIL }, select: { id: true } });
+  if (!founder) return [];
+  const rows = await db.musicTrack.findMany({
+    where: { userId: founder.id, status: { in: ["ready", "mirrored"] }, localFile: { not: null } },
+    select: { id: true, title: true, localFile: true, jobId: true },
+    orderBy: { createdAt: "desc" },
+    take: 80,
+  });
+  const jobIds = rows.map((r) => r.jobId).filter((x): x is string => !!x);
+  const hidden = jobIds.length
+    ? new Set((await db.musicGenerationJob.findMany({ where: { id: { in: jobIds }, hiddenAt: { not: null } }, select: { id: true } })).map((j) => j.id))
+    : new Set<string>();
+  return rows
+    .filter((r) => r.localFile && !(r.jobId && hidden.has(r.jobId)))
+    .map((r) => ({ id: `lib-${r.id}`, title: r.title, file: r.localFile as string }));
+}
+
+/** every song the hall's player may play: the house's published songs, then the founder's library (no file twice) */
+export async function hallTracks(fresh = false): Promise<HouseTrack[]> {
+  if (!fresh && hallCache && Date.now() - hallCache.at < 60_000) return hallCache.v;
+  const state = await readHouse(fresh);
+  const house = publishedTracks(state);
+  let library: HouseTrack[] = [];
+  try {
+    library = await founderLibrary(state);
+  } catch (err) {
+    console.error("[music/house] the founder's library could not be read (the house's songs still play):", err);
+  }
+  const seen = new Set(house.map((t) => t.file));
+  const v = [...house, ...library.filter((t) => !seen.has(t.file) && seen.add(t.file))];
+  hallCache = { at: Date.now(), v };
+  return v;
+}
+
 export async function isHouseFile(file: string): Promise<boolean> {
-  return publishedTracks(await readHouse()).some((t) => t.file === file);
+  return (await hallTracks()).some((t) => t.file === file);
 }
 
 /** the moods a founder's song may take (the engine's own modes) */

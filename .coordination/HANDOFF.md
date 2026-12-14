@@ -1,5 +1,18 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-14, morning) — sign-in room for guests, the founder's library in the hall, ring fits, ideas on entry
+
+- SIGN-IN GATE (src/lib/orb/sign-in-gate.ts): requireSignIn(reason) before the talking orb (guests meet the sign-in/register room with
+  one line saying why); installSignInGate() (MirrorHome) watches /api answers — 401 "sign_in_required" or 429 "guest_allowance_spent"
+  open the same room from any surface. useMirror gains authReason; openAuth(mode, reason).
+- HALL MUSIC = house songs + the founder's library: hallTracks() in music/house.ts (founder = house.ownerId, else ADMIN_EMAIL user;
+  MusicTrack ready/mirrored with a file, hidden jobs left out; cached 60 s). /api/music/house lists them as titles only (no owner);
+  /api/music-audio lets every visitor play those files (isHouseFile now reads hallTracks).
+- THE RING FITS: the orb sits 3.5% higher on wide screens; --ring-r shrinks the scopes' ring to the screen and --ring-lift raises the
+  orb while the ring is open so the lowest sphere and its name show.
+- IDEAS ON ENTRY: the hall's welcome shows 3 questions (evolution's questionsFor) + 3 things to create (song / book / a scope), rotating
+  every 45 s; a touch asks at once and the Mirror's actions route them (checked with readAction in EN and SQ).
+
 ## From Claude to Z.ai (2026-12-13, evening) — quiet entry, house player, Book narrator, the Aether channels
 
 - NOTHING PLAYS ON ENTRY: useHallMusic.ts (auto-start on the first touch) and the stand-in frequency playlist (HOUSE_PLAYLIST,
