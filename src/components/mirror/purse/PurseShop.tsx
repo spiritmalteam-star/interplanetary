@@ -1,7 +1,7 @@
 "use client";
 
 /* THE SHOP — one price list (founder, 2026-12-13): the Explorer memberships, sold as PayPal subscriptions (PaypalPlansPanel).
-   The old one-time packs and passes are retired. A payment that was already approved but not yet confirmed can still be
+   The old one-time packs and passes are retired; CREDIT TOP-UPS (2026-12-14, TopUpPanel) add usage on top of any plan. A payment that was already approved but not yet confirmed can still be
    confirmed here: the capture credits once, never twice. Every price and credit count comes from the server. */
 
 import { useCallback, useEffect, useState } from "react";
@@ -9,9 +9,24 @@ import { useT } from "@/lib/i18n";
 import { PaypalPlansPanel } from "../PaypalPlansPanel";
 import { useMirror } from "@/lib/mirror-store";
 import { PENDING_KEY } from "./PurseReturn";
+import { TopUpPanel } from "./TopUpPanel";
+import { useOrbDoors } from "@/lib/orb/orb-doors";
+import { useProfileNav } from "@/lib/mirror/profile-nav";
 
 export function PurseShop() {
   const t = useT();
+  /* members see the top-ups first (more usage, same plan); everyone else the plans first. A shop opened for top-ups
+     (credits used up) puts them first too (founder, 2026-12-14). */
+  const planTier = useMirror((s) => s.wallet?.planTier ?? "FREE");
+  const askedTopUp = useProfileNav((s) => s.note === "topup");
+  const doorsTier = useOrbDoors((s) => s.tier);
+  const member = planTier !== "FREE" || (!!doorsTier && doorsTier !== "free");
+  const topFirst = member || askedTopUp;
+  useEffect(() => {
+    if (!askedTopUp) return;
+    const id = window.setTimeout(() => document.getElementById("purse-topup")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+    return () => window.clearTimeout(id);
+  }, [askedTopUp]);
   const [busy, setBusy] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -54,7 +69,9 @@ export function PurseShop() {
         </div>
       )}
       {note && <p className="ph-note">{note}</p>}
+      {topFirst && <TopUpPanel member={member} />}
       <PaypalPlansPanel signedIn />
+      {!topFirst && <TopUpPanel member={member} />}
       <p className="ps-fine">{t("Payments are handled by PayPal. Your credits arrive the moment PayPal confirms the payment.")}</p>
     </div>
   );

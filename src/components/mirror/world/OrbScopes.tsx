@@ -7,6 +7,7 @@
    Mirrors. Choosing one turns the chamber to it; the centre always returns to the central Mirror. Escape, a touch outside, or a choice
    closes the ring. No frame loop: the ring is plain buttons placed once on a circle. */
 
+import { openLockedScope } from "@/lib/orb/sign-in-gate";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { MINI_MIRRORS, MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
@@ -160,11 +161,12 @@ export function OrbScopes({
     if (open) void useOrbDoors.getState().load();
   }, [open]);
   const lockedKey = (k: MiniMirrorKey) => doorsEnforced && !!doorsOpen && !doorsOpen.includes(k);
-  const toShop = useCallback(() => {
+  /* a locked scope: guests sign in first, members whose plan does not reach it meet the plans; the scope opens by itself after
+     (founder, 2026-12-14 — sign-in-gate.ts openLockedScope / resumeNextStep) */
+  const toShop = useCallback((k: MiniMirrorKey) => {
     setOpen(false);
-    useProfileNav.getState().ask("credits", "membership");
-    useMirror.getState().openProfilePage();
-  }, []);
+    openLockedScope(k, t(MINI_BY_KEY[k].name));
+  }, [t]);
   const n = MINI_MIRRORS.length;
 
   return (
@@ -216,7 +218,7 @@ export function OrbScopes({
                   className="mm-ring__orb"
                   data-locked={locked || undefined}
                   style={{ "--mm-x": Math.cos(a).toFixed(3), "--mm-y": Math.sin(a).toFixed(3), "--mm-c": m.accent, "--mm-d": `${i * 22}ms` } as CSSProperties}
-                  onClick={() => (locked ? toShop() : pick(m.key))}
+                  onClick={() => (locked ? toShop(m.key) : pick(m.key))}
                   title={locked ? `${t(m.line)} · ${t("Unlocks with membership")}` : t(m.line)}
                   data-testid={`mm-pick-${m.key}`}
                 >

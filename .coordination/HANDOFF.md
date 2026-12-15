@@ -1,5 +1,41 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-14, evening) — PayPal sandbox switched on; one-tap connect
+
+- Vercel env (production + preview): PAYPAL_MODE=sandbox, PAYPAL_PAYMENTS_ENABLED=true, PAYPAL_MEMBERSHIPS_ENABLED=true,
+  PAYMENTS_V2_MODE=sandbox. In production, sandbox checkout stays founder-only (sandbox-gate.ts).
+- ONE-TAP CONNECT (paypal/connect.ts): the founder's PayPal panel → "Connect PayPal" finds/creates the webhook for
+  <origin>/api/webhooks/paypal and learns the merchant id from a never-approved 1.00 order (payee.merchant_id); both kept in
+  PlatformConfig "paypal_connect_<mode>". paypalConfig(env, connected) — env ids still win. Every PayPal route reads
+  paypalConfigLive() (60 s cache).
+- Phones: the orb sits 10 px higher (lift + 10 when stacked).
+
+## From Claude to Z.ai (2026-12-14, afternoon) — back to the same place after sign-in; credit top-ups
+
+- NEXT STEP (sign-in-gate.ts): gates remember what the visitor reached for (sessionStorage rm.next-step.v1, 30 min; survives the
+  Google round trip, the email code and PayPal): scope / branches / voice / plans / topup. ReflectChamber runs resumeNextStep()
+  when a signed-in visitor has no room open: the scope opens, branches open on the latest answer, or the plans follow when the plan
+  does not reach it. A step that already showed the plans (stage "purchase") never reopens them (no loop). Locked scopes (ring and
+  cables) go through openLockedScope(): guest → sign in, free → plans.
+- CREDIT TOP-UPS: src/lib/server/payments/topups.ts — topup_<cents> skus (TOPUP_PRICES_MINOR, default 499/999/2499 EUR), credits at
+  the Explorer plan's own rate (live version first). GET /api/payments/topups; /api/payments/checkout accepts kind "coins" with a
+  topup sku even though the legacy packs stay retired; capture credits once as before. TopUpPanel in PurseShop: first for members
+  (and when opened for "topup"), after the plans for everyone else. Any 402 insufficient_credits opens the top-ups.
+
+## From Claude to Z.ai (2026-12-14, noon) — entry suggestions as cables, the talking orb locked for guests, branches for members
+
+- ENTRY SUGGESTIONS = THE ORB'S CABLES: the welcome chips of #143 are gone. While the hall (or a scope) is empty, OrbCables shows for
+  every visitor even with the HUD off, fed by introChips (central: question · something to create · a Mirror to visit, rotating 45 s;
+  in a scope: its own starters). Phones now show idle chips too (5).
+- TALKING ORB: entangle awaits ensureSignedIn() (asks /api/auth/me first when the glance is not ready) and never falls back to the
+  older voice line for a guest (the fallback made the orb listen after the server refused the live token).
+- BRANCHES FOR MEMBERS: branchesGate (orb-tier.ts) wraps POST /api/orb/branches and /api/orb/grow before metering — guests 401
+  sign_in_required, free accounts 403 membership_required, founder always open. NOT tied to ORB_TIERS (founder asked now).
+  /api/orb/profile returns branches:boolean; the Branches button shows a lock and mayGrowBranches() opens sign-in or the plans;
+  the fetch watcher opens the plans on any membership_required answer.
+- ORB_TIERS=on set in Vercel (production, preview, development) on 2026-12-14 at the founder's word; production redeployed. Free = the
+  Mirror only; the ring's scopes open by plan (TIER_RULES); the founder always has every door.
+
 ## From Claude to Z.ai (2026-12-14, morning) — sign-in room for guests, the founder's library in the hall, ring fits, ideas on entry
 
 - SIGN-IN GATE (src/lib/orb/sign-in-gate.ts): requireSignIn(reason) before the talking orb (guests meet the sign-in/register room with

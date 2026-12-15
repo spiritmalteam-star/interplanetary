@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { paypalConfigLive } from "@/lib/server/payments/paypal/connect";
 import { getSessionUser } from "@/lib/server/access";
-import { paypalConfig, membershipsOpen } from "@/lib/server/payments/paypal/config";
+import { membershipsOpen } from "@/lib/server/payments/paypal/config";
 import { PaypalClient } from "@/lib/server/payments/paypal/client";
 import { paypalPlansPresent, prismaPlanStore } from "@/lib/server/payments/paypal/prisma-store";
 import { startSubscription } from "@/lib/server/payments/paypal/plans";
@@ -14,7 +15,7 @@ const MESSAGES = { consent: "Please accept the terms first.", not_sellable: "Tha
 export async function POST(req: NextRequest) {
   const user = await getSessionUser(req);
   if (!user || user.email.startsWith("anon:")) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
-  const cfg = paypalConfig();
+  const cfg = await paypalConfigLive();
   if (!sandboxCheckoutAllowed(cfg.mode, user)) return NextResponse.json({ error: SANDBOX_CLOSED_MESSAGE, code: "sandbox_founder_only" }, { status: 403 });
   if (!membershipsOpen(cfg) || !(await paypalPlansPresent())) return NextResponse.json({ error: "Memberships are not open yet." }, { status: 503 });
   const body = (await req.json().catch(() => null)) as { plan?: string; consent?: boolean } | null;

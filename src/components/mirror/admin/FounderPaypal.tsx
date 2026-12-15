@@ -37,6 +37,15 @@ export function FounderPaypal() {
     setBusy(""); void load();
   };
 
+  /* ONE-TAP CONNECT (founder, 2026-12-14): the webhook and the merchant id, found or made by the server */
+  const connect = async () => {
+    setBusy("connect"); setMsg("");
+    const r = await fetch("/api/admin/founder/paypal", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "connect" }) });
+    const d = await r.json().catch(() => ({}));
+    setMsg(d.ok ? `PayPal connected (${d.mode}): webhook ${d.webhookCreated ? "created" : "found"}, merchant ${d.merchantId}.` : `Not connected: ${d.error ?? "error"}.`);
+    setBusy(""); void load();
+  };
+
   const planAct = async (body: Record<string, unknown>) => {
     setBusy("plan"); setMsg("");
     const r = await fetch("/api/admin/founder/paypal", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -57,6 +66,7 @@ export function FounderPaypal() {
       </ul>
       <p className="text-xs opacity-80">Enter credentials and switches in Vercel (Settings → Environment Variables). Webhook URL for PayPal: <code>{info.webhookUrl}</code>. Still missing: {s.missing.length ? s.missing.join(", ") : "nothing"}.</p>
       <button className="text-xs underline" onClick={() => void load(true)}>Test credentials (read-only, no charge)</button>
+      <button className="text-xs underline ml-3" disabled={busy === "connect"} onClick={() => void connect()} data-testid="paypal-connect">{busy === "connect" ? "Connecting…" : "Connect PayPal (webhook + merchant, one tap)"}</button>
       {info.connection && <p className="text-xs">{info.connection.ok ? "PayPal accepted the credentials." : `Not accepted: ${info.connection.error ?? "unknown"}`}</p>}
       <div className="text-xs">
         <b>Proposed plans (not sellable until you approve them)</b>

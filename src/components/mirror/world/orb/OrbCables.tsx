@@ -51,7 +51,7 @@ export function OrbCables({
   allowed: readonly CableKind[];
   onAsk: (question: string) => void;
   onOpenScope: (scope: MiniMirrorKey) => void;
-  /** wide screens, before any reply: opening questions and scope doors around the Orb (founder) */
+  /** before any reply: introductions around the Orb — questions, things to create, scope doors (founder; phones too since 2026-12-14) */
   idle?: { text: string; scope?: MiniMirrorKey }[];
 }) {
   const t = useT();
@@ -91,7 +91,8 @@ export function OrbCables({
       const i = pool.findIndex((c) => c.kind === k);
       if (i >= 0) sorted.push(pool.splice(i, 1)[0]);
     }
-    if (!wide) return [...sorted, ...pool].slice(0, 5).map((c) => ({ ...c, col: 0 as const }));
+    /* phones too (founder, 2026-12-14): before any reply the introductions stand above the Orb */
+    if (!wide) return (sorted.length ? [...sorted, ...pool] : fromIdle(idle ?? [], "idle")).slice(0, 5).map((c) => ({ ...c, col: 0 as const }));
     const near: Chip[] = sorted.length ? sorted : fromIdle(idle ?? [], "idle").slice(0, 7);
     const used = new Set(near.map((c) => c.text));
     const far = [...pool, ...(sorted.length ? fromIdle(idle ?? [], "more") : fromIdle(idle ?? [], "idle").slice(7))].filter((c) => {

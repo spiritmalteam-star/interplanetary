@@ -49,8 +49,12 @@ test("guests: only Mirror and HealX, never the voice; members: voice while the f
   assert.match(voice, /if \(guest\) return \{ ok: false, status: 401/);
   assert.match(voice, /if \(!conf\.registeredVoiceEnabled\)/);
   assert.match(read("src/app/api/mirror-live/token/route.ts"), /export const POST = gateVoice\(/);
-  for (const f of ["src/app/api/transmission/route.ts", "src/app/api/mirror-scope/route.ts", "src/app/api/orb/grow/route.ts"])
+  for (const f of ["src/app/api/transmission/route.ts", "src/app/api/mirror-scope/route.ts"])
     assert.match(read(f), /export const POST = gateQuestion\(/, f);
+  /* the branches' growth: members only first (founder, 2026-12-14), then the day's questions */
+  const grow = read("src/app/api/orb/grow/route.ts");
+  assert.match(grow, /const metered = gateQuestion\(/);
+  assert.match(grow, /export const POST = async \(req: NextRequest\) => \(await branchesGate\(req\)\) \?\? metered\(req\);/);
 });
 
 test("the external API obeys the founder's switch; images (which may use Gemini) stay closed to outside callers", () => {

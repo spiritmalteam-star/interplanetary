@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/server/access";
-import { orbTierFor, orbTiersOn } from "@/lib/server/orb-tier";
+import { branchesOpenFor, orbTierFor, orbTiersOn } from "@/lib/server/orb-tier";
 import { ORB_SCOPES, scopeOpenFor } from "@/lib/orb/orb-profile";
 
 /* GET /api/orb/profile — the visitor's tier and which scopes of the Orb's ring are open to them.
@@ -13,5 +13,6 @@ export async function GET(req: NextRequest) {
   const enforced = orbTiersOn();
   const keys = [...ORB_SCOPES, "hyperx"];
   const open = enforced ? keys.filter((k) => scopeOpenFor(tier, k)) : keys;
-  return NextResponse.json({ tier, enforced, open }, { headers: { "cache-control": "private, no-store" } });
+  const branches = await branchesOpenFor(user);
+  return NextResponse.json({ tier, enforced, open, branches }, { headers: { "cache-control": "private, no-store" } });
 }

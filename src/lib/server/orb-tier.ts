@@ -56,3 +56,27 @@ export async function scopeGate(req: NextRequest, key: string): Promise<NextResp
     { status: 403, headers: { "cache-control": "no-store" } }
   );
 }
+
+/* THE BRANCHES ARE A MEMBERS' FEATURE (founder, 2026-12-14): growing branches from an answer needs an account (401
+   sign_in_required for guests) and a membership plan (403 membership_required for a free account). The founder always has them.
+   Unlike the scopes' doors this rule does not wait for ORB_TIERS: the founder asked for it now. */
+export async function branchesGate(req: NextRequest): Promise<NextResponse | null> {
+  const user = await getSessionUser(req).catch(() => null);
+  const noStore = { "cache-control": "no-store" };
+  if (!user || user.email.startsWith("anon:") || user.id.startsWith("stateless:"))
+    return NextResponse.json({ error: "Sign in to grow branches from an answer.", code: "sign_in_required" }, { status: 401, headers: noStore });
+  if (isFounderSession(user)) return null;
+  const tier = await orbTierFor(user);
+  if (tier !== "free") return null;
+  return NextResponse.json(
+    { error: "Branches open with a membership plan.", code: "membership_required", need: "basic", tier },
+    { status: 403, headers: noStore }
+  );
+}
+
+/** may this visitor grow branches (for the board's lock; the routes decide again) */
+export async function branchesOpenFor(user: SessionUser | null): Promise<boolean> {
+  if (!user || user.email.startsWith("anon:") || user.id.startsWith("stateless:")) return false;
+  if (isFounderSession(user)) return true;
+  return (await orbTierFor(user)) !== "free";
+}

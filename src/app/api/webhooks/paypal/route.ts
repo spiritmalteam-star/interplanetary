@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { paypalConfig } from "@/lib/server/payments/paypal/config";
+import { paypalConfigLive } from "@/lib/server/payments/paypal/connect";
 import { PaypalClient } from "@/lib/server/payments/paypal/client";
 import { handleEvent } from "@/lib/server/payments/paypal/engine";
 import { paypalTablesPresent, prismaPaypalStore } from "@/lib/server/payments/paypal/prisma-store";
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const H = { "cache-control": "no-store" };
 
 export async function POST(req: NextRequest) {
-  const cfg = paypalConfig();
+  const cfg = await paypalConfigLive();
   if (!cfg.ready) return NextResponse.json({ error: "PayPal is not configured." }, { status: 503, headers: H });
   const raw = await req.text();
   if (raw.length > 200_000) return NextResponse.json({ error: "Too large." }, { status: 413, headers: H });

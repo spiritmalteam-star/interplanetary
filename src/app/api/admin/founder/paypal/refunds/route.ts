@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { paypalConfigLive } from "@/lib/server/payments/paypal/connect";
 import { isAdminRequest } from "@/lib/server/admin";
 import { db } from "@/lib/db";
-import { paypalConfig } from "@/lib/server/payments/paypal/config";
 import { PaypalClient } from "@/lib/server/payments/paypal/client";
 import { approveRefund, rejectRefund } from "@/lib/server/payments/paypal/refunds";
 import { paypalTablesPresent, prismaRefundStore } from "@/lib/server/payments/paypal/prisma-store";
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
   if (!body?.id || (body.decision !== "approve" && body.decision !== "reject")) return NextResponse.json({ error: "Say which refund and approve or reject." }, { status: 400, headers: H });
   const store = prismaRefundStore();
   if (body.decision === "reject") return NextResponse.json(await rejectRefund(store, body.id, "founder", body.note ?? ""), { headers: H });
-  const cfg = paypalConfig();
+  const cfg = await paypalConfigLive();
   if (!cfg.ready) return NextResponse.json({ ok: false, reason: "not_configured" }, { status: 503, headers: H });
   return NextResponse.json(await approveRefund(store, new PaypalClient(cfg), body.id, "founder"), { headers: H });
 }
