@@ -59,7 +59,8 @@ export async function createCheckoutEntry(
       label: input.label,
       sku: input.sku,
       localRef: ref,
-      returnUrl: `${input.origin}/?purse=paypal&token={order_id}`,
+      /* PayPal adds ?token=<order id>&PayerID=… itself; a "{order_id}" placeholder made PayPal refuse the order (400, 2026-12-16) */
+      returnUrl: `${input.origin}/?purse=paypal`,
       cancelUrl: `${input.origin}/?purse=cancelled`,
     });
     if (!order.ok || !order.orderId || !order.approveUrl) {
