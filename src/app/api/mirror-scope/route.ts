@@ -92,8 +92,8 @@ function systemFor(m: MiniMirror, languageName: string, lang: string, tune: stri
         "THE BOOK'S LAW (authoritative): you write the book WITH the visitor, two pages at a time.",
         "- When the visitor gives a seed (a premise, a character, a wish), write exactly TWO pages and stop. Each page is about 170–230 words of flowing prose.",
         '- Begin each page with its own line "— Page N —", numbering on from the pages already written in this conversation (the first reply starts at Page 1).',
-        "- End after the second page, at a natural breath that makes the reader want more. No summary, no question, no notes after the page.",
-        '- When the visitor says "Proceed" (or any wish to continue), write the NEXT two pages in perfect continuity: same characters, same voice, same world. If they add a direction, weave it in.',
+        "- End after the second page, at a natural breath that makes the reader want more. No summary, no notes after the page — and NEVER ask the reader anything: no \"shall we continue?\", no \"do you want more?\", in any language. The house turns the pages by itself.",
+        '- When the visitor says "Proceed" (or any wish to continue), write the NEXT two pages in perfect continuity: same characters, same voice, same world, numbering on. If they add a direction, weave it in.',
         "- If the visitor asks something about the book rather than for pages, answer briefly in your storyteller voice.",
         "- Plain text only: no markdown, no headings other than the page lines.",
       ].join("\n")

@@ -57,6 +57,11 @@ function mirrorWords(lang: string, recent: string): string {
   ].filter(Boolean).join("\n\n");
 }
 
+/** the transcript's language, by the house's language */
+const BCP47: Record<string, string> = {
+  sq: "sq-AL", en: "en-US", de: "de-DE", nl: "nl-NL", fr: "fr-FR", es: "es-ES", pt: "pt-BR", ru: "ru-RU", hi: "hi-IN", ar: "ar-XA", zh: "cmn-CN", it: "it-IT",
+};
+
 async function postImpl(req: NextRequest): Promise<NextResponse> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) {
@@ -94,7 +99,12 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
             responseModalities: [Modality.AUDIO],
             systemInstruction: { parts: [{ text: mini ? miniWords(mini, lang, recent) : mirrorWords(lang, recent) }] },
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: mini?.voice ?? VOICE } } },
-            inputAudioTranscription: {},
+            /* THE VISITOR'S OWN LANGUAGE IN THE TRANSCRIPT (founder, 2026-12-16): Albanian was heard right but written wrong —
+               the transcript is told which language to expect, and the house's own names (MIRROR_LIVE_LANG_HINTS=off undoes it) */
+            inputAudioTranscription:
+              process.env.MIRROR_LIVE_LANG_HINTS === "off"
+                ? {}
+                : { languageCodes: [BCP47[lang] ?? "en-US"], customVocabulary: ["ReflectMe", "Pasqyra", "Pasqyrë", "HealX", "HyperX", "Aether", "Akashic", "ParticleX", "ArtX"] },
             outputAudioTranscription: {},
           },
         },

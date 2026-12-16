@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { paypalConfigLive } from "@/lib/server/payments/paypal/connect";
 import { getSessionUser } from "@/lib/server/access";
+import { isAdminEmail, isFounderSession } from "@/lib/server/admin";
 import { membershipsOpen } from "@/lib/server/payments/paypal/config";
 import { PaypalClient } from "@/lib/server/payments/paypal/client";
 import { paypalPlansPresent, prismaPlanStore } from "@/lib/server/payments/paypal/prisma-store";
@@ -21,6 +22,17 @@ export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => null)) as { plan?: string; consent?: boolean } | null;
   if (!body || typeof body.plan !== "string") return NextResponse.json({ error: "Choose a membership." }, { status: 400 });
   const r = await startSubscription(prismaPlanStore(), new PaypalClient(cfg), { userId: user.id, key: body.plan, origin: new URL(req.url).origin, consent: body.consent === true });
-  if (!r.ok) return NextResponse.json({ error: MESSAGES[r.reason] }, { status: r.reason === "provider_error" ? 502 : r.reason === "already_member" ? 409 : 400 });
+  /* the founder hears exactly what is missing (founder, 2026-12-16) */
+  const founderNote =
+    isFounderSession(user) || isAdminEmail(user.email)
+      ? r.ok
+        ? ""
+        : r.reason === "not_sellable"
+          ? " (Founder: approve this plan's version and press Provision with PayPal in the Control Center.)"
+          : r.reason === "provider_error"
+            ? " (Founder: PayPal refused the subscription — press Test credentials and Connect PayPal in the Control Center.)"
+            : ""
+      : "";
+  if (!r.ok) return NextResponse.json({ error: MESSAGES[r.reason] + founderNote }, { status: r.reason === "provider_error" ? 502 : r.reason === "already_member" ? 409 : 400 });
   return NextResponse.json({ ok: true, approvalUrl: r.approvalUrl });
 }

@@ -26,7 +26,7 @@ import { OrbScopes } from "./OrbScopes";
 import { OrbCables } from "./orb/OrbCables";
 import { TurnActions } from "./orb/TurnActions";
 import { OrbBranches } from "./orb/OrbBranches";
-import { BookMenu, NarratorPlay, readablePages } from "./orb/BookMenu";
+import { BookMenu, readablePages } from "./orb/BookMenu";
 import { useBookNarrator } from "@/lib/orb/book-narrator";
 import { useHallPlayer } from "@/lib/orb/hall-player-store";
 import { ensureSignedIn, isGuest, mayGrowBranches, openLockedScope, resumeNextStep } from "@/lib/orb/sign-in-gate";
@@ -260,13 +260,27 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const spokenSeen = useRef(0);
   useEffect(() => {
     const k = scopeRef.current;
-    if (!k) {
-      spokenSeen.current = live.turns.length;
-      return;
-    }
     const fresh = live.turns.slice(spokenSeen.current);
     spokenSeen.current = live.turns.length;
-    for (const u of fresh) useMiniMirrors.getState().addSpoken(k, u.user ?? "", u.mirror ?? "", u.at);
+    if (k) for (const u of fresh) useMiniMirrors.getState().addSpoken(k, u.user ?? "", u.mirror ?? "", u.at);
+    /* SPOKEN REQUESTS ACT TOO (founder, 2026-12-16): in the Aether a spoken "make me a song" is composed while the voice goes on;
+       anywhere else a direct spoken ask for another Mirror ("make me a song", "write me a book", "take me to HealX") ends the
+       voice line and carries the words there in writing — exactly like typing them. */
+    const said = fresh.map((u) => u.user ?? "").filter(Boolean).at(-1) ?? "";
+    if (!said) return;
+    const lang = useMirror.getState().language;
+    if (k === "aether" && asksForMusic(said)) {
+      const ts = useScopeTune.getState();
+      if (!ts.loaded) ts.hydrate();
+      void useAetherSongs.getState().compose(said, useScopeTune.getState().tunes.aether, lang);
+      return;
+    }
+    const action = readAction(said);
+    const target = action ? actionScope(action) : null;
+    if (action && action.kind !== "tree" && target && target !== k) {
+      live.close();
+      window.setTimeout(() => actRef.current(said), 350);
+    }
   }, [live.turns]);
 
   /* ENTANGLE opens the live line (falling back to the older one); SLEEP ends whichever is open */
@@ -492,6 +506,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       /* a mini Mirror shows its own whole thread (spoken turns already joined it) */
       for (const x of miniThread ?? []) {
         if (x.pending && !x.text) continue;
+        if (x.hidden) continue; // the Book turning its own pages: never shown as a visitor's line
         const sv = x.role === "mirror" && !x.failed ? voiced(x.text, x.text) : null;
         out.push({ id: x.id, role: x.role, text: sv ? sv.text : x.failed ? t(x.text) : x.text, at: x.at, pending: sv ? true : x.pending });
       }
@@ -523,6 +538,45 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (!liveOn && loading) out.push({ id: "now-r", role: "mirror", text: "…", at: Infinity, pending: true });
     return out;
   }, [scope, miniThread, miniBusy, session.messages, live.turns, live.caption, liveOn, loading, voice.open, voice.partial, t, voiced, songs]);
+
+  /* THE BOOK TURNS ITS OWN PAGES (founder, 2026-12-16): no "shall we continue?" — the Book writes two pages, then two more by
+     itself, and stays three pages ahead of the reader: at page 3 it writes 5–6, at page 5 it writes 7–8, and so on. The reader's
+     page is read from the scroll (the reply in the middle of the view, its first or second half). Only after a reply that really
+     wrote pages, never while something else is talking, and the "Proceed" asks are hidden from the thread. */
+  const PAGE_LINE = /^\s*[—–-]{1,3}\s*[\p{L}]+\s+\d{1,4}\s*[—–-]{1,3}\s*$/gmu;
+  const pagesIn = (text: string) => (text.match(PAGE_LINE) ?? []).length || (text.split(/\s+/).length > 260 ? 2 : text.split(/\s+/).length > 120 ? 1 : 0);
+  const [readerPage, setReaderPage] = useState(1);
+  const bookTurns = useMemo(() => (scope === "book" ? (miniThread ?? []).filter((x) => x.role === "mirror" && !x.failed) : []), [scope, miniThread]);
+  const bookWritten = useMemo(() => bookTurns.reduce((n, x) => n + (x.pending ? 0 : pagesIn(x.text)), 0), [bookTurns]);
+  useEffect(() => {
+    if (scope !== "book") return;
+    const el = scrollRef.current;
+    if (!el) return;
+    const measure = () => {
+      const mid = el.getBoundingClientRect().top + el.clientHeight / 2;
+      let page = 1;
+      let base = 0;
+      for (const turn of bookTurns) {
+        const art = el.querySelector<HTMLElement>(`[data-turn="${turn.id}"]`);
+        const n = pagesIn(turn.text);
+        if (art) {
+          const r = art.getBoundingClientRect();
+          if (r.top <= mid) page = base + (n > 1 && mid > r.top + r.height / 2 ? 2 : 1);
+        }
+        base += n;
+      }
+      setReaderPage(Math.max(1, page));
+    };
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    return () => el.removeEventListener("scroll", measure);
+  }, [scope, bookTurns]);
+  useEffect(() => {
+    if (scope !== "book" || miniBusy || liveOn || voice.open) return;
+    const last = bookTurns[bookTurns.length - 1];
+    if (!last || last.pending || pagesIn(last.text) === 0) return; // the last reply was talk, not pages
+    if (bookWritten >= 2 && bookWritten < readerPage + 3) void askMini("book", "Proceed", lang, { hidden: true });
+  }, [scope, miniBusy, liveOn, voice.open, bookWritten, readerPage]);
 
   /* THE BOOK'S NARRATOR (founder, 2026-12-13): a book written by text is read aloud when the visitor asks (the three dots or the small
      play at the beginning). With "read new pages by themselves" on, each finished page joins the reading — not while the voice line
@@ -976,7 +1030,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           <div className="mq-thread-wrap">
             <BookLamp active={zoom && scope === "book"} scroller={scrollRef} onReading={setReading} />
             <div ref={scrollRef} className="mq-thread nice-scroll" data-testid="rc-answer" role="log" aria-live="polite">
-              {scope === "book" && <NarratorPlay pages={items} />}
               {items.length === 0 && mini ? (
                 <div className="mq-empty" data-testid="mm-welcome">
                   <h2>{t(mini.name)}</h2>

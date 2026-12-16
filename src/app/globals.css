@@ -10960,3 +10960,7 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 
 /* the branches' small lock (founder, 2026-12-14): members only */
 .mq-act__lock { width: 11px !important; height: 11px !important; margin-left: 2px; opacity: .8; }
+
+/* THE BOOK'S NEXT PAGE, smaller (founder, 2026-12-16): the Book turns its own pages now; this stays as a quiet manual nudge */
+.mm-proceed { min-height: 32px; padding: 0 14px; gap: 6px; font-size: 13px; letter-spacing: .02em; box-shadow: 0 6px 16px -10px var(--mm-a, #f3cf8a); }
+.mm-proceed svg { width: 14px; height: 14px; }
