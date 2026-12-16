@@ -22,3 +22,11 @@ test("the PayPal return is always heard: the home mounts PurseReturn, which capt
   assert.match(ret, /ask\("credits"\)/);
   assert.match(read("src/components/mirror/ProfilePage.tsx"), /<PurseShop \/>/);
 });
+
+test("the sandbox can open to every signed-in account; PayPal's return address carries no placeholder", () => {
+  const gate = read("src/lib/server/payments/sandbox-gate.ts");
+  assert.match(gate, /env\.PAYPAL_SANDBOX_OPEN === "true" && user && !user\.email\.startsWith\("anon:"\)/);
+  const ledger = read("src/lib/server/payments/ledger.ts");
+  assert.match(ledger, /returnUrl: `\$\{input\.origin\}\/\?purse=paypal`,/);
+  assert.doesNotMatch(ledger, /\{order_id\}`/);
+});

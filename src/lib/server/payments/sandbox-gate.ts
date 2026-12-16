@@ -9,6 +9,9 @@ export function sandboxCheckoutAllowed(
 ): boolean {
   if (mode !== "sandbox") return true;
   if ((env.VERCEL_ENV ?? "") !== "production") return true;
+  /* THE SANDBOX OPEN TO EVERY SIGNED-IN ACCOUNT (founder, 2026-12-16): while the house tests before live PayPal,
+     PAYPAL_SANDBOX_OPEN=true lets any signed-in account walk the test checkout (play money). Remove it when going live. */
+  if (env.PAYPAL_SANDBOX_OPEN === "true" && user && !user.email.startsWith("anon:")) return true;
   if (isFounderSession(user)) return true;
   if (!user) return false;
   const email = user.email.trim().toLowerCase();
