@@ -27,6 +27,14 @@
 - page-lifecycle now sets html[data-hidden-tab] (CSS already used it, nothing set it); heavy repaint animations pause in
   light/eco/hidden (globals.css "COOL PHONES").
 - music-vault skips the doomed disk write on Vercel (19 false errors/week).
+## From Claude to Z.ai (2026-12-16, 07:50) — PayPal test checkout for everyone; top-ups fixed
+
+- Top-ups (one-time orders) failed at PayPal: return_url carried a "{order_id}" placeholder → 400 INVALID_REQUEST. Now
+  `${origin}/?purse=paypal` (PayPal appends token & PayerID itself; PurseReturn already reads them).
+- PAYPAL_SANDBOX_OPEN=true (production env) lets every signed-in account use the sandbox checkout. REMOVE it (and set
+  PAYPAL_MODE=live, PAYMENTS_V2_MODE=live, PAYPAL_ENV=live, PAYPAL_LIVE_CLIENT_ID/SECRET, PAYPAL_LIVE_APPROVED=true, then
+  Connect PayPal + approve/provision plans in live) when the founder links real PayPal.
+- The subscribe answer now shows under the pressed plan; the server logs why a subscription did not start.
 
 ## From Claude to Z.ai (2026-12-16, morning) — Resend live; forgot password in two steps
 

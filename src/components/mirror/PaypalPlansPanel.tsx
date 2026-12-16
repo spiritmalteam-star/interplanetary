@@ -32,7 +32,9 @@ export function PaypalPlansPanel({ signedIn }: { signedIn: boolean }) {
       const r = await fetch("/api/payments/paypal/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan: key, consent }) });
       const j = (await r.json().catch(() => ({}))) as { approvalUrl?: string; error?: string };
       if (r.ok && j.approvalUrl) { window.location.assign(j.approvalUrl); return; }
-      setErr(j.error ?? t("PayPal could not be opened."));
+      setErr(j.error ? t(j.error) : t("PayPal could not be opened."));
+    } catch {
+      setErr(t("PayPal could not be opened."));
     } finally { setBusy(false); }
   };
 
@@ -64,6 +66,8 @@ export function PaypalPlansPanel({ signedIn }: { signedIn: boolean }) {
                     <span>{t("I agree to pay {price} every {interval} until I cancel, and to receive {n} credits each period.", { price: p.price, interval: t(p.interval === "YEAR" ? "year" : "month"), n: p.creditsPerPeriod.toLocaleString("en-US") })}</span>
                   </label>
                   <button type="button" disabled={!consent || busy || !signedIn} onClick={() => void go(p.key)} className="rm-pill justify-center" data-testid={`paypal-plan-${p.key}-subscribe`}>{busy ? t("Opening PayPal…") : t("Continue to PayPal")}</button>
+                  {/* the answer stands right under the button that was pressed (founder, 2026-12-16: it was hidden below the list) */}
+                  {err && <p className="text-[13px] text-[#f2b8a1]" role="alert" data-testid={`paypal-plan-${p.key}-error`}>{err}</p>}
                 </div>
               ) : (
                 <button type="button" onClick={() => { setPick(p.key); setConsent(false); setErr(""); }} className="rm-pill mt-2" data-testid={`paypal-plan-${p.key}-choose`}>{signedIn ? t("Choose") : t("Sign in to choose")}</button>
@@ -72,7 +76,7 @@ export function PaypalPlansPanel({ signedIn }: { signedIn: boolean }) {
           );
         })}
       </ul>
-      {err && <p className="mt-2 text-[13px] text-[#f2b8a1]" role="alert">{err}</p>}
+      {err && !pick && <p className="mt-2 text-[13px] text-[#f2b8a1]" role="alert">{err}</p>}
     </section>
   );
 }
