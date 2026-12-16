@@ -138,7 +138,7 @@ export function LivingMirrorSphere({ read, className, dark = false }: { read: ()
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: false, powerPreference: "high-performance" }) as WebGLRenderingContext | null;
+    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: false, powerPreference: "low-power" }) as WebGLRenderingContext | null;
     if (!gl) { setFailed(true); return; }
     const vs = compile(gl, gl.VERTEX_SHADER, VERT);
     const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
@@ -175,7 +175,10 @@ export function LivingMirrorSphere({ read, className, dark = false }: { read: ()
     size();
     const ro = new ResizeObserver(size);
     ro.observe(canvas);
-    const io = new IntersectionObserver((e) => { visible = e[0]?.isIntersecting ?? true; });
+    /* out of sight or a hidden tab: the loop stops altogether (no 60-a-second wake-ups for nothing) and returns on sight */
+    const wake = () => { if (alive && !raf && visible && !document.hidden) raf = requestAnimationFrame(tick); };
+    const io = new IntersectionObserver((e) => { visible = e[0]?.isIntersecting ?? true; wake(); });
+    document.addEventListener("visibilitychange", wake);
     io.observe(canvas);
 
     const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -198,13 +201,14 @@ export function LivingMirrorSphere({ read, className, dark = false }: { read: ()
     const t0 = performance.now();
     /* THE ORB RESTS WHEN NOTHING MOVES (founder, 2026-12-13 — phones were heating): while it speaks, listens, turns or follows a
        finger it draws smoothly (light visuals 30 fps, phones 40, desktops full speed); at rest it breathes at 15 frames a second */
-    const activeGap = perfLite() ? 1000 / 30 : coarse ? 1000 / 40 : 0;
+    /* never past 60 a second, even on 120/144 Hz screens — the eye sees no more on a breathing orb, the battery does (audit 2026-12-16) */
+    const activeGap = perfLite() ? 1000 / 30 : coarse ? 1000 / 40 : 1000 / 60;
     const restGap = 1000 / 15;
     let last = 0;
     const tick = (now: number) => {
       if (!alive) return;
+      if (!visible || document.hidden) { raf = 0; return; }
       raf = requestAnimationFrame(tick);
-      if (!visible || document.hidden) return;
       const a = readRef.current();
       const moving =
         a.low + a.mid + a.high > 0.02 || s.low + s.mid + s.high > 0.02 || s.listen > 0.02 || s.speak > 0.02 || a.mode !== "idle" ||
@@ -245,6 +249,7 @@ export function LivingMirrorSphere({ read, className, dark = false }: { read: ()
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener("visibilitychange", wake);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener(ORB_SPIN_EVENT, onSpin);
       canvas.removeEventListener("webglcontextlost", lost);

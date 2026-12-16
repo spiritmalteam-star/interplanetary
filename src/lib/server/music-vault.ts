@@ -79,6 +79,8 @@ export async function keepWovenSound(
   mime: string
 ): Promise<{ file: string; fileKept: boolean }> {
   const file = `${randomUUID()}${extensionForMime(mime)}`;
+  /* the sky's (Vercel) file shelf is read-only — the row keeps the bytes; no failed write, no false alarm (audit 2026-12-16) */
+  if (process.env.VERCEL) return { file, fileKept: false };
   try {
     await mkdir(AUDIO_VAULT_DIR, { recursive: true });
     await writeFile(join(AUDIO_VAULT_DIR, file), bytes);

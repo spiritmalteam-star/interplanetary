@@ -30,6 +30,22 @@ export function browserVoiceAvailable(): boolean {
   );
 }
 
+/* THE CHOIR ARRIVES LATE (audit 2026-12-16): Chrome and Android fill the voice list a moment after the page opens, so the
+   first reading found no Albanian (or any) voice and spoke in the default one. The list is warmed at once and kept fresh. */
+let choir: SpeechSynthesisVoice[] = [];
+function warmChoir(): void {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  try {
+    choir = window.speechSynthesis.getVoices();
+    window.speechSynthesis.addEventListener("voiceschanged", () => {
+      try { choir = window.speechSynthesis.getVoices(); } catch { /* keep the last list */ }
+    });
+  } catch {
+    /* no choir to warm */
+  }
+}
+warmChoir();
+
 export interface BrowserVoiceHandle {
   stop: () => void;
 }
@@ -58,7 +74,7 @@ export function speakWithBrowserVoice(opts: {
       /* prefer a natural voice of the same tongue when the browser
          keeps a choir of its own */
       const prefix = utterance.lang.slice(0, 2).toLowerCase();
-      const voices = synth.getVoices();
+      const voices = choir.length ? choir : synth.getVoices();
       const match =
         voices.find(
           (v) =>
@@ -81,9 +97,35 @@ export function speakWithBrowserVoice(opts: {
     };
     utterance.onend = () => settle(opts.onEnd);
     utterance.onerror = () => settle(opts.onError ?? opts.onEnd);
-    synth.speak(utterance);
+    /* the list still empty: wait for it (at most ~0.7 s), then speak with the right voice */
+    let waiting: number | null = null;
+    const pickAgain = () => {
+      if (!opts.lang || utterance.voice) return;
+      const prefix = utterance.lang.slice(0, 2).toLowerCase();
+      const voices = synth.getVoices();
+      const match =
+        voices.find((v) => (v.lang ?? "").toLowerCase().replace("_", "-").startsWith(prefix) && /neural|natural|premium|enhanced/i.test(v.name)) ??
+        voices.find((v) => (v.lang ?? "").toLowerCase().replace("_", "-").startsWith(prefix));
+      if (match) utterance.voice = match;
+    };
+    if (opts.lang && !choir.length && !synth.getVoices().length) {
+      const go = () => {
+        if (waiting === null) return;
+        window.clearTimeout(waiting);
+        waiting = null;
+        synth.removeEventListener("voiceschanged", go);
+        if (ended) return;
+        pickAgain();
+        synth.speak(utterance);
+      };
+      waiting = window.setTimeout(go, 700);
+      synth.addEventListener("voiceschanged", go);
+    } else {
+      synth.speak(utterance);
+    }
     return {
       stop: () => {
+        if (waiting !== null) { window.clearTimeout(waiting); waiting = null; }
         try {
           synth.cancel();
         } catch {
