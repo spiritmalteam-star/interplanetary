@@ -4,11 +4,13 @@ import { readFileSync } from "node:fs";
 
 const read = (p) => readFileSync(p, "utf8");
 
-test("play money on the live site opens checkout only for the founder", () => {
+test("play money on the live site opens checkout only for the founder and the testers the founder names", () => {
   const gate = read("src/lib/server/payments/sandbox-gate.ts");
   assert.match(gate, /if \(mode !== "sandbox"\) return true;/);
   assert.match(gate, /VERCEL_ENV \?\? ""\) !== "production"\) return true;/);
-  assert.match(gate, /return isFounderSession\(user\);/);
+  assert.match(gate, /if \(isFounderSession\(user\)\) return true;/);
+  assert.match(gate, /env\.PAYPAL_SANDBOX_TESTERS/);
+  assert.match(gate, /return testers\.includes\(email\);/);
   assert.match(read("src/app/api/payments/checkout/route.ts"), /sandboxCheckoutAllowed\(paymentsMode\(\), user\)/);
   assert.match(read("src/app/api/payments/paypal/subscribe/route.ts"), /sandboxCheckoutAllowed\(cfg\.mode, user\)/);
 });

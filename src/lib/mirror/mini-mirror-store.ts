@@ -17,6 +17,8 @@ export interface MiniTurn {
   at: number;
   pending?: boolean;
   failed?: boolean;
+  /** a turn the visitor did not type (the Book writing on by itself): kept for the history, never shown */
+  hidden?: boolean;
 }
 
 const KEY = "mirror:mini-threads:v1";
@@ -52,7 +54,7 @@ interface MiniState {
   loaded: boolean;
   hydrate: () => void;
   /** opts.composing: the Aether is composing a song from these words right now (it answers as the one channeling it) */
-  ask: (scope: MiniMirrorKey, text: string, language: string, opts?: { composing?: boolean }) => Promise<void>;
+  ask: (scope: MiniMirrorKey, text: string, language: string, opts?: { composing?: boolean; hidden?: boolean }) => Promise<void>;
   /** spoken turns from the live line join the scope's own thread */
   addSpoken: (scope: MiniMirrorKey, you: string, mirror: string, at: number) => void;
   clear: (scope: MiniMirrorKey) => void;
@@ -89,7 +91,7 @@ export const useMiniMirrors = create<MiniState>((set, get) => ({
     const prior = (get().threads[scope] ?? []).filter((x) => !x.pending && !x.failed);
     const history = prior.slice(-SEND).map((x) => ({ role: x.role === "you" ? "user" : "assistant", content: x.text }));
     const now = Date.now();
-    const you: MiniTurn = { id: uid(), role: "you", text: message, at: now };
+    const you: MiniTurn = { id: uid(), role: "you", text: message, at: now, ...(opts?.hidden ? { hidden: true } : {}) };
     const reply: MiniTurn = { id: uid(), role: "mirror", text: "", at: now + 1, pending: true };
     const put = (fn: (turns: MiniTurn[]) => MiniTurn[]) => {
       const threads = { ...get().threads, [scope]: fn(get().threads[scope] ?? []) };

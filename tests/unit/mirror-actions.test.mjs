@@ -69,3 +69,9 @@ test("the hall routes an action to its Mirror without clicks, and keeps each Mir
   assert.match(rc, /last\.at >= treeSince\.current/, "branches grow only on the new answer, never an older one");
   assert.doesNotMatch(readFileSync("src/lib/orb/mirror-actions.ts", "utf8"), /fetch\(/, "the router never calls a model or costs a credit");
 });
+
+test("direct asks in plain words shift to the right Mirror (founder, 2026-12-16); talk stays talk", () => {
+  for (const q of ["dua një këngë të qetë", "luaj muzikë", "i want music", "banni nje kenge"]) assert.equal(readAction(q)?.kind, "music", q);
+  for (const q of ["më shkruaj një tregim", "write me a story about a dragon", "tell me a story about a fox", "më trego një përrallë"]) assert.equal(readAction(q)?.kind, "book", q);
+  for (const q of ["tell me about the story of Rome", "I love this song", "another one", "I want to talk about my book", "play a game"]) assert.equal(readAction(q), null, q);
+});

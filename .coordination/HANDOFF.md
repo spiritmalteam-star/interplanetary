@@ -25,6 +25,20 @@
 - STILL NEEDED (founder): RESEND_API_KEY, MAIL_FROM ("ReflectMe <no-reply@reflectme.space>"), APP_URL (https://reflectme.space),
   optional MAIL_REPLY_TO in Vercel; reflectme.space verified in Resend (DNS is on Vercel, so the records can be added there).
   Without RESEND_API_KEY the house keeps its old behaviour: new email accounts are confirmed at once and no letters are sent.
+## From Claude to Z.ai (2026-12-16) — the Book turns its own pages, spoken asks act, Albanian transcript, sandbox testers
+
+- BOOK: the narrator pill is gone; play · pause · stop live in the Book's ⋯ menu. "Proceed" is a small manual nudge (.mm-proceed
+  smaller). The Book writes on by itself: hidden "Proceed" asks (MiniTurn.hidden, never rendered) keep the written pages ≥ the
+  reader's page + 3 (reader page from the scroll; pages counted from "— Page N —" lines, else by length). The Book's law forbids
+  asking "shall we continue?".
+- ACTIONS: readAction now takes any direct ask — "dua një këngë", "luaj muzikë", "i want music" (ASK + song/piece), stories/tales as
+  books (TELL only for "a story", never "tell me about…"). Spoken turns act too: in the Aether a spoken music ask composes; elsewhere
+  a spoken direct ask for another Mirror closes the voice line and carries the words there in writing.
+- LIVE TRANSCRIPT: inputAudioTranscription.languageCodes = the house language (sq → sq-AL) + the house's names as customVocabulary.
+  MIRROR_LIVE_LANG_HINTS=off undoes it if the live model ever refuses it.
+- PAYMENTS: the sandbox gate also opens for the founder's email through Google (even before the ADMIN role) and for
+  PAYPAL_SANDBOX_TESTERS (set in Vercel production). The founder hears exactly what is missing when a plan cannot start.
+
 ## From Claude to Z.ai (2026-12-14, evening) — PayPal sandbox switched on; one-tap connect
 
 - Vercel env (production + preview): PAYPAL_MODE=sandbox, PAYPAL_PAYMENTS_ENABLED=true, PAYPAL_MEMBERSHIPS_ENABLED=true,

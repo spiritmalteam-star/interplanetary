@@ -36,7 +36,7 @@ const word = (alts: string[]) => new RegExp(`(?<![${L}])(?:${alts.join("|")})(?!
 
 const MAKE = word([
   "make", "create", "compose", "write", "generate", "produce", "sing", "craft",
-  "bëj", "bej", "bëjmë", "bëni", "bëje", "krijo", "krijoj", "krijoni", "kompozo", "kompozoj", "shkruaj", "shkruaje", "shkruani", "gjenero", "këndo", "kendo", "ndërto", "ndërtoj",
+  "bëj", "bej", "bëjmë", "bëni", "beni", "bëje", "banni", "bani", "ban", "bajmë", "krijo", "krijoj", "krijoni", "kompozo", "kompozoj", "shkruaj", "shkruaje", "shkruani", "gjenero", "këndo", "kendo", "ndërto", "ndërtoj",
   "mach", "mache", "machen", "erstell", "erstelle", "erstellen", "komponier", "komponiere", "komponieren", "schreib", "schreibe", "schreiben", "generier", "generiere", "sing", "singe", "bau", "baue",
   "maak", "maken", "creëer", "creeer", "componeer", "schrijf", "schrijven", "genereer", "zing", "bouw",
   "fais", "faire", "crée", "cree", "créer", "creer", "compose", "composer", "écris", "ecris", "écrire", "ecrire", "génère", "genere", "générer", "chante", "chanter", "construis",
@@ -70,7 +70,9 @@ const SONG = stem([
 ]);
 const SONG_JOINED = plain(["أغنية", "اغنية", "موسيقى", "لحن", "歌", "音乐", "曲子", "旋律"]);
 
-const BOOK = word(["book", "books", "ebook", "storybook", "libër", "liber", "librin", "libra", "buch", "bücher", "boek", "boeken", "livre", "livres", "libro", "libros", "livro", "livros", "книгу", "книга", "книжку", "किताब", "पुस्तक"]);
+const BOOK = word(["book", "books", "ebook", "storybook", "story", "stories", "tale", "fairy tale", "novel",
+  "tregim", "tregimin", "tregime", "histori", "historinë", "përrallë", "perralle", "përrallën", "roman", "romanin",
+  "geschichte", "märchen", "verhaal", "histoire", "conte", "roman", "cuento", "historia", "novela", "conto", "história", "рассказ", "сказку", "сказка", "кहानी", "कहानी", "libër", "liber", "librin", "libra", "buch", "bücher", "boek", "boeken", "livre", "livres", "libro", "libros", "livro", "livros", "книгу", "книга", "книжку", "किताब", "पुस्तक"]);
 const BOOK_JOINED = plain(["كتاب", "书", "本书"]);
 
 const TREE = stem([
@@ -104,6 +106,9 @@ const AND = /^(?:\s*[,.:;-]\s*|\s+)?(?:and|then|e|dhe|pastaj|und|dann|en|et|puis
 
 const has = (text: string, a: RegExp, b?: RegExp) => a.test(text) || (b ? b.test(text) : false);
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
+
+/** "tell me a story" — telling is a doing word only for a story or a book */
+const TELL = word(["tell", "tell me", "read me", "trego", "më trego", "me trego", "rrëfe", "erzähl", "erzähle", "vertel", "raconte", "cuéntame", "cuentame", "conta", "conte-me", "расскажи"]);
 
 /** what the visitor asked the Mirror to DO, or null when it is simply something to talk about */
 export function readAction(input: string): MirrorAction | null {
@@ -140,10 +145,12 @@ export function readAction(input: string): MirrorAction | null {
       }
     }
   }
-  /* a song: make / compose / sing … a song, music, a melody */
-  if (make && has(text, SONG, SONG_JOINED)) return { kind: "music", prompt: text };
-  /* a book: write / make / begin … a book */
-  if ((make || open) && has(text, BOOK, BOOK_JOINED)) return { kind: "book", prompt: text };
+  /* a song: make / compose / sing / play / "I want" … a song, music, a melody (founder, 2026-12-16: any direct ask) */
+  const askHead = ASK.test(lead.split(" ").slice(0, 3).join(" "));
+  if ((make || askHead) && (has(text, SONG, SONG_JOINED) || (askHead && PIECE.test(text)))) return { kind: "music", prompt: text };
+  /* a book: write / make / begin / tell … a book, a story, a tale */
+  const telling = TELL.test(head) && !/(?<![\p{L}])(?:tell(?: me)? about|trego (?:për|per|rreth)|erzähl(?:e)? (?:mir )?(?:von|über)|raconte(?:-moi)? sur|расскажи (?:о|об|про))(?![\p{L}])/iu.test(lead);
+  if ((make || open || telling) && has(text, BOOK, BOOK_JOINED)) return { kind: "book", prompt: text };
   return null;
 }
 

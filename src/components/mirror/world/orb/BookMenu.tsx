@@ -4,8 +4,8 @@
    · the full page (open or close the Book over the whole screen)
    · download the whole book (every page written so far, as one page to keep, print or save as PDF)
    · keep my place (this page is remembered on this device) / return to my place
-   · THE NARRATOR (founder, 2026-12-13): read the book aloud from the beginning, read new pages by themselves, the narrator's
-     voice and pace. A small play/pause for the narrator alone stands at the beginning of the book (NarratorPlay).
+   · THE NARRATOR (founder, 2026-12-13/16): read aloud, play · pause · stop, read new pages by themselves, voice and pace — all here
+     in the menu (the pill over the pages is gone).
    Nothing leaves the device: the download is made here, from the pages already written. */
 
 import { useEffect, useRef, useState } from "react";
@@ -65,39 +65,6 @@ export function readablePages(pages: (BookPage & { pending?: boolean; song?: unk
 }
 
 const PACE_NAMES: Record<number, string> = { 0.85: "Slow", 0.95: "Calm", 1.1: "Natural" };
-
-/* THE NARRATOR'S SMALL PLAY · PAUSE — at the beginning of the book; it moves only the narrator, never the music */
-export function NarratorPlay({ pages }: { pages: (BookPage & { pending?: boolean })[] }) {
-  const t = useT();
-  const status = useBookNarrator((s) => s.status);
-  const voice = useBookNarrator((s) => s.prefs.voice);
-  const readable = readablePages(pages);
-  if (readable.length === 0) return null;
-  const n = useBookNarrator.getState();
-  const on = status === "playing";
-  const label = status === "loading" ? t("The narrator is preparing…") : on ? t("Pause the narrator") : status === "paused" ? t("Continue the narrator") : t("Read the book aloud");
-  return (
-    <div className="bk-narr" data-testid="bk-narrator">
-      <button
-        type="button"
-        className="bk-narr__btn"
-        data-on={on ? "true" : undefined}
-        onClick={() => (status === "idle" ? n.readPages(readable) : n.toggle())}
-        aria-label={label}
-        title={label}
-        data-testid="bk-narrator-play"
-      >
-        {status === "loading" ? <Loader2 className="bk-spin" aria-hidden="true" /> : on ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-      </button>
-      <span className="bk-narr__t">{status === "error" ? t("The narrator's voice is quiet — touch to try again.") : `${t("Narrator")} · ${voiceMeta(voice).name}`}</span>
-      {status !== "idle" && (
-        <button type="button" className="bk-narr__btn bk-narr__btn--s" onClick={() => n.stop()} aria-label={t("Stop the narrator")} title={t("Stop the narrator")}>
-          <Square aria-hidden="true" />
-        </button>
-      )}
-    </div>
-  );
-}
 
 export function BookMenu({
   pages,
@@ -222,10 +189,28 @@ export function BookMenu({
           )}
           <span className="bk-sep" role="separator" aria-hidden="true" />
           <span className="bk-head">{t("Narrator")}</span>
-          <button type="button" role="menuitem" onClick={readFromStart} disabled={!written} data-testid="bk-narr-start">
-            <Volume2 aria-hidden="true" />
-            {narrStatus === "idle" ? t("Read the book aloud") : t("Read again from the beginning")}
-          </button>
+          {/* the narrator's own play · pause · stop live here, like every other button of the menu (founder, 2026-12-16) */}
+          {narrStatus === "idle" ? (
+            <button type="button" role="menuitem" onClick={readFromStart} disabled={!written} data-testid="bk-narr-start">
+              <Volume2 aria-hidden="true" />
+              {t("Read the book aloud")}
+            </button>
+          ) : (
+            <>
+              <button type="button" role="menuitem" onClick={() => useBookNarrator.getState().toggle()} data-testid="bk-narr-toggle">
+                {narrStatus === "loading" ? <Loader2 className="bk-spin" aria-hidden="true" /> : narrStatus === "playing" ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+                {narrStatus === "playing" ? t("Pause the narrator") : narrStatus === "loading" ? t("The narrator is preparing…") : t("Continue the narrator")}
+              </button>
+              <button type="button" role="menuitem" onClick={() => useBookNarrator.getState().stop()} data-testid="bk-narr-stop">
+                <Square aria-hidden="true" />
+                {t("Stop the narrator")}
+              </button>
+              <button type="button" role="menuitem" onClick={readFromStart} data-testid="bk-narr-start">
+                <Volume2 aria-hidden="true" />
+                {t("Read again from the beginning")}
+              </button>
+            </>
+          )}
           <button type="button" role="menuitemcheckbox" aria-checked={narr.auto} onClick={() => useBookNarrator.getState().setPrefs({ auto: !narr.auto })} data-testid="bk-narr-auto">
             <Play aria-hidden="true" />
             {t("Read new pages by themselves")}
