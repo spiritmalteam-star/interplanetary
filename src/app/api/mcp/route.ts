@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { answer, authenticate, balanceOf, channelOpen, cleanMessages, pricingFor, type KeyOwner, type Msg } from "@/lib/server/me-api/core";
 import { ME_NAME } from "@/lib/me-api/pricing";
+import { cleanTuning, FORMATS, LENGTHS, TONES } from "@/lib/me-api/tuning";
+
+/* the optional shape a program may give M.E on any call (its essence always stays) */
+const TUNE_PROPS = {
+  tone: { type: "string", enum: [...TONES], description: "How M.E sounds (default: serene)." },
+  length: { type: "string", enum: [...LENGTHS], description: "How long the answer runs." },
+  format: { type: "string", enum: [...FORMATS], description: "prose, markdown, plain or json." },
+  instructions: { type: "string", description: "The role, focus or rules M.E should take on for this program." },
+};
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/mcp — M.E as an MCP server (Model Context Protocol,       */
@@ -30,6 +39,7 @@ const TOOLS = [
         context: { type: "string", description: "Optional background M.E should keep in mind." },
         language: { type: "string", description: "Optional answer language, e.g. 'English', 'Shqip'." },
         max_tokens: { type: "integer", minimum: 16, maximum: 8192, description: "Longest answer allowed (default 1024)." },
+        ...TUNE_PROPS,
       },
       required: ["question"],
     },
@@ -51,6 +61,8 @@ const TOOLS = [
           },
         },
         max_tokens: { type: "integer", minimum: 16, maximum: 8192 },
+        language: { type: "string" },
+        ...TUNE_PROPS,
       },
       required: ["messages"],
     },
@@ -83,11 +95,7 @@ async function callTool(owner: KeyOwner, name: string, args: Record<string, unkn
     const q = typeof args.question === "string" ? args.question.trim() : "";
     if (!q) return toolText('"question" is required.', true);
     const ctx = typeof args.context === "string" ? args.context.trim().slice(0, 16_000) : "";
-    const lang = typeof args.language === "string" ? args.language.trim().slice(0, 40) : "";
-    messages = [
-      ...(lang ? [{ role: "system" as const, content: `Answer in ${lang}.` }] : []),
-      { role: "user", content: ctx ? `${ctx}\n\n${q}` : q },
-    ];
+    messages = [{ role: "user", content: ctx ? `${ctx}\n\n${q}` : q }];
   } else if (name === "converse_with_me") {
     messages = cleanMessages(args.messages).filter((m) => m.role !== "system");
     if (!messages.length) return toolText('"messages" must hold at least one turn with text.', true);
@@ -95,7 +103,7 @@ async function callTool(owner: KeyOwner, name: string, args: Record<string, unkn
     return null;
   }
   const max = Number(args.max_tokens);
-  const a = await answer(owner, "mcp", messages, { maxTokens: Number.isFinite(max) ? max : undefined, operation: `mcp_${name}` });
+  const a = await answer(owner, "mcp", messages, { maxTokens: Number.isFinite(max) ? max : undefined, operation: `mcp_${name}`, tuning: cleanTuning(args) });
   if (!a.ok) return toolText(a.message, true);
   return { ...toolText(a.text), _meta: { "reflectme/credits_charged": a.credits, "reflectme/tokens": { input: a.inputTokens, output: a.outputTokens } } };
 }

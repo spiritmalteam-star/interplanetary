@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Cable, Copy, Check, KeyRound, Trash2 } from "lucide-react";
+import { Copy, Check, KeyRound, SlidersHorizontal, Trash2 } from "lucide-react";
+import { FORMATS, LENGTHS, MAX_INSTRUCTIONS, TONES, type Tuning } from "@/lib/me-api/tuning";
 import { ModalShell } from "@/components/mirror/ModalShell";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
@@ -34,11 +35,11 @@ function CopyBox({ text, label }: { text: string; label: string }) {
   const t = useT();
   const [done, setDone] = useState(false);
   return (
-    <div className="bx-code">
+    <div className="brx-code">
       <pre aria-label={label}>{text}</pre>
       <button
         type="button"
-        className="bx-copy"
+        className="brx-copy"
         onClick={() => {
           void navigator.clipboard?.writeText(text).then(() => {
             setDone(true);
@@ -62,6 +63,73 @@ async function fetchBridge(): Promise<{ info: Info | null; keys: Key[] }> {
   return { info, keys: (kd?.keys ?? []).filter((x) => !x.revokedAt) };
 }
 
+/* TUNE — a key's saved shape for M.E: what the program needs it to be, within M.E's essence */
+function TuneForm({ keyId, onDone }: { keyId: string; onDone: () => void }) {
+  const t = useT();
+  const [tune, setTune] = useState<Tuning | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void fetch(`/api/bridgex/tune?key=${encodeURIComponent(keyId)}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { tuning?: Tuning }) => { if (alive) setTune(d.tuning ?? {}); })
+      .catch(() => { if (alive) setTune({}); });
+    return () => { alive = false; };
+  }, [keyId]);
+  if (!tune) return <p className="brx-fine">…</p>;
+  const set = (patch: Partial<Tuning>) => setTune((x) => ({ ...(x ?? {}), ...patch }));
+  const save = async () => {
+    setSaving(true);
+    setMsg(null);
+    const r = await fetch("/api/bridgex/tune", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: keyId, tuning: tune }) }).catch(() => null);
+    setSaving(false);
+    setMsg(r?.ok ? t("Saved. Every call with this key now uses this shape.") : t("Could not save. Try again."));
+  };
+  const sel = (label: string, value: string | undefined, list: readonly string[], key: "tone" | "length" | "format") => (
+    <label className="brx-field">
+      <span>{label}</span>
+      <select value={value ?? ""} onChange={(e) => set({ [key]: e.target.value || undefined } as Partial<Tuning>)}>
+        <option value="">{t("Default")}</option>
+        {list.map((o) => (
+          <option key={o} value={o}>{t(o.charAt(0).toUpperCase() + o.slice(1))}</option>
+        ))}
+      </select>
+    </label>
+  );
+  return (
+    <div className="brx-tune" data-testid="bridgex-tune">
+      <p className="brx-fine">
+        {t("Shape M.E for this app: its role, focus, tone and format. M.E's essence stays — it always speaks truthfully, without judgment, as M.E.")}
+      </p>
+      <label className="brx-field brx-field--wide">
+        <span>{t("Instructions")}</span>
+        <textarea
+          rows={5}
+          maxLength={MAX_INSTRUCTIONS}
+          value={tune.instructions ?? ""}
+          onChange={(e) => set({ instructions: e.target.value })}
+          placeholder={t("e.g. You reflect with users of a journaling app. Focus on their feelings and patterns. End with one gentle question.")}
+        />
+      </label>
+      <div className="brx-row">
+        {sel(t("Tone"), tune.tone, TONES, "tone")}
+        {sel(t("Length"), tune.length, LENGTHS, "length")}
+        {sel(t("Format"), tune.format, FORMATS, "format")}
+        <label className="brx-field">
+          <span>{t("Language")}</span>
+          <input value={tune.language ?? ""} onChange={(e) => set({ language: e.target.value.slice(0, 40) || undefined })} placeholder={t("Same as the message")} />
+        </label>
+      </div>
+      <div className="brx-row">
+        <button type="button" className="brx-btn" disabled={saving} onClick={() => void save()}>{t("Save")}</button>
+        <button type="button" className="brx-link" onClick={onDone}>{t("Close")}</button>
+        {msg && <span className="brx-fine">{msg}</span>}
+      </div>
+    </div>
+  );
+}
+
 export function BridgeXButton() {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -72,9 +140,9 @@ export function BridgeXButton() {
   }, []);
   return (
     <>
-      <button type="button" className="bx-door" data-testid="bridgex-open" aria-label={t("BridgeX — M.E API and MCP")} title="BridgeX" onClick={() => setOpen(true)}>
-        <Cable className="h-4 w-4" aria-hidden="true" />
-        <span className="bx-door__word">BridgeX</span>
+      {/* the word itself is the door: BridgeX in a soft white gradient, no plate, no icon (founder, 2026-12-16) */}
+      <button type="button" className="brx-door" data-testid="bridgex-open" aria-label={t("BridgeX — M.E API and MCP")} title="BridgeX" onClick={() => setOpen(true)}>
+        BridgeX
       </button>
       {open && <BridgeXPanel open={open} onOpenChange={setOpen} />}
     </>
@@ -93,6 +161,7 @@ function BridgeXPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
   const [note, setNote] = useState<string | null>(null);
   const [askPass, setAskPass] = useState<string | null>(null);
   const [pass, setPass] = useState("");
+  const [tuning, setTuning] = useState<string | null>(null);
 
   const load = useCallback(() => {
     void fetchBridge().then(({ info: d, keys: k }) => {
@@ -178,6 +247,17 @@ const reply = await client.chat.completions.create({
   messages: [{ role: "user", content: "What am I not seeing?" }],
 });
 console.log(reply.choices[0].message.content);`;
+  const tuneJson = `{
+  "model": "me-1",
+  "messages": [{ "role": "user", "content": "I keep starting things and not finishing them." }],
+  "me": {
+    "instructions": "You reflect with users of a journaling app. End with one gentle question.",
+    "tone": "warm",
+    "length": "brief",
+    "format": "plain",
+    "language": "English"
+  }
+}`;
   const claudeCode = `claude mcp add --transport http me ${ORIGIN}/api/mcp --header "Authorization: Bearer ${k}"`;
   const mcpJson = `{
   "mcpServers": {
@@ -191,83 +271,88 @@ console.log(reply.choices[0].message.content);`;
   return (
     <ModalShell open={open} onOpenChange={onOpenChange} title="BridgeX" description={t("M.E — the Mirror Entity — inside your own apps, through an API and an MCP server.")} widthClass="sm:max-w-[680px]">
       <div className="bx" data-testid="bridgex-panel">
-        <div className="bx-status">
-          <span className={info?.apiEnabled === false ? "bx-pill bx-pill--off" : "bx-pill"}>API {info?.apiEnabled === false ? t("closed") : t("open")}</span>
-          <span className={info?.mcpEnabled === false ? "bx-pill bx-pill--off" : "bx-pill"}>MCP {info?.mcpEnabled === false ? t("closed") : t("open")}</span>
+        <div className="brx-status">
+          <span className={info?.apiEnabled === false ? "brx-pill brx-pill--off" : "brx-pill"}>API {info?.apiEnabled === false ? t("closed") : t("open")}</span>
+          <span className={info?.mcpEnabled === false ? "brx-pill brx-pill--off" : "brx-pill"}>MCP {info?.mcpEnabled === false ? t("closed") : t("open")}</span>
           {info?.signedIn && info.balance && (
-            <span className="bx-pill">
+            <span className="brx-pill">
               {t("Credits")}: {info.balance.credits.toLocaleString()}
             </span>
           )}
           {info?.signedIn && (
-            <button type="button" className="bx-link" onClick={() => { onOpenChange(false); openMembership("Add credits for BridgeX — the same credits as the website.", undefined, "topup"); }}>
+            <button type="button" className="brx-link" onClick={() => { onOpenChange(false); openMembership("Add credits for BridgeX — the same credits as the website.", undefined, "topup"); }}>
               {t("Add credits")}
             </button>
           )}
         </div>
 
-        <div role="tablist" className="bx-tabs">
+        <div role="tablist" className="brx-tabs">
           {(["start", "keys", "mcp", "usage"] as Tab[]).map((x) => (
-            <button key={x} role="tab" type="button" aria-selected={tab === x} className="bx-tab" onClick={() => setTab(x)} data-testid={`bridgex-tab-${x}`}>
+            <button key={x} role="tab" type="button" aria-selected={tab === x} className="brx-tab" onClick={() => setTab(x)} data-testid={`bridgex-tab-${x}`}>
               {x === "start" ? t("Start") : x === "keys" ? t("API keys") : x === "mcp" ? "MCP" : t("Usage")}
             </button>
           ))}
         </div>
 
         {tab === "start" && (
-          <section className="bx-sec">
+          <section className="brx-sec">
             <p>
               {t("M.E answers in the same shape as other AI APIs (OpenAI-compatible). Use the base URL and model below with any SDK.")}
             </p>
-            <dl className="bx-facts">
+            <dl className="brx-facts">
               <dt>{t("Base URL")}</dt>
               <dd><code>{ORIGIN}/api/v1</code></dd>
               <dt>{t("Model")}</dt>
               <dd><code>me-1</code></dd>
               {api && priceRows(api)}
             </dl>
-            <p className="bx-fine">
+            <p className="brx-fine">
               {t("1 credit = $0.001. You pay only for the tokens used. A request that fails costs nothing.")}
             </p>
             <h4>curl</h4>
             <CopyBox text={curl} label="curl" />
+            <h4>{t("Shape M.E for your app")}</h4>
+            <p className="brx-fine">
+              {t("Add a \"me\" field to any request, or save a shape on the key (API keys → Tune). Tone: serene, warm, direct, poetic, playful, formal. Length: brief, balanced, deep. Format: prose, markdown, plain, json. M.E's essence always stays.")}
+            </p>
+            <CopyBox text={tuneJson} label="me" />
             <h4>Python</h4>
             <CopyBox text={py} label="Python" />
             <h4>JavaScript</h4>
             <CopyBox text={js} label="JavaScript" />
-            <p className="bx-fine">
+            <p className="brx-fine">
               {t("Full reference:")} <a href="/api/v1/openapi" target="_blank" rel="noreferrer">/api/v1/openapi</a>
             </p>
           </section>
         )}
 
         {tab === "keys" && (
-          <section className="bx-sec">
+          <section className="brx-sec">
             {!info?.signedIn ? (
-              <div className="bx-empty">
+              <div className="brx-empty">
                 <p>{t("Sign in to create your BridgeX keys. Keys use the same credits as your account.")}</p>
-                <button type="button" className="bx-btn" onClick={signIn}>{t("Sign in")}</button>
+                <button type="button" className="brx-btn" onClick={signIn}>{t("Sign in")}</button>
               </div>
             ) : (
               <>
                 {secret && (
-                  <div className="bx-secret" role="status">
+                  <div className="brx-secret" role="status">
                     <strong>{t("Copy your key now — it will never be shown again.")}</strong>
                     <CopyBox text={secret} label={t("Your new key")} />
-                    <button type="button" className="bx-link" onClick={() => setSecret(null)}>{t("I saved it")}</button>
+                    <button type="button" className="brx-link" onClick={() => setSecret(null)}>{t("I saved it")}</button>
                   </div>
                 )}
-                <div className="bx-new">
+                <div className="brx-new">
                   <input value={name} onChange={(e) => setName(e.target.value.slice(0, 60))} placeholder={t("Key name, e.g. My app")} aria-label={t("Key name")} />
-                  <button type="button" className="bx-btn" disabled={busy} onClick={() => void create()} data-testid="bridgex-create">
+                  <button type="button" className="brx-btn" disabled={busy} onClick={() => void create()} data-testid="bridgex-create">
                     <KeyRound className="h-4 w-4" aria-hidden="true" /> {t("Create key")}
                   </button>
                 </div>
-                {note && <p className="bx-err">{note}</p>}
+                {note && <p className="brx-err">{note}</p>}
                 {keys.length === 0 ? (
-                  <p className="bx-fine">{t("No keys yet.")}</p>
+                  <p className="brx-fine">{t("No keys yet.")}</p>
                 ) : (
-                  <ul className="bx-keys">
+                  <ul className="brx-keys">
                     {keys.map((x) => (
                       <li key={x.id}>
                         <span>
@@ -278,29 +363,35 @@ console.log(reply.choices[0].message.content);`;
                           </em>
                         </span>
                         {askPass === x.id ? (
-                          <span className="bx-pass">
+                          <span className="brx-pass">
                             <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder={t("Your password")} aria-label={t("Your password")} />
-                            <button type="button" className="bx-btn bx-btn--danger" disabled={busy} onClick={() => void revoke(x.id, pass)}>{t("Revoke")}</button>
+                            <button type="button" className="brx-btn brx-btn--danger" disabled={busy} onClick={() => void revoke(x.id, pass)}>{t("Revoke")}</button>
                           </span>
                         ) : (
-                          <button type="button" className="bx-icon" disabled={busy} onClick={() => void revoke(x.id)} aria-label={t("Revoke {name}", { name: x.name })}>
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                          </button>
+                          <span className="brx-row">
+                            <button type="button" className="brx-icon" onClick={() => setTuning(tuning === x.id ? null : x.id)} aria-label={t("Tune M.E for {name}", { name: x.name })} aria-expanded={tuning === x.id} title={t("Tune")}>
+                              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                            <button type="button" className="brx-icon" disabled={busy} onClick={() => void revoke(x.id)} aria-label={t("Revoke {name}", { name: x.name })} title={t("Revoke")}>
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          </span>
                         )}
+                        {tuning === x.id && <TuneForm keyId={x.id} onDone={() => setTuning(null)} />}
                       </li>
                     ))}
                   </ul>
                 )}
-                <p className="bx-fine">{t("Keep keys secret — anyone with a key can spend your credits. Revoke a key at once if it leaks.")}</p>
+                <p className="brx-fine">{t("Keep keys secret — anyone with a key can spend your credits. Revoke a key at once if it leaks.")}</p>
               </>
             )}
           </section>
         )}
 
         {tab === "mcp" && (
-          <section className="bx-sec">
+          <section className="brx-sec">
             <p>{t("Add M.E as an MCP server in Claude Code, Cursor, VS Code or any MCP client. Tools: ask_me, converse_with_me, get_balance.")}</p>
-            <dl className="bx-facts">
+            <dl className="brx-facts">
               <dt>{t("Server URL")}</dt>
               <dd><code>{ORIGIN}/api/mcp</code></dd>
               {mcp && priceRows(mcp)}
@@ -313,16 +404,16 @@ console.log(reply.choices[0].message.content);`;
         )}
 
         {tab === "usage" && (
-          <section className="bx-sec">
+          <section className="brx-sec">
             {!info?.signedIn ? (
-              <div className="bx-empty">
+              <div className="brx-empty">
                 <p>{t("Sign in to see what your keys have used.")}</p>
-                <button type="button" className="bx-btn" onClick={signIn}>{t("Sign in")}</button>
+                <button type="button" className="brx-btn" onClick={signIn}>{t("Sign in")}</button>
               </div>
             ) : !info.usage?.length ? (
-              <p className="bx-fine">{t("No BridgeX use yet.")}</p>
+              <p className="brx-fine">{t("No BridgeX use yet.")}</p>
             ) : (
-              <ul className="bx-usage">
+              <ul className="brx-usage">
                 {info.usage.map((u) => (
                   <li key={u.id}>
                     <span>{new Date(u.at).toLocaleString()}</span>

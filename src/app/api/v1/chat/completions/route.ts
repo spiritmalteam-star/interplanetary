@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { answer, authenticate, channelOpen, cleanMessages } from "@/lib/server/me-api/core";
 import { ME_MODEL } from "@/lib/me-api/pricing";
+import { cleanTuning } from "@/lib/me-api/tuning";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/v1/chat/completions — M.E in the shape every AI SDK      */
 /*  already speaks (OpenAI-compatible). Point an SDK's base URL at     */
 /*  https://reflectme.space/api/v1, use a BridgeX key and the model    */
-/*  "me-1". `stream: true` is answered as server-sent events (the      */
+/*  "me-1". An optional `me` object tunes M.E for the program (tone,   */
+/*  length, format, language, instructions); M.E's essence stays.     */
+/*  `response_format: {type:"json_object"}` asks for JSON.            */
+/*  `stream: true` is answered as server-sent events (the              */
 /*  whole answer arrives as one chunk, then [DONE]).                    */
 /*  Billing: the Gemini list rate × the API multiplier (1.8 by         */
 /*  default), by real tokens; a failed answer costs nothing.           */
@@ -31,6 +35,8 @@ export async function POST(req: NextRequest) {
     max_completion_tokens?: unknown;
     temperature?: unknown;
     stream?: unknown;
+    me?: unknown;
+    response_format?: { type?: unknown } | null;
   } | null;
   const messages = cleanMessages(body?.messages);
   if (!messages.length) return err(400, "invalid_request", '"messages" must be a non-empty array of { role, content }.');
@@ -39,6 +45,7 @@ export async function POST(req: NextRequest) {
     maxTokens: Number.isFinite(maxTokens) ? maxTokens : undefined,
     temperature: typeof body?.temperature === "number" ? body.temperature : undefined,
     operation: "me_chat_completions",
+    tuning: { ...cleanTuning(body?.me), ...(body?.response_format?.type === "json_object" ? { format: "json" as const } : {}) },
   });
   if (!a.ok) return err(a.status, a.code, a.message);
 

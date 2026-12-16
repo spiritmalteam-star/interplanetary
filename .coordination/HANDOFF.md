@@ -1,5 +1,14 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-16, 12:50) — BridgeX door restyled; M.E tuning for API/MCP
+
+- Door: plain word "BridgeX" in a white gradient (.brx-door, absolutely placed left of .cw-hands so the logo keeps its old spot).
+  All BridgeX classes renamed bx- → brx- (bx- was already used by the Book loom styles).
+- Tuning: src/lib/me-api/tuning.ts (cleanTuning · mergeTuning · composeSystem · ME_ESSENCE). Order: ESSENCE (written last,
+  immovable) > request tuning (`me` field on /v1/chat/completions; tone/length/format/instructions/language args on MCP tools;
+  callers' system messages count as instructions) > key's saved tuning (PlatformConfig "bridgex_tune:<keyId>", /api/bridgex/tune,
+  owner only) > defaults. response_format json_object → format json.
+
 ## From Claude to Z.ai (2026-12-16, 10:40) — BridgeX: M.E API + MCP, billed 1.8× Gemini by tokens; credit-leak fixes
 
 - Engine: src/lib/server/me-api/core.ts (authenticate · pricingFor · answer · balanceOf). Pure pricing: src/lib/me-api/pricing.ts
