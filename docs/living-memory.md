@@ -54,6 +54,32 @@ The founder's direction: *Claude builds the alphabet of visual reality; the Mirr
 - **Examples** in `qa/living-memory/stories/architect.mjs` (Vael'tar and Mycelia) are built from letters only.
 - **Composer:** the plan with forms needs up to 3,600 tokens, so the limit is now 24 s (route `maxDuration` 45). The real time on the live model is not yet measured.
 
+## Route A — photographic memories (2026-12-16, evening; founder-only switch)
+
+The founder's direction after comparing with spatial-recording art: the look comes from **photographs reconstructed into depth**, not from geometry built in code.
+
+1. **The Mirror composes the experience:** the story plan as before. When the switch is open it also writes `photo: { scene, left, right }`, a photographic description of the ONE place. The server signs it with an HMAC bound to the visitor, valid for one hour.
+2. **The photographic appearance:** `POST /api/timelines/photo` paints the **master** establishing photograph (Gemini image model, 16:9, a fixed photographic style law). The left and right views are painted **from the master** (it is passed as the image input: "the same place, the same spot, turned 60°"), so architecture, proportions and light are inherited rather than invented apart. Only signed descriptions are painted; requests are rate-limited (30/hour), have a 50 s deadline that stops the upstream call, and draw no credits. The founder's rest law for the general brushes (`BRUSHES_REST`) is untouched.
+3. **Depth:** Depth Anything V2 **Small** (Apache-2.0; the larger variants are non-commercial and not used) runs in the visitor's browser through Transformers.js: WebGPU in fp16, else WebAssembly in q8. It starts loading while the master is being painted.
+4. **Ghostly matter** (`photo/lift.ts`): every sampled pixel becomes a flat Gaussian facing the original camera, at its estimated depth.
+   - Stepping aside stretches it, like a recording seen from where it was never taken.
+   - Breaks in depth **streak** and thin.
+   - A 45° **halftone** screen in the photograph's own pixels gives the dot grain.
+   - The sky and the far haze **dissolve** into the void.
+   - A faint drifting copy gives the temporal trail (the echo slider governs it).
+   - The visitor enters with the master and can walk a 12 m square around the spot where the photographs were taken. The turned views join while the visitor is inside.
+
+**Switch:** `LIVING_PHOTO = off | founder | members` (unset = off). If the master cannot be painted, the Mirror's built memory opens instead, with a note saying so.
+
+**Not yet verified:**
+- the real depth model, on any device (my workspace cannot download it);
+- Gemini image calls (no key here);
+- consistency between master and turned views;
+- cost and time per world;
+- phone performance.
+
+The local look was tuned with a stand-in corridor depth on one test photograph (not committed).
+
 ## How it works
 
 1. **Compose** (one model call, only when the visitor presses *Enter the Memory*): the Mirror returns `{ manifest, narration, note }`. The manifest is checked by `validateManifest`: unknown fields, unknown generators, non-finite or out-of-range numbers, duplicate ids, dangling references, repeats over 24, more than 360 expanded objects, markup, links or control characters are refused with reasons. On refusal the visitor is told *why* and a **named sample** opens — never a silent substitute. A composed scene is cached for the session, so reopening it calls nothing. No credits are drawn.

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Compass, Eye, Footprints, Info, Maximize, MessageCircle, Minimize, Pause, Play, RotateCcw, Rewind, Send, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { speakWithBrowserVoice, stopBrowserVoice } from "@/lib/browser-voice";
-import { CLASSIFICATION_LABEL, type LivingScene } from "@/lib/timelines/manifest";
+import { CLASSIFICATION_LABEL, type LivingScene, type PhotoShot } from "@/lib/timelines/manifest";
+import type { PhotoView } from "@/lib/timelines/photo/lift";
 import type { EngineHandle, EngineState } from "@/lib/timelines/engine";
 
 /* ------------------------------------------------------------------ */
@@ -28,8 +29,8 @@ export function LivingTimeline({
   onClose: () => void;
   /** a question asked from inside the memory, with what the visitor is looking at; resolves to M.E's answer */
   onAsk?: (question: string, about?: string) => Promise<string | null>;
-  /** test harnesses only: a fixed pixel ratio and the engine's handle */
-  debug?: { fixedDpr?: number; onEngine?: (h: EngineHandle) => void };
+  /** test harnesses only: a fixed pixel ratio, the engine's handle, and a stand-in depth for photographs */
+  debug?: { fixedDpr?: number; onEngine?: (h: EngineHandle) => void; depth?: (src: string, w: number, h: number) => Promise<{ data: Float32Array; width: number; height: number }> };
 }) {
   const t = useT();
   const m = scene.manifest;
@@ -70,7 +71,32 @@ export function LivingTimeline({
         return;
       }
       try {
+        /* a photographic memory: each photograph decoded, its depth read on this device, then lifted by the engine */
+        const viewOf = async (shot: PhotoShot): Promise<PhotoView> => {
+          const blob = await (await fetch(shot.src)).blob();
+          const bmp = await createImageBitmap(blob);
+          const scale = Math.min(1, 1024 / bmp.width);
+          const W = Math.round(bmp.width * scale), H = Math.round(bmp.height * scale);
+          const cv = document.createElement("canvas");
+          cv.width = W; cv.height = H;
+          const ctx = cv.getContext("2d")!;
+          ctx.drawImage(bmp, 0, 0, W, H);
+          bmp.close();
+          const rgba = ctx.getImageData(0, 0, W, H).data;
+          const d = debug?.depth ? await debug.depth(shot.src, W, H) : await (await import("@/lib/timelines/photo/depth")).estimateDepth(shot.src);
+          return { rgba, width: W, height: H, depth: d.data, depthWidth: d.width, depthHeight: d.height, yaw: shot.yaw, hfov: shot.hfov };
+        };
+        let photo: { views: PhotoView[] } | undefined;
+        if (scene.photo) {
+          setProgress({ label: "Reading the depth of the memory", f: 0.04 });
+          photo = { views: [] };
+          for (const shot of scene.photo.shots) {
+            photo.views.push(await viewOf(shot));
+            if (!alive) return;
+          }
+        }
         handle = await mod.startEngine(stageRef.current!, m, {
+          ...(photo ? { photo } : {}),
           mobile: coarse || window.innerWidth < 760,
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           onProgress: (label, f) => alive && setProgress({ label, f }),
@@ -85,6 +111,15 @@ export function LivingTimeline({
         engineRef.current = handle;
         debug?.onEngine?.(handle);
         setPhase("ready");
+        // views still being painted join the memory where they were taken, while the visitor is already inside
+        if (scene.photo?.later) {
+          const more = await scene.photo.later.catch(() => [] as PhotoShot[]);
+          for (const shot of more) {
+            if (!alive || !handle) break;
+            const v = await viewOf(shot).catch(() => null);
+            if (v && alive) await handle.addPhotoView(v);
+          }
+        }
       } catch (err) {
         if ((err as Error)?.name === "AbortError") return;
         console.error("[living-memory] the world could not be raised", err);
@@ -97,7 +132,7 @@ export function LivingTimeline({
       handle?.dispose();
       engineRef.current = null;
     };
-  }, [m, coarse, attempt, debug]);
+  }, [m, scene.photo, coarse, attempt, debug]);
 
   /* ---------- narration: only when the visitor turns it on ---------- */
   const spokenRef = useRef<Set<number>>(new Set());
