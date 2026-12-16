@@ -877,7 +877,8 @@ class CloudBackend implements ZAIClient {
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(CLOUD_TIMEOUT_MS),
+      /* a caller's own deadline (Living Memory's composer) stops the upstream call too, not only the wait for it */
+      signal: params.signal instanceof AbortSignal ? AbortSignal.any([AbortSignal.timeout(CLOUD_TIMEOUT_MS), params.signal]) : AbortSignal.timeout(CLOUD_TIMEOUT_MS),
     });
 
     if (!res.ok) {

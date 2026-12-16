@@ -62,6 +62,8 @@ export interface StoryPlan {
   note?: string;
   /** the Mirror as architect: its own structures, its own ground, its own sky and colours */
   forms?: Form[];
+  /** what the Mirror asked for that has no word here yet */
+  unsupported?: string[];
   ground?: { variant: TerrainVariant; relief: number; color?: string; water: (typeof WATERS)[number] };
   sky?: Sky;
   palette?: { background?: string; colors: string[] };
@@ -122,8 +124,13 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 
 export function cleanPlan(raw: unknown, fallbackIntent = ""): StoryPlan | null {
   if (!isObj(raw)) return null;
+  const unsupported: string[] = [];
   const forms = cleanForms(raw.forms);
   const formIds = new Set(forms.map((f) => f.id));
+  for (const f of Array.isArray(raw.forms) ? raw.forms.slice(0, 16) : []) {
+    const id = isObj(f) && typeof f.id === "string" ? f.id.toLowerCase().replace(/[^a-z0-9_-]/g, "-").replace(/^[^a-z]+/, "f").slice(0, 40) : "";
+    if (id && !formIds.has(id)) unsupported.push(`form "${id}"`);
+  }
   const landmarks: StoryPlan["landmarks"] = (Array.isArray(raw.landmarks) ? raw.landmarks : [])
     .filter(isObj)
     .slice(0, 8)
@@ -144,7 +151,11 @@ export function cleanPlan(raw: unknown, fallbackIntent = ""): StoryPlan | null {
           lift: numIn(l.lift, 0, 40, 0), material: "pearl",
         } }];
       }
-      return [{ type: oneOf(l.type, LANDMARKS, "temple"), label, question }];
+      // a place this engine has no word for is named as unsupported — never quietly turned into a temple
+      const t = typeof l.type === "string" ? l.type.toLowerCase().trim().replace(/[\s_]+/g, "-") : "";
+      if ((LANDMARKS as readonly string[]).includes(t)) return [{ type: t as LandmarkType, label, question }];
+      unsupported.push(clean(l.type ?? l.form ?? label, 40) || label);
+      return [];
     })
     .slice(0, 6);
   if (!landmarks.length) return null;
@@ -187,6 +198,7 @@ export function cleanPlan(raw: unknown, fallbackIntent = ""): StoryPlan | null {
     narration,
     ...(clean(raw.note, 300) ? { note: clean(raw.note, 300) } : {}),
     ...(forms.length ? { forms } : {}),
+    ...(unsupported.length ? { unsupported: [...new Set(unsupported)].slice(0, 6) } : {}),
     ...(g ? { ground: { variant: oneOf(g.variant, GROUNDS, "meadow"), relief: numIn(g.relief, 0, 10, 3), ...(hexOr(g.color) ? { color: hexOr(g.color) } : {}), water: oneOf(g.water, WATERS, "none") } } : {}),
     ...(sky ? { sky } : {}),
     ...(colors.length >= 3 || hexOr(pal?.background) ? { palette: { ...(hexOr(pal?.background) ? { background: hexOr(pal?.background) } : {}), colors: colors.length >= 3 ? colors : [] } } : {}),

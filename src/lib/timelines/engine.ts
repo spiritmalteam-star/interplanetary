@@ -450,6 +450,8 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
   const onLost = (e: Event) => { e.preventDefault(); lost = true; opts.onState?.(snapshot()); };
   canvas.addEventListener("webglcontextlost", onLost);
 
+  let prevT = -1, prevEmerge = -1, prevEcho = -1;
+  const prevPos = new THREE.Vector3(Infinity, 0, 0);
   const frame = (now: number) => {
     if (lost) return;
     if (frameCap && now - lastDraw < frameCap - 1) return;
@@ -521,6 +523,13 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
     camera.position.copy(pos);
     camera.rotation.set(pitch, yaw, 0, "YXZ");
     (CAM.value as THREE.Vector3).copy(pos);
+    /* the matter's programs read the clock, the emergence and the camera: when any of them moved, the meshes must be
+       regenerated — the renderer does not notice a uniform change on its own (a scene without walking figures stayed
+       frozen on its first, still-invisible frame). Nothing moved → nothing is regenerated (a paused, still view rests). */
+    if (t !== prevT || EMERGE.value !== prevEmerge || echoOpacity !== prevEcho || pos.distanceToSquared(prevPos) > 1e-6) {
+      for (const m of meshes) m.updateVersion();
+      prevT = t; prevEmerge = EMERGE.value; prevEcho = echoOpacity; prevPos.copy(pos);
+    }
 
     renderer.render(scene, camera);
 

@@ -15,7 +15,7 @@
 /*  noise (never re-randomised per frame).                             */
 /* ------------------------------------------------------------------ */
 
-import type { Body, Form, Kind, Manifest, Material, Part, Pattern, SceneObject, Sky, Track, Vec } from "./manifest.ts";
+import type { Body, Form, Kind, Manifest, Material, Opening, Part, Pattern, SceneObject, Sky, Track, Vec } from "./manifest.ts";
 import { fbm3, noise3, rng, type Rng } from "./rng.ts";
 import { terrainForm, terrainLoad, terrainLocalHeight, type TerrainVariant } from "./landscape.ts";
 
@@ -1493,6 +1493,7 @@ function tri(P: Painter, A: V3, B: V3, C: V3, tone: number, edgeK = 0.8, mat?: M
 type ShapeGen = (P: Painter, w: number, h: number, d: number, pt: Part, seed: number) => void;
 
 const shapeBlock: ShapeGen = (P, w, h, d, pt, seed) => {
+  if (pt.openings?.length) { extrudeFaces(P, [[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]], d, pt.openings, pt, seed); return; }
   P.box(-w / 2, 0, -d / 2, w / 2, h, d / 2, (a, b, lu, lv) => patternAt(pt.pattern, a * lu, b * lv, seed));
 };
 
@@ -1694,9 +1695,215 @@ const shapeStrand: ShapeGen = (P, w, h, d, pt, seed) => {
   }
 };
 
+
+/* ---- the richer letters (Living Reality V4): profiles turned, swept and extruded; true openings ---- */
+
+const inPoly = (x: number, y: number, poly: [number, number][]) => {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi || 1e-9) + xi) inside = !inside;
+  }
+  return inside;
+};
+
+/** is (x, y) inside an opening (a rectangle, its top a half circle when arched)? */
+const inOpening = (x: number, y: number, ops: Opening[]) => {
+  for (const o of ops) {
+    const r = o.w / 2;
+    if (x < o.x - r || x > o.x + r || y < o.y) continue;
+    const spring = o.arch ? o.y + o.h - r : o.y + o.h;
+    if (y <= spring) return true;
+    if (o.arch && Math.hypot(x - o.x, y - spring) <= r) return true;
+  }
+  return false;
+};
+
+/** how far (x, y) lies from the nearest opening's edge (for frames and bright reveals) */
+const openingDist = (x: number, y: number, ops: Opening[]) => {
+  let m = Infinity;
+  for (const o of ops) {
+    const r = o.w / 2, spring = o.arch ? o.y + o.h - r : o.y + o.h;
+    let dd: number;
+    if (o.arch && y > spring) dd = Math.abs(Math.hypot(x - o.x, y - spring) - r);
+    else {
+      const dx = Math.max(o.x - r - x, x - (o.x + r), 0), dy = Math.max(o.y - y, y - spring, 0);
+      const inside = dx === 0 && dy === 0;
+      dd = inside ? Math.min(x - (o.x - r), o.x + r - x, y - o.y, o.arch ? Infinity : spring - y) : Math.hypot(dx, dy);
+    }
+    m = Math.min(m, dd);
+  }
+  return m;
+};
+
+/** an outline (x, y) given depth d along z, with true openings: both faces, the outline's sides, and the reveals of every opening */
+function extrudeFaces(P: Painter, poly: [number, number][], d: number, ops: Opening[], pt: Part, seed: number) {
+  const sp = P.sp;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const nx = Math.max(2, Math.round((x1 - x0) / sp)), ny = Math.max(2, Math.round((y1 - y0) / sp));
+  const cw = (x1 - x0) / nx, ch = (y1 - y0) / ny;
+  const outlineDist = (x: number, y: number) => {
+    let m = Infinity;
+    for (let i = 0; i < poly.length; i++) {
+      const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length];
+      const ex = bx - ax, ey = by - ay, L2 = ex * ex + ey * ey || 1;
+      const t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / L2));
+      m = Math.min(m, Math.hypot(x - ax - ex * t, y - ay - ey * t));
+    }
+    return m;
+  };
+  // the two faces (with a raised frame around each opening: the moulding that makes a doorway read)
+  for (const side of [1, -1]) {
+    for (let i = 0; i < nx; i++) {
+      for (let j = 0; j < ny; j++) {
+        const x = x0 + (i + P.r()) * cw, y = y0 + (j + P.r()) * ch;
+        if (!inPoly(x, y, poly) || inOpening(x, y, ops)) continue;
+        const od = ops.length ? openingDist(x, y, ops) : Infinity;
+        const frame = od < 0.16;
+        const res = frame ? { tone: 1.12, edge: od < 0.04 ? 0.9 : 0.45 } : patternAt(pt.pattern, x, y, seed);
+        const edge = Math.max(res.edge, outlineDist(x, y) < 0.07 ? 0.75 : 0);
+        P.surfel(x, y, side * (d / 2 + (frame ? 0.035 : 0)), side, 0, 0, 0, 1, 0, cw * 0.62, ch * 0.62, res.tone, edge);
+      }
+    }
+  }
+  // the outline's own sides
+  for (let i = 0; i < poly.length; i++) {
+    const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length];
+    P.quad(ax, ay, -d / 2, bx - ax, by - ay, 0, 0, 0, d, () => ({ tone: 0.82 }), 1.1);
+  }
+  // the reveals: the opening's own depth, darker inside, bright where it meets the face
+  for (const o of ops) {
+    const r = o.w / 2, spring = o.arch ? o.y + o.h - r : o.y + o.h;
+    const reveal = (_a: number, b: number) => ({ tone: 0.55 + 0.15 * (1 - Math.abs(b - 0.5) * 2), edge: b < 0.06 || b > 0.94 ? 0.85 : 0 });
+    for (const sx of [-1, 1]) P.quad(o.x + sx * r, o.y, -d / 2, 0, spring - o.y, 0, 0, 0, d, reveal);
+    if (o.y > 0.05) P.quad(o.x - r, o.y, -d / 2, o.w, 0, 0, 0, 0, d, reveal);
+    if (o.arch) {
+      const na = Math.max(6, Math.round((Math.PI * r) / sp)), nz = Math.max(2, Math.round(d / sp));
+      for (let k = 0; k < na; k++) {
+        const ang = ((k + P.r()) / na) * Math.PI;
+        for (let q = 0; q < nz; q++) {
+          const z = -d / 2 + ((q + P.r()) / nz) * d;
+          P.surfel(o.x + Math.cos(ang) * r, spring + Math.sin(ang) * r, z, -Math.sin(ang), Math.cos(ang), 0, 0, 0, 1, ((Math.PI * r) / na) * 0.62, (d / nz) * 0.62, 0.6, q === 0 || q === nz - 1 ? 0.85 : 0);
+        }
+      }
+    } else P.quad(o.x - r, spring, -d / 2, o.w, 0, 0, 0, 0, d, reveal);
+  }
+}
+
+/** a profile turned about the vertical axis: [radius, height] pairs (balusters, lanterns, vases, domes, moulded columns) */
+const shapeLathe: ShapeGen = (P, w, h, d, pt, seed) => {
+  const prof = pt.profile && pt.profile.length >= 2 ? pt.profile : ([[w / 2, 0], [w / 2, h]] as [number, number][]);
+  const seg: number[] = [];
+  let L = 0;
+  for (let i = 1; i < prof.length; i++) { const l = Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]); seg.push(l); L += l; }
+  if (L < 1e-4) return;
+  const sp = P.sp;
+  const n = Math.max(4, Math.round(L / sp));
+  // the corners of the profile are where mouldings read: they carry a bright edge
+  const corner = prof.map((_, i) => {
+    if (i === 0 || i === prof.length - 1) return true;
+    const a = Math.atan2(prof[i][1] - prof[i - 1][1], prof[i][0] - prof[i - 1][0]), b = Math.atan2(prof[i + 1][1] - prof[i][1], prof[i + 1][0] - prof[i][0]);
+    return Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))) > 0.45;
+  });
+  const ex = w > 0 && d > 0 ? d / w : 1; // an oval lathe when depth differs from width
+  for (let k = 0; k < n; k++) {
+    let s = ((k + P.r()) / n) * L, i = 0;
+    while (i < seg.length - 1 && s > seg[i]) { s -= seg[i]; i++; }
+    const t = seg[i] ? Math.min(1, s / seg[i]) : 0;
+    const [r0, y0] = prof[i], [r1, y1] = prof[i + 1];
+    const r = r0 + (r1 - r0) * t, y = y0 + (y1 - y0) * t;
+    const dr = r1 - r0, dy = y1 - y0;
+    const nearCorner = (t < 0.08 && corner[i]) || (t > 0.92 && corner[i + 1]);
+    const circ = 2 * Math.PI * Math.max(r, 0.005);
+    const na = Math.max(6, Math.round(circ / sp));
+    for (let j = 0; j < na; j++) {
+      const ang = ((j + P.r()) / na) * Math.PI * 2;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const res = patternAt(pt.pattern, ang * r, y, seed);
+      P.surfel(ca * r, y, sa * r * ex, -sa, 0, ca, ca * dr, dy, sa * dr * ex, Math.max(0.01, (circ / na) * 0.62), (L / n) * 0.62, res.tone, Math.max(res.edge, nearCorner ? 0.7 : 0));
+    }
+  }
+};
+
+/** a cross-section carried along a smooth path (parallel-transport frames): branches, awnings, rails, aqueducts, arching vines */
+const shapeSweep: ShapeGen = (P, w, h, d, pt, seed) => {
+  const path = pt.path && pt.path.length >= 2 ? pt.path : ([[0, 0, 0], [0, h, 0]] as Vec[]);
+  const prof = pt.profile && pt.profile.length >= 3 ? pt.profile : (Array.from({ length: 8 }, (_, i) => [Math.cos((i / 8) * Math.PI * 2) * w / 2, Math.sin((i / 8) * Math.PI * 2) * Math.max(0.01, d) / 2]) as [number, number][]);
+  const sp = P.sp;
+  // Catmull–Rom through the path, densified by length
+  const pts: Vec[] = [];
+  const at = (i: number) => path[Math.max(0, Math.min(path.length - 1, i))];
+  for (let i = 0; i < path.length - 1; i++) {
+    const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+    const span = Math.hypot(p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]);
+    const m = Math.max(2, Math.round(span / sp));
+    for (let k = 0; k < m; k++) {
+      const t = k / m, t2 = t * t, t3 = t2 * t;
+      const c = (a: number, b: number, cc: number, dd: number) => 0.5 * (2 * b + (-a + cc) * t + (2 * a - 5 * b + 4 * cc - dd) * t2 + (-a + 3 * b - 3 * cc + dd) * t3);
+      pts.push([c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1]), c(p0[2], p1[2], p2[2], p3[2])]);
+    }
+  }
+  pts.push(path[path.length - 1]);
+  // tangents and parallel-transport frames
+  const T: V3[] = pts.map((_, i) => {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    const v: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const l = Math.hypot(...v) || 1;
+    return [v[0] / l, v[1] / l, v[2] / l];
+  });
+  let N: V3 = Math.abs(T[0][1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const norm = (v: V3): V3 => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  N = norm([N[0] - dot(N, T[0]) * T[0][0], N[1] - dot(N, T[0]) * T[0][1], N[2] - dot(N, T[0]) * T[0][2]]);
+  // the cross-section's perimeter
+  const per: number[] = [];
+  let Lp = 0;
+  for (let i = 0; i < prof.length; i++) { const a = prof[i], b = prof[(i + 1) % prof.length]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); per.push(l); Lp += l; }
+  const m = Math.max(6, Math.round(Lp / sp));
+  const total = pts.length;
+  for (let i = 0; i < total; i++) {
+    if (i > 0) { const t = T[i]; N = norm([N[0] - dot(N, t) * t[0], N[1] - dot(N, t) * t[1], N[2] - dot(N, t) * t[2]]); }
+    const t = T[i], B = cross3(t, N);
+    const k = 1 + (pt.taper - 1) * (i / Math.max(1, total - 1));
+    const stepLen = i < total - 1 ? Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1], pts[i + 1][2] - pts[i][2]) : sp;
+    for (let j = 0; j < m; j++) {
+      let s = ((j + P.r()) / m) * Lp, q = 0;
+      while (q < per.length - 1 && s > per[q]) { s -= per[q]; q++; }
+      const a = prof[q], b = prof[(q + 1) % prof.length];
+      const f = per[q] ? Math.min(1, s / per[q]) : 0;
+      const px = (a[0] + (b[0] - a[0]) * f) * k, py = (a[1] + (b[1] - a[1]) * f) * k;
+      const ex = b[0] - a[0], ey = b[1] - a[1];
+      const e: V3 = [ex * N[0] + ey * B[0], ex * N[1] + ey * B[1], ex * N[2] + ey * B[2]];
+      const c = pts[i];
+      const res = patternAt(pt.pattern, (j / m) * Lp, i * sp, seed);
+      P.surfel(c[0] + px * N[0] + py * B[0], c[1] + px * N[1] + py * B[1], c[2] + px * N[2] + py * B[2], t[0], t[1], t[2], e[0], e[1], e[2], Math.max(0.01, stepLen * 0.62), Math.max(0.01, (Lp / m) * k * 0.62), res.tone, Math.max(res.edge, f < 0.06 || f > 0.94 ? 0.5 : 0));
+    }
+  }
+};
+
+/** any outline given depth (a facade, a gable, a cut-out ornament), with true openings */
+const shapeExtrude: ShapeGen = (P, w, h, d, pt, seed) => {
+  const poly = pt.profile && pt.profile.length >= 3 ? pt.profile : ([[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]] as [number, number][]);
+  extrudeFaces(P, poly, d, pt.openings ?? [], pt, seed);
+};
+
+/** a part's own data scaled with its form (profiles, paths and openings are in metres) */
+function scaledPart(pt: Part, scale: Vec): Part {
+  if (scale[0] === 1 && scale[1] === 1 && scale[2] === 1) return pt;
+  const [sx, sy, sz] = scale;
+  return {
+    ...pt,
+    ...(pt.profile ? { profile: pt.profile.map(([a, b]) => (pt.shape === "lathe" ? [a * (sx + sz) / 2, b * sy] : [a * sx, b * sy]) as [number, number]) } : {}),
+    ...(pt.path ? { path: pt.path.map(([x, y, z]) => [x * sx, y * sy, z * sz] as Vec) } : {}),
+    ...(pt.openings ? { openings: pt.openings.map((o) => ({ ...o, x: o.x * sx, y: o.y * sy, w: o.w * sx, h: o.h * sy })) } : {}),
+  };
+}
+
 const SHAPE_GENS: Record<Part["shape"], ShapeGen> = {
   block: shapeBlock, column: shapeColumn, sphere: shapeSphere, crystal: shapeCrystal, ring: shapeRing, arch: shapeArch,
   shell: shapeShell, spiral: shapeSpiral, plane: shapePlane, shard: shapeShard, cloud: shapeCloud, strand: shapeStrand,
+  lathe: shapeLathe, sweep: shapeSweep, extrude: shapeExtrude,
 };
 
 /** the surface a letter offers the budget (metres², scaled) */
@@ -1715,6 +1922,27 @@ function shapeArea(p: Part, scale: Vec): number {
     case "shard": return w * d + (w + d) * h;
     case "cloud": return Math.min(4000, (Math.PI / 6) * w * h * d) * 0.05;
     case "strand": return Math.PI * w * Math.hypot(h, d) * 0.5 + 0.5;
+    case "lathe": {
+      const pr = p.profile ?? [[w / 2, 0], [w / 2, h]];
+      let A = 0;
+      for (let i = 1; i < pr.length; i++) A += Math.PI * (pr[i][0] + pr[i - 1][0]) * Math.hypot(pr[i][0] - pr[i - 1][0], pr[i][1] - pr[i - 1][1]);
+      return A * scale[0] * scale[1];
+    }
+    case "sweep": {
+      const pa = p.path ?? [[0, 0, 0], [0, h, 0]];
+      let L = 0;
+      for (let i = 1; i < pa.length; i++) L += Math.hypot(pa[i][0] - pa[i - 1][0], pa[i][1] - pa[i - 1][1], pa[i][2] - pa[i - 1][2]);
+      const pr = p.profile;
+      let per = Math.PI * w;
+      if (pr) { per = 0; for (let i = 0; i < pr.length; i++) per += Math.hypot(pr[(i + 1) % pr.length][0] - pr[i][0], pr[(i + 1) % pr.length][1] - pr[i][1]); }
+      return L * per * scale[0] * (1 + p.taper) / 2;
+    }
+    case "extrude": {
+      const pr = p.profile ?? [[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]];
+      let A = 0, per = 0;
+      for (let i = 0; i < pr.length; i++) { const a = pr[i], b = pr[(i + 1) % pr.length]; A += a[0] * b[1] - b[0] * a[1]; per += Math.hypot(b[0] - a[0], b[1] - a[1]); }
+      return (Math.abs(A) + per * d) * scale[0] * scale[1];
+    }
   }
 }
 
@@ -1741,8 +1969,8 @@ function drawForm(P: Painter, form: Form, scale: Vec, mats: Record<Material, Mat
     const [w, h, d] = size;
     const mat = tinted(mats[pt.material], pt.color, pt.glow);
     // small letters are drawn finer, so a thin spire or a fine ring never dissolves
-    const fine = pt.shape === "cloud" || pt.shape === "plane" ? P.sp : Math.min(P.sp, Math.max(0.025, Math.min(w, h, d) * 0.45));
-    SHAPE_GENS[pt.shape](P.inFrame(frame, mat, fine), w, h, d, pt, (seed + j * 977) >>> 0);
+    const fine = pt.shape === "cloud" || pt.shape === "plane" || pt.shape === "extrude" || pt.openings?.length ? P.sp : Math.min(P.sp, Math.max(0.025, Math.min(w, h, d) * 0.45));
+    SHAPE_GENS[pt.shape](P.inFrame(frame, mat, fine), w, h, d, scaledPart(pt, scale), (seed + j * 977) >>> 0);
   }
 }
 
@@ -1764,8 +1992,27 @@ function formSolids(pt: Part, scale: Vec, inst: Frame, instYaw: number, walkable
   }
   const upright = Math.abs(pt.rot[1]) < 25 && Math.abs(pt.rot[2]) < 25;
   if (!upright || pt.shape === "plane" || pt.shape === "cloud" || pt.shape === "strand" || pt.shape === "ring" || pt.shape === "arch" || pt.shape === "shell" || pt.shape === "spiral") return;
-  if (pt.shape === "block") colliders.push({ kind: "box", cx: frame.px, cz: frame.pz, hw: w / 2, hd: d / 2, yaw, y0: frame.py, y1: frame.py + h });
-  else colliders.push({ kind: "circle", x: frame.px, z: frame.pz, r: Math.max(0.15, Math.min(w, d) * 0.45), y0: frame.py, y1: frame.py + h });
+  if (pt.shape === "block" || pt.shape === "extrude") {
+    // a wall with doorways: solid between the doors, open through them (no invisible wall across an open door)
+    let lo = -w / 2, hi = w / 2, top = h;
+    if (pt.shape === "extrude" && pt.profile) {
+      const sp = scaledPart(pt, scale).profile!;
+      lo = Math.min(...sp.map((q) => q[0])); hi = Math.max(...sp.map((q) => q[0])); top = Math.max(...sp.map((q) => q[1]));
+    }
+    const doors = (scaledPart(pt, scale).openings ?? []).filter((o) => o.y < 0.35 && o.h >= 1.8).map((o) => [o.x - o.w / 2, o.x + o.w / 2] as const).sort((a, b) => a[0] - b[0]);
+    const cs = Math.cos(yaw), sn = Math.sin(yaw);
+    let x = lo;
+    for (const [a, b] of [...doors, [hi, hi] as const]) {
+      if (a - x > 0.05) {
+        const mid = (x + a) / 2;
+        colliders.push({ kind: "box", cx: frame.px + mid * cs, cz: frame.pz - mid * sn, hw: (a - x) / 2, hd: Math.max(0.1, d / 2), yaw, y0: frame.py, y1: frame.py + top });
+      }
+      x = Math.max(x, b);
+    }
+  } else if (pt.shape === "lathe") {
+    const r = Math.max(0.1, ...(scaledPart(pt, scale).profile ?? [[w / 2, 0]]).map((q) => q[0]));
+    colliders.push({ kind: "circle", x: frame.px, z: frame.pz, r, y0: frame.py, y1: frame.py + h });
+  } else if (pt.shape !== "sweep") colliders.push({ kind: "circle", x: frame.px, z: frame.pz, r: Math.max(0.15, Math.min(w, d) * 0.45), y0: frame.py, y1: frame.py + h });
 }
 
 const part = (shape: Part["shape"], over: Partial<Part> = {}): Part => ({ shape, at: [0, 0, 0], size: [1, 1, 1], rot: [0, 0, 0], material: "pearl", pattern: "plain", glow: 0, sides: 0, taper: 1, ...over });

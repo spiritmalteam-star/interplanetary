@@ -1,0 +1,410 @@
+{
+  "version": "v4-proposal-1",
+  "title": "Woven Forest",
+  "intent": "Invent a living architecture forest woven from sweeping trees and suspended aqueducts.",
+  "classification": "imagined",
+  "origin": "qa-fixture",
+  "seed": 28710,
+  "durationSec": 60,
+  "spawn": [
+    0,
+    1.65,
+    0
+  ],
+  "materials": [
+    {
+      "id": "living-wood",
+      "color": "#747F68",
+      "roughness": 0.7,
+      "opacity": 0.93,
+      "emission": 0,
+      "pattern": "organic"
+    },
+    {
+      "id": "veil",
+      "color": "#A5D5BB",
+      "roughness": 0.7,
+      "opacity": 0.72,
+      "emission": 0,
+      "pattern": "veins"
+    },
+    {
+      "id": "waterlight",
+      "color": "#8FB4D3",
+      "roughness": 0.2,
+      "opacity": 0.66,
+      "emission": 0.12,
+      "pattern": "plain"
+    },
+    {
+      "id": "soil",
+      "color": "#464B39",
+      "roughness": 0.7,
+      "opacity": 0.93,
+      "emission": 0,
+      "pattern": "organic"
+    }
+  ],
+  "regions": [
+    {
+      "id": "entry",
+      "min": [
+        -32,
+        -5,
+        -32
+      ],
+      "max": [
+        32,
+        48,
+        32
+      ],
+      "neighbors": []
+    }
+  ],
+  "definitions": [
+    {
+      "id": "ground",
+      "op": "box",
+      "size": [
+        40,
+        0.4,
+        40
+      ]
+    },
+    {
+      "id": "curved-trunk",
+      "op": "sweep",
+      "path": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.6,
+          3,
+          0.2
+        ],
+        [
+          -0.8,
+          6,
+          0.4
+        ],
+        [
+          0,
+          9,
+          1
+        ]
+      ],
+      "profile": [
+        [
+          0.9,
+          0
+        ],
+        [
+          0.45,
+          0.78
+        ],
+        [
+          -0.45,
+          0.78
+        ],
+        [
+          -0.9,
+          0
+        ],
+        [
+          -0.45,
+          -0.78
+        ],
+        [
+          0.45,
+          -0.78
+        ]
+      ],
+      "samplesPerSpan": 5
+    },
+    {
+      "id": "branch",
+      "op": "sweep",
+      "path": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          0.5
+        ],
+        [
+          4,
+          2,
+          1
+        ]
+      ],
+      "profile": [
+        [
+          0.4,
+          0
+        ],
+        [
+          0,
+          0.32
+        ],
+        [
+          -0.4,
+          0
+        ],
+        [
+          0,
+          -0.32
+        ]
+      ],
+      "samplesPerSpan": 5
+    },
+    {
+      "id": "woven-tree",
+      "op": "group",
+      "parts": [
+        {
+          "definition": "curved-trunk",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "definition": "branch",
+          "position": [
+            0,
+            5,
+            0
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "definition": "branch",
+          "position": [
+            0,
+            6,
+            0
+          ],
+          "rotationDeg": [
+            0,
+            150,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "definition": "branch",
+          "position": [
+            0,
+            7,
+            0
+          ],
+          "rotationDeg": [
+            0,
+            -75,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "channel",
+      "op": "sweep",
+      "path": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0.3,
+          1
+        ],
+        [
+          6,
+          0,
+          3
+        ]
+      ],
+      "profile": [
+        [
+          0.4,
+          0
+        ],
+        [
+          0.65,
+          0.08
+        ],
+        [
+          0.65,
+          0.2
+        ],
+        [
+          0.4,
+          0.14
+        ],
+        [
+          -0.4,
+          0.14
+        ],
+        [
+          -0.65,
+          0.2
+        ],
+        [
+          -0.65,
+          0.08
+        ],
+        [
+          -0.4,
+          0
+        ]
+      ],
+      "samplesPerSpan": 5
+    }
+  ],
+  "entities": [
+    {
+      "id": "forest-ground",
+      "definition": "ground",
+      "material": "soil",
+      "region": "entry",
+      "position": [
+        0,
+        -0.2,
+        0
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "walkable",
+      "label": "Forest Ground"
+    },
+    {
+      "id": "tree-a",
+      "definition": "woven-tree",
+      "material": "living-wood",
+      "region": "entry",
+      "position": [
+        -5,
+        0,
+        -5
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "structure",
+      "label": "Tree A"
+    },
+    {
+      "id": "tree-b",
+      "definition": "woven-tree",
+      "material": "veil",
+      "region": "entry",
+      "position": [
+        6,
+        0,
+        3
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ],
+      "role": "structure",
+      "label": "Tree B"
+    },
+    {
+      "id": "channel-a",
+      "definition": "channel",
+      "material": "waterlight",
+      "region": "entry",
+      "position": [
+        -4,
+        5,
+        -4
+      ],
+      "rotationDeg": [
+        0,
+        -30,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "detail",
+      "label": "Channel A"
+    }
+  ],
+  "tracks": [
+    {
+      "entity": "channel-a",
+      "kind": "pulse",
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "amplitude": 0.05,
+      "frequency": 0.15,
+      "phase": 0.7
+    }
+  ]
+}

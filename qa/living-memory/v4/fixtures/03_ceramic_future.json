@@ -1,0 +1,316 @@
+{
+  "version": "v4-proposal-1",
+  "title": "The Ceramic Terraces",
+  "intent": "Compose a possible future settlement of folded ceramic forms and gently arched pedestrian bridges.",
+  "classification": "speculative",
+  "origin": "qa-fixture",
+  "seed": 31027,
+  "durationSec": 60,
+  "spawn": [
+    0,
+    1.65,
+    0
+  ],
+  "materials": [
+    {
+      "id": "ceramic",
+      "color": "#C8C9D6",
+      "roughness": 0.38,
+      "opacity": 0.93,
+      "emission": 0,
+      "pattern": "facets"
+    },
+    {
+      "id": "gold",
+      "color": "#A99068",
+      "roughness": 0.4,
+      "opacity": 0.93,
+      "emission": 0,
+      "pattern": "plain"
+    },
+    {
+      "id": "glass",
+      "color": "#B5CAD4",
+      "roughness": 0.15,
+      "opacity": 0.62,
+      "emission": 0,
+      "pattern": "veins"
+    },
+    {
+      "id": "ground",
+      "color": "#575C69",
+      "roughness": 0.7,
+      "opacity": 0.93,
+      "emission": 0,
+      "pattern": "masonry"
+    }
+  ],
+  "regions": [
+    {
+      "id": "entry",
+      "min": [
+        -32,
+        -5,
+        -32
+      ],
+      "max": [
+        32,
+        48,
+        32
+      ],
+      "neighbors": []
+    }
+  ],
+  "definitions": [
+    {
+      "id": "platform",
+      "op": "box",
+      "size": [
+        18,
+        0.5,
+        24
+      ]
+    },
+    {
+      "id": "petal-vault",
+      "op": "lathe",
+      "profile": [
+        [
+          2,
+          0
+        ],
+        [
+          2.6,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2.1,
+          5
+        ],
+        [
+          0.4,
+          7
+        ]
+      ],
+      "radialSegments": 72
+    },
+    {
+      "id": "column",
+      "op": "lathe",
+      "profile": [
+        [
+          0.5,
+          0
+        ],
+        [
+          0.3,
+          0.3
+        ],
+        [
+          0.2,
+          3
+        ],
+        [
+          0.45,
+          3.2
+        ]
+      ],
+      "radialSegments": 28
+    },
+    {
+      "id": "arched-bridge",
+      "op": "sweep",
+      "path": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0.5,
+          0
+        ],
+        [
+          4,
+          0.8,
+          0
+        ],
+        [
+          6,
+          0.5,
+          0
+        ],
+        [
+          8,
+          0,
+          0
+        ]
+      ],
+      "profile": [
+        [
+          -1,
+          -0.15
+        ],
+        [
+          1,
+          -0.15
+        ],
+        [
+          1,
+          0.15
+        ],
+        [
+          -1,
+          0.15
+        ]
+      ],
+      "samplesPerSpan": 5
+    }
+  ],
+  "entities": [
+    {
+      "id": "plaza",
+      "definition": "platform",
+      "material": "ground",
+      "region": "entry",
+      "position": [
+        0,
+        -0.25,
+        0
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "walkable",
+      "label": "Plaza"
+    },
+    {
+      "id": "vault-a",
+      "definition": "petal-vault",
+      "material": "ceramic",
+      "region": "entry",
+      "position": [
+        -5,
+        0,
+        -4
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "structure",
+      "label": "Vault A"
+    },
+    {
+      "id": "vault-b",
+      "definition": "petal-vault",
+      "material": "glass",
+      "region": "entry",
+      "position": [
+        5,
+        0,
+        4
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ],
+      "role": "structure",
+      "label": "Vault B"
+    },
+    {
+      "id": "column-a",
+      "definition": "column",
+      "material": "gold",
+      "region": "entry",
+      "position": [
+        -4,
+        0,
+        4
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "structure",
+      "label": "Column A"
+    },
+    {
+      "id": "column-b",
+      "definition": "column",
+      "material": "gold",
+      "region": "entry",
+      "position": [
+        4,
+        0,
+        4
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "structure",
+      "label": "Column B"
+    },
+    {
+      "id": "bridge-a",
+      "definition": "arched-bridge",
+      "material": "ceramic",
+      "region": "entry",
+      "position": [
+        -4,
+        3.2,
+        4
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "structure",
+      "label": "Bridge A"
+    }
+  ],
+  "tracks": []
+}

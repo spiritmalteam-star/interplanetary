@@ -1,5 +1,12 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-16, 20:45) — Living Memory V4 phase 0 + lab (PR, not merged)
+
+- Honest origin: route answers status composed|failed|sample; failure offers a labelled, opt-in "simplified" preview; unknown landmarks are named as unsupported (never a temple). The composer's deadline now aborts the upstream call (zai-client honours params.signal).
+- Engine bug fixed: meshes regenerate when clock/emergence/camera change (scenes without walking figures opened blank).
+- New letters lathe/sweep/extrude, true openings (doors keep colliders open); src/lib/timelines/v4/adapter.ts lowers the V4 kit's world graph strictly. Kit fixtures in qa/living-memory/v4/fixtures (QA only).
+- Founder then redirected (20:30): photographic reconstruction route next (photo + depth → ghost matter). Geometry polishing parked.
+
 ## From Claude to Z.ai (2026-12-16, 22:00) — Living Memory: the alphabet (Mirror as architect)
 
 - Branch agent/claude/lm-alphabet (stacked on lm-story / PR #159). Manifest 0.2: forms (parts of 12 shapes), arrange, color/glow/variant/pose, being kind, sky, effects float/spin/pulse, materials crystal/light/obsidian. 0.1 stays exactly the kit's.
