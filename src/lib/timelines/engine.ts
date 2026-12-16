@@ -243,10 +243,12 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
     compiled.layers.length = 0;
     compiled.colliders.length = 0;
     compiled.walkable.length = 0;
-    compiled.walkable.push({ cx: sx, cz: sz, hw: 6, hd: 6, yaw: 0, top: () => sy - 1.65 });
+    compiled.walkable.push({ cx: sx, cz: sz, hw: 5, hd: 5, yaw: 0, top: () => sy - 1.65 });
     for (const k of Object.keys(compiled.anchors)) delete compiled.anchors[k];
   }
-  const photoBudget = Math.round(budget * 0.88 / 3);
+  // photographic matter is the whole world here: a larger budget than built scenes (it is shared by up to nine views)
+  const photoTotal = opts.mobile ? 520_000 : 1_300_000;
+  const stations = new Set<string>(["0,0"]);
   let prevT = -1, prevEmerge = -1, prevEcho = -1;
   const disposedRef = { current: false };
 
@@ -375,7 +377,19 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
 
   /* the photographs, lifted (their matter emerges from the visitor outward, like the built world's) */
   const addPhoto = async (view: PhotoView, i: number) => {
-    const { splats, count } = await pack((sink) => liftView(view, { budget: photoBudget, eye: manifest.spawn, seed: 7 + i * 131 }, sink.push));
+    const [ax, az] = view.at ?? [0, 0];
+    const eye: Vec = [manifest.spawn[0] + ax, manifest.spawn[1], manifest.spawn[2] + az];
+    // a new standing point: its own ground, and a path to it from the arrival (the matter is light: nothing blocks)
+    const key = `${ax},${az}`;
+    if (!stations.has(key)) {
+      stations.add(key);
+      const top = () => manifest.spawn[1] - 1.65;
+      compiled.walkable.push({ cx: eye[0], cz: eye[2], hw: 5, hd: 5, yaw: 0, top });
+      const L = Math.hypot(ax, az);
+      compiled.walkable.push({ cx: manifest.spawn[0] + ax / 2, cz: manifest.spawn[2] + az / 2, hw: 2.2, hd: L / 2 + 1, yaw: Math.atan2(ax, az), top });
+    }
+    const share = view.weight ?? 0.1;
+    const { splats, count } = await pack((sink) => liftView(view, { budget: Math.round(photoTotal * share), eye, seed: 7 + i * 131 }, sink.push));
     if (disposedRef.current) { splats.dispose(); return; }
     packs.push(splats);
     const mesh = new SplatMesh({ packedSplats: splats });

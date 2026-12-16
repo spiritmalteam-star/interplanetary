@@ -31,6 +31,10 @@ export interface PhotoView {
   /** where the camera looked (radians, 0 = −z, positive turns left) and its horizontal field of view */
   yaw: number;
   hfov: number;
+  /** where it was taken, relative to the arrival ([x, z] metres) */
+  at?: [number, number];
+  /** its share of the device's budget */
+  weight?: number;
 }
 
 export interface LiftOptions {
@@ -85,7 +89,7 @@ function depthRange(d: ArrayLike<number>): [number, number] {
 export function liftView(v: PhotoView, opts: LiftOptions, push: Push): number {
   const eye = opts.eye ?? [0, 1.65, 0];
   const near = opts.near ?? 1.4, far = opts.far ?? 48;
-  const halftone = opts.halftone ?? 0.45, streak = opts.streak ?? 0.8;
+  const halftone = opts.halftone ?? 0.22, streak = opts.streak ?? 0.45;
   const r = rng(opts.seed ?? 7);
   const W = v.width, H = v.height;
   const aspect = W / H;
@@ -135,12 +139,12 @@ export function liftView(v: PhotoView, opts: LiftOptions, push: Push): number {
       const al = Math.hypot(ax, ay, az) || 1; ax /= al; ay /= al; az /= al;
       const bx = nY * az - nZ * ay, by = nZ * ax - nX * az, bz = nX * ay - nY * ax;
       // footprint of one sample at this depth, a little overlap so surfaces close
-      const foot = z * pixAng * 0.62;
+      const foot = z * pixAng * 0.58;
       let su = foot, sv = foot;
       // across a break the matter streaks: stretched along the break's direction, thinner, fainter
       let alpha = 0.9;
-      if (g > 0.06 && streak > 0) {
-        const s = Math.min(14, 1 + g * 22 * streak);
+      if (g > 0.12 && streak > 0) {
+        const s = Math.min(6, 1 + g * 10 * streak);
         if (Math.abs(gx) >= Math.abs(gy)) su *= s; else sv *= s;
         alpha *= 0.4 + 0.6 / Math.sqrt(s);
       }

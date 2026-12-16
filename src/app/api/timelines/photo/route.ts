@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/server/access";
 import { rateLimitShared } from "@/lib/server/rate-limit";
 import { photoAllowed } from "@/lib/server/timelines-flag";
-import { cleanPhotoSpec, establishPrompt, paintPhoto, turnPrompt, verifySpec } from "@/lib/server/memory-photo";
+import { TURNS, aheadPrompt, cleanPhotoSpec, establishPrompt, paintPhoto, turnPrompt, verifySpec, type Turn } from "@/lib/server/memory-photo";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/timelines/photo — paints one photograph of a memory the  */
@@ -21,25 +21,27 @@ export async function POST(req: NextRequest) {
   if (!(await photoAllowed(req))) return NextResponse.json({ error: "Photographic memories are not open here." }, { status: 404 });
   const user = await getSessionUser(req).catch(() => null);
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
-  const b = (await req.json().catch(() => null)) as { spec?: unknown; exp?: unknown; sig?: unknown; side?: unknown; from?: unknown } | null;
+  const b = (await req.json().catch(() => null)) as { spec?: unknown; exp?: unknown; sig?: unknown; turn?: unknown; move?: unknown; from?: unknown } | null;
   const spec = cleanPhotoSpec(b?.spec);
   if (!spec || !(await verifySpec(spec, user.id, Number(b?.exp), String(b?.sig ?? "")))) return NextResponse.json({ error: "Only what the Mirror composed can be painted." }, { status: 403 });
-  const side = b?.side === "left" || b?.side === "right" ? b.side : null;
-  // a turned view is painted FROM the master photograph (a JPEG data URL the visitor already holds)
+  // a turned view (60/120 left or right, or behind) or the next standing point ahead, always painted FROM a photograph of this memory
+  const turn = (TURNS as readonly number[]).includes(Number(b?.turn)) ? (Number(b?.turn) as Turn) : null;
+  const ahead = b?.move === "ahead";
+  const side = turn !== null ? `turn ${turn}` : ahead ? "ahead" : null;
   let from: { mime: string; b64: string } | undefined;
   if (side) {
     const m = typeof b?.from === "string" ? /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(b.from) : null;
     if (!m || m[2].length > 2_800_000) return NextResponse.json({ error: "The master photograph is missing." }, { status: 400 });
     from = { mime: m[1], b64: m[2] };
   }
-  const limit = await rateLimitShared(`timelines:photo:${user.id}`, { limit: 30, windowMs: 60 * 60 * 1000 });
+  const limit = await rateLimitShared(`timelines:photo:${user.id}`, { limit: 60, windowMs: 60 * 60 * 1000 });
   if (!limit.ok) return NextResponse.json({ error: "The Mirror rests from painting for a little while." }, { status: 429 });
 
   const started = Date.now();
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), DEADLINE_MS);
   try {
-    const out = await paintPhoto(side ? turnPrompt(spec, side) : establishPrompt(spec), ctl.signal, from);
+    const out = await paintPhoto(turn !== null ? turnPrompt(spec, turn) : ahead ? aheadPrompt(spec) : establishPrompt(spec), ctl.signal, from);
     console.info(`[timelines/photo] ${side ?? "establish"} painted by ${out.model} in ${Date.now() - started}ms, usage ${JSON.stringify(out.usage ?? {})}`);
     return NextResponse.json({ image: out.url }, { headers: { "cache-control": "no-store" } });
   } catch (err) {

@@ -24,23 +24,23 @@ const timelinesOpen = () =>
     .then((d: { enabled?: boolean }) => !!d.enabled)
     .catch(() => false));
 
-type SignedSpec = { spec: { scene: string; left: string; right: string }; exp: number; sig: string };
+type SignedSpec = { spec: { scene: string; left: string; right: string; behind: string; ahead: string }; exp: number; sig: string };
 
 /* photographic memories painted in this visit (several megabytes each: kept in memory, never in storage) */
 const photoCache = new Map<string, LivingScene>();
 
-async function paintOne(signed: SignedSpec, side?: "left" | "right", from?: string): Promise<string> {
+async function paintOne(signed: SignedSpec, how?: { turn?: number; move?: "ahead"; from: string }): Promise<string> {
   const r = await fetch("/api/timelines/photo", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...signed, ...(side ? { side, from } : {}) }),
+    body: JSON.stringify({ ...signed, ...(how ?? {}) }),
   });
   const d = (await r.json().catch(() => ({}))) as { image?: string; error?: string };
   if (!r.ok || !d.image) throw new Error(d.error ?? "no photograph");
   return d.image;
 }
 
-/** a smaller JPEG of the master photograph, to paint the turned views from */
+/** a smaller JPEG of a photograph, to paint the next views from */
 async function asJpeg(src: string): Promise<string> {
   const bmp = await createImageBitmap(await (await fetch(src)).blob());
   const scale = Math.min(1, 1024 / bmp.width);
@@ -51,19 +51,47 @@ async function asJpeg(src: string): Promise<string> {
   return cv.toDataURL("image/jpeg", 0.86);
 }
 
-/** the master photograph now; the views turned left and right from it later (they join while the visitor is inside) */
+/**
+ * each view as soon as it is painted (a view that fails is simply left out) — replayable, so re-entering the same memory
+ * later brings every view again without painting anything twice
+ */
+function asReady(jobs: Promise<PhotoShot | null>[]): AsyncIterable<PhotoShot> {
+  const got: PhotoShot[] = [];
+  let left = jobs.length;
+  const wake = new Set<() => void>();
+  const ping = () => { for (const w of [...wake]) w(); wake.clear(); };
+  for (const j of jobs) j.then((v) => { if (v) got.push(v); }, () => {}).finally(() => { left--; ping(); });
+  return {
+    async *[Symbol.asyncIterator]() {
+      let i = 0;
+      for (;;) {
+        while (i < got.length) yield got[i++];
+        if (left <= 0) return;
+        await new Promise<void>((r) => wake.add(r));
+      }
+    },
+  };
+}
+
+/**
+ * the master photograph now (the visitor enters with it); then the whole circle around the arrival — 60° and 120° to each
+ * side and behind, all turned from the master — and a second standing point 14 m ahead with its own views to the sides
+ */
 async function paintMemory(scene: LivingScene, signed: SignedSpec, status: (s: string) => void): Promise<LivingScene | null> {
   const [{ warmDepth }, { PHOTO_TURN, PHOTO_HFOV }] = await Promise.all([import("@/lib/timelines/photo/depth"), import("@/lib/timelines/photo/lift")]);
-  try { warmDepth(); } catch { /* it will be tried again when the depth is read */ }
+  try { warmDepth(); } catch { /* tried again when the depth is read */ }
   status("Painting the memory…");
   let master: string;
   try { master = await paintOne(signed); } catch { return null; }
-  const later: Promise<PhotoShot[]> = asJpeg(master).then((jpeg) =>
-    Promise.all((["left", "right"] as const).map((side) =>
-      paintOne(signed, side, jpeg).then((src) => ({ src, yaw: side === "left" ? PHOTO_TURN : -PHOTO_TURN, hfov: PHOTO_HFOV }) as PhotoShot).catch(() => null),
-    )).then((xs) => xs.filter((x): x is PhotoShot => !!x)),
-  );
-  return { ...scene, photo: { shots: [{ src: master, yaw: 0, hfov: PHOTO_HFOV }], later } };
+  const deg = PHOTO_TURN / 60; // radians per degree, as the lens's turn is defined
+  const masterJpeg = asJpeg(master);
+  const shot = (src: string, turn: number, weight: number, at?: [number, number]): PhotoShot => ({ src, yaw: turn * deg, hfov: PHOTO_HFOV, weight, ...(at ? { at } : {}) });
+  const turned = (turn: number, weight: number) => masterJpeg.then((from) => paintOne(signed, { turn, from })).then((src) => shot(src, turn, weight));
+  const AHEAD: [number, number] = [0, -14];
+  const aheadShot = masterJpeg.then((from) => paintOne(signed, { move: "ahead", from })).then((src) => shot(src, 0, 0.14, AHEAD));
+  const aheadTurned = (turn: number) => aheadShot.then((a) => asJpeg(a.src)).then((from) => paintOne(signed, { turn, from })).then((src) => shot(src, turn, 0.08, AHEAD));
+  const jobs: Promise<PhotoShot | null>[] = [turned(60, 0.1), turned(-60, 0.1), aheadShot, turned(120, 0.08), turned(-120, 0.08), turned(180, 0.08), aheadTurned(60), aheadTurned(-60)];
+  return { ...scene, photo: { shots: [{ src: master, yaw: 0, hfov: PHOTO_HFOV, weight: 0.22 }], later: asReady(jobs) } };
 }
 
 /* ------------------------------------------------------------------ */

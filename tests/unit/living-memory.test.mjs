@@ -391,3 +391,19 @@ test("photographic memories: off unless switched on; only what the Mirror compos
   assert.match(compose, /derivedSpec\(plan, context\)/, "if the Mirror omits the description, it is woven from its channeling");
   assert.match(read("src/lib/timelines/photo/depth.ts"), /depth-anything-v2-small/, "the Apache-2.0 small model only");
 });
+
+
+test("wider memories: a full circle of views and a second standing point ahead, each painted from a photograph of the same memory", () => {
+  const lib = read("src/lib/server/memory-photo.ts");
+  assert.match(lib, /TURNS = \[60, -60, 120, -120, 180\]/);
+  assert.match(lib, /walking about 14 metres straight ahead/);
+  const route = read("src/app/api/timelines/photo/route.ts");
+  assert.match(route, /TURNS as readonly number\[\]\)\.includes/, "only the known turns are accepted");
+  assert.match(route, /if \(side\) \{/, "a turned or ahead view always needs the photograph it is painted from");
+  const door = read("src/components/mirror/timelines/MemoryDoor.tsx");
+  assert.match(door, /turned\(180, 0\.08\)/);
+  assert.match(door, /aheadTurned\(60\), aheadTurned\(-60\)/);
+  assert.match(door, /\[Symbol\.asyncIterator\]/, "re-entering replays every view without painting again");
+  const eng = read("src/lib/timelines/engine.ts");
+  assert.match(eng, /stations\.add\(key\)/, "a new standing point gets its own ground and a path to it");
+});

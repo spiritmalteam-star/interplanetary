@@ -75,7 +75,7 @@ export function LivingTimeline({
         const viewOf = async (shot: PhotoShot): Promise<PhotoView> => {
           const blob = await (await fetch(shot.src)).blob();
           const bmp = await createImageBitmap(blob);
-          const scale = Math.min(1, 1024 / bmp.width);
+          const scale = Math.min(1, 1600 / bmp.width);
           const W = Math.round(bmp.width * scale), H = Math.round(bmp.height * scale);
           const cv = document.createElement("canvas");
           cv.width = W; cv.height = H;
@@ -84,7 +84,7 @@ export function LivingTimeline({
           bmp.close();
           const rgba = ctx.getImageData(0, 0, W, H).data;
           const d = debug?.depth ? await debug.depth(shot.src, W, H) : await (await import("@/lib/timelines/photo/depth")).estimateDepth(shot.src);
-          return { rgba, width: W, height: H, depth: d.data, depthWidth: d.width, depthHeight: d.height, yaw: shot.yaw, hfov: shot.hfov };
+          return { rgba, width: W, height: H, depth: d.data, depthWidth: d.width, depthHeight: d.height, yaw: shot.yaw, hfov: shot.hfov, ...(shot.at ? { at: shot.at } : {}), ...(shot.weight ? { weight: shot.weight } : {}) };
         };
         let photo: { views: PhotoView[] } | undefined;
         if (scene.photo) {
@@ -113,12 +113,13 @@ export function LivingTimeline({
         setPhase("ready");
         // views still being painted join the memory where they were taken, while the visitor is already inside
         if (scene.photo?.later) {
-          const more = await scene.photo.later.catch(() => [] as PhotoShot[]);
-          for (const shot of more) {
-            if (!alive || !handle) break;
-            const v = await viewOf(shot).catch(() => null);
-            if (v && alive) await handle.addPhotoView(v);
-          }
+          try {
+            for await (const shot of scene.photo.later) {
+              if (!alive || !handle) break;
+              const v = await viewOf(shot).catch(() => null);
+              if (v && alive) await handle.addPhotoView(v);
+            }
+          } catch { /* a view that could not be painted is simply not there */ }
         }
       } catch (err) {
         if ((err as Error)?.name === "AbortError") return;
