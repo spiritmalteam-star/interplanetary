@@ -10964,3 +10964,20 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 /* THE BOOK'S NEXT PAGE, smaller (founder, 2026-12-16): the Book turns its own pages now; this stays as a quiet manual nudge */
 .mm-proceed { min-height: 32px; padding: 0 14px; gap: 6px; font-size: 13px; letter-spacing: .02em; box-shadow: 0 6px 16px -10px var(--mm-a, #f3cf8a); }
 .mm-proceed svg { width: 14px; height: 14px; }
+
+/* ------------------------------------------------------------------ */
+/*  COOL PHONES (audit 2026-12-16): the endless animations that repaint */
+/*  every frame (glows, shadows, shimmers, filters) rest in the light   */
+/*  look and whenever the page is not seen. Moving pieces that only     */
+/*  slide or fade (cheap, on the graphics chip) keep moving.            */
+/* ------------------------------------------------------------------ */
+:is([data-lite="1"], [data-perf="eco"], [data-hidden-tab]) :is(
+  .am-shimmer, .am-eq[data-playing="true"] i, .ap-eq i, .communion-star, .cx-switch-face[data-pending="true"],
+  .animate-dot-pulse, .animate-pill-breathe, .dream-btn, .dream-btn::before, .star-btn::before, .fuel-flow-spark,
+  .kf-btn[aria-busy="true"], .pa-bio__cell, .ph-cell--big, .ph-logo, .pm-channeling, .prime-deck-current, .rc-logo[data-away], .ink-shimmer
+) {
+  animation-play-state: paused;
+}
+:is([data-lite="1"], [data-perf="eco"]) :is(.communion-star, .dream-btn::before, .star-btn::before, .fuel-flow-spark, .ph-cell--big, .ph-logo, .prime-deck-current) {
+  animation: none;
+}

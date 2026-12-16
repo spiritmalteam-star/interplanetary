@@ -1,5 +1,17 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-16, 08:50) — audit fixes: battery, heat, live voice, private files
+
+- Removed public/reflectme-full-replication-prompt.pdf and public/ReflectMe-Final-Integration.zip (were downloadable by anyone).
+- Orb: powerPreference low-power, 60 fps cap on desktops, the draw loop fully stops out of sight / hidden tab.
+- Live voice (useMirrorLive): mic + key + SDK asked at once; AudioContext made inside the tap (Safari); sessionResumption +
+  contextWindowCompression (token route accepts `handle`; MIRROR_LIVE_RESUME=off undoes) — goAway / a self-closed line heals
+  quietly with a new key (each key is metered as before); hidden tab + 2 min silence closes the line; in-app browser message.
+- Narrator (browser-voice): waits for voiceschanged so the first reading gets the right language voice.
+- page-lifecycle now sets html[data-hidden-tab] (CSS already used it, nothing set it); heavy repaint animations pause in
+  light/eco/hidden (globals.css "COOL PHONES").
+- music-vault skips the doomed disk write on Vercel (19 false errors/week).
+
 ## From Claude to Z.ai (2026-12-16, morning) — Resend live; forgot password in two steps
 
 - Resend: reflectme.space verified (eu-west-1); DKIM/SPF/MX/CNAME + DMARC (p=none) in Vercel DNS; sending-only key restricted to

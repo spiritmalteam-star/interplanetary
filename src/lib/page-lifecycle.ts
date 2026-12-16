@@ -223,6 +223,9 @@ export function bootPageLifecycle(): void {
   document.addEventListener(
     "visibilitychange",
     () => {
+      /* the stylesheet's [data-hidden-tab] rules (paused animations) finally have their mark (audit 2026-12-16) */
+      if (isPageHidden()) document.documentElement.dataset.hiddenTab = "1";
+      else delete document.documentElement.dataset.hiddenTab;
       if (isPageHidden()) {
         hiddenAt = Date.now();
         for (const cb of hiddenCbs) safe(cb);

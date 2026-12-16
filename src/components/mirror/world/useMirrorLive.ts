@@ -23,6 +23,8 @@ export const HOLD_AFTER_MS = 8000;
 export const HOLD_WAKE_LEVEL = 0.09;
 /** ~64 ms frames kept while held: about half a second */
 const HOLD_KEEP_FRAMES = 8;
+/** a hidden tab or locked phone with two minutes of silence closes the line */
+const HIDDEN_IDLE_MS = 120_000;
 
 /* mic float32 @ device rate → Int16 PCM @ 16 kHz, in ~64 ms frames */
 const WORKLET = `
@@ -120,6 +122,11 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
   const userVoiceAtRef = useRef(0);
   const wasSpeakingRef = useRef(false);
   const openingRef = useRef(false);
+  /* THE LINE THAT HEALS ITSELF (audit 2026-12-16): Google closes a live session every ~10 minutes; the handle it gives lets a
+     fresh line pick up the same conversation, quietly, with the microphone and the audio kept as they are */
+  const handleRef = useRef<string | null>(null);
+  const healingRef = useRef(false);
+  const healRef = useRef<() => void>(() => {});
   const turnRef = useRef({ user: "", mirror: "" });
 
   /* the sphere reads these every frame — no React state per frame */
@@ -189,6 +196,8 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
     if (!c.user.trim() && !c.mirror.trim()) return;
     const item = { user: c.user.trim(), mirror: c.mirror.trim(), at: Date.now() };
     turnRef.current = { user: "", mirror: "" };
+    handleRef.current = null;
+    healingRef.current = false;
     setTurns((p) => [...p, item].slice(-80));
     setCaption({ user: "", mirror: "" });
   }, []);
@@ -236,6 +245,8 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
     setStatus("off");
     setCaption({ user: "", mirror: "" });
   }, [commit, teardown]);
+  const closeRef = useRef(close);
+  useEffect(() => { closeRef.current = close; }, [close]);
 
   const queueAudio = useCallback((b64: string) => {
     const ctx = ctxRef.current;
@@ -265,6 +276,9 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
 
   const onMessage = useCallback(
     (m: LiveServerMessage) => {
+      const ru = m.sessionResumptionUpdate;
+      if (ru?.resumable && ru.newHandle) handleRef.current = ru.newHandle;
+      if (m.goAway) healRef.current();
       const sc = m.serverContent;
       if (!sc) return;
       if (sc.interrupted) {
@@ -298,6 +312,56 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
     [queueAudio, stopMirrorAudio, commit]
   );
 
+  /** A one-use key for a live line; with a handle, the key continues the earlier conversation. */
+  const mintKey = useCallback(async (handle: string | null): Promise<{ token: string; model: string }> => {
+    const res = await fetch("/api/mirror-live/token", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ recent: recentRef.current ? recentRef.current() : recentWords(), lang: langRef.current, scope: scopeRef.current ?? undefined, ...(handle ? { handle } : {}) }),
+    });
+    if (!res.ok) throw new Error(res.status === 501 ? "The live voice line is not yet placed." : "The live voice line could not be opened just now.");
+    return (await res.json()) as { token: string; model: string };
+  }, []);
+
+  /** Dials one live session with a minted key; a line that closes by itself while live heals before it says goodbye. */
+  const connectLine = useCallback(async ({ token, model }: { token: string; model: string }): Promise<Session> => {
+    const { GoogleGenAI, Modality } = await import("@google/genai");
+    const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: "v1alpha" } });
+    let me: Session | null = null;
+    return new Promise<Session>((resolve, reject) => {
+      let settled = false;
+      const timer = window.setTimeout(() => { if (!settled) { settled = true; reject(new Error("The live voice line did not answer.")); } }, 12000);
+      ai.live
+        .connect({
+          model,
+          config: { responseModalities: [Modality.AUDIO], inputAudioTranscription: {}, outputAudioTranscription: {} },
+          callbacks: {
+            onopen: () => {},
+            onmessage: (m: LiveServerMessage) => {
+              if (!settled) { settled = true; window.clearTimeout(timer); }
+              onMessage(m);
+            },
+            onerror: (e: unknown) => {
+              if (!settled) { settled = true; window.clearTimeout(timer); reject(new Error(e instanceof Error ? e.message : "The live voice line was refused.")); }
+            },
+            onclose: () => {
+              if (!me || sessionRef.current !== me || healingRef.current) return;
+              if (handleRef.current) { healRef.current(); return; }
+              teardown();
+              setStatus("off");
+              setError("The voice line closed. Open the Bridge again to continue.");
+            },
+          },
+        })
+        .then((s) => {
+          me = s;
+          if (!settled) { settled = true; window.clearTimeout(timer); }
+          resolve(s);
+        })
+        .catch((e) => { if (!settled) { settled = true; window.clearTimeout(timer); } reject(e); });
+    });
+  }, [onMessage, teardown]);
+
   /** Opens the line. Resolves true when live; false when it could not open (the caller falls back — never a fake answer). */
   const open = useCallback(async (): Promise<boolean> => {
     if (sessionRef.current || openingRef.current) return sessionRef.current !== null;
@@ -305,18 +369,24 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
     setStatus("connecting");
     setError(null);
     try {
-      if (!navigator.mediaDevices?.getUserMedia || typeof AudioWorkletNode === "undefined") throw new Error("This browser cannot open a live voice line.");
+      if (!navigator.mediaDevices?.getUserMedia || typeof AudioWorkletNode === "undefined") {
+        /* the little browsers inside Instagram, Facebook, TikTok… keep the microphone shut — say where it opens */
+        const inApp = /FBAN|FBAV|Instagram|Line\/|TikTok|Snapchat|musical_ly/i.test(navigator.userAgent);
+        throw new Error(inApp ? "This in-app browser keeps the microphone closed — open reflectme.space in Chrome or Safari to speak with the Mirror." : "This browser cannot open a live voice line.");
+      }
+      /* the sound is woken while the visitor's tap is still warm (Safari keeps a later one asleep), and the key, the SDK and the
+         microphone are all asked for at once — the line opens in one wait instead of three (audit 2026-12-16) */
+      const ctx = new AudioContext();
+      ctxRef.current = ctx;
+      const woke = ctx.resume().catch(() => {});
+      const keyAsk = mintKey(null);
+      keyAsk.catch(() => {});
+      const sdk = import("@google/genai");
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
       streamRef.current = stream;
-      const res = await fetch("/api/mirror-live/token", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ recent: recentRef.current ? recentRef.current() : recentWords(), lang: langRef.current, scope: scopeRef.current ?? undefined }) });
-      if (!res.ok) throw new Error(res.status === 501 ? "The live voice line is not yet placed." : "The live voice line could not be opened just now.");
-      const { token, model } = (await res.json()) as { token: string; model: string };
-
-      const ctx = new AudioContext();
-      ctxRef.current = ctx;
-      await ctx.resume().catch(() => {});
+      await woke;
       const outAn = ctx.createAnalyser();
       outAn.fftSize = 256;
       outAn.smoothingTimeConstant = 0.72;
@@ -337,39 +407,8 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
       src.connect(inAn);
       src.connect(node);
 
-      const { GoogleGenAI, Modality } = await import("@google/genai");
-      const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: "v1alpha" } });
-      const session = await new Promise<Session>((resolve, reject) => {
-        let settled = false;
-        const timer = window.setTimeout(() => { if (!settled) { settled = true; reject(new Error("The live voice line did not answer.")); } }, 12000);
-        ai.live
-          .connect({
-            model,
-            config: { responseModalities: [Modality.AUDIO], inputAudioTranscription: {}, outputAudioTranscription: {} },
-            callbacks: {
-              onopen: () => {},
-              onmessage: (m: LiveServerMessage) => {
-                if (!settled) { settled = true; window.clearTimeout(timer); }
-                onMessage(m);
-              },
-              onerror: (e: unknown) => {
-                if (!settled) { settled = true; window.clearTimeout(timer); reject(new Error(e instanceof Error ? e.message : "The live voice line was refused.")); }
-              },
-              onclose: () => {
-                if (sessionRef.current) {
-                  teardown();
-                  setStatus("off");
-                  setError("The voice line closed. Open the Bridge again to continue.");
-                }
-              },
-            },
-          })
-          .then((s) => {
-            if (!settled) { settled = true; window.clearTimeout(timer); }
-            resolve(s);
-          })
-          .catch((e) => { if (!settled) { settled = true; window.clearTimeout(timer); } reject(e); });
-      });
+      await sdk;
+      const session = await connectLine(await keyAsk);
       sessionRef.current = session;
 
       node.port.onmessage = (e: MessageEvent<ArrayBuffer>) => {
@@ -395,7 +434,54 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
     } finally {
       openingRef.current = false;
     }
-  }, [onMessage, teardown]);
+  }, [onMessage, teardown, mintKey, connectLine]);
+
+  /* the healing itself: a new key carrying the handle, a new line, the old one let go — the visitor hears no seam */
+  useEffect(() => {
+    healRef.current = () => {
+      if (healingRef.current || !sessionRef.current) return;
+      const handle = handleRef.current;
+      if (!handle) return;
+      healingRef.current = true;
+      const old = sessionRef.current;
+      void (async () => {
+        try {
+          const next = await connectLine(await mintKey(handle));
+          if (sessionRef.current !== old) { try { next.close(); } catch { /* gone */ } return; }
+          sessionRef.current = next;
+          try { old.close(); } catch { /* already closed */ }
+        } catch {
+          if (sessionRef.current === old) {
+            teardown();
+            setStatus("off");
+            setError("The voice line closed. Open the Bridge again to continue.");
+          }
+        } finally {
+          healingRef.current = false;
+        }
+      })();
+    };
+  }, [connectLine, mintKey, teardown]);
+
+  /* a line left open in a hidden tab or a locked phone, with two minutes of silence, is closed — no battery, no credits spent
+     on silence (a visitor still speaking with the screen off keeps the line) */
+  useEffect(() => {
+    if (status !== "live") return;
+    let timer: number | null = null;
+    const check = () => {
+      if (timer !== null) { window.clearTimeout(timer); timer = null; }
+      if (!document.hidden) return;
+      const idle = () => {
+        const quiet = Date.now() - Math.max(userVoiceAtRef.current, mirrorDoneAtRef.current) > HIDDEN_IDLE_MS;
+        if (document.hidden && quiet && sourcesRef.current.length === 0) { closeRef.current(); return; }
+        timer = window.setTimeout(idle, 30_000);
+      };
+      timer = window.setTimeout(idle, HIDDEN_IDLE_MS);
+    };
+    document.addEventListener("visibilitychange", check);
+    check();
+    return () => { document.removeEventListener("visibilitychange", check); if (timer !== null) window.clearTimeout(timer); };
+  }, [status]);
 
   /** Veil: the microphone's tracks are disabled; the line stays open (the Mirror can still answer typed words). */
   const setVeiled = useCallback((v: boolean) => {

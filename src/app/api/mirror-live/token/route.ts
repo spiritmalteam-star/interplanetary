@@ -70,8 +70,10 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   let lang = "en";
   let recent = "";
   let mini: MiniMirror | null = null;
+  let handle: string | null = null;
   try {
-    const body = (await req.json()) as { lang?: unknown; recent?: unknown; scope?: unknown };
+    const body = (await req.json()) as { lang?: unknown; recent?: unknown; scope?: unknown; handle?: unknown };
+    if (typeof body.handle === "string" && /^[\w\-.:/=+]{1,1024}$/.test(body.handle)) handle = body.handle;
     if (typeof body.recent === "string") recent = body.recent.slice(0, 2400);
     if (isMiniMirrorKey(body.scope)) mini = MINI_BY_KEY[body.scope];
     if (typeof body.lang === "string" && /^[a-z]{2}(-[A-Za-z]{2,4})?$/.test(body.lang)) lang = body.lang.slice(0, 2).toLowerCase();
@@ -106,6 +108,11 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
                 ? {}
                 : { languageCodes: [BCP47[lang] ?? "en-US"], customVocabulary: ["ReflectMe", "Pasqyra", "Pasqyrë", "HealX", "HyperX", "Aether", "Akashic", "ParticleX", "ArtX"] },
             outputAudioTranscription: {},
+            /* THE LINE THAT HEALS ITSELF (audit 2026-12-16): the session hands out a resumption handle, and a sliding window keeps a
+               long talk under the model's context limit — a dropped line continues the same conversation (MIRROR_LIVE_RESUME=off undoes it) */
+            ...(process.env.MIRROR_LIVE_RESUME === "off"
+              ? {}
+              : { sessionResumption: handle ? { handle } : {}, contextWindowCompression: { slidingWindow: {} } }),
           },
         },
         httpOptions: { apiVersion: "v1alpha" },
