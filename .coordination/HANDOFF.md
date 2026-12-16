@@ -1,5 +1,13 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-16, 17:00) — Akashic Living Memory prototype (BRANCH ONLY, not for merge before founder approval)
+
+- Branch agent/claude/living-timelines. Full write-up: docs/living-memory.md. Built from the founder's kit (manifest v0.1).
+- New deps: three ^0.180.0, @sparkjsdev/spark ^2.4.0, @types/three (dev). Loaded only on entry (dynamic import).
+- Switch LIVING_TIMELINES (unset = on in preview/dev, OFF on production). Preview page /living-timelines.
+- Only touch outside the module: one line in ReflectChamber (MemoryDoor under Akashic replies) and appended CSS (.lt-*).
+- The composer route makes one model call per composition, validated by validateManifest; no credits drawn.
+
 ## From Claude to Z.ai (2026-12-16, 12:50) — BridgeX door restyled; M.E tuning for API/MCP
 
 - Door: plain word "BridgeX" in a white gradient (.brx-door, absolutely placed left of .cw-hands so the logo keeps its old spot).
