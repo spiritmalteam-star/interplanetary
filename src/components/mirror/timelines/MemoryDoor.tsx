@@ -36,6 +36,7 @@ export function MemoryDoor({ lang }: { lang: string }) {
   const [allowed, setAllowed] = useState(false);
   const [composing, setComposing] = useState(false);
   const [scene, setScene] = useState<LivingScene | null>(null);
+  const [failure, setFailure] = useState<{ message: string; simplified: LivingScene | null } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -74,7 +75,8 @@ export function MemoryDoor({ lang }: { lang: string }) {
       }
     } catch { /* no storage */ }
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 25_000);
+    const timer = setTimeout(() => ctl.abort(), 40_000);
+    setFailure(null);
     try {
       const r = await fetch("/api/timelines/compose", {
         method: "POST",
@@ -82,21 +84,24 @@ export function MemoryDoor({ lang }: { lang: string }) {
         body: JSON.stringify({ context, lang: LANGUAGE_NAMES[lang as keyof typeof LANGUAGE_NAMES] ?? "English" }),
         signal: ctl.signal,
       });
-      const d = (await r.json()) as { scene?: LivingScene };
-      if (!d.scene) throw new Error("no scene");
+      const d = (await r.json()) as { status?: string; scene?: LivingScene; message?: string; simplified?: LivingScene | null };
+      if (d.status === "failed" || !d.scene) {
+        // honest: the Mirror did not compose this world. The visitor chooses — try again, or a clearly labelled simplified preview
+        setFailure({ message: d.message ?? "Unable to compose this scene.", simplified: d.simplified ?? null });
+        return;
+      }
       setScene(d.scene);
       if (d.scene.origin === "composed") try { sessionStorage.setItem(key, JSON.stringify(d.scene)); } catch { /* full */ }
     } catch {
-      /* the line failed: the scene is staged here, in the browser, from the conversation's own words — still this story */
+      // the line itself failed: the same honest choice, the preview raised here in the browser from the conversation's words
       const { planFromWords, directScene, seedOf } = await import("@/lib/timelines/director");
       const { validateManifest } = await import("@/lib/timelines/manifest");
       const { manifest, narration } = directScene(planFromWords(context, t("A living memory")), seedOf(context));
       const v = validateManifest(manifest);
-      if (v.ok) setScene({ origin: "composed", manifest: v.manifest, narration, note: t("The Mirror could not be reached, so this scene was raised from the conversation's own words.") });
-      else {
-        const { SAMPLE_SCENES } = await import("@/lib/timelines/samples");
-        setScene({ ...SAMPLE_SCENES.harbor, note: t("The Mirror could not compose just now. Here is a sample memory instead.") });
-      }
+      setFailure({
+        message: "The Mirror could not be reached.",
+        simplified: v.ok ? { origin: "simplified", manifest: v.manifest, narration, note: "A simplified preview, raised from the conversation's own words — not composed by the Mirror." } : null,
+      });
     } finally {
       clearTimeout(timer);
       setComposing(false);
@@ -117,6 +122,19 @@ export function MemoryDoor({ lang }: { lang: string }) {
         <Sparkles className="size-4" aria-hidden="true" />
         {composing ? t("Composing the memory…") : t("Enter the Memory")}
       </button>
+      {failure && !composing && (
+        <div className="mm-memory-failed" role="status" data-testid="mm-memory-failed">
+          <p>{t(failure.message)} {t("Unable to compose this scene. Try again.")}</p>
+          <div className="mm-memory-failed__row">
+            <button type="button" className="mm-memory-failed__btn" onClick={() => void enter()}>{t("Try again")}</button>
+            {failure.simplified && (
+              <button type="button" className="mm-memory-failed__btn mm-memory-failed__btn--ghost" onClick={() => { setScene(failure.simplified); setFailure(null); }} data-testid="mm-open-simplified">
+                {t("Open a simplified preview")}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       {scene && <LivingTimeline scene={scene} lang={lang} onClose={() => setScene(null)} onAsk={askInside} />}
     </>
   );

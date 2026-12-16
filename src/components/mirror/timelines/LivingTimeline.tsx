@@ -291,7 +291,7 @@ export function LivingTimeline({
               </button>
               <div className="lt-title__words">
                 <strong>{m.title}</strong>
-                <span className={`lt-chip lt-chip--${m.classification}`}>{t(CLASSIFICATION_LABEL[m.classification])}{scene.origin === "sample" ? ` · ${t("sample")}` : ""}</span>
+                <span className={`lt-chip lt-chip--${m.classification}`}>{t(CLASSIFICATION_LABEL[m.classification])}{scene.origin === "sample" ? ` · ${t("sample")}` : scene.origin === "simplified" ? ` · ${t("A simplified preview")}` : ""}</span>
               </div>
             </div>
             <div className="lt-top__tools">

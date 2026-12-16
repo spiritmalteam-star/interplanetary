@@ -137,11 +137,11 @@ test("the composer asks the light rung for a short story plan, within a time lim
   const r = read("src/app/api/timelines/compose/route.ts");
   assert.match(r, /tier: "lite"/, "the fast rung (the slow one ran past the 60 s limit on the live site)");
   assert.match(r, /PATIENCE_MS = \d\d_000/);
-  assert.match(r, /Promise\.race/);
+  assert.match(r, /new AbortController\(\)/);
   assert.match(r, /cleanPlan\(/);
   assert.match(r, /stageSafely\(plan/);
   assert.match(r, /validateManifest\(manifest\)/);
-  assert.match(r, /fromWords\(context/, "a late or broken answer still raises this story, not a stock sample");
+  assert.match(r, /simplified\(context\)/, "a late or broken answer offers a labelled simplified preview, never a disguised one");
   assert.doesNotMatch(r, /spendWalletCredits|meterRoute/, "no new charge in the prototype");
 });
 
@@ -215,7 +215,7 @@ const unitQuats = (rows) => rows.every((a) => a.every(Number.isFinite) && Math.a
 
 test("every letter of the alphabet draws finite, oriented surfels — upright, tilted and rolled", async () => {
   const { SHAPES, PATTERNS } = await import("../../src/lib/timelines/manifest.ts");
-  const parts = SHAPES.map((shape, i) => ({ shape, at: [i * 3 - 18, 1, 0], size: [2, 3, 1.5], rot: [i * 30, (i % 3) * 25 - 25, (i % 4) * 20], material: i % 2 ? "crystal" : "light", color: "#A8ECFF", pattern: PATTERNS[i % PATTERNS.length], glow: 0.5, sides: i % 3 ? 6 : 0, taper: 0.6 }));
+  const parts = SHAPES.filter((x) => !["lathe", "sweep", "extrude"].includes(x)).map((shape, i) => ({ shape, at: [i * 3 - 18, 1, 0], size: [2, 3, 1.5], rot: [i * 30, (i % 3) * 25 - 25, (i % 4) * 20], material: i % 2 ? "crystal" : "light", color: "#A8ECFF", pattern: PATTERNS[i % PATTERNS.length], glow: 0.5, sides: i % 3 ? 6 : 0, taper: 0.6 }));
   const m = { ...clone(HARBOR), version: "0.2", forms: [{ id: "all", parts }], objects: [...clone(HARBOR).objects, { id: "abc", kind: "form", form: "all", position: [0, 0, -6], size: [1, 1, 1], yawDeg: 33, material: "pearl", detail: 3 }] };
   const v = validateManifest(m);
   assert.ok(v.ok, v.ok ? "" : v.errors.join("; "));
@@ -234,7 +234,7 @@ test("the gate holds the alphabet to its letters: unknown shapes, fields, colour
   assert.equal(bad([{ id: "f", parts: [{ shape: "teapot", at: [0, 0, 0], size: [1, 1, 1] }] }]).ok, false);
   assert.equal(bad([{ id: "f", parts: [{ shape: "block", at: [0, 0, 0], size: [1, 1, 1], script: "alert(1)" }] }]).ok, false);
   assert.equal(bad([{ id: "f", parts: [{ shape: "block", at: [0, 0, 0], size: [1, 1, 1], color: "red" }] }]).ok, false);
-  assert.equal(bad([{ id: "f", parts: Array.from({ length: 17 }, () => ({ shape: "block", at: [0, 0, 0], size: [1, 1, 1] })) }]).ok, false);
+  assert.equal(bad([{ id: "f", parts: Array.from({ length: 25 }, () => ({ shape: "block", at: [0, 0, 0], size: [1, 1, 1] })) }]).ok, false);
   assert.equal(bad([{ id: "f", parts: [{ shape: "block", at: [0, 0, 0], size: [1, 1, 1] }] }], place("missing")).ok, false, "a placement must name a real form");
   const many = Array.from({ length: 16 }, () => ({ shape: "block", at: [0, 0, 0], size: [1, 1, 1] }));
   const objs = [...base.objects, ...Array.from({ length: 4 }, (_, i) => ({ id: `r${i}`, kind: "form", form: "f", position: [0, 0, 0], size: [1, 1, 1], yawDeg: 0, material: "pearl", detail: 3, arrange: { pattern: "grid", count: 48, spacing: 2 } }))];
@@ -272,4 +272,75 @@ test("the Mirror's own world stages whole: its forms, ground, sky and beings; is
 test("the engine carries the Mirror's motions (float, spin, pulse) and leaves the sky unhazed", () => {
   const e = read("src/lib/timelines/engine.ts");
   for (const k of ["floatK", "spinK", "pulseK", "hazeK"]) assert.match(e, new RegExp(k));
+});
+
+/* ---------------- Living Reality V4: honesty, richer letters, the safe adapter ---------------- */
+
+test("origin is honest: a failure is said, the simplified preview is labelled and opt-in, nothing unknown becomes a temple", async () => {
+  const r = read("src/app/api/timelines/compose/route.ts");
+  assert.match(r, /status: "failed"/);
+  assert.match(r, /origin: "simplified"/);
+  assert.doesNotMatch(r, /origin: "composed", manifest: v\.manifest/, "the words' fallback is never labelled as composed");
+  assert.match(r, /signal: ctl\.signal/, "the deadline stops the upstream call");
+  assert.match(read("src/lib/zai-client.ts"), /AbortSignal\.any\(\[AbortSignal\.timeout\(CLOUD_TIMEOUT_MS\), params\.signal\]\)/);
+  const d = read("src/components/mirror/timelines/MemoryDoor.tsx");
+  assert.match(d, /Open a simplified preview/);
+  assert.doesNotMatch(d, /SAMPLE_SCENES\.harbor, note: t\("The Mirror could not compose/, "no automatic stock scene");
+  const { cleanPlan } = await import("../../src/lib/timelines/director.ts");
+  const p = cleanPlan({ setting: "plains", landmarks: [{ type: "space-elevator", label: "The Elevator" }, { type: "fire", label: "F" }] });
+  assert.deepEqual(p.landmarks.map((l) => l.type), ["fire"]);
+  assert.deepEqual(p.unsupported, ["space-elevator"]);
+  assert.equal(cleanPlan({ landmarks: [{ type: "warp-gate", label: "G" }] }), null, "nothing buildable: an honest failure, not a temple");
+});
+
+test("the richer letters — lathe, sweep, extrude with true openings — draw finite surfels; doorways stay walkable", () => {
+  const parts = [
+    { shape: "lathe", at: [0, 0, 0], size: [1, 2, 1], profile: [[0.1, 0], [0.4, 0.2], [0.25, 1], [0.45, 1.6], [0.05, 2]], material: "stone", pattern: "flutes" },
+    { shape: "sweep", at: [3, 0, 0], size: [0.5, 4, 0.5], path: [[0, 0, 0], [0.6, 1.5, 0.2], [-0.4, 3, 0.6], [0.2, 4, 1]], profile: [[0.3, 0], [0, 0.3], [-0.3, 0], [0, -0.3]], taper: 0.4, material: "wood" },
+    { shape: "extrude", at: [-4, 0, 0], size: [4, 5, 0.4], profile: [[-2, 0], [2, 0], [2, 3.5], [0, 5], [-2, 3.5]], openings: [{ x: 0, y: 0, w: 1.2, h: 2.4, arch: true }], material: "stone", pattern: "courses" },
+    { shape: "block", at: [0, 0, 6], size: [8, 6, 0.5], openings: [{ x: 0, y: 0, w: 1.6, h: 2.6, arch: false }, { x: 2.5, y: 3, w: 1, h: 1.3, arch: true }], material: "stone" },
+  ];
+  const m = { ...clone(HARBOR), version: "0.2", forms: [{ id: "rich", parts }], objects: [...clone(HARBOR).objects, { id: "rich", kind: "form", form: "rich", position: [0, 0, -30], size: [1, 1, 1], yawDeg: 0, material: "pearl", detail: 4 }] };
+  const v = validateManifest(m);
+  assert.ok(v.ok, v.ok ? "" : v.errors.join("; "));
+  const c = compileManifest(v.manifest, { budget: 400_000 });
+  const out = [];
+  c.layers.find((l) => l.id === "rich").build({ push: (...a) => out.push(a) });
+  assert.ok(out.length > 3000 && unitQuats(out));
+  // the door of the wall (x 0, z -24) is open; the wall beside it is solid
+  assert.equal(blocked(c, 0, -24, 0), false, "walk through the doorway");
+  assert.equal(blocked(c, 2, -24, 0), true, "the wall beside it blocks");
+  // nothing silly is accepted: a lathe whose heights fall, a sweep with a repeated point, an outline with no area, openings on a sphere
+  const bad = (pt) => validateManifest({ ...m, forms: [{ id: "rich", parts: [pt] }] }).ok;
+  assert.equal(bad({ shape: "lathe", at: [0, 0, 0], size: [1, 1, 1], profile: [[0.2, 1], [0.3, 0]] }), false);
+  assert.equal(bad({ shape: "sweep", at: [0, 0, 0], size: [1, 1, 1], path: [[0, 0, 0], [0, 0, 0]] }), false);
+  assert.equal(bad({ shape: "extrude", at: [0, 0, 0], size: [1, 1, 1], profile: [[0, 0], [1, 0], [2, 0]] }), false);
+  assert.equal(bad({ shape: "sphere", at: [0, 0, 0], size: [1, 1, 1], openings: [{ x: 0, y: 0, w: 1, h: 1 }] }), false);
+});
+
+test("the V4 adapter lowers the kit's three QA worlds strictly, and refuses what it cannot build honestly", async () => {
+  const { adaptWorldV4 } = await import("../../src/lib/timelines/v4/adapter.ts");
+  const fx = (f) => JSON.parse(read(`qa/living-memory/v4/fixtures/${f}.json`));
+  for (const f of ["01_lantern_street", "02_woven_forest", "03_ceramic_future"]) {
+    const r = adaptWorldV4(fx(f));
+    assert.ok(r.ok, `${f}: ${r.ok ? "" : r.errors.join("; ")}`);
+    assert.equal(r.scene.origin, "sample", "a QA fixture is labelled, never presented as composed");
+    const c = compileManifest(r.scene.manifest, { budget: 400_000 });
+    assert.notEqual(groundAt(c, r.scene.manifest.spawn[0], r.scene.manifest.spawn[2], r.scene.manifest.spawn[1] - 1.65), null, `${f}: ground at arrival`);
+  }
+  const street = fx("01_lantern_street");
+  const open = adaptWorldV4(street).scene.manifest.forms.flatMap((f) => f.parts).filter((p) => p.openings?.length);
+  assert.ok(open.length >= 1 && open[0].openings.length === 3, "the box-minus-boxes facade became a wall with three true openings");
+  const mutate = (fn) => { const w = clone(street); fn(w); return adaptWorldV4(w); };
+  assert.equal(mutate((w) => { w.definitions.push({ id: "loop-a", op: "group", parts: [{ definition: "loop-b", position: [0, 0, 0], rotationDeg: [0, 0, 0], scale: [1, 1, 1] }] }, { id: "loop-b", op: "group", parts: [{ definition: "loop-a", position: [0, 0, 0], rotationDeg: [0, 0, 0], scale: [1, 1, 1] }] }); w.entities.push({ ...w.entities[0], id: "loopy", definition: "loop-a" }); }).ok, false, "cycles");
+  assert.equal(mutate((w) => { w.definitions[0].op = "teleport"; }).ok, false, "unknown operation");
+  assert.equal(mutate((w) => { w.entities[0].script = "alert(1)"; }).ok, false, "unknown field");
+  assert.equal(mutate((w) => { w.entities[0].definition = "nowhere"; }).ok, false, "dangling reference");
+  assert.equal(mutate((w) => { w.definitions.push({ id: "round-cut", op: "difference", left: { definition: "wall", position: [0, 0, 0], rotationDeg: [0, 0, 0], scale: [1, 1, 1] }, right: { definition: "lantern", position: [0, 0, 0], rotationDeg: [0, 0, 0], scale: [1, 1, 1] } }); w.entities.push({ ...w.entities[1], id: "cut2", definition: "round-cut" }); }).ok, false, "a cut that cannot be made honestly is refused, not approximated");
+});
+
+test("the engine regenerates its matter when the clock, emergence or camera move — a scene without walkers is not frozen blank", () => {
+  const e = read("src/lib/timelines/engine.ts");
+  assert.match(e, /for \(const m of meshes\) m\.updateVersion\(\)/);
+  assert.match(e, /t !== prevT/);
 });

@@ -11122,3 +11122,11 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .lt-preview h1 { margin: 0; font-family: var(--font-serif, Georgia, serif); font-size: clamp(26px, 5vw, 42px); }
 .lt-preview p { margin: 0; max-width: 32rem; opacity: .8; }
 .mm-proceed.mm-memory { gap: 8px; }
+
+/* Living Memory — an honest failure: the visitor chooses to try again or open a labelled simplified preview */
+.mm-memory-failed { margin: 0.5rem 0 0; padding: 0.7rem 0.85rem; border-radius: 0.8rem; border: 1px solid rgba(217, 186, 134, 0.35); background: rgba(8, 10, 15, 0.55); color: rgba(240, 232, 218, 0.92); font-size: 0.86rem; line-height: 1.45; }
+.mm-memory-failed p { margin: 0 0 0.55rem; }
+.mm-memory-failed__row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.mm-memory-failed__btn { min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1px solid rgba(217, 186, 134, 0.6); background: rgba(217, 186, 134, 0.14); color: inherit; font: inherit; cursor: pointer; }
+.mm-memory-failed__btn--ghost { border-color: rgba(200, 210, 225, 0.35); background: transparent; }
+.mm-memory-failed__btn:focus-visible { outline: 2px solid rgba(217, 186, 134, 0.9); outline-offset: 2px; }

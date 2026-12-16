@@ -1,0 +1,974 @@
+{
+  "version": "v4-proposal-1",
+  "title": "The Lantern Street",
+  "intent": "Walk a fictional narrow stone street with carved balconies, warm lamps and shadowed window openings at dusk.",
+  "classification": "imagined",
+  "origin": "qa-fixture",
+  "seed": 17291,
+  "durationSec": 60,
+  "spawn": [
+    0,
+    1.65,
+    0
+  ],
+  "materials": [
+    {
+      "id": "limestone",
+      "color": "#B2A48D",
+      "roughness": 0.7,
+      "opacity": 0.93,
+      "emission": 0,
+      "pattern": "masonry"
+    },
+    {
+      "id": "dark-wood",
+      "color": "#49382D",
+      "roughness": 0.7,
+      "opacity": 0.93,
+      "emission": 0,
+      "pattern": "wood"
+    },
+    {
+      "id": "bronze",
+      "color": "#AF8350",
+      "roughness": 0.45,
+      "opacity": 0.93,
+      "emission": 0,
+      "pattern": "plain"
+    },
+    {
+      "id": "red-cloth",
+      "color": "#8F2942",
+      "roughness": 0.7,
+      "opacity": 0.8,
+      "emission": 0,
+      "pattern": "fabric"
+    },
+    {
+      "id": "lamp",
+      "color": "#FFC78A",
+      "roughness": 0.4,
+      "opacity": 0.93,
+      "emission": 0.65,
+      "pattern": "plain"
+    },
+    {
+      "id": "paving",
+      "color": "#786F62",
+      "roughness": 0.7,
+      "opacity": 0.93,
+      "emission": 0,
+      "pattern": "masonry"
+    }
+  ],
+  "regions": [
+    {
+      "id": "entry",
+      "min": [
+        -32,
+        -5,
+        -32
+      ],
+      "max": [
+        32,
+        48,
+        32
+      ],
+      "neighbors": []
+    }
+  ],
+  "definitions": [
+    {
+      "id": "floor",
+      "op": "box",
+      "size": [
+        7,
+        0.3,
+        26
+      ]
+    },
+    {
+      "id": "wall",
+      "op": "box",
+      "size": [
+        6,
+        6,
+        0.5
+      ]
+    },
+    {
+      "id": "door-cut",
+      "op": "box",
+      "size": [
+        1.5,
+        2.5,
+        1
+      ]
+    },
+    {
+      "id": "window-cut",
+      "op": "box",
+      "size": [
+        1,
+        1.3,
+        1
+      ]
+    },
+    {
+      "id": "openings",
+      "op": "group",
+      "parts": [
+        {
+          "definition": "door-cut",
+          "position": [
+            0,
+            -1.75,
+            0
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "definition": "window-cut",
+          "position": [
+            -1.7,
+            1.5,
+            0
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "definition": "window-cut",
+          "position": [
+            1.7,
+            1.5,
+            0
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wall-with-openings",
+      "op": "difference",
+      "left": {
+        "definition": "wall",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "right": {
+        "definition": "openings",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "baluster",
+      "op": "lathe",
+      "profile": [
+        [
+          0.12,
+          0
+        ],
+        [
+          0.11,
+          0.1
+        ],
+        [
+          0.065,
+          0.28
+        ],
+        [
+          0.09,
+          0.5
+        ],
+        [
+          0.06,
+          0.75
+        ],
+        [
+          0.13,
+          0.85
+        ]
+      ],
+      "radialSegments": 48
+    },
+    {
+      "id": "balcony-deck",
+      "op": "box",
+      "size": [
+        2.8,
+        0.25,
+        1.25
+      ]
+    },
+    {
+      "id": "handrail",
+      "op": "box",
+      "size": [
+        2.8,
+        0.08,
+        0.08
+      ]
+    },
+    {
+      "id": "balcony",
+      "op": "group",
+      "parts": [
+        {
+          "definition": "balcony-deck",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "definition": "handrail",
+          "position": [
+            0,
+            0.98,
+            0.55
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "definition": "baluster",
+          "position": [
+            -1.2,
+            0.12,
+            0.55
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "definition": "baluster",
+          "position": [
+            -0.8,
+            0.12,
+            0.55
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "definition": "baluster",
+          "position": [
+            -0.4,
+            0.12,
+            0.55
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "definition": "baluster",
+          "position": [
+            0,
+            0.12,
+            0.55
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "definition": "baluster",
+          "position": [
+            0.4,
+            0.12,
+            0.55
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "definition": "baluster",
+          "position": [
+            0.8,
+            0.12,
+            0.55
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "definition": "baluster",
+          "position": [
+            1.2,
+            0.12,
+            0.55
+          ],
+          "rotationDeg": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lantern",
+      "op": "lathe",
+      "profile": [
+        [
+          0.15,
+          0
+        ],
+        [
+          0.3,
+          0.15
+        ],
+        [
+          0.32,
+          0.38
+        ],
+        [
+          0.15,
+          0.6
+        ]
+      ],
+      "radialSegments": 32
+    },
+    {
+      "id": "awning",
+      "op": "sweep",
+      "path": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -0.16,
+          0.7
+        ],
+        [
+          0,
+          -0.4,
+          1.3
+        ]
+      ],
+      "profile": [
+        [
+          -1.5,
+          -0.02
+        ],
+        [
+          1.5,
+          -0.02
+        ],
+        [
+          1.5,
+          0.02
+        ],
+        [
+          -1.5,
+          0.02
+        ]
+      ],
+      "samplesPerSpan": 5
+    }
+  ],
+  "entities": [
+    {
+      "id": "pavement",
+      "definition": "floor",
+      "material": "paving",
+      "region": "entry",
+      "position": [
+        0,
+        -0.15,
+        0
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "walkable",
+      "label": "Pavement"
+    },
+    {
+      "id": "facade-0-0",
+      "definition": "wall-with-openings",
+      "material": "limestone",
+      "region": "entry",
+      "position": [
+        -3.5,
+        3,
+        -9
+      ],
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "structure",
+      "label": "Facade 0 0"
+    },
+    {
+      "id": "balcony-0-0",
+      "definition": "balcony",
+      "material": "dark-wood",
+      "region": "entry",
+      "position": [
+        -2.85,
+        3.4,
+        -9
+      ],
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "detail",
+      "label": "Balcony 0 0"
+    },
+    {
+      "id": "facade-0-1",
+      "definition": "wall-with-openings",
+      "material": "limestone",
+      "region": "entry",
+      "position": [
+        3.5,
+        3,
+        -9
+      ],
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "structure",
+      "label": "Facade 0 1"
+    },
+    {
+      "id": "balcony-0-1",
+      "definition": "balcony",
+      "material": "dark-wood",
+      "region": "entry",
+      "position": [
+        2.85,
+        3.4,
+        -9
+      ],
+      "rotationDeg": [
+        0,
+        -90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "detail",
+      "label": "Balcony 0 1"
+    },
+    {
+      "id": "facade-1-0",
+      "definition": "wall-with-openings",
+      "material": "limestone",
+      "region": "entry",
+      "position": [
+        -3.5,
+        3,
+        -3
+      ],
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "structure",
+      "label": "Facade 1 0"
+    },
+    {
+      "id": "balcony-1-0",
+      "definition": "balcony",
+      "material": "dark-wood",
+      "region": "entry",
+      "position": [
+        -2.85,
+        3.4,
+        -3
+      ],
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "detail",
+      "label": "Balcony 1 0"
+    },
+    {
+      "id": "facade-1-1",
+      "definition": "wall-with-openings",
+      "material": "limestone",
+      "region": "entry",
+      "position": [
+        3.5,
+        3,
+        -3
+      ],
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "structure",
+      "label": "Facade 1 1"
+    },
+    {
+      "id": "balcony-1-1",
+      "definition": "balcony",
+      "material": "dark-wood",
+      "region": "entry",
+      "position": [
+        2.85,
+        3.4,
+        -3
+      ],
+      "rotationDeg": [
+        0,
+        -90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "detail",
+      "label": "Balcony 1 1"
+    },
+    {
+      "id": "facade-2-0",
+      "definition": "wall-with-openings",
+      "material": "limestone",
+      "region": "entry",
+      "position": [
+        -3.5,
+        3,
+        3
+      ],
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "structure",
+      "label": "Facade 2 0"
+    },
+    {
+      "id": "balcony-2-0",
+      "definition": "balcony",
+      "material": "dark-wood",
+      "region": "entry",
+      "position": [
+        -2.85,
+        3.4,
+        3
+      ],
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "detail",
+      "label": "Balcony 2 0"
+    },
+    {
+      "id": "facade-2-1",
+      "definition": "wall-with-openings",
+      "material": "limestone",
+      "region": "entry",
+      "position": [
+        3.5,
+        3,
+        3
+      ],
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "structure",
+      "label": "Facade 2 1"
+    },
+    {
+      "id": "balcony-2-1",
+      "definition": "balcony",
+      "material": "dark-wood",
+      "region": "entry",
+      "position": [
+        2.85,
+        3.4,
+        3
+      ],
+      "rotationDeg": [
+        0,
+        -90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "detail",
+      "label": "Balcony 2 1"
+    },
+    {
+      "id": "facade-3-0",
+      "definition": "wall-with-openings",
+      "material": "limestone",
+      "region": "entry",
+      "position": [
+        -3.5,
+        3,
+        9
+      ],
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "structure",
+      "label": "Facade 3 0"
+    },
+    {
+      "id": "balcony-3-0",
+      "definition": "balcony",
+      "material": "dark-wood",
+      "region": "entry",
+      "position": [
+        -2.85,
+        3.4,
+        9
+      ],
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "detail",
+      "label": "Balcony 3 0"
+    },
+    {
+      "id": "facade-3-1",
+      "definition": "wall-with-openings",
+      "material": "limestone",
+      "region": "entry",
+      "position": [
+        3.5,
+        3,
+        9
+      ],
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "structure",
+      "label": "Facade 3 1"
+    },
+    {
+      "id": "balcony-3-1",
+      "definition": "balcony",
+      "material": "dark-wood",
+      "region": "entry",
+      "position": [
+        2.85,
+        3.4,
+        9
+      ],
+      "rotationDeg": [
+        0,
+        -90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "detail",
+      "label": "Balcony 3 1"
+    },
+    {
+      "id": "lantern-a",
+      "definition": "lantern",
+      "material": "lamp",
+      "region": "entry",
+      "position": [
+        -2.2,
+        3,
+        -2
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "detail",
+      "label": "Lantern A"
+    },
+    {
+      "id": "lantern-b",
+      "definition": "lantern",
+      "material": "lamp",
+      "region": "entry",
+      "position": [
+        2.1,
+        3,
+        4
+      ],
+      "rotationDeg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "detail",
+      "label": "Lantern B"
+    },
+    {
+      "id": "canopy-a",
+      "definition": "awning",
+      "material": "red-cloth",
+      "region": "entry",
+      "position": [
+        -3.2,
+        2.8,
+        -3
+      ],
+      "rotationDeg": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "detail",
+      "label": "Canopy A"
+    }
+  ],
+  "tracks": [
+    {
+      "entity": "lantern-a",
+      "kind": "sway",
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "amplitude": 0.04,
+      "frequency": 0.21,
+      "phase": 0
+    }
+  ]
+}

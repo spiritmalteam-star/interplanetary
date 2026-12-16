@@ -19,7 +19,7 @@ export const KINDS = [
 ] as const;
 
 /* THE ALPHABET OF VISUAL REALITY — the letters the Mirror composes new structures from (data only, every value bounded) */
-export const SHAPES = ["block", "column", "sphere", "crystal", "ring", "arch", "shell", "spiral", "plane", "shard", "cloud", "strand"] as const;
+export const SHAPES = ["block", "column", "sphere", "crystal", "ring", "arch", "shell", "spiral", "plane", "shard", "cloud", "strand", "lathe", "sweep", "extrude"] as const;
 export type Shape = (typeof SHAPES)[number];
 export const PATTERNS = ["plain", "courses", "facets", "grid", "flutes", "veins", "scales", "bands", "glyphs", "dots"] as const;
 export type Pattern = (typeof PATTERNS)[number];
@@ -88,7 +88,14 @@ export interface Part {
   glow: number;
   sides: number; // 0 round, 3–12 faceted
   taper: number; // top size relative to the base (columns), 0 a point
+  /** lathe: [radius, height] pairs from the base up · sweep: the cross-section [x, y] (a closed loop) · extrude: the outline [x, y] (closed) */
+  profile?: [number, number][];
+  /** sweep: the path the cross-section travels, [x, y, z] in the part's frame */
+  path?: Vec[];
+  /** block or extrude: true openings cut through the depth — doors (from the ground) and windows, square or arched */
+  openings?: Opening[];
 }
+export interface Opening { x: number; y: number; w: number; h: number; arch: boolean }
 /** a structure the Mirror designed: named, built once from parts, placed as often as it likes */
 export interface Form { id: string; parts: Part[] }
 export interface SkyBody { kind: (typeof SKY_BODIES)[number]; azimuth: number; elevation: number; size: number; color?: string }
@@ -125,8 +132,13 @@ export interface LivingScene {
   narration: Narration[];
   /** when the visitor's request could not be built as asked: the honest note shown on entry */
   note?: string;
-  /** "composed" by the Mirror for this visitor, or a named "sample" from the library */
-  origin: "composed" | "sample";
+  /**
+   * where it came from, said honestly: "composed" by the Mirror for this visitor; a "simplified" preview raised from the
+   * conversation's words without the Mirror (only when the visitor chose it); or a named "sample" from the library
+   */
+  origin: "composed" | "simplified" | "sample";
+  /** what the Mirror asked for that this engine could not build, named (never silently swapped for something else) */
+  unsupported?: string[];
 }
 
 /** the largest scene the compiler accepts (after repeats are expanded) */
@@ -137,7 +149,7 @@ type Errs = string[];
 const TOP_KEYS = ["version", "seed", "title", "userIntent", "classification", "context", "sceneDuration", "style", "spawn", "objects", "walkPaths", "tracks", "hotspots", "forms", "sky"];
 const STYLE_KEYS = ["background", "palette", "translucency", "echoIntensity", "ambient"];
 const OBJ_KEYS = ["id", "kind", "position", "size", "yawDeg", "material", "detail", "repeat", "form", "arrange", "color", "glow", "variant", "pose"];
-const PART_KEYS = ["shape", "at", "size", "rot", "material", "color", "pattern", "glow", "sides", "taper"];
+const PART_KEYS = ["shape", "at", "size", "rot", "material", "color", "pattern", "glow", "sides", "taper", "profile", "path", "openings"];
 const ARR_KEYS = ["pattern", "count", "radius", "spacing", "rise", "turns"];
 const SKY_KEYS = ["stars", "nebula", "nebulaK", "aurora", "bodies"];
 const BODY_KEYS = ["kind", "azimuth", "elevation", "size", "color"];
@@ -174,6 +186,57 @@ const text = (v: unknown, min: number, max: number, where: string, e: Errs): str
 export type ValidateResult = { ok: true; manifest: Manifest; expanded: number } | { ok: false; errors: string[] };
 
 /** the strict gate (mirrors the kit's scene.schema.json, plus the checks a schema cannot express) */
+/** the data a lathe, sweep or extrude carries — each list bounded, each value finite, required where the shape needs it */
+function shapeData(pt: Record<string, unknown>, pw: string, e: Errs): Pick<Part, "profile" | "path" | "openings"> {
+  const out: Pick<Part, "profile" | "path" | "openings"> = {};
+  const shape = pt.shape as string;
+  const pairs = (v: unknown, lo: number, hi: number, min: number, max: number, where: string): [number, number][] | undefined => {
+    if (!Array.isArray(v) || v.length < min || v.length > max) { e.push(`${where}: ${min}–${max} points`); return undefined; }
+    return v.map((q, k) => {
+      if (!Array.isArray(q) || q.length !== 2) { e.push(`${where}[${k}]: must be [a, b]`); return [0, 0] as [number, number]; }
+      return [num(q[0], lo, hi, `${where}[${k}][0]`, e), num(q[1], lo, hi, `${where}[${k}][1]`, e)] as [number, number];
+    });
+  };
+  if (shape === "lathe") {
+    const p = pairs(pt.profile, 0, 32, 2, 24, `${pw}.profile`);
+    if (p) {
+      for (let k = 1; k < p.length; k++) if (p[k][1] < p[k - 1][1] - 1e-6) { e.push(`${pw}.profile: heights must rise from the base up`); break; }
+      out.profile = p;
+    }
+  } else if (shape === "sweep") {
+    if (pt.profile !== undefined) {
+      const p = pairs(pt.profile, -16, 16, 3, 24, `${pw}.profile`);
+      if (p) out.profile = p;
+    }
+    if (!Array.isArray(pt.path) || pt.path.length < 2 || pt.path.length > 16) e.push(`${pw}.path: 2–16 points`);
+    else {
+      out.path = pt.path.map((v, k) => vec(v, -60, 60, `${pw}.path[${k}]`, e));
+      for (let k = 1; k < out.path.length; k++) if (Math.hypot(out.path[k][0] - out.path[k - 1][0], out.path[k][1] - out.path[k - 1][1], out.path[k][2] - out.path[k - 1][2]) < 1e-3) { e.push(`${pw}.path: two points in the same place`); break; }
+    }
+  } else if (shape === "extrude") {
+    const p = pairs(pt.profile, -60, 60, 3, 24, `${pw}.profile`);
+    if (p) {
+      let area = 0;
+      for (let k = 0; k < p.length; k++) { const a = p[k], b = p[(k + 1) % p.length]; area += a[0] * b[1] - b[0] * a[1]; }
+      if (Math.abs(area) / 2 < 1e-3) e.push(`${pw}.profile: the outline encloses no area`);
+      out.profile = p;
+    }
+  } else if (pt.profile !== undefined || pt.path !== undefined) e.push(`${pw}: profile and path belong to lathe, sweep and extrude`);
+  if (pt.openings !== undefined) {
+    if (shape !== "block" && shape !== "extrude") e.push(`${pw}.openings: only blocks and extrusions have openings`);
+    else if (!Array.isArray(pt.openings) || pt.openings.length > 8) e.push(`${pw}.openings: up to 8`);
+    else {
+      out.openings = pt.openings.map((o, k) => {
+        const ow = `${pw}.openings[${k}]`;
+        if (!isObj(o)) { e.push(`${ow}: must be an object`); return { x: 0, y: 0, w: 1, h: 1, arch: false }; }
+        extra(o, ["x", "y", "w", "h", "arch"], ow, e);
+        return { x: num(o.x, -60, 60, `${ow}.x`, e), y: num(o.y, 0, 60, `${ow}.y`, e), w: num(o.w, 0.1, 40, `${ow}.w`, e), h: num(o.h, 0.1, 40, `${ow}.h`, e), arch: o.arch === true };
+      });
+    }
+  }
+  return out;
+}
+
 export function validateManifest(raw: unknown): ValidateResult {
   const e: Errs = [];
   if (!isObj(raw)) return { ok: false, errors: ["the manifest must be an object"] };
@@ -212,9 +275,9 @@ export function validateManifest(raw: unknown): ValidateResult {
       extra(f, ["id", "parts"], w, e);
       const id = typeof f.id === "string" && ID.test(f.id) ? f.id : (e.push(`${w}.id: lowercase letters, digits, - or _ (≤40)`), `f${i}`);
       if (formParts.has(id)) e.push(`${w}.id: "${id}" is used twice`);
-      if (!Array.isArray(f.parts) || f.parts.length < 1 || f.parts.length > 16) e.push(`${w}.parts: 1–16 parts`);
+      if (!Array.isArray(f.parts) || f.parts.length < 1 || f.parts.length > 24) e.push(`${w}.parts: 1–24 parts`);
       const parts: Part[] = [];
-      for (const [j, pt] of (Array.isArray(f.parts) ? f.parts.slice(0, 16) : []).entries()) {
+      for (const [j, pt] of (Array.isArray(f.parts) ? f.parts.slice(0, 24) : []).entries()) {
         const pw = `${w}.parts[${j}]`;
         if (!isObj(pt)) { e.push(`${pw}: must be an object`); continue; }
         extra(pt, PART_KEYS, pw, e);
@@ -233,6 +296,7 @@ export function validateManifest(raw: unknown): ValidateResult {
           glow: pt.glow === undefined ? 0 : num(pt.glow, 0, 1, `${pw}.glow`, e),
           sides: pt.sides === undefined ? 0 : num(pt.sides, 0, 12, `${pw}.sides`, e, true),
           taper: pt.taper === undefined ? 1 : num(pt.taper, 0, 2, `${pw}.taper`, e),
+          ...shapeData(pt, pw, e),
         });
       }
       formParts.set(id, parts.length);
