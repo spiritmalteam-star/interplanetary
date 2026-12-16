@@ -129,6 +129,7 @@ test("the switch: off on the live site unless set; previews on", async () => {
     assert.equal(timelinesMode({ VERCEL_ENV: "production" }), "off");
     assert.equal(timelinesMode({ VERCEL_ENV: "preview" }), "on");
     assert.equal(timelinesMode({ VERCEL_ENV: "production", LIVING_TIMELINES: "founder" }), "founder");
+    assert.equal(timelinesMode({ VERCEL_ENV: "production", LIVING_TIMELINES: "members" }), "members");
   }
 });
 

@@ -4,7 +4,7 @@
 
 - Branch agent/claude/living-timelines. Full write-up: docs/living-memory.md. Built from the founder's kit (manifest v0.1).
 - New deps: three ^0.180.0, @sparkjsdev/spark ^2.4.0, @types/three (dev). Loaded only on entry (dynamic import).
-- Switch LIVING_TIMELINES (unset = on in preview/dev, OFF on production). Preview page /living-timelines.
+- Switch LIVING_TIMELINES = on|off|founder|members (unset = on in preview/dev, OFF on production). Production set to members on 2026-12-16 at the founder's request. Preview page /living-timelines.
 - Only touch outside the module: one line in ReflectChamber (MemoryDoor under Akashic replies) and appended CSS (.lt-*).
 - The composer route makes one model call per composition, validated by validateManifest; no credits drawn.
 

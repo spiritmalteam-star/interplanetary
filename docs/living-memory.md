@@ -22,7 +22,7 @@ Built from the founder's kit (`Akashic_Living_Memory_Claude_Kit`, 16 Dec 2026): 
 
 ## The switch
 
-`LIVING_TIMELINES = on | off | founder`. Unset: **on** in Preview/Development, **off** on the live site (the preview page answers 404 and the Akashic button never shows). `founder` opens it only to the founder's session.
+`LIVING_TIMELINES = on | off | founder | members`. `members` opens it to signed-in members and the founder, like Akashic's members-only doors; the live site is set to `members`. Unset: **on** in Preview/Development, **off** on the live site (the preview page answers 404 and the Akashic button never shows). `founder` opens it only to the founder's session.
 
 ## How it works
 
