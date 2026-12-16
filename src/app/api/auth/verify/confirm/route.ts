@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { mailContext, sendLetter } from "@/lib/server/mail";
+import { welcome } from "@/lib/server/email-templates";
 import { db } from "@/lib/db";
 import {
   clearForeignSessionCookies,
@@ -105,10 +107,15 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+    const firstConfirm = !user.emailVerifiedAt;
     await db.$transaction([
       db.verificationToken.update({ where: { id: matched.id }, data: { usedAt: new Date() } }),
       db.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } }),
+      /* the same letter's six-digit code is spent too */
+      db.verificationToken.updateMany({ where: { identifier: user.email, type: "email_code", usedAt: null }, data: { usedAt: new Date() } }),
     ]);
+    if (firstConfirm)
+      void sendLetter({ to: user.email, ...welcome({ ...mailContext(req, body), name: user.name }), idempotencyKey: `welcome:${user.id}` }).catch(() => undefined);
 
     /* THE STEADY SECRET — the session about to be carved must be signed
        with the one shared key, never an instance's cold-start mint */

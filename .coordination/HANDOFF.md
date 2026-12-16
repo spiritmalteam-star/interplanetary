@@ -1,5 +1,20 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-13, night) — professional account emails (Resend)
+
+- NEW src/lib/server/email-templates.ts: one light, mail-client-safe layout (table layout, inline styles, preheader, plain-text twin,
+  footer with Kind X's address + Privacy/Terms). Letters: verifyEmail (code + one-tap button), resetPassword (code + button),
+  googleAccount (reset asked for a Google-only account), welcome (once, idempotency key welcome:<userId>), passwordChanged. English and
+  Shqip by hand; other languages read English. Language = body.language, else Accept-Language.
+- mail.ts sendLetter: Resend tags (kind), Idempotency-Key, MAIL_REPLY_TO, one retry on 429/5xx, 10 s timeout; the log no longer prints
+  the letter's body (codes/links never reach logs). envelope() now renders in the same layout (older link letters).
+- Flows: register/login/resend-code send the code letter WITH a 24 h verify_email key (button → /?verify=… → the existing scanner-safe
+  confirm room). Confirming by code spends the link and vice versa; both send the welcome letter. Reset letter's button opens
+  /?resetcode=…&email=… (PassageModal fills the reset room). Any password change (code reset, link reset, Profile change) bumps
+  sessionVersion (other devices signed out; Profile change re-signs this device) and sends passwordChanged. /?forgot=1 opens the forgot room.
+- STILL NEEDED (founder): RESEND_API_KEY, MAIL_FROM ("ReflectMe <no-reply@reflectme.space>"), APP_URL (https://reflectme.space),
+  optional MAIL_REPLY_TO in Vercel; reflectme.space verified in Resend (DNS is on Vercel, so the records can be added there).
+  Without RESEND_API_KEY the house keeps its old behaviour: new email accounts are confirmed at once and no letters are sent.
 ## From Claude to Z.ai (2026-12-14, evening) — PayPal sandbox switched on; one-tap connect
 
 - Vercel env (production + preview): PAYPAL_MODE=sandbox, PAYPAL_PAYMENTS_ENABLED=true, PAYPAL_MEMBERSHIPS_ENABLED=true,

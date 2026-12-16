@@ -11,7 +11,7 @@ import {
 } from "@/lib/server/access";
 import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { ensureVisitorProvisions } from "@/lib/server/workspace";
-import { mailConfigured } from "@/lib/server/mail";
+import { mailConfigured, mailContext } from "@/lib/server/mail";
 import { sendCodeEmail } from "@/lib/server/codes";
 import { founderEmailGoogleOnly } from "@/lib/server/admin";
 
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
       mailConfigured()
     ) {
       try {
-        await sendCodeEmail(email, "email_code");
+        await sendCodeEmail(email, "email_code", mailContext(req, body));
       } catch (codeErr) {
         console.error("[auth/login] code letter failed:", codeErr);
       }

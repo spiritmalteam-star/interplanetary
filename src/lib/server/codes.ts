@@ -1,6 +1,8 @@
 import { randomInt, scryptSync, randomBytes, timingSafeEqual } from "crypto";
 import { db } from "@/lib/db";
-import { sendLetter } from "@/lib/server/mail";
+import { mailOrigin, sendLetter } from "@/lib/server/mail";
+import { hashPassword } from "@/lib/server/access";
+import { resetPassword, verifyEmail, type MailLang } from "@/lib/server/email-templates";
 
 /* ------------------------------------------------------------------ */
 /*  THE SIX DOORS — six-digit verification codes, honestly kept.       */
@@ -129,33 +131,42 @@ export async function verifyCode(
   return { ok: true, tokenId: token.id };
 }
 
-/** The code letter's own body — the six digits, big and clear. */
-export function codeEnvelope(flow: CodeFlow, code: string): { subject: string; text: string; html: string } {
-  const isRegister = flow === "email_code";
-  const subject = isRegister
-    ? "Your ReflectMe verification code"
-    : "Your ReflectMe password reset code";
-  const intro = isRegister
-    ? "Welcome to your laboratory. Enter this six-digit code to confirm your email and open your passage."
-    : "Someone asked to reset the password of this passage. Enter this six-digit code to continue — if it was not you, simply ignore this letter and nothing changes.";
-  const digits = `<span style="display:inline-block;margin:10px 0 4px;padding:12px 26px;border-radius:12px;background:#0d0b18;border:1px solid #2a2440;letter-spacing:0.5em;font-size:24px;font-weight:700;color:#e8e4f4;font-family:ui-monospace,Menlo,monospace;">${code}</span>`;
-  const html = `<!doctype html><html><body style="margin:0;background:#07060d;padding:32px 16px;font-family:Georgia,serif;color:#e8e4f4;">
-  <div style="max-width:480px;margin:0 auto;background:#0d0b18;border:1px solid #2a2440;border-radius:16px;padding:32px;">
-    <p style="margin:0 0 18px;font-size:15px;line-height:1.7;color:#cfc9e4;">${intro}</p>
-    ${digits}
-    <p style="margin:18px 0 0;font-size:12px;color:#7d76a0;">The code rests for ten minutes, works once, and then it is gone. Sent by the Mirror Entity Digital Chamber.</p>
-  </div></body></html>`;
-  const text = `${intro}\n\nCode: ${code}\n\nThe code rests for ten minutes and works once.`;
-  return { subject, text, html };
+export interface CodeMailOptions {
+  /** the visitor's language (en / sq written by hand; others read English) */
+  lang?: MailLang;
+  /** the public origin for the letter's buttons */
+  origin?: string;
 }
 
-/** Issue + send in one honest breath. Returns whether the letter flew. */
+/**
+ * Issue + send in one honest breath. Returns whether the letter flew.
+ * The confirmation letter carries the code AND a one-tap button (a 24-hour verify_email key, answered by the scanner-safe
+ * confirm room at /?verify=…); the reset letter carries the code AND a button that opens the reset room with the code in hand.
+ */
 export async function sendCodeEmail(
   email: string,
-  flow: CodeFlow
+  flow: CodeFlow,
+  opts: CodeMailOptions = {}
 ): Promise<{ issued: boolean; sent: boolean; reason?: string }> {
   const { code } = await issueCode(email, flow);
-  const { subject, text, html } = codeEnvelope(flow, code);
-  const outcome = await sendLetter({ to: email, subject, text, html });
+  const lang = opts.lang ?? "en";
+  const origin = mailOrigin(opts.origin);
+  let mail;
+  if (flow === "email_code") {
+    let link: string | undefined;
+    try {
+      const raw = randomBytes(32).toString("base64url");
+      await db.verificationToken.create({
+        data: { identifier: email, tokenHash: hashPassword(raw), type: "verify_email", expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) },
+      });
+      link = `${origin}/?verify=${raw}`;
+    } catch (err) {
+      console.error("[codes] the one-tap key could not be kept (the code still works):", err);
+    }
+    mail = verifyEmail({ lang, origin, code, link });
+  } else {
+    mail = resetPassword({ lang, origin, code, link: `${origin}/?resetcode=${code}&email=${encodeURIComponent(email)}` });
+  }
+  const outcome = await sendLetter({ to: email, ...mail });
   return { issued: true, sent: outcome.sent, reason: outcome.reason };
 }

@@ -12,7 +12,7 @@ import {
 import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { ensureVisitorProvisions } from "@/lib/server/workspace";
 import { ensureWallet } from "@/lib/server/wallet";
-import { mailConfigured } from "@/lib/server/mail";
+import { mailConfigured, mailContext } from "@/lib/server/mail";
 import { sendCodeEmail } from "@/lib/server/codes";
 import { founderEmailGoogleOnly } from "@/lib/server/admin";
 
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
           { status: 429, headers: { "retry-after": String(codeGate.retryAfterSec) } }
         );
       }
-      await sendCodeEmail(email, "email_code");
+      await sendCodeEmail(email, "email_code", mailContext(req, body));
       const res = NextResponse.json(
         {
           needsVerification: true,
@@ -142,7 +142,7 @@ export async function POST(req: NextRequest) {
         );
       }
       try {
-        await sendCodeEmail(email, "email_code");
+        await sendCodeEmail(email, "email_code", mailContext(req, body));
       } catch (codeErr) {
         console.error("[auth/register] code letter failed:", codeErr);
       }
