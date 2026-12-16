@@ -32,3 +32,29 @@ export async function timelinesAllowed(req: NextRequest): Promise<boolean> {
   const user = await getSessionUser(req).catch(() => null);
   return !!user && isKeeperFree({ email: user.email, role: user.role });
 }
+
+/* ------------------------------------------------------------------ */
+/*  THE PHOTOGRAPHIC MEMORY'S OWN SWITCH (Route A, 2026-12-16).         */
+/*  LIVING_PHOTO = off | founder | members. Unset = off everywhere:     */
+/*  painting photographs costs money per world, so it opens only when   */
+/*  the founder sets it. Founder first; members only by decision.       */
+/* ------------------------------------------------------------------ */
+
+export type PhotoMode = "off" | "founder" | "members";
+
+export function photoMode(env: Record<string, string | undefined> = process.env): PhotoMode {
+  const v = (env.LIVING_PHOTO ?? "").trim().toLowerCase();
+  return v === "founder" || v === "members" ? v : "off";
+}
+
+export async function photoAllowed(req: NextRequest): Promise<boolean> {
+  const mode = photoMode();
+  if (mode === "off") return false;
+  if (await isAdminRequest(req).catch(() => false)) return true;
+  if (mode === "members") {
+    const u = (await resolveVisitor(req).catch(() => null))?.user;
+    return !!u && !u.anon && u.provider !== "anon" && !u.id.startsWith("stateless:");
+  }
+  const user = await getSessionUser(req).catch(() => null);
+  return !!user && isKeeperFree({ email: user.email, role: user.role });
+}

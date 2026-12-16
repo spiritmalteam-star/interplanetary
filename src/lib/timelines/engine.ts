@@ -15,6 +15,7 @@ import * as THREE from "three";
 import { dyno, PackedSplats, SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
 import type { Manifest, Vec } from "./manifest.ts";
 import { blocked, compileManifest, groundAt, walkAt, type Compiled, type Sink } from "./compiler.ts";
+import { liftView, type PhotoView } from "./photo/lift.ts";
 
 export interface EngineState {
   t: number;
@@ -38,6 +39,11 @@ export interface EngineOptions {
   signal?: AbortSignal;
   /** a fixed pixel ratio (no adaptation) — for comparable screenshots */
   fixedDpr?: number;
+  /**
+   * a photographic memory (the founder's Route A): photographs of the scene with their depth, lifted into ghostly
+   * matter around the visitor. The manifest still gives the title, time and story; its built matter is not drawn.
+   */
+  photo?: { views: PhotoView[] };
 }
 
 export interface EngineHandle {
@@ -48,6 +54,8 @@ export interface EngineHandle {
   setSpeed(s: number): void;
   setEchoOpacity(v: number): void;
   setJourney(on: boolean): void;
+  /** a photograph that arrived after entry (a side view) joins the memory where it was taken */
+  addPhotoView(view: PhotoView): Promise<void>;
   setStick(x: number, y: number): void;
   turn(dir: number): void;
   lookAt(objectId: string): void;
@@ -227,6 +235,20 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
 
   const budget = opts.mobile ? 200_000 : 650_000;
   const compiled: Compiled = compileManifest(manifest, { budget });
+  const photoMode = !!opts.photo;
+  if (photoMode) {
+    // a photographic memory is not built from the manifest's shapes: the visitor stands where the photographs were
+    // taken and may walk a few metres among them (no walls: the matter is light, not stone)
+    const [sx, sy, sz] = manifest.spawn;
+    compiled.layers.length = 0;
+    compiled.colliders.length = 0;
+    compiled.walkable.length = 0;
+    compiled.walkable.push({ cx: sx, cz: sz, hw: 6, hd: 6, yaw: 0, top: () => sy - 1.65 });
+    for (const k of Object.keys(compiled.anchors)) delete compiled.anchors[k];
+  }
+  const photoBudget = Math.round(budget * 0.88 / 3);
+  let prevT = -1, prevEmerge = -1, prevEcho = -1;
+  const disposedRef = { current: false };
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: "default" });
   const maxDpr = Math.min(window.devicePixelRatio || 1, opts.mobile ? 1.5 : 2);
@@ -351,6 +373,40 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
     }
   }
 
+  /* the photographs, lifted (their matter emerges from the visitor outward, like the built world's) */
+  const addPhoto = async (view: PhotoView, i: number) => {
+    const { splats, count } = await pack((sink) => liftView(view, { budget: photoBudget, eye: manifest.spawn, seed: 7 + i * 131 }, sink.push));
+    if (disposedRef.current) { splats.dispose(); return; }
+    packs.push(splats);
+    const mesh = new SplatMesh({ packedSplats: splats });
+    mesh.objectModifier = modifierFor(MATTER, {
+      t: T, emerge: EMERGE, motion: MOTION, cam: CAM, bg: BG, spawn: SPAWN,
+      matS: dyno.dynoFloat(0), matE: dyno.dynoFloat(0), matK: dyno.dynoFloat(0), swayK: dyno.dynoFloat(0), rippleK: dyno.dynoFloat(0),
+      trS: dyno.dynoFloat(0), trE: dyno.dynoFloat(1e6), baseY: dyno.dynoFloat(0), hazeK: dyno.dynoFloat(0.3),
+      floatK: dyno.dynoFloat(0), spinK: dyno.dynoFloat(0), pulseK: dyno.dynoFloat(0), orig: dyno.dynoVec3(new THREE.Vector3(...manifest.spawn)),
+    });
+    mesh.updateGenerator();
+    scene.add(mesh);
+    meshes.push(mesh);
+    // the temporal trail: the same matter drifting a little behind itself, faint (the echo slider governs it)
+    const k = dyno.dynoFloat(0.3);
+    const em = new SplatMesh({ packedSplats: splats });
+    em.objectModifier = modifierFor(ECHO, { t: T, emerge: EMERGE, motion: MOTION, cam: CAM, gold: GOLD, echoK: k, trS: dyno.dynoFloat(0), trE: dyno.dynoFloat(1e6) });
+    em.updateGenerator();
+    scene.add(em);
+    meshes.push(em);
+    echoes.push({ k, base: 0.3 });
+    splatCount += count * 2;
+    prevT = -1; // regenerate on the next frame
+  };
+  if (opts.photo) {
+    for (const [i, v] of opts.photo.views.entries()) {
+      progress("Raising the photograph into space", 0.1 + (0.8 * i) / Math.max(1, opts.photo.views.length));
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      await addPhoto(v, i);
+    }
+  }
+
   progress("Letting the air in", 0.92);
   {
     const { splats, count } = await pack(compiled.atmosphere);
@@ -369,7 +425,7 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
   const pos = new THREE.Vector3(...manifest.spawn);
   let feet = manifest.spawn[1] - 1.65;
   /* the first look: toward the heart of the scene (the mass of what was built), not into the void behind */
-  const startYaw = (() => {
+  const startYaw = photoMode ? 0 : (() => {
     let sx = 0, sz = 0, n = 0;
     for (const o of manifest.objects) {
       if (o.kind === "water" || o.kind === "figure" || o.kind === "terrain" || o.kind === "mountain" || o.kind === "moon" || o.kind === "tree" || o.kind === "rock") continue;
@@ -450,7 +506,7 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
   const onLost = (e: Event) => { e.preventDefault(); lost = true; opts.onState?.(snapshot()); };
   canvas.addEventListener("webglcontextlost", onLost);
 
-  let prevT = -1, prevEmerge = -1, prevEcho = -1;
+  prevEmerge = -1; prevEcho = -1;
   const prevPos = new THREE.Vector3(Infinity, 0, 0);
   const frame = (now: number) => {
     if (lost) return;
@@ -580,6 +636,7 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
     setSpeed: (s) => { speed = s; },
     setEchoOpacity: (v) => { echoOpacity = Math.min(1, Math.max(0, v)); },
     setJourney: (on) => { journey = on; lookTarget = null; },
+    addPhotoView: async (v) => { if (!disposed) await addPhoto(v, 1 + packs.length); },
     setStick: (x, y) => { stick.x = Math.max(-1, Math.min(1, x)); stick.y = Math.max(-1, Math.min(1, y)); if (x || y) journey = false; },
     turn: (d) => { turnDir = d; if (d) journey = false; },
     lookAt: (id) => { journey = false; const a = compiled.anchors[id]; if (a) lookTarget = new THREE.Vector3(...a); },
@@ -605,6 +662,7 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
     dispose: () => {
       if (disposed) return;
       disposed = true;
+      disposedRef.current = true;
       ro.disconnect();
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKey);

@@ -344,3 +344,48 @@ test("the engine regenerates its matter when the clock, emergence or camera move
   assert.match(e, /for \(const m of meshes\) m\.updateVersion\(\)/);
   assert.match(e, /t !== prevT/);
 });
+/* ---------------- Route A: photographic memories ---------------- */
+
+test("a photograph lifts into finite, camera-facing matter within budget; the sky dissolves; breaks in depth streak", async () => {
+  const { liftView } = await import("../../src/lib/timelines/photo/lift.ts");
+  const W = 160, H = 90, rgba = new Uint8ClampedArray(W * H * 4).fill(200);
+  const dw = 80, dh = 45, depth = new Float32Array(dw * dh);
+  // the top fifth is sky (farthest); a near wall on the left half, a far street on the right: a hard break between them
+  for (let y = 0; y < dh; y++) for (let x = 0; x < dw; x++) depth[y * dw + x] = y < dh / 5 ? 0 : x < dw / 2 ? 0.9 : 0.25;
+  const out = [];
+  const n = liftView({ rgba, width: W, height: H, depth, depthWidth: dw, depthHeight: dh, yaw: 0, hfov: 1.25 }, { budget: 6000, halftone: 0.4 }, (...a) => out.push(a));
+  assert.equal(n, out.length);
+  assert.ok(n > 3000 && n <= 6000, `within budget (${n})`);
+  assert.ok(unitQuats(out), "finite, unit rotations");
+  assert.ok(out.every((a) => a[1] < 1.65 + 40), "nothing from the sky rows");
+  const big = Math.max(...out.map((a) => Math.max(a[3], a[4]) / Math.min(a[3], a[4])));
+  assert.ok(big > 3, "matter streaks across the break in depth");
+  // the yaw turns the view: a view turned left (+60°) lies toward −x
+  const left = [];
+  liftView({ rgba, width: W, height: H, depth, depthWidth: dw, depthHeight: dh, yaw: Math.PI / 3, hfov: 1.25 }, { budget: 2000 }, (...a) => left.push(a));
+  assert.ok(left.reduce((s, a) => s + a[0], 0) / left.length < -1);
+});
+
+test("photographic memories: off unless switched on; only what the Mirror composed is painted; the founder's rest law is untouched", async () => {
+  const { photoMode } = await import("../../src/lib/server/timelines-flag.ts").catch(() => ({ photoMode: null }));
+  if (photoMode) {
+    assert.equal(photoMode({}), "off");
+    assert.equal(photoMode({ VERCEL_ENV: "production", LIVING_PHOTO: "founder" }), "founder");
+    assert.equal(photoMode({ LIVING_PHOTO: "yes" }), "off");
+  }
+  const route = read("src/app/api/timelines/photo/route.ts");
+  assert.match(route, /photoAllowed\(req\)/);
+  assert.match(route, /verifySpec\(/, "unsigned descriptions are refused");
+  assert.match(route, /rateLimitShared\(/);
+  assert.match(route, /ctl\.signal/);
+  assert.doesNotMatch(route, /spendWalletCredits|meterRoute/, "no charge in the founder's preview");
+  const lib = read("src/lib/server/memory-photo.ts");
+  assert.match(lib, /timingSafeEqual/);
+  assert.match(lib, /SAME place, standing on exactly the same spot/, "turned views are painted from the master photograph");
+  assert.match(lib, /inlineData: \{ mimeType: from\.mime, data: from\.b64 \}/);
+  assert.match(read("src/lib/image-engine.ts"), /const BRUSHES_REST = true;/, "the general brushes stay at rest");
+  const compose = read("src/app/api/timelines/compose/route.ts");
+  assert.match(compose, /photoOn \? LAW \+ PHOTO_LAW : LAW/, "the photographic description is asked only when the door is open");
+  assert.match(compose, /signSpec\(spec, user\.id\)/);
+  assert.match(read("src/lib/timelines/photo/depth.ts"), /depth-anything-v2-small/, "the Apache-2.0 small model only");
+});

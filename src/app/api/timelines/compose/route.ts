@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
 import { getSessionUser } from "@/lib/server/access";
 import { rateLimitShared } from "@/lib/server/rate-limit";
-import { timelinesAllowed } from "@/lib/server/timelines-flag";
+import { photoAllowed, timelinesAllowed } from "@/lib/server/timelines-flag";
+import { cleanPhotoSpec, signSpec } from "@/lib/server/memory-photo";
 import { validateManifest, type LivingScene } from "@/lib/timelines/manifest";
 import { ACTIVITIES, ERAS, GROUNDS, LANDMARKS, MOODS, SETTINGS, TIMES, WATERS, cleanPlan, directScene, planFromWords, seedOf, stageSafely } from "@/lib/timelines/director";
 import { ARRANGEMENTS, BODIES, CLASSIFICATIONS, MATERIALS, PATTERNS, SHAPES } from "@/lib/timelines/manifest";
@@ -52,6 +53,11 @@ A form, for the shape of it only (a crystal spire with two halos):
 
 Laws: design what THIS story needs — a familiar place may use ready places; an unknown civilization, a vision or another world should be built from your own forms, ground, sky and beings. Keep the world within ~45 m of the arrival; forms 2–40 m tall; reuse a form with "arrange" instead of repeating it. Every word the visitor reads is in their language. Never present the scene as a record of the past or a prediction of the future.`;
 
+/* asked only when photographic memories are open for this visitor (Route A): the one place, described as a photograph */
+const PHOTO_LAW = `
+
+Also add "photo": { "scene": "≤600 chars, in English: the ONE place of this memory as a real photograph would show it from where the visitor arrives — the architecture and its materials, the ground, the light, weather and time of day, the people and what they are doing, the atmosphere; concrete and visual, no names of real people, no text on signs", "left": "≤200 chars, in English: what continues to the left of that view in the same place", "right": "≤200 chars, in English: what continues to the right" }.`;
+
 const firstJson = (raw: string): unknown => {
   const s = raw.replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
   const a = s.indexOf("{"), b = s.lastIndexOf("}");
@@ -87,6 +93,7 @@ export async function POST(req: NextRequest) {
   const limit = await rateLimitShared(`timelines:compose:${user.id}`, { limit: 20, windowMs: 60 * 60 * 1000 });
   if (!limit.ok) return failed(context, "resting", "The Mirror rests from composing for a little while.");
 
+  const photoOn = await photoAllowed(req);
   const started = Date.now();
   // the deadline stops the upstream call as well (not only our wait for it)
   const ctl = new AbortController();
@@ -95,7 +102,7 @@ export async function POST(req: NextRequest) {
     const sky = await ZAI.create();
     const done = await sky.chat.completions.create({
       messages: [
-        { role: "system", content: LAW },
+        { role: "system", content: photoOn ? LAW + PHOTO_LAW : LAW },
         { role: "user", content: `The visitor's language: ${lang}.\n\nThe Akashic conversation:\n${context}\n\nThe story plan, as one JSON object:` },
       ],
       thinking: { type: "disabled" },
@@ -104,7 +111,8 @@ export async function POST(req: NextRequest) {
       temperature: 0.5,
       signal: ctl.signal,
     });
-    const plan = cleanPlan(firstJson(done.choices[0]?.message?.content ?? ""), context.slice(-300));
+    const raw = firstJson(done.choices[0]?.message?.content ?? "");
+    const plan = cleanPlan(raw, context.slice(-300));
     if (!plan) {
       console.warn(`[timelines/compose] origin=failed reason=unreadable in ${Date.now() - started}ms`);
       return failed(context, "unreadable", "The Mirror's design could not be read.");
@@ -120,7 +128,9 @@ export async function POST(req: NextRequest) {
     if (staged.dropped.length) console.warn("[timelines/compose] parts of the design did not pass the gate:", staged.errors.join("; "));
     const notes = [plan.note, missing.length ? `Not yet possible to show here: ${missing.join(", ")}.` : ""].filter(Boolean).join(" ");
     const scene: LivingScene = { origin: "composed", manifest: staged.manifest, narration: staged.narration, ...(notes ? { note: notes.slice(0, 400) } : {}), ...(missing.length ? { unsupported: missing.slice(0, 6) } : {}) };
-    return NextResponse.json({ status: "composed", scene });
+    // the photographic description the Mirror wrote, signed for this visitor (the photo door paints nothing unsigned)
+    const spec = photoOn ? cleanPhotoSpec((raw as { photo?: unknown } | null)?.photo) : null;
+    return NextResponse.json({ status: "composed", scene, ...(spec ? { photo: await signSpec(spec, user.id) } : {}) });
   } catch (err) {
     const slow = ctl.signal.aborted;
     console.warn(`[timelines/compose] origin=failed reason=${slow ? "slow" : "error"} in ${Date.now() - started}ms${slow ? "" : `: ${err instanceof Error ? err.message.slice(0, 160) : "unknown"}`}`);

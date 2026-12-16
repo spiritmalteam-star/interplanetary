@@ -139,7 +139,15 @@ export interface LivingScene {
   origin: "composed" | "simplified" | "sample";
   /** what the Mirror asked for that this engine could not build, named (never silently swapped for something else) */
   unsupported?: string[];
+  /**
+   * a photographic memory (Route A): the scene painted as one establishing photograph and views turned from it, lifted
+   * into ghostly matter by their depth. `later` brings views still being painted (in memory only, never stored).
+   */
+  photo?: { shots: PhotoShot[]; later?: Promise<PhotoShot[]> };
 }
+
+/** one photograph of a photographic memory: where the camera looked from the arrival (radians, 0 = ahead, positive turns left) and its field of view */
+export interface PhotoShot { src: string; yaw: number; hfov: number }
 
 /** the largest scene the compiler accepts (after repeats are expanded) */
 export const MAX_EXPANDED = 360;
