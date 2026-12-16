@@ -64,7 +64,12 @@ export async function startSubscription(store: PlanStore, client: Pick<PaypalCli
   if (await store.activeSubscriptionFor(o.userId)) return { ok: false, reason: "already_member" };
   const r = await client.createSubscription(plan.providerPlanId, { customId: o.userId, returnUrl: `${o.origin}/?room=profile&membership=return`, cancelUrl: `${o.origin}/?room=profile&membership=cancelled` }, `sub-${o.userId}-${plan.key}-${plan.version}-${Math.floor(Date.now() / 600_000)}`);
   const href = r.data.links?.find((l) => l.rel === "approve")?.href;
-  if (r.status >= 300 || !r.data.id || !href || !/^https:\/\/([a-z0-9-]+\.)*paypal\.com\//i.test(href)) return { ok: false, reason: "provider_error" };
+  if (r.status >= 300 || !r.data.id || !href || !/^https:\/\/([a-z0-9-]+\.)*paypal\.com\//i.test(href)) {
+    /* the founder can read why in the logs (never a secret: PayPal's own error name and debug id) */
+    const d = r.data as unknown as { name?: string; message?: string; debug_id?: string; details?: { issue?: string }[] };
+    console.error("[paypal] subscription refused:", r.status, d?.name ?? "", d?.details?.[0]?.issue ?? d?.message ?? "", d?.debug_id ?? "");
+    return { ok: false, reason: "provider_error" };
+  }
   await store.createSubscription({ userId: o.userId, providerSubId: r.data.id, plan });
   return { ok: true, approvalUrl: href };
 }

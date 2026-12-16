@@ -17,8 +17,14 @@ export async function POST(req: NextRequest) {
   const user = await getSessionUser(req);
   if (!user || user.email.startsWith("anon:")) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   const cfg = await paypalConfigLive();
-  if (!sandboxCheckoutAllowed(cfg.mode, user)) return NextResponse.json({ error: SANDBOX_CLOSED_MESSAGE, code: "sandbox_founder_only" }, { status: 403 });
-  if (!membershipsOpen(cfg) || !(await paypalPlansPresent())) return NextResponse.json({ error: "Memberships are not open yet." }, { status: 503 });
+  if (!sandboxCheckoutAllowed(cfg.mode, user)) {
+    console.info("[paypal] sandbox door closed for an account that is not the founder or a named tester", { via: user.via ?? null, role: user.role ?? null });
+    return NextResponse.json({ error: SANDBOX_CLOSED_MESSAGE, code: "sandbox_founder_only" }, { status: 403 });
+  }
+  if (!membershipsOpen(cfg) || !(await paypalPlansPresent())) {
+    console.info("[paypal] memberships not open:", { missing: cfg.missing, enabled: cfg.membershipsEnabled });
+    return NextResponse.json({ error: "Memberships are not open yet." }, { status: 503 });
+  }
   const body = (await req.json().catch(() => null)) as { plan?: string; consent?: boolean } | null;
   if (!body || typeof body.plan !== "string") return NextResponse.json({ error: "Choose a membership." }, { status: 400 });
   const r = await startSubscription(prismaPlanStore(), new PaypalClient(cfg), { userId: user.id, key: body.plan, origin: new URL(req.url).origin, consent: body.consent === true });
@@ -33,6 +39,7 @@ export async function POST(req: NextRequest) {
             ? " (Founder: PayPal refused the subscription — press Test credentials and Connect PayPal in the Control Center.)"
             : ""
       : "";
+  if (!r.ok) console.info("[paypal] subscription not started:", r.reason);
   if (!r.ok) return NextResponse.json({ error: MESSAGES[r.reason] + founderNote }, { status: r.reason === "provider_error" ? 502 : r.reason === "already_member" ? 409 : 400 });
   return NextResponse.json({ ok: true, approvalUrl: r.approvalUrl });
 }
