@@ -15,13 +15,13 @@ import { OPEN_BRIDGEX_EVENT, openMembership, requireSignIn } from "@/lib/orb/sig
 /*  and a sign-in that returns them here.                              */
 /* ------------------------------------------------------------------ */
 
-type Card = { multiplier: number; inputCreditsPerMtok: number; outputCreditsPerMtok: number; inputUsdPerMtok: number; outputUsdPerMtok: number };
+type Prices = { input_credits_per_1m_tokens: number; output_credits_per_1m_tokens: number; input_usd_per_1m_tokens: number; output_usd_per_1m_tokens: number };
 type Info = {
   signedIn: boolean;
   model: string;
   apiEnabled: boolean;
   mcpEnabled: boolean;
-  rates: { api: Card; mcp: Card; websiteMultiplier: number };
+  prices: { api: Prices; mcp: Prices };
   balance?: { credits: number } | null;
   usage?: { id: string; channel: "api" | "mcp"; credits: number; at: string; note: string }[];
 };
@@ -147,8 +147,17 @@ function BridgeXPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (v:
   };
 
   const k = secret ?? "me_live_YOUR_KEY";
-  const api = info?.rates.api;
-  const mcp = info?.rates.mcp;
+  const api = info?.prices.api;
+  const mcp = info?.prices.mcp;
+  /* the price list as other AI apps show it: per one million tokens, in credits and dollars (never how it is made) */
+  const priceRows = (p: Prices) => (
+    <>
+      <dt>{t("Input")}</dt>
+      <dd>{t("{c} credits (${u}) per 1M tokens", { c: p.input_credits_per_1m_tokens.toLocaleString(), u: p.input_usd_per_1m_tokens })}</dd>
+      <dt>{t("Output")}</dt>
+      <dd>{t("{c} credits (${u}) per 1M tokens", { c: p.output_credits_per_1m_tokens.toLocaleString(), u: p.output_usd_per_1m_tokens })}</dd>
+    </>
+  );
   const curl = `curl ${ORIGIN}/api/v1/chat/completions \\
   -H "Authorization: Bearer ${k}" \\
   -H "Content-Type: application/json" \\
@@ -215,15 +224,10 @@ console.log(reply.choices[0].message.content);`;
               <dd><code>{ORIGIN}/api/v1</code></dd>
               <dt>{t("Model")}</dt>
               <dd><code>me-1</code></dd>
-              <dt>{t("Price")}</dt>
-              <dd>
-                {api
-                  ? t("{a} credits per 1M input tokens · {b} per 1M output tokens (API {m}× the Gemini rate; 1 credit = $0.001)", { a: api.inputCreditsPerMtok.toLocaleString(), b: api.outputCreditsPerMtok.toLocaleString(), m: api.multiplier })
-                  : "…"}
-              </dd>
+              {api && priceRows(api)}
             </dl>
             <p className="bx-fine">
-              {t("You pay only for the tokens used. A request that fails costs nothing. The website itself is priced at {w}×.", { w: info?.rates.websiteMultiplier ?? 2 })}
+              {t("1 credit = $0.001. You pay only for the tokens used. A request that fails costs nothing.")}
             </p>
             <h4>curl</h4>
             <CopyBox text={curl} label="curl" />
@@ -299,12 +303,7 @@ console.log(reply.choices[0].message.content);`;
             <dl className="bx-facts">
               <dt>{t("Server URL")}</dt>
               <dd><code>{ORIGIN}/api/mcp</code></dd>
-              <dt>{t("Price")}</dt>
-              <dd>
-                {mcp
-                  ? t("{a} credits per 1M input tokens · {b} per 1M output tokens (MCP {m}× the Gemini rate)", { a: mcp.inputCreditsPerMtok.toLocaleString(), b: mcp.outputCreditsPerMtok.toLocaleString(), m: mcp.multiplier })
-                  : "…"}
-              </dd>
+              {mcp && priceRows(mcp)}
             </dl>
             <h4>Claude Code</h4>
             <CopyBox text={claudeCode} label="Claude Code" />

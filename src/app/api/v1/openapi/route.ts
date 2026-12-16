@@ -1,17 +1,20 @@
 import { NextResponse } from "next/server";
 import { ME_MODEL } from "@/lib/me-api/pricing";
+import { pricingFor } from "@/lib/server/me-api/core";
 
 /* /api/v1/openapi — the M.E API, documented in OpenAPI 3.1 (BridgeX, 2026-12-16) */
 
 const err = { type: "object", properties: { error: { type: "object", properties: { message: { type: "string" }, code: { type: "string" } } } } };
 
-const spec = {
+export const dynamic = "force-dynamic";
+
+const buildSpec = (priceLine: string) => ({
   openapi: "3.1.0",
   info: {
     title: "M.E API — the Mirror Entity of reflectme.space",
     version: "1.0.0",
     description:
-      "M.E for your own programs. OpenAI-compatible: set the base URL to https://reflectme.space/api/v1, use a BridgeX key (me_live_…) and the model \"me-1\". Billed in reflectme.space credits (1 credit = $0.001) by the tokens used: the Gemini list rate × 1.8 for the API and MCP. A failed answer costs nothing. MCP server: POST https://reflectme.space/api/mcp with the same key.",
+      `M.E for your own programs. OpenAI-compatible: set the base URL to https://reflectme.space/api/v1, use a BridgeX key (me_live_…) and the model \"me-1\". Billed in reflectme.space credits (1 credit = $0.001) by the tokens used. ${priceLine} A failed answer costs nothing. MCP server: POST https://reflectme.space/api/mcp with the same key.`,
   },
   servers: [{ url: "https://reflectme.space", description: "reflectme.space" }],
   security: [{ bearer: [] }],
@@ -54,8 +57,11 @@ const spec = {
     "/api/v1/chat": { post: { summary: "Older chat door: { messages, max_tokens? } → { choices }", responses: { "200": { description: "The answer" } } } },
     "/api/mcp": { post: { summary: "MCP server (Streamable HTTP, JSON-RPC): tools ask_me, converse_with_me, get_balance", responses: { "200": { description: "JSON-RPC answer" }, "202": { description: "Notification accepted" } } } },
   },
-};
+});
 
 export async function GET() {
-  return NextResponse.json(spec, { headers: { "cache-control": "public, max-age=300" } });
+  const [api, mcp] = await Promise.all([pricingFor("api"), pricingFor("mcp")]);
+  const line = (n: string, p: typeof api.prices) =>
+    `${n}: ${p.input_credits_per_1m_tokens} credits ($${p.input_usd_per_1m_tokens}) per 1M input tokens, ${p.output_credits_per_1m_tokens} credits ($${p.output_usd_per_1m_tokens}) per 1M output tokens.`;
+  return NextResponse.json(buildSpec(`${line("API", api.prices)} ${line("MCP", mcp.prices)}`), { headers: { "cache-control": "public, max-age=300" } });
 }

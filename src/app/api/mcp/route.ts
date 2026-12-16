@@ -72,9 +72,10 @@ const toolText = (text: string, isError = false) => ({ content: [{ type: "text",
 
 async function callTool(owner: KeyOwner, name: string, args: Record<string, unknown>) {
   if (name === "get_balance") {
-    const [bal, card] = await Promise.all([balanceOf(owner.userId), pricingFor("mcp")]);
+    const [bal, p] = await Promise.all([balanceOf(owner.userId), pricingFor("mcp")]);
+    const pr = p.prices;
     return toolText(
-      `Credits: ${bal.credits} (1 credit = $0.001). MCP rate: ${card.card.inputCreditsPerMtok} credits per 1M input tokens, ${card.card.outputCreditsPerMtok} per 1M output tokens.`
+      `Credits: ${bal.credits} (1 credit = $0.001). Price: ${pr.input_credits_per_1m_tokens} credits ($${pr.input_usd_per_1m_tokens}) per 1M input tokens, ${pr.output_credits_per_1m_tokens} credits ($${pr.output_usd_per_1m_tokens}) per 1M output tokens.`
     );
   }
   let messages: Msg[] = [];
