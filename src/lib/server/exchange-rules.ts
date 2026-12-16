@@ -27,8 +27,9 @@ export type ExchangeConfig = {
 
 export const EXCHANGE_DEFAULTS: ExchangeConfig = {
   websiteMultiplier: 2,
-  mcpMultiplier: 4.1,
-  apiMultiplier: 4.5,
+  /* BridgeX (founder, 2026-12-16): programs pay 1.8× the Gemini list rate by real tokens; the website stays at 2× */
+  mcpMultiplier: 1.8,
+  apiMultiplier: 1.8,
   guestDailyAllowancePerEligibleCategory: 10,
   memberDailyAllowancePerEligibleCategory: 86,
   registeredVoiceEnabled: true,
@@ -56,10 +57,13 @@ export function cleanExchange(raw: unknown): ExchangeConfig {
   } catch {
     tz = d.resetTimeZone;
   }
+  /* the old placeholder prices (MCP 4.1×, API 4.5×) were saved with every settings save before BridgeX priced anything; an untouched
+     pair is read as unset, so the founder's 1.8× stands until the founder chooses otherwise (2026-12-16) */
+  const legacyPair = r.mcpMultiplier === 4.1 && r.apiMultiplier === 4.5;
   return {
     websiteMultiplier: num(r.websiteMultiplier, d.websiteMultiplier, 1, 20),
-    mcpMultiplier: num(r.mcpMultiplier, d.mcpMultiplier, 1, 20),
-    apiMultiplier: num(r.apiMultiplier, d.apiMultiplier, 1, 20),
+    mcpMultiplier: legacyPair ? d.mcpMultiplier : num(r.mcpMultiplier, d.mcpMultiplier, 1, 20),
+    apiMultiplier: legacyPair ? d.apiMultiplier : num(r.apiMultiplier, d.apiMultiplier, 1, 20),
     guestDailyAllowancePerEligibleCategory: Math.round(num(r.guestDailyAllowancePerEligibleCategory, d.guestDailyAllowancePerEligibleCategory, 0, 1000)),
     memberDailyAllowancePerEligibleCategory: Math.round(num(r.memberDailyAllowancePerEligibleCategory, d.memberDailyAllowancePerEligibleCategory, 0, 10000)),
     registeredVoiceEnabled: bool(r.registeredVoiceEnabled, d.registeredVoiceEnabled),

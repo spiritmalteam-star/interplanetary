@@ -24,7 +24,11 @@ export type NextStep =
   | { kind: "scope"; scope: string }
   | { kind: "voice" }
   | { kind: "plans" }
-  | { kind: "topup" };
+  | { kind: "topup" }
+  | { kind: "bridgex" };
+
+/** BridgeX (the M.E API and MCP) opens through this event, so a sign-in from its door returns straight into it */
+export const OPEN_BRIDGEX_EVENT = "rm:open-bridgex";
 
 const NEXT_KEY = "rm.next-step.v1";
 
@@ -145,6 +149,9 @@ export async function resumeNextStep(go: { openScope: (scope: string) => void; o
       return;
     case "topup":
       if (stage === "signin") openMembership("Add credits to keep going — your plan stays the same.", undefined, "topup");
+      return;
+    case "bridgex":
+      window.dispatchEvent(new Event(OPEN_BRIDGEX_EVENT));
       return;
   }
 }

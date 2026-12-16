@@ -6,9 +6,18 @@ import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 /*  and a visible prefix; the full secret is seen exactly once.        */
 /* ------------------------------------------------------------------ */
 
-export const KEY_PREFIX = "mir_live_";
-/** The visible prefix length stored and looked up (prefix + 6 chars). */
+/* M.E keys (BridgeX, 2026-12-16) are born `me_live_…`; the older `mir_live_…` keys keep opening the doors */
+export const KEY_PREFIX = "me_live_";
+export const LEGACY_KEY_PREFIX = "mir_live_";
+export const KEY_PREFIXES = [KEY_PREFIX, LEGACY_KEY_PREFIX] as const;
+/** The visible prefix length stored and looked up for new keys (prefix + 6 chars). */
 export const KEY_PREFIX_LEN = KEY_PREFIX.length + 6;
+
+/** the stored, visible prefix of any key — its own family's prefix plus six characters */
+export function keyLookupPrefix(raw: string): string {
+  const fam = raw.startsWith(LEGACY_KEY_PREFIX) ? LEGACY_KEY_PREFIX : KEY_PREFIX;
+  return raw.slice(0, fam.length + 6);
+}
 
 export function newRawKey(): string {
   return `${KEY_PREFIX}${randomBytes(24).toString("base64url")}`;
