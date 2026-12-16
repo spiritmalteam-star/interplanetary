@@ -386,6 +386,7 @@ test("photographic memories: off unless switched on; only what the Mirror compos
   assert.match(read("src/lib/image-engine.ts"), /const BRUSHES_REST = true;/, "the general brushes stay at rest");
   const compose = read("src/app/api/timelines/compose/route.ts");
   assert.match(compose, /photoOn \? LAW \+ PHOTO_LAW : LAW/, "the photographic description is asked only when the door is open");
+  assert.match(compose, /woven from the Mirror's own Akashic channeling/, "the photographs come from the channeling, its scenes woven into one place");
   assert.match(compose, /signSpec\(spec, user\.id\)/);
   assert.match(read("src/lib/timelines/photo/depth.ts"), /depth-anything-v2-small/, "the Apache-2.0 small model only");
 });

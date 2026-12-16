@@ -62,7 +62,8 @@ export function turnPrompt(spec: PhotoSpec, side: "left" | "right"): string {
   return (
     `The photograph given shows one place. Make a second photograph of the SAME place, standing on exactly the same spot, after turning 60 degrees to the ${side}. ` +
     "Keep the same architecture, materials, proportions, light, weather and time of day, so that both photographs belong to one continuous place; " +
-    `what was at the ${side} edge of the first photograph now continues toward the centre. ${what ? `Seen this way: ${what}. ` : ""}\n\n${STYLE}`
+    `what was at the ${side} edge of the first photograph now continues toward the centre. ` +
+    `${what ? `In this part of the same place, another moment of the same story is happening: ${what}. ` : ""}\n\n${STYLE}`
   );
 }
 

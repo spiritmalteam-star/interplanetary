@@ -56,7 +56,11 @@ Laws: design what THIS story needs — a familiar place may use ready places; an
 /* asked only when photographic memories are open for this visitor (Route A): the one place, described as a photograph */
 const PHOTO_LAW = `
 
-Also add "photo": { "scene": "≤600 chars, in English: the ONE place of this memory as a real photograph would show it from where the visitor arrives — the architecture and its materials, the ground, the light, weather and time of day, the people and what they are doing, the atmosphere; concrete and visual, no names of real people, no text on signs", "left": "≤200 chars, in English: what continues to the left of that view in the same place", "right": "≤200 chars, in English: what continues to the right" }.`;
+Also add "photo", woven from the Mirror's own Akashic channeling in the conversation (its images, beings, places and events — not a generic picture):
+{ "scene": "≤600 chars, in English: the HEART of what was channeled, as ONE real photograph would show it from where the visitor arrives — the architecture and its materials, the ground, the light, weather and time of day, the beings or people and what they are doing at that moment, the atmosphere; concrete and visual, taken from the channeling's own imagery; no names of real people, no text on signs",
+  "left": "≤240 chars, in English: ANOTHER scene or moment from the same channeling, woven into the same place so that it continues to the left — the same light and materials, a different part of the story",
+  "right": "≤240 chars, in English: a third scene or moment from the channeling, continuing to the right in the same place" }
+Turning around should feel like moving through the channeled story inside one continuous place.`;
 
 const firstJson = (raw: string): unknown => {
   const s = raw.replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
