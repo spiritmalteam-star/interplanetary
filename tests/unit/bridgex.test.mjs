@@ -68,3 +68,16 @@ test("credits never leak: an orb left open closes, bookkeeping doors are free", 
   assert.match(costs, /"processes-list": 0/);
   assert.match(costs, /"processes-resume": 0/);
 });
+
+test("prices are shown per 1M tokens like other AI apps; the multiplier and the provider never reach users", async () => {
+  const { publicPrices } = await import("../../src/lib/me-api/pricing.ts");
+  const p = publicPrices(GEMINI_FLASH_LIST, 1.8);
+  assert.deepEqual(Object.keys(p).sort(), ["credit_usd", "input_credits_per_1m_tokens", "input_usd_per_1m_tokens", "output_credits_per_1m_tokens", "output_usd_per_1m_tokens"]);
+  assert.equal(p.input_credits_per_1m_tokens, 2700);
+  for (const f of ["src/components/mirror/bridgex/BridgeX.tsx", "src/app/api/bridgex/route.ts", "src/app/api/v1/balance/route.ts", "src/app/api/v1/openapi/route.ts"]) {
+    const s = read(f).replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.doesNotMatch(s, /multiplier|Gemini|gemini|×/, f);
+  }
+  const mcp = read("src/app/api/mcp/route.ts").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(mcp, /multiplier|Gemini|×/);
+});

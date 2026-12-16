@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/server/access";
 import { balanceOf, pricingFor } from "@/lib/server/me-api/core";
-import { WEBSITE_MULTIPLIER, ME_MODEL } from "@/lib/me-api/pricing";
+import { ME_MODEL } from "@/lib/me-api/pricing";
 
 /* GET /api/bridgex — everything the BridgeX panel shows a signed-in member: the switches, the rates (API, MCP and the website for
    comparison), the purse and the last M.E charges. Keys themselves live at /api/account/keys. */
@@ -15,8 +15,8 @@ export async function GET(req: NextRequest) {
     model: ME_MODEL,
     apiEnabled: api.cfg.apiEnabled,
     mcpEnabled: mcp.cfg.mcpEnabled,
-    rates: { api: api.card, mcp: mcp.card, websiteMultiplier: api.cfg.websiteMultiplier || WEBSITE_MULTIPLIER },
-    gemini: api.rates,
+    /* prices per one million tokens only — how they are made stays with the house */
+    prices: { api: api.prices, mcp: mcp.prices },
   };
   const user = await getSessionUser(req).catch(() => null);
   if (!user || user.email.startsWith("anon:")) return NextResponse.json({ ...base, signedIn: false }, { headers: noStore });

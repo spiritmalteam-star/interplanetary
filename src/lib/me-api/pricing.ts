@@ -44,7 +44,20 @@ export function creditsFor(inputTokens: number, outputTokens: number, r: TokenRa
   return Math.max(1, Math.ceil(usd / CREDIT_USD - 1e-9));
 }
 
-/** the rate card shown in BridgeX and the docs: credits per one million tokens */
+/** the PUBLIC price list (BridgeX, docs, balance): credits and dollars per one million tokens — never the multiplier or the
+    provider behind it (founder, 2026-12-16: how the price is made is the house's own affair) */
+export function publicPrices(r: TokenRates, multiplier: number) {
+  const c = rateCard(r, multiplier);
+  return {
+    input_credits_per_1m_tokens: c.inputCreditsPerMtok,
+    output_credits_per_1m_tokens: c.outputCreditsPerMtok,
+    input_usd_per_1m_tokens: c.inputUsdPerMtok,
+    output_usd_per_1m_tokens: c.outputUsdPerMtok,
+    credit_usd: CREDIT_USD,
+  };
+}
+
+/** the full rate card (server and founder only): credits per one million tokens */
 export function rateCard(r: TokenRates, multiplier: number) {
   const m = Math.max(1, multiplier);
   return {

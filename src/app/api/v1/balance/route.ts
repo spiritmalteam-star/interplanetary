@@ -8,5 +8,5 @@ export async function GET(req: NextRequest) {
   const auth = await authenticate(req);
   if (!auth.ok) return NextResponse.json({ error: { message: auth.message, code: auth.code } }, { status: auth.status });
   const [bal, api, mcp] = await Promise.all([balanceOf(auth.userId), pricingFor("api"), pricingFor("mcp")]);
-  return NextResponse.json({ ...bal, credit_usd: 0.001, rates: { api: api.card, mcp: mcp.card } }, { headers: { "cache-control": "no-store" } });
+  return NextResponse.json({ ...bal, credit_usd: 0.001, prices: { api: api.prices, mcp: mcp.prices } }, { headers: { "cache-control": "no-store" } });
 }

@@ -14,6 +14,7 @@ import {
   GEMINI_FLASH_LIST,
   ME_MODEL,
   creditsFor,
+  publicPrices,
   rateCard,
   roughTokens,
   type TokenRates,
@@ -97,7 +98,7 @@ export async function pricingFor(channel: Channel) {
   const cfg = await getExchangeConfig();
   const multiplier = channel === "mcp" ? cfg.mcpMultiplier : cfg.apiMultiplier;
   const rates = await geminiRates();
-  return { cfg, multiplier, rates, card: rateCard(rates, multiplier) };
+  return { cfg, multiplier, rates, card: rateCard(rates, multiplier), prices: publicPrices(rates, multiplier) };
 }
 
 /** is this channel open? (the founder's switches) */
@@ -177,7 +178,7 @@ export async function answer(
       metadata: { keyId: owner.keyId, channel, multiplier },
     });
     if (!spend.ok) {
-      return { ok: false, status: 402, code: "insufficient_credits", message: `Not enough credits: this request may need up to ${hold} credits. Add credits on reflectme.space (BridgeX → Credits), or lower max_tokens.` };
+      return { ok: false, status: 402, code: "insufficient_credits", message: `Not enough credits: this request may need up to ${hold} credits. Add credits on reflectme.space (BridgeX → Add credits), or lower max_tokens.` };
     }
     holdId = spend.ledgerId ?? null;
   }
