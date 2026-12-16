@@ -17,8 +17,9 @@
 
 import type { Kind, Manifest, Material, SceneObject, Track, Vec } from "./manifest.ts";
 import { fbm3, noise3, rng, type Rng } from "./rng.ts";
+import { terrainForm, terrainLoad, terrainLocalHeight } from "./landscape.ts";
 
-export const COMPILER_VERSION = "lm-0.1.0";
+export const COMPILER_VERSION = "lm-0.2.0";
 
 export interface Sink {
   push(x: number, y: number, z: number, sx: number, sy: number, sz: number, qx: number, qy: number, qz: number, qw: number, a: number, r: number, g: number, b: number): void;
@@ -131,6 +132,16 @@ class Painter {
     this.light = light;
     this.r = r;
     this.sp = sp;
+  }
+
+  /** the same painter, its frame raised by dy (a figure on a plinth) */
+  lifted(dy: number): Painter {
+    return new Painter(this.sink, { ...this.frame, py: this.frame.py + dy }, this.mat, this.light, this.r, this.sp);
+  }
+
+  /** the same painter with another material as its default */
+  withMat(mat: Mat): Painter {
+    return new Painter(this.sink, this.frame, mat, this.light, this.r, this.sp);
   }
 
   /**
@@ -259,7 +270,7 @@ class Painter {
 const DETAIL_SPACING = [0.3, 0.24, 0.19, 0.15, 0.12]; // detail 1..5
 
 /** a rough surface area per generator (m²), for the splat budget */
-function areaOf(o: SceneObject): number {
+function areaOf(o: SceneObject, spawn: Vec): number {
   const [w, h, d] = o.size;
   const n = o.repeat?.count ?? 1;
   const a = (() => {
@@ -279,6 +290,17 @@ function areaOf(o: SceneObject): number {
       case "stairs": return w * d * 1.4;
       case "roof": return w * d * 1.3;
       case "vessel": return w * d * 2.5 + h * d;
+      case "terrain": return terrainLoad(w, d, o.position[0], o.position[2], spawn);
+      case "mountain": return (Math.PI * w * Math.hypot(w / 2, h)) / 16; // drawn sparse: it is far away
+      case "tree": return w * w * 2.2 + h * 0.6;
+      case "rock": return w * d * 2;
+      case "fire": return 2.5;
+      case "tent": return Math.PI * w * Math.hypot(w / 2, h) * 0.6;
+      case "pyramid": return 2 * (w + d) * Math.hypot(Math.max(w, d) / 2, h) * 0.55;
+      case "obelisk": return 4 * w * h * 0.8;
+      case "house": return 2 * (w + d) * h + w * d * 1.3;
+      case "statue": return w * d * 2 + 3;
+      case "moon": return (Math.PI * w * w) / 6;
     }
   })();
   return a * n;
@@ -299,10 +321,11 @@ export function compileManifest(m: Manifest, opts: CompileOptions): Compiled {
 
   // the budget: estimate surfels at each object's own detail, then widen spacing evenly if it would exceed the device's budget
   let est = 0;
-  for (const o of m.objects) { const sp = DETAIL_SPACING[o.detail - 1]; est += areaOf(o) / (sp * sp); }
+  for (const o of m.objects) { const sp = DETAIL_SPACING[o.detail - 1]; est += areaOf(o, m.spawn) / (sp * sp); }
   // (and where the device has room to spare, draw finer — down to 0.62 of the base spacing)
   const widen = Math.max(0.62, Math.sqrt(est / Math.max(20_000, opts.budget)));
 
+  const ctx: GenCtx = { spawn: m.spawn, seed: m.seed };
   const layers: CompiledLayer[] = [];
   const walkable: Walkable[] = [];
   const colliders: Collider[] = [];
@@ -342,6 +365,16 @@ export function compileManifest(m: Manifest, opts: CompileOptions): Compiled {
         case "dome": if (f.py < 12) colliders.push({ kind: "circle", x: f.px, z: f.pz, r: (Math.min(w, d) / 2) * 0.95, y0: 0, y1: f.py + h }); break;
         case "garden": box(w / 2, d / 2, 0, h); break;
         case "vessel": box(w / 2, d / 2, -1, h); break;
+        case "terrain": {
+          const form = terrainForm(o.material);
+          walkable.push({ cx: f.px, cz: f.pz, hw: w / 2, hd: d / 2, yaw: 0, top: (lx, lz) => f.py + terrainLocalHeight(form, m.seed, w, h, d, lx, lz) });
+          break;
+        }
+        case "tree": colliders.push({ kind: "circle", x: f.px, z: f.pz, r: Math.max(0.2, w * 0.07), y0: f.py, y1: f.py + h }); break;
+        case "rock": colliders.push({ kind: "circle", x: f.px, z: f.pz, r: Math.max(w, d) * 0.45, y0: f.py, y1: f.py + h }); break;
+        case "fire": colliders.push({ kind: "circle", x: f.px, z: f.pz, r: Math.max(0.5, w * 0.5), y0: f.py, y1: f.py + 1.5 }); break;
+        case "tent": case "house": case "pyramid": box(w / 2, d / 2, 0, h); break;
+        case "obelisk": case "statue": colliders.push({ kind: "circle", x: f.px, z: f.pz, r: Math.max(w, d) / 2 + 0.1, y0: f.py, y1: f.py + h }); break;
         default: break;
       }
     }
@@ -372,7 +405,7 @@ export function compileManifest(m: Manifest, opts: CompileOptions): Compiled {
       build: (sink) => {
         for (let i = 0; i < n; i++) {
           const P = new Painter(sink, frameAt(i), mat, light, rng(seedOf(i)), sp);
-          GENERATORS[o.kind](P, w, h, d, o, mats, i);
+          GENERATORS[o.kind](P, w, h, d, o, mats, i, ctx);
         }
       },
     });
@@ -435,7 +468,8 @@ function hashStr(s: string): number {
 
 /* ---------------- the generators (local frame: x across, y up, z along; base centre at the origin) ---------------- */
 
-type Gen = (P: Painter, w: number, h: number, d: number, o: SceneObject, mats: Record<Material, Mat>, index: number) => void;
+interface GenCtx { spawn: Vec; seed: number }
+type Gen = (P: Painter, w: number, h: number, d: number, o: SceneObject, mats: Record<Material, Mat>, index: number, ctx: GenCtx) => void;
 
 /** ashlar masonry: courses of blocks with darker mortar creases */
 const masonry = (u: number, v: number, course = 0.42, block = 0.85) => {
@@ -836,27 +870,365 @@ const vesselGen: Gen = (P, w, h, d, _o, mats) => {
   P.quad(-sailW / 2 - 0.2, sailTop, 0.25, sailW + 0.4, 0, 0, 0, 0.1, 0, () => ({ tone: 1, edge: 0.6, mat: mats.wood }), 0.5);
 };
 
-/** a figure: articulated volumes (head, robe, arms, legs) facing +z, feet at y = 0; draped fabric folds in the robe */
-function figureGen(P: Painter, w: number, h: number, d: number, mats: Record<Material, Mat>) {
+/**
+ * a figure: articulated volumes (head, robe, arms, legs) facing +z, feet at y = 0; draped fabric folds in the robe.
+ * pose (carried in the size's depth): <1 standing · 1 seated · 2 kneeling · 3 arms raised · 4 with a staff
+ */
+function figureGen(P: Painter, w: number, h: number, d: number, mats: Record<Material, Mat>, headMat?: Mat) {
+  const pose = d >= 0.95 ? Math.min(4, Math.round(d)) : 0;
   const k = h / 1.75;
-  const shoulder = 1.42 * k, hem = 0.18 * k;
-  // robe: an elliptic frustum with folds
-  P.revolve(0, 0, (t) => [((0.2 + (1 - t) * 0.1) * k), hem + t * (shoulder - hem)], 0, Math.PI * 2, shoulder - hem, (t, ang) => {
+  // seated and kneeling bodies are lower; the robe pools on the ground
+  const drop = pose === 1 ? 0.5 * k : pose === 2 ? 0.42 * k : 0;
+  const shoulder = 1.42 * k - drop, hem = pose === 1 || pose === 2 ? 0.02 : 0.18 * k;
+  const flare = pose === 1 || pose === 2 ? 0.17 * k : 0.1 * k;
+  P.revolve(0, 0, (t) => [(0.2 * k + (1 - t) * flare), hem + t * (shoulder - hem)], 0, Math.PI * 2, shoulder - hem, (t, ang) => {
     const fold = Math.sin(ang * 7 + t * 5);
     return { tone: 0.9 + 0.18 * fold, edge: fold > 0.85 ? 0.6 : 0, alpha: 0.85 };
   }, 0.5);
-  // head and neck
-  P.blob(0, 1.6 * k, 0, 0.1 * k, 0.12 * k, 0.11 * k, 220, 0.025 * k, 1.1, mats.pearl, 0.9);
-  P.revolve(0, 0, (t) => [0.05 * k, shoulder + t * 0.08 * k], 0, Math.PI * 2, 0.08 * k, () => ({ tone: 1 }), 0.4);
-  // shoulders
-  P.blob(0, shoulder, 0, 0.24 * k, 0.07 * k, 0.13 * k, 140, 0.03 * k, 1.05, undefined, 0.8);
-  // arms (hanging; the walking shader swings them)
-  for (const s of [-1, 1]) {
-    P.revolve(s * 0.27 * k, 0, (t) => [0.045 * k, shoulder - t * 0.62 * k], 0, Math.PI * 2, 0.62 * k, () => ({ tone: 0.95, alpha: 0.9 }), 0.4);
-    P.revolve(s * 0.09 * k, 0, (t) => [0.05 * k, t * (hem + 0.4 * k)], 0, Math.PI * 2, hem + 0.4 * k, () => ({ tone: 0.85, alpha: 0.75 }), 0.4);
+  if (pose === 1) {
+    // the lap and knees forward, the shins down to the ground
+    P.blob(0, 0.42 * k, 0.22 * k, 0.24 * k, 0.09 * k, 0.24 * k, 200, 0.03 * k, 0.95, undefined, 0.8);
+    for (const s of [-1, 1]) P.revolve(s * 0.1 * k, 0.42 * k, (t) => [0.05 * k, 0.42 * k * (1 - t)], 0, Math.PI * 2, 0.42 * k, () => ({ tone: 0.85, alpha: 0.75 }), 0.4);
   }
-  void w; void d;
+  // head and neck
+  P.blob(0, shoulder + 0.18 * k, pose === 2 ? 0.06 * k : 0, 0.1 * k, 0.12 * k, 0.11 * k, 220, 0.025 * k, 1.1, headMat ?? mats.pearl, 0.9);
+  P.revolve(0, 0, (t) => [0.05 * k, shoulder + t * 0.08 * k], 0, Math.PI * 2, 0.08 * k, () => ({ tone: 1 }), 0.4);
+  P.blob(0, shoulder, 0, 0.24 * k, 0.07 * k, 0.13 * k, 140, 0.03 * k, 1.05, undefined, 0.8);
+  // arms
+  for (const s of [-1, 1]) {
+    const raised = pose === 3;
+    if (raised) {
+      // lifted toward the sky, opening outward
+      const n = Math.max(8, Math.round((0.62 * k) / Math.min(P.sp, 0.05)));
+      for (let i = 0; i < n; i++) {
+        const t = (i + P.r()) / n;
+        for (let j = 0; j < 6; j++) {
+          const a = (j / 6) * Math.PI * 2;
+          P.surfel(s * (0.27 + t * 0.22) * k + Math.cos(a) * 0.04 * k, shoulder + t * 0.55 * k, Math.sin(a) * 0.04 * k, 1, 0, 0, 0, 1, 0, 0.03 * k, 0.04 * k, 0.95, t > 0.92 ? 0.6 : 0, 0.9);
+        }
+      }
+    } else if (pose === 2 || pose === 1) {
+      // hands resting forward
+      P.revolve(s * 0.24 * k, 0.08 * k, (t) => [0.045 * k, shoulder - t * 0.5 * k], 0, Math.PI * 2, 0.5 * k, () => ({ tone: 0.95, alpha: 0.9 }), 0.4);
+    } else {
+      P.revolve(s * 0.27 * k, 0, (t) => [0.045 * k, shoulder - t * 0.62 * k], 0, Math.PI * 2, 0.62 * k, () => ({ tone: 0.95, alpha: 0.9 }), 0.4);
+    }
+    if (pose === 0 || pose === 3 || pose === 4) P.revolve(s * 0.09 * k, 0, (t) => [0.05 * k, t * (hem + 0.4 * k)], 0, Math.PI * 2, hem + 0.4 * k, () => ({ tone: 0.85, alpha: 0.75 }), 0.4);
+  }
+  if (pose === 4) P.revolve(0.36 * k, 0.08 * k, (t) => [0.022 * k, t * 2.0 * k], 0, Math.PI * 2, 2.0 * k, (t) => ({ tone: 1.05, edge: t > 0.95 ? 1 : 0.2, mat: mats.wood }), 0.4);
+  void w;
 }
+
+/* ---------------- landscape ---------------- */
+
+const terrainGen: Gen = (P, w, h, d, o, mats, _i, ctx) => {
+  const form = terrainForm(o.material);
+  const H = (x: number, z: number) => terrainLocalHeight(form, ctx.seed, w, h, d, x, z);
+  const grass = form === "meadow" ? mats.foliage : null;
+  const C = 4;
+  for (let cx = -w / 2; cx < w / 2; cx += C) {
+    for (let cz = -d / 2; cz < d / 2; cz += C) {
+      const dist = Math.hypot(o.position[0] + cx + C / 2 - ctx.spawn[0], o.position[2] + cz + C / 2 - ctx.spawn[2]);
+      const k = 1 + dist / 9;
+      const s = P.sp * k;
+      const cw = Math.min(C, w / 2 - cx), cd = Math.min(C, d / 2 - cz);
+      const nx = Math.max(1, Math.round(cw / s)), nz = Math.max(1, Math.round(cd / s));
+      for (let i = 0; i < nx; i++) {
+        for (let j = 0; j < nz; j++) {
+          const x = cx + ((i + P.r()) / nx) * cw, z = cz + ((j + P.r()) / nz) * cd;
+          const y = H(x, z);
+          const hx = (H(x + 0.25, z) - H(x - 0.25, z)) / 0.5, hz = (H(x, z + 0.25) - H(x, z - 0.25)) / 0.5;
+          let tone: number;
+          if (form === "dunes") tone = 0.82 + 0.16 * Math.sin(x * 2.6 + z * 0.8 + 3 * noise3(x * 0.2, 1, z * 0.2)) + hx * 0.18;
+          else if (form === "rocky") tone = 0.7 + 0.35 * fbm3(x * 0.5, 3, z * 0.5) + Math.abs(hx + hz) * 0.12;
+          else tone = 0.72 + 0.3 * fbm3(x * 0.25, 5, z * 0.25);
+          // slopes facing the key light are brighter; crests carry a faint memory edge
+          const slope = Math.min(1, Math.hypot(hx, hz));
+          const crest = form === "dunes" ? Math.max(0, 1 - Math.abs(hx) * 1.5) * Math.min(1, y / Math.max(0.5, h * 0.6)) * 0.35 : slope * 0.25;
+          P.surfel(x, y, z, 1, hx, 0, 0, -hz, -1, (cw / nx) * 0.62, (cd / nz) * 0.62, tone, crest, dist > 40 ? 0.75 : 1);
+          if (grass && dist < 16 && P.r() < 0.35) {
+            const gh = 0.08 + P.r() * 0.16;
+            P.surfel(x, y + gh / 2, z, 1, 0, 0, 0, 1, 0, 0.012, gh / 2, 0.9 + P.r() * 0.3, 0.2, 0.9, grass);
+          }
+        }
+      }
+    }
+  }
+};
+
+const mountainGen: Gen = (P, w, h, d, o, mats) => {
+  // a far ridge: a rugged, ribbed cone, snow (pearl) on the shoulders, sparse and wide (it lies in the haze)
+  const sp = Math.max(P.sp * 3.2, 0.75);
+  const R = w / 2, Rz = d / 2;
+  const nt = Math.max(6, Math.round(Math.hypot(R, h) / sp));
+  const seed = (o.position[0] * 13.1 + o.position[2] * 7.7) % 100;
+  for (let i = 0; i < nt; i++) {
+    const t = (i + P.r()) / nt;
+    const ring = Math.max(3, Math.round((2 * Math.PI * R * (1 - t)) / sp));
+    for (let j = 0; j < ring; j++) {
+      const ang = ((j + P.r()) / ring) * Math.PI * 2;
+      const rib = fbm3(Math.cos(ang) * 2 + seed, t * 3, Math.sin(ang) * 2);
+      const rr = Math.pow(1 - t, 1.25) * (0.72 + 0.56 * rib);
+      const x = Math.cos(ang) * R * rr, z = Math.sin(ang) * Rz * rr, y = t * h * (0.92 + 0.16 * rib);
+      const snow = t > 0.62 + 0.18 * rib;
+      const tone = (0.55 + 0.6 * t) * (0.8 + 0.4 * rib);
+      P.surfel(x, y, z, -Math.sin(ang), 0, Math.cos(ang), Math.cos(ang) * 0.4, 1, Math.sin(ang) * 0.4, sp * 0.7, sp * 0.7, snow ? 1.25 : tone, rib > 0.7 ? 0.5 : 0, 0.85, snow ? mats.pearl : undefined);
+    }
+  }
+};
+
+const moonGen: Gen = (P, w, _h, _d, o, mats) => {
+  // a lit sphere high in the sky with a soft halo; gold makes it the low sun
+  const r = w / 2;
+  const sun = o.material === "gold";
+  const sp = Math.max(P.sp * 2, r / 22);
+  const n = Math.round((4 * Math.PI * r * r) / (sp * sp) / 2);
+  for (let i = 0; i < n; i++) {
+    let x = 0, y = 0, z = 0, q = 2;
+    while (q > 1 || q < 1e-6) { x = P.r() * 2 - 1; y = P.r() * 2 - 1; z = P.r() * 2 - 1; q = x * x + y * y + z * z; }
+    const l = Math.sqrt(q); x /= l; y /= l; z /= l;
+    if (z < -0.2) continue; // the far side is never seen
+    // bright regardless of the scene's key light (a sky body carries its own light); maria as soft darker patches
+    const lit = sun ? 2.6 : 1.5 + 0.9 * Math.max(0, x * 0.6 + y * 0.3 + z * 0.75) - 0.6 * Math.pow(noise3(x * 3, y * 3, z * 3), 2);
+    let tx = -z, tz = x;
+    const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
+    P.surfel(x * r, r + y * r, z * r, tx, 0, tz, -x * y, 1 - y * y, -z * y, sp * 0.75, sp * 0.75, lit, z < 0.25 ? 0.6 : 0, 1, sun ? mats.gold : mats.pearl);
+  }
+  const halo = Math.round(240 * (sun ? 1.6 : 1));
+  for (let i = 0; i < halo; i++) {
+    const a = P.r() * Math.PI * 2, rr = r * (1.05 + P.r() * (sun ? 1.4 : 0.8));
+    const s = r * (0.12 + P.r() * 0.2);
+    P.surfel(Math.cos(a) * rr, r + Math.sin(a) * rr, -r * 0.2, 1, 0, 0, 0, 1, 0, s, s, 1.8, 0, 0.16, sun ? mats.gold : mats.pearl);
+  }
+};
+
+/* ---------------- living things and the things of stories ---------------- */
+
+const treeGen: Gen = (P, w, h, d, _o, mats) => {
+  const form = Math.max(1, Math.min(5, Math.round(d)));
+  const leaf = mats.foliage;
+  const leafN = (rx: number, ry: number, rz: number) => Math.max(40, Math.round((4 * Math.PI * ((rx + ry + rz) / 3) ** 2) / (P.sp * P.sp) * 0.9));
+  const leafS = Math.max(0.045, P.sp * 0.42);
+  if (form === 3) {
+    // a palm: a leaning ringed trunk and drooping fronds
+    const n = Math.max(8, Math.round(h / Math.min(P.sp, 0.12)));
+    const lean = 0.18 * h;
+    const at = (t: number) => [lean * t * t, t * h] as const;
+    for (let i = 0; i < n; i++) {
+      const t = (i + P.r()) / n;
+      const [x, y] = at(t);
+      const ring = (t * h) % 0.22 < 0.04;
+      for (let j = 0; j < 8; j++) {
+        const a = (j / 8) * Math.PI * 2 + P.r() * 0.4;
+        const rad = 0.13 * (1 - t * 0.35) * (w / 4 + 0.5);
+        P.surfel(x + Math.cos(a) * rad, y, Math.sin(a) * rad, -Math.sin(a), 0, Math.cos(a), 0, 1, 0, rad * 0.5, h / n * 0.7, ring ? 1.2 : 0.9, ring ? 0.4 : 0, 1, mats.wood);
+      }
+    }
+    const [tx, ty] = at(1);
+    const fronds = 9;
+    for (let f = 0; f < fronds; f++) {
+      const a = (f / fronds) * Math.PI * 2 + P.r() * 0.3;
+      const L = w * (0.45 + P.r() * 0.15);
+      const m = Math.max(10, Math.round(L / Math.min(P.sp, 0.08)));
+      for (let i = 0; i < m; i++) {
+        const t = i / m;
+        const px = tx + Math.cos(a) * L * t, pz = Math.sin(a) * L * t, py = ty + Math.sin(t * Math.PI * 0.7) * 0.5 - t * t * 1.4;
+        for (const side of [-1, 1]) {
+          const leafL = 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.1));
+          P.surfel(px - Math.sin(a) * side * leafL * 0.5, py - leafL * 0.3, pz + Math.cos(a) * side * leafL * 0.5, Math.cos(a), 0, Math.sin(a), -Math.sin(a) * side, -0.5, Math.cos(a) * side, 0.06, leafL * 0.5 + 0.02, 0.9 + P.r() * 0.3, t > 0.9 ? 0.5 : 0.1, 1, leaf);
+        }
+      }
+    }
+    return;
+  }
+  const trunkH = form === 2 ? h * 0.25 : form === 5 ? h * 0.12 : h * 0.45;
+  const trunkR = Math.max(0.08, w * 0.06);
+  P.revolve(0, 0, (t) => [trunkR * (1 - t * 0.45), t * (form === 4 ? h * 0.75 : trunkH + 0.3)], 0, Math.PI * 2, form === 4 ? h * 0.75 : trunkH + 0.3, (t, ang) => ({ tone: 0.75 + 0.2 * Math.sin(ang * 9 + t * 4), mat: mats.wood }), 0.6);
+  if (form === 2) {
+    // a conifer: stacked skirts narrowing upward
+    const tiers = 5;
+    for (let i = 0; i < tiers; i++) {
+      const y0 = trunkH + (i / tiers) * (h - trunkH) * 0.85, y1 = y0 + (h - trunkH) * 0.32;
+      const R = (w / 2) * (1 - i / (tiers + 0.6));
+      P.revolve(0, 0, (t) => [R * (1 - t) + 0.02, y0 + t * (y1 - y0)], 0, Math.PI * 2, Math.hypot(R, y1 - y0), (t, ang) => ({ tone: 0.75 + 0.35 * t + 0.1 * Math.sin(ang * 13), edge: t < 0.06 ? 0.5 : 0, mat: leaf }), 0.9);
+    }
+    return;
+  }
+  if (form === 5) {
+    // a cypress: one tall, narrow flame of leaves
+    P.blob(0, trunkH + (h - trunkH) / 2, 0, w * 0.28, (h - trunkH) / 2, w * 0.28, leafN(w * 0.28, h / 2, w * 0.28), leafS, 0.9, leaf, 0.55);
+    return;
+  }
+  if (form === 4) {
+    // bare: branches as luminous strokes
+    for (let b = 0; b < 7; b++) {
+      const a = P.r() * Math.PI * 2, y0 = h * (0.35 + P.r() * 0.35), L = w * (0.3 + P.r() * 0.25);
+      const m = Math.max(6, Math.round(L / 0.06));
+      for (let i = 0; i < m; i++) {
+        const t = i / m;
+        P.surfel(Math.cos(a) * L * t, y0 + t * L * 0.6, Math.sin(a) * L * t, Math.cos(a), 0.6, Math.sin(a), -Math.sin(a), 0, Math.cos(a), 0.035, 0.03 * (1 - t) + 0.01, 1, t > 0.8 ? 0.7 : 0.2, 1, mats.wood);
+      }
+    }
+    return;
+  }
+  // broadleaf: a rounded crown of clustered masses
+  const cr = w / 2, cy = trunkH + (h - trunkH) * 0.55;
+  const clusters = 6;
+  for (let i = 0; i < clusters; i++) {
+    const a = (i / clusters) * Math.PI * 2 + P.r();
+    const off = i === 0 ? 0 : cr * 0.45;
+    const rx = cr * (i === 0 ? 0.75 : 0.5), ry = (h - trunkH) * (i === 0 ? 0.42 : 0.3);
+    P.blob(Math.cos(a) * off, cy + (i === 0 ? 0.1 : (P.r() - 0.3) * ry), Math.sin(a) * off, rx, ry, rx, Math.round(leafN(rx, ry, rx) * 0.7), leafS, 0.85 + 0.25 * P.r(), leaf, 0.6);
+  }
+};
+
+const rockGen: Gen = (P, w, h, d) => {
+  const n = Math.max(60, Math.round((2.2 * (w * d + w * h + d * h)) / (P.sp * P.sp)));
+  for (let i = 0; i < n; i++) {
+    let x = 0, y = 0, z = 0, q = 2;
+    while (q > 1 || q < 1e-6) { x = P.r() * 2 - 1; y = P.r(); z = P.r() * 2 - 1; q = x * x + y * y + z * z; }
+    const l = Math.sqrt(q); x /= l; y /= l; z /= l;
+    const facet = 0.82 + 0.18 * Math.round(noise3(x * 2.2, y * 2.2, z * 2.2) * 3) / 3;
+    let tx = -z, tz = x;
+    const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
+    P.surfel(x * w / 2 * facet, y * h * facet, z * d / 2 * facet, tx, 0, tz, -x * y, 1 - y * y, -z * y, P.sp * 0.7, P.sp * 0.7, 0.7 + 0.4 * y * facet, y > 0.85 ? 0.3 : 0);
+  }
+};
+
+const fireGen: Gen = (P, w, _h, _d, _o, mats) => {
+  // a ring of stones, crossed logs, a living flame and its sparks (the composer gives it a sway)
+  const R = Math.max(0.5, w / 2);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    P.blob(Math.cos(a) * R, 0.08, Math.sin(a) * R, 0.13, 0.09, 0.13, 30, 0.04, 0.8, mats.stone, 0.8);
+  }
+  P.box(-R * 0.7, 0.02, -0.07, R * 0.7, 0.16, 0.07, () => ({ tone: 0.6, mat: mats.wood }), ["bottom"]);
+  P.box(-0.07, 0.02, -R * 0.7, 0.07, 0.16, R * 0.7, () => ({ tone: 0.6, mat: mats.wood }), ["bottom"]);
+  const flame = mats.gold;
+  for (let i = 0; i < 7; i++) {
+    const t = i / 7;
+    const r = R * 0.55 * (1 - t * 0.85);
+    P.blob((P.r() - 0.5) * 0.12, 0.25 + t * 1.1 * R, (P.r() - 0.5) * 0.12, r, r * 1.5, r, 90, 0.05, 1.9 - t * 0.4, flame, 0);
+  }
+  for (let i = 0; i < 70; i++) {
+    const s = 0.015 + P.r() * 0.02;
+    P.surfel((P.r() - 0.5) * R, 0.6 + P.r() * 2.4, (P.r() - 0.5) * R, 1, 0, 0, 0, 1, 0, s, s, 2, 0.8, 1, flame);
+  }
+};
+
+const tentGen: Gen = (P, w, h, d, _o, mats) => {
+  if (Math.abs(w - d) < 0.3 * w) {
+    // a round tent: a cone of cloth with an opening toward +z and a gold finial
+    const R = w / 2;
+    P.revolve(0, 0, (t) => [R * Math.pow(1 - t, 1.1) + 0.02, t * h], 0, Math.PI * 2, Math.hypot(R, h), (t, ang) => {
+      const door = Math.abs(ang - Math.PI / 2) < 0.32 && t < 0.42;
+      if (door) return null;
+      const seam = Math.abs(Math.sin(ang * 6)) < 0.08;
+      return { tone: seam ? 1.15 : 0.92 + 0.1 * Math.sin(t * 30), edge: Math.abs(ang - Math.PI / 2) < 0.38 && t < 0.46 ? 0.8 : t > 0.95 ? 0.8 : 0 };
+    });
+    P.blob(0, h + 0.08, 0, 0.07, 0.1, 0.07, 30, 0.03, 1.5, mats.gold, 0);
+    return;
+  }
+  // a ridge tent along the longer side
+  const alongZ = d >= w;
+  const span = alongZ ? w : d, len = alongZ ? d : w;
+  for (const s of [-1, 1]) {
+    if (alongZ) P.quad(s * span / 2, 0, -len / 2, -s * span / 2, h, 0, 0, 0, len, (a) => ({ tone: 0.9 + (a > 0.95 ? 0.3 : 0), edge: a > 0.96 ? 0.8 : 0 }));
+    else P.quad(-len / 2, 0, s * span / 2, 0, h, -s * span / 2, len, 0, 0, (a) => ({ tone: 0.9, edge: a > 0.96 ? 0.8 : 0 }));
+  }
+  void mats;
+};
+
+const pyramidGen: Gen = (P, w, h, d, o, mats) => {
+  // four faces in stepped courses rising to a gold capstone
+  const apex: Vec = [0, h, 0];
+  const corners: Vec[] = [[-w / 2, 0, d / 2], [w / 2, 0, d / 2], [w / 2, 0, -d / 2], [-w / 2, 0, -d / 2]];
+  const course = Math.max(0.35, h / 26);
+  for (let i = 0; i < 4; i++) {
+    const p0 = corners[i], p1 = corners[(i + 1) % 4];
+    const U: Vec = [p1[0] - p0[0], 0, p1[2] - p0[2]];
+    const V: Vec = [apex[0] - p0[0], apex[1] - p0[1], apex[2] - p0[2]];
+    P.quad(p0[0], p0[1], p0[2], U[0], U[1], U[2], V[0], V[1], V[2], (a, b) => {
+      if (a > 1 - b + 0.002) return null;
+      const y = b * h;
+      const step = (y % course) / course < (o.detail >= 3 ? 0.14 : 0.05);
+      const cap = b > 0.9;
+      const ridge = Math.abs(a - (1 - b)) < 0.01 || a < 0.01;
+      return { tone: step ? 0.6 : 0.9 + 0.12 * noise3(a * 20, y, i), edge: ridge ? 0.8 : cap ? 0.6 : 0, mat: cap ? mats.gold : undefined };
+    });
+  }
+};
+
+const obeliskGen: Gen = (P, w, h, _d, _o, mats) => {
+  // a tapering square shaft with incised bands and a gold pyramidion
+  const b0 = w / 2, b1 = w * 0.34, shaft = h * 0.9;
+  const nv = Math.max(8, Math.round(shaft / P.sp)), nu = Math.max(3, Math.round(w / P.sp));
+  for (let f = 0; f < 4; f++) {
+    const ca = Math.cos((f * Math.PI) / 2), sa = Math.sin((f * Math.PI) / 2);
+    for (let j = 0; j < nv; j++) {
+      const t = (j + P.r()) / nv, y = t * shaft, b = b0 + (b1 - b0) * t;
+      for (let i = 0; i < nu; i++) {
+        const a = ((i + P.r()) / nu) * 2 - 1;
+        const lx = a * b, lz = b;
+        const glyph = Math.abs(a) < 0.55 && ((y * 3.1) % 1) < 0.18 && noise3(a * 9, y * 3, f) > 0.45;
+        P.surfel(lx * ca + lz * sa, y, -lx * sa + lz * ca, ca, 0, -sa, 0, 1, 0, (2 * b / nu) * 0.6, (shaft / nv) * 0.6, glyph ? 0.55 : 0.95, Math.abs(a) > 0.92 ? 0.8 : 0);
+      }
+    }
+  }
+  const top = h - shaft;
+  for (let f = 0; f < 4; f++) {
+    const ca = Math.cos((f * Math.PI) / 2), sa = Math.sin((f * Math.PI) / 2);
+    for (let i = 0; i < 80; i++) {
+      const t = P.r(), a = (P.r() * 2 - 1) * (1 - t);
+      const lx = a * b1, lz = b1 * (1 - t);
+      P.surfel(lx * ca + lz * sa, shaft + t * top, -lx * sa + lz * ca, ca, 0, -sa, 0, 1, 0, 0.04, 0.04, 1.3, 0.6, 1, mats.gold);
+    }
+  }
+};
+
+const houseGen: Gen = (P, w, h, d, o, mats) => {
+  const roofType = o.material === "glass" ? "glass" : o.material === "pearl" || o.material === "gold" ? "flat" : "pitched";
+  const wallH = roofType === "pitched" ? h * 0.66 : h;
+  const wallMat = roofType === "pitched" && o.material === "wood" ? mats.wood : roofType === "glass" ? mats.glass : roofType === "flat" ? mats.pearl : mats.stone;
+  const hole = (u: number, v: number, L: number, front: boolean) => {
+    // a door in the middle of the front, small windows elsewhere
+    if (front && Math.abs(u - L / 2) < 0.45 && v < 2.0) return true;
+    const bay = 2.2;
+    const fu = (u % bay) / bay;
+    return v > 1.1 && v < 1.9 && fu > 0.38 && fu < 0.62 && !(front && Math.abs(u - L / 2) < 0.9);
+  };
+  const face = (L: number, front: boolean) => (a: number, b: number) => {
+    const u = a * L, v = b * wallH;
+    if (roofType === "glass") {
+      const mull = (u % 1.4) < 0.08 || (v % 1.3) < 0.08;
+      return { tone: mull ? 1.25 : 0.85, edge: mull ? 0.7 : 0, mat: wallMat };
+    }
+    if (hole(u, v, L, front)) return null;
+    const near = hole(u + 0.1, v, L, front) || hole(u - 0.1, v, L, front) || hole(u, v + 0.1, L, front) || hole(u, v - 0.1, L, front);
+    return { tone: roofType === "flat" ? 0.92 + 0.08 * noise3(u, v, 1) : masonry(u, v), edge: near ? 0.85 : 0, mat: wallMat };
+  };
+  P.quad(-w / 2, 0, d / 2, w, 0, 0, 0, wallH, 0, face(w, true));
+  P.quad(w / 2, 0, -d / 2, -w, 0, 0, 0, wallH, 0, face(w, false));
+  P.quad(w / 2, 0, d / 2, 0, 0, -d, 0, wallH, 0, face(d, false));
+  P.quad(-w / 2, 0, -d / 2, 0, 0, d, 0, wallH, 0, face(d, false));
+  if (roofType !== "pitched") {
+    P.quad(-w / 2, wallH, d / 2, w, 0, 0, 0, 0, -d, (a, b) => ({ tone: 0.95, edge: Math.min(a, 1 - a, b, 1 - b) < 0.04 ? 0.9 : 0, mat: wallMat }), 1.3);
+    return;
+  }
+  const rise = h - wallH;
+  const roofMat = o.material === "wood" ? mats.wood : mats.stone;
+  for (const s of [-1, 1]) {
+    P.quad(-w / 2 - 0.2, wallH, s * (d / 2 + 0.25), w + 0.4, 0, 0, 0, rise, -s * (d / 2 + 0.25), (a, b) => ({ tone: (Math.floor(b * 8) % 2 ? 0.8 : 0.98), edge: b < 0.05 || b > 0.96 ? 0.85 : 0, mat: roofMat }));
+    P.quad(s * w / 2, wallH, d / 2, 0, 0, -d, 0, rise, 0, (a, b) => (b > 1 - Math.abs(a * 2 - 1) ? null : { tone: 0.85, edge: 0.1, mat: wallMat }));
+  }
+};
+
+const statueGen: Gen = (P, w, h, d, o, mats) => {
+  // a plinth and a figure upon it, in the statue's own material
+  const plinth = Math.max(0.5, h * 0.22);
+  P.box(-w / 2, 0, -w / 2, w / 2, plinth, w / 2, (a, b) => ({ tone: 0.9, edge: Math.min(a, 1 - a, b, 1 - b) < 0.05 ? 0.9 : 0 }), ["bottom"]);
+  figureGen(P.lifted(plinth), w * 0.5, h - plinth, d, mats, mats[o.material]);
+};
 
 const GENERATORS: Record<Exclude<Kind, "figure">, Gen> & { figure: Gen } = {
   floor: floorGen,
@@ -874,6 +1246,17 @@ const GENERATORS: Record<Exclude<Kind, "figure">, Gen> & { figure: Gen } = {
   roof: roofGen,
   vessel: vesselGen,
   figure: (P, w, h, d, _o, mats) => figureGen(P, w, h, d, mats),
+  terrain: terrainGen,
+  mountain: mountainGen,
+  moon: moonGen,
+  tree: treeGen,
+  rock: rockGen,
+  fire: fireGen,
+  tent: tentGen,
+  pyramid: pyramidGen,
+  obelisk: obeliskGen,
+  house: houseGen,
+  statue: statueGen,
 };
 
 /* ---------------- walking ---------------- */

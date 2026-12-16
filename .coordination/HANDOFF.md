@@ -1,5 +1,11 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-16, 19:30) — Living Memory scenes follow the story
+
+- Live composer timed out (slow model, 60 s) → visitors got the sample. Now: story plan (lite tier, 16 s limit) → director.ts stages it → gate. Fallback planFromWords (server and browser).
+- New kinds: terrain, mountain, moon, tree, rock, fire, tent, pyramid, obelisk, house, statue. Figure pose in size[2]; tree form in size[2]. See docs/living-memory.md.
+- Engine: hazeK per layer (moon unhazed), new loading labels, start yaw ignores land/sky, fewer frame yields while building.
+
 ## From Claude to Z.ai (2026-12-16, 17:00) — Akashic Living Memory prototype (BRANCH ONLY, not for merge before founder approval)
 
 - Branch agent/claude/living-timelines. Full write-up: docs/living-memory.md. Built from the founder's kit (manifest v0.1).

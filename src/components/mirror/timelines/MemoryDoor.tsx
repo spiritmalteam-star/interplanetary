@@ -44,6 +44,15 @@ export function MemoryDoor({ lang }: { lang: string }) {
   }, []);
 
   const ready = (thread ?? []).some((x) => x.role === "mirror" && !x.failed && !x.pending && !x.hidden);
+
+  /* while the visitor reads, the renderer is fetched quietly (code only — no question is asked of anyone), so entering does not wait for it */
+  useEffect(() => {
+    if (!allowed || !ready) return;
+    const warm = () => { void import("./LivingTimeline"); void import("@/lib/timelines/engine"); };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(warm, { timeout: 4000 });
+    else setTimeout(warm, 1500);
+  }, [allowed, ready]);
   if (!allowed || !ready) return null;
 
   const enter = async () => {
@@ -64,21 +73,32 @@ export function MemoryDoor({ lang }: { lang: string }) {
         return;
       }
     } catch { /* no storage */ }
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 25_000);
     try {
       const r = await fetch("/api/timelines/compose", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ context, lang: LANGUAGE_NAMES[lang as keyof typeof LANGUAGE_NAMES] ?? "English" }),
+        signal: ctl.signal,
       });
       const d = (await r.json()) as { scene?: LivingScene };
-      if (d.scene) {
-        setScene(d.scene);
-        if (d.scene.origin === "composed") try { sessionStorage.setItem(key, JSON.stringify(d.scene)); } catch { /* full */ }
-      }
+      if (!d.scene) throw new Error("no scene");
+      setScene(d.scene);
+      if (d.scene.origin === "composed") try { sessionStorage.setItem(key, JSON.stringify(d.scene)); } catch { /* full */ }
     } catch {
-      const { SAMPLE_SCENES } = await import("@/lib/timelines/samples");
-      setScene({ ...SAMPLE_SCENES.harbor, note: t("The Mirror could not compose just now. Here is a sample memory instead.") });
+      /* the line failed: the scene is staged here, in the browser, from the conversation's own words — still this story */
+      const { planFromWords, directScene, seedOf } = await import("@/lib/timelines/director");
+      const { validateManifest } = await import("@/lib/timelines/manifest");
+      const { manifest, narration } = directScene(planFromWords(context, t("A living memory")), seedOf(context));
+      const v = validateManifest(manifest);
+      if (v.ok) setScene({ origin: "composed", manifest: v.manifest, narration, note: t("The Mirror could not be reached, so this scene was raised from the conversation's own words.") });
+      else {
+        const { SAMPLE_SCENES } = await import("@/lib/timelines/samples");
+        setScene({ ...SAMPLE_SCENES.harbor, note: t("The Mirror could not compose just now. Here is a sample memory instead.") });
+      }
     } finally {
+      clearTimeout(timer);
       setComposing(false);
     }
   };

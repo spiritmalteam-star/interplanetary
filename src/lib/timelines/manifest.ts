@@ -10,7 +10,11 @@
 /*  Nothing in a manifest is ever executed — it is only read.          */
 /* ------------------------------------------------------------------ */
 
-export const KINDS = ["wall", "archway", "column", "dome", "floor", "vault", "tower", "bridge", "garden", "figure", "water", "canopy", "stairs", "roof", "vessel"] as const;
+export const KINDS = [
+  "wall", "archway", "column", "dome", "floor", "vault", "tower", "bridge", "garden", "figure", "water", "canopy", "stairs", "roof", "vessel",
+  /* landscape and story shapes (2026-12-16) */
+  "terrain", "mountain", "moon", "tree", "rock", "fire", "tent", "pyramid", "obelisk", "house", "statue",
+] as const;
 export type Kind = (typeof KINDS)[number];
 
 export const MATERIALS = ["stone", "pearl", "silver", "gold", "fabric", "water", "foliage", "wood", "glass"] as const;

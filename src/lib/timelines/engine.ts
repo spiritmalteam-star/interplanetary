@@ -100,7 +100,7 @@ const MATTER = /* glsl */ `
   vec3 col = G.rgba.rgb + vec3(0.9, 0.85, 0.7) * rp * pow(max(0.0, sin(c.x * 2.1 + c.z * 1.7 + t * 2.3)), 18.0) * 0.6;
   float breath = 0.93 + 0.07 * sin(t * 0.6 + dot(c, vec3(0.31, 0.21, 0.43)));
   float d = distance(c, cam);
-  float haze = smoothstep(16.0, 75.0, d);
+  float haze = smoothstep(16.0, 75.0, d) * hazeK;
   col = mix(col, bg + vec3(0.05, 0.06, 0.09), haze * 0.7);
   O.center = pos;
   O.rgba = vec4(col, G.rgba.a * e * breath * (1.0 - haze * 0.45));`;
@@ -275,12 +275,19 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
     floor: "Laying the floors", wall: "Raising the walls", archway: "Turning the arches", column: "Setting the columns", dome: "Raising the dome",
     vault: "Closing the vaults", tower: "Raising the towers", bridge: "Spanning the bridges", garden: "Growing the gardens", figure: "Calling the figures",
     water: "Filling the water", canopy: "Stretching the canopies", stairs: "Cutting the steps", roof: "Setting the roofs", vessel: "Mooring the vessels",
+    terrain: "Shaping the land", mountain: "Raising the mountains", moon: "Lighting the sky", tree: "Growing the trees", rock: "Setting the stones",
+    fire: "Kindling the fire", tent: "Pitching the tents", pyramid: "Raising the pyramid", obelisk: "Raising the obelisks", house: "Building the houses", statue: "Carving the statue",
   };
 
+  let lastYield = performance.now();
   for (const [i, layer] of compiled.layers.entries()) {
     if (aborted()) { disposeAll(); throw new DOMException("left", "AbortError"); }
     progress(LABELS[layer.kind] ?? "Raising the world", 0.05 + (0.85 * i) / compiled.layers.length);
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
+    // let the page breathe only when building has held it for a while (one frame per layer made big scenes wait)
+    if (performance.now() - lastYield > 24) {
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      lastYield = performance.now();
+    }
     const { splats, count } = await pack(layer.build);
     packs.push(splats);
 
@@ -311,6 +318,8 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
       matS: dyno.dynoFloat(mat?.start ?? 0), matE: dyno.dynoFloat(mat?.end ?? 0), matK: dyno.dynoFloat(mat ? mat.strength : 0),
       swayK: dyno.dynoFloat(sway?.strength ?? 0), rippleK: dyno.dynoFloat(ripple?.strength ?? 0),
       trS: dyno.dynoFloat(win?.start ?? 0), trE: dyno.dynoFloat(win?.end ?? 1e6), baseY: dyno.dynoFloat(layer.origin[1]),
+      // the sky carries its own light (no haze); far mountains keep a little of their shape through it
+      hazeK: dyno.dynoFloat(layer.kind === "moon" ? 0 : layer.kind === "mountain" ? 0.55 : 1),
     });
     mesh.updateGenerator();
     scene.add(mesh);
@@ -352,7 +361,7 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
   const startYaw = (() => {
     let sx = 0, sz = 0, n = 0;
     for (const o of manifest.objects) {
-      if (o.kind === "water" || o.kind === "figure") continue;
+      if (o.kind === "water" || o.kind === "figure" || o.kind === "terrain" || o.kind === "mountain" || o.kind === "moon" || o.kind === "tree" || o.kind === "rock") continue;
       const c = o.repeat?.count ?? 1;
       for (let i = 0; i < c; i++) { sx += o.position[0] + (o.repeat?.step[0] ?? 0) * i; sz += o.position[2] + (o.repeat?.step[2] ?? 0) * i; n++; }
     }
