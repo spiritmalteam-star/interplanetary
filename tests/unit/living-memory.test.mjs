@@ -1,0 +1,140 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { validateManifest, cleanNarration, MAX_EXPANDED } from "../../src/lib/timelines/manifest.ts";
+import { compileManifest, groundAt, blocked, walkAt, COMPILER_VERSION } from "../../src/lib/timelines/compiler.ts";
+
+const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
+const sample = (f) => JSON.parse(read(`src/lib/timelines/samples/${f}.json`));
+const HARBOR = sample("01_lost_harbor"), SANCT = sample("02_sanctuary_of_echoes"), FUT = sample("03_city_possible_futures");
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const collect = (c, max = Infinity) => {
+  const out = [];
+  const sink = { push: (...a) => { if (out.length < max) out.push(a); } };
+  for (const l of c.layers) l.build(sink);
+  return out;
+};
+
+test("the kit's three sample manifests pass the gate (same counts as the kit's own validator)", () => {
+  assert.equal(validateManifest(HARBOR).expanded, 31);
+  assert.equal(validateManifest(SANCT).expanded, 29);
+  assert.equal(validateManifest(FUT).expanded, 17);
+});
+
+test("the gate refuses what a manifest must never carry", () => {
+  const bad = (mut, re) => {
+    const m = clone(HARBOR);
+    mut(m);
+    const r = validateManifest(m);
+    assert.equal(r.ok, false, `should refuse: ${re}`);
+    assert.ok(r.errors.some((e) => re.test(e)), `expected ${re} in ${r.errors.join(" | ")}`);
+  };
+  bad((m) => { m.script = "alert(1)"; }, /unknown field "script"/);
+  bad((m) => { m.objects[0].shader = "void main(){}"; }, /unknown field "shader"/);
+  bad((m) => { m.objects[0].kind = "javascript"; }, /not a generator this engine has/);
+  bad((m) => { m.objects[1].id = m.objects[0].id; }, /used twice/);
+  bad((m) => { m.objects[2].repeat.count = 1000; }, /repeat\.count/);
+  bad((m) => { m.objects[0].position[0] = Infinity; }, /finite/);
+  bad((m) => { m.objects[0].size[0] = -5; }, /between/);
+  bad((m) => { m.hotspots[0].objectId = "nowhere"; }, /no object "nowhere"/);
+  bad((m) => { m.tracks[0].objectId = "ghost"; }, /no object "ghost"/);
+  bad((m) => { m.title = "<img src=x onerror=alert(1)>"; }, /markup, a link/);
+  bad((m) => { m.context = "see https://evil.example/x.js"; }, /markup, a link/);
+  bad((m) => { delete m.tracks[0].path; }, /a walk needs a path/);
+  bad((m) => { m.tracks[1].end = -1; }, /end|between/);
+  bad((m) => { m.objects = Array.from({ length: 20 }, (_, i) => ({ ...clone(HARBOR.objects[2]), id: `a${i}`, repeat: { count: 24, step: [0, 0, 4] } })); m.tracks = []; m.hotspots = []; }, new RegExp(`at most ${MAX_EXPANDED}`));
+  assert.deepEqual(cleanNarration([{ at: 999, text: "<b>hi</b>" }, { at: 1, text: "" }], 60), [{ at: 58, text: "b hi /b" }]);
+});
+
+test("the compiler is deterministic, and the seed varies only what it should", () => {
+  const m = validateManifest(HARBOR).manifest;
+  const a = collect(compileManifest(m, { budget: 200000 }), 5000);
+  const b = collect(compileManifest(m, { budget: 200000 }), 5000);
+  assert.deepEqual(a, b, "the same manifest, seed and compiler version raise the same world");
+  const c = collect(compileManifest({ ...m, seed: m.seed + 1 }, { budget: 200000 }), 5000);
+  assert.notDeepEqual(a, c);
+  assert.match(COMPILER_VERSION, /^lm-/);
+});
+
+test("every surfel is finite, oriented and within the device budget", () => {
+  for (const s of [HARBOR, SANCT, FUT]) {
+    const m = validateManifest(s).manifest;
+    for (const budget of [650000, 200000]) {
+      const all = collect(compileManifest(m, { budget }));
+      assert.ok(all.length > 50000, `${m.title}: a real density of matter (${all.length})`);
+      assert.ok(all.length < budget * 1.5, `${m.title}: ${all.length} within about ${budget}`);
+      for (let i = 0; i < all.length; i += 97) {
+        const p = all[i];
+        assert.ok(p.every(Number.isFinite));
+        const q = Math.hypot(p[6], p[7], p[8], p[9]);
+        assert.ok(Math.abs(q - 1) < 1e-3, "quaternions are unit length");
+        assert.ok(p[3] > 0 && p[4] > 0 && p[5] > 0, "positive scales");
+        assert.ok(p[10] >= 0 && p[10] <= 1, "opacity 0..1");
+      }
+    }
+  }
+});
+
+test("the three requests produce distinct topology, not palette swaps", () => {
+  const kinds = (s) => new Set(s.objects.map((o) => o.kind));
+  const H = kinds(HARBOR), S = kinds(SANCT), F = kinds(FUT);
+  assert.ok(H.has("water") && H.has("vessel") && H.has("archway") && !H.has("vault"));
+  assert.ok(S.has("vault") && !S.has("water") && !S.has("tower"));
+  assert.ok(F.has("tower") && F.has("bridge") && F.has("garden") && !F.has("archway"));
+});
+
+test("walking: the spawn stands on ground, walls block, water is never walked on, bridges lift you", () => {
+  const h = compileManifest(validateManifest(HARBOR).manifest, { budget: 200000 });
+  const g = groundAt(h, 0, 2, 0);
+  assert.notEqual(g, null);
+  assert.equal(blocked(h, 0, 2, g), false);
+  assert.equal(blocked(h, -5, -12, 0), true, "the facade is solid");
+  assert.equal(groundAt(h, 11, 0, 0), null, "the sea is not a floor");
+  const f = compileManifest(validateManifest(FUT).manifest, { budget: 200000 });
+  const onBridge = groundAt(f, 0, -11, 1.2);
+  assert.ok(onBridge !== null && onBridge > 1, `the bridge deck carries the visitor (${onBridge})`);
+  const s = compileManifest(validateManifest(SANCT).manifest, { budget: 200000 });
+  assert.equal(blocked(s, -4, -14, 0), true, "a pillar is solid");
+  assert.equal(blocked(s, 0, 0, 0), false, "the nave is open");
+});
+
+test("time is a pure function of t: scrubbing back rebuilds the same state; walking follows the path", () => {
+  const walk = HARBOR.tracks.find((t) => t.effect === "walk");
+  const at5 = walkAt(walk, 5);
+  walkAt(walk, 20);
+  assert.deepEqual(walkAt(walk, 5), at5);
+  assert.deepEqual([walkAt(walk, 0).x, walkAt(walk, 0).z], [1, 3]);
+  assert.ok(Math.abs(walkAt(walk, 30).z - -9) < 0.01, "halfway along the out-and-back path");
+});
+
+test("the engine is loaded only on entry, calls nothing while walking, and releases everything on leaving", () => {
+  const engine = read("src/lib/timelines/engine.ts");
+  assert.doesNotMatch(engine, /fetch\(/, "camera, time and replay never call a provider");
+  for (const l of ["keydown", "keyup", "pointerdown", "pointermove", "pointerup", "pointercancel", "webglcontextlost"]) assert.match(engine, new RegExp(`removeEventListener\\("${l}"`));
+  assert.match(engine, /renderer\.forceContextLoss\(\)/);
+  assert.match(engine, /m\.dispose\(\)/);
+  const ui = read("src/components/mirror/timelines/LivingTimeline.tsx");
+  assert.match(ui, /await import\("@\/lib\/timelines\/engine"\)/, "the renderer loads on entry");
+  assert.match(ui, /const \[voiceOn, setVoiceOn\] = useState\(false\)/, "narration never starts by itself");
+  assert.match(read("src/components/mirror/timelines/MemoryDoor.tsx"), /dynamic\(\(\) => import\("\.\/LivingTimeline"\)/);
+  const chamber = read("src/components/mirror/world/ReflectChamber.tsx");
+  assert.match(chamber, /scope === "akashic" && !loading && !liveOn && <MemoryDoor lang=\{lang\} \/>/, "only in Akashic, only on the visitor's action");
+});
+
+test("the switch: off on the live site unless set; previews on", async () => {
+  const { timelinesMode } = await import("../../src/lib/server/timelines-flag.ts").catch(() => ({ timelinesMode: null }));
+  const src = read("src/lib/server/timelines-flag.ts");
+  assert.match(src, /return env\.VERCEL_ENV === "production" \? "off" : "on";/);
+  if (timelinesMode) {
+    assert.equal(timelinesMode({ VERCEL_ENV: "production" }), "off");
+    assert.equal(timelinesMode({ VERCEL_ENV: "preview" }), "on");
+    assert.equal(timelinesMode({ VERCEL_ENV: "production", LIVING_TIMELINES: "founder" }), "founder");
+  }
+});
+
+test("the composer asks for data only, validates it, and says why when it falls back", () => {
+  const r = read("src/app/api/timelines/compose/route.ts");
+  assert.match(r, /validateManifest\(parsed\?\.manifest\)/);
+  assert.match(r, /could not be built \(\$\{v\.errors\[0\]\}\)/);
+  assert.doesNotMatch(r, /spendWalletCredits|meterRoute/, "no new charge in the prototype");
+});

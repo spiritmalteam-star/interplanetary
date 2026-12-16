@@ -1,0 +1,74 @@
+# Akashic — Living Memory (prototype, behind a switch)
+
+The Mirror composes a navigable world from the visitor's Akashic conversation. The world is **data** (a manifest naming known generators), compiled in the browser into **Gaussian surfels** and rendered with **Spark 2.4 + Three.js 0.180 (WebGL2)**. No video, no slideshow, no backdrop image, no prebuilt level, no captured scan.
+
+Built from the founder's kit (`Akashic_Living_Memory_Claude_Kit`, 16 Dec 2026): stage B (a real navigable first scene) and stage C (the same engine raising the sanctuary and the future city) are done; stage D (Mirror composition) is in place and validated, not yet tried against the live model; persistence (saving scenes to the account) is not built.
+
+## Where it lives
+
+| Piece | File |
+|---|---|
+| Manifest gate (strict, kit schema v0.1 + extra checks) | `src/lib/timelines/manifest.ts` |
+| Compiler — 15 generators, sampling, walking/collision | `src/lib/timelines/compiler.ts` |
+| Renderer — Spark meshes, dyno programs, camera, clock | `src/lib/timelines/engine.ts` |
+| The kit's 3 sample manifests (named "sample" in the UI) | `src/lib/timelines/samples/*.json`, `samples.ts` |
+| Fullscreen experience (HUD, narration, hotspots, pad) | `src/components/mirror/timelines/LivingTimeline.tsx` |
+| "Enter the Memory" under Akashic replies | `src/components/mirror/timelines/MemoryDoor.tsx` (one line in `ReflectChamber.tsx`) |
+| Composer (Mirror → manifest, validated) | `src/app/api/timelines/compose/route.ts` |
+| Switch | `src/lib/server/timelines-flag.ts`, `GET /api/timelines/flag` |
+| Preview page (the three samples) | `/living-timelines` (`?enter=harbor\|sanctuary\|futures`) |
+| Test harness + screenshot/recording scripts | `qa/living-memory/` |
+| Tests | `tests/unit/living-memory.test.mjs` |
+
+## The switch
+
+`LIVING_TIMELINES = on | off | founder`. Unset: **on** in Preview/Development, **off** on the live site (the preview page answers 404 and the Akashic button never shows). `founder` opens it only to the founder's session.
+
+## How it works
+
+1. **Compose** (one model call, only when the visitor presses *Enter the Memory*): the Mirror returns `{ manifest, narration, note }`. The manifest is checked by `validateManifest`: unknown fields, unknown generators, non-finite or out-of-range numbers, duplicate ids, dangling references, repeats over 24, more than 360 expanded objects, markup, links or control characters are refused with reasons. On refusal the visitor is told *why* and a **named sample** opens — never a silent substitute. A composed scene is cached for the session, so reopening it calls nothing. No credits are drawn.
+2. **Compile** (in the browser, deterministic): each object × repeat is built by its generator in metres; surfaces are sampled area-proportionally into oriented anisotropic surfels (orthonormal frame → quaternion, two in-plane scales, a thin normal scale), coloured by material × palette × soft key light, with brighter, more opaque **memory edges** at silhouettes, openings and joints, dark creases kept, and world-space noise. Spacing follows `detail` and the device budget (≈650k desktop / 200k phone). The same geometry declares walkable surfaces (floors, stairs, bridge decks with ramps, the manifest's walk paths) and colliders (walls, piers, columns, towers, drums, gardens, vessels). Water is never walkable.
+3. **Render**: one Spark `SplatMesh` per object; a dyno program per kind moves the splats on the GPU from the scene clock `t`: emergence from the visitor outward, `materialize` windows, `sway`, `ripple`, independent **echo** layers (same splats, own slow track, a fraction of the opacity, warmed toward gold), and walking figures with swinging limbs and trailing echoes. Every motion is a pure function of `t`, so pause, scrub and reverse rebuild the same state; the camera is independent of `t`.
+4. **Leave**: the render loop, every mesh and packed buffer, the Spark renderer, the WebGL context, listeners, observers and narration audio are released; focus returns to where it was.
+
+Generators: `wall` (ashlar courses, arched windows and doorway cut through, reveals), `archway` (piers, impost, voussoir ring with gold keystone, soffit, cornice), `column` (plinth, torus, fluted tapered shaft, echinus, abacus), `dome` (ribs, rings, oculus, lantern, and a windowed drum to the ground when raised), `floor` (irregular paving), `vault` (elliptic barrel, coffers, gold transverse ribs), `tower` (podium, tapering shaft with spiral lit windows, ringed balconies, spire), `bridge` (ramps, deck, arch beneath, railings, gold handrail), `garden` (kerb, shrubs, trees, flowers), `figure` (articulated volumes, draped robe), `water`, `canopy` (sagging striped cloth on poles), `stairs`, `roof` (tiled gable), `vessel` (planked hull, mast, yard, full sail).
+
+## Controls
+
+Desktop: drag to look; **W A S D** / arrows walk; **Q E** turn; **Shift** faster; **Space** pause; **G** guided journey; **R** back to the start; **I** details; **Esc** leave. No pointer lock is required.
+Touch: drag to look; the pad walks. Buttons (all labelled, 44 px): leave, details, fullscreen, play/pause, turn time back, timeline, echo strength, guided journey / explore, discover (next point of interest), back to the start, narration (off until the visitor turns it on), ask M.E.
+
+## Measured here (and what was not)
+
+All numbers below come from this workspace: headless Chrome 158 with **software WebGL** (SwiftShader / llvmpipe, no GPU). They prove correctness, not speed.
+
+| | Lost Harbor | Sanctuary | Future city |
+|---|---|---|---|
+| Surfels compiled, before echo layers (desktop / phone budget) | 263k / 216k | 398k / 214k | 572k / 188k |
+| Compile time (Node, CPU; desktop / phone budget) | 0.37 / 0.21 s | 0.45 / 0.26 s | 0.51 / 0.13 s |
+| Ready to explore (software WebGL) | 0.4–1.1 s | — | — |
+| Frame rate (software WebGL, 1280×720) | 1–2 fps | — | — |
+
+- 10 enter/leave cycles: every canvas released each time; JS heap grew ≈0.17 MB per cycle (likely Spark's shader-program cache) — small, not zero.
+- **Not measured**: real GPUs (desktop, Android, iPhone, tablet), real frame times, memory peaks and heat. The 30 fps phone / 60 fps desktop targets are untested until someone opens the preview on real devices.
+
+## Licences and provenance
+
+- `three` (MIT), `@sparkjsdev/spark` 2.4.0 (MIT). No other runtime dependency.
+- No external assets: every splat is generated by code. The kit's art board is concept art and is **not** used at runtime.
+- The three sample manifests are the kit's own examples, labelled "sample" in the interface.
+
+## Gaps against the art board (honest)
+
+- Matter reads as luminous stone, columns, vaults and towers, but not yet with the art board's photographic detail: no carved reliefs, statues, mouldings on every edge, or fine texture beyond procedural courses and coffers.
+- Figures are approximate articulated volumes, not sculpted bodies; gait is a simple swing.
+- Water is a rippling surface with restrained glints, not reflective.
+- The harbour's dome stands on an automatic drum; terraces, stairs and hillside houses from the art board would need richer manifests (the composer can write them; the samples don't).
+- Lighting is a single soft key light plus edge glow; there is no global illumination or shadowing.
+
+## Next steps
+
+1. Founder walks the preview on real phones and a desktop; record fps and feel; tune budgets.
+2. Try the composer against the live model with a dozen requests; tighten the prompt where the gate refuses.
+3. Save composed scenes to the account (owner-scoped, versioned) so they reopen across devices without a model call.
+4. Richer generators: relief panels, statues on plinths, terraces/hillside massing, reflective water.

@@ -35,6 +35,7 @@ import { BookLamp } from "./orb/BookLamp";
 import { HallHistory, HallHistoryButton } from "./orb/HallHistory";
 import { getShelf, saveShelf } from "@/lib/orb/hall-shelf";
 import { ScopeTuner } from "./orb/ScopeTuner";
+import { MemoryDoor } from "@/components/mirror/timelines/MemoryDoor";
 import { Player, SongCard } from "./orb/AetherMusic";
 import { useAetherSongs, type Song } from "@/lib/orb/aether-songs-store";
 import { useMusicPlayer } from "@/lib/orb/music-player-store";
@@ -1105,6 +1106,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               <ArrowRight className="size-4" aria-hidden="true" />
             </button>
           )}
+
+          {/* LIVING TIMELINES (Akashic, behind its own switch): walk into the memory the conversation speaks of */}
+          {scope === "akashic" && !loading && !liveOn && <MemoryDoor lang={lang} />}
 
           <form className="mq-stone" onSubmit={(e) => { e.preventDefault(); send(); }}>
             <AttachmentChips attachments={attachments} onRemove={(id) => setAttachments((p) => p.filter((a) => a.id !== id))} />

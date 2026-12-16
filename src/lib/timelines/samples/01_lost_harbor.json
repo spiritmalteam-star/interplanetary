@@ -1,0 +1,308 @@
+{
+  "version": "0.1",
+  "seed": 17621,
+  "title": "The Lost Harbor",
+  "userIntent": "Let me walk through an imagined ancient Mediterranean port at dusk.",
+  "classification": "historical-style-fiction",
+  "context": "An invented port inspired by broad Mediterranean architecture. Not a record of any named place.",
+  "sceneDuration": 60,
+  "style": {
+    "background": "#080A0F",
+    "palette": [
+      "#E9E8DF",
+      "#D9BA86",
+      "#B4C3D0",
+      "#625847"
+    ],
+    "translucency": 0.32,
+    "echoIntensity": 0.25,
+    "ambient": 0.28
+  },
+  "spawn": [
+    0,
+    1.65,
+    2
+  ],
+  "objects": [
+    {
+      "id": "quay",
+      "kind": "floor",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        8,
+        0.15,
+        30
+      ],
+      "yawDeg": 0,
+      "material": "stone",
+      "detail": 4
+    },
+    {
+      "id": "sea",
+      "kind": "water",
+      "position": [
+        11,
+        -0.5,
+        0
+      ],
+      "size": [
+        12,
+        0.03,
+        35
+      ],
+      "yawDeg": 0,
+      "material": "water",
+      "detail": 4
+    },
+    {
+      "id": "west_arcades",
+      "kind": "archway",
+      "position": [
+        -3,
+        0,
+        -11
+      ],
+      "size": [
+        2.2,
+        4.2,
+        1
+      ],
+      "yawDeg": 90,
+      "material": "stone",
+      "detail": 5,
+      "repeat": {
+        "count": 7,
+        "step": [
+          0,
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "id": "west_facade",
+      "kind": "wall",
+      "position": [
+        -5,
+        0,
+        -12
+      ],
+      "size": [
+        0.6,
+        8,
+        3.5
+      ],
+      "yawDeg": 0,
+      "material": "stone",
+      "detail": 5,
+      "repeat": {
+        "count": 7,
+        "step": [
+          0,
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "id": "columns",
+      "kind": "column",
+      "position": [
+        3.2,
+        0,
+        -12
+      ],
+      "size": [
+        0.55,
+        4.5,
+        0.55
+      ],
+      "yawDeg": 0,
+      "material": "pearl",
+      "detail": 5,
+      "repeat": {
+        "count": 7,
+        "step": [
+          0,
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "id": "dome",
+      "kind": "dome",
+      "position": [
+        -8,
+        7,
+        -8
+      ],
+      "size": [
+        6,
+        4,
+        6
+      ],
+      "yawDeg": 0,
+      "material": "gold",
+      "detail": 5
+    },
+    {
+      "id": "canopies",
+      "kind": "canopy",
+      "position": [
+        -2,
+        3,
+        -10
+      ],
+      "size": [
+        2,
+        0.3,
+        2.4
+      ],
+      "yawDeg": 0,
+      "material": "fabric",
+      "detail": 3,
+      "repeat": {
+        "count": 5,
+        "step": [
+          0,
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "id": "boat",
+      "kind": "vessel",
+      "position": [
+        9,
+        -0.3,
+        -2
+      ],
+      "size": [
+        3,
+        4,
+        7
+      ],
+      "yawDeg": 0,
+      "material": "wood",
+      "detail": 4
+    },
+    {
+      "id": "wanderer",
+      "kind": "figure",
+      "position": [
+        1,
+        0,
+        3
+      ],
+      "size": [
+        0.6,
+        1.75,
+        0.4
+      ],
+      "yawDeg": 0,
+      "material": "fabric",
+      "detail": 4
+    }
+  ],
+  "walkPaths": [
+    [
+      [
+        0,
+        1.65,
+        12
+      ],
+      [
+        0,
+        1.65,
+        0
+      ],
+      [
+        0,
+        1.65,
+        -12
+      ]
+    ],
+    [
+      [
+        0,
+        1.65,
+        -4
+      ],
+      [
+        2,
+        1.65,
+        -4
+      ],
+      [
+        2,
+        1.65,
+        5
+      ]
+    ]
+  ],
+  "tracks": [
+    {
+      "objectId": "wanderer",
+      "effect": "walk",
+      "start": 0,
+      "end": 60,
+      "strength": 0.4,
+      "path": [
+        [
+          1,
+          0,
+          3
+        ],
+        [
+          1,
+          0,
+          -9
+        ],
+        [
+          1,
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "objectId": "west_arcades",
+      "effect": "echo",
+      "start": 0,
+      "end": 60,
+      "strength": 0.22
+    },
+    {
+      "objectId": "sea",
+      "effect": "ripple",
+      "start": 0,
+      "end": 60,
+      "strength": 0.2
+    },
+    {
+      "objectId": "canopies",
+      "effect": "sway",
+      "start": 0,
+      "end": 60,
+      "strength": 0.2
+    }
+  ],
+  "hotspots": [
+    {
+      "objectId": "west_arcades",
+      "label": "Stone arches",
+      "question": "How do arches distribute the weight above them?"
+    },
+    {
+      "objectId": "boat",
+      "label": "Maritime life",
+      "question": "What do we know about trade and travel in ancient coastal ports?"
+    }
+  ]
+}
