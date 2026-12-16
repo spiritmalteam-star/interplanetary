@@ -56,15 +56,11 @@ export async function POST(req: NextRequest) {
     /* a reset code only makes sense for an email+password passage —
        Google passages reset through Google, anonymous passages have
        no email at all */
-    if (
-      user &&
-      user.provider === "email" &&
-      user.passwordHash &&
-      mailConfigured()
-    ) {
+    /* an email account gets the six-digit code; a Google account is told it signs in with Google (founder, 2026-12-16:
+       Google sign-in stays as it is) — the answer on screen is the same either way */
+    if (user && user.provider === "email" && user.passwordHash && mailConfigured()) {
       await sendCodeEmail(email, "password_code", mailContext(req, body));
     } else if (user && user.provider === "google" && !user.passwordHash && mailConfigured()) {
-      /* a Google account has no password: tell its owner how they sign in (the answer on screen stays the same) */
       await sendLetter({ to: email, ...googleAccount(mailContext(req, body)) });
     }
 
