@@ -2,6 +2,7 @@
    voice preview. A voice the visitor CHOSE in Settings (`chosen`) is spoken by its own matched voice in every engine; without one,
    each door keeps its house default. */
 import { openaiTtsConfig } from "@/lib/zai-client";
+import { googleTtsPrompt } from "@/lib/tts-prompt";
 import { voiceMeta, type VoiceId } from "@/lib/i18n/core";
 
 const MAX_CHUNK = 900;
@@ -209,7 +210,7 @@ export async function speakWithGoogle(
     try {
       const response = await client.models.generateContent({
         model,
-        contents: [{ parts: [{ text: `${chosen ? `Speak in this voice — ${voiceMeta(chosen).style}:` : persona === "mirror" ? MIRROR_TTS_STYLE : GOOGLE_TTS_STYLE} ${text}` }] }],
+        contents: [{ parts: [{ text: googleTtsPrompt(chosen ? voiceMeta(chosen).style : persona === "mirror" ? MIRROR_TTS_STYLE : GOOGLE_TTS_STYLE, text) }] }],
         config: {
           responseModalities: ["AUDIO"],
           speechConfig: {
