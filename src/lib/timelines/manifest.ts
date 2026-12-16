@@ -143,11 +143,17 @@ export interface LivingScene {
    * a photographic memory (Route A): the scene painted as one establishing photograph and views turned from it, lifted
    * into ghostly matter by their depth. `later` brings views still being painted (in memory only, never stored).
    */
-  photo?: { shots: PhotoShot[]; later?: Promise<PhotoShot[]> };
+  photo?: { shots: PhotoShot[]; later?: AsyncIterable<PhotoShot> };
 }
 
 /** one photograph of a photographic memory: where the camera looked from the arrival (radians, 0 = ahead, positive turns left) and its field of view */
-export interface PhotoShot { src: string; yaw: number; hfov: number }
+export interface PhotoShot {
+  src: string; yaw: number; hfov: number;
+  /** where the photograph was taken, relative to the arrival ([x, z] metres); a second standing point lies ahead */
+  at?: [number, number];
+  /** its share of the device's matter budget (the master and the next standing point get more) */
+  weight?: number;
+}
 
 /** the largest scene the compiler accepts (after repeats are expanded) */
 export const MAX_EXPANDED = 360;

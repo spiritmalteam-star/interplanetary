@@ -59,8 +59,10 @@ const PHOTO_LAW = `
 Also add "photo", woven from the Mirror's own Akashic channeling in the conversation (its images, beings, places and events — not a generic picture):
 { "scene": "≤600 chars, in English: the HEART of what was channeled, as ONE real photograph would show it from where the visitor arrives — the architecture and its materials, the ground, the light, weather and time of day, the beings or people and what they are doing at that moment, the atmosphere; concrete and visual, taken from the channeling's own imagery; no names of real people, no text on signs",
   "left": "≤240 chars, in English: ANOTHER scene or moment from the same channeling, woven into the same place so that it continues to the left — the same light and materials, a different part of the story",
-  "right": "≤240 chars, in English: a third scene or moment from the channeling, continuing to the right in the same place" }
-Turning around should feel like moving through the channeled story inside one continuous place.`;
+  "right": "≤240 chars, in English: a third scene or moment from the channeling, continuing to the right in the same place",
+  "behind": "≤240 chars, in English: what lies behind the visitor in the same place — a fourth moment or the way they came",
+  "ahead": "≤240 chars, in English: what the visitor reaches after walking deeper into the place — where the story leads next" }
+Turning around and walking in should feel like moving through the channeled story inside one continuous, richly detailed place.`;
 
 /** a photographic description woven from the plan and the Mirror's last channeled words, when the Mirror wrote none */
 function derivedSpec(plan: NonNullable<ReturnType<typeof cleanPlan>>, context: string) {
@@ -71,6 +73,8 @@ function derivedSpec(plan: NonNullable<ReturnType<typeof cleanPlan>>, context: s
     scene: `${plan.title}. A ${plan.setting} place at ${plan.time}, ${plan.mood}. ${places ? `Here: ${places}.` : ""} ${people ? `People: ${people}.` : ""} From the channeled vision: ${channeled.slice(0, 380)}`,
     left: plan.landmarks[1]?.label ? `${plan.landmarks[1].label}, in the same place` : "",
     right: plan.landmarks[2]?.label ? `${plan.landmarks[2].label}, in the same place` : "",
+    behind: plan.landmarks[3]?.label ? `${plan.landmarks[3].label}, in the same place` : "",
+    ahead: plan.landmarks[4]?.label ?? plan.people[0]?.role ?? "",
   });
 }
 

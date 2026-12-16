@@ -17,7 +17,7 @@ import { ensureSteadySecret } from "@/lib/server/access";
 /*  untouched; this is a separate, switched door (LIVING_PHOTO).       */
 /* ------------------------------------------------------------------ */
 
-export interface PhotoSpec { scene: string; left: string; right: string }
+export interface PhotoSpec { scene: string; left: string; right: string; behind: string; ahead: string }
 
 
 const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f<>]/g, " ").replace(/https?:\/\/\S+/gi, "").replace(/\s+/g, " ").trim().slice(0, max) : "");
@@ -27,10 +27,10 @@ export function cleanPhotoSpec(raw: unknown): PhotoSpec | null {
   const r = raw as Record<string, unknown>;
   const scene = clean(r.scene, 700);
   if (scene.length < 20) return null;
-  return { scene, left: clean(r.left, 240), right: clean(r.right, 240) };
+  return { scene, left: clean(r.left, 240), right: clean(r.right, 240), behind: clean(r.behind, 240), ahead: clean(r.ahead, 240) };
 }
 
-const body = (spec: PhotoSpec, user: string, exp: number) => JSON.stringify([spec.scene, spec.left, spec.right, user, exp]);
+const body = (spec: PhotoSpec, user: string, exp: number) => JSON.stringify([spec.scene, spec.left, spec.right, spec.behind, spec.ahead, user, exp]);
 
 /** sign a description the Mirror wrote, for this visitor, valid for an hour */
 export async function signSpec(spec: PhotoSpec, user: string): Promise<{ spec: PhotoSpec; exp: number; sig: string }> {
@@ -51,19 +51,36 @@ export async function verifySpec(spec: PhotoSpec, user: string, exp: number, sig
 const STYLE =
   "A real photograph, taken standing at eye level (1.6 m) with a 24 mm lens, natural colour and light, documentary realism, " +
   "deep perspective with clear depth: near details at the sides, the distance toward the centre. " +
+  "Sharp and richly detailed: many elements near, in the middle and far away — textures, objects, plants, structures and figures. " +
   "No text, no lettering on signs, no logos, no watermark, no frame, no border. No one looks into the camera. No real or famous person.";
 
 export function establishPrompt(spec: PhotoSpec): string {
   return `${STYLE}\n\nThe place: ${spec.scene}`;
 }
 
-export function turnPrompt(spec: PhotoSpec, side: "left" | "right"): string {
-  const what = side === "left" ? spec.left : spec.right;
+/** degrees: +60 / +120 turn left, −60 / −120 turn right, 180 turns around */
+export const TURNS = [60, -60, 120, -120, 180] as const;
+export type Turn = (typeof TURNS)[number];
+
+export function turnPrompt(spec: PhotoSpec, degrees: Turn): string {
+  const side = degrees === 180 ? "behind" : degrees > 0 ? "left" : "right";
+  const what = degrees === 180 ? spec.behind : degrees > 0 ? spec.left : spec.right;
+  const turn = degrees === 180 ? "after turning around completely (180 degrees), looking back" : `after turning ${Math.abs(degrees)} degrees to the ${side}`;
   return (
-    `The photograph given shows one place. Make a second photograph of the SAME place, standing on exactly the same spot, after turning 60 degrees to the ${side}. ` +
-    "Keep the same architecture, materials, proportions, light, weather and time of day, so that both photographs belong to one continuous place; " +
-    `what was at the ${side} edge of the first photograph now continues toward the centre. ` +
+    `The photograph given shows one place. Make another photograph of the SAME place, standing on exactly the same spot, ${turn}. ` +
+    "Keep the same architecture, materials, proportions, light, weather and time of day, so that both photographs belong to one continuous place" +
+    (degrees === 60 || degrees === -60 ? `; what was at the ${side} edge of the first photograph now continues toward the centre. ` : ". ") +
     `${what ? `In this part of the same place, another moment of the same story is happening: ${what}. ` : ""}\n\n${STYLE}`
+  );
+}
+
+/** the next standing point: walk ahead into the place (14 m), looking the same way */
+export function aheadPrompt(spec: PhotoSpec): string {
+  return (
+    "The photograph given shows one place. Make another photograph of the SAME place after walking about 14 metres straight ahead into it, " +
+    "looking in the same direction: what was in the middle distance is now near, and new parts of the place open up beyond it. " +
+    "Keep the same architecture, materials, light, weather and time of day. " +
+    `${spec.ahead ? `Further in, the story continues: ${spec.ahead}. ` : ""}\n\n${STYLE}`
   );
 }
 
