@@ -15,9 +15,9 @@
 /*  noise (never re-randomised per frame).                             */
 /* ------------------------------------------------------------------ */
 
-import type { Kind, Manifest, Material, SceneObject, Track, Vec } from "./manifest.ts";
+import type { Body, Form, Kind, Manifest, Material, Part, Pattern, SceneObject, Sky, Track, Vec } from "./manifest.ts";
 import { fbm3, noise3, rng, type Rng } from "./rng.ts";
-import { terrainForm, terrainLoad, terrainLocalHeight } from "./landscape.ts";
+import { terrainForm, terrainLoad, terrainLocalHeight, type TerrainVariant } from "./landscape.ts";
 
 export const COMPILER_VERSION = "lm-0.2.0";
 
@@ -66,7 +66,7 @@ const DEG = Math.PI / 180;
 
 /* ---------------- materials ---------------- */
 
-interface Mat { base: RGB; alpha: number; grain: number; edgeGlow: RGB }
+interface Mat { base: RGB; alpha: number; grain: number; edgeGlow: RGB; emit?: number }
 
 function materials(m: Manifest): Record<Material, Mat> {
   const p = m.style.palette.map(hex);
@@ -85,6 +85,9 @@ function materials(m: Manifest): Record<Material, Mat> {
     foliage: { base: greenish ? deep : [0.4, 0.5, 0.41], alpha: 0.8, grain: 0.3, edgeGlow: mix(gold, [0.6, 0.7, 0.5], 0.5) },
     wood: { base: mix(gold, [0.5, 0.4, 0.3], 0.45), alpha: 0.72, grain: 0.22, edgeGlow: gold },
     glass: { base: mix(cool, pearl, 0.4), alpha: 0.3, grain: 0.06, edgeGlow: pearl },
+    crystal: { base: mix(cool, pearl, 0.55), alpha: 0.48, grain: 0.05, edgeGlow: mix(pearl, cool, 0.25), emit: 0.25 },
+    light: { base: mix(gold, pearl, 0.55), alpha: 0.85, grain: 0.04, edgeGlow: pearl, emit: 0.9 },
+    obsidian: { base: mix([0.07, 0.07, 0.09], deep, 0.25), alpha: 0.88, grain: 0.18, edgeGlow: mix(cool, gold, 0.3) },
   };
 }
 
@@ -94,7 +97,31 @@ interface Frame {
   px: number; py: number; pz: number;
   cos: number; sin: number;
   qy: number; qw: number; // the yaw as a quaternion
+  /** a full rotation (the Mirror's tilted and rolled parts): row-major 3×3 and its quaternion; when set, cos/sin/qy/qw are unused */
+  m?: number[];
+  q?: [number, number, number, number];
 }
+
+/** yaw, pitch, roll (radians, applied yaw · pitch · roll) → row-major 3×3 and quaternion */
+export function rotationOf(yaw: number, pitch: number, roll: number): { m: number[]; q: [number, number, number, number] } {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
+  // R = Ry(yaw) · Rx(pitch) · Rz(roll)
+  const m = [
+    cy * cr + sy * sp * sr, -cy * sr + sy * sp * cr, sy * cp,
+    cp * sr, cp * cr, -sp,
+    -sy * cr + cy * sp * sr, sy * sr + cy * sp * cr, cy * cp,
+  ];
+  const q = quatFromBasis(m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]);
+  const l = Math.hypot(...q) || 1;
+  return { m, q: [q[0] / l, q[1] / l, q[2] / l, q[3] / l] };
+}
+
+/** a · b for row-major 3×3 matrices */
+export const mulM = (a: number[], b: number[]) => [
+  a[0] * b[0] + a[1] * b[3] + a[2] * b[6], a[0] * b[1] + a[1] * b[4] + a[2] * b[7], a[0] * b[2] + a[1] * b[5] + a[2] * b[8],
+  a[3] * b[0] + a[4] * b[3] + a[5] * b[6], a[3] * b[1] + a[4] * b[4] + a[5] * b[7], a[3] * b[2] + a[4] * b[5] + a[5] * b[8],
+  a[6] * b[0] + a[7] * b[3] + a[8] * b[6], a[6] * b[1] + a[7] * b[4] + a[8] * b[7], a[6] * b[2] + a[7] * b[5] + a[8] * b[8],
+];
 
 /** rotation matrix columns (u, v, n) → quaternion [x, y, z, w] */
 function quatFromBasis(ux: number, uy: number, uz: number, vx: number, vy: number, vz: number, nx: number, ny: number, nz: number): [number, number, number, number] {
@@ -144,6 +171,14 @@ class Painter {
     return new Painter(this.sink, this.frame, mat, this.light, this.r, this.sp);
   }
 
+  /** the same painter in another frame (and optionally another material and spacing) */
+  inFrame(frame: Frame, mat?: Mat, sp?: number): Painter {
+    return new Painter(this.sink, frame, mat ?? this.mat, this.light, this.r, sp ?? this.sp);
+  }
+
+  get frameOf(): Frame { return this.frame; }
+  get matOf(): Mat { return this.mat; }
+
   /**
    * one surfel at local point p, on a surface spanned by unit tangents u and v (normal = u × v), sized su × sv;
    * tone scales the colour (creases < 1, highlights > 1), edge (0..1) brightens and densifies silhouettes
@@ -157,16 +192,25 @@ class Painter {
     const nl = Math.hypot(nx, ny, nz) || 1;
     nx /= nl; ny /= nl; nz /= nl;
     const f = this.frame;
-    // world position and normal (yaw about y)
-    const wx = f.px + x * f.cos + z * f.sin;
-    const wz = f.pz - x * f.sin + z * f.cos;
-    const wy = f.py + y;
-    const wnx = nx * f.cos + nz * f.sin, wnz = -nx * f.sin + nz * f.cos;
-    // light: a soft key from above-front, an ambient floor, creases kept dark
+    // world position and normal (yaw about y, or the part's full rotation)
+    let wx: number, wy: number, wz: number, wnx: number, wny: number, wnz: number;
+    if (f.m) {
+      const R = f.m;
+      wx = f.px + R[0] * x + R[1] * y + R[2] * z; wy = f.py + R[3] * x + R[4] * y + R[5] * z; wz = f.pz + R[6] * x + R[7] * y + R[8] * z;
+      wnx = R[0] * nx + R[1] * ny + R[2] * nz; wny = R[3] * nx + R[4] * ny + R[5] * nz; wnz = R[6] * nx + R[7] * ny + R[8] * nz;
+    } else {
+      wx = f.px + x * f.cos + z * f.sin;
+      wz = f.pz - x * f.sin + z * f.cos;
+      wy = f.py + y;
+      wnx = nx * f.cos + nz * f.sin; wny = ny; wnz = -nx * f.sin + nz * f.cos;
+    }
+    // light: a soft key from above-front, an ambient floor, creases kept dark; what carries its own light ignores it
     const L = this.light;
-    const lam = Math.abs(wnx * L.lx + ny * L.ly + wnz * L.lz);
+    const lam = Math.abs(wnx * L.lx + wny * L.ly + wnz * L.lz);
     const grain = 1 + (fbm3(wx * 1.7, wy * 1.7, wz * 1.7) - 0.5) * 2 * M.grain;
-    const k = (L.ambient + (1 - L.ambient) * (0.35 + 0.65 * lam)) * tone * grain;
+    const lit = L.ambient + (1 - L.ambient) * (0.35 + 0.65 * lam);
+    const em = M.emit ?? 0;
+    const k = (lit * (1 - em) + 1.25 * em) * tone * grain;
     const e = clamp01(edge);
     // the luminous memory edges: brighter, warmer and more opaque than the face they bound
     const cr = M.base[0] * k * (1 - e * 0.4) + M.edgeGlow[0] * e * 1.05;
@@ -175,10 +219,19 @@ class Painter {
     const a = clamp01(M.alpha * (1 - L.translucency * 0.85) * alphaK + e * 0.38);
     // orientation: local basis (u, v, n) then the object's yaw
     const [bx, by, bz, bw] = quatFromBasis(ux, uy, uz, vx, vy, vz, nx, ny, nz);
-    const qx = f.qw * bx + f.qy * bz;
-    const qy = f.qw * by + f.qy * bw;
-    const qz = f.qw * bz - f.qy * bx;
-    const qw = f.qw * bw - f.qy * by;
+    let qx: number, qy: number, qz: number, qw: number;
+    if (f.q) {
+      const [ax, ay, az, aw] = f.q; // Hamilton product f.q · basis
+      qx = aw * bx + ax * bw + ay * bz - az * by;
+      qy = aw * by - ax * bz + ay * bw + az * bx;
+      qz = aw * bz + ax * by - ay * bx + az * bw;
+      qw = aw * bw - ax * bx - ay * by - az * bz;
+    } else {
+      qx = f.qw * bx + f.qy * bz;
+      qy = f.qw * by + f.qy * bw;
+      qz = f.qw * bz - f.qy * bx;
+      qw = f.qw * bw - f.qy * by;
+    }
     // multiscale: on broad faces now and then a wide, faint under-surfel (never on thin parts); at edges a finer one
     const big = su > 0.05 && sv > 0.05 && this.r() < 0.06;
     const s = big ? 2.2 : e > 0.5 ? 0.7 : 1;
@@ -270,9 +323,9 @@ class Painter {
 const DETAIL_SPACING = [0.3, 0.24, 0.19, 0.15, 0.12]; // detail 1..5
 
 /** a rough surface area per generator (m²), for the splat budget */
-function areaOf(o: SceneObject, spawn: Vec): number {
+function areaOf(o: SceneObject, spawn: Vec, forms: Map<string, Form>): number {
   const [w, h, d] = o.size;
-  const n = o.repeat?.count ?? 1;
+  const n = o.arrange?.count ?? o.repeat?.count ?? 1;
   const a = (() => {
     switch (o.kind) {
       case "floor": return w * d + 2 * (w + d) * h;
@@ -301,6 +354,11 @@ function areaOf(o: SceneObject, spawn: Vec): number {
       case "house": return 2 * (w + d) * h + w * d * 1.3;
       case "statue": return w * d * 2 + 3;
       case "moon": return (Math.PI * w * w) / 6;
+      case "being": return 4 + w * h * 1.5;
+      case "form": {
+        const f = forms.get(o.form ?? "");
+        return f ? f.parts.reduce((s, p) => s + shapeArea(p, o.size), 0) : 0;
+      }
     }
   })();
   return a * n;
@@ -321,7 +379,9 @@ export function compileManifest(m: Manifest, opts: CompileOptions): Compiled {
 
   // the budget: estimate surfels at each object's own detail, then widen spacing evenly if it would exceed the device's budget
   let est = 0;
-  for (const o of m.objects) { const sp = DETAIL_SPACING[o.detail - 1]; est += areaOf(o, m.spawn) / (sp * sp); }
+  const formMap = new Map((m.forms ?? []).map((f) => [f.id, f]));
+  for (const o of m.objects) { const sp = DETAIL_SPACING[o.detail - 1]; est += areaOf(o, m.spawn, formMap) / (sp * sp); }
+  if (m.sky) est += 3000;
   // (and where the device has room to spare, draw finer — down to 0.62 of the base spacing)
   const widen = Math.max(0.62, Math.sqrt(est / Math.max(20_000, opts.budget)));
 
@@ -331,23 +391,33 @@ export function compileManifest(m: Manifest, opts: CompileOptions): Compiled {
   const colliders: Collider[] = [];
   const anchors: Record<string, Vec> = {};
 
+  // the ground under arranged things: terrains first, so a ring of crystals or a scatter of stones follows the land
+  const terrains = m.objects.filter((o) => o.kind === "terrain");
+  const terrainAt = (x: number, z: number): number | null => {
+    let best: number | null = null;
+    for (const t of terrains) {
+      const lx = x - t.position[0], lz = z - t.position[2];
+      if (Math.abs(lx) > t.size[0] / 2 || Math.abs(lz) > t.size[2] / 2) continue;
+      const y = t.position[1] + terrainLocalHeight(terrainVariant(t), m.seed, t.size[0], t.size[1], t.size[2], lx, lz);
+      best = best === null ? y : Math.max(best, y);
+    }
+    return best;
+  };
+  const formsById = new Map((m.forms ?? []).map((f) => [f.id, f]));
+
   for (const o of m.objects) {
     const sp = DETAIL_SPACING[o.detail - 1] * widen;
-    const n = o.repeat?.count ?? 1;
-    const step = o.repeat?.step ?? [0, 0, 0];
-    const yaw = o.yawDeg * DEG;
-    const cos = Math.cos(yaw), sin = Math.sin(yaw);
+    const inst = instancesOf(o, m.seed, terrainAt);
+    const n = inst.length;
     const [w, h, d] = o.size;
     const tracks = m.tracks.filter((t) => t.objectId === o.id);
-    const frameAt = (i: number, figureLocal = false): Frame =>
-      figureLocal
-        ? { px: 0, py: 0, pz: 0, cos: 1, sin: 0, qy: 0, qw: 1 }
-        : { px: o.position[0] + step[0] * i, py: o.position[1] + step[1] * i, pz: o.position[2] + step[2] * i, cos, sin, qy: Math.sin(yaw / 2), qw: Math.cos(yaw / 2) };
-    anchors[o.id] = [o.position[0], o.position[1] + Math.min(5, Math.max(1.2, h * 0.6)), o.position[2]];
+    const frameAt = (i: number, figureLocal = false): Frame => (figureLocal ? { px: 0, py: 0, pz: 0, cos: 1, sin: 0, qy: 0, qw: 1 } : yawFrame(inst[i].x, inst[i].y, inst[i].z, inst[i].yaw));
+    anchors[o.id] = [o.position[0], o.position[1] + Math.min(5, Math.max(1.2, (o.kind === "form" ? formHeight(formsById.get(o.form ?? ""), o.size) : h) * 0.6)), o.position[2]];
 
     // walking and collision, declared from the same geometry the surfels are drawn from
     for (let i = 0; i < n; i++) {
       const f = frameAt(i);
+      const yaw = inst[i].yaw, cos = f.cos, sin = f.sin;
       const box = (hw: number, hd: number, y0: number, y1: number, ox = 0, oz = 0) =>
         colliders.push({ kind: "box", cx: f.px + ox * cos + oz * sin, cz: f.pz - ox * sin + oz * cos, hw, hd, yaw, y0: f.py + y0, y1: f.py + y1 });
       switch (o.kind) {
@@ -366,7 +436,7 @@ export function compileManifest(m: Manifest, opts: CompileOptions): Compiled {
         case "garden": box(w / 2, d / 2, 0, h); break;
         case "vessel": box(w / 2, d / 2, -1, h); break;
         case "terrain": {
-          const form = terrainForm(o.material);
+          const form = terrainVariant(o);
           walkable.push({ cx: f.px, cz: f.pz, hw: w / 2, hd: d / 2, yaw: 0, top: (lx, lz) => f.py + terrainLocalHeight(form, m.seed, w, h, d, lx, lz) });
           break;
         }
@@ -375,14 +445,22 @@ export function compileManifest(m: Manifest, opts: CompileOptions): Compiled {
         case "fire": colliders.push({ kind: "circle", x: f.px, z: f.pz, r: Math.max(0.5, w * 0.5), y0: f.py, y1: f.py + 1.5 }); break;
         case "tent": case "house": case "pyramid": box(w / 2, d / 2, 0, h); break;
         case "obelisk": case "statue": colliders.push({ kind: "circle", x: f.px, z: f.pz, r: Math.max(w, d) / 2 + 0.1, y0: f.py, y1: f.py + h }); break;
+        case "being": if (o.variant !== "orb") colliders.push({ kind: "circle", x: f.px, z: f.pz, r: Math.max(0.3, Math.min(w, d) * 0.4), y0: f.py, y1: f.py + h }); break;
+        case "form": {
+          const form = formsById.get(o.form ?? "");
+          if (form) for (const pt of form.parts) formSolids(pt, o.size, f, inst[i].yaw, walkable, colliders);
+          break;
+        }
         default: break;
       }
     }
 
-    const mat = mats[o.material];
+    const mat = tinted(mats[o.material], o.color, o.glow ?? 0);
     const seedOf = (i: number) => (m.seed ^ (hashStr(o.id) * 31 + i * 7919)) >>> 0;
+    const body = (o.variant ?? "humanoid") as Body;
+    const walker = o.kind === "figure" || (o.kind === "being" && n === 1 && (body === "humanoid" || body === "tall" || body === "winged" || body === "quadruped"));
 
-    if (o.kind === "figure") {
+    if (walker) {
       layers.push({
         id: o.id,
         kind: o.kind,
@@ -391,7 +469,8 @@ export function compileManifest(m: Manifest, opts: CompileOptions): Compiled {
         origin: [o.position[0], o.position[1], o.position[2]],
         build: (sink) => {
           const P = new Painter(sink, frameAt(0, true), mat, light, rng(seedOf(0)), Math.min(sp, 0.06));
-          figureGen(P, w, h, d, mats);
+          if (o.kind === "figure") figureGen(P, w, h, o.pose !== undefined ? (o.pose || 0.4) : d, mats);
+          else beingGen(P, body, w, h, d, o.pose ?? 0, mats, mat);
         },
       });
       continue;
@@ -405,10 +484,20 @@ export function compileManifest(m: Manifest, opts: CompileOptions): Compiled {
       build: (sink) => {
         for (let i = 0; i < n; i++) {
           const P = new Painter(sink, frameAt(i), mat, light, rng(seedOf(i)), sp);
-          GENERATORS[o.kind](P, w, h, d, o, mats, i, ctx);
+          if (o.kind === "form") {
+            const form = formsById.get(o.form ?? "");
+            if (form) drawForm(P, form, o.size, mats, seedOf(i));
+          } else if (o.kind === "being") beingGen(P, body, w, h, d, o.pose ?? 0, mats, mat);
+          else GENERATORS[o.kind as Exclude<Kind, "form" | "being">](P, w, h, d, o, mats, i, ctx);
         }
       },
     });
+  }
+
+  // the sky the Mirror asked for: bodies, nebula, aurora, far stars — its own light, no haze
+  if (m.sky) {
+    const sky = m.sky;
+    layers.push({ id: "sky", kind: "moon", tracks: [], origin: [m.spawn[0], 0, m.spawn[2]], build: (sink) => skyGen(sink, sky, m, mats, light) });
   }
 
   // walk paths are walkable corridors too (the manifest's own promise of where one can go)
@@ -426,7 +515,7 @@ export function compileManifest(m: Manifest, opts: CompileOptions): Compiled {
       const n = o.repeat?.count ?? 1;
       for (const i of [0, n - 1]) {
         const x = o.position[0] + (o.repeat?.step[0] ?? 0) * i, z = o.position[2] + (o.repeat?.step[2] ?? 0) * i;
-        const e = Math.max(o.size[0], o.size[2]) / 2;
+        const e = Math.max(o.size[0], o.size[2]) / 2 + (o.arrange ? Math.max(o.arrange.radius, o.arrange.spacing * Math.sqrt(o.arrange.count)) : 0);
         x0 = Math.min(x0, x - e); x1 = Math.max(x1, x + e); z0 = Math.min(z0, z - e); z1 = Math.max(z1, z + e);
       }
     }
@@ -922,7 +1011,7 @@ function figureGen(P: Painter, w: number, h: number, d: number, mats: Record<Mat
 /* ---------------- landscape ---------------- */
 
 const terrainGen: Gen = (P, w, h, d, o, mats, _i, ctx) => {
-  const form = terrainForm(o.material);
+  const form = terrainVariant(o);
   const H = (x: number, z: number) => terrainLocalHeight(form, ctx.seed, w, h, d, x, z);
   const grass = form === "meadow" ? mats.foliage : null;
   const C = 4;
@@ -939,13 +1028,17 @@ const terrainGen: Gen = (P, w, h, d, o, mats, _i, ctx) => {
           const y = H(x, z);
           const hx = (H(x + 0.25, z) - H(x - 0.25, z)) / 0.5, hz = (H(x, z + 0.25) - H(x, z - 0.25)) / 0.5;
           let tone: number;
+          let gl = 0;
           if (form === "dunes") tone = 0.82 + 0.16 * Math.sin(x * 2.6 + z * 0.8 + 3 * noise3(x * 0.2, 1, z * 0.2)) + hx * 0.18;
-          else if (form === "rocky") tone = 0.7 + 0.35 * fbm3(x * 0.5, 3, z * 0.5) + Math.abs(hx + hz) * 0.12;
+          else if (form === "rocky" || form === "crater") tone = 0.7 + 0.35 * fbm3(x * 0.5, 3, z * 0.5) + Math.abs(hx + hz) * 0.12;
+          else if (form === "terraces") { const step = fract(y / Math.max(0.4, h / 6)); tone = step < 0.08 ? 1.2 : 0.75 + 0.25 * fbm3(x * 0.3, 2, z * 0.3); gl = step < 0.08 ? 0.5 : 0; }
+          else if (form === "glass") { const line = fract(x / 3) < 0.03 || fract(z / 3) < 0.03; tone = line ? 1.5 : 0.55 + 0.2 * Math.pow(noise3(x * 0.3, 7, z * 0.3), 4) * 3; gl = line ? 0.6 : 0; }
+          else if (form === "ice") { const crack = Math.abs(fbm3(x * 0.6, 4, z * 0.6) - 0.5) < 0.02; tone = crack ? 1.5 : 1.05 + 0.15 * fbm3(x * 0.2, 9, z * 0.2); gl = crack ? 0.6 : 0; }
           else tone = 0.72 + 0.3 * fbm3(x * 0.25, 5, z * 0.25);
           // slopes facing the key light are brighter; crests carry a faint memory edge
           const slope = Math.min(1, Math.hypot(hx, hz));
           const crest = form === "dunes" ? Math.max(0, 1 - Math.abs(hx) * 1.5) * Math.min(1, y / Math.max(0.5, h * 0.6)) * 0.35 : slope * 0.25;
-          P.surfel(x, y, z, 1, hx, 0, 0, -hz, -1, (cw / nx) * 0.62, (cd / nz) * 0.62, tone, crest, dist > 40 ? 0.75 : 1);
+          P.surfel(x, y, z, 1, hx, 0, 0, -hz, -1, (cw / nx) * 0.62, (cd / nz) * 0.62, tone, Math.max(crest, gl), dist > 40 ? 0.75 : 1);
           if (grass && dist < 16 && P.r() < 0.35) {
             const gh = 0.08 + P.r() * 0.16;
             P.surfel(x, y + gh / 2, z, 1, 0, 0, 0, 1, 0, 0.012, gh / 2, 0.9 + P.r() * 0.3, 0.2, 0.9, grass);
@@ -1004,8 +1097,42 @@ const moonGen: Gen = (P, w, _h, _d, o, mats) => {
 
 /* ---------------- living things and the things of stories ---------------- */
 
-const treeGen: Gen = (P, w, h, d, _o, mats) => {
-  const form = Math.max(1, Math.min(5, Math.round(d)));
+const TREE_FORMS: Record<string, number> = { broad: 1, conifer: 2, palm: 3, bare: 4, cypress: 5, fungal: 6, crystal: 7, willow: 8 };
+
+/** the trees of other worlds: a great fungus, a tree of crystal, a weeping willow of light */
+function strangeTree(P: Painter, form: number, w: number, h: number, o: SceneObject, mats: Record<Material, Mat>) {
+  const M = tinted(mats[o.material], o.color, o.glow ?? 0);
+  const sub = (shape: Part["shape"], x: number, y: number, z: number, size: Vec, rot: Vec, mat: Mat, over: Partial<Part> = {}) => {
+    const f = P.frameOf;
+    const fake: Part = part(shape, { at: [x, y, z], size, rot, ...over });
+    const { frame } = partFrame(f, fake, [1, 1, 1]);
+    SHAPE_GENS[shape](P.inFrame(frame, mat, Math.min(P.sp, Math.max(0.025, Math.min(...size) * 0.4))), size[0], size[1], size[2], fake, 13);
+  };
+  if (form === 6) {
+    // a fungus: a pale stem, a broad cap, glowing gills beneath
+    sub("column", 0, 0, 0, [w * 0.18, h * 0.8, w * 0.18], [0, 0, 0], mats.pearl, { taper: 0.8, pattern: "flutes" });
+    sub("sphere", 0, h * 0.7, 0, [w, h * 0.45, w], [0, 0, 0], M, { taper: 0.5, pattern: "dots" });
+    sub("ring", 0, h * 0.68, 0, [w * 0.9, 0.06, w * 0.9], [0, 0, 0], { ...M, emit: 0.9 });
+  } else if (form === 7) {
+    // a tree of crystal: a faceted trunk and branches ending in shards
+    sub("column", 0, 0, 0, [w * 0.16, h * 0.55, w * 0.16], [0, 0, 0], mats.crystal, { sides: 6, taper: 0.7 });
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * 360;
+      sub("crystal", 0, h * (0.45 + 0.07 * (i % 3)), 0, [w * 0.14, h * 0.5, w * 0.14], [a, 35 + (i % 3) * 8, 0], M, { sides: 5 });
+    }
+  } else {
+    // a willow: a short trunk and long falling strands
+    sub("column", 0, 0, 0, [w * 0.12, h * 0.6, w * 0.12], [0, 0, 0], mats.wood, { taper: 0.6 });
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      sub("strand", Math.cos(a) * w * 0.15, h * 0.92, Math.sin(a) * w * 0.15, [0.06, h * 0.75, w * 0.4], [(-a * 180) / Math.PI, 180, 0], M);
+    }
+  }
+}
+
+const treeGen: Gen = (P, w, h, d, o, mats) => {
+  const form = o.variant ? TREE_FORMS[o.variant] ?? 1 : Math.max(1, Math.min(5, Math.round(d)));
+  if (form >= 6) { strangeTree(P, form, w, h, o, mats); return; }
   const leaf = mats.foliage;
   const leafN = (rx: number, ry: number, rz: number) => Math.max(40, Math.round((4 * Math.PI * ((rx + ry + rz) / 3) ** 2) / (P.sp * P.sp) * 0.9));
   const leafS = Math.max(0.045, P.sp * 0.42);
@@ -1230,7 +1357,578 @@ const statueGen: Gen = (P, w, h, d, o, mats) => {
   figureGen(P.lifted(plinth), w * 0.5, h - plinth, d, mats, mats[o.material]);
 };
 
-const GENERATORS: Record<Exclude<Kind, "figure">, Gen> & { figure: Gen } = {
+
+/* ================================================================== */
+/*  THE ALPHABET OF VISUAL REALITY (2026-12-16)                       */
+/*  Letters (12 shapes), their surfaces (10 patterns), materials and  */
+/*  exact colours, arrangements, beings and the sky. The Mirror       */
+/*  composes its own structures from these — forms nobody designed in */
+/*  advance — and places them as often as it likes.                   */
+/* ================================================================== */
+
+const yawFrame = (x: number, y: number, z: number, yaw: number): Frame => ({ px: x, py: y, pz: z, cos: Math.cos(yaw), sin: Math.sin(yaw), qy: Math.sin(yaw / 2), qw: Math.cos(yaw / 2) });
+
+/** every copy of an object: repeats along a step, or an arrangement (line, ring, grid, spiral, scatter); grounded ones follow the land */
+function instancesOf(o: SceneObject, seed: number, terrainAt: (x: number, z: number) => number | null): { x: number; y: number; z: number; yaw: number }[] {
+  const yaw = o.yawDeg * DEG;
+  const [px, py, pz] = o.position;
+  const out: { x: number; y: number; z: number; yaw: number }[] = [];
+  if (o.repeat) {
+    for (let i = 0; i < o.repeat.count; i++) out.push({ x: px + o.repeat.step[0] * i, y: py + o.repeat.step[1] * i, z: pz + o.repeat.step[2] * i, yaw });
+    return out;
+  }
+  const a = o.arrange;
+  if (!a) return [{ x: px, y: py, z: pz, yaw }];
+  const r = rng((seed ^ hashStr(o.id)) >>> 0);
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  const local = (lx: number, lz: number) => [px + lx * c + lz * s, pz - lx * s + lz * c] as const;
+  for (let i = 0; i < a.count; i++) {
+    let lx = 0, lz = 0, ly = 0, iy = yaw;
+    switch (a.pattern) {
+      case "line": lx = (i - (a.count - 1) / 2) * a.spacing; ly = a.rise * i; break;
+      case "ring": {
+        const ang = (i / a.count) * Math.PI * 2;
+        lx = Math.cos(ang) * a.radius; lz = Math.sin(ang) * a.radius; ly = a.rise * i;
+        iy = Math.atan2(-lx, -lz) + yaw; // each faces the centre
+        break;
+      }
+      case "grid": {
+        const cols = Math.ceil(Math.sqrt(a.count));
+        lx = ((i % cols) - (cols - 1) / 2) * a.spacing; lz = (Math.floor(i / cols) - (Math.ceil(a.count / cols) - 1) / 2) * a.spacing; ly = a.rise * i;
+        break;
+      }
+      case "spiral": {
+        const t = a.count > 1 ? i / (a.count - 1) : 0;
+        const ang = t * a.turns * Math.PI * 2;
+        const rr = a.radius * (0.25 + 0.75 * t);
+        lx = Math.cos(ang) * rr; lz = Math.sin(ang) * rr; ly = a.rise * i;
+        iy = Math.atan2(-lx, -lz) + yaw;
+        break;
+      }
+      case "scatter": {
+        const ang = r() * Math.PI * 2, rr = a.radius * Math.sqrt(r());
+        lx = Math.cos(ang) * rr; lz = Math.sin(ang) * rr; ly = a.rise * i; iy = yaw + r() * Math.PI * 2;
+        break;
+      }
+    }
+    const [x, z] = local(lx, lz);
+    out.push({ x, y: py + ly, z, yaw: iy });
+  }
+  // things standing on the land stay on it (the arrangement's own rise is kept on top)
+  const g0 = terrainAt(px, pz);
+  if (g0 !== null && Math.abs(py - g0) < 0.6) for (const q of out) { const g = terrainAt(q.x, q.z); if (g !== null) q.y += g - g0; }
+  return out;
+}
+
+/** an exact colour and light over a material */
+function tinted(base: Mat, color?: string, glow = 0): Mat {
+  if (!color && !glow) return base;
+  const c = color ? hex(color) : base.base;
+  return {
+    base: color ? mix(c, base.base, 0.15) : base.base,
+    alpha: Math.min(1, base.alpha + glow * 0.15),
+    grain: base.grain,
+    edgeGlow: color ? mix(c, [1, 0.97, 0.9], 0.45) : base.edgeGlow,
+    emit: Math.max(base.emit ?? 0, glow * 0.85),
+  };
+}
+
+const fract = (v: number) => v - Math.floor(v);
+
+/** a surface pattern at (u, v) metres across a face */
+function patternAt(p: Pattern, u: number, v: number, seed: number): { tone: number; edge: number } {
+  switch (p) {
+    case "courses": return { tone: masonry(Math.abs(u), Math.abs(v)), edge: 0 };
+    case "facets": {
+      const cu = Math.floor(u / 0.9), cv = Math.floor(v / 0.9);
+      const line = fract(u / 0.9) < 0.05 || fract(v / 0.9) < 0.05;
+      return { tone: 0.72 + 0.55 * noise3(cu * 1.7 + seed, cv * 2.3, 0.5), edge: line ? 0.7 : 0 };
+    }
+    case "grid": { const line = fract(u / 1.2) < 0.05 || fract(v / 1.2) < 0.05; return { tone: line ? 1.3 : 0.86, edge: line ? 0.85 : 0 }; }
+    case "flutes": return { tone: 0.85 + 0.2 * Math.cos(u * 9), edge: Math.cos(u * 9) > 0.93 ? 0.5 : 0 };
+    case "veins": { const n = Math.abs(fbm3(u * 0.8 + seed, v * 0.8, 1.3) - 0.5); return { tone: n < 0.03 ? 1.7 : 0.84, edge: n < 0.03 ? 0.9 : 0 }; }
+    case "scales": {
+      const row = Math.floor(v / 0.35), fu = fract(u / 0.35 + (row % 2) * 0.5), fv = fract(v / 0.35);
+      const dd = Math.hypot(fu - 0.5, fv);
+      return { tone: 0.78 + 0.32 * (1 - Math.min(1, dd)), edge: Math.abs(dd - 0.5) < 0.06 ? 0.7 : 0 };
+    }
+    case "bands": { const b = Math.floor(v / 0.6) % 2; return { tone: b ? 1.12 : 0.82, edge: fract(v / 0.6) < 0.06 ? 0.6 : 0 }; }
+    case "glyphs": {
+      const inBand = fract(v / 1.4) > 0.3 && fract(v / 1.4) < 0.75;
+      const g = inBand && noise3(Math.floor(u / 0.2) + seed, Math.floor(v / 0.2), 2) > 0.6;
+      return { tone: g ? 0.45 : 0.95, edge: g ? 0.35 : 0 };
+    }
+    case "dots": { const dot = Math.hypot(fract(u / 0.7) - 0.5, fract(v / 0.7) - 0.5) < 0.1; return { tone: dot ? 1.9 : 0.88, edge: dot ? 0.9 : 0 }; }
+    default: return { tone: 0.92 + 0.12 * noise3(u * 0.7 + seed, v * 0.7, 0.4), edge: 0 };
+  }
+}
+
+type V3 = [number, number, number];
+const sub3 = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross3 = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+/** a flat triangle of surfels, its edges bright */
+function tri(P: Painter, A: V3, B: V3, C: V3, tone: number, edgeK = 0.8, mat?: Mat) {
+  const ab = sub3(B, A), ac = sub3(C, A);
+  const nr = cross3(ab, ac);
+  const area = Math.hypot(...nr) / 2;
+  if (area < 1e-5) return;
+  const n = Math.max(3, Math.round(area / (P.sp * P.sp)));
+  const nl = Math.hypot(...nr);
+  const nn: V3 = [nr[0] / nl, nr[1] / nl, nr[2] / nl];
+  const ul = Math.hypot(...ab);
+  const u: V3 = [ab[0] / ul, ab[1] / ul, ab[2] / ul];
+  const v = cross3(nn, u);
+  const sz = Math.sqrt(area / n) * 0.78;
+  for (let i = 0; i < n; i++) {
+    let r1 = P.r(), r2 = P.r();
+    if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
+    const e = Math.min(r1, r2, 1 - r1 - r2) < 0.035 ? edgeK : 0;
+    P.surfel(A[0] + ab[0] * r1 + ac[0] * r2, A[1] + ab[1] * r1 + ac[1] * r2, A[2] + ab[2] * r1 + ac[2] * r2, u[0], u[1], u[2], v[0], v[1], v[2], sz, sz, tone, e, 1, mat);
+  }
+}
+
+/* ---- the twelve letters: each drawn in its own frame, base centred at the origin, rising along +y ---- */
+
+type ShapeGen = (P: Painter, w: number, h: number, d: number, pt: Part, seed: number) => void;
+
+const shapeBlock: ShapeGen = (P, w, h, d, pt, seed) => {
+  P.box(-w / 2, 0, -d / 2, w / 2, h, d / 2, (a, b, lu, lv) => patternAt(pt.pattern, a * lu, b * lv, seed));
+};
+
+/** round (sides 0) or faceted (3–12), tapering (0 a point, 1 straight, 2 flaring) */
+const shapeColumn: ShapeGen = (P, w, h, d, pt, seed) => {
+  const n = pt.sides >= 3 ? pt.sides : 0;
+  const seg = n ? (2 * Math.PI) / n : 1;
+  const rw = w / 2, rd = d / 2, tp = pt.taper;
+  const radAt = (ang: number) => (n ? Math.cos(Math.PI / n) / Math.cos((((ang % seg) + seg) % seg) - Math.PI / n) : 1);
+  const cornerAt = (ang: number) => (n ? Math.abs((((ang % seg) + seg) % seg) - Math.PI / n) > (Math.PI / n) * 0.86 : false);
+  const sp = P.sp;
+  const nt = Math.max(2, Math.round(h / sp));
+  for (let i = 0; i < nt; i++) {
+    const t = (i + P.r()) / nt;
+    const k = Math.max(0.001, 1 + (tp - 1) * t);
+    const circ = Math.PI * (rw + rd) * k;
+    const na = Math.max(n ? n * 2 : 6, Math.round(circ / sp));
+    for (let j = 0; j < na; j++) {
+      const ang = ((j + P.r()) / na) * Math.PI * 2;
+      const rr = radAt(ang);
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const res = patternAt(pt.pattern, (ang / (2 * Math.PI)) * circ, t * h, seed);
+      const s = Math.max(0.012, Math.min(sp, circ / na)) * 0.62;
+      P.surfel(ca * rw * k * rr, t * h, sa * rd * k * rr, -sa, 0, ca, ca * rw * (tp - 1) * rr, h, sa * rd * (tp - 1) * rr, s, (h / nt) * 0.62, res.tone, Math.max(res.edge, cornerAt(ang) ? 0.8 : 0, t > 0.97 ? 0.6 : 0));
+    }
+  }
+  if (tp > 0.05) {
+    const R = Math.max(rw, rd) * tp;
+    const nc = Math.max(4, Math.round((Math.PI * R * R) / (sp * sp)));
+    for (let i = 0; i < nc; i++) {
+      const a = P.r() * Math.PI * 2, r = Math.sqrt(P.r()), rr = radAt(a);
+      P.surfel(Math.cos(a) * rw * tp * r * rr, h, Math.sin(a) * rd * tp * r * rr, 1, 0, 0, 0, 0, -1, sp * 0.6, sp * 0.6, 1.05, r > 0.92 ? 0.7 : 0);
+    }
+  }
+};
+
+/** an ellipsoid resting on its base (taper below 1 cuts it to a dome: 0.5 a hemisphere) */
+const shapeSphere: ShapeGen = (P, w, h, d, pt, seed) => {
+  const rx = w / 2, ry = h / 2, rz = d / 2;
+  const cut = Math.min(1, pt.taper); // the part of the sphere kept, from the top
+  const area = 4 * Math.PI * ((rx * ry + rx * rz + ry * rz) / 3) * cut;
+  const n = Math.max(30, Math.round(area / (P.sp * P.sp)));
+  for (let i = 0; i < n; i++) {
+    const zz = 1 - 2 * cut * P.r(), a = P.r() * Math.PI * 2, rr = Math.sqrt(Math.max(0, 1 - zz * zz));
+    const nx = rr * Math.cos(a), ny = zz, nz = rr * Math.sin(a);
+    let t: V3 = [-nz, 0, nx];
+    if (Math.abs(ny) > 0.97) t = [1, 0, 0];
+    const tl = Math.hypot(...t); t = [t[0] / tl, t[1] / tl, t[2] / tl];
+    const b = cross3([nx, ny, nz], t);
+    const res = patternAt(pt.pattern, a * (rx + rz) * 0.5, (zz + 1) * ry, seed);
+    // a dome sits on its cut (a whole sphere on its lowest point)
+    P.surfel(nx * rx, (ny - (1 - 2 * cut)) * ry, nz * rz, t[0], t[1], t[2], b[0], b[1], b[2], P.sp * 0.64, P.sp * 0.64, res.tone, Math.max(res.edge, Math.abs(zz - (1 - 2 * cut)) < 0.03 && cut < 1 ? 0.8 : 0));
+  }
+};
+
+/** a faceted bipyramid (sides 3–12, 6 if unset); the girdle a third of the way up */
+const shapeCrystal: ShapeGen = (P, w, h, d, pt, seed) => {
+  const n = pt.sides >= 3 ? pt.sides : 6;
+  const gy = h * 0.32;
+  const bottom: V3 = [0, 0, 0], top: V3 = [0, h, 0];
+  const jit = rng(seed);
+  const ring: V3[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + (jit() - 0.5) * 0.15;
+    ring.push([Math.cos(a) * (w / 2) * (0.9 + jit() * 0.2), gy + (jit() - 0.5) * h * 0.06, Math.sin(a) * (d / 2) * (0.9 + jit() * 0.2)]);
+  }
+  for (let i = 0; i < n; i++) {
+    const A = ring[i], B = ring[(i + 1) % n];
+    const tone = 0.8 + 0.45 * noise3(i * 1.7 + seed, 0.3, 0.7);
+    tri(P, A, B, top, tone * 1.1, 0.95);
+    tri(P, B, A, bottom, tone * 0.85, 0.85);
+  }
+};
+
+/** a torus lying flat: outer size w × d, tube thickness h */
+const shapeRing: ShapeGen = (P, w, h, d, pt, seed) => {
+  const tube = Math.max(0.02, h / 2);
+  const rx = Math.max(tube, w / 2 - tube), rz = Math.max(tube, d / 2 - tube);
+  const na = Math.max(12, Math.round((Math.PI * (rx + rz)) / P.sp));
+  const nb = Math.max(5, Math.round((2 * Math.PI * tube) / P.sp));
+  for (let i = 0; i < na; i++) {
+    const a = ((i + P.r()) / na) * Math.PI * 2;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    for (let j = 0; j < nb; j++) {
+      const b = ((j + P.r()) / nb) * Math.PI * 2;
+      const cb = Math.cos(b), sb = Math.sin(b);
+      const res = patternAt(pt.pattern, a * (rx + rz) * 0.5, b * tube, seed);
+      P.surfel(ca * (rx + tube * cb), tube + tube * sb, sa * (rz + tube * cb), -sa, 0, ca, -ca * sb, cb, -sa * sb, (Math.PI * (rx + rz)) / na * 0.62, (2 * Math.PI * tube) / nb * 0.62, res.tone, Math.max(res.edge, sb > 0.85 ? 0.6 : 0));
+    }
+  }
+};
+
+/** an arch: span w, rise h, depth d; a band of stone around an elliptic opening */
+const shapeArch: ShapeGen = (P, w, h, d, pt, seed) => {
+  const th = Math.max(0.12, Math.min(w, h) * 0.13);
+  const a0 = w / 2, b0 = h;
+  const L = Math.PI * (a0 + b0) * 0.5;
+  const na = Math.max(10, Math.round(L / P.sp));
+  const nz = Math.max(2, Math.round(d / P.sp));
+  for (let i = 0; i < na; i++) {
+    const ang = ((i + P.r()) / na) * Math.PI;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    for (const k of [0, 1]) {
+      const a = a0 - k * th, b = b0 - k * th;
+      for (let j = 0; j < nz; j++) {
+        const z = -d / 2 + ((j + P.r()) / nz) * d;
+        const res = patternAt(pt.pattern, ang * a, z, seed);
+        P.surfel(ca * a, sa * b, z, -sa * a, ca * b, 0, 0, 0, 1, (L / na) * 0.62, (d / nz) * 0.62, res.tone * (k ? 0.85 : 1), res.edge);
+      }
+    }
+    // the two faces of the band
+    for (const z of [-d / 2, d / 2]) {
+      for (let q = 0; q < Math.max(1, Math.round(th / P.sp)); q++) {
+        const f = (q + P.r()) / Math.max(1, Math.round(th / P.sp));
+        P.surfel(ca * (a0 - f * th), sa * (b0 - f * th), z, -sa, ca, 0, ca, sa, 0, (L / na) * 0.62, P.sp * 0.62, 1, f < 0.12 || f > 0.88 ? 0.85 : 0);
+      }
+    }
+  }
+};
+
+/** a thin curved shell (a vault, a sail, a wing): half an ellipse across w, rising h, running d */
+const shapeShell: ShapeGen = (P, w, h, d, pt, seed) => {
+  const L = Math.PI * (w / 2 + h) * 0.5;
+  const na = Math.max(8, Math.round(L / P.sp)), nz = Math.max(2, Math.round(d / P.sp));
+  for (let i = 0; i < na; i++) {
+    const ang = ((i + P.r()) / na) * Math.PI;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    for (let j = 0; j < nz; j++) {
+      const z = -d / 2 + ((j + P.r()) / nz) * d;
+      const res = patternAt(pt.pattern, ang * w * 0.5, z, seed);
+      const rim = i === 0 || i === na - 1 || j === 0 || j === nz - 1;
+      P.surfel(ca * (w / 2), sa * h, z, -sa * (w / 2), ca * h, 0, 0, 0, 1, (L / na) * 0.62, (d / nz) * 0.62, res.tone, Math.max(res.edge, rim ? 0.75 : 0), 0.9);
+    }
+  }
+};
+
+/** a helical ribbon climbing h around an ellipse w × d (taper sets the turns: 1 → 2.5 turns) */
+const shapeSpiral: ShapeGen = (P, w, h, d, pt, seed) => {
+  const turns = 1 + 1.5 * Math.min(2, pt.taper);
+  const band = Math.max(0.12, h * 0.05);
+  const L = turns * Math.PI * (w + d) * 0.5 + h;
+  const n = Math.max(20, Math.round(L / P.sp));
+  const nb = Math.max(2, Math.round(band / P.sp));
+  for (let i = 0; i < n; i++) {
+    const t = (i + P.r()) / n;
+    const a = t * turns * Math.PI * 2;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    for (let j = 0; j < nb; j++) {
+      const f = (j + P.r()) / nb;
+      const res = patternAt(pt.pattern, t * L, f * band, seed);
+      P.surfel(ca * w / 2, t * h + (f - 0.5) * band, sa * d / 2, -sa, 0, ca, 0, 1, 0, (L / n) * 0.62, (band / nb) * 0.62, res.tone, Math.max(res.edge, f < 0.15 || f > 0.85 ? 0.85 : 0));
+    }
+  }
+};
+
+/** a flat panel w × d (a floor, a platform, a wall when turned); h is its thickness */
+const shapePlane: ShapeGen = (P, w, h, d, pt, seed) => {
+  const th = Math.min(h, 0.6);
+  if (th > 0.08) P.box(-w / 2, -th, -d / 2, w / 2, 0, d / 2, (a, b, lu, lv) => patternAt(pt.pattern, a * lu, b * lv, seed), ["bottom"]);
+  else P.quad(-w / 2, 0, d / 2, w, 0, 0, 0, 0, -d, (a, b) => patternAt(pt.pattern, a * w, b * d, seed));
+};
+
+/** an irregular sharp wedge (seeded), base w × d, point at h */
+const shapeShard: ShapeGen = (P, w, h, d, _pt, seed) => {
+  const r = rng(seed);
+  const base: V3[] = [[-w / 2 * (0.6 + r() * 0.4), 0, -d / 2 * (0.6 + r() * 0.4)], [w / 2 * (0.6 + r() * 0.4), 0, -d / 2 * (0.3 + r() * 0.5)], [(r() - 0.5) * w * 0.4, 0, d / 2 * (0.6 + r() * 0.4)]];
+  const apex: V3 = [(r() - 0.5) * w * 0.4, h, (r() - 0.5) * d * 0.4];
+  for (let i = 0; i < 3; i++) tri(P, base[i], base[(i + 1) % 3], apex, 0.8 + 0.4 * r(), 0.9);
+  tri(P, base[0], base[2], base[1], 0.6, 0.5);
+};
+
+/** a soft volume of light or mist (w × h × d), dense at the heart */
+const shapeCloud: ShapeGen = (P, w, h, d, pt) => {
+  const vol = (Math.PI / 6) * w * h * d;
+  const n = Math.min(4000, Math.max(40, Math.round(vol / Math.pow(P.sp * 1.8, 3))));
+  const s = Math.max(P.sp * 1.4, Math.cbrt(vol / n) * 0.9);
+  for (let i = 0; i < n; i++) {
+    let x = 0, y = 0, z = 0, q = 2;
+    while (q > 1) { x = P.r() * 2 - 1; y = P.r() * 2 - 1; z = P.r() * 2 - 1; q = x * x + y * y + z * z; }
+    // mist is mostly air: faint at its edges, a little denser at its heart
+    P.surfel(x * w / 2, h / 2 + y * h / 2, z * d / 2, 1, 0, 0, 0, 1, 0, s, s, 1 - q * 0.3, 0, 0.08 + 0.22 * (1 - q));
+  }
+};
+
+/** a strand of light or living matter rising h, bending d sideways, w thick at the root */
+const shapeStrand: ShapeGen = (P, w, h, d, pt, seed) => {
+  const L = Math.hypot(h, d) * 1.1;
+  const n = Math.max(8, Math.round(L / Math.min(P.sp, 0.08)));
+  for (let i = 0; i < n; i++) {
+    const t = (i + P.r()) / n;
+    const x = d * t * t, y = h * t, z = 0.15 * d * Math.sin(t * Math.PI * 2 + seed);
+    const r = (w / 2) * (1 - 0.7 * t);
+    const tx = 2 * d * t, ty = h;
+    for (let j = 0; j < 5; j++) {
+      const a = (j / 5) * Math.PI * 2 + P.r();
+      const res = patternAt(pt.pattern, a * r, t * L, seed);
+      P.surfel(x + Math.cos(a) * r, y, z + Math.sin(a) * r, Math.cos(a + Math.PI / 2), 0, Math.sin(a + Math.PI / 2), tx, ty, 0, Math.max(0.012, r * 0.9), (L / n) * 0.65, res.tone, t > 0.9 ? 0.9 : res.edge);
+    }
+  }
+};
+
+const SHAPE_GENS: Record<Part["shape"], ShapeGen> = {
+  block: shapeBlock, column: shapeColumn, sphere: shapeSphere, crystal: shapeCrystal, ring: shapeRing, arch: shapeArch,
+  shell: shapeShell, spiral: shapeSpiral, plane: shapePlane, shard: shapeShard, cloud: shapeCloud, strand: shapeStrand,
+};
+
+/** the surface a letter offers the budget (metres², scaled) */
+function shapeArea(p: Part, scale: Vec): number {
+  const w = p.size[0] * scale[0], h = p.size[1] * scale[1], d = p.size[2] * scale[2];
+  switch (p.shape) {
+    case "block": return 2 * (w * h + w * d + h * d);
+    case "column": return (Math.PI * (w + d) / 2) * h * (1 + p.taper) / 2 + (Math.PI * w * d / 4) * p.taper * p.taper;
+    case "sphere": return 4 * Math.PI * ((w * h + w * d + h * d) / 12) * Math.min(1, p.taper);
+    case "crystal": return (w + d) * h * 0.9;
+    case "ring": return Math.PI * (w + d) / 2 * Math.PI * h;
+    case "arch": return Math.PI * (w / 2 + h) * (d + 0.3);
+    case "shell": return Math.PI * (w / 2 + h) * 0.5 * d;
+    case "spiral": return (1 + 1.5 * Math.min(2, p.taper)) * Math.PI * (w + d) * 0.5 * Math.max(0.12, h * 0.05) + h * 0.1;
+    case "plane": return w * d * (h > 0.08 ? 1.3 : 1);
+    case "shard": return w * d + (w + d) * h;
+    case "cloud": return Math.min(4000, (Math.PI / 6) * w * h * d) * 0.05;
+    case "strand": return Math.PI * w * Math.hypot(h, d) * 0.5 + 0.5;
+  }
+}
+
+/** the frame of a part inside a placed form (the form's yaw, then the part's own yaw · pitch · roll) */
+function partFrame(inst: Frame, pt: Part, scale: Vec): { frame: Frame; size: Vec } {
+  const at: Vec = [pt.at[0] * scale[0], pt.at[1] * scale[1], pt.at[2] * scale[2]];
+  const size: Vec = [pt.size[0] * scale[0], pt.size[1] * scale[1], pt.size[2] * scale[2]];
+  const yawM = [inst.cos, 0, inst.sin, 0, 1, 0, -inst.sin, 0, inst.cos];
+  const r = rotationOf(pt.rot[0] * DEG, pt.rot[1] * DEG, pt.rot[2] * DEG);
+  const M = mulM(yawM, r.m);
+  const q = quatFromBasis(M[0], M[3], M[6], M[1], M[4], M[7], M[2], M[5], M[8]);
+  const ql = Math.hypot(...q) || 1;
+  return {
+    frame: { px: inst.px + at[0] * inst.cos + at[2] * inst.sin, py: inst.py + at[1], pz: inst.pz - at[0] * inst.sin + at[2] * inst.cos, cos: 1, sin: 0, qy: 0, qw: 1, m: M, q: [q[0] / ql, q[1] / ql, q[2] / ql, q[3] / ql] },
+    size,
+  };
+}
+
+/** a form the Mirror designed, drawn part by part */
+function drawForm(P: Painter, form: Form, scale: Vec, mats: Record<Material, Mat>, seed: number) {
+  const inst = P.frameOf;
+  for (const [j, pt] of form.parts.entries()) {
+    const { frame, size } = partFrame(inst, pt, scale);
+    const [w, h, d] = size;
+    const mat = tinted(mats[pt.material], pt.color, pt.glow);
+    // small letters are drawn finer, so a thin spire or a fine ring never dissolves
+    const fine = pt.shape === "cloud" || pt.shape === "plane" ? P.sp : Math.min(P.sp, Math.max(0.025, Math.min(w, h, d) * 0.45));
+    SHAPE_GENS[pt.shape](P.inFrame(frame, mat, fine), w, h, d, pt, (seed + j * 977) >>> 0);
+  }
+}
+
+/** a form's height (for its hotspot) */
+function formHeight(f: Form | undefined, scale: Vec): number {
+  if (!f) return 2;
+  return Math.max(1, ...f.parts.map((p) => (p.at[1] + p.size[1]) * scale[1]));
+}
+
+/** what of a form can be walked on (level panels and broad block tops) and what blocks the way (upright solids near the ground) */
+function formSolids(pt: Part, scale: Vec, inst: Frame, instYaw: number, walkable: Walkable[], colliders: Collider[]) {
+  const { frame, size } = partFrame(inst, pt, scale);
+  const [w, h, d] = size;
+  const level = Math.abs(pt.rot[1]) < 8 && Math.abs(pt.rot[2]) < 8;
+  const yaw = instYaw + pt.rot[0] * DEG;
+  if (level && (pt.shape === "plane" || pt.shape === "block") && w >= 1 && d >= 1) {
+    const top = frame.py + (pt.shape === "block" ? h : 0);
+    walkable.push({ cx: frame.px, cz: frame.pz, hw: w / 2, hd: d / 2, yaw, top: () => top });
+  }
+  const upright = Math.abs(pt.rot[1]) < 25 && Math.abs(pt.rot[2]) < 25;
+  if (!upright || pt.shape === "plane" || pt.shape === "cloud" || pt.shape === "strand" || pt.shape === "ring" || pt.shape === "arch" || pt.shape === "shell" || pt.shape === "spiral") return;
+  if (pt.shape === "block") colliders.push({ kind: "box", cx: frame.px, cz: frame.pz, hw: w / 2, hd: d / 2, yaw, y0: frame.py, y1: frame.py + h });
+  else colliders.push({ kind: "circle", x: frame.px, z: frame.pz, r: Math.max(0.15, Math.min(w, d) * 0.45), y0: frame.py, y1: frame.py + h });
+}
+
+const part = (shape: Part["shape"], over: Partial<Part> = {}): Part => ({ shape, at: [0, 0, 0], size: [1, 1, 1], rot: [0, 0, 0], material: "pearl", pattern: "plain", glow: 0, sides: 0, taper: 1, ...over });
+
+/** a being of any body, in its own frame (feet or base at 0, facing +z) */
+function beingGen(P: Painter, body: Body, w: number, h: number, d: number, pose: number, mats: Record<Material, Mat>, M: Mat) {
+  const glowMat: Mat = { ...M, emit: Math.max(M.emit ?? 0, 0.7), alpha: Math.min(1, M.alpha + 0.2) };
+  const at = (x: number, y: number, z: number, rot: Vec = [0, 0, 0]): Frame => {
+    const f = P.frameOf;
+    const r = rotationOf(rot[0] * DEG, rot[1] * DEG, rot[2] * DEG);
+    const yawM = f.m ?? [f.cos, 0, f.sin, 0, 1, 0, -f.sin, 0, f.cos];
+    const Mx = mulM(yawM, r.m);
+    const q = quatFromBasis(Mx[0], Mx[3], Mx[6], Mx[1], Mx[4], Mx[7], Mx[2], Mx[5], Mx[8]);
+    const ql = Math.hypot(...q) || 1;
+    return { px: f.px + yawM[0] * x + yawM[1] * y + yawM[2] * z, py: f.py + yawM[3] * x + yawM[4] * y + yawM[5] * z, pz: f.pz + yawM[6] * x + yawM[7] * y + yawM[8] * z, cos: 1, sin: 0, qy: 0, qw: 1, m: Mx, q: [q[0] / ql, q[1] / ql, q[2] / ql, q[3] / ql] };
+  };
+  const draw = (shape: Part["shape"], x: number, y: number, z: number, size: Vec, rot: Vec = [0, 0, 0], mat: Mat = M, over: Partial<Part> = {}) =>
+    SHAPE_GENS[shape](P.inFrame(at(x, y, z, rot), mat, Math.min(P.sp, Math.max(0.02, Math.min(...size) * 0.4))), size[0], size[1], size[2], part(shape, over), 7);
+  const k = h / 1.75;
+  switch (body) {
+    case "humanoid": figureGen(P, w, h, pose || 0.4, mats, M); break;
+    case "tall": {
+      // elongated, a crest of light above the head
+      figureGen(P, w * 0.8, h, pose || 0.4, mats, M);
+      draw("column", 0, h * 0.98, 0, [0.12 * k, 0.35 * k, 0.12 * k], [0, 0, 0], glowMat, { taper: 0 });
+      draw("ring", 0, h * 1.02, -0.05 * k, [0.5 * k, 0.03 * k, 0.5 * k], [0, 70, 0], glowMat);
+      break;
+    }
+    case "winged": {
+      figureGen(P, w, h, pose || 0.4, mats, M);
+      for (const s of [-1, 1]) {
+        for (let f = 0; f < 7; f++) {
+          const spread = 20 + f * 14;
+          draw("strand", s * 0.16 * k, 1.3 * k, -0.12 * k, [0.09 * k, (0.7 + f * 0.1) * k, 0.25 * k], [s * 90, -10, s * (spread - 90)], M);
+        }
+      }
+      break;
+    }
+    case "orb": {
+      // a being of light: a bright core, turning rings, a falling trail
+      const r = Math.max(0.2, w / 2);
+      draw("sphere", 0, h * 0.6 - r, 0, [r * 2, r * 2, r * 2], [0, 0, 0], glowMat);
+      draw("ring", 0, h * 0.6 - 0.02, 0, [r * 3.4, 0.05, r * 3.4], [0, 25, 0], M);
+      draw("ring", 0, h * 0.6 - 0.02, 0, [r * 3, 0.04, r * 3], [60, -35, 10], M);
+      draw("cloud", 0, 0, 0, [r * 1.2, h * 0.5, r * 1.2], [0, 0, 0], { ...glowMat, alpha: 0.35 }, { glow: 0.6 });
+      break;
+    }
+    case "serpent": {
+      const L = Math.max(3, d * 4, w * 8);
+      const n = Math.max(24, Math.round(L / Math.min(P.sp, 0.06)));
+      const th = Math.max(0.12, w * 0.3);
+      for (let i = 0; i < n; i++) {
+        const t = i / n;
+        const z = (t - 0.5) * L, x = Math.sin(t * Math.PI * 3) * L * 0.08, y = th + (t > 0.8 ? (t - 0.8) * 5 * (h - th) : 0);
+        const r = th * (t > 0.92 ? 1.25 : 0.4 + 0.6 * Math.sin(Math.min(1, t * 1.2) * Math.PI * 0.5));
+        for (let j = 0; j < 8; j++) {
+          const a = (j / 8) * Math.PI * 2;
+          const res = patternAt("scales", a * r, t * L, 3);
+          P.surfel(x + Math.cos(a) * r, y + Math.sin(a) * r, z, Math.cos(a + Math.PI / 2), Math.sin(a + Math.PI / 2), 0, 0, 0, 1, r * 0.55, (L / n) * 0.7, res.tone, res.edge);
+        }
+      }
+      break;
+    }
+    case "quadruped": {
+      const L = Math.max(1, d), body = h * 0.45;
+      draw("sphere", 0, h * 0.5, -L * 0.05, [w, body, L], [0, 0, 0], M, { pattern: "scales" });
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) draw("column", sx * w * 0.3, 0, sz * L * 0.32, [w * 0.18, h * 0.55, w * 0.18], [0, 0, 0], M, { taper: 0.7 });
+      draw("column", 0, h * 0.72, L * 0.38, [w * 0.3, h * 0.4, w * 0.3], [0, 35, 0], M, { taper: 0.7 });
+      draw("sphere", 0, h * 0.95, L * 0.62, [w * 0.42, h * 0.28, w * 0.55], [0, 0, 0], M);
+      draw("strand", 0, h * 0.62, -L * 0.48, [w * 0.1, h * 0.3, -L * 0.3], [180, 0, 0], M);
+      break;
+    }
+    case "tree": {
+      draw("column", 0, 0, 0, [w * 0.35, h * 0.62, w * 0.35], [0, 0, 0], mats.wood, { taper: 0.75, pattern: "veins" });
+      for (const s of [-1, 1]) draw("strand", s * w * 0.12, h * 0.45, 0, [w * 0.12, h * 0.35, s * w * 0.6], [0, 0, 0], mats.wood);
+      draw("cloud", 0, h * 0.55, 0, [w * 1.4, h * 0.5, w * 1.4], [0, 0, 0], mats.foliage);
+      for (const s of [-1, 1]) draw("sphere", s * w * 0.07, h * 0.5, w * 0.17, [0.05, 0.05, 0.05], [0, 0, 0], glowMat);
+      break;
+    }
+    case "crystal": {
+      draw("crystal", 0, 0, 0, [w, h, Math.max(w * 0.8, d)], [0, 0, 0], M);
+      draw("sphere", 0, h * 0.28, 0, [w * 0.25, w * 0.25, w * 0.25], [0, 0, 0], glowMat);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2;
+        draw("crystal", Math.cos(a) * w * 0.9, h * (0.4 + 0.12 * i), Math.sin(a) * w * 0.9, [w * 0.25, h * 0.25, w * 0.25], [i * 40, 20, 15], M);
+      }
+      break;
+    }
+  }
+  void d;
+}
+
+/** the sky: bodies at their bearings, a nebula, an aurora and far stars (around the arrival) */
+function skyGen(sink: Sink, sky: Sky, m: Manifest, mats: Record<Material, Mat>, light: Light) {
+  const r = rng(m.seed + 4242);
+  const [sx, , sz] = m.spawn;
+  const P = new Painter(sink, yawFrame(0, 0, 0, 0), mats.pearl, light, r, 1);
+  const far = 120;
+  for (const b of sky.bodies) {
+    const az = b.azimuth * DEG, el = b.elevation * DEG;
+    const x = sx + Math.sin(az) * Math.cos(el) * far, z = sz - Math.cos(az) * Math.cos(el) * far, y = Math.sin(el) * far;
+    const base = b.color ? hex(b.color) : b.kind === "sun" ? hex(m.style.palette[1] ?? "#E3A86A") : hex(m.style.palette[0]);
+    const mat: Mat = { base, alpha: 1, grain: 0.1, edgeGlow: mix(base, [1, 1, 1], 0.5), emit: b.kind === "sun" ? 1 : 0.75 };
+    const R = b.size;
+    const sp = Math.max(0.5, R / 16);
+    const draw = (shape: Part["shape"], rot: Vec, size: Vec, over: Partial<Part>, mm: Mat) => {
+      const rr = rotationOf(rot[0] * DEG, rot[1] * DEG, rot[2] * DEG);
+      SHAPE_GENS[shape](P.inFrame({ px: x, py: y - size[1] / 2, pz: z, cos: 1, sin: 0, qy: 0, qw: 1, m: rr.m, q: rr.q }, mm, sp), size[0], size[1], size[2], part(shape, over), 11);
+    };
+    draw("sphere", [0, 0, 0], [R, R, R], { pattern: b.kind === "planet" || b.kind === "ringed" ? "bands" : "plain" }, mat);
+    if (b.kind === "ringed") draw("ring", [20, 18, 12], [R * 2.4, R * 0.05, R * 2.4], {}, { ...mat, alpha: 0.6 });
+    // a soft halo
+    for (let i = 0; i < 160; i++) {
+      const a = r() * Math.PI * 2, rr = (R / 2) * (1.1 + r() * (b.kind === "sun" ? 1.6 : 0.8)), s = R * (0.08 + r() * 0.12);
+      sink.push(x + Math.cos(a) * rr, y + Math.sin(a) * rr, z, s, s, s, 0, 0, 0, 1, 0.07, base[0], base[1], base[2]);
+    }
+  }
+  // the nebula: vast faint clouds high over the far side
+  if (sky.nebula) {
+    const c = hex(sky.nebula);
+    const n = Math.round(500 * sky.nebulaK) + 80;
+    for (let i = 0; i < n; i++) {
+      const az = (r() - 0.5) * 2.4 + (r() < 0.5 ? 0 : 0.6), el = 0.25 + r() * 0.7;
+      const x = sx + Math.sin(az) * Math.cos(el) * 150, z = sz - Math.cos(az) * Math.cos(el) * 150, y = Math.sin(el) * 150;
+      const s = 6 + r() * 16;
+      const k = 0.6 + 0.6 * fbm3(az * 2, el * 2, 1);
+      sink.push(x, y, z, s, s * 0.6, s, 0, 0, 0, 1, (0.02 + 0.05 * r()) * (0.5 + sky.nebulaK), c[0] * k, c[1] * k, c[2] * k);
+    }
+  }
+  // the aurora: curtains of light rising over the horizon
+  if (sky.aurora) {
+    const c = hex(sky.aurora);
+    for (let cur = 0; cur < 3; cur++) {
+      const a0 = -0.9 + cur * 0.7;
+      for (let i = 0; i < 260; i++) {
+        const t = i / 260, az = a0 + t * 0.9;
+        const wave = Math.sin(t * 9 + cur) * 6;
+        const x = sx + Math.sin(az) * (95 + wave), z = sz - Math.cos(az) * (95 + wave);
+        for (let j = 0; j < 6; j++) {
+          const y = 18 + j * 5 + r() * 4;
+          const a = 0.16 * (1 - j / 6);
+          sink.push(x, y, z, 1.2, 3.2, 1.2, 0, 0, 0, 1, a, c[0] * 1.4, c[1] * 1.4, c[2] * 1.4);
+        }
+      }
+    }
+  }
+  // far stars on the dome
+  const stars = Math.round(sky.stars * 2600);
+  for (let i = 0; i < stars; i++) {
+    const az = r() * Math.PI * 2, el = Math.asin(r() * 0.98);
+    const x = sx + Math.sin(az) * Math.cos(el) * 170, z = sz - Math.cos(az) * Math.cos(el) * 170, y = Math.sin(el) * 170;
+    const s = 0.12 + r() * 0.3;
+    const warm = r() < 0.3;
+    sink.push(x, y, z, s, s, s, 0, 0, 0, 1, 0.5 + r() * 0.5, warm ? 1 : 0.85, warm ? 0.92 : 0.9, warm ? 0.8 : 1);
+  }
+}
+
+/** which ground a terrain is (its variant, else its material) */
+function terrainVariant(o: SceneObject): TerrainVariant {
+  return (o.variant as TerrainVariant | undefined) ?? terrainForm(o.material);
+}
+
+const GENERATORS: Record<Exclude<Kind, "figure" | "form" | "being">, Gen> & { figure: Gen } = {
   floor: floorGen,
   wall: wallGen,
   archway: archwayGen,

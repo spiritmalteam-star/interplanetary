@@ -34,6 +34,26 @@ On the live site the first version timed out: the slow model took over 60 s to w
 - **Never the stock harbour for a member:** if the Mirror is late or its answer can't be read, the conversation's own words choose the setting, landmarks and people (`planFromWords`). The server does this, and so does the browser if the network fails.
 - **Less waiting:** the renderer downloads while the visitor reads the reply (code only, no AI call). Building yields a frame only when it has held the page for more than 24 ms.
 
+## Update — the Mirror as architect (2026-12-16, night)
+
+The founder's direction: *Claude builds the alphabet of visual reality; the Mirror composes the worlds from it.* The Mirror is no longer limited to choosing presets.
+
+- **The alphabet** (`manifest.ts` version `0.2`, drawn in `compiler.ts`):
+  - **12 letters:** block, column (round or 3–12 facets, tapering to a point or flaring), sphere (or dome), crystal, ring, arch, shell, spiral, plane, shard, cloud, strand.
+  - **10 surface patterns:** plain, courses, facets, grid, flutes, veins, scales, bands, glyphs, dots.
+  - **12 materials**, including crystal, light (it gives its own light) and obsidian, plus exact `#rrggbb` colours and a glow from 0 to 1.
+  - **Full rotation** (yaw, pitch and roll) and scaling.
+  - **Arrangements:** line, ring, grid, spiral, scatter. Arranged copies follow the land.
+  - **Motions:** float, spin (an arrangement that spins becomes an orbit), pulse, sway.
+  - **Beings:** humanoid, tall, winged, orb, serpent, quadruped, tree, crystal, with pose, colour and glow.
+  - **Ground variants:** dunes, meadow, rocky, terraces, crater, glass, ice. **Tree variants** include fungal, crystal and willow.
+  - **The sky:** moons, suns, planets, ringed planets, a nebula, an aurora and far stars.
+- **Forms:** the Mirror defines its own structures (up to 16 parts each, up to 24 forms) and places, scales, raises, arranges and animates them. Level panels and broad block tops can be walked on; upright solids block the way.
+- **Safety:** every value is bounded and checked by the strict gate. There is still no code, shader, link or path anywhere. Each form is checked alone, so a broken one is left out without costing the world. `stageSafely` drops the sky, then the Mirror's own forms, before giving up, and the conversation's words remain the last fallback.
+- **The scene builder still owns safety:** ground at the arrival point, the road, budgets and collisions.
+- **Examples** in `qa/living-memory/stories/architect.mjs` (Vael'tar and Mycelia) are built from letters only.
+- **Composer:** the plan with forms needs up to 3,600 tokens, so the limit is now 24 s (route `maxDuration` 45). The real time on the live model is not yet measured.
+
 ## How it works
 
 1. **Compose** (one model call, only when the visitor presses *Enter the Memory*): the Mirror returns `{ manifest, narration, note }`. The manifest is checked by `validateManifest`: unknown fields, unknown generators, non-finite or out-of-range numbers, duplicate ids, dangling references, repeats over 24, more than 360 expanded objects, markup, links or control characters are refused with reasons. On refusal the visitor is told *why* and a **named sample** opens — never a silent substitute. A composed scene is cached for the session, so reopening it calls nothing. No credits are drawn.

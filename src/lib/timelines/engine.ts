@@ -95,10 +95,16 @@ const MATTER = /* glsl */ `
   float sw = swayK * win * motion * clamp((c.y - baseY) * 0.45, 0.0, 1.0);
   pos.x += sw * 0.14 * sin(t * 1.3 + c.x * 0.7 + c.z * 0.5);
   pos.z += sw * 0.07 * sin(t * 1.1 + c.z * 0.6);
+  // the Mirror's motions: a form that floats, turns about its centre (an arrangement turning is an orbit), or pulses with light
+  vec3 rel = pos - orig;
+  float sa = spinK * motion * t * 0.25;
+  pos = orig + vec3(rel.x * cos(sa) + rel.z * sin(sa), rel.y, -rel.x * sin(sa) + rel.z * cos(sa));
+  pos.y += floatK * motion * 0.45 * sin(t * 0.7 + orig.x * 0.13 + orig.z * 0.07);
   float rp = rippleK * win * motion;
   pos.y += rp * 0.07 * (sin(c.x * 1.3 + t * 1.7) + sin(c.z * 0.9 - t * 1.2));
   vec3 col = G.rgba.rgb + vec3(0.9, 0.85, 0.7) * rp * pow(max(0.0, sin(c.x * 2.1 + c.z * 1.7 + t * 2.3)), 18.0) * 0.6;
   float breath = 0.93 + 0.07 * sin(t * 0.6 + dot(c, vec3(0.31, 0.21, 0.43)));
+  col *= 1.0 + pulseK * motion * 0.45 * (0.5 + 0.5 * sin(t * 1.7 + c.y * 0.4));
   float d = distance(c, cam);
   float haze = smoothstep(16.0, 75.0, d) * hazeK;
   col = mix(col, bg + vec3(0.05, 0.06, 0.09), haze * 0.7);
@@ -277,6 +283,7 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
     water: "Filling the water", canopy: "Stretching the canopies", stairs: "Cutting the steps", roof: "Setting the roofs", vessel: "Mooring the vessels",
     terrain: "Shaping the land", mountain: "Raising the mountains", moon: "Lighting the sky", tree: "Growing the trees", rock: "Setting the stones",
     fire: "Kindling the fire", tent: "Pitching the tents", pyramid: "Raising the pyramid", obelisk: "Raising the obelisks", house: "Building the houses", statue: "Carving the statue",
+    form: "Composing the forms", being: "Calling the beings",
   };
 
   let lastYield = performance.now();
@@ -320,6 +327,10 @@ export async function startEngine(container: HTMLElement, manifest: Manifest, op
       trS: dyno.dynoFloat(win?.start ?? 0), trE: dyno.dynoFloat(win?.end ?? 1e6), baseY: dyno.dynoFloat(layer.origin[1]),
       // the sky carries its own light (no haze); far mountains keep a little of their shape through it
       hazeK: dyno.dynoFloat(layer.kind === "moon" ? 0 : layer.kind === "mountain" ? 0.55 : 1),
+      floatK: dyno.dynoFloat(layer.tracks.find((t) => t.effect === "float")?.strength ?? 0),
+      spinK: dyno.dynoFloat(layer.tracks.find((t) => t.effect === "spin")?.strength ?? 0),
+      pulseK: dyno.dynoFloat(layer.tracks.find((t) => t.effect === "pulse")?.strength ?? 0),
+      orig: dyno.dynoVec3(new THREE.Vector3(...layer.origin)),
     });
     mesh.updateGenerator();
     scene.add(mesh);

@@ -14,13 +14,31 @@ export const KINDS = [
   "wall", "archway", "column", "dome", "floor", "vault", "tower", "bridge", "garden", "figure", "water", "canopy", "stairs", "roof", "vessel",
   /* landscape and story shapes (2026-12-16) */
   "terrain", "mountain", "moon", "tree", "rock", "fire", "tent", "pyramid", "obelisk", "house", "statue",
+  /* the alphabet (2026-12-16): a structure the Mirror designed itself (see forms), and a being of any body */
+  "form", "being",
 ] as const;
+
+/* THE ALPHABET OF VISUAL REALITY — the letters the Mirror composes new structures from (data only, every value bounded) */
+export const SHAPES = ["block", "column", "sphere", "crystal", "ring", "arch", "shell", "spiral", "plane", "shard", "cloud", "strand"] as const;
+export type Shape = (typeof SHAPES)[number];
+export const PATTERNS = ["plain", "courses", "facets", "grid", "flutes", "veins", "scales", "bands", "glyphs", "dots"] as const;
+export type Pattern = (typeof PATTERNS)[number];
+export const ARRANGEMENTS = ["line", "ring", "grid", "spiral", "scatter"] as const;
+export type Arrangement = (typeof ARRANGEMENTS)[number];
+export const BODIES = ["humanoid", "tall", "winged", "orb", "serpent", "quadruped", "tree", "crystal"] as const;
+export type Body = (typeof BODIES)[number];
+export const VARIANTS: Record<string, readonly string[]> = {
+  terrain: ["dunes", "meadow", "rocky", "terraces", "crater", "glass", "ice"],
+  tree: ["broad", "conifer", "palm", "bare", "cypress", "fungal", "crystal", "willow"],
+  being: BODIES,
+};
+export const SKY_BODIES = ["moon", "sun", "planet", "ringed"] as const;
 export type Kind = (typeof KINDS)[number];
 
-export const MATERIALS = ["stone", "pearl", "silver", "gold", "fabric", "water", "foliage", "wood", "glass"] as const;
+export const MATERIALS = ["stone", "pearl", "silver", "gold", "fabric", "water", "foliage", "wood", "glass", "crystal", "light", "obsidian"] as const;
 export type Material = (typeof MATERIALS)[number];
 
-export const EFFECTS = ["echo", "materialize", "walk", "sway", "ripple"] as const;
+export const EFFECTS = ["echo", "materialize", "walk", "sway", "ripple", "float", "spin", "pulse"] as const;
 export type Effect = (typeof EFFECTS)[number];
 
 export const CLASSIFICATIONS = ["historical-style-fiction", "historical-reconstruction", "speculative-future", "symbolic-imagined"] as const;
@@ -44,13 +62,43 @@ export interface SceneObject {
   material: Material;
   detail: number;
   repeat?: { count: number; step: Vec };
+  /** kind "form": which of the manifest's forms this places */
+  form?: string;
+  /** many of the same, arranged (instead of repeat) */
+  arrange?: { pattern: Arrangement; count: number; radius: number; spacing: number; rise: number; turns: number };
+  /** an exact colour for this object (over its material's) */
+  color?: string;
+  /** 0–1: how much light it carries */
+  glow?: number;
+  /** a named variant of its kind (terrain ground, tree form, a being's body) */
+  variant?: string;
+  /** figures and beings: 0 standing · 1 seated · 2 kneeling · 3 arms raised · 4 with a staff */
+  pose?: number;
 }
+
+/** one letter of a form: a shape at a place in the form's own frame */
+export interface Part {
+  shape: Shape;
+  at: Vec;
+  size: Vec;
+  rot: Vec; // yaw, pitch, roll in degrees
+  material: Material;
+  color?: string;
+  pattern: Pattern;
+  glow: number;
+  sides: number; // 0 round, 3–12 faceted
+  taper: number; // top size relative to the base (columns), 0 a point
+}
+/** a structure the Mirror designed: named, built once from parts, placed as often as it likes */
+export interface Form { id: string; parts: Part[] }
+export interface SkyBody { kind: (typeof SKY_BODIES)[number]; azimuth: number; elevation: number; size: number; color?: string }
+export interface Sky { stars: number; nebula?: string; nebulaK: number; aurora?: string; bodies: SkyBody[] }
 
 export interface Hotspot { objectId: string; label: string; question: string }
 export interface Track { objectId: string; effect: Effect; start: number; end: number; strength: number; path?: Vec[] }
 
 export interface Manifest {
-  version: "0.1";
+  version: "0.1" | "0.2";
   seed: number;
   title: string;
   userIntent: string;
@@ -63,6 +111,10 @@ export interface Manifest {
   walkPaths: Vec[][];
   tracks: Track[];
   hotspots: Hotspot[];
+  /** 0.2: the Mirror's own structures */
+  forms?: Form[];
+  /** 0.2: the sky */
+  sky?: Sky;
 }
 
 /** what the visitor reads and hears alongside the world (kept beside the manifest, not inside it) */
@@ -82,9 +134,15 @@ export const MAX_EXPANDED = 360;
 
 type Errs = string[];
 
-const TOP_KEYS = ["version", "seed", "title", "userIntent", "classification", "context", "sceneDuration", "style", "spawn", "objects", "walkPaths", "tracks", "hotspots"];
+const TOP_KEYS = ["version", "seed", "title", "userIntent", "classification", "context", "sceneDuration", "style", "spawn", "objects", "walkPaths", "tracks", "hotspots", "forms", "sky"];
 const STYLE_KEYS = ["background", "palette", "translucency", "echoIntensity", "ambient"];
-const OBJ_KEYS = ["id", "kind", "position", "size", "yawDeg", "material", "detail", "repeat"];
+const OBJ_KEYS = ["id", "kind", "position", "size", "yawDeg", "material", "detail", "repeat", "form", "arrange", "color", "glow", "variant", "pose"];
+const PART_KEYS = ["shape", "at", "size", "rot", "material", "color", "pattern", "glow", "sides", "taper"];
+const ARR_KEYS = ["pattern", "count", "radius", "spacing", "rise", "turns"];
+const SKY_KEYS = ["stars", "nebula", "nebulaK", "aurora", "bodies"];
+const BODY_KEYS = ["kind", "azimuth", "elevation", "size", "color"];
+/** the most parts drawn in one scene (form parts × placements) */
+export const MAX_PARTS = 2400;
 const TRACK_KEYS = ["objectId", "effect", "start", "end", "strength", "path"];
 const HOT_KEYS = ["objectId", "label", "question"];
 const ID = /^[a-z][a-z0-9_-]{0,39}$/;
@@ -120,7 +178,9 @@ export function validateManifest(raw: unknown): ValidateResult {
   const e: Errs = [];
   if (!isObj(raw)) return { ok: false, errors: ["the manifest must be an object"] };
   extra(raw, TOP_KEYS, "manifest", e);
-  if (raw.version !== "0.1") e.push('version: must be "0.1"');
+  if (raw.version !== "0.1" && raw.version !== "0.2") e.push('version: must be "0.1" or "0.2"');
+  const v2 = raw.version === "0.2";
+  if (!v2) for (const k of ["forms", "sky"]) if (raw[k] !== undefined) e.push(`${k}: needs version "0.2"`);
   const seed = num(raw.seed, 0, 2147483647, "seed", e, true);
   const title = text(raw.title, 1, 90, "title", e);
   const userIntent = text(raw.userIntent, 1, 350, "userIntent", e);
@@ -141,9 +201,76 @@ export function validateManifest(raw: unknown): ValidateResult {
   };
   const spawn = vec(raw.spawn, -200, 200, "spawn", e);
 
+  /* the Mirror's own structures: letters of the alphabet, every value bounded */
+  const forms: Form[] = [];
+  const formParts = new Map<string, number>();
+  if (raw.forms !== undefined) {
+    if (!Array.isArray(raw.forms) || raw.forms.length > 24) e.push("forms: up to 24 forms");
+    for (const [i, f] of (Array.isArray(raw.forms) ? raw.forms.slice(0, 24) : []).entries()) {
+      const w = `forms[${i}]`;
+      if (!isObj(f)) { e.push(`${w}: must be an object`); continue; }
+      extra(f, ["id", "parts"], w, e);
+      const id = typeof f.id === "string" && ID.test(f.id) ? f.id : (e.push(`${w}.id: lowercase letters, digits, - or _ (≤40)`), `f${i}`);
+      if (formParts.has(id)) e.push(`${w}.id: "${id}" is used twice`);
+      if (!Array.isArray(f.parts) || f.parts.length < 1 || f.parts.length > 16) e.push(`${w}.parts: 1–16 parts`);
+      const parts: Part[] = [];
+      for (const [j, pt] of (Array.isArray(f.parts) ? f.parts.slice(0, 16) : []).entries()) {
+        const pw = `${w}.parts[${j}]`;
+        if (!isObj(pt)) { e.push(`${pw}: must be an object`); continue; }
+        extra(pt, PART_KEYS, pw, e);
+        if (!(SHAPES as readonly string[]).includes(pt.shape as string)) e.push(`${pw}.shape: "${String(pt.shape)}" is not a letter of the alphabet`);
+        const material = pt.material === undefined ? "pearl" : (MATERIALS as readonly string[]).includes(pt.material as string) ? (pt.material as Material) : (e.push(`${pw}.material: unknown "${String(pt.material)}"`), "pearl");
+        const pattern = pt.pattern === undefined ? "plain" : (PATTERNS as readonly string[]).includes(pt.pattern as string) ? (pt.pattern as Pattern) : (e.push(`${pw}.pattern: unknown "${String(pt.pattern)}"`), "plain");
+        if (pt.color !== undefined && !(typeof pt.color === "string" && HEX.test(pt.color))) e.push(`${pw}.color: must be #rrggbb`);
+        parts.push({
+          shape: pt.shape as Shape,
+          at: vec(pt.at, -60, 60, `${pw}.at`, e),
+          size: vec(pt.size, 0.02, 60, `${pw}.size`, e),
+          rot: pt.rot === undefined ? [0, 0, 0] : vec(pt.rot, -360, 360, `${pw}.rot`, e),
+          material,
+          ...(typeof pt.color === "string" && HEX.test(pt.color) ? { color: pt.color } : {}),
+          pattern,
+          glow: pt.glow === undefined ? 0 : num(pt.glow, 0, 1, `${pw}.glow`, e),
+          sides: pt.sides === undefined ? 0 : num(pt.sides, 0, 12, `${pw}.sides`, e, true),
+          taper: pt.taper === undefined ? 1 : num(pt.taper, 0, 2, `${pw}.taper`, e),
+        });
+      }
+      formParts.set(id, parts.length);
+      forms.push({ id, parts });
+    }
+  }
+
+  let sky: Sky | undefined;
+  if (raw.sky !== undefined) {
+    if (!isObj(raw.sky)) e.push("sky: must be an object");
+    else {
+      const k = raw.sky;
+      extra(k, SKY_KEYS, "sky", e);
+      for (const c of ["nebula", "aurora"] as const) if (k[c] !== undefined && !(typeof k[c] === "string" && HEX.test(k[c] as string))) e.push(`sky.${c}: must be #rrggbb`);
+      const bodies: SkyBody[] = [];
+      if (k.bodies !== undefined && (!Array.isArray(k.bodies) || k.bodies.length > 5)) e.push("sky.bodies: up to 5");
+      for (const [i, b] of (Array.isArray(k.bodies) ? k.bodies.slice(0, 5) : []).entries()) {
+        const bw = `sky.bodies[${i}]`;
+        if (!isObj(b)) { e.push(`${bw}: must be an object`); continue; }
+        extra(b, BODY_KEYS, bw, e);
+        if (!(SKY_BODIES as readonly string[]).includes(b.kind as string)) e.push(`${bw}.kind: unknown "${String(b.kind)}"`);
+        if (b.color !== undefined && !(typeof b.color === "string" && HEX.test(b.color))) e.push(`${bw}.color: must be #rrggbb`);
+        bodies.push({ kind: b.kind as SkyBody["kind"], azimuth: num(b.azimuth, -180, 180, `${bw}.azimuth`, e), elevation: num(b.elevation, 0, 80, `${bw}.elevation`, e), size: num(b.size, 1, 40, `${bw}.size`, e), ...(typeof b.color === "string" && HEX.test(b.color) ? { color: b.color } : {}) });
+      }
+      sky = {
+        stars: k.stars === undefined ? 0.5 : num(k.stars, 0, 1, "sky.stars", e),
+        ...(typeof k.nebula === "string" && HEX.test(k.nebula) ? { nebula: k.nebula } : {}),
+        nebulaK: k.nebulaK === undefined ? 0.5 : num(k.nebulaK, 0, 1, "sky.nebulaK", e),
+        ...(typeof k.aurora === "string" && HEX.test(k.aurora) ? { aurora: k.aurora } : {}),
+        bodies,
+      };
+    }
+  }
+
   const objects: SceneObject[] = [];
   const ids = new Set<string>();
   let expanded = 0;
+  let partsDrawn = 0;
   if (!Array.isArray(raw.objects) || raw.objects.length < 1 || raw.objects.length > 80) e.push("objects: 1–80 objects");
   for (const [i, o] of (Array.isArray(raw.objects) ? raw.objects.slice(0, 80) : []).entries()) {
     const w = `objects[${i}]`;
@@ -162,7 +289,38 @@ export function validateManifest(raw: unknown): ValidateResult {
         repeat = { count: num(o.repeat.count, 1, 24, `${w}.repeat.count`, e, true), step: vec(o.repeat.step, -200, 200, `${w}.repeat.step`, e) };
       }
     }
-    expanded += repeat?.count ?? 1;
+    /* the 0.2 letters an object may carry */
+    const newer = ["form", "arrange", "color", "glow", "variant", "pose"].filter((k) => o[k] !== undefined);
+    if (newer.length && !v2) e.push(`${w}: ${newer.join(", ")} need version "0.2"`);
+    let arrange: SceneObject["arrange"];
+    if (o.arrange !== undefined) {
+      if (repeat) e.push(`${w}: repeat or arrange, not both`);
+      if (!isObj(o.arrange)) e.push(`${w}.arrange: must be an object`);
+      else {
+        const a = o.arrange;
+        extra(a, ARR_KEYS, `${w}.arrange`, e);
+        if (!(ARRANGEMENTS as readonly string[]).includes(a.pattern as string)) e.push(`${w}.arrange.pattern: unknown "${String(a.pattern)}"`);
+        arrange = {
+          pattern: a.pattern as Arrangement,
+          count: num(a.count, 1, 48, `${w}.arrange.count`, e, true),
+          radius: a.radius === undefined ? 8 : num(a.radius, 0, 80, `${w}.arrange.radius`, e),
+          spacing: a.spacing === undefined ? 3 : num(a.spacing, 0.3, 40, `${w}.arrange.spacing`, e),
+          rise: a.rise === undefined ? 0 : num(a.rise, -10, 10, `${w}.arrange.rise`, e),
+          turns: a.turns === undefined ? 1 : num(a.turns, 0, 6, `${w}.arrange.turns`, e),
+        };
+      }
+    }
+    const count = arrange?.count ?? repeat?.count ?? 1;
+    if (o.kind === "form") {
+      if (typeof o.form !== "string" || !formParts.has(o.form)) e.push(`${w}.form: no form "${String(o.form)}"`);
+      else partsDrawn += (formParts.get(o.form) ?? 0) * count;
+    } else if (o.form !== undefined) e.push(`${w}.form: only for kind "form"`);
+    if (o.color !== undefined && !(typeof o.color === "string" && HEX.test(o.color))) e.push(`${w}.color: must be #rrggbb`);
+    if (o.variant !== undefined) {
+      const allowed = VARIANTS[o.kind as string];
+      if (!allowed || !allowed.includes(o.variant as string)) e.push(`${w}.variant: "${String(o.variant)}" is not a variant of ${String(o.kind)}`);
+    }
+    expanded += count;
     objects.push({
       id,
       kind: o.kind as Kind,
@@ -172,9 +330,16 @@ export function validateManifest(raw: unknown): ValidateResult {
       material: o.material as Material,
       detail: num(o.detail, 1, 5, `${w}.detail`, e, true),
       ...(repeat ? { repeat } : {}),
+      ...(arrange ? { arrange } : {}),
+      ...(typeof o.form === "string" ? { form: o.form } : {}),
+      ...(typeof o.color === "string" && HEX.test(o.color) ? { color: o.color } : {}),
+      ...(o.glow !== undefined ? { glow: num(o.glow, 0, 1, `${w}.glow`, e) } : {}),
+      ...(typeof o.variant === "string" ? { variant: o.variant } : {}),
+      ...(o.pose !== undefined ? { pose: num(o.pose, 0, 4, `${w}.pose`, e, true) } : {}),
     });
   }
   if (expanded > MAX_EXPANDED) e.push(`objects: ${expanded} after repeats — at most ${MAX_EXPANDED}`);
+  if (partsDrawn > MAX_PARTS) e.push(`forms: ${partsDrawn} parts placed — at most ${MAX_PARTS}`);
 
   const walkPaths: Vec[][] = [];
   if (!Array.isArray(raw.walkPaths) || raw.walkPaths.length > 8) e.push("walkPaths: up to 8 paths");
@@ -219,7 +384,7 @@ export function validateManifest(raw: unknown): ValidateResult {
   return {
     ok: true,
     expanded,
-    manifest: { version: "0.1", seed, title, userIntent, classification, context, sceneDuration, style, spawn, objects, walkPaths, tracks, hotspots },
+    manifest: { version: v2 ? "0.2" : "0.1", seed, title, userIntent, classification, context, sceneDuration, style, spawn, objects, walkPaths, tracks, hotspots, ...(v2 && forms.length ? { forms } : {}), ...(v2 && sky ? { sky } : {}) },
   };
 }
 

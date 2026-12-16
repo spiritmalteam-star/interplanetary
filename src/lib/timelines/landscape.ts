@@ -23,7 +23,9 @@
 import { fbm3, noise3 } from "./rng.ts";
 
 /* the height of a terrain at a point in its own frame (metres above its base), 0 outside */
-export function terrainLocalHeight(form: "dunes" | "meadow" | "rocky", seed: number, w: number, relief: number, d: number, lx: number, lz: number): number {
+export type TerrainVariant = "dunes" | "meadow" | "rocky" | "terraces" | "crater" | "glass" | "ice";
+
+export function terrainLocalHeight(form: TerrainVariant, seed: number, w: number, relief: number, d: number, lx: number, lz: number): number {
   const hw = w / 2, hd = d / 2;
   if (Math.abs(lx) > hw || Math.abs(lz) > hd) return 0;
   const r = Math.hypot(lx, lz);
@@ -36,6 +38,17 @@ export function terrainLocalHeight(form: "dunes" | "meadow" | "rocky", seed: num
     v = Math.pow(ridge, 1.6) * 0.85 + fbm3(lx * 0.11, s, lz * 0.11) * 0.15;
   } else if (form === "rocky") {
     v = fbm3(lx * 0.07 + s, 2.1, lz * 0.07) * 0.75 + Math.pow(noise3(lx * 0.22, s, lz * 0.22), 3) * 0.5;
+  } else if (form === "terraces") {
+    // stepped fields, like a hillside cut into levels
+    const raw = fbm3(lx * 0.04 + s, 0.9, lz * 0.04);
+    v = Math.round(raw * 6) / 6;
+  } else if (form === "crater") {
+    // a ring wall around a bowl (the story's middle stays level)
+    const R = Math.min(hw, hd) * 0.62;
+    const rr = Math.hypot(lx, lz);
+    v = Math.exp(-Math.pow((rr - R) / (R * 0.18), 2)) + 0.1 * fbm3(lx * 0.1, s, lz * 0.1);
+  } else if (form === "glass" || form === "ice") {
+    v = 0.25 * fbm3(lx * 0.02 + s, 1.1, lz * 0.02); // nearly a mirror
   } else {
     v = fbm3(lx * 0.045 + s, 0.7, lz * 0.045);
   }
@@ -43,7 +56,7 @@ export function terrainLocalHeight(form: "dunes" | "meadow" | "rocky", seed: num
   return relief * v * core * edge + base;
 }
 
-export const terrainForm = (material: string): "dunes" | "meadow" | "rocky" => (material === "stone" ? "rocky" : material === "foliage" ? "meadow" : "dunes");
+export const terrainForm = (material: string): TerrainVariant => (material === "stone" ? "rocky" : material === "foliage" ? "meadow" : "dunes");
 
 /** the walkable effort a terrain costs the budget: near the visitor dense, far away sparse */
 export function terrainLoad(w: number, d: number, px: number, pz: number, spawn: [number, number, number]): number {
