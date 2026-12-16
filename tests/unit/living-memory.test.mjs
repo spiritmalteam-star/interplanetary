@@ -133,9 +133,77 @@ test("the switch: off on the live site unless set; previews on", async () => {
   }
 });
 
-test("the composer asks for data only, validates it, and says why when it falls back", () => {
+test("the composer asks the light rung for a short story plan, within a time limit, stages it and checks it — no charge", () => {
   const r = read("src/app/api/timelines/compose/route.ts");
-  assert.match(r, /validateManifest\(parsed\?\.manifest\)/);
-  assert.match(r, /could not be built \(\$\{v\.errors\[0\]\}\)/);
+  assert.match(r, /tier: "lite"/, "the fast rung (the slow one ran past the 60 s limit on the live site)");
+  assert.match(r, /PATIENCE_MS = 1\d_000/);
+  assert.match(r, /Promise\.race/);
+  assert.match(r, /cleanPlan\(/);
+  assert.match(r, /directScene\(plan/);
+  assert.match(r, /validateManifest\(manifest\)/);
+  assert.match(r, /fromWords\(context/, "a late or broken answer still raises this story, not a stock sample");
   assert.doesNotMatch(r, /spendWalletCredits|meterRoute/, "no new charge in the prototype");
+});
+
+test("the director stages any plan the gate accepts, with walkable arrival, in every setting", async () => {
+  const { directScene, cleanPlan, seedOf, SETTINGS, ERAS, TIMES, LANDMARKS, ACTIVITIES } = await import("../../src/lib/timelines/director.ts");
+  const pick = (a, i) => a[i % a.length];
+  let n = 0;
+  for (const [si, setting] of SETTINGS.entries()) {
+    for (let k = 0; k < 6; k++) {
+      const i = si * 7 + k * 3;
+      const plan = cleanPlan({
+        title: "T", setting, era: pick(ERAS, i), time: pick(TIMES, i + 1), classification: "symbolic-imagined",
+        landmarks: Array.from({ length: 1 + (k % 5) }, (_, j) => ({ type: pick(LANDMARKS, i + j * 5), label: "L", question: "Q?" })),
+        people: Array.from({ length: k % 4 }, (_, j) => ({ role: "p", count: 1 + ((i + j) % 14), activity: pick(ACTIVITIES, i + j), near: 0 })),
+        narration: [{ at: 1, text: "x" }],
+      });
+      const { manifest } = directScene(plan, seedOf(setting + k));
+      const v = validateManifest(manifest);
+      assert.ok(v.ok, `${setting}/${k}: ${v.ok ? "" : v.errors.slice(0, 3).join("; ")}`);
+      const c = compileManifest(v.manifest, { budget: 200_000 });
+      assert.notEqual(groundAt(c, manifest.spawn[0], manifest.spawn[2], manifest.spawn[1] - 1.65), null, `${setting}/${k}: the visitor has ground at arrival`);
+      n++;
+    }
+  }
+  assert.equal(n, 72);
+});
+
+test("different stories raise different places; a river is crossed by its bridge, never walked on", async () => {
+  const { directScene, cleanPlan, seedOf } = await import("../../src/lib/timelines/director.ts");
+  const stage = (raw) => directScene(cleanPlan(raw), seedOf(JSON.stringify(raw))).manifest;
+  const egypt = stage({ setting: "desert", era: "ancient", time: "night", landmarks: [{ type: "pyramid", label: "P" }], people: [{ role: "priests", count: 6, activity: "praying" }] });
+  const grove = stage({ setting: "forest", era: "tribal", time: "dusk", landmarks: [{ type: "stone-circle", label: "S" }, { type: "fire", label: "F" }], people: [{ role: "druids", count: 6, activity: "seated", near: 1 }] });
+  const kinds = (m) => new Set(m.objects.map((o) => o.kind));
+  assert.ok(kinds(egypt).has("pyramid") && kinds(egypt).has("moon") && kinds(egypt).has("terrain"));
+  assert.ok(kinds(grove).has("tree") && kinds(grove).has("fire") && !kinds(grove).has("pyramid"));
+  assert.notEqual(egypt.style.background, grove.style.background, "night and dusk skies differ");
+  assert.ok(egypt.objects.filter((o) => o.kind === "figure").every((o) => o.size[2] >= 2), "praying figures kneel or raise their arms");
+  assert.ok(grove.objects.filter((o) => o.kind === "figure").every((o) => o.size[2] === 1), "druids sit around the fire");
+  const river = stage({ setting: "river", era: "medieval", time: "day", landmarks: [{ type: "houses", label: "V" }] });
+  const bridge = river.objects.find((o) => o.kind === "bridge");
+  assert.ok(bridge, "a river always has its crossing");
+  const c = compileManifest(validateManifest(river).manifest, { budget: 200_000 });
+  assert.equal(groundAt(c, bridge.position[0] + 20, -9, 0), null, "the river itself is not ground");
+  assert.notEqual(groundAt(c, bridge.position[0], -9, 0.3), null, "the bridge is");
+});
+
+test("without the Mirror, the conversation's own words still choose the place", async () => {
+  const { planFromWords } = await import("../../src/lib/timelines/director.ts");
+  assert.equal(planFromWords("Tell me about the pyramids of Egypt and the priests at night").setting, "desert");
+  assert.equal(planFromWords("the druids met in the forest at the stone circle").setting, "forest");
+  assert.equal(planFromWords("a monastery high in the Himalaya mountains").setting, "mountains");
+  assert.equal(planFromWords("beings of light in the Pleiades star temple").setting, "cosmic");
+  const p = planFromWords("the pyramids of Egypt at night with priests praying");
+  assert.equal(p.landmarks[0].type, "pyramid");
+  assert.equal(p.time, "night");
+  assert.equal(p.people[0].activity, "praying");
+});
+
+test("the Memory door warms the renderer while the visitor reads, and falls back to the words in the browser", () => {
+  const d = read("src/components/mirror/timelines/MemoryDoor.tsx");
+  assert.match(d, /requestIdleCallback/);
+  assert.match(d, /import\("@\/lib\/timelines\/engine"\)/);
+  assert.match(d, /planFromWords\(context/);
+  assert.match(d, /AbortController/);
 });

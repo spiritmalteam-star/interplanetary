@@ -312,7 +312,7 @@ export function LivingTimeline({
 
           {notice && (
             <div className="lt-notice" role="note">
-              {scene.note ? <p>{scene.note}</p> : null}
+              {scene.note ? <p>{t(scene.note)}</p> : null}
               <p>{t(coarse ? "Drag to look around. Use the pad to walk." : "Drag to look around. Walk with W A S D or the arrows; Q and E turn. Space pauses time.")}</p>
             </div>
           )}

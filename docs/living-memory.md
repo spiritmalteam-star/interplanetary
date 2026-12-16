@@ -24,6 +24,16 @@ Built from the founder's kit (`Akashic_Living_Memory_Claude_Kit`, 16 Dec 2026): 
 
 `LIVING_TIMELINES = on | off | founder | members`. `members` opens it to signed-in members and the founder, like Akashic's members-only doors; the live site is set to `members`. Unset: **on** in Preview/Development, **off** on the live site (the preview page answers 404 and the Akashic button never shows). `founder` opens it only to the founder's session.
 
+## Update — scenes from the story (2026-12-16, evening)
+
+On the live site the first version timed out: the slow model took over 60 s to write a whole manifest, and every visitor got the sample harbour. Now:
+
+- **The Mirror writes a short story plan**, not a manifest: setting (desert, coast, island, forest, mountains, river, plains, city, temple, village, ruins, cosmic), era, time of day, mood, 2–5 landmarks and up to 4 groups of people with what they do. It goes to the fast model (`tier: "lite"`), at most 1,400 tokens, with a 16-second time limit.
+- **The director** (`src/lib/timelines/director.ts`) stages the plan with the house's own generators. Each setting gets its own ground, horizon and layout. The time of day sets the palette and puts the moon or sun in the sky. People are arranged by what they do: rings, seated circles, kneeling rows, processions that walk, working groups. The result still passes `validateManifest`.
+- **11 new generators** (`compiler.ts`, `landscape.ts`): `terrain` (dunes, meadow or rocky ground, walkable, denser near the visitor), `mountain`, `moon` (the sun when gold), `tree` (broadleaf, conifer, palm, bare, cypress), `rock`, `fire`, `tent`, `pyramid`, `obelisk`, `house` (pitched, flat or glass), `statue`. Figures can stand, sit, kneel, raise their arms or carry a staff.
+- **Never the stock harbour for a member:** if the Mirror is late or its answer can't be read, the conversation's own words choose the setting, landmarks and people (`planFromWords`). The server does this, and so does the browser if the network fails.
+- **Less waiting:** the renderer downloads while the visitor reads the reply (code only, no AI call). Building yields a frame only when it has held the page for more than 24 ms.
+
 ## How it works
 
 1. **Compose** (one model call, only when the visitor presses *Enter the Memory*): the Mirror returns `{ manifest, narration, note }`. The manifest is checked by `validateManifest`: unknown fields, unknown generators, non-finite or out-of-range numbers, duplicate ids, dangling references, repeats over 24, more than 360 expanded objects, markup, links or control characters are refused with reasons. On refusal the visitor is told *why* and a **named sample** opens — never a silent substitute. A composed scene is cached for the session, so reopening it calls nothing. No credits are drawn.
