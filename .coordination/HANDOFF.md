@@ -543,3 +543,10 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - New gates wrap transmission, mirror-scope, orb/grow, mirror-live/token and v1/{chat,channel,images}. Keep them outermost.
 - Founder-only Control Center lives in CrystalChrome's settings tray (founder check on the server).
 - tests/unit/model-allocation.test.mjs "unassigned workspaces keep their existing provider (no tier)" still fails on main since fd44207 — Z.ai's to fix.
+
+
+## PR #164 — Living Memory photographic: clearer, 360°, a second standing point (Claude)
+- About 3× the matter (520k on phones, 1.3M on desktop, shared by view weight). Gentler streaks (0.45) and halftone (0.22). Photographs decoded at up to 1600 px.
+- Views around the arrival: the master, ±60°, ±120° and 180°, all painted from the master. A second standing point 14 m ahead (`move:"ahead"`) has its own ±60° views. Each standing point gets a walkable square and a path to the arrival.
+- The photo route accepts `turn` ∈ {60,−60,120,−120,180} or `move:"ahead"`, each with `from`. The limit is 60 per hour. The spec gains `behind` and `ahead`, both in the HMAC.
+- About 9 photographs per world, about $0.35 at list price. Still behind LIVING_PHOTO=founder.
