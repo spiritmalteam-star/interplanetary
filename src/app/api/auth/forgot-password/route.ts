@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { sendCodeEmail } from "@/lib/server/codes";
-import { mailConfigured, mailContext } from "@/lib/server/mail";
+import { mailConfigured, mailContext, sendLetter } from "@/lib/server/mail";
+import { googleAccount } from "@/lib/server/email-templates";
 import { founderEmailGoogleOnly } from "@/lib/server/admin";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -55,10 +56,12 @@ export async function POST(req: NextRequest) {
     /* a reset code only makes sense for an email+password passage —
        Google passages reset through Google, anonymous passages have
        no email at all */
-    /* LIKE EVERY SITE (founder, 2026-12-16): any real account gets the six-digit code — an email account to reset its
-       password, a Google account to add one (it can then sign in either way). The founder stays Google-only (refused above). */
-    if (user && !user.email.startsWith("anon:") && mailConfigured()) {
+    /* an email account gets the six-digit code; a Google account is told it signs in with Google (founder, 2026-12-16:
+       Google sign-in stays as it is) — the answer on screen is the same either way */
+    if (user && user.provider === "email" && user.passwordHash && mailConfigured()) {
       await sendCodeEmail(email, "password_code", mailContext(req, body));
+    } else if (user && user.provider === "google" && !user.passwordHash && mailConfigured()) {
+      await sendLetter({ to: email, ...googleAccount(mailContext(req, body)) });
     }
 
     return NextResponse.json({

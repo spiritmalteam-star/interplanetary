@@ -4,8 +4,8 @@
 
 - Resend: reflectme.space verified (eu-west-1); DKIM/SPF/MX/CNAME + DMARC (p=none) in Vercel DNS; sending-only key restricted to
   the domain in RESEND_API_KEY; MAIL_FROM "ReflectMe <no-reply@reflectme.space>"; APP_URL https://reflectme.space (production).
-- FORGOT PASSWORD like every site: any real account gets the six-digit code (Google accounts may add a password; the founder stays
-  Google-only). Step 1 POST /api/auth/check-reset-code (checkCode — never spends the code); step 2 new password + confirm →
+- FORGOT PASSWORD like every site, for EMAIL accounts only (Google accounts get the "You sign in with Google" letter — the founder
+  confirmed that is right). Step 1 POST /api/auth/check-reset-code (checkCode — never spends the code); step 2 new password + confirm →
   /api/auth/reset-password spends it, bumps sessionVersion, SIGNS THE VISITOR IN, sends the security notice; the room closes
   where they were with "Your password is updated and you're signed in." The email's button (?resetcode=…) checks the code itself
   and lands on "Create a new password".

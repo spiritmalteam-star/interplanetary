@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     }
 
     const user = await db.user.findUnique({ where: { email } });
-    if (!user || user.email.startsWith("anon:")) {
+    if (!user || user.provider !== "email" || !user.passwordHash) {
       return NextResponse.json(
         { error: "The code does not open this door." },
         { status: 400 }
