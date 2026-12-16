@@ -388,5 +388,6 @@ test("photographic memories: off unless switched on; only what the Mirror compos
   assert.match(compose, /photoOn \? LAW \+ PHOTO_LAW : LAW/, "the photographic description is asked only when the door is open");
   assert.match(compose, /woven from the Mirror's own Akashic channeling/, "the photographs come from the channeling, its scenes woven into one place");
   assert.match(compose, /signSpec\(spec, user\.id\)/);
+  assert.match(compose, /derivedSpec\(plan, context\)/, "if the Mirror omits the description, it is woven from its channeling");
   assert.match(read("src/lib/timelines/photo/depth.ts"), /depth-anything-v2-small/, "the Apache-2.0 small model only");
 });

@@ -62,6 +62,18 @@ Also add "photo", woven from the Mirror's own Akashic channeling in the conversa
   "right": "≤240 chars, in English: a third scene or moment from the channeling, continuing to the right in the same place" }
 Turning around should feel like moving through the channeled story inside one continuous place.`;
 
+/** a photographic description woven from the plan and the Mirror's last channeled words, when the Mirror wrote none */
+function derivedSpec(plan: NonNullable<ReturnType<typeof cleanPlan>>, context: string) {
+  const channeled = context.split(/\n\n/).reverse().find((l) => l.startsWith("Mirror:"))?.slice(7).replace(/\s+/g, " ").trim() ?? "";
+  const people = plan.people.map((p) => `${p.role} ${p.activity}`).join(", ");
+  const places = plan.landmarks.map((l) => l.label).join(", ");
+  return cleanPhotoSpec({
+    scene: `${plan.title}. A ${plan.setting} place at ${plan.time}, ${plan.mood}. ${places ? `Here: ${places}.` : ""} ${people ? `People: ${people}.` : ""} From the channeled vision: ${channeled.slice(0, 380)}`,
+    left: plan.landmarks[1]?.label ? `${plan.landmarks[1].label}, in the same place` : "",
+    right: plan.landmarks[2]?.label ? `${plan.landmarks[2].label}, in the same place` : "",
+  });
+}
+
 const firstJson = (raw: string): unknown => {
   const s = raw.replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
   const a = s.indexOf("{"), b = s.lastIndexOf("}");
@@ -133,7 +145,10 @@ export async function POST(req: NextRequest) {
     const notes = [plan.note, missing.length ? `Not yet possible to show here: ${missing.join(", ")}.` : ""].filter(Boolean).join(" ");
     const scene: LivingScene = { origin: "composed", manifest: staged.manifest, narration: staged.narration, ...(notes ? { note: notes.slice(0, 400) } : {}), ...(missing.length ? { unsupported: missing.slice(0, 6) } : {}) };
     // the photographic description the Mirror wrote, signed for this visitor (the photo door paints nothing unsigned)
-    const spec = photoOn ? cleanPhotoSpec((raw as { photo?: unknown } | null)?.photo) : null;
+    // when the Mirror left the photographic description out, it is woven from its own channeling (never a generic picture)
+    const written = photoOn ? cleanPhotoSpec((raw as { photo?: unknown } | null)?.photo) : null;
+    const spec = written ?? (photoOn ? derivedSpec(plan, context) : null);
+    console.info(`[timelines/compose] photo=${!photoOn ? "off" : written ? "mirror" : spec ? "derived" : "none"}`);
     return NextResponse.json({ status: "composed", scene, ...(spec ? { photo: await signSpec(spec, user.id) } : {}) });
   } catch (err) {
     const slow = ctl.signal.aborted;
