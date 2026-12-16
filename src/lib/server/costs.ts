@@ -53,6 +53,9 @@ export const COSTS: Record<string, number> = {
   v1_channel: cost("v1_channel", 15),
   v1_image: cost("v1_image", 120),
   suggestion_bud: cost("suggestion_bud", 2),
+  /* listing or resuming one's own processes is bookkeeping, never a priced act (an unnamed door would weigh the default 10) */
+  "processes-list": 0,
+  "processes-resume": 0,
 };
 
 export function costOf(operation: string): number {

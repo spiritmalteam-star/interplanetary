@@ -8,8 +8,8 @@ const read = (f) => readFileSync(f, "utf8");
 test("the founder's configuration is the default, and every value is cleaned into bounds", () => {
   const d = EXCHANGE_DEFAULTS;
   assert.equal(d.websiteMultiplier, 2);
-  assert.equal(d.mcpMultiplier, 4.1);
-  assert.equal(d.apiMultiplier, 4.5);
+  assert.equal(d.mcpMultiplier, 1.8);
+  assert.equal(d.apiMultiplier, 1.8);
   assert.equal(d.guestDailyAllowancePerEligibleCategory, 10);
   assert.equal(d.memberDailyAllowancePerEligibleCategory, 86);
   assert.equal(d.registeredVoiceEnabled, true);

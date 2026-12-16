@@ -1504,6 +1504,16 @@ export default class ZAI {
     return ZAI.create();
   }
 
+  /* THE OUTSIDE CALLERS' WORDS (BridgeX — API and MCP, 2026-12-16): Z.ai alone unless the founder's Exchange setting lets outside
+     callers reach Gemini (externalGeminiAllowed). Never the house's Gemini-first chain by accident. */
+  static async createExternal(allowGemini: boolean): Promise<ZAIClient> {
+    if (allowGemini) return ZAI.createMirror();
+    const zaiCfg = zaiCloudConfig();
+    if (zaiCfg) return new CloudBackend(zaiCfg);
+    if (!process.env.VERCEL) return atelierBackend();
+    throw new Error("No AI provider is configured on this deployment.");
+  }
+
   /* THE LIVING MIRROR'S WORDS — Gemini first, Z.ai behind it; with no Gemini key the house's usual sky answers as before. */
   static async createMirror(language?: string): Promise<ZAIClient> {
     const gemini = geminiCloudConfig(true);

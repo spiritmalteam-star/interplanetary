@@ -25,6 +25,8 @@ export const HOLD_WAKE_LEVEL = 0.09;
 const HOLD_KEEP_FRAMES = 8;
 /** a hidden tab or locked phone with two minutes of silence closes the line */
 const HIDDEN_IDLE_MS = 120_000;
+/** an open line in plain sight with no voice from either side for four minutes closes too (no credits spent on an orb left open) */
+const OPEN_IDLE_MS = 240_000;
 
 /* mic float32 @ device rate → Int16 PCM @ 16 kHz, in ~64 ms frames */
 const WORKLET = `
@@ -127,6 +129,7 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
   const handleRef = useRef<string | null>(null);
   const healingRef = useRef(false);
   const healRef = useRef<() => void>(() => {});
+  const openedAtRef = useRef(0);
   const turnRef = useRef({ user: "", mirror: "" });
 
   /* the sphere reads these every frame — no React state per frame */
@@ -423,6 +426,7 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
       };
       veiledRef.current = false;
       setVeiledState(false);
+      openedAtRef.current = Date.now();
       setStatus("live");
       return true;
     } catch (err) {
@@ -463,20 +467,25 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
     };
   }, [connectLine, mintKey, teardown]);
 
-  /* a line left open in a hidden tab or a locked phone, with two minutes of silence, is closed — no battery, no credits spent
-     on silence (a visitor still speaking with the screen off keeps the line) */
+  /* a line left open with nobody speaking is closed — two minutes in a hidden tab or locked phone, four in plain sight. No battery,
+     no credits spent on silence (a visitor still speaking, or the Mirror still answering, keeps the line) */
   useEffect(() => {
     if (status !== "live") return;
     let timer: number | null = null;
     const check = () => {
       if (timer !== null) { window.clearTimeout(timer); timer = null; }
-      if (!document.hidden) return;
+      const limit = () => (document.hidden ? HIDDEN_IDLE_MS : OPEN_IDLE_MS);
       const idle = () => {
-        const quiet = Date.now() - Math.max(userVoiceAtRef.current, mirrorDoneAtRef.current) > HIDDEN_IDLE_MS;
-        if (document.hidden && quiet && sourcesRef.current.length === 0) { closeRef.current(); return; }
+        const last = Math.max(userVoiceAtRef.current, mirrorDoneAtRef.current, openedAtRef.current);
+        const quiet = Date.now() - last > limit();
+        if (quiet && sourcesRef.current.length === 0) {
+          closeRef.current();
+          if (!document.hidden) setError("The voice line rested after a long silence. Tap the orb to speak again.");
+          return;
+        }
         timer = window.setTimeout(idle, 30_000);
       };
-      timer = window.setTimeout(idle, HIDDEN_IDLE_MS);
+      timer = window.setTimeout(idle, Math.min(limit(), 30_000));
     };
     document.addEventListener("visibilitychange", check);
     check();
@@ -498,6 +507,7 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
     const s = sessionRef.current;
     const clean = text.trim();
     if (!s || !clean) return false;
+    userVoiceAtRef.current = Date.now(); // typed words keep the line awake too
     try {
       s.sendRealtimeInput({ text: clean });
     } catch {

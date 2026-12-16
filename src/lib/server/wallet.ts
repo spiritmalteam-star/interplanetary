@@ -73,7 +73,10 @@ export type WalletActionType =
   | "LIGHT_CODES"
   | "DREAM_BOOK"
   | "SUBSCRIPTION_GRANT"
-  | "TOPUP_PURCHASE";
+  | "TOPUP_PURCHASE"
+  /* M.E for other programs (BridgeX): the API and the MCP server, billed by real tokens */
+  | "ME_API"
+  | "ME_MCP";
 
 /** The weigh stones of the five gated doors — the server decides, the
     browser may ask. Costs are env-tunable (WALLET_COST_<TYPE>). */
@@ -542,6 +545,47 @@ export async function spendWalletCredits(
  * exact free/paid split it drew, and the ledger receives the refund
  * row beside the spend — the truth stays double-written.
  */
+/**
+ * SETTLE A HOLD (BridgeX, 2026-12-16) — a spend taken as the largest possible cost is trimmed to the real use: the SAME ledger row
+ * now reads the real amount (one clean line in the purse's history) and the difference returns to the purse, purchased credits
+ * first. Never charges more than was held. Safe against a second settle: the row only changes while it still reads the hold.
+ */
+export async function settleWalletHold(userId: string, ledgerId: string, actual: number, description?: string): Promise<boolean> {
+  try {
+    const spend = await db.creditLedger.findUnique({ where: { id: ledgerId } });
+    if (!spend || spend.userId !== userId || spend.creditsDeducted >= 0) return false;
+    const held = -spend.creditsDeducted;
+    const use = Math.min(held, Math.max(0, Math.floor(actual)));
+    const back = held - use;
+    const meta = (spend.metadata ?? {}) as Record<string, unknown> & { freePart?: number; paidPart?: number; refunded?: boolean };
+    if (meta.refunded) return false;
+    const freePart = Math.max(0, Math.floor(meta.freePart ?? 0));
+    const paidPart = Math.max(0, Math.floor(meta.paidPart ?? 0));
+    const backPaid = Math.min(paidPart, back);
+    const backFree = Math.min(freePart, back - backPaid);
+    await db.$transaction(async (tx) => {
+      const changed = await tx.creditLedger.updateMany({
+        where: { id: ledgerId, creditsDeducted: -held },
+        data: {
+          creditsDeducted: -use,
+          metadata: { ...meta, freePart: freePart - backFree, paidPart: paidPart - backPaid, heldAmount: held, settled: true, ...(description ? { description } : {}) },
+        },
+      });
+      if (changed.count !== 1) throw new Error("already settled");
+      if (backFree + backPaid > 0) {
+        await tx.userWallet.update({
+          where: { userId },
+          data: { freeCreditsRemaining: { increment: backFree }, paidCreditsRemaining: { increment: backPaid } },
+        });
+      }
+    });
+    return true;
+  } catch (err) {
+    console.error("[wallet] settle failed:", err instanceof Error ? err.message : err);
+    return false;
+  }
+}
+
 export async function refundWalletCredits(userId: string, ledgerId: string): Promise<void> {
   try {
     const spend = await db.creditLedger.findUnique({ where: { id: ledgerId } });

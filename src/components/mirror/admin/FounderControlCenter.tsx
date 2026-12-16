@@ -52,6 +52,27 @@ function Count({ value, onChange, label, hint, testId, max }: { value: number; o
   );
 }
 
+/* a price multiplier, to one decimal (1 to 20) */
+function Times({ value, onChange, label, hint, testId }: { value: number; onChange: (v: number) => void; label: string; hint: string; testId: string }) {
+  return (
+    <label className="fc-row">
+      <span>
+        <strong>{label}</strong>
+        <em>{hint}</em>
+      </span>
+      <input
+        type="number"
+        min={1}
+        max={20}
+        step={0.1}
+        value={value}
+        onChange={(e) => onChange(Math.max(1, Math.min(20, Math.round((Number(e.target.value) || 1) * 10) / 10)))}
+        data-testid={testId}
+      />
+    </label>
+  );
+}
+
 /* THE HOUSE'S TEN SONGS (founder, 2026-12-13): made once, from here; they become the hall's own music for every visitor */
 type House = { started: boolean; total: number; ready: number; making: number; failed: number; tracks: { id: string; title: string; on: boolean; url?: string }[] };
 const SONG_MOODS: { mode: string; label: string }[] = [
@@ -255,15 +276,18 @@ export function FounderControlCenter({ open, onClose }: { open: boolean; onClose
 
             <h3>Access</h3>
             <Switch label="Voice for members" hint="Guests can never use the voice." on={cfg.registeredVoiceEnabled} onChange={(v) => set({ registeredVoiceEnabled: v })} testId="fc-voice" />
-            <Switch label="External API" hint="Developers' keys at /api/v1. Off refuses every external call." on={cfg.apiEnabled} onChange={(v) => set({ apiEnabled: v })} testId="fc-api" />
+            <Switch label="External API" hint="BridgeX keys at /api/v1. Off refuses every external call." on={cfg.apiEnabled} onChange={(v) => set({ apiEnabled: v })} testId="fc-api" />
+            <Switch label="MCP server" hint="BridgeX keys at /api/mcp (Claude Code, Cursor, VS Code…). Off refuses every MCP call." on={cfg.mcpEnabled} onChange={(v) => set({ mcpEnabled: v })} testId="fc-mcp" />
+            <Times label="API price" hint="× the Gemini list rate, by real tokens (1 credit = $0.001)." value={cfg.apiMultiplier} onChange={(v) => set({ apiMultiplier: v })} testId="fc-api-x" />
+            <Times label="MCP price" hint="× the Gemini list rate, by real tokens." value={cfg.mcpMultiplier} onChange={(v) => set({ mcpMultiplier: v })} testId="fc-mcp-x" />
             <Switch label="Gemini for outside callers" hint="Keep off until you confirm Google's terms allow it. External answers run on Z.ai meanwhile." on={cfg.externalGeminiAllowed} onChange={(v) => set({ externalGeminiAllowed: v })} testId="fc-gemini" />
 
             <HouseSongs />
 
             <h3>Saved for the next stages</h3>
             <p className="fc-fine">
-              Pricing multipliers — website {cfg.websiteMultiplier}×, MCP {cfg.mcpMultiplier}×, API {cfg.apiMultiplier}× · daily provider budget ${cfg.dailyProviderBudget} · MCP{" "}
-              {cfg.mcpEnabled ? "on" : "off"}. These take effect when the unified ledger (Stage 2) and the MCP server (Stage 5) arrive; until then they change nothing.
+              Website multiplier {cfg.websiteMultiplier}× · daily provider budget ${cfg.dailyProviderBudget}. These take effect when the unified ledger
+              (Stage 2) arrives; until then they change nothing. The API and MCP prices above are live now.
             </p>
 
             <footer className="fc-foot">

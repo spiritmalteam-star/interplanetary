@@ -36,6 +36,8 @@ const ACTION_NAMES: Record<string, string> = {
   DREAM_BOOK: "Dream book",
   SUBSCRIPTION_GRANT: "Moon pass grant",
   TOPUP_PURCHASE: "Purchased light",
+  ME_API: "M.E API (BridgeX)",
+  ME_MCP: "M.E MCP (BridgeX)",
   DEPOSIT_ZAI: "The great deposit",
 };
 

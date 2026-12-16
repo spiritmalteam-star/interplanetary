@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { getSessionUser, verifyPassword } from "@/lib/server/access";
 import { rateLimitShared } from "@/lib/server/rate-limit";
 import { ensureVisitorProvisions } from "@/lib/server/workspace";
-import { hashKey, KEY_PREFIX, KEY_PREFIX_LEN, newRawKey } from "@/lib/server/api-key";
+import { hashKey, KEY_PREFIX_LEN, newRawKey } from "@/lib/server/api-key";
 
 /* ------------------------------------------------------------------ */
 /*  THE DEVELOPER KEYS — API keys for the public sky.                  */
@@ -53,8 +53,11 @@ export async function POST(req: NextRequest) {
   try {
     const gate = await requireWorkspace(req);
     if ("error" in gate) return gate.error;
-    const limit = await rateLimitShared("keys:create", { limit: 20, windowMs: 60 * 60 * 1000 });
+    /* per person, not one shared counter for the whole house (audit 2026-12-16) */
+    const limit = await rateLimitShared(`keys:create:${gate.workspaceId}`, { limit: 20, windowMs: 60 * 60 * 1000 });
     if (!limit.ok) return NextResponse.json({ error: "Rest a moment before another key." }, { status: 429 });
+    const active = await db.apiKey.count({ where: { workspaceId: gate.workspaceId, revokedAt: null } });
+    if (active >= 10) return NextResponse.json({ error: "You already have 10 active keys. Revoke one before creating another." }, { status: 409 });
 
     const body = await req.json().catch(() => null);
     const name = (typeof body?.name === "string" ? body.name.trim() : "").slice(0, 60) || "Untitled key";

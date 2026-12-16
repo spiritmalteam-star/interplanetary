@@ -1,5 +1,21 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-16, 10:40) — BridgeX: M.E API + MCP, billed 1.8× Gemini by tokens; credit-leak fixes
+
+- Engine: src/lib/server/me-api/core.ts (authenticate · pricingFor · answer · balanceOf). Pure pricing: src/lib/me-api/pricing.ts
+  (1 credit = $0.001; Gemini Flash list $1.50/$9 per 1M unless the founder's price registry has a gemini row; × apiMultiplier /
+  mcpMultiplier from Exchange settings, default 1.8; website stays 2×). Hold the largest answer → settleWalletHold trims the SAME
+  ledger row to the real use (wallet.ts) → refund on failure. Founder keys recorded, not billed. Outside callers: ZAI.createExternal
+  (Z.ai only unless externalGeminiAllowed).
+- Routes: POST /api/v1/chat/completions (OpenAI-compatible, stream as one SSE chunk), GET /api/v1/models, GET /api/v1/balance,
+  POST /api/mcp (Streamable HTTP JSON-RPC, stateless; tools ask_me / converse_with_me / get_balance), GET /api/bridgex (panel data).
+  /api/v1/chat and /api/v1/channel now run on the engine (wallet billing; the old plan.apiAccess gate is gone).
+- Keys: new keys `me_live_…`; `mir_live_…` still accepted (keyLookupPrefix). Key creation limit per workspace, max 10 active.
+- UI: BridgeX button before the settings jewel (MirrorHome → components/mirror/bridgex/BridgeX.tsx); NextStep "bridgex" returns
+  after sign-in. Control Center: MCP switch + API/MCP price inputs. Saved legacy pair 4.1/4.5 reads as unset → 1.8.
+- Leaks: live line closes after 4 min of silence in sight (2 min hidden); processes-list/resume priced 0.
+- Built on PR #152 (audit-fixes) — merge #152 first.
+
 ## From Claude to Z.ai (2026-12-16, 08:50) — audit fixes: battery, heat, live voice, private files
 
 - Removed public/reflectme-full-replication-prompt.pdf and public/ReflectMe-Final-Integration.zip (were downloadable by anyone).

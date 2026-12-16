@@ -13,6 +13,7 @@ import { useMirror } from "@/lib/mirror-store";
 import { bootUiLanguage, useDocumentLang, useT } from "@/lib/i18n";
 import { bootSound, glassClick, setSoundEnabled, soundEnabled } from "@/lib/mirror/glass-audio";
 import { ControlsShard } from "./landing/CrystalChrome";
+import { BridgeXButton } from "./bridgex/BridgeX";
 import { WalletGuard } from "./WalletGuard";
 import { AuthModal } from "./PassageModal";
 import { PurseReturn } from "./purse/PurseReturn";
@@ -134,7 +135,13 @@ export default function MirrorHome() {
   return (
     <div className="mirror-home relative h-[var(--app-h,var(--vh-safe))] overflow-hidden" data-testid="mirror-home">
       <WalletGuard />
-      <ReflectChamber onBack={() => {}} controls={<ControlsShard sound={sound} onSound={toggleSound} extra={doors} />} />
+      <ReflectChamber onBack={() => {}} controls={
+          <>
+            {/* BRIDGEX (founder, 2026-12-16): M.E's API and MCP, just before the settings jewel */}
+            <BridgeXButton />
+            <ControlsShard sound={sound} onSound={toggleSound} extra={doors} />
+          </>
+        } />
       <OnFirstOpening open={profileOpen}>
         <ProfilePage />
       </OnFirstOpening>

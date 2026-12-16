@@ -1,176 +1,61 @@
 import { NextResponse } from "next/server";
+import { ME_MODEL } from "@/lib/me-api/pricing";
 
-/* ------------------------------------------------------------------ */
-/*  THE OPEN LEDGER — /api/v1/openapi                                  */
-/*                                                                     */
-/*  The versioned surface, documented in OpenAPI 3.1. Every endpoint   */
-/*  the unified gateway exposes: its auth, its errors, its pagination. */
-/* ------------------------------------------------------------------ */
+/* /api/v1/openapi — the M.E API, documented in OpenAPI 3.1 (BridgeX, 2026-12-16) */
+
+const err = { type: "object", properties: { error: { type: "object", properties: { message: { type: "string" }, code: { type: "string" } } } } };
 
 const spec = {
   openapi: "3.1.0",
   info: {
-    title: "ReflectMe Unified API",
+    title: "M.E API — the Mirror Entity of reflectme.space",
     version: "1.0.0",
     description:
-      "The unified, versioned surface of ReflectMe: profiles, publications, creations, circles, projects, knowledge, messages, notifications and agent execution. Session-cookie auth for humans (mirror_session), API-key auth for services (mir_live_).",
+      "M.E for your own programs. OpenAI-compatible: set the base URL to https://reflectme.space/api/v1, use a BridgeX key (me_live_…) and the model \"me-1\". Billed in reflectme.space credits (1 credit = $0.001) by the tokens used: the Gemini list rate × 1.8 for the API and MCP. A failed answer costs nothing. MCP server: POST https://reflectme.space/api/mcp with the same key.",
   },
-  servers: [{ url: "/", description: "same-origin gateway" }],
-  components: {
-    securitySchemes: {
-      sessionCookie: { type: "apiKey", in: "cookie", name: "mirror_session" },
-      apiKey: { type: "http", scheme: "bearer", bearerFormat: "mir_live_" },
-    },
-    schemas: {
-      Error: {
-        type: "object",
-        properties: { error: { type: "string" }, code: { type: "string", nullable: true } },
-        required: ["error"],
-      },
-      Paginated: {
-        type: "object",
-        properties: {
-          hasMore: { type: "boolean" },
-          cursor: { type: "string", nullable: true, description: "pass as ?cursor= to fetch the next page" },
-        },
-      },
-      Publication: {
-        type: "object",
-        properties: {
-          id: { type: "string" },
-          title: { type: "string" },
-          preview: { type: "string" },
-          contentType: { type: "string" },
-          sourcePortal: { type: "string", nullable: true },
-          sourceId: { type: "string", nullable: true },
-          visibility: { type: "string", enum: ["public", "circle", "connections", "draft"] },
-          epistemicLabel: { type: "string", enum: ["established", "hypothesis", "interpretation", "creative", null] },
-          author: { type: "object", properties: { id: { type: "string" }, name: { type: "string" } } },
-          createdAt: { type: "string", format: "date-time" },
-        },
-      },
-      Task: {
-        type: "object",
-        properties: {
-          id: { type: "string" },
-          kind: { type: "string", enum: ["workflow", "tool"] },
-          name: { type: "string" },
-          status: { type: "string", enum: ["queued", "running", "awaiting_approval", "completed", "failed", "cancelled"] },
-          progress: { type: "integer" },
-          steps: { type: "array", items: { type: "object" } },
-          result: { type: "object", nullable: true },
-          error: { type: "string", nullable: true },
-        },
-      },
-    },
-    responses: {
-      Unauthorized: { description: "No session or key", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
-      Forbidden: { description: "The rights do not reach", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
-      Rate: { description: "Rate limit reached (429, with retry-after)", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
-    },
-  },
+  servers: [{ url: "https://reflectme.space", description: "reflectme.space" }],
+  security: [{ bearer: [] }],
+  components: { securitySchemes: { bearer: { type: "http", scheme: "bearer", bearerFormat: "me_live_" } }, schemas: { Error: err } },
   paths: {
-    "/api/auth/me": { get: { summary: "The current visitor's own truth", security: [{ sessionCookie: [] }], responses: { "200": { description: "session user" }, "401": { $ref: "#/components/responses/Unauthorized" } } } },
-    "/api/discover": {
-      get: {
-        summary: "The Discover current — six destinations",
-        security: [{ sessionCookie: [] }],
-        parameters: [
-          { name: "dest", in: "query", required: true, schema: { type: "string", enum: ["for-you", "people", "creations", "circles", "projects", "knowledge", "mine"] } },
-          { name: "q", in: "query", schema: { type: "string" } },
-          { name: "type", in: "query", schema: { type: "string", description: "creations: content-type filter" } },
-          { name: "epistemic", in: "query", schema: { type: "string", enum: ["established", "hypothesis", "interpretation", "creative"], description: "knowledge: epistemic filter" } },
-          { name: "seeking", in: "query", schema: { type: "string", enum: ["1"], description: "projects: only those seeking collaborators" } },
-          { name: "take", in: "query", schema: { type: "integer", minimum: 3, maximum: 36 } },
-          { name: "cursor", in: "query", schema: { type: "string", format: "date-time" } },
-        ],
-        responses: {
-          "200": { description: "the destination's answer, visibility enforced at retrieval", content: { "application/json": { schema: { allOf: [{ $ref: "#/components/schemas/Paginated" }] } } } },
-          "401": { $ref: "#/components/responses/Unauthorized" },
-          "429": { $ref: "#/components/responses/Rate" },
-        },
-      },
-    },
-    "/api/publications": {
+    "/api/v1/chat/completions": {
       post: {
-        summary: "Publish a completed creation to the Gathering hall (idempotent per source)",
-        security: [{ sessionCookie: [] }],
+        summary: "Ask M.E (OpenAI-compatible chat completion)",
         requestBody: {
           required: true,
           content: {
             "application/json": {
               schema: {
                 type: "object",
-                required: ["sourcePortal", "title", "visibility"],
+                required: ["messages"],
                 properties: {
-                  sourcePortal: { type: "string", enum: ["artx", "music", "book", "dreambook", "hyperx", "channeling", "invent", "manifest"] },
-                  title: { type: "string", maxLength: 140 },
-                  body: { type: "string", nullable: true },
-                  question: { type: "string", nullable: true },
-                  introduction: { type: "string", nullable: true },
-                  visibility: { type: "string", enum: ["public", "circle", "connections", "draft"] },
-                  circleId: { type: "string", nullable: true },
-                  epistemic: { type: "string", enum: ["established", "hypothesis", "interpretation", "creative"], nullable: true },
-                  sourceId: { type: "string", nullable: true },
-                  refKind: { type: "string", enum: ["library", "music"], nullable: true },
+                  model: { type: "string", default: ME_MODEL },
+                  messages: { type: "array", items: { type: "object", properties: { role: { type: "string", enum: ["system", "user", "assistant"] }, content: { type: "string" } } } },
+                  max_tokens: { type: "integer", minimum: 16, maximum: 8192, default: 1024 },
+                  temperature: { type: "number", minimum: 0, maximum: 2 },
+                  stream: { type: "boolean", description: "Server-sent events; the answer arrives as one chunk, then [DONE]." },
                 },
               },
             },
           },
         },
         responses: {
-          "200": { description: "published (or deduplicated: the same source was already hung)" },
-          "400": { $ref: "#/components/responses/Forbidden" },
-          "403": { $ref: "#/components/responses/Forbidden" },
-          "429": { $ref: "#/components/responses/Rate" },
+          "200": { description: "The answer; usage carries prompt_tokens, completion_tokens and me_credits_charged." },
+          "401": { description: "Missing or invalid key", content: { "application/json": { schema: { $ref: "#/components/schemas/Error" } } } },
+          "402": { description: "Not enough credits for the largest possible answer (lower max_tokens or add credits)" },
+          "429": { description: "Too many requests for this key (60 a minute)" },
+          "502": { description: "M.E could not answer; nothing was charged" },
+          "503": { description: "The API is closed by the founder just now" },
         },
       },
-      patch: { summary: "Reshape one's own publication", security: [{ sessionCookie: [] }], responses: { "200": { description: "reshaped" }, "403": { $ref: "#/components/responses/Forbidden" } } },
-      delete: { summary: "Take one's own publication down", security: [{ sessionCookie: [] }], responses: { "200": { description: "taken down" }, "403": { $ref: "#/components/responses/Forbidden" } } },
     },
-    "/api/agents": { get: { summary: "The agents' register: manifests, tool contracts, workflows", security: [{ sessionCookie: [] }], responses: { "200": { description: "registry" } } } },
-    "/api/agents/tasks": {
-      get: { summary: "One's own tasks", security: [{ sessionCookie: [] }], responses: { "200": { description: "tasks" } } },
-      post: {
-        summary: "Summon a durable task (workflow or single tool) and run it",
-        security: [{ sessionCookie: [] }],
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                required: ["key"],
-                properties: {
-                  kind: { type: "string", enum: ["workflow", "tool"] },
-                  key: { type: "string" },
-                  input: { type: "object" },
-                  idempotencyKey: { type: "string", nullable: true },
-                  agentKey: { type: "string", nullable: true },
-                },
-              },
-            },
-          },
-        },
-        responses: { "200": { description: "task created and run (resume-safe)", content: { "application/json": { schema: { $ref: "#/components/schemas/Task" } } } }, "404": { $ref: "#/components/responses/Forbidden" } },
-      },
-    },
-    "/api/agents/tasks/{id}": {
-      get: { summary: "One task's whole truth", security: [{ sessionCookie: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "task", content: { "application/json": { schema: { $ref: "#/components/schemas/Task" } } } }, "404": { $ref: "#/components/responses/Forbidden" } } },
-      post: { summary: "Approve the gate, cancel, or resume", security: [{ sessionCookie: [] }], parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "action taken" } } },
-    },
-    "/api/v1/chat": {
-      post: { summary: "OpenAI-style chat completions (service-to-service)", security: [{ apiKey: [] }], responses: { "200": { description: "completion" }, "401": { $ref: "#/components/responses/Unauthorized" }, "429": { $ref: "#/components/responses/Rate" } } },
-      get: { summary: "Status banner", responses: { "200": { description: "status" } } },
-    },
-    "/api/v1/channel": { post: { summary: "Mirror Intelligence API — persona channeling", security: [{ apiKey: [] }], responses: { "200": { description: "transmission" }, "401": { $ref: "#/components/responses/Unauthorized" } } } },
-    "/api/v1/images": { post: { summary: "Image generation", security: [{ apiKey: [] }], responses: { "200": { description: "image" }, "401": { $ref: "#/components/responses/Unauthorized" } } } },
-    "/api/capabilities": { get: { summary: "The capability registry (12 contracts)", responses: { "200": { description: "capabilities" } } } },
+    "/api/v1/models": { get: { summary: "The models offered (me-1)", security: [], responses: { "200": { description: "OpenAI-style model list" } } } },
+    "/api/v1/balance": { get: { summary: "Credits left and the rates in force (free)", responses: { "200": { description: "Balance and rate card" } } } },
+    "/api/v1/channel": { post: { summary: "Older single-message door: { message, language?, history? } → { channeling }", responses: { "200": { description: "The answer" } } } },
+    "/api/v1/chat": { post: { summary: "Older chat door: { messages, max_tokens? } → { choices }", responses: { "200": { description: "The answer" } } } },
+    "/api/mcp": { post: { summary: "MCP server (Streamable HTTP, JSON-RPC): tools ask_me, converse_with_me, get_balance", responses: { "200": { description: "JSON-RPC answer" }, "202": { description: "Notification accepted" } } } },
   },
 };
 
 export async function GET() {
-  return NextResponse.json(spec, {
-    headers: { "cache-control": "public, max-age=300" },
-  });
+  return NextResponse.json(spec, { headers: { "cache-control": "public, max-age=300" } });
 }
