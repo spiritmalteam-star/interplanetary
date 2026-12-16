@@ -136,10 +136,10 @@ test("the switch: off on the live site unless set; previews on", async () => {
 test("the composer asks the light rung for a short story plan, within a time limit, stages it and checks it — no charge", () => {
   const r = read("src/app/api/timelines/compose/route.ts");
   assert.match(r, /tier: "lite"/, "the fast rung (the slow one ran past the 60 s limit on the live site)");
-  assert.match(r, /PATIENCE_MS = 1\d_000/);
+  assert.match(r, /PATIENCE_MS = \d\d_000/);
   assert.match(r, /Promise\.race/);
   assert.match(r, /cleanPlan\(/);
-  assert.match(r, /directScene\(plan/);
+  assert.match(r, /stageSafely\(plan/);
   assert.match(r, /validateManifest\(manifest\)/);
   assert.match(r, /fromWords\(context/, "a late or broken answer still raises this story, not a stock sample");
   assert.doesNotMatch(r, /spendWalletCredits|meterRoute/, "no new charge in the prototype");
@@ -206,4 +206,70 @@ test("the Memory door warms the renderer while the visitor reads, and falls back
   assert.match(d, /import\("@\/lib\/timelines\/engine"\)/);
   assert.match(d, /planFromWords\(context/);
   assert.match(d, /AbortController/);
+});
+
+
+/* ---------------- the alphabet: the Mirror as architect ---------------- */
+
+const unitQuats = (rows) => rows.every((a) => a.every(Number.isFinite) && Math.abs(Math.hypot(a[6], a[7], a[8], a[9]) - 1) < 1e-3);
+
+test("every letter of the alphabet draws finite, oriented surfels — upright, tilted and rolled", async () => {
+  const { SHAPES, PATTERNS } = await import("../../src/lib/timelines/manifest.ts");
+  const parts = SHAPES.map((shape, i) => ({ shape, at: [i * 3 - 18, 1, 0], size: [2, 3, 1.5], rot: [i * 30, (i % 3) * 25 - 25, (i % 4) * 20], material: i % 2 ? "crystal" : "light", color: "#A8ECFF", pattern: PATTERNS[i % PATTERNS.length], glow: 0.5, sides: i % 3 ? 6 : 0, taper: 0.6 }));
+  const m = { ...clone(HARBOR), version: "0.2", forms: [{ id: "all", parts }], objects: [...clone(HARBOR).objects, { id: "abc", kind: "form", form: "all", position: [0, 0, -6], size: [1, 1, 1], yawDeg: 33, material: "pearl", detail: 3 }] };
+  const v = validateManifest(m);
+  assert.ok(v.ok, v.ok ? "" : v.errors.join("; "));
+  const c = compileManifest(v.manifest, { budget: 400_000 });
+  const layer = c.layers.find((l) => l.id === "abc");
+  const out = [];
+  layer.build({ push: (...a) => out.push(a) });
+  assert.ok(out.length > 2000, `drew ${out.length}`);
+  assert.ok(unitQuats(out), "finite surfels with unit rotations");
+});
+
+test("the gate holds the alphabet to its letters: unknown shapes, fields, colours and oversize designs are refused", () => {
+  const base = { ...clone(HARBOR), version: "0.2" };
+  const place = (form) => [...base.objects, { id: "x", kind: "form", form, position: [0, 0, 0], size: [1, 1, 1], yawDeg: 0, material: "pearl", detail: 3 }];
+  const bad = (forms, objects = place("f")) => validateManifest({ ...base, forms, objects });
+  assert.equal(bad([{ id: "f", parts: [{ shape: "teapot", at: [0, 0, 0], size: [1, 1, 1] }] }]).ok, false);
+  assert.equal(bad([{ id: "f", parts: [{ shape: "block", at: [0, 0, 0], size: [1, 1, 1], script: "alert(1)" }] }]).ok, false);
+  assert.equal(bad([{ id: "f", parts: [{ shape: "block", at: [0, 0, 0], size: [1, 1, 1], color: "red" }] }]).ok, false);
+  assert.equal(bad([{ id: "f", parts: Array.from({ length: 17 }, () => ({ shape: "block", at: [0, 0, 0], size: [1, 1, 1] })) }]).ok, false);
+  assert.equal(bad([{ id: "f", parts: [{ shape: "block", at: [0, 0, 0], size: [1, 1, 1] }] }], place("missing")).ok, false, "a placement must name a real form");
+  const many = Array.from({ length: 16 }, () => ({ shape: "block", at: [0, 0, 0], size: [1, 1, 1] }));
+  const objs = [...base.objects, ...Array.from({ length: 4 }, (_, i) => ({ id: `r${i}`, kind: "form", form: "f", position: [0, 0, 0], size: [1, 1, 1], yawDeg: 0, material: "pearl", detail: 3, arrange: { pattern: "grid", count: 48, spacing: 2 } }))];
+  assert.equal(bad([{ id: "f", parts: many }], objs).ok, false, "at most MAX_PARTS parts drawn");
+  assert.equal(validateManifest({ ...clone(HARBOR), forms: [] }).ok, false, "0.1 manifests stay exactly the kit's");
+});
+
+test("the Mirror's own world stages whole: its forms, ground, sky and beings; isles float, level panels carry walkers", async () => {
+  const { cleanPlan, stageSafely, seedOf } = await import("../../src/lib/timelines/director.ts");
+  const { ARCHITECT } = await import("../../qa/living-memory/stories/architect.mjs");
+  for (const [name, raw] of Object.entries(ARCHITECT)) {
+    const plan = cleanPlan(raw);
+    assert.equal(plan.forms.length, raw.forms.length, `${name}: every form kept`);
+    const st = stageSafely(plan, seedOf(name));
+    assert.ok(st && st.dropped.length === 0, `${name}: nothing dropped (${st?.errors})`);
+    assert.ok(st.manifest.sky && st.manifest.objects.some((o) => o.kind === "form" && o.arrange), `${name}: sky and arranged forms`);
+    assert.ok(st.manifest.objects.some((o) => o.kind === "being"), `${name}: beings`);
+    const c = compileManifest(st.manifest, { budget: 200_000 });
+    assert.notEqual(groundAt(c, st.manifest.spawn[0], st.manifest.spawn[2], st.manifest.spawn[1] - 1.65), null);
+  }
+  // a broken form is left out alone, the world still stands
+  const raw = clone(ARCHITECT.vaeltar);
+  raw.forms.push({ id: "broken", parts: [{ shape: "teapot" }] });
+  raw.landmarks.push({ form: "broken", label: "B" });
+  const plan = cleanPlan(raw);
+  assert.equal(plan.forms.length, 4);
+  assert.ok(!plan.landmarks.some((l) => l.place?.form === "broken"));
+  // a level panel high up is ground; the air beside it is not
+  const m = { ...clone(HARBOR), version: "0.2", forms: [{ id: "deck", parts: [{ shape: "plane", at: [0, 0, 0], size: [6, 0.3, 6] }] }], objects: [...clone(HARBOR).objects, { id: "d", kind: "form", form: "deck", position: [40, 8, 40], size: [1, 1, 1], yawDeg: 0, material: "pearl", detail: 3 }] };
+  const c = compileManifest(validateManifest(m).manifest, { budget: 200_000 });
+  assert.equal(groundAt(c, 40, 40, 8), 8);
+  assert.equal(groundAt(c, 47, 40, 8), null);
+});
+
+test("the engine carries the Mirror's motions (float, spin, pulse) and leaves the sky unhazed", () => {
+  const e = read("src/lib/timelines/engine.ts");
+  for (const k of ["floatK", "spinK", "pulseK", "hazeK"]) assert.match(e, new RegExp(k));
 });

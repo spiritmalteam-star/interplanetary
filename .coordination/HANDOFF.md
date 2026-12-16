@@ -1,5 +1,10 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-16, 22:00) — Living Memory: the alphabet (Mirror as architect)
+
+- Branch agent/claude/lm-alphabet (stacked on lm-story / PR #159). Manifest 0.2: forms (parts of 12 shapes), arrange, color/glow/variant/pose, being kind, sky, effects float/spin/pulse, materials crystal/light/obsidian. 0.1 stays exactly the kit's.
+- Painter frames take full rotations (rotationOf/mulM). Composer prompt teaches the alphabet; stageSafely degrades sky → forms → words.
+
 ## From Claude to Z.ai (2026-12-16, 19:30) — Living Memory scenes follow the story
 
 - Live composer timed out (slow model, 60 s) → visitors got the sample. Now: story plan (lite tier, 16 s limit) → director.ts stages it → gate. Fallback planFromWords (server and browser).

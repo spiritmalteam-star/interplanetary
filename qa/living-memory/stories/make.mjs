@@ -1,6 +1,7 @@
 // Stages the test stories (as the Mirror's composer would hand them over) into scene files for the harness.
 import fs from "node:fs";
-import { cleanPlan, directScene, seedOf } from "../../../src/lib/timelines/director.ts";
+import { cleanPlan, directScene, seedOf, stageSafely } from "../../../src/lib/timelines/director.ts";
+import { ARCHITECT } from "./architect.mjs";
 import { validateManifest } from "../../../src/lib/timelines/manifest.ts";
 const STORIES = {
   egypt: { title: "The Night of the Pyramids", classification: "historical-style-fiction", context: "Imagined in the style of Old Kingdom Egypt — not a record of a real night.", setting: "desert", era: "ancient", time: "night", mood: "sacred",
@@ -31,4 +32,14 @@ for (const [name, raw] of Object.entries(STORIES)) {
   if (!v.ok) { console.log(name, v.errors); process.exit(1); }
   fs.writeFileSync(`/tmp/lt-harness/plans/${name}.json`, JSON.stringify({ origin: "composed", manifest: v.manifest, narration }));
   console.log(name, v.manifest.objects.length, "objects, spawn", v.manifest.spawn.join(","));
+}
+
+for (const [name, raw] of Object.entries(ARCHITECT)) {
+  const plan = cleanPlan(raw, raw.title);
+  console.log(name, "forms kept", plan.forms?.length ?? 0, "of", raw.forms.length, "sky", !!plan.sky);
+  const st = stageSafely(plan, seedOf(name));
+  if (!st || st.dropped.length) { console.log(name, "dropped", st?.dropped, st?.errors); }
+  if (!st) process.exit(1);
+  fs.writeFileSync(`/tmp/lt-harness/plans/${name}.json`, JSON.stringify({ origin: "composed", manifest: st.manifest, narration: st.narration }));
+  console.log(name, st.manifest.objects.length, "objects", st.manifest.forms?.length ?? 0, "forms");
 }

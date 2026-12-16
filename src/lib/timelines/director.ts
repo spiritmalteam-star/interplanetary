@@ -10,8 +10,8 @@
 /*  still passes the strict gate.                                      */
 /* ------------------------------------------------------------------ */
 
-import { CLASSIFICATIONS, type Classification, type Manifest, type Material, type Narration, type SceneObject, type Track, type Hotspot, type Vec } from "./manifest.ts";
-import { terrainForm, terrainLocalHeight } from "./landscape.ts";
+import { ARRANGEMENTS, BODIES, CLASSIFICATIONS, validateManifest, type Body, type Classification, type Form, type Manifest, type Material, type Narration, type SceneObject, type Sky, type Track, type Hotspot, type Vec } from "./manifest.ts";
+import { terrainForm, terrainLocalHeight, type TerrainVariant } from "./landscape.ts";
 import { rng, type Rng } from "./rng.ts";
 
 export const SETTINGS = ["desert", "coast", "island", "forest", "mountains", "river", "plains", "city", "temple", "village", "ruins", "cosmic"] as const;
@@ -31,6 +31,22 @@ export type Mood = (typeof MOODS)[number];
 export type LandmarkType = (typeof LANDMARKS)[number];
 export type Activity = (typeof ACTIVITIES)[number];
 
+/** where and how a structure the Mirror designed stands */
+export interface Placement {
+  form: string;
+  scale: Vec;
+  arrange?: SceneObject["arrange"];
+  motion?: "float" | "spin" | "pulse" | "sway";
+  motionK: number;
+  color?: string;
+  glow?: number;
+  lift: number;
+  material: Material;
+}
+export const GROUNDS = ["dunes", "meadow", "rocky", "terraces", "crater", "glass", "ice"] as const;
+export const WATERS = ["none", "sea", "river", "lake"] as const;
+const MOTIONS = ["float", "spin", "pulse", "sway"] as const;
+
 export interface StoryPlan {
   title: string;
   userIntent: string;
@@ -40,10 +56,59 @@ export interface StoryPlan {
   era: Era;
   time: TimeOfDay;
   mood: Mood;
-  landmarks: { type: LandmarkType; label: string; question: string }[];
-  people: { role: string; count: number; activity: Activity; near: number; question: string }[];
+  landmarks: { type: LandmarkType | "form"; label: string; question: string; place?: Placement }[];
+  people: { role: string; count: number; activity: Activity; near: number; question: string; body?: Body; color?: string; glow?: number; height?: number }[];
   narration: Narration[];
   note?: string;
+  /** the Mirror as architect: its own structures, its own ground, its own sky and colours */
+  forms?: Form[];
+  ground?: { variant: TerrainVariant; relief: number; color?: string; water: (typeof WATERS)[number] };
+  sky?: Sky;
+  palette?: { background?: string; colors: string[] };
+}
+
+const HEXC = /^#[0-9a-fA-F]{6}$/;
+const hexOr = (v: unknown): string | undefined => (typeof v === "string" && HEXC.test(v) ? v : undefined);
+const numIn = (v: unknown, lo: number, hi: number, dflt: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : dflt);
+
+/** a manifest around one thing, for checking it alone (a form, a sky) */
+const probe = (extra: Partial<Manifest> & Record<string, unknown>) => ({
+  version: "0.2", seed: 1, title: "probe", userIntent: "probe", classification: "symbolic-imagined", context: "probe", sceneDuration: 60,
+  style: { background: "#080A0F", palette: ["#FFFFFF", "#FFFFFF", "#FFFFFF"], translucency: 0, echoIntensity: 0, ambient: 0.5 },
+  spawn: [0, 1.65, 0], objects: [{ id: "o", kind: "floor", position: [0, 0, 0], size: [2, 0.2, 2], yawDeg: 0, material: "stone", detail: 1 }],
+  walkPaths: [], tracks: [], hotspots: [], ...extra,
+});
+
+/** each form the Mirror designed, checked alone by the strict gate: the good ones are kept, a broken one never costs the whole world */
+export function cleanForms(raw: unknown): Form[] {
+  if (!Array.isArray(raw)) return [];
+  const out: Form[] = [];
+  for (const f of raw.slice(0, 16)) {
+    if (!isObj(f) || typeof f.id !== "string") continue;
+    const id = f.id.toLowerCase().replace(/[^a-z0-9_-]/g, "-").replace(/^[^a-z]+/, "f").slice(0, 40);
+    if (out.some((x) => x.id === id)) continue;
+    const cand = { id, parts: Array.isArray(f.parts) ? f.parts.slice(0, 16) : [] };
+    const v = validateManifest(probe({ forms: [cand] as unknown as Form[], objects: [{ id: "o", kind: "form", form: id, position: [0, 0, 0], size: [1, 1, 1], yawDeg: 0, material: "pearl", detail: 1 }] as unknown as SceneObject[] }));
+    if (v.ok && v.manifest.forms?.[0]) out.push(v.manifest.forms[0]);
+  }
+  return out;
+}
+
+function cleanSky(raw: unknown): Sky | undefined {
+  if (!isObj(raw)) return undefined;
+  const cand = {
+    stars: numIn(raw.stars, 0, 1, 0.5),
+    ...(hexOr(raw.nebula) ? { nebula: hexOr(raw.nebula) } : {}),
+    nebulaK: numIn(raw.nebulaK, 0, 1, 0.5),
+    ...(hexOr(raw.aurora) ? { aurora: hexOr(raw.aurora) } : {}),
+    bodies: (Array.isArray(raw.bodies) ? raw.bodies : []).filter(isObj).slice(0, 5).map((b) => ({
+      kind: ["moon", "sun", "planet", "ringed"].includes(b.kind as string) ? b.kind : "moon",
+      azimuth: numIn(b.azimuth, -180, 180, 0), elevation: numIn(b.elevation, 0, 80, 25), size: numIn(b.size, 1, 40, 10),
+      ...(hexOr(b.color) ? { color: hexOr(b.color) } : {}),
+    })),
+  };
+  const v = validateManifest(probe({ sky: cand as Sky }));
+  return v.ok ? v.manifest.sky : undefined;
 }
 
 /* ---------------- the plan's own gate: anything unknown becomes a sensible default, text is cleaned ---------------- */
@@ -57,10 +122,31 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 
 export function cleanPlan(raw: unknown, fallbackIntent = ""): StoryPlan | null {
   if (!isObj(raw)) return null;
-  const landmarks = (Array.isArray(raw.landmarks) ? raw.landmarks : [])
+  const forms = cleanForms(raw.forms);
+  const formIds = new Set(forms.map((f) => f.id));
+  const landmarks: StoryPlan["landmarks"] = (Array.isArray(raw.landmarks) ? raw.landmarks : [])
     .filter(isObj)
-    .slice(0, 5)
-    .map((l) => ({ type: oneOf(l.type, LANDMARKS, "temple"), label: clean(l.label, 60) || "A place in the memory", question: clean(l.question, 200) }));
+    .slice(0, 8)
+    .flatMap((l): StoryPlan["landmarks"] => {
+      const label = clean(l.label, 60) || "A place in the memory";
+      const question = clean(l.question, 200);
+      const formId = typeof l.form === "string" ? l.form.toLowerCase().replace(/[^a-z0-9_-]/g, "-").replace(/^[^a-z]+/, "f").slice(0, 40) : "";
+      if (formIds.has(formId)) {
+        const sc = l.scale;
+        const scale: Vec = Array.isArray(sc) && sc.length === 3 ? (sc.map((x) => numIn(x, 0.1, 20, 1)) as Vec) : ([numIn(sc, 0.1, 20, 1), numIn(sc, 0.1, 20, 1), numIn(sc, 0.1, 20, 1)] as Vec);
+        const a = isObj(l.arrange) && (ARRANGEMENTS as readonly string[]).includes(l.arrange.pattern as string)
+          ? { pattern: l.arrange.pattern as NonNullable<SceneObject["arrange"]>["pattern"], count: Math.round(numIn(l.arrange.count, 1, 24, 6)), radius: numIn(l.arrange.radius, 0, 40, 8), spacing: numIn(l.arrange.spacing, 0.3, 20, 3), rise: numIn(l.arrange.rise, -10, 10, 0), turns: numIn(l.arrange.turns, 0, 6, 1) }
+          : undefined;
+        const motion = (MOTIONS as readonly string[]).includes(l.motion as string) ? (l.motion as Placement["motion"]) : undefined;
+        return [{ type: "form", label, question, place: {
+          form: formId, scale, ...(a ? { arrange: a } : {}), ...(motion ? { motion } : {}), motionK: numIn(l.motionK, 0, 1, 0.6),
+          ...(hexOr(l.color) ? { color: hexOr(l.color) } : {}), ...(typeof l.glow === "number" ? { glow: numIn(l.glow, 0, 1, 0) } : {}),
+          lift: numIn(l.lift, 0, 40, 0), material: "pearl",
+        } }];
+      }
+      return [{ type: oneOf(l.type, LANDMARKS, "temple"), label, question }];
+    })
+    .slice(0, 6);
   if (!landmarks.length) return null;
   const people = (Array.isArray(raw.people) ? raw.people : [])
     .filter(isObj)
@@ -71,6 +157,10 @@ export function cleanPlan(raw: unknown, fallbackIntent = ""): StoryPlan | null {
       activity: oneOf(p.activity, ACTIVITIES, "standing"),
       near: Number.isInteger(p.near) && (p.near as number) >= 0 && (p.near as number) < landmarks.length ? (p.near as number) : 0,
       question: clean(p.question, 200),
+      ...((BODIES as readonly string[]).includes(p.body as string) ? { body: p.body as Body } : {}),
+      ...(hexOr(p.color) ? { color: hexOr(p.color) } : {}),
+      ...(typeof p.glow === "number" ? { glow: numIn(p.glow, 0, 1, 0) } : {}),
+      ...(typeof p.height === "number" ? { height: numIn(p.height, 0.4, 12, 1.72) } : {}),
     }));
   const narration = (Array.isArray(raw.narration) ? raw.narration : [])
     .filter(isObj)
@@ -79,6 +169,10 @@ export function cleanPlan(raw: unknown, fallbackIntent = ""): StoryPlan | null {
     .filter((n) => n.text)
     .sort((a, b) => a.at - b.at);
   const title = clean(raw.title, 90) || landmarks[0].label;
+  const g = isObj(raw.ground) ? raw.ground : null;
+  const sky = cleanSky(raw.sky);
+  const pal = isObj(raw.palette) ? raw.palette : null;
+  const colors = pal && Array.isArray(pal.colors) ? pal.colors.map(hexOr).filter((c): c is string => !!c).slice(0, 6) : [];
   return {
     title,
     userIntent: clean(raw.userIntent, 350) || clean(fallbackIntent, 350) || title,
@@ -92,6 +186,10 @@ export function cleanPlan(raw: unknown, fallbackIntent = ""): StoryPlan | null {
     people,
     narration,
     ...(clean(raw.note, 300) ? { note: clean(raw.note, 300) } : {}),
+    ...(forms.length ? { forms } : {}),
+    ...(g ? { ground: { variant: oneOf(g.variant, GROUNDS, "meadow"), relief: numIn(g.relief, 0, 10, 3), ...(hexOr(g.color) ? { color: hexOr(g.color) } : {}), water: oneOf(g.water, WATERS, "none") } } : {}),
+    ...(sky ? { sky } : {}),
+    ...(colors.length >= 3 || hexOr(pal?.background) ? { palette: { ...(hexOr(pal?.background) ? { background: hexOr(pal?.background) } : {}), colors: colors.length >= 3 ? colors : [] } } : {}),
   };
 }
 
@@ -182,7 +280,7 @@ const PALETTES: Record<TimeOfDay, { bg: RGBHex; pearl: RGBHex; gold: RGBHex; coo
   night: { bg: "#06080D", pearl: "#DDE3EE", gold: "#CDB27E", cool: "#8FA4C4", deep: "#3A4A45", ambient: 0.3 },
 };
 
-interface Surface { kind: "terrain" | "floor"; x: number; z: number; w: number; d: number; y: number; relief: number; material: Material }
+interface Surface { kind: "terrain" | "floor"; x: number; z: number; w: number; d: number; y: number; relief: number; material: Material; variant?: TerrainVariant }
 
 class Stage {
   objects: SceneObject[] = [];
@@ -204,7 +302,7 @@ class Stage {
     let best = 0;
     for (const s of this.surfaces) {
       if (Math.abs(x - s.x) > s.w / 2 || Math.abs(z - s.z) > s.d / 2) continue;
-      const y = s.kind === "floor" ? s.y : s.y + terrainLocalHeight(terrainForm(s.material), this.seed, s.w, s.relief, s.d, x - s.x, z - s.z);
+      const y = s.kind === "floor" ? s.y : s.y + terrainLocalHeight(s.variant ?? terrainForm(s.material), this.seed, s.w, s.relief, s.d, x - s.x, z - s.z);
       best = Math.max(best, y);
     }
     return best;
@@ -256,9 +354,14 @@ const facing = (x: number, z: number, tx: number, tz: number) => (Math.atan2(tx 
 /* the place: ground, water, the far horizon and the sky */
 function stageGround(S: Stage, p: StoryPlan) {
   const st = p.setting;
+  const G = p.ground;
   const terrain = (x: number, z: number, w: number, d: number, relief: number, material: Material, id = "ground") => {
-    S.surfaces.push({ kind: "terrain", x, z, w, d, y: 0, relief, material });
-    S.add({ id, kind: "terrain", position: [x, 0, z], size: [w, relief, d], yawDeg: 0, material, detail: 2 });
+    // the Mirror's own ground, when it designed one: its kind, its relief, its colour
+    const variant = G?.variant;
+    const mat: Material = G ? ({ dunes: "gold", meadow: "foliage", rocky: "stone", terraces: "stone", crater: "stone", glass: "obsidian", ice: "pearl" } as const)[G.variant] : material;
+    const rel = G ? G.relief : relief;
+    S.surfaces.push({ kind: "terrain", x, z, w, d, y: 0, relief: rel, material: mat, ...(variant ? { variant } : {}) });
+    S.add({ id, kind: "terrain", position: [x, 0, z], size: [w, Math.max(0.05, rel), d], yawDeg: 0, material: mat, detail: 2, ...(variant ? { variant } : {}), ...(G?.color ? { color: G.color } : {}) });
   };
   const floor = (x: number, z: number, w: number, d: number, y: number, material: Material = "stone", id = "floor") => {
     S.add({ id, kind: "floor", position: [x, y - 0.3, z], size: [w, 0.3, d], yawDeg: 0, material, detail: 3 });
@@ -272,7 +375,9 @@ function stageGround(S: Stage, p: StoryPlan) {
       S.add({ id: "mountain", kind: "mountain", position: [Math.cos(a) * r, -2, Math.sin(a) * r], size: [Math.min(100, w), 22 + S.r() * 26, Math.min(100, w * 0.8)], yawDeg: 0, material: "stone", detail: 1 });
     }
   };
-  switch (st) {
+  // a ground the Mirror designed decides the water too (the setting's own layout otherwise)
+  const layout: Setting = G ? (G.water === "river" ? "river" : G.water === "sea" ? "coast" : st === "city" || st === "temple" || st === "cosmic" ? st : "plains") : st;
+  switch (layout) {
     case "desert": terrain(0, -10, 100, 100, 5, "gold", "dunes"); if (S.r() < 0.5) mountains(3, 90); break;
     case "coast": {
       terrain(-24, -10, 50, 90, 3, "foliage", "shore");
@@ -292,7 +397,12 @@ function stageGround(S: Stage, p: StoryPlan) {
       S.add({ id: "river", kind: "water", position: [0, 0.02, -9], size: [100, 0.2, 24], yawDeg: 0, material: "water", detail: 2 });
       mountains(3, 90);
       break;
-    case "plains": terrain(0, -10, 100, 100, 2.2, "foliage", "plain"); mountains(4, 85); break;
+    case "plains": {
+      terrain(0, -10, 100, 100, 2.2, "foliage", "plain");
+      if (!G || G.variant !== "glass") mountains(G ? 3 : 4, 85);
+      if (G?.water === "lake") S.add({ id: "lake", kind: "water", position: [16, S.ground(16, -20) + 0.08, -20], size: [18, 0.2, 14], yawDeg: 0, material: "water", detail: 2 });
+      break;
+    }
     case "village": terrain(0, -10, 90, 90, 2.5, "foliage", "fields"); mountains(2, 85); break;
     case "ruins": terrain(0, -10, 90, 90, 3, "stone", "ruin-ground"); mountains(2, 85); break;
     case "city": floor(0, -12, 56, 64, 0.3, "stone", "plaza"); break;
@@ -307,8 +417,8 @@ function stageGround(S: Stage, p: StoryPlan) {
       break;
     }
   }
-  // the sky body: the moon by night and at dusk, the low sun at dawn (and some dusks), none at midday
-  if (p.time !== "day") {
+  // the sky body: the moon by night and at dusk, the low sun at dawn (and some dusks), none at midday — unless the Mirror drew its own sky
+  if (p.time !== "day" && !p.sky?.bodies.length) {
     const sun = p.time === "dawn" || (p.time === "dusk" && S.r() < 0.4);
     const a = Math.PI * (1.3 + S.r() * 0.4);
     S.add({ id: sun ? "sun" : "moon", kind: "moon", position: [Math.cos(a) * 95, sun ? 6 : 26 + S.r() * 14, Math.sin(a) * 95], size: [sun ? 16 : 10, 1, 1], yawDeg: 0, material: sun ? "gold" : "pearl", detail: 1 });
@@ -335,8 +445,19 @@ function slotsFor(st: Setting): [number, number][] {
 const isFlatEra = (e: Era) => e === "ancient" || e === "eastern" || e === "tribal";
 
 /* a landmark: several shapes composed into one recognizable place. Returns the main object's id (for hotspots and echoes). */
-function stageLandmark(S: Stage, type: LandmarkType, x: number, z: number, p: StoryPlan, focal: boolean): string | null {
+function stageLandmark(S: Stage, lm: StoryPlan["landmarks"][number], x: number, z: number, p: StoryPlan, focal: boolean): string | null {
   const era = p.era;
+  if (lm.type === "form" && lm.place) {
+    // a structure the Mirror designed: placed, scaled, arranged, set in motion — standing on the land or floating above it
+    const pl = lm.place;
+    const id = S.add({
+      id: pl.form, kind: "form", form: pl.form, position: [x, S.ground(x, z) + pl.lift, z], size: pl.scale, yawDeg: facing(x, z, 0, 14),
+      material: pl.material, detail: 3, ...(pl.arrange ? { arrange: pl.arrange } : {}), ...(pl.color ? { color: pl.color } : {}), ...(pl.glow !== undefined ? { glow: pl.glow } : {}),
+    });
+    if (id && pl.motion) S.track({ objectId: id, effect: pl.motion, start: 0, end: 120, strength: pl.motionK });
+    return id;
+  }
+  const type = lm.type as LandmarkType;
   const glow: Material = era === "future" || p.setting === "cosmic" ? "pearl" : "stone";
   const face = facing(x, z, 0, 14); // toward the visitor's arrival
   const k = focal ? 1.25 : 1;
@@ -530,8 +651,18 @@ function stagePeople(S: Stage, group: StoryPlan["people"][number], cx: number, c
   const n = Math.min(group.count, room);
   if (!n) return null;
   let first: string | null = null;
-  const fig = (x: number, z: number, pose: number, yaw: number, h = 1.72) => {
-    const id = S.place("figure", x, z, [0.55, h, pose || 0.4], gi % 2 ? "pearl" : "silver", { yaw, detail: 4, id: `people-${gi}` });
+  const body = group.body && group.body !== "humanoid" ? group.body : null;
+  const fig = (x: number, z: number, pose: number, yaw: number, hh = 1.72) => {
+    const h = group.height ? group.height * (hh / 1.72) : hh;
+    // beings of any body the Mirror imagined; people otherwise
+    const id = body
+      ? S.add({
+          id: `beings-${gi}`, kind: "being", variant: body, position: [x, S.ground(x, z) + (body === "orb" ? 0.6 : 0), z],
+          size: [body === "orb" ? Math.max(0.4, h * 0.3) : h * 0.32, h, body === "quadruped" ? h * 1.3 : body === "serpent" ? h * 1.5 : h * 0.25],
+          yawDeg: yaw, material: gi % 2 ? "pearl" : "silver", detail: 4, pose: Math.round(pose), ...(group.color ? { color: group.color } : {}), ...(group.glow !== undefined ? { glow: group.glow } : {}),
+        })
+      : S.place("figure", x, z, [0.55, h, pose || 0.4], gi % 2 ? "pearl" : "silver", { yaw, detail: 4, id: `people-${gi}` });
+    if (id && body === "orb") S.track({ objectId: id, effect: "float", start: 0, end: 120, strength: 0.7 });
     if (id) S.figures++;
     first = first ?? id;
     return id;
@@ -603,7 +734,7 @@ export function directScene(input: StoryPlan, seed: number): { manifest: Manifes
       else S.place("rock", x, z, [1 + S.r() * 2.4, 0.8 + S.r() * 1.6, 1 + S.r() * 2], "stone", { yaw: S.r() * 360, detail: 2, id: "rock" });
     }
   };
-  switch (plan.setting) {
+  switch (plan.ground ? "designed" : plan.setting) {
     case "forest": scatter("tree", 16, S.r() < 0.4 ? 2 : 1, 14, 40); break;
     case "island": scatter("tree", 8, 3, 9, 22); break;
     case "desert": scatter("tree", 3, 3, 12, 30); scatter("rock", 4, 1); break;
@@ -629,7 +760,7 @@ export function directScene(input: StoryPlan, seed: number): { manifest: Manifes
   const lmIds: (string | null)[] = [];
   plan.landmarks.forEach((lm, i) => {
     const [x, z] = slots[i] ?? [(S.r() - 0.5) * 30, -10 - S.r() * 20];
-    lmIds.push(stageLandmark(S, lm.type, x, z, plan, i === 0));
+    lmIds.push(stageLandmark(S, lm, x, z, plan, i === 0));
   });
 
   // the people, each group near its landmark
@@ -637,7 +768,7 @@ export function directScene(input: StoryPlan, seed: number): { manifest: Manifes
     const [lx, lz] = slots[g.near] ?? slots[0];
     const type = plan.landmarks[g.near]?.type ?? plan.landmarks[0].type;
     // the gathering point: in front of the landmark, toward the visitor's arrival (on the quay for a ship)
-    const f = FRONT[type], L = Math.hypot(0 - lx, 14 - lz) || 1;
+    const f = type === "form" ? 9 : FRONT[type], L = Math.hypot(0 - lx, 14 - lz) || 1;
     const [cx, cz] = type === "ship" && (plan.setting === "coast" || plan.setting === "island") ? (plan.setting === "coast" ? [3, -14] : [12, -8]) : [lx + ((0 - lx) / L) * f, lz + ((14 - lz) / L) * f];
     const id = stagePeople(S, g, cx, cz, lx, lz, gi);
     if (id && g.question && S.hotspots.length < 10) S.hotspots.push({ objectId: id, label: g.role.slice(0, 72), question: g.question });
@@ -673,7 +804,7 @@ export function directScene(input: StoryPlan, seed: number): { manifest: Manifes
   S.walkPaths.push(road.slice(0, 16));
 
   const manifest: Manifest = {
-    version: "0.1",
+    version: "0.2",
     seed: S.seed,
     title: plan.title,
     userIntent: plan.userIntent,
@@ -681,8 +812,8 @@ export function directScene(input: StoryPlan, seed: number): { manifest: Manifes
     context: plan.context,
     sceneDuration: 60,
     style: {
-      background: pal.bg,
-      palette: [pal.pearl, pal.gold, plan.setting === "cosmic" ? "#B7A9E0" : pal.cool, deep, "#B4C3D0"],
+      background: plan.palette?.background ?? pal.bg,
+      palette: plan.palette?.colors.length ? plan.palette.colors : [pal.pearl, pal.gold, plan.setting === "cosmic" ? "#B7A9E0" : pal.cool, deep, "#B4C3D0"],
       translucency: plan.setting === "cosmic" ? 0.45 : 0.25,
       echoIntensity: plan.mood === "mysterious" || plan.mood === "sacred" ? 0.5 : 0.32,
       ambient: pal.ambient,
@@ -692,6 +823,8 @@ export function directScene(input: StoryPlan, seed: number): { manifest: Manifes
     walkPaths: S.walkPaths,
     tracks: S.tracks,
     hotspots: S.hotspots.slice(0, 12),
+    ...(plan.forms?.length ? { forms: plan.forms.filter((f) => S.objects.some((o) => o.form === f.id)) } : {}),
+    ...(plan.sky ? { sky: plan.sky } : {}),
   };
   const narration = plan.narration.length
     ? plan.narration.map((n) => ({ at: Math.min(n.at, 58), text: n.text }))
@@ -704,4 +837,24 @@ export function seedOf(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
   return (h >>> 0) % 2147483647;
+}
+
+/**
+ * stage a plan so that something always stands: the whole design if the gate accepts it; else without the sky,
+ * then without the Mirror's own forms (its preset places, ground and people kept); returns what had to be left out
+ */
+export function stageSafely(plan: StoryPlan, seed: number): { manifest: Manifest; narration: Narration[]; dropped: string[]; errors: string[] } | null {
+  const tries: [string[], StoryPlan][] = [
+    [[], plan],
+    [["sky"], { ...plan, sky: undefined }],
+    [["sky", "forms"], { ...plan, sky: undefined, forms: undefined, landmarks: plan.landmarks.filter((l) => l.type !== "form").length ? plan.landmarks.filter((l) => l.type !== "form") : [{ type: "temple", label: plan.landmarks[0].label, question: plan.landmarks[0].question }] }],
+  ];
+  let errors: string[] = [];
+  for (const [dropped, p] of tries) {
+    const { manifest, narration } = directScene(p, seed);
+    const v = validateManifest(manifest);
+    if (v.ok) return { manifest: v.manifest, narration, dropped, errors };
+    errors = v.errors.slice(0, 6);
+  }
+  return null;
 }

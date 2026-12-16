@@ -4,8 +4,8 @@ import { getSessionUser } from "@/lib/server/access";
 import { rateLimitShared } from "@/lib/server/rate-limit";
 import { timelinesAllowed } from "@/lib/server/timelines-flag";
 import { validateManifest, type LivingScene } from "@/lib/timelines/manifest";
-import { ACTIVITIES, ERAS, LANDMARKS, MOODS, SETTINGS, TIMES, cleanPlan, directScene, planFromWords, seedOf } from "@/lib/timelines/director";
-import { CLASSIFICATIONS } from "@/lib/timelines/manifest";
+import { ACTIVITIES, ERAS, GROUNDS, LANDMARKS, MOODS, SETTINGS, TIMES, WATERS, cleanPlan, directScene, planFromWords, seedOf, stageSafely } from "@/lib/timelines/director";
+import { ARRANGEMENTS, BODIES, CLASSIFICATIONS, MATERIALS, PATTERNS, SHAPES } from "@/lib/timelines/manifest";
 import { SAMPLE_SCENES } from "@/lib/timelines/samples";
 
 /* ------------------------------------------------------------------ */
@@ -21,26 +21,31 @@ import { SAMPLE_SCENES } from "@/lib/timelines/samples";
 /* ------------------------------------------------------------------ */
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+export const maxDuration = 45;
 
-const PATIENCE_MS = 16_000;
+const PATIENCE_MS = 24_000;
 
-const LAW = `You are the Mirror. Read the Akashic conversation and imagine the ONE scene it is most about now (the latest subject first) as a place the visitor can walk into. Answer with ONE JSON object only — no prose, no code fences:
+const LAW = `You are the Mirror, and the ARCHITECT of a world the visitor will walk into. Read the Akashic conversation and imagine the ONE scene it is most about now (the latest subject first). You may use ready-made places, and you may DESIGN NEW STRUCTURES yourself from an alphabet of shapes — anything the story needs, even what no one has built before (floating crystal cities, living architecture, unknown beings). Answer with ONE JSON object only — no prose, no code fences.
+
 {
- "title": "≤60 chars, the scene's name in the visitor's language",
- "userIntent": "≤200 chars, what the visitor asked, in their words",
- "classification": one of ${CLASSIFICATIONS.map((c) => `"${c}"`).join(" | ")},
- "context": "≤240 chars, honest: what is known, what is imagined",
- "setting": one of ${SETTINGS.map((c) => `"${c}"`).join(" | ")},
- "era": one of ${ERAS.map((c) => `"${c}"`).join(" | ")},
- "time": one of ${TIMES.map((c) => `"${c}"`).join(" | ")},
- "mood": one of ${MOODS.map((c) => `"${c}"`).join(" | ")},
- "landmarks": 2–5 items, the first is the heart of the scene: { "type": one of ${LANDMARKS.map((c) => `"${c}"`).join(" | ")}, "label": "≤40 chars, its name in the story", "question": "≤120 chars, a question the visitor could ask about it" },
- "people": 1–4 groups: { "role": "≤30 chars (priests, villagers, a traveller…)", "count": 1–12, "activity": one of ${ACTIVITIES.map((c) => `"${c}"`).join(" | ")}, "near": index of the landmark they are at, "question": "≤120 chars" },
- "narration": 2–4 items { "at": seconds 0–50, "text": "≤160 chars, calm" } — the first says plainly what kind of truth this is,
- "note": "optional, one sentence if something asked for cannot be shown"
+ "title": "≤60 chars, in the visitor's language", "userIntent": "≤200 chars", "context": "≤240 chars, honest: what is known, what is imagined",
+ "classification": ${CLASSIFICATIONS.map((c) => `"${c}"`).join("|")},
+ "setting": ${SETTINGS.map((c) => `"${c}"`).join("|")}, "era": ${ERAS.map((c) => `"${c}"`).join("|")}, "time": ${TIMES.map((c) => `"${c}"`).join("|")}, "mood": ${MOODS.map((c) => `"${c}"`).join("|")},
+ "ground": optional { "variant": ${GROUNDS.map((c) => `"${c}"`).join("|")}, "relief": 0–10 metres, "color": "#rrggbb", "water": ${WATERS.map((c) => `"${c}"`).join("|")} },
+ "palette": optional { "background": "#rrggbb (dark)", "colors": 3–6 "#rrggbb" (light, accent, cool, deep…) },
+ "sky": optional { "stars": 0–1, "nebula": "#rrggbb", "nebulaK": 0–1, "aurora": "#rrggbb", "bodies": ≤4 { "kind": "moon"|"sun"|"planet"|"ringed", "azimuth": -180–180 (0 ahead), "elevation": 0–80, "size": 1–40, "color": "#rrggbb" } },
+ "forms": optional, ≤8 structures YOU design: { "id": "lowercase-name", "parts": 1–12 letters },
+   a letter: { "shape": ${SHAPES.map((c) => `"${c}"`).join("|")}, "at": [x,y,z] metres in the form (y up, base at 0), "size": [w,h,d], "rot": [yaw,pitch,roll] degrees (optional), "material": ${MATERIALS.map((c) => `"${c}"`).join("|")}, "color": "#rrggbb" (optional), "pattern": ${PATTERNS.map((c) => `"${c}"`).join("|")} (optional), "glow": 0–1, "sides": 0 round or 3–12 faceted, "taper": 0 point … 1 straight … 2 flaring (column; sphere: 0.5 = dome; spiral: turns) },
+ "landmarks": 2–6, the first is the heart: either a ready place { "type": ${LANDMARKS.map((c) => `"${c}"`).join("|")}, "label", "question" } or one of your forms { "form": "its id", "label", "question", "scale": number or [x,y,z], "lift": metres above the ground (floating), "arrange": { "pattern": ${ARRANGEMENTS.map((c) => `"${c}"`).join("|")}, "count": 1–24, "radius", "spacing", "rise", "turns" } (optional), "motion": "float"|"spin"|"pulse"|"sway" (optional), "motionK": 0–1 },
+ "people": 1–4 groups { "role": "≤30 chars", "count": 1–12, "activity": ${ACTIVITIES.map((c) => `"${c}"`).join("|")}, "near": landmark index, "body": ${BODIES.map((c) => `"${c}"`).join("|")} (optional), "color", "glow": 0–1, "height": metres, "question" },
+ "narration": 2–4 { "at": seconds 0–50, "text": "≤160 chars" } — the first says plainly what kind of truth this is,
+ "note": optional, one sentence if something cannot be shown
 }
-Rules: choose the setting, era, time, landmarks and people that THIS story needs (a desert pyramid at night is not a forest circle at dusk). Every word the visitor reads is in their language. Never present the scene as a record of the past or a prediction of the future.`;
+
+A form, for the shape of it only (a crystal spire with two halos):
+{"id":"spire","parts":[{"shape":"crystal","at":[0,0,0],"size":[3,18,3],"material":"crystal","color":"#A8ECFF","glow":0.4,"sides":6},{"shape":"ring","at":[0,6,0],"size":[8,0.3,8],"rot":[0,12,0],"material":"light","color":"#C9B6FF","glow":0.8},{"shape":"ring","at":[0,11,0],"size":[6,0.3,6],"rot":[40,-15,0],"material":"light","glow":0.8}]}
+
+Laws: design what THIS story needs — a familiar place may use ready places; an unknown civilization, a vision or another world should be built from your own forms, ground, sky and beings. Keep the world within ~45 m of the arrival; forms 2–40 m tall; reuse a form with "arrange" instead of repeating it. Every word the visitor reads is in their language. Never present the scene as a record of the past or a prediction of the future.`;
 
 const firstJson = (raw: string): unknown => {
   const s = raw.replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
@@ -81,7 +86,7 @@ export async function POST(req: NextRequest) {
         ],
         thinking: { type: "disabled" },
         tier: "lite",
-        max_tokens: 1400,
+        max_tokens: 3600,
         temperature: 0.5,
       }),
       new Promise<null>((r) => setTimeout(() => r(null), PATIENCE_MS)),
@@ -95,14 +100,11 @@ export async function POST(req: NextRequest) {
       console.warn("[timelines/compose] the plan could not be read — staged from the words");
       return NextResponse.json({ scene: fromWords(context, "This scene was raised from the conversation's own words.") });
     }
-    const { manifest, narration } = directScene(plan, seedOf(context));
-    const v = validateManifest(manifest);
-    console.info(`[timelines/compose] ${v.ok ? "staged" : "refused"} ${plan.setting}/${plan.era}/${plan.time} in ${Date.now() - started}ms, usage ${JSON.stringify(done.usage ?? {})}`);
-    if (!v.ok) {
-      console.warn("[timelines/compose] the staged manifest did not pass the gate:", v.errors.slice(0, 6).join("; "));
-      return NextResponse.json({ scene: fromWords(context, "This scene was raised from the conversation's own words.") });
-    }
-    const scene: LivingScene = { origin: "composed", manifest: v.manifest, narration, ...(plan.note ? { note: plan.note } : {}) };
+    const staged = stageSafely(plan, seedOf(context));
+    console.info(`[timelines/compose] ${staged ? "staged" : "refused"} ${plan.setting}/${plan.era}/${plan.time}, ${plan.forms?.length ?? 0} own forms${staged?.dropped.length ? `, left out: ${staged.dropped.join("+")}` : ""} in ${Date.now() - started}ms, usage ${JSON.stringify(done.usage ?? {})}`);
+    if (!staged) return NextResponse.json({ scene: fromWords(context, "This scene was raised from the conversation's own words.") });
+    if (staged.dropped.length) console.warn("[timelines/compose] parts of the design did not pass the gate:", staged.errors.join("; "));
+    const scene: LivingScene = { origin: "composed", manifest: staged.manifest, narration: staged.narration, ...(plan.note ? { note: plan.note } : {}) };
     return NextResponse.json({ scene });
   } catch (err) {
     console.error("[timelines/compose] failed:", err instanceof Error ? err.message : err);
