@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
     } else {
       /* a reset code flies whenever the passage exists (a confirmed
          email+password passage is the only one that can lose a password) */
-      if (user && user.provider === "email" && user.passwordHash) {
+      if (user && !user.email.startsWith("anon:") && !founderEmailGoogleOnly(email)) {
         await sendCodeEmail(email, "password_code", mailContext(req, body));
       }
     }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   Eye,
@@ -78,6 +78,25 @@ export function AuthModal() {
   const [changeEmail, setChangeEmail] = useState("");
   /* THE SIX DOORS — the code rooms' own keeping */
   const [code, setCode] = useState("");
+  /* FORGOT PASSWORD IN TWO STEPS, like every site (founder, 2026-12-16): 1 · the code from the email, 2 · the new password
+     (typed twice). The right code + a new password sign the visitor in and close the room where they were. */
+  const [codeOk, setCodeOk] = useState(false);
+  const [password2, setPassword2] = useState("");
+  const autoCheck = useRef(false);
+  /* the email's "Reset password" button: the code is checked at once, straight to "Create a new password" */
+  useEffect(() => {
+    if (!autoCheck.current || view !== "reset-code" || code.length !== 6 || !pendingEmail) return;
+    autoCheck.current = false;
+    void fetch("/api/auth/check-reset-code", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: pendingEmail, code }),
+    })
+      .then((r) => {
+        if (r.ok) setCodeOk(true);
+      })
+      .catch(() => undefined);
+  }, [view, code, pendingEmail]);
   const [verifyToken, setVerifyToken] = useState<string | null>(null);
   const [verifyNext, setVerifyNext] = useState<string | null>(null);
   const [verifyState, setVerifyState] = useState<"idle" | "busy" | "done" | "spent">("idle");
@@ -137,6 +156,8 @@ export function AuthModal() {
         setEmail(resetEmail);
         setCode(resetCode);
         setPassword("");
+        autoCheck.current = true; // the email's button: the code is checked at once, straight to "Create a new password"
+        setCodeOk(false);
         setView("reset-code");
         setDoorNote(null);
         useMirror.getState().openAuth("signin");
@@ -336,6 +357,8 @@ export function AuthModal() {
         setResendCool(45);
         setChangeOpen(false);
         setChangeEmail("");
+        setCodeOk(false);
+        setPassword2("");
         setView("reset-code");
         setDoorNote({
           ok: true,
@@ -513,8 +536,38 @@ export function AuthModal() {
 
   /* THE NEW SECRET, BEHIND SIX DOORS — the code claimed and the new
      phrase set in the same stroke; the passage stands confirmed too */
+  const checkResetCode = async () => {
+    if (busy || code.length !== 6) return;
+    setBusy(true);
+    setDoorNote(null);
+    try {
+      const res = await fetch("/api/auth/check-reset-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: pendingEmail, code }),
+      });
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        setDoorNote({ ok: false, text: data?.error ? t(data.error) : t("That code isn't right. Check the newest email.") });
+        return;
+      }
+      setPassword("");
+      setPassword2("");
+      setCodeOk(true);
+    } catch {
+      setDoorNote({ ok: false, text: t("The code could not be checked. Try again.") });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const submitResetCode = async () => {
+    if (!codeOk) return void checkResetCode();
     if (busy || code.length !== 6 || password.length < 8) return;
+    if (password !== password2) {
+      setDoorNote({ ok: false, text: t("The two passwords don't match.") });
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch("/api/auth/reset-password", {
@@ -529,9 +582,15 @@ export function AuthModal() {
       }
       setCode("");
       setPassword("");
+      setPassword2("");
+      setCodeOk(false);
       setEmail(pendingEmail);
       setView("signin");
-      setDoorNote({ ok: true, text: t("The passage holds a new secret now — sign in with it.") });
+      setDoorNote(null);
+      /* signed in at once: the room closes where the visitor was */
+      void refreshMe(true);
+      closeAuth();
+      toast(t("Your password is updated and you're signed in."));
     } catch {
       setDoorNote({ ok: false, text: t("The new secret could not be set. Rest, then try again.") });
     } finally {
@@ -577,12 +636,9 @@ export function AuthModal() {
                 ),
               }
             : view === "reset-code"
-              ? {
-                  title: t("A new secret for your passage"),
-                  description: t(
-                    "The code from the newest letter, and the new secret that will hold the door from now on."
-                  ),
-                }
+              ? codeOk
+                ? { title: t("Create a new password"), description: t("Choose a new password for {email}. You'll be signed in right after.", { email: pendingEmail || email }) }
+                : { title: t("Check your email"), description: t("We sent a six-digit code to {email}. Enter it to reset your password.", { email: pendingEmail || email }) }
               : view === "check"
                 ? {
                     title: t("Check your email"),
@@ -607,7 +663,7 @@ export function AuthModal() {
         : view === "code"
           ? code.length === 6
           : view === "reset-code"
-            ? code.length === 6 && password.length >= 8
+            ? codeOk ? password.length >= 8 && password === password2 : code.length === 6
             : Boolean(email.trim()) && Boolean(password);
 
   return (
@@ -971,7 +1027,7 @@ export function AuthModal() {
         )}
 
         {/* THE NEW SECRET, BEHIND SIX DOORS — the reset-code room */}
-        {view === "reset-code" && (
+        {view === "reset-code" && !codeOk && (
           <div className="mt-4" data-testid="passage-reset-code">
             <div className="flex flex-col items-center gap-2 rounded-2xl border hairline bg-[var(--glass-bg-soft)] px-4 py-5 text-center">
               <span className="flex size-11 items-center justify-center rounded-full border border-[rgba(232,217,176,0.4)] bg-[color-mix(in_srgb,var(--lp-gold)_12%,transparent)]">
@@ -1000,8 +1056,8 @@ export function AuthModal() {
             </div>
             <button
               type="button"
-              onClick={() => void submitResetCode()}
-              disabled={busy || code.length !== 6 || password.length < 8}
+              onClick={() => void checkResetCode()}
+              disabled={busy || code.length !== 6}
               data-testid="passage-reset-code-submit"
               className="focus-glow mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(180deg,var(--lp-gold),var(--lp-gold-soft))] text-[15px] font-medium tracking-[0.02em] text-[var(--lp-veil-solid)] shadow-[0_12px_30px_-14px_rgba(154,120,30,0.6),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-300 hover:-translate-y-px hover:brightness-[1.06] disabled:cursor-not-allowed disabled:opacity-40"
             >
@@ -1010,11 +1066,8 @@ export function AuthModal() {
               ) : (
                 <KeyRound className="size-4" aria-hidden="true" />
               )}
-              {t("Set the new secret")}
+              {t("Continue")}
             </button>
-            <p className="mt-2 text-center text-[12.5px] leading-relaxed text-muted-foreground">
-              {t("The new secret phrase stands ready in the field above — eight characters or more.")}
-            </p>
             <div className="mt-3 space-y-2">
               <button
                 type="button"
@@ -1063,7 +1116,7 @@ export function AuthModal() {
           }}
           className={cn(
             "mt-5 space-y-3.5",
-            (view === "check" || view === "confirm" || view === "code" || view === "reset-code") && "hidden"
+            (view === "check" || view === "confirm" || view === "code" || (view === "reset-code" && !codeOk)) && "hidden"
           )}
         >
           {view === "register" && (
@@ -1104,10 +1157,10 @@ export function AuthModal() {
               </div>
             </div>
           )}
-          {(view === "signin" || view === "register" || view === "reset" || view === "reset-code") && (
+          {(view === "signin" || view === "register" || view === "reset" || (view === "reset-code" && codeOk)) && (
             <div>
               <label htmlFor="passage-password" className="mono-label text-[10.5px] uppercase tracking-[0.22em] text-muted-foreground">
-                {view === "reset" ? t("The new secret phrase") : t("Secret phrase")}
+                {view === "reset" ? t("The new secret phrase") : view === "reset-code" ? t("New password") : t("Secret phrase")}
               </label>
               <div className={cn(fieldShell, "pr-1.5")}>
                 <Lock className="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
@@ -1145,6 +1198,31 @@ export function AuthModal() {
                     : t("Eight characters or more. We store only a hash of it, never the readable password.")}
                 </p>
               )}
+              {view === "reset-code" && (
+                <div className="mt-3">
+                  <label htmlFor="passage-password2" className="mono-label text-[10.5px] uppercase tracking-[0.22em] text-muted-foreground">
+                    {t("Confirm new password")}
+                  </label>
+                  <div className={fieldShell}>
+                    <Lock className="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
+                    <input
+                      id="passage-password2"
+                      type={showPw ? "text" : "password"}
+                      required
+                      minLength={8}
+                      value={password2}
+                      onChange={(e) => setPassword2(e.target.value)}
+                      autoComplete="new-password"
+                      placeholder="••••••••"
+                      data-testid="passage-new-password2"
+                      className={fieldInput}
+                    />
+                  </div>
+                  {password2.length > 0 && password !== password2 && (
+                    <p className="mt-1.5 text-[13px] text-[#f2b8a1]" role="alert">{t("The two passwords don't match.")}</p>
+                  )}
+                </div>
+              )}
               {view === "signin" && (
                 <button
                   type="button"
@@ -1177,7 +1255,9 @@ export function AuthModal() {
             ) : (
               <Mail className="size-4" aria-hidden="true" />
             )}
-            {view === "register"
+            {view === "reset-code"
+              ? t("Save password and sign in")
+              : view === "register"
               ? t("Carve the passage")
               : view === "forgot"
                 ? t("Send the letter of return")

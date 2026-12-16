@@ -131,6 +131,19 @@ export async function verifyCode(
   return { ok: true, tokenId: token.id };
 }
 
+/** the code is right and alive — checked WITHOUT spending it (the reset's first step; the second step spends it) */
+export async function checkCode(email: string, flow: CodeFlow, code: string): Promise<VerifyOutcome> {
+  const clean = code.replace(/\D/g, "");
+  if (clean.length !== 6) return { ok: false, reason: "wrong" };
+  const token = await db.verificationToken.findFirst({
+    where: { identifier: email, type: flow, usedAt: null, expiresAt: { gt: new Date() } },
+    orderBy: { createdAt: "desc" },
+  });
+  if (!token) return { ok: false, reason: "expired" };
+  if (!codeMatches(clean, token.tokenHash)) return { ok: false, reason: "wrong" };
+  return { ok: true, tokenId: token.id };
+}
+
 export interface CodeMailOptions {
   /** the visitor's language (en / sq written by hand; others read English) */
   lang?: MailLang;

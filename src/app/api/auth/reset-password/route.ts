@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { mailContext, sendLetter } from "@/lib/server/mail";
 import { passwordChanged } from "@/lib/server/email-templates";
 import { db } from "@/lib/db";
-import { hashPassword } from "@/lib/server/access";
+import { hashPassword, setSessionCookie } from "@/lib/server/access";
 import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { verifyCode } from "@/lib/server/codes";
 import { founderEmailGoogleOnly } from "@/lib/server/admin";
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     }
 
     const user = await db.user.findUnique({ where: { email } });
-    if (!user || user.provider !== "email" || !user.passwordHash) {
+    if (!user || user.email.startsWith("anon:")) {
       return NextResponse.json(
         { error: "The code does not open this door." },
         { status: 400 }
@@ -72,8 +72,9 @@ export async function POST(req: NextRequest) {
 
     /* the code is claimed — the new secret is set, and the passage is
        confirmed in the same breath (a proven inbox is a verified one) */
-    await db.user.update({
+    const updated = await db.user.update({
       where: { id: user.id },
+      select: { id: true, sessionVersion: true },
       data: {
         passwordHash: hashPassword(password),
         emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
@@ -84,10 +85,12 @@ export async function POST(req: NextRequest) {
     /* the security notice, as every careful house sends */
     void sendLetter({ to: user.email, ...passwordChanged(mailContext(req, body)) }).catch(() => undefined);
 
-    return NextResponse.json({
-      reset: true,
-      message: "The passage holds a new secret now. Sign in with it.",
-    });
+    /* LIKE EVERY SITE (founder, 2026-12-16): the right code and a new password sign the visitor in at once — every other
+       device was signed out by the version step above; this one is signed with the new version */
+    const res = NextResponse.json({ reset: true, signedIn: true, message: "Your password is updated and you're signed in." });
+    res.headers.set("cache-control", "private, no-store");
+    setSessionCookie(res, updated.id, updated.sessionVersion, req, "email");
+    return res;
   } catch (err) {
     console.error("[auth/reset-password] failed:", err);
     return NextResponse.json(
