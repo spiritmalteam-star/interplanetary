@@ -660,7 +660,10 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   useEffect(() => {
     const look = () => {
       const talk = rootRef.current?.querySelector<HTMLElement>(".mq-talk");
-      setWideRail(window.innerWidth >= 1024 && !!talk && talk.getBoundingClientRect().left >= 210 && rootRef.current?.dataset.layout !== "stack");
+      const stacked = rootRef.current?.dataset.layout === "stack";
+      const tw = talk?.getBoundingClientRect();
+      /* docked: room to the chat's left; wide open: room on both sides of the centred 820px column */
+      setWideRail(window.innerWidth >= 1024 && !!tw && !stacked && (zoom ? (tw.width - 820) / 2 >= 230 : tw.left >= 210));
     };
     look();
     window.addEventListener("resize", look);
@@ -1053,6 +1056,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       data-awake={awake ? "true" : "false"}
       data-scope={scope ?? undefined}
       data-zoom={zoom || undefined}
+      data-illu-wide={(zoom && wideRail && illuOn && illustratable(scope)) || undefined}
       data-reading={reading && zoom && scope === "book" ? "true" : undefined}
       data-tone={dark ? "dark" : "light"}
       style={{ ...hallVars, ...(mini ? { "--mm-a": mini.accent, "--mm-g": mini.glow, "--mm-hue": `${mini.hueTurn}deg` } : {}) } as CSSProperties}
@@ -1276,7 +1280,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           </form>
         </section>
       </main>
-      <IllustrationRail threadRef={scrollRef} on={wideRail && illuOn && illustratable(scope)} />
+      <IllustrationRail threadRef={scrollRef} on={wideRail && illuOn && illustratable(scope)} twoSided={zoom} />
       <IllustrationLightbox />
       {scope === "interplanetary" && <CodexLens lang={lang} onClose={() => choose(null)} />}
       {/* THE HOUSE PLAYER floats over the hall — not in the chat (founder, 2026-12-13) */}
