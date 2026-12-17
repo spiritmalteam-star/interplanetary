@@ -4116,4 +4116,13 @@ export const ru: TranslationDict = {
   "Painting the pictures…": "Рисуем картинки…",
   "Illustrated pages": "Иллюстрированные страницы",
   "On · +{n} credits a page": "Вкл. · +{n} кредитов за страницу",
+  "I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.": "Я прошу немедленно зачислить кредиты и понимаю, что использованные кредиты не возвращаются. Неиспользованные кредиты можно вернуть в течение 14 дней за вычетом комиссии PayPal за платёж.",
+  "You can ask back up to {max}: the value of your {n} unused credits from this purchase, minus PayPal's payment fee of {fee}, which PayPal does not return. Used credits are not refundable. You can ask until {d}.": "Можно запросить до {max}: стоимость {n} неиспользованных кредитов из этой покупки за вычетом комиссии PayPal {fee}, которую PayPal не возвращает. Использованные кредиты не возвращаются. Запрос возможен до {d}.",
+  "Refunds: only unused credits, within 14 days of payment, minus PayPal's payment fee. Used credits and memberships already used are not refundable. Every request is reviewed; nothing is refunded until PayPal confirms it.": "Возвраты: только неиспользованные кредиты, в течение 14 дней после оплаты, за вычетом комиссии PayPal. Использованные кредиты и подписки не возвращаются. Каждый запрос рассматривается; возврат только после подтверждения PayPal.",
+  "This purchase cannot be refunded.": "Эту покупку нельзя вернуть.",
+  "The refund window for this purchase has closed.": "Срок возврата для этой покупки истёк.",
+  "The credits of this purchase have been used, so it cannot be refunded.": "Кредиты этой покупки использованы, поэтому вернуть её нельзя.",
+  "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "Оставшиеся неиспользованные кредиты стоят меньше комиссии, которую удерживает PayPal, поэтому возвращать нечего.",
+  "This purchase has already been refunded.": "Эта покупка уже возвращена.",
+  "Please tick the box to confirm immediate delivery and the refund terms.": "Отметьте галочку, чтобы подтвердить немедленное зачисление и условия возврата.",
 };

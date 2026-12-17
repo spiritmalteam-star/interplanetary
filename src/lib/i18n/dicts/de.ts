@@ -6467,4 +6467,13 @@ export const de: TranslationDict = {
   "Painting the pictures…": "Die Bilder werden gemalt…",
   "Illustrated pages": "Illustrierte Seiten",
   "On · +{n} credits a page": "An · +{n} Credits pro Seite",
+  "I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.": "Ich verlange die sofortige Lieferung meiner Credits und verstehe, dass genutzte Credits nicht erstattet werden. Ungenutzte Credits können innerhalb von 14 Tagen erstattet werden, abzüglich der PayPal-Zahlungsgebühr.",
+  "You can ask back up to {max}: the value of your {n} unused credits from this purchase, minus PayPal's payment fee of {fee}, which PayPal does not return. Used credits are not refundable. You can ask until {d}.": "Du kannst bis zu {max} zurückverlangen: den Wert deiner {n} ungenutzten Credits aus diesem Kauf, abzüglich der PayPal-Gebühr von {fee}, die PayPal nicht erstattet. Genutzte Credits werden nicht erstattet. Anfragen bis {d}.",
+  "Refunds: only unused credits, within 14 days of payment, minus PayPal's payment fee. Used credits and memberships already used are not refundable. Every request is reviewed; nothing is refunded until PayPal confirms it.": "Erstattungen: nur ungenutzte Credits, innerhalb von 14 Tagen nach Zahlung, abzüglich der PayPal-Gebühr. Genutzte Credits und Mitgliedschaften werden nicht erstattet. Jede Anfrage wird geprüft; erstattet wird erst nach Bestätigung durch PayPal.",
+  "This purchase cannot be refunded.": "Dieser Kauf kann nicht erstattet werden.",
+  "The refund window for this purchase has closed.": "Die Erstattungsfrist für diesen Kauf ist abgelaufen.",
+  "The credits of this purchase have been used, so it cannot be refunded.": "Die Credits dieses Kaufs wurden genutzt, daher ist keine Erstattung möglich.",
+  "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "Die übrigen ungenutzten Credits sind weniger wert als die Gebühr, die PayPal einbehält – es gibt nichts zu erstatten.",
+  "This purchase has already been refunded.": "Dieser Kauf wurde bereits erstattet.",
+  "Please tick the box to confirm immediate delivery and the refund terms.": "Bitte setze das Häkchen, um die sofortige Lieferung und die Erstattungsbedingungen zu bestätigen.",
 };

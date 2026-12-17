@@ -6487,4 +6487,13 @@ export const es: TranslationDict = {
   "Painting the pictures…": "Pintando las imágenes…",
   "Illustrated pages": "Páginas ilustradas",
   "On · +{n} credits a page": "Activado · +{n} créditos por página",
+  "I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.": "Pido la entrega inmediata de mis créditos y entiendo que los créditos que use no son reembolsables. Los créditos no usados pueden reembolsarse en 14 días, menos la comisión de pago de PayPal.",
+  "You can ask back up to {max}: the value of your {n} unused credits from this purchase, minus PayPal's payment fee of {fee}, which PayPal does not return. Used credits are not refundable. You can ask until {d}.": "Puedes pedir hasta {max}: el valor de tus {n} créditos no usados de esta compra, menos la comisión de PayPal de {fee}, que PayPal no devuelve. Los créditos usados no son reembolsables. Puedes pedirlo hasta el {d}.",
+  "Refunds: only unused credits, within 14 days of payment, minus PayPal's payment fee. Used credits and memberships already used are not refundable. Every request is reviewed; nothing is refunded until PayPal confirms it.": "Reembolsos: solo créditos no usados, en 14 días desde el pago, menos la comisión de PayPal. Los créditos y membresías usados no son reembolsables. Cada solicitud se revisa; nada se reembolsa hasta que PayPal lo confirma.",
+  "This purchase cannot be refunded.": "Esta compra no se puede reembolsar.",
+  "The refund window for this purchase has closed.": "El plazo de reembolso de esta compra ha terminado.",
+  "The credits of this purchase have been used, so it cannot be refunded.": "Los créditos de esta compra se han usado, así que no se puede reembolsar.",
+  "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "Los créditos no usados que quedan valen menos que la comisión que retiene PayPal, así que no hay nada que reembolsar.",
+  "This purchase has already been refunded.": "Esta compra ya se ha reembolsado.",
+  "Please tick the box to confirm immediate delivery and the refund terms.": "Marca la casilla para confirmar la entrega inmediata y las condiciones de reembolso.",
 };

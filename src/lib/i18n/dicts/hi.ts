@@ -925,4 +925,13 @@ export const hi: TranslationDict = {
   "Painting the pictures…": "चित्र बनाए जा रहे हैं…",
   "Illustrated pages": "चित्रित पृष्ठ",
   "On · +{n} credits a page": "चालू · प्रति पृष्ठ +{n} क्रेडिट",
+  "I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.": "मैं अपने क्रेडिट तुरंत पाना चाहता/चाहती हूँ और समझता/समझती हूँ कि इस्तेमाल किए गए क्रेडिट वापस नहीं होते। बिना इस्तेमाल क्रेडिट 14 दिनों के भीतर, PayPal का भुगतान शुल्क घटाकर, वापस हो सकते हैं।",
+  "You can ask back up to {max}: the value of your {n} unused credits from this purchase, minus PayPal's payment fee of {fee}, which PayPal does not return. Used credits are not refundable. You can ask until {d}.": "आप {max} तक वापस माँग सकते हैं: इस खरीद के {n} बिना इस्तेमाल क्रेडिट का मूल्य, PayPal के {fee} शुल्क को घटाकर, जिसे PayPal वापस नहीं करता। इस्तेमाल किए गए क्रेडिट वापस नहीं होते। {d} तक अनुरोध कर सकते हैं।",
+  "Refunds: only unused credits, within 14 days of payment, minus PayPal's payment fee. Used credits and memberships already used are not refundable. Every request is reviewed; nothing is refunded until PayPal confirms it.": "रिफ़ंड: केवल बिना इस्तेमाल क्रेडिट, भुगतान के 14 दिनों के भीतर, PayPal शुल्क घटाकर। इस्तेमाल किए गए क्रेडिट और सदस्यता वापस नहीं होते। हर अनुरोध की समीक्षा होती है; PayPal की पुष्टि से पहले कुछ वापस नहीं होता।",
+  "This purchase cannot be refunded.": "यह खरीद रिफ़ंड नहीं हो सकती।",
+  "The refund window for this purchase has closed.": "इस खरीद की रिफ़ंड अवधि समाप्त हो गई है।",
+  "The credits of this purchase have been used, so it cannot be refunded.": "इस खरीद के क्रेडिट इस्तेमाल हो चुके हैं, इसलिए रिफ़ंड नहीं हो सकता।",
+  "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "बचे बिना इस्तेमाल क्रेडिट का मूल्य PayPal द्वारा रखे गए शुल्क से कम है, इसलिए वापस करने को कुछ नहीं है।",
+  "This purchase has already been refunded.": "यह खरीद पहले ही रिफ़ंड हो चुकी है।",
+  "Please tick the box to confirm immediate delivery and the refund terms.": "तुरंत डिलीवरी और रिफ़ंड शर्तों की पुष्टि के लिए बॉक्स पर टिक करें।",
 };

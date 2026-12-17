@@ -6487,4 +6487,13 @@ export const fr: TranslationDict = {
   "Painting the pictures…": "Les images se peignent…",
   "Illustrated pages": "Pages illustrées",
   "On · +{n} credits a page": "Activé · +{n} crédits par page",
+  "I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.": "Je demande la livraison immédiate de mes crédits et je comprends que les crédits utilisés ne sont pas remboursables. Les crédits non utilisés peuvent être remboursés sous 14 jours, déduction faite des frais de paiement PayPal.",
+  "You can ask back up to {max}: the value of your {n} unused credits from this purchase, minus PayPal's payment fee of {fee}, which PayPal does not return. Used credits are not refundable. You can ask until {d}.": "Tu peux demander jusqu’à {max} : la valeur de tes {n} crédits non utilisés de cet achat, moins les frais PayPal de {fee}, que PayPal ne rembourse pas. Les crédits utilisés ne sont pas remboursables. Demande possible jusqu’au {d}.",
+  "Refunds: only unused credits, within 14 days of payment, minus PayPal's payment fee. Used credits and memberships already used are not refundable. Every request is reviewed; nothing is refunded until PayPal confirms it.": "Remboursements : uniquement les crédits non utilisés, sous 14 jours après le paiement, moins les frais PayPal. Les crédits et abonnements utilisés ne sont pas remboursables. Chaque demande est examinée ; rien n’est remboursé avant la confirmation de PayPal.",
+  "This purchase cannot be refunded.": "Cet achat ne peut pas être remboursé.",
+  "The refund window for this purchase has closed.": "Le délai de remboursement de cet achat est passé.",
+  "The credits of this purchase have been used, so it cannot be refunded.": "Les crédits de cet achat ont été utilisés, il ne peut donc pas être remboursé.",
+  "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "Les crédits non utilisés restants valent moins que les frais conservés par PayPal : il n’y a rien à rembourser.",
+  "This purchase has already been refunded.": "Cet achat a déjà été remboursé.",
+  "Please tick the box to confirm immediate delivery and the refund terms.": "Coche la case pour confirmer la livraison immédiate et les conditions de remboursement.",
 };

@@ -121,10 +121,19 @@ export default function TermsPage() {
           <li>Memberships renew until you cancel. You can cancel at any time, and you keep what you paid for until the period ends.</li>
           <li>If something you paid for did not work, write to us and we will make it right.</li>
           <li>
-            To ask for a refund of a web payment, open your profile&apos;s purchases and choose the payment. We review every request. When a
-            refund is approved, PayPal returns the money to the way you paid, and the unspent credits that payment gave you are removed. Credits
-            you already used are not charged back.
+            Payments are non-refundable, except where the law requires a refund. Credits are delivered immediately: before you pay, you ask for
+            immediate delivery and accept that credits you use cannot be refunded.
           </li>
+          <li>
+            Within 14 days of a web payment, you can ask for a refund of the credits from that payment that you have not used. The refund is the
+            value of those unused credits, minus the payment fee PayPal charged on your payment (PayPal does not return that fee). If the unused
+            credits are worth less than that fee, there is nothing to refund. Credits you used, and membership periods you used, are not refunded.
+          </li>
+          <li>
+            To ask, open your profile&apos;s purchases and choose the payment: it shows the exact amount you can ask for. We review every request.
+            When a refund is approved, PayPal returns the money to the way you paid, and the unused credits that payment gave you are removed.
+          </li>
+          <li>Nothing in these terms limits any right you have under the consumer law that applies to you.</li>
         </ul>
       </Section>
 

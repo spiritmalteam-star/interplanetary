@@ -38,6 +38,8 @@ export function PaypalAccountPanel() {
   const [amount, setAmount] = useState("");
   const [confirmCancel, setConfirmCancel] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /* what may be asked back for the purchase being looked at (the refund policy, read from the server) */
+  const [quote, setQuote] = useState<{ ledgerId: string; ok: boolean; maxMinor: number; unusedCredits: number; feeMinor: number; windowEndsAt: string; currency: string; message: string | null } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -61,6 +63,17 @@ export function PaypalAccountPanel() {
       if (r.ok) { setNote({ ok: true, text: t("Your refund request was sent. The founder reviews it and you will see its status here.") }); setAsking(null); setReason(""); setAmount(""); await load(); }
       else setNote({ ok: false, text: j.error ?? t("The request could not be sent.") });
     } finally { setBusy(false); }
+  };
+
+  const openAsk = async (ledgerId: string) => {
+    setAsking(ledgerId);
+    setNote(null);
+    setQuote(null);
+    try {
+      const r = await fetch(`/api/payments/paypal/refund-request?ledgerId=${encodeURIComponent(ledgerId)}`, { cache: "no-store" });
+      const j = (await r.json().catch(() => ({}))) as { quote?: { ok: boolean; maxMinor: number; unusedCredits: number; feeMinor: number; windowEndsAt: string }; currency?: string; message?: string | null };
+      if (j.quote) setQuote({ ledgerId, ...j.quote, currency: j.currency ?? "EUR", message: j.message ?? null });
+    } catch { /* the request itself still checks */ }
   };
 
   const cancel = async (subscriptionId: string) => {
@@ -121,7 +134,18 @@ export function PaypalAccountPanel() {
                   <p key={r.id} className="mt-1 text-[13.5px] text-[var(--mg-ink-soft)]">{t("Refund")} {money(r.amountMinor, r.currency)} — {r.status.replace(/_/g, " ")}</p>
                 ))}
                 {canAsk && (asking === p.id ? (
+                  quote?.ledgerId === p.id && !quote.ok ? (
+                    <div className="mt-2 space-y-2" data-testid="paypal-refund-closed">
+                      <p className="text-[13.5px] text-[var(--mg-ink-soft)]">{t(quote.message ?? "This purchase cannot be refunded.")}</p>
+                      <button type="button" onClick={() => setAsking(null)} className="rm-pill">{t("Close")}</button>
+                    </div>
+                  ) : (
                   <div className="mt-2 space-y-2">
+                    {quote?.ledgerId === p.id && (
+                      <p className="text-[13.5px] text-[var(--mg-ink-soft)]" data-testid="paypal-refund-quote">
+                        {t("You can ask back up to {max}: the value of your {n} unused credits from this purchase, minus PayPal's payment fee of {fee}, which PayPal does not return. Used credits are not refundable. You can ask until {d}.", { max: money(quote.maxMinor, quote.currency), n: quote.unusedCredits.toLocaleString("en-US"), fee: money(quote.feeMinor, quote.currency), d: when(quote.windowEndsAt) })}
+                      </p>
+                    )}
                     <label className="block text-[13.5px] text-[var(--mg-ink-soft)]">{t("Amount to refund (leave empty for all that is available)")}
                       <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="mt-1 h-11 w-full rounded-xl border hairline bg-[var(--glass-bg)] px-3 text-[16px] text-[var(--mg-ink)]" />
                     </label>
@@ -133,8 +157,9 @@ export function PaypalAccountPanel() {
                       <button type="button" onClick={() => setAsking(null)} className="rm-pill">{t("Not now")}</button>
                     </div>
                   </div>
+                  )
                 ) : (
-                  <button type="button" onClick={() => { setAsking(p.id); setNote(null); }} className="rm-pill mt-2" data-testid="paypal-refund-ask">{t("Request a refund")}</button>
+                  <button type="button" onClick={() => void openAsk(p.id)} className="rm-pill mt-2" data-testid="paypal-refund-ask">{t("Request a refund")}</button>
                 ))}
               </li>
             );
@@ -145,7 +170,7 @@ export function PaypalAccountPanel() {
       {note && (
         <p role="status" data-testid="paypal-note" className={`mt-3 text-[14px] ${note.ok ? "text-[#8fc9a8]" : "text-[#f2a1ad]"}`}>{note.text}</p>
       )}
-      <p className="mt-3 text-[12.5px] text-[var(--mg-ink-faint)]">{t("A refund request is reviewed by the founder; nothing is refunded until PayPal confirms it.")}</p>
+      <p className="mt-3 text-[12.5px] text-[var(--mg-ink-faint)]">{t("Refunds: only unused credits, within 14 days of payment, minus PayPal's payment fee. Used credits and memberships already used are not refundable. Every request is reviewed; nothing is refunded until PayPal confirms it.")}</p>
     </section>
   );
 }
