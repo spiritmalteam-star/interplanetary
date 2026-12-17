@@ -29,7 +29,7 @@ test("PRIVACY: the evolution lives only on the device — no network, no words, 
   assert.match(evo, /passageKey\(email/, "the passage is a one-way fingerprint");
   assert.doesNotMatch(evo, /setItem\([^)]*email/);
   const room = readFileSync("src/components/mirror/world/ReflectChamber.tsx", "utf8");
-  assert.match(room, /useEvolution\.getState\(\)\.record\(qLen, last\.text\.length, !!scope\)/, "only lengths are counted");
+  assert.match(room, /useEvolution\.getState\(\)\.record\(qLen, last\.text\.length, scope\)/, "only lengths and the Mirror's name are counted");
   for (const f of ["src/app/api/transmission/route.ts", "src/app/api/mirror-scope/route.ts", "src/app/api/orb/cables/route.ts"])
     assert.doesNotMatch(readFileSync(f, "utf8"), /orb\/evolution|useEvolution|stageOf\(/, f);
   const store = readFileSync("src/lib/mirror-store.ts", "utf8");

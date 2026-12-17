@@ -14,8 +14,10 @@ const KEY = "rm.evolution.v1";
 
 import { STAGES, exchangeWeight, stageOf, questionsFor, STAGE_QUESTIONS, type Stage } from "./evolution-core";
 export { STAGES, exchangeWeight, stageOf, questionsFor, STAGE_QUESTIONS, type Stage };
+export { dnaOf, type Dna } from "./evolution-core";
 
-type Walk = { score: number; exchanges: number };
+/* scopes: how many exchanges happened in each Mirror (a count per Mirror's name, never a word) — it colours the DNA */
+type Walk = { score: number; exchanges: number; scopes?: Record<string, number> };
 
 /** a short, one-way fingerprint of the passage, so two people on one device keep two walks (the email itself is never stored) */
 function passageKey(email: string): string {
@@ -37,8 +39,8 @@ type EvolutionState = {
   walk: Walk;
   /** called when the signed-in passage is known (null when signed out: nothing is counted) */
   bind: (email: string | null) => void;
-  /** one finished exchange — only its lengths and whether a scope was open */
-  record: (questionLength: number, answerLength: number, scoped: boolean) => void;
+  /** one finished exchange — only its lengths and which Mirror it happened in (null: the central Mirror) */
+  record: (questionLength: number, answerLength: number, scope: string | null) => void;
 };
 
 export const useEvolution = create<EvolutionState>((set, get) => ({
@@ -50,11 +52,13 @@ export const useEvolution = create<EvolutionState>((set, get) => ({
     if (key === get().key) return;
     set({ key, walk: key ? (readAll()[key] ?? { score: 0, exchanges: 0 }) : { score: 0, exchanges: 0 } });
   },
-  record: (q, a, scoped) => {
+  record: (q, a, scope) => {
     const key = get().key;
     if (!key) return;
     const prev = get().walk;
-    const walk = { score: Math.round((prev.score + exchangeWeight(q, a, scoped)) * 100) / 100, exchanges: prev.exchanges + 1 };
+    const place = scope ?? "mirror";
+    const scopes = { ...(prev.scopes ?? {}), [place]: (prev.scopes?.[place] ?? 0) + 1 };
+    const walk = { score: Math.round((prev.score + exchangeWeight(q, a, !!scope)) * 100) / 100, exchanges: prev.exchanges + 1, scopes };
     set({ walk });
     try {
       const all = readAll();

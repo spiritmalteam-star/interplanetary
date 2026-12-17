@@ -20,7 +20,7 @@ test("the hall's tray knows it is in the hall, so language, music, the darker ha
 
 test("the cables are on unless the visitor turned them off, and keep below the top buttons", () => {
   assert.match(read("src/lib/orb/orb-prefs-store.ts"), /hudModeEnabled: raw\.hudModeEnabled !== false/);
-  assert.match(read("src/components/mirror/world/orb/OrbCables.tsx"), /const top = 92;/);
+  assert.match(read("src/components/mirror/world/orb/OrbCables.tsx"), /top: m === "side" \? 84 : 92,/);
 });
 
 test("the orb rises a little (more on phones), never under the top buttons; the scopes' ring always fits", () => {

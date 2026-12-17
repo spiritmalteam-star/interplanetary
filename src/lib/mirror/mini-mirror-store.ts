@@ -19,6 +19,8 @@ export interface MiniTurn {
   failed?: boolean;
   /** a turn the visitor did not type (the Book writing on by itself): kept for the history, never shown */
   hidden?: boolean;
+  /** asked with the pen and ink (a real-time change of the story's trajectory) */
+  pen?: boolean;
 }
 
 const KEY = "mirror:mini-threads:v1";
@@ -54,7 +56,7 @@ interface MiniState {
   loaded: boolean;
   hydrate: () => void;
   /** opts.composing: the Aether is composing a song from these words right now (it answers as the one channeling it) */
-  ask: (scope: MiniMirrorKey, text: string, language: string, opts?: { composing?: boolean; hidden?: boolean }) => Promise<void>;
+  ask: (scope: MiniMirrorKey, text: string, language: string, opts?: { composing?: boolean; hidden?: boolean; pen?: boolean }) => Promise<void>;
   /** spoken turns from the live line join the scope's own thread */
   addSpoken: (scope: MiniMirrorKey, you: string, mirror: string, at: number) => void;
   clear: (scope: MiniMirrorKey) => void;
@@ -91,7 +93,7 @@ export const useMiniMirrors = create<MiniState>((set, get) => ({
     const prior = (get().threads[scope] ?? []).filter((x) => !x.pending && !x.failed);
     const history = prior.slice(-SEND).map((x) => ({ role: x.role === "you" ? "user" : "assistant", content: x.text }));
     const now = Date.now();
-    const you: MiniTurn = { id: uid(), role: "you", text: message, at: now, ...(opts?.hidden ? { hidden: true } : {}) };
+    const you: MiniTurn = { id: uid(), role: "you", text: message, at: now, ...(opts?.hidden ? { hidden: true } : {}), ...(opts?.pen ? { pen: true } : {}) };
     const reply: MiniTurn = { id: uid(), role: "mirror", text: "", at: now + 1, pending: true };
     const put = (fn: (turns: MiniTurn[]) => MiniTurn[]) => {
       const threads = { ...get().threads, [scope]: fn(get().threads[scope] ?? []) };
@@ -105,7 +107,7 @@ export const useMiniMirrors = create<MiniState>((set, get) => ({
       const res = await fetch("/api/mirror-scope", {
         method: "POST",
         headers: { "content-type": "application/json", accept: "text/event-stream" },
-        body: JSON.stringify({ scope, message, history, language, tune: tuneFor(scope), ...(opts?.composing ? { composing: true } : {}) }),
+        body: JSON.stringify({ scope, message, history, language, tune: tuneFor(scope), ...(opts?.composing ? { composing: true } : {}), ...(opts?.pen ? { pen: true } : {}) }),
       });
       if (laneIsSse(res)) {
         let acc = "";

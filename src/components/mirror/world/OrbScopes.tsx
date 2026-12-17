@@ -200,6 +200,8 @@ export function OrbScopes({
             <span aria-hidden="true">{Math.ceil(restLeft / 1000)}</span>
           </span>
         )}
+        {/* the ring's size, always measurable (open or not): the cables keep their chips outside it */}
+        <span className="mm-ring-probe" aria-hidden="true" />
         {open && (
           <div className="mm-ring" role="menu" aria-label={t("Choose a focused Mirror")} data-testid="mm-ring">
             <button type="button" role="menuitemradio" aria-checked={current === null} className="mm-ring__center" onClick={() => pick(null)} data-testid="mm-pick-mirror">

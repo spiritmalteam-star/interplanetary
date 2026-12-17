@@ -29,5 +29,6 @@ test("suggestions on entry come out as the Orb's branches (cables) for every vis
   assert.match(room, /\(cableKinds\.length > 0 \|\| \(items\.length === 0 && !liveOn && !voice\.open\)\)/);
   assert.match(room, /idle=\{items\.length === 0 \? introChips : idleChips\}/);
   assert.doesNotMatch(room, /rc-ideas/);
-  assert.match(read("src/components/mirror/world/orb/OrbCables.tsx"), /fromIdle\(idle \?\? \[\], "idle"\)\)\.slice\(0, 5\)/);
+  /* more cables (founder, 2026-12-17): as many as the free space holds, phones included; the layout never overlaps */
+  assert.match(read("src/components/mirror/world/orb/OrbCables.tsx"), /return list\.slice\(0, wide \? 26 : 12\);/);
 });

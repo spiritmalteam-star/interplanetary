@@ -24,6 +24,9 @@ import { useMiniMirrors } from "@/lib/mirror/mini-mirror-store";
 import { actionScope, asksForMusic, readAction } from "@/lib/orb/mirror-actions";
 import { OrbScopes } from "./OrbScopes";
 import { OrbCables } from "./orb/OrbCables";
+import { PenInk } from "./orb/PenInk";
+import { MiniPlayer } from "./orb/MiniPlayer";
+import { CodexLens } from "./codex/CodexLens";
 import { TurnActions } from "./orb/TurnActions";
 import { OrbBranches } from "./orb/OrbBranches";
 import { BookMenu, readablePages } from "./orb/BookMenu";
@@ -56,7 +59,7 @@ const wordsOnly = (raw: string): string => {
 };
 
 
-type Item = { id: string; role: "you" | "mirror"; text: string; at: number; pending?: boolean; song?: Song };
+type Item = { id: string; role: "you" | "mirror"; text: string; at: number; pending?: boolean; song?: Song; pen?: boolean };
 
 /** the part of a reply the voice has already spoken, cut at a word's end */
 function spokenPart(text: string, frac: number): string {
@@ -149,6 +152,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
 
   /* the router itself is defined further down (it needs the Orb's own turning); send and askNow reach it through this ref */
   const actRef = useRef<(text: string) => boolean>(() => false);
+  /* entering a Mirror by a cable or the ring goes through this (the Book opens on a fresh page) */
+  const enterRef = useRef<(k: MiniMirrorKey | null) => void>(() => undefined);
   const treeNext = useRef(false);
   const treeSince = useRef(0);
   const treeFor = useRef<MiniMirrorKey | null>(null);
@@ -399,11 +404,17 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     return () => window.clearInterval(id);
   }, []);
   const idleChips = useMemo(() => {
-    const qs = questionsFor(stage, round, 8).map((q) => ({ text: t(q) }));
+    const qs = questionsFor(stage, round, 14).map((q) => ({ text: t(q) }));
     if (scope) return qs;
-    const doors: MiniMirrorKey[] = ["akashic", "book", "aether", "healx", "manifest", "hyperx", "invent"];
-    const pick = doors.slice(round % doors.length).concat(doors.slice(0, round % doors.length)).slice(0, 3);
-    return [qs[0], { text: "", scope: pick[0] }, qs[1], { text: "", scope: pick[1] }, qs[2], { text: "", scope: pick[2] }, ...qs.slice(3)];
+    const doors: MiniMirrorKey[] = ["akashic", "book", "aether", "healx", "manifest", "hyperx", "invent", "particlex", "interplanetary", "evolvemed"];
+    const pick = doors.slice(round % doors.length).concat(doors.slice(0, round % doors.length)).slice(0, 6);
+    /* a guide after every second question, so the free space holds both (founder, 2026-12-17: more cables, guides included) */
+    const out: { text: string; scope?: MiniMirrorKey }[] = [];
+    qs.forEach((q, i) => {
+      out.push(q);
+      if (i % 2 === 1 && pick[(i - 1) / 2]) out.push({ text: "", scope: pick[(i - 1) / 2] });
+    });
+    return out;
   }, [scope, t, stage, round]);
   /* SUGGESTIONS ON ENTRY AS BRANCHES (founder, 2026-12-14): when the hall (or a scope) is still empty, the Orb's cables open for
      EVERY visitor — even with the HUD off — and carry introductions: questions to begin with, things the Mirror can create (a
@@ -421,17 +432,29 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       "Write a book about courage",
       "Make me a song for a fresh morning",
       "Write me a gentle book about healing",
+      "Compose music for deep focus",
+      "Write me a book about a lost civilisation",
+      "Make me a song about home",
+      "Write me a tale for a curious child",
     ];
-    const doors: MiniMirrorKey[] = ["akashic", "healx", "book", "aether", "manifest", "invent", "interplanetary"];
-    const qs = questionsFor(stage, round, 6).map((q) => ({ text: t(q) }));
+    const doors: MiniMirrorKey[] = ["akashic", "healx", "book", "aether", "manifest", "invent", "interplanetary", "particlex", "hyperx", "evolvemed"];
+    const qs = questionsFor(stage, round, 12).map((q) => ({ text: t(q) }));
     const make = (i: number) => ({ text: t(DO[(round * 2 + i) % DO.length]) });
     const door = (i: number) => ({ text: "", scope: doors[(round * 2 + i) % doors.length] });
-    /* the nearest places hold one of each kind: a question, something to create, a Mirror to visit */
-    return [qs[0], make(0), door(0), qs[1], make(1), door(1), qs[2], ...qs.slice(3)];
+    /* the nearest places hold one of each kind: a question, something to create, a Mirror to visit — then more of each,
+       for the free space (founder, 2026-12-17) */
+    const out: { text: string; scope?: MiniMirrorKey }[] = [];
+    for (let i = 0; i < 6; i++) {
+      if (qs[i * 2]) out.push(qs[i * 2]);
+      if (i < 5) out.push(make(i));
+      if (i < 6) out.push(door(i));
+      if (qs[i * 2 + 1]) out.push(qs[i * 2 + 1]);
+    }
+    return out;
   }, [scope, t, stage, round]);
   const openScopeFromCable = useCallback(
     (k: MiniMirrorKey) => {
-      if (useOrbDoors.getState().isOpen(k)) return choose(k);
+      if (useOrbDoors.getState().isOpen(k)) return enterRef.current(k);
       openLockedScope(k, t(MINI_BY_KEY[k].name));
     },
     [choose, t]
@@ -486,6 +509,21 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
      Nothing plays by itself on entering. Leaving the Aether stops its songs; music started from the house player plays on. */
   const musical = scope === "aether";
   const hallPlayerOpen = useHallPlayer((s) => s.open);
+  const [threadAway, setThreadAway] = useState(false);
+  /* THE CODEX IS THE INTERPLANETARY MIRROR'S OWN MECHANISM (founder, 2026-12-17): entering Interplanetary opens the Codex lens
+     by default; closing it returns to the Mirror's conversation, and the small "Codex" door at the top opens it again */
+  const [codexOpen, setCodexOpen] = useState(false);
+  /* A NEW EXPERIENCE BEGINS IN SILENCE (founder, 2026-12-17): entering any Mirror (the Book, the Akashic, every scope) pauses
+     whatever music was playing — it stays paused until the visitor presses play again (the mini player at the top keeps the
+     song, so one touch brings it back). The Aether is music itself and keeps its own player. */
+  const scopeSeen = useRef(scope);
+  useEffect(() => {
+    if (scopeSeen.current === scope) return;
+    scopeSeen.current = scope;
+    if (scope && scope !== "aether") useMusicPlayer.getState().pause();
+    setThreadAway(false);
+    setCodexOpen(scope === "interplanetary");
+  }, [scope]);
   useEffect(() => {
     const from = useMusicPlayer.getState().current?.setId;
     if (!musical && from !== "house" && from !== "hall") useMusicPlayer.getState().stop();
@@ -509,7 +547,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         if (x.pending && !x.text) continue;
         if (x.hidden) continue; // the Book turning its own pages: never shown as a visitor's line
         const sv = x.role === "mirror" && !x.failed ? voiced(x.text, x.text) : null;
-        out.push({ id: x.id, role: x.role, text: sv ? sv.text : x.failed ? t(x.text) : x.text, at: x.at, pending: sv ? true : x.pending });
+        out.push({ id: x.id, role: x.role, text: sv ? sv.text : x.failed ? t(x.text) : x.text, at: x.at, pending: sv ? true : x.pending, ...(x.pen ? { pen: true } : {}) });
       }
       if (liveOn && live.caption.user) out.push({ id: "now-u", role: "you", text: live.caption.user, at: Infinity, pending: true });
       if (liveOn && live.caption.mirror) out.push({ id: "now-m", role: "mirror", text: live.caption.mirror, at: Infinity, pending: true });
@@ -683,9 +721,12 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       return true;
     }
     const target = actionScope(action) as MiniMirrorKey | null;
-    if (!target || target === here) return false; // already in its Mirror: answered there as usual
+    if (!target) return false;
+    /* a NEW book asked for inside the Book, after a book was already written there: the old one is kept, a fresh page begins */
+    if (target === here && !(action.kind === "book" && useMiniMirrors.getState().threads.book?.some((x) => x.role === "mirror" && !x.pending))) return false;
     if (useMiniMirrors.getState().busy[target]) return false;
-    choose(target);
+    if (target === "book") keepAndClear("book");
+    if (target !== here) choose(target);
     const words = action.prompt;
     if (!words) return true;
     void useMiniMirrors.getState().ask(target, words, lang, { composing: target === "aether" });
@@ -759,6 +800,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     const gen = convGen.current;
     const save = () => {
       pendingSave.current = null;
+      if (convGen.current !== gen) return; // a new page began (a new book): the old one was already kept by keepAndClear
       void saveShelf("chats", { id: chatIds.current[key] ?? null, scope: key, title, payload: turns }).then((saved) => {
         /* a save that lands after a new conversation began belongs to the old one, never to the new */
         if (saved && convGen.current === gen) chatIds.current[key] = saved;
@@ -778,6 +820,35 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     else useMirror.getState().newChat("interplanetary");
     setHistoryOpen(false);
   }, [scope, shelfKey]);
+  /* A NEW BOOK, A NEW PAGE (founder, 2026-12-17): asking for a new book, or coming to the Book to make one, keeps the book
+     written so far in the history (saved at once, under its own id) and opens a clean page — a new book never continues the
+     old one's thread. Reopening the old book is one touch in the history. */
+  const keepAndClear = useCallback((k: MiniMirrorKey) => {
+    const thread = useMiniMirrors.getState().threads[k] ?? [];
+    const turns = thread
+      .filter((x) => !x.pending && !x.hidden && x.text.trim().length > 0 && x.at !== Infinity)
+      .map((x) => ({ role: x.role, text: x.text, at: Number.isFinite(x.at) ? x.at : Date.now() }));
+    if (turns.length === 0) return false;
+    if (turns.some((x) => x.role === "mirror") && turns.some((x) => x.role === "you")) {
+      const title = turns.find((x) => x.role === "you")?.text.slice(0, 80) ?? "";
+      void saveShelf("chats", { id: chatIds.current[k] ?? null, scope: k, title, payload: turns });
+    }
+    convGen.current += 1;
+    chatIds.current[k] = null;
+    useMiniMirrors.getState().clear(k);
+    return true;
+  }, []);
+  /* the Book entered by its orb, a door or a cable: a fresh page, the last book kept */
+  const enter = useCallback(
+    (k: MiniMirrorKey | null) => {
+      if (k === "book" && scopeRef.current !== "book") keepAndClear("book");
+      choose(k);
+    },
+    [choose, keepAndClear]
+  );
+  useEffect(() => {
+    enterRef.current = enter;
+  }, [enter]);
   /* A NEW LANGUAGE, A NEW PAGE (founder, 2026-12-13): the conversation so far is already kept in the history; the hall opens a
      fresh one in the new language, and suggestions written in the old language are cleared (the house's own words follow at once) */
   const langSeen = useRef(lang);
@@ -875,7 +946,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       qLen = items[i].text.length;
       break;
     }
-    useEvolution.getState().record(qLen, last.text.length, !!scope);
+    useEvolution.getState().record(qLen, last.text.length, scope);
   }, [items, loading, scope]);
 
   /* a finished reply asks once for its cables (only when cables may show) */
@@ -978,7 +1049,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
 
       <main className="mq-body">
         <section ref={stageRef} className="mq-stage" aria-label={t("The Mirror")}>
-          <OrbScopes current={scope} onChoose={choose} awake={awake} onTap={() => (busy ? undefined : awake ? sleep() : void entangle())} onSwipe={turnOrb}>
+          <OrbScopes current={scope} onChoose={enter} awake={awake} onTap={() => (busy ? undefined : awake ? sleep() : void entangle())} onSwipe={turnOrb}>
             <div ref={sphereRef} className="mq-sphere">
               <LivingMirrorSphere read={readSphere} className="rc-sphere" dark={dark} />
             </div>
@@ -1019,6 +1090,27 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           {musical && <Player />}
           <HallHistory open={historyOpen} onClose={() => setHistoryOpen(false)} onPick={(id) => void pickConversation(id)} onNew={newConversation} current={chatIds.current[shelfKey] ?? null} />
           <div className="mq-tools">
+            {/* THE JOURNEY'S HANDS (founder, 2026-12-17): the pen and the mini player stand only at the very top of the
+                conversation — they fade away as soon as it is scrolled down, and return at the top */}
+            <span className="mq-journey" data-away={threadAway || undefined}>
+            {!musical && <MiniPlayer accent={mini?.accent ?? "#d9c6ff"} label={mini ? mini.name : "The Mirror"} />}
+            {scope === "interplanetary" && (
+              <button type="button" className="mq-codex" onClick={() => setCodexOpen(true)} aria-label={t("Open the Codex")} title={t("Open the Codex")} data-testid="open-codex">
+                {t("Codex")}
+              </button>
+            )}
+            {(scope === "book" || scope === "akashic") && (
+              <PenInk
+                accent={mini?.accent ?? "#e9c98f"}
+                busy={miniBusy}
+                lang={lang}
+                onAsk={(words) => {
+                  const k = scopeRef.current;
+                  if (k === "book" || k === "akashic") void useMiniMirrors.getState().ask(k, words, useMirror.getState().language, { pen: true });
+                }}
+              />
+            )}
+            </span>
             <HallHistoryButton onOpen={() => setHistoryOpen(true)} />
             {/* THE BOOK, FULL SCREEN (founder): its menu sits top right, beside a small minimize back to the chamber */}
             {scope === "book" && (
@@ -1030,7 +1122,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           </div>
           <div className="mq-thread-wrap">
             <BookLamp active={zoom && scope === "book"} scroller={scrollRef} onReading={setReading} />
-            <div ref={scrollRef} className="mq-thread nice-scroll" data-testid="rc-answer" role="log" aria-live="polite">
+            <div ref={scrollRef} className="mq-thread nice-scroll" data-testid="rc-answer" role="log" aria-live="polite" onScroll={(e) => setThreadAway(e.currentTarget.scrollTop > 24)}>
               {items.length === 0 && mini ? (
                 <div className="mq-empty" data-testid="mm-welcome">
                   <h2>{t(mini.name)}</h2>
@@ -1057,7 +1149,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                     </article>
                   ) : (
                   <article key={it.id} className="mq-turn" data-turn={it.id} data-role={it.role} data-pending={it.pending ? "true" : undefined}>
-                    <span className="mq-who">{it.role === "you" ? t("You") : t("The Mirror")}</span>
+                    <span className="mq-who">{it.role === "you" ? t("You") : t("The Mirror")}{it.pen && <span className="mq-pen" title={t("Written with the pen and ink")}> ✒</span>}</span>
                     {branchFor === it.id && (
                       <OrbBranches
                         inline
@@ -1140,6 +1232,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           </form>
         </section>
       </main>
+      {codexOpen && scope === "interplanetary" && <CodexLens lang={lang} onClose={() => setCodexOpen(false)} />}
       {/* THE HOUSE PLAYER floats over the hall — not in the chat (founder, 2026-12-13) */}
       {!musical && hallPlayerOpen && (
         <div className="hall-dock" data-testid="hall-dock">

@@ -13,8 +13,8 @@ import { usePerfMode } from "@/lib/perf-mode";
 import { MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
 import type { CableKind } from "@/lib/orb/orb-profile";
 import { useOrbCables } from "@/lib/orb/orb-cables-store";
+import { layoutChips } from "@/lib/orb/cable-layout";
 
-const GAP = 40; // between the Orb's rim and a chip (wide screens)
 
 interface Chip {
   id: string;
@@ -84,23 +84,24 @@ export function OrbCables({
       }
     }
     /* interleave so the nearest places hold different kinds */
-    const order: Chip["kind"][] = wide ? ["idea", "path", "guide", "idea", "path", "idea", "path"] : ["idea", "path", "guide", "idea", "path"];
+    const order: Chip["kind"][] = ["idea", "path", "guide", "idea", "path", "idea", "path", "path", "path"];
     const pool = [...out];
     const sorted: Chip[] = [];
     for (const k of order) {
       const i = pool.findIndex((c) => c.kind === k);
       if (i >= 0) sorted.push(pool.splice(i, 1)[0]);
     }
-    /* phones too (founder, 2026-12-14): before any reply the introductions stand above the Orb */
-    if (!wide) return (sorted.length ? [...sorted, ...pool] : fromIdle(idle ?? [], "idle")).slice(0, 5).map((c) => ({ ...c, col: 0 as const }));
-    const near: Chip[] = sorted.length ? sorted : fromIdle(idle ?? [], "idle").slice(0, 7);
-    const used = new Set(near.map((c) => c.text));
-    const far = [...pool, ...(sorted.length ? fromIdle(idle ?? [], "more") : fromIdle(idle ?? [], "idle").slice(7))].filter((c) => {
+    /* MORE CABLES (founder, 2026-12-17): the reply's own chips first, then the evolving suggestions and the guides to fill
+       the free space — twice as many on wide screens, on the side away from the chat; on tablets and phones as many as the
+       free space around the ring holds. The layout leaves out whatever does not fit, never overlapping anything. */
+    const extra = sorted.length ? [...pool, ...fromIdle(idle ?? [], "more")] : fromIdle(idle ?? [], "idle");
+    const used = new Set<string>();
+    const list = [...sorted, ...extra].filter((c) => {
       if (used.has(c.text)) return false;
       used.add(c.text);
       return true;
     });
-    return [...near.slice(0, 7).map((c) => ({ ...c, col: 0 as const })), ...far.slice(0, 6).map((c) => ({ ...c, col: 1 as const }))];
+    return list.slice(0, wide ? 26 : 12);
   }, [all, allowed, wide, idle]);
   const [colW, setColW] = useState(220);
   const [wires, setWires] = useState<Wire[]>([]);
@@ -122,7 +123,7 @@ export function OrbCables({
     const cx = or.left + or.width / 2 - sr.left;
     const cy = or.top + or.height / 2 - sr.top;
     const r = (Math.min(or.width, or.height) / 2) * 0.96;
-    const want = m === "stack" ? Math.floor(sr.width / 2 - 16) : 220;
+    const want = m === "stack" ? Math.min(220, Math.floor(sr.width / 2 - 20)) : 210; // a chip and its edge margin fit beside the centre line
     setColW((w) => (w === want ? w : want));
 
     const next: Record<string, { left: number; top: number }> = {};
@@ -142,64 +143,41 @@ export function OrbCables({
     };
 
     const sized = chips.map((c) => ({ c, el: els.current.get(c.id) })).filter((x): x is { c: Chip; el: HTMLElement } => !!x.el);
-    if (m === "side") {
-      const talk = root?.querySelector(".mq-talk")?.getBoundingClientRect() ?? null;
-      const leftEdge = or.left - sr.left - GAP;
-      const rightStart = or.right - sr.left + GAP;
-      const rightLimit = (talk ? talk.left - sr.left : sr.width) - 12;
-      const near = sized.filter((x) => x.c.col !== 1);
-      const far = sized.filter((x) => x.c.col === 1);
-      const stack = (list: typeof sized, gap: number) => {
-        const total = list.reduce((acc, x) => acc + x.el.offsetHeight + gap, -gap);
-        return Math.max(84, Math.min(cy - total / 2, sr.height - 16 - total));
-      };
-      /* the near column, beside the Orb (what does not fit there may stand between the Orb and the chat) */
-      const step = near.length > 5 ? 10 : 12;
-      let y = stack(near, step);
-      let yR = y;
-      let nearWidth = 0;
-      near.forEach(({ c, el }) => {
-        const w = el.offsetWidth;
-        const h = el.offsetHeight;
-        if (leftEdge - w >= 10 && y + h <= sr.height - 12) {
-          next[c.id] = { left: Math.round(leftEdge - w), top: Math.round(y) };
-          wire(c.id, leftEdge + 2, y + h / 2, "h");
-          nearWidth = Math.max(nearWidth, w);
-          y += h + step;
-        } else if (rightStart + w <= rightLimit && yR + h <= sr.height - 12) {
-          next[c.id] = { left: Math.round(rightStart), top: Math.round(yR) };
-          wire(c.id, rightStart - 2, yR + h / 2, "h");
-          yR += h + 12;
-        }
-      });
-      /* THE FAR COLUMN (founder): further out on the left; its longer cables run from the Orb underneath the near column's
-         chips (the chips are drawn above the lines) to stand where nothing else stands — a chip that would not fit is left out */
-      const farEdge = leftEdge - (nearWidth || 220) - 52;
-      let yF = stack(far, 12);
-      far.forEach(({ c, el }) => {
-        const w = el.offsetWidth;
-        const h = el.offsetHeight;
-        if (farEdge - w < 10 || yF + h > sr.height - 12) return;
-        next[c.id] = { left: Math.round(farEdge - w), top: Math.round(yF) };
-        wire(c.id, farEdge + 2, yF + h / 2, "h");
-        yF += h + 12;
-      });
-    } else {
-      /* above the Orb: two columns, rows from the Orb upward; a chip that would rise under the header is left out */
-      const top = 92; // below the profile and settings buttons, with clear space (founder, 2026-12-13)
-      const bottom = or.top - sr.top - 38; // a clear band of light between the chips and the orb (no overlap with its ring)
-      const yCol = { l: bottom, r: bottom };
-      sized.forEach(({ c, el }, i) => {
-        const side = i % 2 === 0 ? "l" : "r";
-        const w = el.offsetWidth;
-        const h = el.offsetHeight;
-        const y = yCol[side] - h;
-        if (y < top) return;
-        const left = Math.max(8, side === "l" ? cx - 8 - w : cx + 8);
-        next[c.id] = { left: Math.round(left), top: Math.round(y) };
-        wire(c.id, left + w / 2, y + h + 1, "v");
-        yCol[side] = y - 10;
-      });
+    /* THE KEEP-OUT CIRCLE (founder, 2026-12-17): the Orb and its whole ring of focused Mirrors, open or closed, plus a clear
+       margin — no chip ever stands on an orb or its name */
+    const probe = root?.querySelector(".mm-ring-probe")?.getBoundingClientRect() ?? null;
+    const ringR = probe && probe.width > 0 ? probe.width / 2 + Math.hypot(probe.left + probe.width / 2 - (or.left + or.width / 2), probe.top - (or.top + or.height / 2)) : 0;
+    /* wide screens keep the ring's room always (it opens beside the chips, never on them); tablets and phones have too little
+       room to keep it while it is closed — there the chips step out of its way when it opens */
+    const ringOpen = !!root?.querySelector(".mm-ring");
+    const keep = m === "side" || ringOpen ? Math.max(r, ringR) : r;
+    const rel = (b: DOMRect, pad: number) => ({ left: b.left - sr.left - pad, top: b.top - sr.top - pad, width: b.width + pad * 2, height: b.height + pad * 2 });
+    const obstacles = Array.from(root?.querySelectorAll<HTMLElement>(".mm-scope, .mm-rest, .mq-state") ?? [])
+      .map((el) => el.getBoundingClientRect())
+      .filter((b) => b.width > 0 && b.height > 0)
+      .map((b) => rel(b, 10));
+    const talk = m === "side" ? root?.querySelector(".mq-talk")?.getBoundingClientRect() ?? null : null;
+    const placed = layoutChips(
+      sized.map(({ c, el }) => ({ id: c.id, w: el.offsetWidth, h: el.offsetHeight })),
+      {
+        mode: m,
+        width: sr.width,
+        height: sr.height,
+        cx,
+        cy,
+        radius: keep,
+        gap: m === "side" ? 26 : 16,
+        top: m === "side" ? 84 : 92,
+        bottom: sr.height - (m === "side" ? 16 : 12),
+        chatLeft: talk ? talk.left - sr.left : undefined,
+        obstacles,
+        colW: want,
+        vGap: m === "side" ? 10 : 8,
+      }
+    );
+    for (const p of placed) {
+      next[p.id] = { left: p.left, top: p.top };
+      wire(p.id, p.ax, p.ay, p.bend);
     }
     setPos((p) => {
       const same = Object.keys(p).length === Object.keys(next).length && Object.entries(next).every(([k, v]) => p[k]?.left === v.left && p[k]?.top === v.top);
@@ -219,7 +197,12 @@ export function OrbCables({
     ro.observe(stage);
     if (sphereRef.current) ro.observe(sphereRef.current);
     const late = window.setTimeout(measure, 450);
+    /* the ring opening or closing re-lays the chips at once (phones and tablets) */
+    const stack = sphereRef.current?.closest(".mm-orb__stack");
+    const mo = stack && typeof MutationObserver !== "undefined" ? new MutationObserver(() => window.requestAnimationFrame(measure)) : null;
+    if (stack && mo) mo.observe(stack, { childList: true });
     return () => {
+      mo?.disconnect();
       ro.disconnect();
       window.clearTimeout(late);
     };
