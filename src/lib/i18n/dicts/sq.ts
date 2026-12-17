@@ -8284,6 +8284,7 @@ export const sq: TranslationDict = {
   "journey": "udhëtim",
   "Credits are taken only when a creation is made, at the price listed here.": "Kreditet merren vetëm kur krijohet diçka, me çmimin e shënuar këtu.",
   "If a creation fails, its credits come back automatically.": "Nëse një krijim dështon, kreditet e tij kthehen automatikisht.",
+  "Book pages are charged as they are written, a few pages at a time, rounded up to whole credits.": "Faqet e librit tarifohen ndërsa shkruhen, disa faqe njëherësh, të rrumbullakosura lart në kredite të plota.",
   "Gift credits are used before purchased credits.": "Kreditet dhuratë përdoren para krediteve të blera.",
   "Conversation": "Bisedë",
   "Book pages": "Faqe libri",

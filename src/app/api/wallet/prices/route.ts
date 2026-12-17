@@ -37,6 +37,7 @@ export async function GET() {
         "Credits are taken only when a creation is made, at the price listed here.",
         "If a creation fails, its credits come back automatically.",
         "Gift credits are used before purchased credits.",
+        "Book pages are charged as they are written, a few pages at a time, rounded up to whole credits.",
       ],
     },
     { headers: { "cache-control": "public, max-age=60" } }
