@@ -3728,4 +3728,7 @@ export const nl: TranslationDict = {
   "The code could not be checked. Try again.": "De code kon niet worden gecontroleerd. Probeer het opnieuw.",
   "Enter the six-digit code from the email.": "Vul de zescijferige code uit de e-mail in.",
   "Too many tries. Wait a few minutes, then ask for a fresh code.": "Te veel pogingen. Wacht een paar minuten en vraag dan een nieuwe code aan.",
+  /* payments trust & spending (Claude, 2026-12-17) */
+  "Your spending": "Je uitgaven",
+  "Prices": "Prijzen",
 };

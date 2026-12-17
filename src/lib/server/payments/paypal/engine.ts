@@ -30,6 +30,9 @@ export interface PaypalStore {
   updateSubscription(providerSubId: string, patch: { status?: string; cancelAtPeriodEnd?: boolean; currentPeriodEnd?: Date | null }): Promise<void>;
   grantPeriod(subId: string, providerTxnId: string, credits: number): Promise<"granted" | "duplicate">;
   paidBalance(userId: string): Promise<number>;
+  /** confirm a one-time order from a verified event: capture=true captures an approved order; false only reads a completed one.
+      The provider is asked again and the amount verified — the event body is never trusted for money. */
+  confirmOrder?(orderId: string, capture: boolean): Promise<string>;
 }
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -60,9 +63,23 @@ export async function handleEvent(store: PaypalStore, ev: PaypalEventIn): Promis
 
 async function apply(store: PaypalStore, type: string, r: Record<string, unknown>): Promise<{ status: "processed" | "ignored"; note?: string }> {
   switch (type) {
-    case "PAYMENT.CAPTURE.COMPLETED":
-      /* credits come only from the server's own verified capture; the event is kept for reconciliation */
-      return { status: "processed", note: "capture completed; credited by the verified capture path" };
+    case "CHECKOUT.ORDER.APPROVED": {
+      /* the buyer approved on PayPal but may never come back to the site (closed tab, lost connection): capture here,
+         so an approved payment is never left hanging. A capture that already happened is simply read back. */
+      if (!store.confirmOrder) return { status: "ignored", note: "no order confirmation in this store" };
+      const state = await store.confirmOrder(str(r.id), true);
+      if (state === "error") throw new Error("order confirmation failed; PayPal will retry");
+      return { status: "processed", note: `order ${state}` };
+    }
+    case "PAYMENT.CAPTURE.COMPLETED": {
+      /* the money landed (also after a PENDING review cleared): credit it if no other door did yet — once */
+      if (!store.confirmOrder) return { status: "processed", note: "capture completed; credited by the verified capture path" };
+      const orderId = str(nested(r, "supplementary_data", "related_ids", "order_id"));
+      if (!orderId) return { status: "ignored", note: "capture without an order id" };
+      const state = await store.confirmOrder(orderId, false);
+      if (state === "error") throw new Error("capture confirmation failed; PayPal will retry");
+      return { status: "processed", note: `capture ${state}` };
+    }
     case "PAYMENT.CAPTURE.PENDING":
       return { status: "processed", note: "pending; nothing credited" };
     case "PAYMENT.CAPTURE.DENIED": {

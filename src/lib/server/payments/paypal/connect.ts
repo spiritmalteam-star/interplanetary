@@ -35,6 +35,7 @@ export async function paypalConfigLive(fresh = false): Promise<PaypalConfig> {
 
 /** the events the house listens to: one-time captures (top-ups), memberships and their charges, refunds and reversals */
 const EVENTS = [
+  "CHECKOUT.ORDER.APPROVED",
   "PAYMENT.CAPTURE.COMPLETED",
   "PAYMENT.CAPTURE.DENIED",
   "PAYMENT.CAPTURE.PENDING",
@@ -75,6 +76,13 @@ export async function connectPaypal(origin: string, actor: string): Promise<Conn
   if (list.status === 401 || list.status === 403) return { ok: false, mode, error: "PayPal refused the credentials." };
   let webhookId = list.data.webhooks?.find((w) => w.url === url)?.id;
   let webhookCreated = false;
+  if (webhookId) {
+    /* an older webhook keeps its old event list: bring it up to the events the house listens to now */
+    const patched = await client.call("PATCH", `/v1/notifications/webhooks/${encodeURIComponent(webhookId)}`, [
+      { op: "replace", path: "/event_types", value: EVENTS.map((name) => ({ name })) },
+    ]);
+    if (patched.status >= 300) console.error(`[paypal/connect] webhook events not updated (${patched.status})`);
+  }
   if (!webhookId) {
     const made = await client.call<{ id?: string; message?: string }>("POST", "/v1/notifications/webhooks", {
       url,

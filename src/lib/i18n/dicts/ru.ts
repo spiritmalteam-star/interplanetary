@@ -4079,4 +4079,7 @@ export const ru: TranslationDict = {
   "The code could not be checked. Try again.": "Не удалось проверить код. Попробуйте ещё раз.",
   "Enter the six-digit code from the email.": "Введите шестизначный код из письма.",
   "Too many tries. Wait a few minutes, then ask for a fresh code.": "Слишком много попыток. Подождите несколько минут и запросите новый код.",
+  /* payments trust & spending (Claude, 2026-12-17) */
+  "Your spending": "Ваши расходы",
+  "Prices": "Цены",
 };

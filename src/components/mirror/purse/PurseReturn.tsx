@@ -31,7 +31,8 @@ export function PurseReturn() {
     const params = new URLSearchParams(window.location.search);
     const purse = params.get("purse");
     const membership = params.get("membership");
-    if (!purse && !membership) return;
+    const profile = params.get("profile");
+    if (!purse && !membership && profile !== "credits") return;
     done.current = true;
 
     const clean = () => {
@@ -42,6 +43,7 @@ export function PurseReturn() {
       url.searchParams.delete("membership");
       url.searchParams.delete("subscription_id");
       url.searchParams.delete("ba_token");
+      url.searchParams.delete("profile");
       window.history.replaceState(null, "", url.pathname + (url.search ? url.search : ""));
     };
     const openCredits = () => {
@@ -49,6 +51,12 @@ export function PurseReturn() {
       useMirror.getState().openProfilePage();
     };
 
+    if (!purse && !membership) {
+      /* a receipt's link: straight to Credits */
+      clean();
+      openCredits();
+      return;
+    }
     if (purse === "cancelled" || membership === "cancelled") {
       toast.message(t("Payment cancelled — nothing was charged."));
       clean();
@@ -74,7 +82,7 @@ export function PurseReturn() {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ ref: token, provider: "paypal" }),
         });
-        const d = (await r.json().catch(() => null)) as { ok?: boolean; already?: boolean; coinsCredited?: number; error?: string } | null;
+        const d = (await r.json().catch(() => null)) as { ok?: boolean; already?: boolean; coinsCredited?: number; error?: string; reason?: string } | null;
         if (d?.ok) {
           try {
             sessionStorage.removeItem(PENDING_KEY);
@@ -88,6 +96,9 @@ export function PurseReturn() {
             { id }
           );
           await useMirror.getState().refreshWallet();
+        } else if (d?.reason === "pending_review" || d?.reason === "pending" || d?.reason === "closed") {
+          /* nothing to retry by hand: PayPal's review finishes by itself, and an unpaid or closed order has nothing to add */
+          toast.message(d.error ? t(d.error) : t("The payment could not be confirmed yet."), { id });
         } else {
           keepPending(token);
           toast.error(d?.error ?? t("The payment could not be confirmed yet. Nothing is lost — open your Credits to try again."), { id });

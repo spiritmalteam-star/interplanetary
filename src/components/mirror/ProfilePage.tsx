@@ -53,6 +53,7 @@ import { PaypalAccountPanel } from "./PaypalAccountPanel";
 import { PurseShop } from "./purse/PurseShop";
 import { useProfileNav } from "@/lib/mirror/profile-nav";
 import { TransactionsPanel } from "./wallet/TransactionsPanel";
+import { PriceList, SpendingPanel } from "./wallet/SpendingPanel";
 import { AdminConsole } from "./AdminConsole";
 import { FuelEnginePanel } from "./FuelEnginePanel";
 import { FounderOverview } from "./admin/FounderOverview";
@@ -380,8 +381,14 @@ function Credits({ membership, balance }: { membership: string | null; balance: 
         <span className="ph-balance__num">{fmt(balance)}</span>
         <span className="ph-balance__sub">{membership ? t("{plan} membership", { plan: t(membership) }) : t("Free")}</span>
       </div>
+      <Card title={t("Your spending")} testId="profile-spending">
+        <SpendingPanel />
+      </Card>
       <Card title={t("Memberships")} icon={Sparkles}>
         <PurseShop />
+      </Card>
+      <Card title={t("Prices")} testId="profile-prices">
+        <PriceList />
       </Card>
       <Card title={t("Purchases and refunds")} testId="profile-purse-account">
         <PaypalAccountPanel />

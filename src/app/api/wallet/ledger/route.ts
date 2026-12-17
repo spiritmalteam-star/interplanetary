@@ -12,14 +12,20 @@ import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
 /*  receives an empty book — nothing pretended.                        */
 /*                                                                     */
 /*  Shape: { ledger: [{ id, actionType, creditsDeducted,               */
-/*                     rawCostUsd, metadata, createdAt }] }            */
+/*                     description, returned, createdAt }] }           */
 /*  - newest first, limit 50, optional ?offset for older pages.        */
 /*  - creditsDeducted is signed: negative spent, positive granted      */
-/*    or refunded. rawCostUsd stays the row's own bookkeeping — it     */
-/*    is never joined with anyone else's rows.                         */
+/*    or refunded. Internal bookkeeping (costs, providers) never       */
+/*    leaves the server.                                               */
 /* ------------------------------------------------------------------ */
 
 const LEDGER_PAGE = 50;
+
+const describe = (m: unknown): string | null => {
+  const d = m && typeof m === "object" ? (m as { description?: unknown }).description : null;
+  return typeof d === "string" && d.trim() ? d.slice(0, 160) : null;
+};
+const isReturnRow = (m: unknown) => !!m && typeof m === "object" && typeof (m as { refundOf?: unknown }).refundOf === "string";
 const MAX_OFFSET = 10000;
 
 export async function GET(req: NextRequest) {
@@ -43,7 +49,6 @@ export async function GET(req: NextRequest) {
         id: true,
         actionType: true,
         creditsDeducted: true,
-        rawCostUsd: true,
         metadata: true,
         createdAt: true,
       },
@@ -55,8 +60,9 @@ export async function GET(req: NextRequest) {
           id: row.id,
           actionType: row.actionType,
           creditsDeducted: row.creditsDeducted,
-          rawCostUsd: row.rawCostUsd,
-          metadata: row.metadata ?? null,
+          /* only what the person needs to read their own row — never internal bookkeeping (costs, providers, splits) */
+          description: describe(row.metadata),
+          returned: isReturnRow(row.metadata),
           createdAt: row.createdAt.toISOString(),
         })),
       }),

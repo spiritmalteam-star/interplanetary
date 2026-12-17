@@ -37,6 +37,10 @@ export function prismaPaypalStore(): PaypalStore {
     async finishEvent(eventId, status, note) {
       await D.paypalEvent.update({ where: { eventId }, data: { status, note: note ?? null } });
     },
+    async confirmOrder(orderId, capture) {
+      const { confirmPaypalOrder } = await import("../confirm");
+      return confirmPaypalOrder(orderId, capture);
+    },
     async ledgerByCapture(captureId) {
       const c = await D.paypalCapture.findUnique({ where: { captureId } });
       const row = c ? await D.paymentLedger.findUnique({ where: { id: c.ledgerId } }) : await D.paymentLedger.findUnique({ where: { providerRef: captureId } });

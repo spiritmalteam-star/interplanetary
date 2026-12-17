@@ -1,22 +1,13 @@
 import { db } from "@/lib/db";
-import {
-  ensureWallet,
-  grantWalletCredits,
-} from "@/lib/server/wallet";
-import {
-  createPaypalOrder,
-  capturePaypalOrder,
-} from "@/lib/server/payments/providers/paypal";
-import {
-  createCardCheckout,
-  verifyCardSession,
-} from "@/lib/server/payments/providers/card";
+import { createPaypalOrder } from "@/lib/server/payments/providers/paypal";
+import { createCardCheckout } from "@/lib/server/payments/providers/card";
+import { confirmPurchase } from "@/lib/server/payments/confirm";
 
 /* ------------------------------------------------------------------ */
 /*  THE ONE LEDGER — every purchase (membership or coins) is one row   */
-/*  in PaymentLedger, whichever provider carried it. The capture is    */
-/*  idempotent: a double capture never double-credits — the row's own  */
-/*  status is the lock, and the wallet grant carries a replay guard.   */
+/*  in PaymentLedger, whichever provider carried it. Confirmation and  */
+/*  crediting live in payments/confirm.ts: the row is claimed in the   */
+/*  same transaction as the credit, so nothing is ever credited twice. */
 /* ------------------------------------------------------------------ */
 
 function localRef(): string {
@@ -141,7 +132,10 @@ export type CaptureReason =
   | "unknown"
   | "forbidden"
   | "provider_error"
-  | "pending";
+  | "pending" // not paid (yet): not approved, declined or abandoned — nothing was taken
+  | "pending_review" // PayPal took the payment and holds it for review: credits arrive by themselves when it clears
+  | "mismatch" // the amount that landed differs from the price: held for the founder, never credited blindly
+  | "closed"; // refunded, reversed or failed earlier
 
 export interface CaptureOutcome {
   ok: boolean;
@@ -153,110 +147,36 @@ export interface CaptureOutcome {
   reason?: CaptureReason;
 }
 
-/** The truth of one payment: ask the provider, credit ONCE, mark the
-    ledger captured. A second capture answers already:true and touches
-    nothing. */
-export async function captureEntry(
-  ref: string,
-  userId: string
-): Promise<CaptureOutcome> {
+/** The buyer's return: the owner is checked here, then the one confirmation path (payments/confirm.ts) asks the provider,
+    verifies the money and credits exactly once. A repeat answers already:true and touches nothing. */
+export async function captureEntry(ref: string, userId: string): Promise<CaptureOutcome> {
   const row = await db.paymentLedger.findFirst({
     where: { OR: [{ providerRef: ref }, { id: ref }] },
+    select: { id: true, userId: true },
   });
   if (!row) return { ok: false, reason: "unknown" };
-  if (row.userId && row.userId !== userId) {
-    return { ok: false, reason: "forbidden" };
-  }
-
-  /* the once law — the row itself is the lock */
-  if (row.status === "captured") {
-    const wallet = await ensureWallet(userId);
-    return {
-      ok: true,
-      already: true,
-      coinsCredited: row.coinsCredited,
-      planId: row.planId,
-      walletTotal: wallet.total,
-      row: { id: row.id, status: row.status },
-    };
-  }
-
-  let paid = false;
-  if (row.provider === "paypal") {
-    const capture = await capturePaypalOrder(row.providerRef);
-    if (!capture.ok) {
-      const declined = /not landed|INSTRUMENT_DECLINED/i.test(capture.error ?? "");
+  if (row.userId && row.userId !== userId) return { ok: false, reason: "forbidden" };
+  const out = await confirmPurchase(row.id, "return", true);
+  switch (out.state) {
+    case "credited":
+    case "already":
       return {
-        ok: false,
-        reason: declined ? "pending" : "provider_error",
+        ok: true,
+        already: out.state === "already",
+        coinsCredited: out.coins,
+        planId: out.planId,
+        walletTotal: out.walletTotal,
+        row: { id: out.ledgerId, status: "captured" },
       };
-    }
-    paid = capture.completed === true;
-    /* the money that landed must be the money that was asked for: a capture
-       of any other amount never credits (the owner is already bound by the
-       ledger row that this order id belongs to) */
-    if (paid && typeof capture.amountCents === "number" && capture.amountCents !== row.amountCents) {
+    case "pending":
+      return { ok: false, reason: "pending_review" };
+    case "not_paid":
+      return { ok: false, reason: "pending" };
+    case "mismatch":
+      return { ok: false, reason: "mismatch" };
+    case "closed":
+      return { ok: false, reason: "closed" };
+    default:
       return { ok: false, reason: "provider_error" };
-    }
-    /* remember the capture id so a later refund/reversal event finds this row;
-       best effort — the table may not exist until the founder activates PayPal */
-    if (paid && capture.captureId && capture.captureId !== row.providerRef) {
-      try {
-        await (db as unknown as { paypalCapture: { upsert(a: unknown): Promise<unknown> } }).paypalCapture.upsert({ where: { captureId: capture.captureId }, create: { captureId: capture.captureId, ledgerId: row.id }, update: {} });
-      } catch { /* never blocks a verified payment */ }
-    }
-  } else {
-    const verify = await verifyCardSession(row.providerRef);
-    if (!verify.ok) return { ok: false, reason: "provider_error" };
-    paid = verify.paid === true;
   }
-
-  if (!paid) return { ok: false, reason: "pending" };
-
-  /* the purse is credited once — the wallet grant's replay guard is
-     the second lock (a racing capture can never mint twice) */
-  if (row.kind === "coins") {
-    await grantWalletCredits(userId, {
-      credits: row.coinsCredited,
-      actionType: "TOPUP_PURCHASE",
-      referenceId: `ledger:${row.id}`,
-      description: "Coins purchased through the purse",
-    });
-  } else {
-    await grantWalletCredits(userId, {
-      credits: row.coinsCredited || 0,
-      actionType: "SUBSCRIPTION_GRANT",
-      referenceId: `ledger:${row.id}`,
-      description: "Membership allowance — the passage's own light",
-      planTier: (row.planId as "SEEKER" | "OBSERVATORY_PRO" | null) ?? null,
-      extraMetadata: { ledgerId: row.id, sku: row.sku },
-    });
-    await db.userWallet.updateMany({
-      where: { userId },
-      data: {
-        planTier: (row.planId as "SEEKER" | "OBSERVATORY_PRO" | null) ?? "SEEKER",
-      },
-    });
-  }
-
-  const wallet = await ensureWallet(userId);
-  const updated = await db.paymentLedger.update({
-    where: { id: row.id },
-    data: {
-      status: "captured",
-      metadata: {
-        ...(row.metadata as Record<string, unknown> | null) ?? {},
-        capturedAt: new Date().toISOString(),
-      },
-    },
-  });
-
-  return {
-    ok: true,
-    already: false,
-    coinsCredited: row.coinsCredited,
-    planId: row.planId,
-    walletTotal: wallet.total,
-    row: { id: updated.id, status: updated.status },
-  };
 }

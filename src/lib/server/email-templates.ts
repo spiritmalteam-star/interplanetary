@@ -67,7 +67,7 @@ function layout(lang: MailLang, origin: string, title: string, preheader: string
   const logo = `${origin}/brand/icon-192.png`;
   const rows = blocks
     .map((b) => {
-      if ("p" in b) return `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#3b3552;">${esc(b.p)}</p>`;
+      if ("p" in b) return `<p style="margin:0 0 16px;font-size:15px;line-height:1.65;color:#3b3552;">${esc(b.p).replace(/\n/g, "<br>")}</p>`;
       if ("code" in b)
         return `<div style="margin:8px 0 22px;text-align:center;"><span style="display:inline-block;padding:14px 22px;border-radius:12px;background:#f4f1fb;border:1px solid #e2dcf3;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:30px;font-weight:700;letter-spacing:10px;color:#2a2147;">${esc(b.code)}</span></div>`;
       if ("button" in b)
@@ -188,4 +188,18 @@ export function plainLetter(o: { lang?: MailLang; origin: string; title: string;
   const blocks: Block[] = [{ p: o.body }, ...(o.button ? [{ button: o.button } as Block] : [])];
   blocks.push({ small: lang === "en" ? "If you didn't ask for this, you can ignore this email." : "Nëse nuk e ke kërkuar ti, mund ta injorosh këtë email." });
   return { subject: o.title, tag: o.tag ?? "account", ...layout(lang, o.origin, o.title, o.title, blocks) };
+}
+
+/** the receipt after a purchase: what was bought, what was paid, the reference to quote for any question or refund */
+export function purchaseReceipt(o: { lang: MailLang; origin: string; item: string; amount: string; credits: number; balance: number | null; reference: string; at: Date }): Mail {
+  const en = o.lang === "en";
+  const n = (x: number) => x.toLocaleString(en ? "en-US" : "sq-AL");
+  const title = en ? "Your receipt" : "Fatura jote";
+  const blocks: Block[] = [
+    { p: en ? `Thank you. Your payment of ${o.amount} went through, and ${n(o.credits)} credits are now in your account.` : `Faleminderit. Pagesa prej ${o.amount} u krye dhe ${n(o.credits)} kredite janë tani në llogarinë tënde.` },
+    { p: `${en ? "Item" : "Artikulli"}: ${o.item}\n${en ? "Paid" : "Paguar"}: ${o.amount} (PayPal)\n${en ? "Credits added" : "Kredite të shtuara"}: ${n(o.credits)}${o.balance !== null ? `\n${en ? "Balance now" : "Bilanci tani"}: ${n(o.balance)}` : ""}\n${en ? "Date" : "Data"}: ${when(o.lang, o.at)}\n${en ? "Reference" : "Referenca"}: ${o.reference}` },
+    { button: { href: `${o.origin}/?profile=credits`, label: en ? "See your credits and spending" : "Shiko kreditet dhe shpenzimet" } },
+    { small: en ? "Credits are spent only when a creation is made, at the price shown in your profile. If a creation fails, its credits come back automatically. To ask for a refund, open Purchases in your profile and quote the reference above." : "Kreditet shpenzohen vetëm kur krijohet diçka, me çmimin që shfaqet në profilin tënd. Nëse një krijim dështon, kreditet kthehen automatikisht. Për rimbursim, hap Blerjet në profil dhe përmend referencën më sipër." },
+  ];
+  return { subject: en ? `Receipt — ${o.item}` : `Fatura — ${o.item}`, tag: "receipt", ...layout(o.lang, o.origin, title, title, blocks) };
 }

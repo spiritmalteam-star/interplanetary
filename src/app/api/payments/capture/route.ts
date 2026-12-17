@@ -56,15 +56,15 @@ export async function POST(req: NextRequest) {
       if (outcome.reason === "unknown" || outcome.reason === "forbidden") {
         return NextResponse.json({ error: "That payment is not in the ledger." }, { status: 404 });
       }
+      const words: Record<string, string> = {
+        provider_error: "PayPal did not answer just now. Nothing was lost — try again in a moment.",
+        pending: "This payment was not completed on PayPal, so nothing was charged.",
+        pending_review: "PayPal is reviewing this payment. Your credits are added automatically as soon as it clears — you don't need to do anything.",
+        mismatch: "This payment needs a quick check before credits are added. It is in your Purchases; we'll sort it out, and nothing is lost.",
+        closed: "This payment was refunded or cancelled earlier, so no credits are added.",
+      };
       return NextResponse.json(
-        {
-          ok: false,
-          error:
-            outcome.reason === "provider_error"
-              ? "The provider's door did not answer. Rest, then try again — nothing was lost."
-              : "The payment has not landed yet — nothing was charged.",
-          reason: outcome.reason,
-        },
+        { ok: false, error: words[outcome.reason ?? "provider_error"] ?? words.provider_error, reason: outcome.reason },
         { status: 200 }
       );
     }

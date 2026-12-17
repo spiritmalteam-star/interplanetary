@@ -7,6 +7,18 @@ import { useT } from "@/lib/i18n";
    Nothing is invented: if there is nothing, nothing is shown. A refund is a REQUEST (the founder decides); a cancellation asks PayPal and
    only reports success when PayPal confirms. */
 
+/* what a purchase's state means, in the buyer's words */
+const STATUS: Record<string, string> = {
+  captured: "Paid · credits added",
+  approved: "Being confirmed",
+  pending: "PayPal is reviewing · credits follow automatically",
+  review: "Being checked · nothing is lost",
+  failed: "Not completed · nothing charged",
+  refunded: "Refunded",
+  partially_refunded: "Partly refunded",
+  reversed: "Reversed by PayPal",
+};
+
 interface Purchase { id: string; kind: string; sku: string; amountCents: number; currency: string; coinsCredited: number; status: string; createdAt: string }
 interface Refund { id: string; ledgerId: string; amountMinor: number; currency: string; status: string; createdAt: string }
 interface Sub { id: string; planKey: string; priceMinor: number; currency: string; status: string; cancelAtPeriodEnd: boolean; currentPeriodEnd: string | null }
@@ -98,9 +110,9 @@ export function PaypalAccountPanel() {
               <li key={p.id} className="rounded-2xl border hairline bg-[var(--glass-bg-soft)] p-3.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <p className="text-[15px] font-medium text-[var(--mg-ink)]">{p.kind === "membership" ? t("Membership") : t("Credits")} · {money(p.amountCents, p.currency)}</p>
-                  <p className="text-[13px] text-[var(--mg-ink-faint)]">{when(p.createdAt)} · {p.status.replace(/_/g, " ")}</p>
+                  <p className="text-[13px] text-[var(--mg-ink-faint)]">{when(p.createdAt)} · {t(STATUS[p.status] ?? p.status.replace(/_/g, " "))}</p>
                 </div>
-                <p className="text-[13.5px] text-[var(--mg-ink-faint)]">{t("{n} credits", { n: p.coinsCredited.toLocaleString("en-US") })} · {t("Receipt")} {p.id.slice(-8)}</p>
+                <p className="text-[13.5px] text-[var(--mg-ink-faint)]">{t("{n} credits", { n: p.coinsCredited.toLocaleString("en-US") })} · <span title={t("Quote this reference for any question about this payment")}>{t("Reference")} {p.id}</span></p>
                 {rf.map((r) => (
                   <p key={r.id} className="mt-1 text-[13.5px] text-[var(--mg-ink-soft)]">{t("Refund")} {money(r.amountMinor, r.currency)} — {r.status.replace(/_/g, " ")}</p>
                 ))}

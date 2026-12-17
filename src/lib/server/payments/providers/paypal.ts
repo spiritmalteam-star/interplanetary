@@ -1,4 +1,5 @@
 import { paypalAllowance } from "@/lib/server/payments/mode";
+import { parseMinor } from "@/lib/server/payments/paypal/money";
 /* ------------------------------------------------------------------ */
 /*  THE PAYPAL PROVIDER — the vault's PayPal door, wrapped honestly.   */
 /*  The keys live only in the env vault; the browser never sees one.   */
@@ -88,6 +89,7 @@ export async function createPaypalOrder(
       headers: {
         Authorization: `Bearer ${auth.token}`,
         "Content-Type": "application/json",
+        "PayPal-Request-Id": `ord-${input.localRef}`,
       },
       body: JSON.stringify({
         intent: "CAPTURE",
@@ -130,88 +132,88 @@ export async function createPaypalOrder(
   }
 }
 
+export type CaptureState = "completed" | "pending" | "declined" | "not_approved" | "error";
+
 export interface PaypalCapture {
   ok: boolean;
+  /** completed = the money landed; pending = PayPal holds it for review (credited when it clears) */
+  state: CaptureState;
   completed?: boolean;
   captureId?: string;
-  amountCents?: number;
+  amountMinor?: number;
+  currency?: string;
   error?: string;
 }
 
-export async function capturePaypalOrder(
-  orderId: string
-): Promise<PaypalCapture> {
-  const auth = await accessToken();
-  if (!auth.ok || !auth.token) {
-    return { ok: false, error: auth.error ?? "paypal auth failed" };
-  }
-  try {
-    const res = await fetch(
-      `${apiBase()}/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${auth.token}`,
-          "Content-Type": "application/json",
-        },
-      }
-    );
-    const raw = await res.text();
-    let body: {
-      status?: string;
-      purchase_units?: {
-        payments?: {
-          captures?: { id?: string; status?: string; amount?: { value?: string; currency_code?: string } }[];
-        };
-      }[];
-    } = {};
-    try {
-      body = JSON.parse(raw);
-    } catch {
-      /* the raw words stand */
-    }
-    if (!res.ok) {
-      /* an order already captured answers ORDER_ALREADY_CAPTURED —
-         that is not a failure, it is the truth arriving twice */
-      if (/ALREADY_CAPTURED/i.test(raw)) {
-        return { ok: true, completed: true, captureId: orderId };
-      }
-      if (/INSTRUMENT_DECLINED|PAYER_ACTION_REQUIRED/i.test(raw)) {
-        return { ok: false, error: "the payment has not landed yet" };
-      }
-      return { ok: false, error: `paypal capture rested (${res.status}): ${raw.slice(0, 200)}` };
-    }
-    const capture = body.purchase_units?.[0]?.payments?.captures?.[0];
-    const amountValue = capture?.amount?.value
-      ? Math.round(parseFloat(capture.amount.value) * 100)
-      : undefined;
-    return {
-      ok: true,
-      completed: body.status === "COMPLETED",
-      captureId: capture?.id,
-      amountCents: amountValue,
+type CaptureJson = {
+  status?: string;
+  purchase_units?: {
+    payments?: {
+      captures?: { id?: string; status?: string; amount?: { value?: string; currency_code?: string } }[];
     };
+  }[];
+};
+
+/** read PayPal's own capture record from an order body (never from the browser, never from the event) */
+function readCapture(body: CaptureJson): PaypalCapture {
+  const caps = body.purchase_units?.flatMap((u) => u.payments?.captures ?? []) ?? [];
+  const cap = caps.find((c) => c.status === "COMPLETED") ?? caps.find((c) => c.status === "PENDING") ?? caps[0];
+  if (!cap) {
+    if (body.status === "APPROVED" || body.status === "CREATED" || body.status === "PAYER_ACTION_REQUIRED") return { ok: false, state: "not_approved" };
+    return { ok: false, state: "error", error: `paypal order ${body.status ?? "unknown"} without a capture` };
+  }
+  const currency = (cap.amount?.currency_code ?? "").toUpperCase();
+  const amountMinor = cap.amount?.value && currency ? parseMinor(cap.amount.value, currency) ?? undefined : undefined;
+  const state: CaptureState = cap.status === "COMPLETED" ? "completed" : cap.status === "PENDING" ? "pending" : "declined";
+  return { ok: state === "completed" || state === "pending", state, completed: state === "completed", captureId: cap.id, amountMinor, currency };
+}
+
+/** the order as PayPal holds it now: its capture state, amount and currency */
+export async function readPaypalOrder(orderId: string): Promise<PaypalCapture> {
+  const auth = await accessToken();
+  if (!auth.ok || !auth.token) return { ok: false, state: "error", error: auth.error ?? "paypal auth failed" };
+  try {
+    const res = await fetch(`${apiBase()}/v2/checkout/orders/${encodeURIComponent(orderId)}`, { headers: { Authorization: `Bearer ${auth.token}` } });
+    if (!res.ok) return { ok: false, state: "error", error: `paypal read rested (${res.status})` };
+    return readCapture((await res.json()) as CaptureJson);
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "paypal capture failed" };
+    return { ok: false, state: "error", error: err instanceof Error ? err.message : "paypal read failed" };
+  }
+}
+
+/** capture an approved order. The PayPal-Request-Id makes a repeated capture return the first answer instead of charging twice;
+    an order captured before (ALREADY_CAPTURED) is read back so its real amount is still verified. */
+export async function capturePaypalOrder(orderId: string): Promise<PaypalCapture> {
+  const auth = await accessToken();
+  if (!auth.ok || !auth.token) return { ok: false, state: "error", error: auth.error ?? "paypal auth failed" };
+  try {
+    const res = await fetch(`${apiBase()}/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${auth.token}`,
+        "Content-Type": "application/json",
+        "PayPal-Request-Id": `cap-${orderId}`.slice(0, 108),
+        Prefer: "return=representation",
+      },
+    });
+    const raw = await res.text();
+    let body: CaptureJson = {};
+    try { body = JSON.parse(raw); } catch { /* the raw words stand */ }
+    if (!res.ok) {
+      if (/ORDER_ALREADY_CAPTURED/i.test(raw)) return readPaypalOrder(orderId);
+      if (/INSTRUMENT_DECLINED/i.test(raw)) return { ok: false, state: "declined", error: "the payment method was declined" };
+      if (/ORDER_NOT_APPROVED|PAYER_ACTION_REQUIRED/i.test(raw)) return { ok: false, state: "not_approved" };
+      return { ok: false, state: "error", error: `paypal capture rested (${res.status}): ${raw.slice(0, 200)}` };
+    }
+    return readCapture(body);
+  } catch (err) {
+    return { ok: false, state: "error", error: err instanceof Error ? err.message : "paypal capture failed" };
   }
 }
 
 export async function paypalOrderStatus(
   orderId: string
 ): Promise<{ ok: boolean; completed?: boolean; error?: string }> {
-  const auth = await accessToken();
-  if (!auth.ok || !auth.token) {
-    return { ok: false, error: auth.error ?? "paypal auth failed" };
-  }
-  try {
-    const res = await fetch(
-      `${apiBase()}/v2/checkout/orders/${encodeURIComponent(orderId)}`,
-      { headers: { Authorization: `Bearer ${auth.token}` } }
-    );
-    if (!res.ok) return { ok: false, error: `paypal read rested (${res.status})` };
-    const order = (await res.json()) as { status?: string };
-    return { ok: true, completed: order.status === "COMPLETED" };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "paypal read failed" };
-  }
+  const r = await readPaypalOrder(orderId);
+  return r.state === "error" ? { ok: false, error: r.error } : { ok: true, completed: r.state === "completed" };
 }
