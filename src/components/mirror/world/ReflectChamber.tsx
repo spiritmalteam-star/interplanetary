@@ -520,9 +520,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const musical = scope === "aether";
   const hallPlayerOpen = useHallPlayer((s) => s.open);
   const [threadAway, setThreadAway] = useState(false);
-  /* THE CODEX IS THE INTERPLANETARY MIRROR'S OWN MECHANISM (founder, 2026-12-17): entering Interplanetary opens the Codex lens
-     by default; closing it returns to the Mirror's conversation, and the small "Codex" door at the top opens it again */
-  const [codexOpen, setCodexOpen] = useState(false);
+  /* THE CODEX IS THE INTERPLANETARY MIRROR (founder, 2026-12-17): there is no separate Interplanetary chat — entering
+     Interplanetary IS the Codex, and its only conversations are each civilisation's and entity's own bridge. Closing the Codex
+     returns to the central Mirror. */
   /* A NEW EXPERIENCE BEGINS IN SILENCE (founder, 2026-12-17): entering any Mirror (the Book, the Akashic, every scope) pauses
      whatever music was playing — it stays paused until the visitor presses play again (the mini player at the top keeps the
      song, so one touch brings it back). The Aether is music itself and keeps its own player. */
@@ -532,7 +532,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     scopeSeen.current = scope;
     if (scope && scope !== "aether") useMusicPlayer.getState().pause();
     setThreadAway(false);
-    setCodexOpen(scope === "interplanetary");
   }, [scope]);
   useEffect(() => {
     const from = useMusicPlayer.getState().current?.setId;
@@ -735,6 +734,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (!target) return false;
     /* a NEW book asked for inside the Book, after a book was already written there: the old one is kept, a fresh page begins */
     if (target === here && !(action.kind === "book" && useMiniMirrors.getState().threads.book?.some((x) => x.role === "mirror" && !x.pending))) return false;
+    /* Interplanetary has no chat of its own: an ask for it opens the Codex, where each civilisation answers on its own bridge */
+    if (target === "interplanetary") {
+      if (here !== "interplanetary") choose("interplanetary");
+      return true;
+    }
     if (useMiniMirrors.getState().busy[target]) return false;
     if (target === "book") keepAndClear("book");
     if (target !== here) choose(target);
@@ -1105,11 +1109,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 conversation — they fade away as soon as it is scrolled down, and return at the top */}
             <span className="mq-journey" data-away={threadAway || undefined}>
             {!musical && <MiniPlayer accent={mini?.accent ?? "#d9c6ff"} label={mini ? mini.name : "The Mirror"} />}
-            {scope === "interplanetary" && (
-              <button type="button" className="mq-codex" onClick={() => setCodexOpen(true)} aria-label={t("Open the Codex")} title={t("Open the Codex")} data-testid="open-codex">
-                {t("Codex")}
-              </button>
-            )}
             {(scope === "book" || scope === "akashic") && (
               <PenInk
                 accent={mini?.accent ?? "#e9c98f"}
@@ -1244,7 +1243,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           </form>
         </section>
       </main>
-      {codexOpen && scope === "interplanetary" && <CodexLens lang={lang} onClose={() => setCodexOpen(false)} />}
+      {scope === "interplanetary" && <CodexLens lang={lang} onClose={() => choose(null)} />}
       {/* THE HOUSE PLAYER floats over the hall — not in the chat (founder, 2026-12-13) */}
       {!musical && hallPlayerOpen && (
         <div className="hall-dock" data-testid="hall-dock">

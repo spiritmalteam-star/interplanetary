@@ -11205,16 +11205,16 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .ph-evo__bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ph-a, #9fe8ff), var(--ph-b, #d9c6ff)); }
 .ph-evo__meta { margin: 0; font-size: 12px; opacity: .78; }
 
-/* THE CODEX LENS (founder, 2026-12-17) — the Interplanetary Mirror's 3D slideshow of every civilisation and entity */
-.cx { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; color: #f4efff;
+/* THE CODEX LENS (founder, 2026-12-17; faster and larger the same evening) — the Interplanetary Mirror itself: a 3D slideshow
+   of every civilisation and entity. Light on the device: no blur filters, no brightness filters, no endless animations; the
+   cards move by transform and opacity only, and only five are on screen. */
+.cx { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; color: #f4efff;
   background: radial-gradient(120% 80% at 50% 30%, #241b5e 0%, #0f0a2c 55%, #07051a 100%); -webkit-overflow-scrolling: touch; }
-.cx-sky { position: fixed; inset: 0; pointer-events: none; opacity: .7;
+.cx-sky { position: fixed; inset: 0; pointer-events: none; opacity: .6;
   background-image: radial-gradient(1px 1px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 72% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 42% 64%, #e9dcff, transparent),
-    radial-gradient(1px 1px at 86% 48%, #fff, transparent), radial-gradient(1px 1px at 24% 82%, #cfe8ff, transparent), radial-gradient(1.5px 1.5px at 58% 36%, #fff, transparent), radial-gradient(1px 1px at 92% 86%, #fff, transparent);
-  animation: cxSky 60s linear infinite; }
-@keyframes cxSky { to { transform: translateY(-40px); } }
+    radial-gradient(1px 1px at 86% 48%, #fff, transparent), radial-gradient(1px 1px at 24% 82%, #cfe8ff, transparent), radial-gradient(1.5px 1.5px at 58% 36%, #fff, transparent), radial-gradient(1px 1px at 92% 86%, #fff, transparent); }
 .cx-head { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 14px 10px;
-  background: linear-gradient(rgb(10 7 32 / .92), rgb(10 7 32 / .6)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid rgb(255 255 255 / .08); }
+  background: rgb(10 7 32 / .94); border-bottom: 1px solid rgb(255 255 255 / .08); }
 .cx-title { font-family: var(--font-serif); font-size: 18px; letter-spacing: .08em; margin-right: 6px; }
 .cx-tabs { display: inline-flex; padding: 3px; border-radius: 999px; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .14); }
 .cx-tab { padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 13px; color: #e9e2ff; background: transparent; border: 0; cursor: pointer; }
@@ -11227,41 +11227,45 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .cx-icon svg { width: 16px; height: 16px; }
 .cx-head .cx-icon:last-child { margin-left: auto; }
 
-.cx-stage { --R: clamp(340px, 42vw, 620px); position: relative; flex: none; height: clamp(300px, 54vh, 620px); perspective: 1500px; perspective-origin: 50% 45%; touch-action: pan-y; user-select: none; -webkit-user-select: none; overflow: hidden; }
-.cx-ring { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(calc(var(--R) * -1)) rotateX(var(--cx-tx, 0deg)) rotateY(var(--cx-ty, 0deg)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
-.cx-card { --w: clamp(180px, 24vw, 330px); position: absolute; left: 50%; top: 50%; width: var(--w); aspect-ratio: 3 / 4; margin: calc(var(--w) * -2 / 3) 0 0 calc(var(--w) / -2); padding: 0; cursor: pointer;
-  border-radius: 18px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--acc) 55%, rgb(255 255 255 / .3));
-  background: radial-gradient(circle at 50% 35%, hsl(var(--h) 60% 40% / .55), hsl(var(--h) 50% 12%));
-  transform: rotateY(calc(var(--off) * 24deg)) translateZ(var(--R)) scale(calc(1 - var(--d) * .06));
-  opacity: calc(1 - var(--d) * .2); filter: brightness(calc(1 - var(--d) * .14));
-  box-shadow: 0 30px 60px -30px rgb(0 0 0 / .9), 0 0 40px -18px var(--acc);
-  transition: transform .7s cubic-bezier(.2,.8,.2,1), opacity .7s ease, filter .7s ease; backface-visibility: hidden; }
-.cx-card[data-front] { cursor: default; box-shadow: 0 40px 80px -30px rgb(0 0 0 / .95), 0 0 70px -10px var(--acc); border-color: color-mix(in srgb, var(--acc) 80%, #fff); }
+/* the ring: landscape cards the shape of the art (3:2), the front one large */
+.cx-stage { --w: clamp(300px, 58vw, 900px); position: relative; flex: none; height: calc(var(--w) * 2 / 3 + 56px); max-height: 72vh;
+  perspective: 2000px; touch-action: pan-y; user-select: none; -webkit-user-select: none; overflow: hidden; contain: layout paint; }
+/* a cover-flow: the one in front stands flat and whole, its neighbours turn away beside it and sit behind it (z-index keeps the
+   order exact — no card ever cuts into the front one) */
+.cx-ring { position: absolute; inset: 0; perspective: 1600px; transform: rotateX(var(--cx-tx, 0deg)) rotateY(var(--cx-ty, 0deg)); transition: transform .35s ease-out; will-change: transform; }
+.cx-card { position: absolute; left: 50%; top: 50%; z-index: var(--z); width: var(--w); aspect-ratio: 3 / 2; margin: calc(var(--w) / -3) 0 0 calc(var(--w) / -2); padding: 0; cursor: pointer;
+  border-radius: 18px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--acc) 55%, rgb(255 255 255 / .3)); background: hsl(var(--h) 45% 16%);
+  transform: translateX(calc(var(--x) * var(--w))) translateZ(calc(var(--d) * var(--w) * -.32)) rotateY(calc(var(--ry) * 1deg));
+  opacity: calc(1 - var(--d) * .3); transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .55s ease; backface-visibility: hidden; will-change: transform, opacity;
+  box-shadow: 0 24px 50px -28px rgb(0 0 0 / .9); }
+.cx-card[data-unseen] { opacity: 0; pointer-events: none; }
+.cx-card[data-front] { cursor: default; border-color: color-mix(in srgb, var(--acc) 80%, #fff); box-shadow: 0 34px 70px -30px rgb(0 0 0 / .95), 0 0 50px -16px var(--acc); }
 .cx-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.cx-card__name { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 10px; font-size: 13px; line-height: 1.25; text-align: left; color: #fff;
-  background: linear-gradient(transparent, rgb(6 4 20 / .88)); text-shadow: 0 1px 4px rgb(0 0 0 / .8); }
-.cx-card[data-front] .cx-card__name { font-size: 15px; font-weight: 600; }
+.cx-card__name { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 12px; font-size: 14px; line-height: 1.25; text-align: left; color: #fff;
+  background: linear-gradient(transparent, rgb(6 4 20 / .85)); }
+.cx-card[data-front] .cx-card__name { font-size: 17px; font-weight: 600; }
 .cx-sigil { position: absolute; inset: 0; display: grid; place-items: center; }
-.cx-sigil span { position: absolute; width: 58%; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid var(--acc); box-shadow: 0 0 30px -6px var(--acc), inset 0 0 30px -10px var(--acc); animation: cxSpin 14s linear infinite; }
-.cx-sigil span:nth-child(2) { width: 40%; border-radius: 30%; animation-duration: 9s; animation-direction: reverse; }
-.cx-sigil span:nth-child(3) { width: 16%; background: radial-gradient(circle, #fff, var(--acc)); border: 0; animation: cxPulse 3s ease-in-out infinite; }
+.cx-sigil span { position: absolute; height: 58%; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid var(--acc); box-shadow: 0 0 30px -6px var(--acc), inset 0 0 30px -10px var(--acc); }
+.cx-sigil span:nth-child(2) { height: 40%; border-radius: 30%; transform: rotate(45deg); }
+.cx-sigil span:nth-child(3) { height: 16%; background: radial-gradient(circle, #fff, var(--acc)); border: 0; }
+.cx-card[data-front] .cx-sigil span:nth-child(1) { animation: cxSpin 18s linear infinite; }
 @keyframes cxSpin { to { transform: rotate(360deg); } }
-@keyframes cxPulse { 50% { transform: scale(1.25); } }
-.cx-nav { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 42px; height: 42px; margin-top: -21px; border-radius: 50%; cursor: pointer; color: #fff;
-  background: rgb(20 14 52 / .7); border: 1px solid rgb(255 255 255 / .3); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.cx-nav svg { width: 20px; height: 20px; }
+@keyframes cxPulse { 50% { opacity: .5; } }
+.cx-nav { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 46px; height: 46px; margin-top: -23px; border-radius: 50%; cursor: pointer; color: #fff;
+  background: rgb(20 14 52 / .82); border: 1px solid rgb(255 255 255 / .3); }
+.cx-nav svg { width: 22px; height: 22px; }
 .cx-nav--prev { left: 12px; }
 .cx-nav--next { right: 12px; }
 .cx-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; opacity: .75; }
 
-.cx-profile { position: relative; z-index: 1; width: min(860px, 100% - 28px); margin: 4px auto 40px; padding: 16px 18px; border-radius: 18px;
-  background: rgb(18 12 46 / .72); border: 1px solid rgb(255 255 255 / .12); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.cx-profile { position: relative; z-index: 1; width: min(900px, 100% - 28px); margin: 8px auto 40px; padding: 16px 18px; border-radius: 18px;
+  background: rgb(18 12 46 / .9); border: 1px solid rgb(255 255 255 / .12); }
 .cx-profile__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .cx-name { margin: 0; font-family: var(--font-serif); font-size: clamp(19px, 2.4vw, 26px); line-height: 1.2; }
 .cx-epithet { margin: 4px 0 0; font-size: 14px; opacity: .85; }
 .cx-pos { margin: 4px 0 0; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; }
-.cx-speak { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; color: #160f2e;
-  background: radial-gradient(circle at 30% 25%, rgb(255 255 255 / .7), transparent 55%), #d9c6ff; border: 0; box-shadow: 0 8px 24px -10px #d9c6ff; }
+.cx-speak { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 18px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; color: #160f2e;
+  background: #d9c6ff; border: 0; box-shadow: 0 8px 24px -10px #d9c6ff; }
 .cx-speak svg { width: 16px; height: 16px; }
 .cx-views { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
 .cx-view { padding: 5px 12px; border-radius: 999px; font: inherit; font-size: 12.5px; color: #e9e2ff; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .18); cursor: pointer; }
@@ -11275,14 +11279,18 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .cx-text { margin: 10px 0 0; font-size: 14.5px; line-height: 1.65; }
 .cx-text--soft { opacity: .82; font-size: 13.5px; }
 
-.cx-bridge { --acc: #d9c6ff; position: fixed; z-index: 4; right: 0; top: 0; bottom: 0; width: min(420px, 100%); display: flex; flex-direction: column;
-  background: linear-gradient(170deg, color-mix(in srgb, var(--acc) 16%, #120c34), #0b0824); border-left: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
-  box-shadow: -30px 0 60px -30px rgb(0 0 0 / .9); animation: cxIn .3s ease both; }
-@keyframes cxIn { from { transform: translateX(30px); opacity: 0; } }
+/* THE BRIDGE — beside the lens on wide screens (the lens makes room, nothing overlaps), the whole screen on phones (the lens
+   underneath stops drawing while it is open) */
+.cx-bridge { --acc: #d9c6ff; position: fixed; z-index: 5; right: 0; top: 0; bottom: 0; width: 420px; display: flex; flex-direction: column;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--acc) 14%, #120c34), #0b0824); border-left: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
+  box-shadow: -24px 0 50px -30px rgb(0 0 0 / .9); }
+.cx[data-bridge] > .cx-head, .cx[data-bridge] > .cx-stage, .cx[data-bridge] > .cx-profile { margin-right: 420px; }
+.cx[data-bridge] > .cx-stage { --w: clamp(280px, calc((100vw - 420px) * .62), 760px); }
+.cx[data-bridge] > .cx-profile { width: auto; margin-left: 14px; }
 .cx-bridge__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: max(14px, env(safe-area-inset-top)) 14px 12px; border-bottom: 1px solid rgb(255 255 255 / .1); }
 .cx-bridge__head strong { display: block; font-family: var(--font-serif); font-size: 16px; }
 .cx-bridge__head span { display: block; font-size: 12px; opacity: .7; }
-.cx-bridge__log { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.cx-bridge__log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .cx-bridge__hint { margin: 0; font-size: 13.5px; opacity: .72; }
 .cx-line { margin: 0; max-width: 88%; padding: 9px 12px; border-radius: 14px; font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; }
 .cx-line[data-role="user"] { align-self: flex-end; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .18); }
@@ -11290,21 +11298,30 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .cx-line--wait { opacity: .7; animation: cxPulse 1.4s ease-in-out infinite; }
 .cx-err { margin: 0; font-size: 13px; color: #f2a1ad; }
 .cx-bridge__form { display: flex; gap: 6px; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid rgb(255 255 255 / .1); }
-.cx-bridge__form input { flex: 1; min-width: 0; height: 42px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 15px; color: #fff; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .2); outline: none; }
+.cx-bridge__form input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 16px; color: #fff; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .2); outline: none; }
 .cx-bridge__form input:focus { border-color: var(--acc); }
-.cx-bridge__form button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; color: #160f2e; background: var(--acc); border: 0; }
+.cx-bridge__form button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; cursor: pointer; color: #160f2e; background: var(--acc); border: 0; }
 .cx-bridge__form button:disabled { opacity: .4; cursor: default; }
 .cx-bridge__form svg { width: 16px; height: 16px; }
+@media (max-width: 900px) {
+  .cx-bridge { width: 100%; left: 0; height: 100dvh; bottom: auto; border-left: 0; }
+  .cx[data-bridge] { overflow: hidden; }
+  .cx[data-bridge] > .cx-head, .cx[data-bridge] > .cx-stage, .cx[data-bridge] > .cx-profile, .cx[data-bridge] > .cx-sky { display: none; }
+}
 @media (max-width: 640px) {
-  .cx-stage { --R: 300px; height: 46vh; }
-  .cx-card { --w: clamp(150px, 46vw, 220px); }
-  .cx-nav { width: 36px; height: 36px; margin-top: -18px; }
+  .cx-stage { --w: 88vw; max-height: none; }
+  .cx-nav { width: 38px; height: 38px; margin-top: -19px; }
   .cx-title { font-size: 16px; }
 }
-.cx[data-lite] .cx-sky, .cx[data-lite] .cx-sigil span { animation: none; }
-@media (prefers-reduced-motion: reduce) { .cx-sky, .cx-sigil span, .cx-bridge { animation: none; } .cx-card, .cx-ring { transition: none; } }
+.cx[data-lite] .cx-ring, .cx[data-lite] .cx-card { transition: none; }
+.cx[data-lite] .cx-sigil span { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .cx-sigil span, .cx-line--wait { animation: none !important; } .cx-card, .cx-ring { transition: none; } }
 
 /* the Codex door in the Interplanetary Mirror (reopens the lens) */
 .mq-codex { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
   color: #fff; background: rgb(143 182 255 / .22); border: 1px solid rgb(143 182 255 / .7); box-shadow: 0 0 12px -4px #8fb6ff; }
 .mq-codex:hover, .mq-codex:focus-visible { outline: none; background: rgb(143 182 255 / .36); }
+
+/* the suggestions step away while the ring of spheres is open (founder, 2026-12-17) */
+.oc { transition: opacity .25s ease; }
+.oc[data-away] { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s ease, visibility 0s linear .2s; }

@@ -618,3 +618,8 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
   - `focusId`/`focusKey` make the view glide to a card at a readable size; OrbBranches focuses a touched question's new card, and its answer when it arrives.
   - Tapping a card (with no drag) focuses it, and ‹ › step from card to card.
 - **PayPal env** (production, 2026-12-17 evening): the founder set `PAYPAL_LIVE_CLIENT_ID`, `PAYPAL_LIVE_CLIENT_SECRET` and `PAYMENTS_V2_MODE` (Sensitive) and removed the sandbox keys. Claude restored `PAYPAL_MODE=live`, `PAYPAL_PAYMENTS_ENABLED=true` and `PAYPAL_MEMBERSHIPS_ENABLED=true`, which had been removed. `PAYPAL_LIVE_APPROVED` is still for the founder to add.
+- **Same PR, later that evening (founder):**
+  - **Codex speed:** a cover-flow with 5 cards on screen plus 2 unseen that only preload. Tilt and drag write CSS variables once a frame instead of React state, with no deviceorientation, no backdrop or brightness filters, and no endless animations. The art is now landscape 3:2 and larger. The lens is portalled to `<body>` at z 200.
+  - **Bridge:** it sits beside the lens on wide screens (the lens makes room), and takes the full screen on phones and tablets under 900px (the lens stops drawing behind it). The log scrolls itself, never the lens.
+  - **Interplanetary IS the Codex:** no Interplanetary chat. Entering Interplanetary renders `CodexLens`, and closing it returns to the central Mirror. Router asks aimed at Interplanetary open the Codex.
+  - **Cables:** they hide (`.oc[data-away]`) while the ring of spheres is open.

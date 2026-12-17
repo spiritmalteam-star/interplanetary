@@ -9,12 +9,13 @@
    on this device, spoken through the Mirror from the record's own nature (/api/codex-chat). */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, MessageCircle, Pause, Play, Search, Send, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { usePerfMode } from "@/lib/perf-mode";
 import { ART_VIEWS, artUrl, loadCivilisations, loadDetail, loadEntities, type ArtView, type CodexCard, type CodexDetail, type CodexKind } from "@/lib/codex/codex-data";
 
-const NEAR = 4; // profiles drawn each side of the one in front
+const NEAR = 3; // profiles kept each side of the one in front (the outermost only preloads its picture, unseen)
 
 type Line = { role: "user" | "assistant"; text: string };
 const threadKey = (id: string) => `rm.codex.bridge.${id}`;
@@ -45,9 +46,22 @@ export function CodexLens({ onClose, lang }: { onClose: () => void; lang: string
   const [detail, setDetail] = useState<CodexDetail | null>(null);
   const [auto, setAuto] = useState(false);
   const [bridge, setBridge] = useState(false);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const drag = useRef<{ x: number; at: number } | null>(null);
-  const [dragDx, setDragDx] = useState(0);
+  /* the tilt and the drag never re-render anything: they write two CSS variables on the ring, at most once a frame */
+  const ringRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; at: number; dx: number } | null>(null);
+  const lean = useRef({ x: 0, y: 0, raf: 0 });
+  const paint = useCallback(() => {
+    const l = lean.current;
+    if (l.raf) return;
+    l.raf = window.requestAnimationFrame(() => {
+      l.raf = 0;
+      const el = ringRef.current;
+      if (!el) return;
+      const dx = drag.current?.dx ?? 0;
+      el.style.setProperty("--cx-tx", `${(l.y * -4).toFixed(2)}deg`);
+      el.style.setProperty("--cx-ty", `${(l.x * 5 + dx / 22).toFixed(2)}deg`);
+    });
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -100,24 +114,10 @@ export function CodexLens({ onClose, lang }: { onClose: () => void; lang: string
     return () => window.removeEventListener("keydown", key);
   }, [turn, onClose, bridge]);
 
-  /* the window into another space: the pointer (or the phone's tilt) leans the whole ring */
-  useEffect(() => {
-    if (lite) return;
-    const orient = (e: DeviceOrientationEvent) => {
-      if (e.gamma == null || e.beta == null) return;
-      setTilt({ x: Math.max(-1, Math.min(1, e.gamma / 30)), y: Math.max(-1, Math.min(1, (e.beta - 45) / 30)) });
-    };
-    window.addEventListener("deviceorientation", orient);
-    return () => window.removeEventListener("deviceorientation", orient);
-  }, [lite]);
 
-  const stageStyle = {
-    "--cx-tx": `${(tilt.y * -5).toFixed(2)}deg`,
-    "--cx-ty": `${(tilt.x * 7 + dragDx / 18).toFixed(2)}deg`,
-  } as CSSProperties;
 
-  return (
-    <div className="cx" role="dialog" aria-modal="true" aria-label={t("The Codex")} data-testid="codex-lens" data-lite={lite || undefined}>
+  const body = (
+    <div className="cx" role="dialog" aria-modal="true" aria-label={t("The Codex")} data-testid="codex-lens" data-lite={lite || undefined} data-bridge={bridge || undefined}>
       <div className="cx-sky" aria-hidden="true" />
       <header className="cx-head">
         <strong className="cx-title">{t("The Codex")}</strong>
@@ -142,57 +142,68 @@ export function CodexLens({ onClose, lang }: { onClose: () => void; lang: string
 
       <div
         className="cx-stage"
-        style={stageStyle}
         onPointerMove={(e) => {
-          if (lite || e.pointerType !== "mouse") return;
+          if (drag.current) {
+            drag.current.dx = e.clientX - drag.current.x;
+            paint();
+            return;
+          }
+          if (lite || bridge || e.pointerType !== "mouse") return;
           const r = e.currentTarget.getBoundingClientRect();
-          setTilt({ x: ((e.clientX - r.left) / r.width) * 2 - 1, y: ((e.clientY - r.top) / r.height) * 2 - 1 });
+          lean.current.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+          lean.current.y = ((e.clientY - r.top) / r.height) * 2 - 1;
+          paint();
         }}
         onPointerDown={(e) => {
-          drag.current = { x: e.clientX, at };
-          (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+          if ((e.target as HTMLElement).closest("button.cx-nav")) return;
+          drag.current = { x: e.clientX, at, dx: 0 };
         }}
         onPointerUp={(e) => {
           const d = drag.current;
           drag.current = null;
-          setDragDx(0);
+          paint();
           if (!d) return;
           const dx = e.clientX - d.x;
-          if (Math.abs(dx) > 40) turn(dx < 0 ? Math.max(1, Math.round(-dx / 220)) : -Math.max(1, Math.round(dx / 220)));
+          if (Math.abs(dx) > 40) turn(dx < 0 ? Math.max(1, Math.round(-dx / 260)) : -Math.max(1, Math.round(dx / 260)));
         }}
         onPointerCancel={() => {
           drag.current = null;
-          setDragDx(0);
+          paint();
         }}
-        onPointerLeave={() => setTilt({ x: 0, y: 0 })}
+        onPointerLeave={() => {
+          drag.current = null;
+          lean.current.x = 0;
+          lean.current.y = 0;
+          paint();
+        }}
         onWheel={(e) => {
           if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 30) turn(e.deltaX > 0 ? 1 : -1);
-        }}
-        onPointerMoveCapture={(e) => {
-          if (drag.current) setDragDx(e.clientX - drag.current.x);
         }}
       >
         {n === 0 ? (
           <p className="cx-empty">{all[kind].length ? t("Nothing matches that search.") : t("Opening the Codex…")}</p>
         ) : (
-          <div className="cx-ring">
+          <div className="cx-ring" ref={ringRef}>
             {Array.from({ length: Math.min(n, NEAR * 2 + 1) }, (_, j) => j - Math.min(NEAR, Math.floor((Math.min(n, NEAR * 2 + 1) - 1) / 2))).map((off) => {
               const c = list[(((idx + off) % n) + n) % n];
               const front = off === 0;
               const src = c.kind === "civ" && c.art ? c.art[front ? view : "being"] ?? c.art.being : null;
+              const unseen = Math.abs(off) > 2; // drawn only to load its picture before it turns into view
               return (
                 <button
                   key={c.id}
                   type="button"
                   className="cx-card"
                   data-front={front || undefined}
-                  style={{ "--off": off, "--d": Math.min(4, Math.abs(off)), "--h": c.hue, "--acc": c.accent ?? `hsl(${c.hue} 80% 70%)` } as CSSProperties}
+                  data-unseen={unseen || undefined}
+                  aria-hidden={unseen || undefined}
+                  style={{ "--off": off, "--d": Math.min(4, Math.abs(off)), "--x": off === 0 ? 0 : Math.sign(off) * (0.62 + (Math.abs(off) - 1) * 0.2), "--ry": off === 0 ? 0 : -Math.sign(off) * 36, "--z": 10 - Math.abs(off), "--h": c.hue, "--acc": c.accent ?? `hsl(${c.hue} 80% 70%)` } as CSSProperties}
                   onClick={() => (front ? undefined : turn(off))}
                   aria-label={front ? c.name : t("Turn to {name}", { name: c.name })}
-                  tabIndex={front ? -1 : 0}
+                  tabIndex={front || unseen ? -1 : 0}
                 >
                   {src ? (
-                    <img src={artUrl(src)} alt={front ? `${c.name} — ${t(view)}` : ""} loading={Math.abs(off) <= 1 ? "eager" : "lazy"} draggable={false} />
+                    <img src={artUrl(src)} alt={front ? `${c.name} — ${t(view)}` : ""} decoding="async" fetchPriority={front ? "high" : "low"} draggable={false} />
                   ) : (
                     <span className="cx-sigil" aria-hidden="true">
                       <span />
@@ -273,6 +284,8 @@ export function CodexLens({ onClose, lang }: { onClose: () => void; lang: string
       {bridge && card && detail && <Bridge key={card.id} card={card} voice={detail.voice} lang={lang} onClose={() => setBridge(false)} />}
     </div>
   );
+  /* above everything the hall draws (its panels can never overlap the lens or its bridge) */
+  return typeof document === "undefined" ? body : createPortal(body, document.body);
 }
 
 /** the bridge: a real conversation with the energy of one civilisation or entity — its own thread, kept on this device */
@@ -282,9 +295,11 @@ function Bridge({ card, voice, lang, onClose }: { card: CodexCard; voice: Record
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const end = useRef<HTMLDivElement>(null);
+  /* the log scrolls itself — never the lens behind it (scrollIntoView moved the whole page and made the bridge jump) */
+  const log = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    const el = log.current;
+    if (el) el.scrollTop = el.scrollHeight;
   }, [lines, busy]);
 
   const send = async () => {
@@ -326,7 +341,7 @@ function Bridge({ card, voice, lang, onClose }: { card: CodexCard; voice: Record
           <X aria-hidden="true" />
         </button>
       </header>
-      <div className="cx-bridge__log nice-scroll" role="log" aria-live="polite">
+      <div ref={log} className="cx-bridge__log nice-scroll" role="log" aria-live="polite">
         {lines.length === 0 && <p className="cx-bridge__hint">{t("Ask them anything — about their world, their way, or what they see in you.")}</p>}
         {lines.map((l, i) => (
           <p key={i} className="cx-line" data-role={l.role}>
@@ -335,7 +350,6 @@ function Bridge({ card, voice, lang, onClose }: { card: CodexCard; voice: Record
         ))}
         {busy && <p className="cx-line cx-line--wait" data-role="assistant">…</p>}
         {err && <p className="cx-err">{err}</p>}
-        <div ref={end} />
       </div>
       <form
         className="cx-bridge__form"
