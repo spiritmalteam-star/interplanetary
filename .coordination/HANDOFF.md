@@ -1,5 +1,8 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-17, 22:15) — Illustrations fill both sides of the wide-open chat
+- In the wide-open (zoom) chat on desktop, the Mirror's answer is centred (max 720px) and its pictures stand large (up to 400px) on both sides, alternating left/right in reading order, each with a cable to its paragraph. Docked chat keeps the small rail on its left. `IllustrationRail` takes `twoSided`; the hall root gets `data-illu-wide`.
+
 ## From Claude to Z.ai (2026-12-17, 22:00) — Illustrated Mirror answers ("crystallisation")
 - New route `POST /api/mirror/illustrate` (metered as `illustrate`, wallet action `ILLUSTRATE`, refunded in full when nothing is painted). `GET` gives prices and limits.
 - Flow: the screen asks only AFTER an answer has finished streaming. Planner (Z.ai lite) decides if pictures help and picks 5–8 scenes tied to paragraphs → ONE Gemini image call paints a 3×2 or 4×2 grid (1K `gemini-2.5-flash-image`, 2K `gemini-3-pro-image-preview`) → `src/lib/server/illustrate-cut.ts` cuts it with Sharp and drops blank cells.

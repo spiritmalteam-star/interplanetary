@@ -174,17 +174,23 @@ interface Placed {
   alt: string;
   top: number;
   left: number;
+  w: number;
+  h: number;
+  side: "l" | "r";
   ay: number;
   ax: number;
   images: Illustration[];
   at: number;
 }
 
-const W = 136; // a picture's width on the rail (the grid's cells are near square)
-const GAP = 10;
+const W = 136; // a picture's width on the narrow rail beside the docked chat (the grid's cells are near square)
+const GAP = 12;
+const RATIO = 0.92;
 
-/** pictures beside the conversation, each at its paragraph's height, a cable to the paragraph; follows the scroll */
-export function IllustrationRail({ threadRef, talkSelector = ".mq-talk", on }: { threadRef: RefObject<HTMLElement | null>; talkSelector?: string; on: boolean }) {
+/** pictures beside the conversation, each at its paragraph's height, a cable to the paragraph; follows the scroll.
+    Docked chat: one rail of small pictures to its left. Wide-open chat (`twoSided`, founder 2026-12-17): the conversation
+    stays in the middle and the pictures fill the empty sides — large, alternating left and right, in reading order. */
+export function IllustrationRail({ threadRef, talkSelector = ".mq-talk", on, twoSided = false }: { threadRef: RefObject<HTMLElement | null>; talkSelector?: string; on: boolean; twoSided?: boolean }) {
   const t = useT();
   const byTurn = useIllustrations((s) => s.byTurn);
   const [placed, setPlaced] = useState<Placed[]>([]);
@@ -197,29 +203,40 @@ export function IllustrationRail({ threadRef, talkSelector = ".mq-talk", on }: {
     if (!on || !thread || !talk) return setPlaced([]);
     const tr = talk.getBoundingClientRect();
     const vr = thread.getBoundingClientRect();
-    const left = tr.left - W - 46;
-    if (left < 12) return setPlaced([]);
     const want: Placed[] = [];
     for (const [turnId, turn] of Object.entries(byTurn)) {
       if (turn.status !== "done") continue;
       turn.images.forEach((img, i) => {
         const el = thread.querySelector<HTMLElement>(`[data-turn-para="${CSS.escape(`${turnId}:${img.p}`)}"]`);
-        if (!el) return;
+        const box = el?.closest("p");
+        if (!el || !box) return;
         const r = el.getBoundingClientRect();
         if (r.bottom < vr.top + 8 || r.top > vr.bottom - 8) return; // its paragraph is out of view
-        want.push({ key: `${turnId}:${i}`, src: img.src, alt: img.alt, top: r.top, left, ay: Math.min(Math.max(r.top + 12, vr.top + 6), vr.bottom - 6), ax: r.left - 6, images: turn.images, at: i });
+        const br = box.getBoundingClientRect();
+        const ay = Math.min(Math.max(r.top + 14, vr.top + 6), vr.bottom - 6);
+        if (twoSided) {
+          const side: "l" | "r" = i % 2 === 0 ? "l" : "r";
+          const room = side === "l" ? br.left - tr.left : tr.right - br.right;
+          const w = Math.round(Math.min(400, room - 96));
+          if (w < 150) return;
+          const left = side === "l" ? br.left - 48 - w : br.right + 48;
+          want.push({ key: `${turnId}:${i}`, src: img.src, alt: img.alt, top: r.top, left, w, h: Math.round(w * RATIO), side, ay, ax: side === "l" ? br.left - 4 : br.right + 4, images: turn.images, at: i });
+        } else {
+          const left = tr.left - W - 46;
+          if (left < 12) return;
+          want.push({ key: `${turnId}:${i}`, src: img.src, alt: img.alt, top: r.top, left, w: W, h: Math.round(W * RATIO), side: "l", ay, ax: r.left - 6, images: turn.images, at: i });
+        }
       });
     }
-    /* in order, never overlapping: each picture as close to its paragraph as the ones above allow */
+    /* in order, never overlapping on its own side: each picture as close to its paragraph as the ones above allow */
     want.sort((a, b) => a.top - b.top);
-    const h = W * 0.92;
-    let floor = Math.max(vr.top, 70);
+    const floor = { l: Math.max(vr.top, 70), r: Math.max(vr.top, 70) };
     for (const p of want) {
-      p.top = Math.max(p.top - h / 2 + 12, floor);
-      floor = p.top + h + GAP;
+      p.top = Math.max(p.top - Math.min(p.h / 2, 60), floor[p.side]);
+      floor[p.side] = p.top + p.h + GAP;
     }
-    setPlaced(want.filter((p) => p.top + h <= window.innerHeight - 8));
-  }, [byTurn, on, threadRef, talkSelector]);
+    setPlaced(want.filter((p) => p.top + p.h <= window.innerHeight - 8));
+  }, [byTurn, on, threadRef, talkSelector, twoSided]);
 
   const ask = useCallback(() => {
     if (!raf.current) raf.current = window.requestAnimationFrame(measure);
@@ -244,19 +261,19 @@ export function IllustrationRail({ threadRef, talkSelector = ".mq-talk", on }: {
   }, [ask, threadRef]);
 
   if (!on || placed.length === 0 || typeof document === "undefined") return null;
-  const h = W * 0.92;
   return createPortal(
-    <div className="il-rail" data-testid="il-rail">
+    <div className="il-rail" data-two={twoSided || undefined} data-testid="il-rail">
       <svg className="il-rail__wires" aria-hidden="true">
         {placed.map((p) => {
-          const x1 = p.left + W, y1 = p.top + h / 2;
-          const dx = Math.max(16, (p.ax - x1) / 2);
+          const x1 = p.side === "l" ? p.left + p.w : p.left;
+          const y1 = p.top + Math.min(p.h / 2, 60);
+          const dx = (p.ax - x1) / 2;
           return <path key={p.key} d={`M${x1} ${y1} C${x1 + dx} ${y1}, ${p.ax - dx} ${p.ay}, ${p.ax} ${p.ay}`} />;
         })}
         {placed.map((p) => <circle key={`${p.key}-dot`} cx={p.ax} cy={p.ay} r={2.6} />)}
       </svg>
       {placed.map((p) => (
-        <button key={p.key} type="button" className="il-rail__pic" style={{ left: p.left, top: p.top, width: W, height: h }} onClick={() => useLightbox.getState().show(p.images, p.at)} aria-label={t("Open the picture: {alt}", { alt: p.alt })}>
+        <button key={p.key} type="button" className="il-rail__pic" style={{ left: p.left, top: p.top, width: p.w, height: p.h }} onClick={() => useLightbox.getState().show(p.images, p.at)} aria-label={t("Open the picture: {alt}", { alt: p.alt })}>
           <img src={p.src} alt={p.alt} decoding="async" />
         </button>
       ))}
