@@ -26,6 +26,7 @@ import { OrbScopes } from "./OrbScopes";
 import { OrbCables } from "./orb/OrbCables";
 import { PenInk } from "./orb/PenInk";
 import { MiniPlayer } from "./orb/MiniPlayer";
+import { CodexLens } from "./codex/CodexLens";
 import { TurnActions } from "./orb/TurnActions";
 import { OrbBranches } from "./orb/OrbBranches";
 import { BookMenu, readablePages } from "./orb/BookMenu";
@@ -509,6 +510,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const musical = scope === "aether";
   const hallPlayerOpen = useHallPlayer((s) => s.open);
   const [threadAway, setThreadAway] = useState(false);
+  /* THE CODEX IS THE INTERPLANETARY MIRROR'S OWN MECHANISM (founder, 2026-12-17): entering Interplanetary opens the Codex lens
+     by default; closing it returns to the Mirror's conversation, and the small "Codex" door at the top opens it again */
+  const [codexOpen, setCodexOpen] = useState(false);
   /* A NEW EXPERIENCE BEGINS IN SILENCE (founder, 2026-12-17): entering any Mirror (the Book, the Akashic, every scope) pauses
      whatever music was playing — it stays paused until the visitor presses play again (the mini player at the top keeps the
      song, so one touch brings it back). The Aether is music itself and keeps its own player. */
@@ -518,6 +522,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     scopeSeen.current = scope;
     if (scope && scope !== "aether") useMusicPlayer.getState().pause();
     setThreadAway(false);
+    setCodexOpen(scope === "interplanetary");
   }, [scope]);
   useEffect(() => {
     const from = useMusicPlayer.getState().current?.setId;
@@ -941,7 +946,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       qLen = items[i].text.length;
       break;
     }
-    useEvolution.getState().record(qLen, last.text.length, !!scope);
+    useEvolution.getState().record(qLen, last.text.length, scope);
   }, [items, loading, scope]);
 
   /* a finished reply asks once for its cables (only when cables may show) */
@@ -1089,6 +1094,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 conversation — they fade away as soon as it is scrolled down, and return at the top */}
             <span className="mq-journey" data-away={threadAway || undefined}>
             {!musical && <MiniPlayer accent={mini?.accent ?? "#d9c6ff"} label={mini ? mini.name : "The Mirror"} />}
+            {scope === "interplanetary" && (
+              <button type="button" className="mq-codex" onClick={() => setCodexOpen(true)} aria-label={t("Open the Codex")} title={t("Open the Codex")} data-testid="open-codex">
+                {t("Codex")}
+              </button>
+            )}
             {(scope === "book" || scope === "akashic") && (
               <PenInk
                 accent={mini?.accent ?? "#e9c98f"}
@@ -1222,6 +1232,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           </form>
         </section>
       </main>
+      {codexOpen && scope === "interplanetary" && <CodexLens lang={lang} onClose={() => setCodexOpen(false)} />}
       {/* THE HOUSE PLAYER floats over the hall — not in the chat (founder, 2026-12-13) */}
       {!musical && hallPlayerOpen && (
         <div className="hall-dock" data-testid="hall-dock">

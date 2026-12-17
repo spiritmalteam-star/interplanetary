@@ -18,6 +18,49 @@ export function stageOf(score: number): Stage {
   return STAGES[i];
 }
 
+/* ------------------------- THE DNA OF THE WALK (the profile's living image) ------------------------- */
+
+export interface Dna {
+  stage: Stage;
+  /** 0..1 — how far through the current stage */
+  progress: number;
+  /** the score still needed for the next stage (0 at the last) */
+  toNext: number;
+  exchanges: number;
+  /** Mirrors explored (only the count of visits per Mirror, never a word) */
+  explored: string[];
+  /** the helix's shape: twists, base pairs per twist, the strands' glow and how many sparks circle it */
+  twists: number;
+  pairs: number;
+  glow: number;
+  sparks: number;
+}
+
+/** the visitor's DNA from their own walk: deeper walks grow a longer, brighter helix; every Mirror explored adds its colour */
+export function dnaOf(walk: { score: number; exchanges: number; scopes?: Record<string, number> }): Dna {
+  const stage = stageOf(walk.score);
+  const i = STAGES.indexOf(stage);
+  const lo = THRESHOLDS[i];
+  const hi = THRESHOLDS[i + 1];
+  const progress = hi === undefined ? 1 : Math.max(0, Math.min(1, (walk.score - lo) / (hi - lo)));
+  const explored = Object.entries(walk.scopes ?? {})
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k]) => k);
+  const depth = i + progress; // 0 … 4 (+1 at the top)
+  return {
+    stage,
+    progress,
+    toNext: hi === undefined ? 0 : Math.max(0, Math.round((hi - walk.score) * 10) / 10),
+    exchanges: walk.exchanges,
+    explored,
+    twists: 2 + Math.round(depth * 0.6),
+    pairs: 6 + Math.round(depth * 0.5),
+    glow: 0.35 + Math.min(1, depth / 4) * 0.65,
+    sparks: Math.min(24, explored.length * 2 + Math.round(depth * 2)),
+  };
+}
+
 /* ------------------------- THE SUGGESTIONS OF EACH STAGE ------------------------- */
 
 export const STAGE_QUESTIONS: Record<Stage, string[]> = {

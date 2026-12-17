@@ -56,3 +56,30 @@ test("phone: what fits is placed, the rest is left out — nothing overlaps", ()
   check(placed, sizes, g);
   assert.ok(placed.length >= 2 && placed.length <= 12);
 });
+
+test("the DNA of the walk grows with the walk and takes the colours of the Mirrors explored", async () => {
+  const { dnaOf } = await import("../../src/lib/orb/evolution-core.ts");
+  const seed = dnaOf({ score: 0, exchanges: 0 });
+  const deep = dnaOf({ score: 200, exchanges: 90, scopes: { book: 30, akashic: 12, mirror: 40 } });
+  assert.equal(seed.stage, "seed");
+  assert.equal(deep.stage, "radiance");
+  assert.ok(deep.twists > seed.twists && deep.pairs > seed.pairs && deep.glow > seed.glow && deep.sparks > seed.sparks);
+  assert.deepEqual(deep.explored, ["mirror", "book", "akashic"]);
+  assert.ok(deep.progress > 0 && deep.progress < 1 && deep.toNext > 0);
+});
+
+test("the Codex is restored whole: 250 civilisations, each with its four artworks and its full record, and the 80 entities", async () => {
+  const fs = await import("node:fs");
+  const idx = JSON.parse(fs.readFileSync("public/chronoscope/exopedia.json", "utf8"));
+  assert.equal(idx.profiles.length, 250);
+  for (const p of idx.profiles) for (const v of ["being", "world", "life", "technology"]) assert.ok(fs.existsSync(`public/chronoscope/art/${p.art[v]}`), `${p.i} ${v}`);
+  const ids = new Set();
+  for (let i = 0; i < 8; i++) for (const r of JSON.parse(fs.readFileSync(`public/chronoscope/details/chunk-${String(i).padStart(3, "0")}.json`, "utf8"))) ids.add(r.i);
+  for (const p of idx.profiles) assert.ok(ids.has(p.i), `${p.i} has its record`);
+  assert.equal(JSON.parse(fs.readFileSync("src/lib/data/idm-archive.json", "utf8")).length, 80);
+  const room = fs.readFileSync("src/components/mirror/world/ReflectChamber.tsx", "utf8");
+  assert.match(room, /setCodexOpen\(scope === "interplanetary"\)/, "the Codex opens by default in Interplanetary");
+  const lens = fs.readFileSync("src/components/mirror/world/codex/CodexLens.tsx", "utf8");
+  assert.match(lens, /fetch\("\/api\/codex-chat"/, "each profile has its own bridge");
+  assert.match(lens, /threadKey = \(id: string\) => `rm\.codex\.bridge\.\$\{id\}`/, "one thread per civilisation");
+});

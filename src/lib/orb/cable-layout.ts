@@ -96,7 +96,7 @@ export function layoutChips(chips: { id: string; w: number; h: number }[], g: La
     columns.push({
       side: "left",
       bend: "h",
-      anchor: (t, b) => Math.min(g.cx - g.radius * 0.45, g.cx - halfChord(t, b, g.cy, R)),
+      anchor: (t, b) => Math.min(g.cx - g.radius * 0.7, g.cx - halfChord(t, b, g.cy, R)),
     });
     for (let k = 1; k < 6; k++) {
       const x = straight0 - k * (g.colW + hGap);
@@ -109,7 +109,7 @@ export function layoutChips(chips: { id: string; w: number; h: number }[], g: La
       side: "right",
       bend: "h",
       anchor: (t, b, w) => {
-        const x = Math.max(g.cx + g.radius * 0.45, g.cx + halfChord(t, b, g.cy, R));
+        const x = Math.max(g.cx + g.radius * 0.7, g.cx + halfChord(t, b, g.cy, R));
         return x + w <= limit ? x : null;
       },
     });

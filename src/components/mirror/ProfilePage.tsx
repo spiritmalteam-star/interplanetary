@@ -14,7 +14,7 @@
 /*  made appears inside its own kind, marked "Making…".                */
 /* ------------------------------------------------------------------ */
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowLeft,
@@ -54,6 +54,8 @@ import { PurseShop } from "./purse/PurseShop";
 import { useProfileNav } from "@/lib/mirror/profile-nav";
 import { TransactionsPanel } from "./wallet/TransactionsPanel";
 import { PriceList, SpendingPanel } from "./wallet/SpendingPanel";
+import { DnaAvatar } from "./profile/DnaAvatar";
+import { dnaOf, useEvolution, type Dna } from "@/lib/orb/evolution";
 import { AdminConsole } from "./AdminConsole";
 import { FuelEnginePanel } from "./FuelEnginePanel";
 import { FounderOverview } from "./admin/FounderOverview";
@@ -322,6 +324,12 @@ type Me = { email: string; name: string | null; image?: string | null; emailVeri
 
 function Identity({ me, membership, founder, big }: { me: Me; membership: string | null; founder: boolean; big?: boolean }) {
   const t = useT();
+  const walk = useEvolution((s) => s.walk);
+  useEffect(() => {
+    /* the profile shows only signed-in passages: the walk is bound to this one (the same key the hall counts under) */
+    useEvolution.getState().bind(me.email.startsWith("anon:") ? null : me.email);
+  }, [me.email]);
+  const dna = useMemo(() => dnaOf(walk), [walk]);
   const name = me.name?.trim() || me.email.split("@")[0];
   const initials = name
     .split(/[\s._-]+/)
@@ -331,12 +339,27 @@ function Identity({ me, membership, founder, big }: { me: Me; membership: string
     .join("");
   return (
     <div className="ph-id" data-big={big || undefined} data-testid={big ? "profile-identity-home" : "profile-identity-card"}>
-      <div className="ph-cell" data-testid="profile-avatar">
-        {me.image ? <img src={me.image} alt="" referrerPolicy="no-referrer" /> : <span>{initials || "∞"}</span>}
+      {/* THE DNA OF THE WALK (founder, 2026-12-17): the profile's image is a living helix grown from this visitor's own walk
+          with the Mirror — longer and brighter with each stage, coloured by every Mirror explored. The photo stays as a small seal. */}
+      <div className="ph-dna" data-big={big || undefined} data-testid="profile-avatar">
+        <DnaAvatar dna={dna} size={big ? 132 : 62} label={t("Your DNA of the walk: {stage}", { stage: t(STAGE_NAMES[dna.stage]) })} />
+        <span className="ph-dna__seal">{me.image ? <img src={me.image} alt="" referrerPolicy="no-referrer" /> : <span>{initials || "∞"}</span>}</span>
       </div>
       <div className="ph-id__words">
         <p className="ph-id__name">{name}</p>
         <p className="ph-id__mail">{me.email}</p>
+        {big && (
+          <div className="ph-evo" data-testid="profile-evolution">
+            <p className="ph-evo__stage">
+              {t("Stage of the walk")}: <b>{t(STAGE_NAMES[dna.stage])}</b>
+            </p>
+            <div className="ph-evo__bar" aria-hidden="true"><span style={{ width: `${Math.round(dna.progress * 100)}%` }} /></div>
+            <p className="ph-evo__meta">
+              {t("{n} exchanges", { n: dna.exchanges })} · {t("{n} Mirrors explored", { n: dna.explored.filter((k) => k !== "mirror").length })}
+              {dna.toNext > 0 ? ` · ${t("deeper suggestions open as you go")}` : ` · ${t("the deepest stage is open")}`}
+            </p>
+          </div>
+        )}
         <p className="ph-id__tags">
           <span className="ph-tag" data-testid="profile-plan-pill">{membership === null ? "…" : membership ? t(membership) : t("Free")}</span>
           {me.emailVerified && <span className="ph-tag ph-tag--ok">{t("Verified")}</span>}
@@ -346,6 +369,8 @@ function Identity({ me, membership, founder, big }: { me: Me; membership: string
     </div>
   );
 }
+
+const STAGE_NAMES: Record<Dna["stage"], string> = { seed: "Seed", sprout: "Sprout", bloom: "Bloom", radiance: "Radiance", unity: "Unity" };
 
 /* ---------------------------------------------------------------- */
 

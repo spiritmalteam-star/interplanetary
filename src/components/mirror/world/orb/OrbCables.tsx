@@ -123,7 +123,7 @@ export function OrbCables({
     const cx = or.left + or.width / 2 - sr.left;
     const cy = or.top + or.height / 2 - sr.top;
     const r = (Math.min(or.width, or.height) / 2) * 0.96;
-    const want = m === "stack" ? Math.min(220, Math.floor(sr.width / 2 - 16)) : 210;
+    const want = m === "stack" ? Math.min(220, Math.floor(sr.width / 2 - 20)) : 210; // a chip and its edge margin fit beside the centre line
     setColW((w) => (w === want ? w : want));
 
     const next: Record<string, { left: number; top: number }> = {};
@@ -147,7 +147,10 @@ export function OrbCables({
        margin — no chip ever stands on an orb or its name */
     const probe = root?.querySelector(".mm-ring-probe")?.getBoundingClientRect() ?? null;
     const ringR = probe && probe.width > 0 ? probe.width / 2 + Math.hypot(probe.left + probe.width / 2 - (or.left + or.width / 2), probe.top - (or.top + or.height / 2)) : 0;
-    const keep = Math.max(r, ringR);
+    /* wide screens keep the ring's room always (it opens beside the chips, never on them); tablets and phones have too little
+       room to keep it while it is closed — there the chips step out of its way when it opens */
+    const ringOpen = !!root?.querySelector(".mm-ring");
+    const keep = m === "side" || ringOpen ? Math.max(r, ringR) : r;
     const rel = (b: DOMRect, pad: number) => ({ left: b.left - sr.left - pad, top: b.top - sr.top - pad, width: b.width + pad * 2, height: b.height + pad * 2 });
     const obstacles = Array.from(root?.querySelectorAll<HTMLElement>(".mm-scope, .mm-rest, .mq-state") ?? [])
       .map((el) => el.getBoundingClientRect())
@@ -194,7 +197,12 @@ export function OrbCables({
     ro.observe(stage);
     if (sphereRef.current) ro.observe(sphereRef.current);
     const late = window.setTimeout(measure, 450);
+    /* the ring opening or closing re-lays the chips at once (phones and tablets) */
+    const stack = sphereRef.current?.closest(".mm-orb__stack");
+    const mo = stack && typeof MutationObserver !== "undefined" ? new MutationObserver(() => window.requestAnimationFrame(measure)) : null;
+    if (stack && mo) mo.observe(stack, { childList: true });
     return () => {
+      mo?.disconnect();
       ro.disconnect();
       window.clearTimeout(late);
     };

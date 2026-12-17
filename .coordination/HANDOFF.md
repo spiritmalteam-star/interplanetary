@@ -591,3 +591,21 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Webhook address:** Connect registers the final webhook address. `reflectme.space` returns 308 to `www`, and PayPal
   does not follow redirects.
 - Runbook: `docs/paypal-go-live.md` (eligibility, variables, E2E tests, switch steps).
+## PR: Hall journey: cables, a fresh new book, pen and ink, music, DNA, the Codex (Claude, 2026-12-17)
+- **Cables:** `src/lib/orb/cable-layout.ts` is a pure layout with tests. The keep-out circle is the Orb plus the ring of focused Mirrors, measured by `.mm-ring-probe`, and nothing is ever placed inside it.
+  - Wide screens: the ring's room is always kept, so chips never sit on an orb. Column 0 hugs the ring's curve, further columns stand straight on the side away from the chat, and up to 26 chips fit there (about twice as many as before).
+  - Tablets and phones: two columns hug the circle. The ring's room is kept only while the ring is open; a MutationObserver re-lays the chips when it opens.
+  - Idle and intro chips: more questions, more things to create, and more doors.
+- **New book:** `keepAndClear` in ReflectChamber saves the old book under its own id and clears the thread. It runs when someone asks for a book from another Mirror, asks for a new book inside the Book after one was written, or enters the Book by the ring, a door or a cable. The debounced save checks `convGen` so the old book is never written over the new page.
+- **Pen and ink** (`orb/PenInk.tsx`): a 24 px orb in `mq-tools` for the Book and the Akashic.
+  - Holding it listens (browser speech); letting go sends what was heard. If nothing was heard, a small field opens instead; a short tap only shows a hint.
+  - It sends `pen: true` to `/api/mirror-scope`, which adds `penLaw()` for that message only. The user's turn shows a ✒.
+- **Music:**
+  - `useMusicPlayer.pause()`. Entering any scope except the Aether pauses the music, and so does opening a Living Memory. Nothing resumes until the user presses play.
+  - `orb/MiniPlayer.tsx`: a 24 px music orb in each Mirror's colour, listing the house's songs and the user's own, tagged setId "hall" so they keep playing across Mirrors.
+  - The pen and the mini player sit in `.mq-journey`, which fades out as soon as the thread scrolls down.
+- **DNA avatar:** `profile/DnaAvatar.tsx` (three.js, lazily loaded) renders `dnaOf(walk)` from `evolution-core.ts`. The walk now also counts exchanges per Mirror's name (still device-only, never a word). The profile shows the stage, a progress bar, exchanges and Mirrors explored.
+- **Codex:**
+  - Restored `public/chronoscope/exopedia.json`, its 1000 artworks and detail chunks 000–007 from history (from before 36d7f583, ~104 MB). The objects already existed in the repo's history.
+  - `codex/CodexLens.tsx` is a 3D ring slideshow of 250 civilisations and 80 entities (`idm-archive.json`), with art views, the full record, and a per-profile Bridge chat via `/api/codex-chat` (thread kept in localStorage per id).
+  - It opens by default when entering Interplanetary; a small "Codex" door reopens it.
