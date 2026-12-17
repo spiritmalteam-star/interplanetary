@@ -143,6 +143,8 @@ export interface CaptureOutcome {
   coinsCredited?: number;
   planId?: string | null;
   walletTotal?: number;
+  amountMinor?: number;
+  currency?: string;
   row?: { id: string; status: string };
   reason?: CaptureReason;
 }
@@ -166,6 +168,8 @@ export async function captureEntry(ref: string, userId: string): Promise<Capture
         coinsCredited: out.coins,
         planId: out.planId,
         walletTotal: out.walletTotal,
+        amountMinor: out.amountMinor,
+        currency: out.currency,
         row: { id: out.ledgerId, status: "captured" },
       };
     case "pending":

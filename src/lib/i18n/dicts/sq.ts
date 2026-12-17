@@ -8295,4 +8295,12 @@ export const sq: TranslationDict = {
   "PayPal is reviewing this payment. Your credits are added automatically as soon as it clears — you don't need to do anything.": "PayPal po e shqyrton këtë pagesë. Kreditet shtohen automatikisht sapo të miratohet — s'ke nevojë të bësh asgjë.",
   "This payment needs a quick check before credits are added. It is in your Purchases; we'll sort it out, and nothing is lost.": "Kjo pagesë ka nevojë për një kontroll të shpejtë para se të shtohen kreditet. Është te Blerjet; do ta zgjidhim dhe asgjë nuk humbet.",
   "This payment was refunded or cancelled earlier, so no credits are added.": "Kjo pagesë është rimbursuar ose anuluar më herët, ndaj nuk shtohen kredite.",
+  "Payment already added": "Pagesa është shtuar tashmë",
+  "Payment successful": "Pagesa u krye me sukses",
+  "You paid {amount}. A receipt is on its way to your email.": "Pagove {amount}. Fatura po vjen në email-in tënd.",
+  "A receipt is on its way to your email.": "Fatura po vjen në email-in tënd.",
+  "Credits added": "Kredite të shtuara",
+  "Balance now": "Bilanci tani",
+  "View receipt": "Shiko faturën",
+  "Receipt (PDF)": "Fatura (PDF)",
 };

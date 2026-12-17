@@ -33,6 +33,8 @@ export interface PaypalStore {
   /** confirm a one-time order from a verified event: capture=true captures an approved order; false only reads a completed one.
       The provider is asked again and the amount verified — the event body is never trusted for money. */
   confirmOrder?(orderId: string, capture: boolean): Promise<string>;
+  /** tell the buyer a refund was completed (the store keeps it to one letter per refund id) */
+  notifyRefund?(r: { ledgerId: string; refundId: string; amountMinor: number; currency: string }): Promise<void>;
 }
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -149,6 +151,7 @@ async function refundFact(store: PaypalStore, captureId: string, refundId: strin
      both keyed to this refund, so they happen exactly once whichever path arrives first */
   const total = await store.refundedSoFar(row.id);
   await store.setLedgerStatus(row.id, total >= row.amountCents ? "refunded" : "partially_refunded", `refund ${refundId}`);
+  if (row.userId && store.notifyRefund) await store.notifyRefund({ ledgerId: row.id, refundId, amountMinor: amount, currency: cur.toUpperCase() });
   if (row.userId) await store.proposeCreditReview({ key: `paypal:refund:${refundId}`, ledgerId: row.id, captureId, userId: row.userId, grantedCredits: row.coinsCredited, purchaseCents: row.amountCents, refundedCumulativeCents: total, paidBalance: await store.paidBalance(row.userId), kind: "refund" });
   return { status: "processed" };
 }

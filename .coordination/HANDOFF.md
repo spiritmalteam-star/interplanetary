@@ -567,3 +567,9 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
   - The profile's Credits section gains "Your spending" and "Prices".
   - The ledger API and TransactionsPanel no longer expose `rawCostUsd`; it was shown to users as "≈ €".
 - Tests: `tests/unit/payments-trust.test.mjs`.
+- Follow-up in the same PR:
+  - **Receipt PDF:** `/api/payments/receipt/<id>` serves a PDF (`receipt-pdf.ts`, pure; `receipt-doc.ts` handles data and the signed `?t=` token). The receipt email links to it and also attaches it.
+  - **Membership charges** send a receipt too.
+  - **Refunds:** once PayPal completes a refund, the buyer gets an email (idempotent per refund id).
+  - **Purchase confirmation:** after paying, a "Payment successful" screen shows the amount, credits, balance and reference, with buttons for "View receipt" and "Done". Purchases lists "Receipt (PDF)".
+  - **Meter refunds:** `ctx.refund()` returns the draw when a creation that answered 200 fails later. A guarded stream refunds when the server's own stream errors, and the dream-book stream lane uses it.

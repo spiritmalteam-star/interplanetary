@@ -4,7 +4,7 @@ import { creativeRouting, CREATIVE_PAUSED_CODE } from "@/lib/model-allocation";
 import { resolveVisitor, saveLibrary, updateLibrary, archiveLibraryKind, withAnonCookie } from "@/lib/server/access";
 import { describeSketch } from "@/lib/server/attachments";
 import { LANGUAGE_NAMES, isLanguageCode } from "@/lib/i18n/core";
-import { meterRoute } from "@/lib/server/meter";
+import { meterRoute, type MeterContext } from "@/lib/server/meter";
 import { rateLimitShared } from "@/lib/server/rate-limit";
 import { generateImage } from "@/lib/image-engine";
 import { detectShortBookAsk, topicHoldsGround } from "@/lib/book-length";
@@ -790,7 +790,7 @@ export const POST = meterRoute("dream_book", postImpl);
    (the same JSON, the same status, the same cookies — every law of
    the volume intact). A caller that does not ask is served exactly
    as before. */
-async function postImpl(req: NextRequest): Promise<NextResponse> {
+async function postImpl(req: NextRequest, ctx?: MeterContext): Promise<NextResponse> {
   const probe = (await req.clone().json().catch(() => null)) as {
     stream?: unknown;
     live?: unknown;
@@ -813,6 +813,8 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
             string,
             unknown
           > | null;
+          /* the stream answered 200 to the meter, so a weave that failed inside it returns its credits here */
+          if (!payload || inner.status >= 400) await ctx?.refund(`weave_${inner.status}`);
           if (payload) {
             send({ done: payload, status: inner.status });
           } else {
@@ -823,6 +825,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
           }
         } catch (err) {
           console.error("[dream-book] stream lane failed:", err);
+          await ctx?.refund("weave_threw");
           send({
             error: "The loom fell silent for a moment. Breathe, then weave again.",
             retryable: true,

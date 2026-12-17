@@ -76,6 +76,9 @@ export async function POST(req: NextRequest) {
       planId: outcome.planId ?? null,
       walletTotal: outcome.walletTotal ?? null,
       status: outcome.row?.status ?? "captured",
+      purchaseId: outcome.row?.id ?? null,
+      amountMinor: outcome.amountMinor ?? null,
+      currency: outcome.currency ?? null,
     });
   } catch (err) {
     console.error("[payments/capture] failed:", err);

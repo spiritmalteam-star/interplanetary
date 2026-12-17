@@ -88,6 +88,10 @@ export interface MeterContext {
   walletLedgerId: string | null;
   /** Extra cost painted mid-handler (e.g. an image inside a chat). */
   chargeExtra: (cost: number, label: string) => void;
+  /** THE CREATION DID NOT FINISH — a handler that answered 200 but whose work failed later (a stream that ends in an
+      error, an inner step that fell) gives the draw back through this. Safe to call more than once; the wallet's own
+      refund claim keeps it to one return. */
+  refund: (reason?: string) => Promise<void>;
 }
 
 export type MeteredHandler = (
@@ -185,7 +189,8 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
     let workspaceId: string | null = null;
     let userId = "unknown";
     let planLimit = GATES.ai.limit;
-    let extraCost = 0;
+    let refundedInStream = false;
+      let extraCost = 0;
     let walletLedgerId: string | null = null;
     let walletSpent = 0;
     let akashicHold: string | null = null;
@@ -285,6 +290,13 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
         walletLedgerId: null,
         chargeExtra: (cost) => {
           extraCost += cost;
+        },
+        refund: async (reason) => {
+          const id = ctx.walletLedgerId;
+          if (!id || refundedInStream) return;
+          refundedInStream = true;
+          console.log(JSON.stringify({ kind: "wallet_refund_in_stream", op: operation, requestId, reason: (reason ?? "unfinished").slice(0, 80) }));
+          await refundWalletCredits(userId, id).catch(() => undefined);
         },
       };
 
@@ -679,15 +691,22 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
         }).catch(() => undefined);
       });
 
+      /* A STREAM THAT BREAKS IS NOT A FINISHED CREATION — when the server's own stream errors before its end, the
+         draw goes back (a visitor who closes the page themselves is not an error of ours). */
+      const streamed = success && walletLedgerId && res.body && /event-stream|ndjson|octet-stream/i.test(res.headers.get("content-type") ?? "")
+        ? guardStream(res.body, () => ctx.refund("stream_error"))
+        : null;
       /* plain Responses (the streaming SSE lines) are wrapped so the
          anonymous cookie can still ride home on them */
       const out =
-        res instanceof NextResponse
-          ? res
-          : new NextResponse(res.body, {
-              status: res.status,
-              headers: res.headers,
-            });
+        streamed
+          ? new NextResponse(streamed, { status: res.status, headers: res.headers })
+          : res instanceof NextResponse
+            ? res
+            : new NextResponse(res.body, {
+                status: res.status,
+                headers: res.headers,
+              });
       /* THE ANSWER NAMES ITSELF — the request's id for correlation and
          (when a sky answered) the rung that served it. Model names are
          not credentials; the directive's law asks for exactly this
@@ -725,4 +744,24 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
       );
     }
   };
+}
+
+/** pass a body through unchanged; if the upstream errors before it ends, `onBreak` runs once */
+function guardStream(body: ReadableStream<Uint8Array>, onBreak: () => Promise<void>): ReadableStream<Uint8Array> {
+  const reader = body.getReader();
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const { done, value } = await reader.read();
+        if (done) controller.close();
+        else controller.enqueue(value);
+      } catch (err) {
+        await onBreak();
+        controller.error(err);
+      }
+    },
+    cancel(reason) {
+      return reader.cancel(reason);
+    },
+  });
 }

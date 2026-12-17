@@ -37,6 +37,10 @@ export function prismaPaypalStore(): PaypalStore {
     async finishEvent(eventId, status, note) {
       await D.paypalEvent.update({ where: { eventId }, data: { status, note: note ?? null } });
     },
+    async notifyRefund(r) {
+      const { sendRefundNotice } = await import("../receipt");
+      await sendRefundNotice(r).catch(() => undefined);
+    },
     async confirmOrder(orderId, capture) {
       const { confirmPaypalOrder } = await import("../confirm");
       return confirmPaypalOrder(orderId, capture);
@@ -97,6 +101,9 @@ export function prismaPaypalStore(): PaypalStore {
       try {
         const led = await D.paymentLedger.create({ data: { visitorId: sub.userId, userId: sub.userId, provider: "paypal", providerRef: `paypal-sale:${providerTxnId}`, kind: "membership", sku: `plan:${sub.planKey}:v${sub.planVersion}`, amountCents: sub.priceMinor, currency: sub.currency, coinsCredited: credits, planId: sub.planKey, status: "captured", metadata: { subscriptionId: subId, saleId: providerTxnId } } });
         await D.paypalCapture.create({ data: { captureId: providerTxnId, ledgerId: led.id } });
+        /* the member's receipt for this charge, like any purchase (once: keyed to the purchase) */
+        const { sendPurchaseReceipt } = await import("../receipt");
+        await Promise.race([sendPurchaseReceipt(led.id).catch(() => undefined), new Promise((r) => setTimeout(r, 8000))]);
       } catch (e) {
         console.error("[paypal] membership charge record failed:", e instanceof Error ? e.message : e); // the credits stand; the record is reconciled
       }

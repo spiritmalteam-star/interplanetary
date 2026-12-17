@@ -95,3 +95,43 @@ test("spending by category: spends, automatic returns, purchases, gifts", () => 
   assert.equal(s.daily.length, 7);
   assert.deepEqual(s.daily.slice(-2), [{ date: "2026-12-16", credits: 5 }, { date: "2026-12-17", credits: 15 }]);
 });
+
+test("the receipt is a real PDF with the receipt number, amount, credits and refunds", async () => {
+  const { receiptPdf, receiptNumber } = await import("../../src/lib/server/payments/receipt-pdf.ts");
+  const { PDFDocument } = await import("pdf-lib");
+  const paidAt = new Date("2026-12-17T08:30:00Z");
+  const number = receiptNumber("cmabcdef123xyz9k", paidAt);
+  assert.equal(number, "RM-20261217-3XYZ9K");
+  const bytes = await receiptPdf({ kind: "coins", number, ledgerId: "cmabcdef123xyz9k", paidAt, buyer: "Genti · g@example.com", item: "4,990 ReflectMe credits", amountMinor: 499, currency: "EUR", credits: 4990, method: "PayPal", providerRef: "CAP-1", refundedMinor: 100, status: "Paid · partly refunded" });
+  assert.equal(Buffer.from(bytes.slice(0, 5)).toString(), "%PDF-");
+  const doc = await PDFDocument.load(bytes);
+  assert.equal(doc.getPageCount(), 1);
+  assert.equal(doc.getTitle(), `Receipt ${number}`);
+});
+
+test("a refund tells the buyer once per refund, and every completed charge sends its receipt", async () => {
+  const notes = [];
+  const s = {
+    ...store(),
+    async ledgerByCapture() { return { id: "L1", userId: "u1", amountCents: 1000, currency: "EUR", coinsCredited: 100, status: "captured", kind: "coins" }; },
+    async notifyRefund(r) { notes.push(r); },
+  };
+  const ev = { id: "R-EV1", event_type: "PAYMENT.CAPTURE.REFUNDED", resource: { id: "RF1", amount: { value: "10.00", currency_code: "EUR" }, links: [{ rel: "up", href: "https://api.paypal.com/v2/payments/captures/CAP1" }] } };
+  assert.equal(await handleEvent(s, ev), "processed");
+  assert.deepEqual(notes, [{ ledgerId: "L1", refundId: "RF1", amountMinor: 1000, currency: "EUR" }]);
+  assert.match(read("src/lib/server/payments/receipt.ts"), /idempotencyKey: `refund:\$\{o\.refundId\}`/);
+  assert.match(read("src/lib/server/payments/receipt.ts"), /idempotencyKey: `receipt:\$\{d\.ledgerId\}`/);
+  assert.match(read("src/lib/server/payments/paypal/prisma-store.ts"), /sendPurchaseReceipt\(led\.id\)/, "membership charges get a receipt too");
+  const route = read("src/app/api/payments/receipt/[id]/route.ts");
+  assert.match(route, /receiptTokenOk\(id, token\)/);
+  assert.match(route, /user\.id === data\.userId/, "without the signed link only the owner may open it");
+});
+
+test("a creation that breaks after it started gives its credits back", () => {
+  const meter = read("src/lib/server/meter.ts");
+  assert.match(meter, /guardStream\(res\.body, \(\) => ctx\.refund\("stream_error"\)\)/);
+  assert.match(meter, /if \(!id \|\| refundedInStream\) return;/);
+  const book = read("src/app/api/dream-book/route.ts");
+  assert.match(book, /if \(!payload \|\| inner\.status >= 400\) await ctx\?\.refund/);
+  assert.match(book, /await ctx\?\.refund\("weave_threw"\)/);
+});

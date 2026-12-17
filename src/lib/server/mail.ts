@@ -31,6 +31,8 @@ export interface Letter {
   tag?: string;
   /** the same key never sends twice (Resend keeps it 24 h) — e.g. "welcome:<userId>" */
   idempotencyKey?: string;
+  /** files riding with the letter (a receipt PDF): base64 content */
+  attachments?: { filename: string; content: string }[];
 }
 
 /** the house's public address for links in letters: APP_URL, else the request's own origin */
@@ -55,6 +57,7 @@ export async function sendLetter(letter: Letter): Promise<{ sent: boolean; reaso
     text: letter.text,
     html: letter.html,
     ...(process.env.MAIL_REPLY_TO ? { reply_to: process.env.MAIL_REPLY_TO } : {}),
+    ...(letter.attachments?.length ? { attachments: letter.attachments } : {}),
     ...(letter.tag ? { tags: [{ name: "kind", value: letter.tag.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 256) }] } : {}),
   });
   const headers: Record<string, string> = { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" };

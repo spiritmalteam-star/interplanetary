@@ -190,16 +190,30 @@ export function plainLetter(o: { lang?: MailLang; origin: string; title: string;
   return { subject: o.title, tag: o.tag ?? "account", ...layout(lang, o.origin, o.title, o.title, blocks) };
 }
 
-/** the receipt after a purchase: what was bought, what was paid, the reference to quote for any question or refund */
-export function purchaseReceipt(o: { lang: MailLang; origin: string; item: string; amount: string; credits: number; balance: number | null; reference: string; at: Date }): Mail {
+/** the receipt after a purchase (a top-up or a membership charge): what was bought, what was paid, the receipt number
+    to quote, a link to the PDF (also attached) */
+export function purchaseReceipt(o: { lang: MailLang; origin: string; item: string; amount: string; credits: number; balance: number | null; number: string; method: string; at: Date; receiptUrl: string; renewal?: boolean }): Mail {
   const en = o.lang === "en";
   const n = (x: number) => x.toLocaleString(en ? "en-US" : "sq-AL");
-  const title = en ? "Your receipt" : "Fatura jote";
+  const title = en ? (o.renewal ? "Your membership renewed" : "Payment received — thank you") : o.renewal ? "Anëtarësimi yt u rinovua" : "Pagesa u mor — faleminderit";
   const blocks: Block[] = [
-    { p: en ? `Thank you. Your payment of ${o.amount} went through, and ${n(o.credits)} credits are now in your account.` : `Faleminderit. Pagesa prej ${o.amount} u krye dhe ${n(o.credits)} kredite janë tani në llogarinë tënde.` },
-    { p: `${en ? "Item" : "Artikulli"}: ${o.item}\n${en ? "Paid" : "Paguar"}: ${o.amount} (PayPal)\n${en ? "Credits added" : "Kredite të shtuara"}: ${n(o.credits)}${o.balance !== null ? `\n${en ? "Balance now" : "Bilanci tani"}: ${n(o.balance)}` : ""}\n${en ? "Date" : "Data"}: ${when(o.lang, o.at)}\n${en ? "Reference" : "Referenca"}: ${o.reference}` },
-    { button: { href: `${o.origin}/?profile=credits`, label: en ? "See your credits and spending" : "Shiko kreditet dhe shpenzimet" } },
-    { small: en ? "Credits are spent only when a creation is made, at the price shown in your profile. If a creation fails, its credits come back automatically. To ask for a refund, open Purchases in your profile and quote the reference above." : "Kreditet shpenzohen vetëm kur krijohet diçka, me çmimin që shfaqet në profilin tënd. Nëse një krijim dështon, kreditet kthehen automatikisht. Për rimbursim, hap Blerjet në profil dhe përmend referencën më sipër." },
+    { p: en ? `We received your payment of ${o.amount}. ${n(o.credits)} credits have been added to your account.` : `E morëm pagesën tënde prej ${o.amount}. ${n(o.credits)} kredite u shtuan në llogarinë tënde.` },
+    { p: `${en ? "Receipt number" : "Numri i faturës"}: ${o.number}\n${en ? "Item" : "Artikulli"}: ${o.item}\n${en ? "Amount paid" : "Shuma e paguar"}: ${o.amount}\n${en ? "Payment method" : "Mënyra e pagesës"}: ${o.method}\n${en ? "Date" : "Data"}: ${when(o.lang, o.at)}\n${en ? "Credits added" : "Kredite të shtuara"}: ${n(o.credits)}${o.balance !== null ? `\n${en ? "Balance now" : "Bilanci tani"}: ${n(o.balance)}` : ""}` },
+    { button: { href: o.receiptUrl, label: en ? "View receipt (PDF)" : "Shiko faturën (PDF)" } },
+    { link: { href: `${o.origin}/?profile=credits`, label: en ? "See your credits, spending and prices" : "Shiko kreditet, shpenzimet dhe çmimet" } },
+    { small: en ? "Credits are used only when a creation is made, at the prices shown in your profile. If a creation fails, its credits come back automatically. For a refund, open Purchases in your profile and quote the receipt number." : "Kreditet përdoren vetëm kur krijohet diçka, me çmimet që shfaqen në profil. Nëse një krijim dështon, kreditet kthehen automatikisht. Për rimbursim, hap Blerjet në profil dhe përmend numrin e faturës." },
   ];
-  return { subject: en ? `Receipt — ${o.item}` : `Fatura — ${o.item}`, tag: "receipt", ...layout(o.lang, o.origin, title, title, blocks) };
+  return { subject: en ? `Your ReflectMe receipt ${o.number}` : `Fatura jote ReflectMe ${o.number}`, tag: "receipt", ...layout(o.lang, o.origin, title, title, blocks) };
+}
+
+/** a refund that PayPal has completed */
+export function refundNotice(o: { lang: MailLang; origin: string; amount: string; number: string; creditsTaken: number; at: Date }): Mail {
+  const en = o.lang === "en";
+  const title = en ? "Your refund is on its way" : "Rimbursimi yt është nisur";
+  const blocks: Block[] = [
+    { p: en ? `We refunded ${o.amount} for receipt ${o.number}. PayPal returns it to the account or card you paid with; banks usually show it within 3–5 business days.` : `Rimbursuam ${o.amount} për faturën ${o.number}. PayPal e kthen në llogarinë ose kartën me të cilën pagove; bankat zakonisht e shfaqin brenda 3–5 ditëve pune.` },
+    ...(o.creditsTaken > 0 ? [{ p: en ? `${o.creditsTaken.toLocaleString("en-US")} unused credits from that purchase were removed from your account.` : `${o.creditsTaken.toLocaleString("sq-AL")} kredite të papërdorura nga ajo blerje u hoqën nga llogaria jote.` } as Block] : []),
+    { small: `${en ? "Date" : "Data"}: ${when(o.lang, o.at)}` },
+  ];
+  return { subject: en ? `Refund for receipt ${o.number}` : `Rimbursim për faturën ${o.number}`, tag: "refund", ...layout(o.lang, o.origin, title, title, blocks) };
 }

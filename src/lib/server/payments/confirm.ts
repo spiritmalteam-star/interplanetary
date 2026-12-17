@@ -38,6 +38,8 @@ export type ConfirmState =
 export interface ConfirmResult {
   state: ConfirmState;
   coins: number;
+  amountMinor: number;
+  currency: string;
   planId: string | null;
   walletTotal?: number;
   ledgerId: string;
@@ -137,7 +139,7 @@ async function creditOnce(row: Row, captureId: string | null, by: string): Promi
 }
 
 function verdict(row: Row, state: ConfirmState, total?: number): ConfirmResult {
-  return { state, coins: row.coinsCredited, planId: row.planId, walletTotal: total, ledgerId: row.id };
+  return { state, coins: row.coinsCredited, amountMinor: row.amountCents, currency: row.currency, planId: row.planId, walletTotal: total, ledgerId: row.id };
 }
 
 /** does the money PayPal holds equal the money this row asked for? */
