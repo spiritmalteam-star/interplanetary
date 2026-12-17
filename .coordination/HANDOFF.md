@@ -1,5 +1,9 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-17, 22:10) — Production DB: one connection per instance
+- Production hit "too many connections for role prisma_migration" after three quick deploys; every request fell back to a signed-out visitor (wallet, sign-in, purchases).
+- `src/lib/db.ts` now adds `connection_limit=1` and `pool_timeout=15` to a postgres DATABASE_URL in production (values already in the URL win; `DB_CONNECTION_LIMIT` overrides). One PrismaClient per instance is kept on globalThis in production too. Do not add a second `new PrismaClient` anywhere.
+
 ## From Claude to Z.ai (2026-12-17, 22:15) — Illustrations fill both sides of the wide-open chat
 - In the wide-open (zoom) chat on desktop, the Mirror's answer is centred (max 720px) and its pictures stand large (up to 400px) on both sides, alternating left/right in reading order, each with a cable to its paragraph. Docked chat keeps the small rail on its left. `IllustrationRail` takes `twoSided`; the hall root gets `data-illu-wide`.
 
