@@ -112,6 +112,8 @@ export function OrbBranches({
   const [mode, setMode] = useState<"loading" | "tree" | "plant" | "quiet">(question || answer ? "loading" : "plant");
   const [treeId, setTreeId] = useState<string | null>(null);
   const [fitRound, setFitRound] = useState(0);
+  /* THE FOCUS FOLLOWS THE GROWTH (founder, 2026-12-17): a touched question's new card — and then its answer — glides into view */
+  const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
   const [full, setFull] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [root, setRoot] = useState("");
@@ -220,6 +222,7 @@ export function OrbBranches({
           const next = nodesRef.current.map((n) => (n.id === id ? { ...n, title: grown.title, answer: grown.answer, questions: grown.questions, status: undefined } : n));
           setNodes(next);
           void keep(next);
+          setFocus((f) => ({ id, n: (f?.n ?? 0) + 1 }));
         } else patch(id, { status: r.status === 402 ? "credits" : "failed" });
       } catch {
         patch(id, { status: "failed" });
@@ -234,11 +237,12 @@ export function OrbBranches({
     const existing = nodesRef.current.find((n) => n.parent === parent && n.via === q);
     if (existing) {
       if (existing.status === "failed" || existing.status === "credits") void grow(existing.id);
+      setFocus((f) => ({ id: existing.id, n: (f?.n ?? 0) + 1 }));
       return;
     }
     const id = uid();
     setNodes((list) => [...list, { id, parent, kind: "grown", via: q, title: q, questions: [], status: "growing" }]);
-    setFitRound((n) => n + 1);
+    setFocus((f) => ({ id, n: (f?.n ?? 0) + 1 }));
     window.setTimeout(() => void grow(id), 0);
   };
 
@@ -423,6 +427,8 @@ export function OrbBranches({
             edges={edges}
             height={inline && !full ? "calc(min(380px, 60vh) - 84px)" : full ? "calc(100dvh - 100px)" : "calc(100dvh - 206px)"}
             fitKey={`${fitRound}|${full ? "full" : "small"}`}
+            focusId={focus?.id ?? null}
+            focusKey={focus?.n}
             testId="ob-canvas"
             ariaLabel={t("Branches")}
           />

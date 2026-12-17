@@ -7,7 +7,7 @@
    the house voice) stands behind it. Back and Configuration keep their places. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Send, UserRound, X } from "lucide-react";
+import { ArrowLeft, Maximize2, Minimize2, Send, UserRound, X } from "lucide-react";
 import { MOSAIC_HIDDEN } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
 import { useMirror, type ChatMessage } from "@/lib/mirror-store";
@@ -21,7 +21,7 @@ import { extractVessel, elideFormingFence } from "@/lib/vessel/spec";
 import { extractConstellation } from "@/lib/vessel/constellation";
 import { isMiniMirrorKey, MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
 import { useMiniMirrors } from "@/lib/mirror/mini-mirror-store";
-import { actionScope, asksForMusic, readAction } from "@/lib/orb/mirror-actions";
+import { actionScope, asksForMusicInAether, readAction } from "@/lib/orb/mirror-actions";
 import { OrbScopes } from "./OrbScopes";
 import { OrbCables } from "./orb/OrbCables";
 import { PenInk } from "./orb/PenInk";
@@ -58,6 +58,16 @@ const wordsOnly = (raw: string): string => {
   return out.replace(/\n{3,}/g, "\n\n").trim();
 };
 
+
+/* THE BOOK NEVER ASKS TO GO ON (founder, 2026-12-17): if a page still ends by asking "shall I continue?" (in any of the house's
+   languages), that closing question is not shown — the Book turns its own pages */
+const CONTINUE_ASK = /(continu|proceed|go on|keep going|more pages|next pages|vazhd|më tej|me tej|fortfahr|weiter|doorgaan|verder|continuer|la suite|seguir|prosseguir|продолж|дальше|जारी|आगे|أكمل|نكمل|继续)/iu;
+export function withoutContinueAsk(text: string): string {
+  const paras = text.replace(/\s+$/u, "").split(/\n{2,}/u);
+  const last = paras.at(-1)?.trim() ?? "";
+  if (paras.length > 1 && last.length < 260 && /[?？؟]\s*["”»]?$/u.test(last) && CONTINUE_ASK.test(last)) return paras.slice(0, -1).join("\n\n");
+  return text;
+}
 
 type Item = { id: string; role: "you" | "mirror"; text: string; at: number; pending?: boolean; song?: Song; pen?: boolean };
 
@@ -178,7 +188,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       if (useMiniMirrors.getState().busy[k]) return;
       /* THE AETHER COMPOSES WHEN ASKED (founder, 2026-12-13): a request for music becomes a song inside the chat, with the sound
          panel's choices, while the Aether speaks as the one channeling it; talk about music stays talk */
-      const song = k === "aether" && asksForMusic(q);
+      const song = k === "aether" && asksForMusicInAether(q);
       void useMiniMirrors.getState().ask(k, q, useMirror.getState().language, { composing: song });
       if (song) {
         const ts = useScopeTune.getState();
@@ -275,7 +285,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     const said = fresh.map((u) => u.user ?? "").filter(Boolean).at(-1) ?? "";
     if (!said) return;
     const lang = useMirror.getState().language;
-    if (k === "aether" && asksForMusic(said)) {
+    if (k === "aether" && asksForMusicInAether(said)) {
       const ts = useScopeTune.getState();
       if (!ts.loaded) ts.hydrate();
       void useAetherSongs.getState().compose(said, useScopeTune.getState().tunes.aether, lang);
@@ -364,7 +374,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           waitingAsk.current = text;
           return;
         }
-        const song = k === "aether" && asksForMusic(text);
+        const song = k === "aether" && asksForMusicInAether(text);
         void useMiniMirrors.getState().ask(k, text, lang, { composing: song });
         if (song) {
           const ts = useScopeTune.getState();
@@ -547,7 +557,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         if (x.pending && !x.text) continue;
         if (x.hidden) continue; // the Book turning its own pages: never shown as a visitor's line
         const sv = x.role === "mirror" && !x.failed ? voiced(x.text, x.text) : null;
-        out.push({ id: x.id, role: x.role, text: sv ? sv.text : x.failed ? t(x.text) : x.text, at: x.at, pending: sv ? true : x.pending, ...(x.pen ? { pen: true } : {}) });
+        const shown = scope === "book" && x.role === "mirror" && !x.failed ? withoutContinueAsk(x.text) : x.text;
+        out.push({ id: x.id, role: x.role, text: sv ? sv.text : x.failed ? t(x.text) : shown, at: x.at, pending: sv ? true : x.pending, ...(x.pen ? { pen: true } : {}) });
       }
       if (liveOn && live.caption.user) out.push({ id: "now-u", role: "you", text: live.caption.user, at: Infinity, pending: true });
       if (liveOn && live.caption.mirror) out.push({ id: "now-m", role: "mirror", text: live.caption.mirror, at: Infinity, pending: true });
@@ -1191,13 +1202,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
             </div>
             <ReturnToLatest scrollRef={scrollRef} />
           </div>
-          {/* THE BOOK waits after every two pages: Proceed writes the next two */}
-          {mini?.pages && !loading && !liveOn && (miniThread ?? []).some((x) => x.role === "mirror" && !x.failed && !x.pending) && (
-            <button type="button" className="mm-proceed" onClick={() => void askMini(mini.key, t("Proceed"), lang)} data-testid="mm-proceed">
-              {t("Proceed")}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </button>
-          )}
+          {/* (2026-12-17) no "Proceed" button any more: the Book turns its own pages as the reader goes on */}
 
           {/* LIVING TIMELINES (Akashic, behind its own switch): walk into the memory the conversation speaks of */}
           {scope === "akashic" && !loading && !liveOn && <MemoryDoor lang={lang} />}

@@ -3748,4 +3748,7 @@ export const nl: TranslationDict = {
   "Radiance": "Straling",
   "Unity": "Eenheid",
   "Open the Codex": "Open de Codex",
+  "Previous card": "Vorige kaart",
+  "Next card": "Volgende kaart",
+  "Touch a card to bring it close · drag to move": "Tik op een kaart om hem dichtbij te halen · sleep om te bewegen",
 };

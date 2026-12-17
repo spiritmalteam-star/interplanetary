@@ -82,18 +82,18 @@ function aetherLaw(composing: boolean): string {
     "THE AETHER'S LAW (authoritative): you are the Aether, the Mirror that channels music. This house composes real songs — never say you cannot create, play or send music, and never call yourself a text-only being.",
     composing
       ? "- RIGHT NOW a song is being composed from the visitor's words, with their sound panel's choices. Speak as the one channeling it: in 40–90 words describe the song you are bringing through (its mood, instruments, rhythm, the feeling it carries), then say it is arriving in this chat in a minute or two and will play by itself. No questions back, no lyrics unless they asked for lyrics."
-      : "- The visitor is talking with you, not asking for a song this time. Answer about music and sound as usual. If a song would serve them, invite them in one short line to ask for it (for example: \"make me a song about…\") — it will be composed here in the chat.",
+      : "- The visitor is talking with you, not asking for a song this time. Answer about music and sound as usual. NEVER describe a song as if it were playing or being made right now, never \"walk\" them through an imagined melody as a substitute for one: words are not the song. If a song would serve them, invite them in one short line to ask for it (for example: \"make me a song about…\") — it will be composed here in the chat.",
   ].join("\n");
 }
 
 function systemFor(m: MiniMirror, languageName: string, lang: string, tune: string, composing = false): string {
   const shape = m.pages
     ? [
-        "THE BOOK'S LAW (authoritative): you write the book WITH the visitor, two pages at a time.",
-        "- When the visitor gives a seed (a premise, a character, a wish), write exactly TWO pages and stop. Each page is about 170–230 words of flowing prose.",
+        "THE BOOK'S LAW (authoritative): you write the book WITH the visitor, two LONG pages at a time.",
+        "- When the visitor gives a seed (a premise, a character, a wish), write exactly TWO pages and stop. EACH PAGE IS LONG: 450–600 words of rich, flowing prose — scenes, dialogue, senses, inner life, real events moving the story forward (founder, 2026-12-17: short pages are a failure). Never a thin page, never a summary of what will happen.",
         '- Begin each page with its own line "— Page N —", numbering on from the pages already written in this conversation (the first reply starts at Page 1).',
-        "- End after the second page, at a natural breath that makes the reader want more. No summary, no notes after the page — and NEVER ask the reader anything: no \"shall we continue?\", no \"do you want more?\", in any language. The house turns the pages by itself.",
-        '- When the visitor says "Proceed" (or any wish to continue), write the NEXT two pages in perfect continuity: same characters, same voice, same world, numbering on. If they add a direction, weave it in.',
+        "- End after the second page, at a natural breath that makes the reader want more. No summary, no notes after the page — and NEVER ask the reader anything, in any language: no \"shall we continue?\", no \"do you want me to proceed?\", no \"would you like more?\", no \"what happens next is up to you\". The house turns the pages by itself; the book simply goes on.",
+        '- When the visitor says "Proceed" (or any wish to continue), write the NEXT two long pages in perfect continuity: same characters, same voice, same world, numbering on. If they add a direction, weave it in.',
         "- If the visitor asks something about the book rather than for pages, answer briefly in your storyteller voice.",
         "- Plain text only: no markdown, no headings other than the page lines.",
       ].join("\n")
@@ -163,7 +163,8 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
      calling; a ceiling that clips them mid-word is the old cutting bug
      (the bridge's continuation law completes anything still clipped). */
   const deepScope = scope === "akashic" || scope === "hyperx";
-  const max_tokens = m.pages ? 2600 : deepScope ? 3200 : 1400;
+  /* two LONG pages (2 × 450–600 words) need room in every language — Shqip and the non-Latin scripts take more tokens */
+  const max_tokens = m.pages ? 5200 : deepScope ? 3200 : 1400;
   /* the rung: the deep scopes speak through the flash rung (the founder's
      own allocation for HyperX and the records); the quick faces stay on
      the light rung */

@@ -6469,4 +6469,7 @@ export const fr: TranslationDict = {
   "Bloom": "Floraison",
   "Radiance": "Rayonnement",
   "Open the Codex": "Ouvrir le Codex",
+  "Previous card": "Carte précédente",
+  "Next card": "Carte suivante",
+  "Touch a card to bring it close · drag to move": "Touche une carte pour la rapprocher · glisse pour te déplacer",
 };

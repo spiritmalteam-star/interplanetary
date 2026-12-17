@@ -970,4 +970,7 @@ export const pt: TranslationDict = {
   "Unity": "Unidade",
   "Open the Codex": "Abrir o Códice",
   "Codex": "Códice",
+  "Previous card": "Cartão anterior",
+  "Next card": "Próximo cartão",
+  "Touch a card to bring it close · drag to move": "Toca num cartão para o aproximar · arrasta para mover",
 };
