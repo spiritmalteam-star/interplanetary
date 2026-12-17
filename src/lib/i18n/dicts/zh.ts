@@ -1595,4 +1595,13 @@ export const zh: TranslationDict = {
   "Painting the pictures…": "正在绘制图片…",
   "Illustrated pages": "插图页面",
   "On · +{n} credits a page": "开 · 每页 +{n} 积分",
+  "I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.": "我要求立即交付积分，并理解已使用的积分不予退款。未使用的积分可在 14 天内退款，但需扣除 PayPal 的支付手续费。",
+  "You can ask back up to {max}: the value of your {n} unused credits from this purchase, minus PayPal's payment fee of {fee}, which PayPal does not return. Used credits are not refundable. You can ask until {d}.": "你最多可申请退回 {max}：即本次购买中 {n} 个未使用积分的价值，减去 PayPal 不退还的 {fee} 支付手续费。已使用的积分不予退款。申请截止日期：{d}。",
+  "Refunds: only unused credits, within 14 days of payment, minus PayPal's payment fee. Used credits and memberships already used are not refundable. Every request is reviewed; nothing is refunded until PayPal confirms it.": "退款：仅限未使用的积分，须在付款后 14 天内申请，并扣除 PayPal 手续费。已使用的积分和会员期不予退款。每个申请都会审核；PayPal 确认前不会退款。",
+  "This purchase cannot be refunded.": "此次购买无法退款。",
+  "The refund window for this purchase has closed.": "此次购买的退款期限已过。",
+  "The credits of this purchase have been used, so it cannot be refunded.": "此次购买的积分已被使用，因此无法退款。",
+  "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "剩余未使用积分的价值低于 PayPal 保留的支付手续费，因此没有可退金额。",
+  "This purchase has already been refunded.": "此次购买已退款。",
+  "Please tick the box to confirm immediate delivery and the refund terms.": "请勾选方框，确认立即交付和退款条款。",
 };

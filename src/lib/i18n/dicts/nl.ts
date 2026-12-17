@@ -3766,4 +3766,13 @@ export const nl: TranslationDict = {
   "Painting the pictures…": "De beelden worden geschilderd…",
   "Illustrated pages": "Geïllustreerde pagina’s",
   "On · +{n} credits a page": "Aan · +{n} credits per pagina",
+  "I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.": "Ik vraag om directe levering van mijn credits en begrijp dat gebruikte credits niet worden terugbetaald. Ongebruikte credits kunnen binnen 14 dagen worden terugbetaald, min de betaalkosten van PayPal.",
+  "You can ask back up to {max}: the value of your {n} unused credits from this purchase, minus PayPal's payment fee of {fee}, which PayPal does not return. Used credits are not refundable. You can ask until {d}.": "Je kunt tot {max} terugvragen: de waarde van je {n} ongebruikte credits uit deze aankoop, min de PayPal-kosten van {fee}, die PayPal niet teruggeeft. Gebruikte credits worden niet terugbetaald. Aanvragen kan tot {d}.",
+  "Refunds: only unused credits, within 14 days of payment, minus PayPal's payment fee. Used credits and memberships already used are not refundable. Every request is reviewed; nothing is refunded until PayPal confirms it.": "Terugbetalingen: alleen ongebruikte credits, binnen 14 dagen na betaling, min de PayPal-kosten. Gebruikte credits en lidmaatschappen worden niet terugbetaald. Elk verzoek wordt beoordeeld; niets wordt terugbetaald vóór PayPal het bevestigt.",
+  "This purchase cannot be refunded.": "Deze aankoop kan niet worden terugbetaald.",
+  "The refund window for this purchase has closed.": "De terugbetaaltermijn voor deze aankoop is verlopen.",
+  "The credits of this purchase have been used, so it cannot be refunded.": "De credits van deze aankoop zijn gebruikt, dus terugbetalen kan niet.",
+  "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "De resterende ongebruikte credits zijn minder waard dan de kosten die PayPal inhoudt, dus er is niets terug te betalen.",
+  "This purchase has already been refunded.": "Deze aankoop is al terugbetaald.",
+  "Please tick the box to confirm immediate delivery and the refund terms.": "Vink het vakje aan om directe levering en de terugbetalingsvoorwaarden te bevestigen.",
 };

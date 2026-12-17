@@ -8375,4 +8375,13 @@ export const sq: TranslationDict = {
   "Painting the pictures…": "Po pikturohen figurat…",
   "Illustrated pages": "Faqe të ilustruara",
   "On · +{n} credits a page": "Ndezur · +{n} kredite për faqe",
+  "I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.": "Kërkoj që kreditet të më dorëzohen menjëherë dhe e kuptoj se kreditet që përdor nuk rimbursohen. Kreditet e papërdorura mund të rimbursohen brenda 14 ditëve, pa tarifën e pagesës së PayPal.",
+  "You can ask back up to {max}: the value of your {n} unused credits from this purchase, minus PayPal's payment fee of {fee}, which PayPal does not return. Used credits are not refundable. You can ask until {d}.": "Mund të kërkosh deri në {max}: vlerën e {n} krediteve të papërdorura nga kjo blerje, pa tarifën e pagesës së PayPal prej {fee}, të cilën PayPal nuk e kthen. Kreditet e përdorura nuk rimbursohen. Mund të kërkosh deri më {d}.",
+  "Refunds: only unused credits, within 14 days of payment, minus PayPal's payment fee. Used credits and memberships already used are not refundable. Every request is reviewed; nothing is refunded until PayPal confirms it.": "Rimbursimet: vetëm kreditet e papërdorura, brenda 14 ditëve nga pagesa, pa tarifën e PayPal. Kreditet dhe anëtarësimet e përdorura nuk rimbursohen. Çdo kërkesë shqyrtohet; asgjë nuk rimbursohet pa konfirmimin e PayPal.",
+  "This purchase cannot be refunded.": "Kjo blerje nuk mund të rimbursohet.",
+  "The refund window for this purchase has closed.": "Afati i rimbursimit për këtë blerje ka përfunduar.",
+  "The credits of this purchase have been used, so it cannot be refunded.": "Kreditet e kësaj blerjeje janë përdorur, prandaj nuk mund të rimbursohet.",
+  "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "Kreditet e papërdorura që kanë mbetur vlejnë më pak se tarifa që mban PayPal, prandaj nuk ka asgjë për të rimbursuar.",
+  "This purchase has already been refunded.": "Kjo blerje është rimbursuar tashmë.",
+  "Please tick the box to confirm immediate delivery and the refund terms.": "Shëno kutinë për të konfirmuar dorëzimin e menjëhershëm dhe kushtet e rimbursimit.",
 };

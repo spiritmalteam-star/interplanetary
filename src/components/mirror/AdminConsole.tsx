@@ -82,6 +82,7 @@ interface EconomyData {
     illustrate2k: number;
   };
   illustratePolicy?: { enabled: boolean; perDay: number; allow2k: boolean };
+  refundPolicy?: { windowDays: number; feePercent: number; feeFixedMinor: number };
   packs: { id: string; label: string; credits: number; priceCents: number; currency: string }[];
   limits: Record<string, number>;
   lcEngine: {
@@ -469,6 +470,7 @@ export function AdminConsole({ part = "all" }: { part?: "all" | "economy" } = {}
 
       {/* ---------- the illustrations' limits (founder, 2026-12-17) ---------- */}
       {data.illustratePolicy && <IllustrateLimits initial={data.illustratePolicy} />}
+      {data.refundPolicy && <RefundRules initial={data.refundPolicy} />}
 
       {/* ---------- the ledger's thirty days ---------- */}
       {part === "all" && (
@@ -537,6 +539,34 @@ function IllustrateLimits({ initial }: { initial: { enabled: boolean; perDay: nu
       <button type="button" onClick={() => void save()} className="focus-glow mt-2 h-9 rounded-full border hairline px-4 text-[12.5px]">
         {t("Save the limits")}
       </button>
+      {note && <p className="mt-1 text-[11.5px] text-muted-foreground">{note}</p>}
+    </section>
+  );
+}
+
+
+/* THE REFUND RULES — refunds only for unused credits, within the window, minus PayPal's fee (which PayPal keeps on refunds) */
+function RefundRules({ initial }: { initial: { windowDays: number; feePercent: number; feeFixedMinor: number } }) {
+  const [p, setP] = useState(initial);
+  const [note, setNote] = useState<string | null>(null);
+  const save = async () => {
+    setNote(null);
+    const res = await fetch("/api/admin/economy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "setRefundPolicy", refundPolicy: p }) }).catch(() => null);
+    setNote(res?.ok ? "Saved." : "Not saved — try again.");
+  };
+  const box = "flex items-center justify-between gap-2 rounded-lg border hairline bg-[var(--glass-bg-soft)] px-3 py-2 text-[12.5px]";
+  const inp = "h-8 w-20 rounded-md border hairline bg-background/60 px-2 text-right font-mono";
+  const n = (v: string) => Math.max(0, Number(v) || 0);
+  return (
+    <section data-testid="admin-refunds">
+      <p className="mono-label mb-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Refund rules</p>
+      <p className="mb-2 text-[11.5px] text-muted-foreground/80">Members may ask back only their unused credits, within the window, minus PayPal&apos;s fee on the payment. Used credits are never refunded.</p>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <label className={box}><span>Window (days)</span><input type="number" min={0} value={p.windowDays} onChange={(e) => setP({ ...p, windowDays: Math.floor(n(e.target.value)) })} className={inp} /></label>
+        <label className={box}><span>PayPal fee %</span><input type="number" min={0} step={0.1} value={p.feePercent} onChange={(e) => setP({ ...p, feePercent: n(e.target.value) })} className={inp} /></label>
+        <label className={box}><span>PayPal fixed fee (cents)</span><input type="number" min={0} value={p.feeFixedMinor} onChange={(e) => setP({ ...p, feeFixedMinor: Math.floor(n(e.target.value)) })} className={inp} /></label>
+      </div>
+      <button type="button" onClick={() => void save()} className="focus-glow mt-2 h-9 rounded-full border hairline px-4 text-[12.5px]">Save the refund rules</button>
       {note && <p className="mt-1 text-[11.5px] text-muted-foreground">{note}</p>}
     </section>
   );

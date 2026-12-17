@@ -13,6 +13,8 @@ export function TopUpPanel({ member }: { member: boolean }) {
   const [data, setData] = useState<{ open: boolean; mode: string; packs: Pack[] } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState("");
+  /* THE BUYER'S CONSENT (founder, 2026-12-17): credits are delivered at once; used credits are not refundable */
+  const [consent, setConsent] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -36,7 +38,7 @@ export function TopUpPanel({ member }: { member: boolean }) {
       const r = await fetch("/api/payments/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider: "paypal", kind: "coins", sku }),
+        body: JSON.stringify({ provider: "paypal", kind: "coins", sku, consent }),
       });
       const j = (await r.json().catch(() => ({}))) as { redirectUrl?: string; error?: string };
       if (r.ok && j.redirectUrl) {
@@ -68,7 +70,7 @@ export function TopUpPanel({ member }: { member: boolean }) {
             <button
               type="button"
               className="rm-pill mt-2 w-full justify-center"
-              disabled={!data.open || busy !== null}
+              disabled={!data.open || busy !== null || !consent}
               onClick={() => void buy(p.sku)}
               data-testid={`topup-${p.sku}-buy`}
             >
@@ -77,6 +79,12 @@ export function TopUpPanel({ member }: { member: boolean }) {
           </li>
         ))}
       </ul>
+      {data.open && (
+        <label className="mt-3 flex items-start gap-2 text-[13px] text-[var(--mg-ink-soft)]" data-testid="topup-consent">
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0" />
+          <span>{t("I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.")}</span>
+        </label>
+      )}
       {err && (
         <p className="mt-2 text-[13px] text-[#f2b8a1]" role="alert">
           {err}

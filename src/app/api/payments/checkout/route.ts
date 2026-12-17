@@ -42,6 +42,7 @@ export async function POST(req: NextRequest) {
       provider?: string;
       kind?: string;
       sku?: string;
+      consent?: boolean;
     } | null;
     const provider = body?.provider === "paypal" ? "paypal" : body?.provider === "card" ? "card" : null;
     const kind = body?.kind === "membership" ? "membership" : body?.kind === "coins" ? "coins" : null;
@@ -51,6 +52,11 @@ export async function POST(req: NextRequest) {
         { error: 'Say the provider, the kind and the sku — {"provider":"card","kind":"coins","sku":"coins_1200"}.' },
         { status: 400 }
       );
+    }
+
+    /* THE BUYER'S CONSENT (founder, 2026-12-17): immediate delivery, used credits not refundable — asked before money moves */
+    if (provider === "paypal" && kind === "coins" && body?.consent !== true) {
+      return NextResponse.json({ error: "Please tick the box to confirm immediate delivery and the refund terms.", code: "consent_required" }, { status: 400 });
     }
 
     /* honest gates: the founder's switch and the credentials must agree
@@ -105,6 +111,7 @@ export async function POST(req: NextRequest) {
       planId: resolved.planId,
       label: resolved.label,
       origin,
+      consent: body?.consent === true ? { at: new Date().toISOString(), terms: "refund-policy-2026-12-17" } : null,
     });
 
     return NextResponse.json({

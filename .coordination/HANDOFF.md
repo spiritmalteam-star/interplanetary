@@ -1,5 +1,11 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-17, 23:10) — Refund policy: unused credits only, minus PayPal's fee
+- `src/lib/server/payments/refund-policy.ts` (pure, tested): refunds only within `windowDays` (14), only for the purchase's UNUSED credits (capped at the purse's paid credits), minus PayPal's fee on the payment (default 4.9% + 35c, PayPal keeps it), nothing if below the fee; the fee is taken once per payment.
+- `refund-quote.ts` applies it to a ledger row; `GET /api/payments/paypal/refund-request?ledgerId=` shows the quote; POST enforces it.
+- Checkout for PayPal credits now REQUIRES `consent: true` (immediate delivery; used credits not refundable), recorded in the ledger metadata. Membership consent text carries the same line. Terms page updated.
+- Founder console: "Refund rules" (PlatformConfig `refund_policy`).
+
 ## From Claude to Z.ai (2026-12-17, 22:10) — Production DB: one connection per instance
 - Production hit "too many connections for role prisma_migration" after three quick deploys; every request fell back to a signed-out visitor (wallet, sign-in, purchases).
 - `src/lib/db.ts` now adds `connection_limit=1` and `pool_timeout=15` to a postgres DATABASE_URL in production (values already in the URL win; `DB_CONNECTION_LIMIT` overrides). One PrismaClient per instance is kept on globalThis in production too. Do not add a second `new PrismaClient` anywhere.

@@ -26,6 +26,8 @@ export interface CheckoutEntryInput {
   planId: string | null;
   label: string;
   origin: string;
+  /** the buyer's recorded consent to immediate delivery and the refund terms */
+  consent?: { at: string; terms: string } | null;
 }
 
 export interface CheckoutIntent {
@@ -71,7 +73,7 @@ export async function createCheckoutEntry(
         planId: input.planId,
         status: "created",
         /* the world it was paid in: a sandbox order is never confirmed against the live API, nor the reverse */
-        metadata: { localRef: ref, label: input.label, world: paypalWorld() },
+        metadata: { localRef: ref, label: input.label, world: paypalWorld(), ...(input.consent ? { consent: input.consent } : {}) },
       },
     });
     return {

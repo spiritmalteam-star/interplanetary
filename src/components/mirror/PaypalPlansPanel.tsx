@@ -63,7 +63,7 @@ export function PaypalPlansPanel({ signedIn }: { signedIn: boolean }) {
                 <div className="mt-2 grid gap-2">
                   <label className="flex items-start gap-2 text-[13px]">
                     <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 size-5" />
-                    <span>{t("I agree to pay {price} every {interval} until I cancel, and to receive {n} credits each period.", { price: p.price, interval: t(p.interval === "YEAR" ? "year" : "month"), n: p.creditsPerPeriod.toLocaleString("en-US") })}</span>
+                    <span>{t("I agree to pay {price} every {interval} until I cancel, and to receive {n} credits each period.", { price: p.price, interval: t(p.interval === "YEAR" ? "year" : "month"), n: p.creditsPerPeriod.toLocaleString("en-US") })} {t("I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.")}</span>
                   </label>
                   <button type="button" disabled={!consent || busy || !signedIn} onClick={() => void go(p.key)} className="rm-pill justify-center" data-testid={`paypal-plan-${p.key}-subscribe`}>{busy ? t("Opening PayPal…") : t("Continue to PayPal")}</button>
                   {/* the answer stands right under the button that was pressed (founder, 2026-12-16: it was hidden below the list) */}

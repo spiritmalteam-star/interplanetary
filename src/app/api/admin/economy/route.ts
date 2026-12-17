@@ -1,3 +1,5 @@
+import { cleanPolicy } from "@/lib/server/payments/refund-policy";
+import { refundPolicy } from "@/lib/server/payments/refund-quote";
 import { illustratePolicy, type IllustratePolicy } from "@/lib/server/illustrate";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
@@ -221,6 +223,7 @@ export async function GET(req: NextRequest) {
         .slice(0, 40),
       prices,
       illustratePolicy: await illustratePolicy(),
+      refundPolicy: await refundPolicy(),
       packs: WALLET_PACKS,
       limits: LC_LIMITS,
       lcEngine,
@@ -333,6 +336,19 @@ export async function POST(req: NextRequest) {
         update: { value: next as unknown as Record<string, number>, updatedBy },
       });
       return NextResponse.json({ ok: true, prices: next });
+    }
+
+    /* THE REFUND POLICY (founder, 2026-12-17): the window, and PayPal's fee kept back from every refund */
+    if (body.action === "setRefundPolicy") {
+      const next = cleanPolicy((body as { refundPolicy?: unknown }).refundPolicy, await refundPolicy());
+      const requester = await getSessionUser(req);
+      const updatedBy = isAdminEmail(requester?.email) ? requester!.email : adminEmail;
+      await db.platformConfig.upsert({
+        where: { key: "refund_policy" },
+        create: { key: "refund_policy", value: next as unknown as Record<string, number>, updatedBy },
+        update: { value: next as unknown as Record<string, number>, updatedBy },
+      });
+      return NextResponse.json({ ok: true, refundPolicy: next });
     }
 
     /* THE ILLUSTRATIONS' LIMITS (founder, 2026-12-17): on or off, a daily number per person, whether 2K may be asked */

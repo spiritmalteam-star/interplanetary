@@ -4475,4 +4475,13 @@ export const ar: TranslationDict = {
   "Painting the pictures…": "جارٍ رسم الصور…",
   "Illustrated pages": "صفحات مصوّرة",
   "On · +{n} credits a page": "مفعّل · +{n} رصيد لكل صفحة",
+  "I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.": "أطلب تسليم أرصدتي فورًا، وأفهم أن الأرصدة التي أستخدمها لا تُسترد. يمكن استرداد الأرصدة غير المستخدمة خلال 14 يومًا، بعد خصم رسوم الدفع لدى PayPal.",
+  "You can ask back up to {max}: the value of your {n} unused credits from this purchase, minus PayPal's payment fee of {fee}, which PayPal does not return. Used credits are not refundable. You can ask until {d}.": "يمكنك طلب استرداد حتى {max}: قيمة أرصدتك غير المستخدمة البالغة {n} من هذا الشراء، بعد خصم رسوم PayPal البالغة {fee} التي لا يعيدها PayPal. الأرصدة المستخدمة لا تُسترد. يمكنك الطلب حتى {d}.",
+  "Refunds: only unused credits, within 14 days of payment, minus PayPal's payment fee. Used credits and memberships already used are not refundable. Every request is reviewed; nothing is refunded until PayPal confirms it.": "الاسترداد: للأرصدة غير المستخدمة فقط، خلال 14 يومًا من الدفع، بعد خصم رسوم PayPal. الأرصدة والعضويات المستخدمة لا تُسترد. تُراجع كل الطلبات، ولا يُسترد شيء قبل تأكيد PayPal.",
+  "This purchase cannot be refunded.": "لا يمكن استرداد هذا الشراء.",
+  "The refund window for this purchase has closed.": "انتهت مهلة الاسترداد لهذا الشراء.",
+  "The credits of this purchase have been used, so it cannot be refunded.": "تم استخدام أرصدة هذا الشراء، لذا لا يمكن استرداده.",
+  "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "قيمة الأرصدة غير المستخدمة المتبقية أقل من رسوم الدفع التي يحتفظ بها PayPal، لذا لا يوجد ما يُسترد.",
+  "This purchase has already been refunded.": "تم استرداد هذا الشراء بالفعل.",
+  "Please tick the box to confirm immediate delivery and the refund terms.": "يرجى تحديد المربع لتأكيد التسليم الفوري وشروط الاسترداد.",
 };
