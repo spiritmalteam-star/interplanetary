@@ -949,4 +949,7 @@ export const pt: TranslationDict = {
   "The code could not be checked. Try again.": "Não foi possível verificar o código. Tente novamente.",
   "Enter the six-digit code from the email.": "Digite o código de seis dígitos do e-mail.",
   "Too many tries. Wait a few minutes, then ask for a fresh code.": "Muitas tentativas. Aguarde alguns minutos e peça um novo código.",
+  /* payments trust & spending (Claude, 2026-12-17) */
+  "Your spending": "Seus gastos",
+  "Prices": "Preços",
 };

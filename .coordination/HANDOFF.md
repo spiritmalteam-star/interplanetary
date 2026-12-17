@@ -550,3 +550,26 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - Views around the arrival: the master, ±60°, ±120° and 180°, all painted from the master. A second standing point 14 m ahead (`move:"ahead"`) has its own ±60° views. Each standing point gets a walkable square and a path to the arrival.
 - The photo route accepts `turn` ∈ {60,−60,120,−120,180} or `move:"ahead"`, each with `from`. The limit is 60 per hour. The spec gains `behind` and `ahead`, both in the HMAC.
 - About 9 photographs per world, about $0.35 at list price. Still behind LIVING_PHOTO=founder.
+
+## PR — Payments you can trust: credited once, never lost, fully visible (Claude, 2026-12-17)
+- `src/lib/server/payments/confirm.ts` is now the only place a purchase becomes credits. Three paths lead there: the buyer's return (`/api/payments/capture`), the PayPal webhook, and the self-healing sweep.
+  - **Atomic claim:** the ledger row is claimed in the same transaction as the wallet credit, using `updateMany` with `status in (created, approved, pending)`. A racing second confirmation gets count 0, so it never credits twice.
+  - **Money check:** the amount and the currency that PayPal really holds must both match. A mismatch moves the row to `review` and is never credited automatically.
+  - **PayPal PENDING:** the row moves to `pending` and the buyer is told the truth: the money was taken, and credits follow when the review clears.
+  - **No refusal after payment:** the deposit well is no longer checked for purchases. The buyer paid, so the credits always land; a deposit `out` row is still written.
+- PayPal capture now sends `PayPal-Request-Id` (`cap-<orderId>`), and order creation sends `ord-<localRef>`. An `ORDER_ALREADY_CAPTURED` answer is read back with GET and verified.
+- **Webhook:** new events `CHECKOUT.ORDER.APPROVED` (capture) and `PAYMENT.CAPTURE.COMPLETED` (read and credit), through the optional `store.confirmOrder`. On connect, an existing webhook's event list is updated with PATCH. **The founder must press Connect PayPal once more** so the live webhook subscribes to the new event.
+- **Self-healing sweep:** `GET /api/payments/paypal/history` first re-confirms up to 3 of the person's open orders aged 2 min to 3 days. Orders still in `created` are only read, never captured.
+- **Receipts:** a receipt email (`purchaseReceipt`, en/sq) goes out once per purchase via Resend, using the idempotency key `receipt:<ledgerId>`.
+- **Transparency:**
+  - `GET /api/wallet/spending?days=7|30|90|365` returns spending by category, automatic returns, credits added, a daily series, and the balance split into gift and purchased.
+  - `GET /api/wallet/prices` is the live price list (the same numbers the meter charges), plus the money value of credits at the best top-up rate and BridgeX per-1M-token prices. It never shows multipliers or providers.
+  - The profile's Credits section gains "Your spending" and "Prices".
+  - The ledger API and TransactionsPanel no longer expose `rawCostUsd`; it was shown to users as "≈ €".
+- Tests: `tests/unit/payments-trust.test.mjs`.
+- Follow-up in the same PR:
+  - **Receipt PDF:** `/api/payments/receipt/<id>` serves a PDF (`receipt-pdf.ts`, pure; `receipt-doc.ts` handles data and the signed `?t=` token). The receipt email links to it and also attaches it.
+  - **Membership charges** send a receipt too.
+  - **Refunds:** once PayPal completes a refund, the buyer gets an email (idempotent per refund id).
+  - **Purchase confirmation:** after paying, a "Payment successful" screen shows the amount, credits, balance and reference, with buttons for "View receipt" and "Done". Purchases lists "Receipt (PDF)".
+  - **Meter refunds:** `ctx.refund()` returns the draw when a creation that answered 200 fails later. A guarded stream refunds when the server's own stream errors, and the dream-book stream lane uses it.

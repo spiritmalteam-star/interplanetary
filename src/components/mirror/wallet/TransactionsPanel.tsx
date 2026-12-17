@@ -21,21 +21,21 @@ interface LedgerRow {
   id: string;
   actionType: string;
   creditsDeducted: number;
-  rawCostUsd: number | null;
-  metadata: { description?: unknown } & Record<string, unknown> | null;
+  description: string | null;
+  returned?: boolean;
   createdAt: string;
 }
 
 /* the movements' human names — the ActionType values the server's
    wallet law writes (SQLite keeps no enums; these are the rows) */
 const ACTION_NAMES: Record<string, string> = {
-  CHAT: "A conversation's weigh",
+  CHAT: "Conversation",
   AKASHIC: "Akashic reading",
-  ART_X: "Art creation",
-  LIGHT_CODES: "Music weave",
-  DREAM_BOOK: "Dream book",
-  SUBSCRIPTION_GRANT: "Moon pass grant",
-  TOPUP_PURCHASE: "Purchased light",
+  ART_X: "ArtX image",
+  LIGHT_CODES: "Aether music",
+  DREAM_BOOK: "Book pages",
+  SUBSCRIPTION_GRANT: "Membership credits",
+  TOPUP_PURCHASE: "Credits purchased",
   ME_API: "M.E API (BridgeX)",
   ME_MCP: "M.E MCP (BridgeX)",
   DEPOSIT_ZAI: "The great deposit",
@@ -51,11 +51,7 @@ const fmtWhen = (iso: string) =>
 
 const fmtCredits = (n: number) => n.toLocaleString("en-US");
 
-const rowDescription = (meta: LedgerRow["metadata"]): string | null => {
-  if (!meta || typeof meta !== "object") return null;
-  const d = meta.description;
-  return typeof d === "string" && d.trim() ? d : null;
-};
+const rowDescription = (row: LedgerRow): string | null => (row.description && row.description.trim() ? row.description : null);
 
 export function TransactionsPanel() {
   const t = useT();
@@ -154,7 +150,7 @@ export function TransactionsPanel() {
       >
         {rows.map((row) => {
           const granted = row.creditsDeducted >= 0;
-          const desc = rowDescription(row.metadata);
+          const desc = row.returned ? null : rowDescription(row);
           return (
             <li
               key={row.id}
@@ -170,7 +166,7 @@ export function TransactionsPanel() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13.5px] font-medium text-foreground/90">
-                  {t(ACTION_NAMES[row.actionType] ?? row.actionType)}
+                  {row.returned ? t("Returned — the creation did not finish") : t(ACTION_NAMES[row.actionType] ?? row.actionType)}
                 </span>
                 <span className="mono-label block truncate text-[9.5px] uppercase tracking-[0.12em] text-muted-foreground/80">
                   {fmtWhen(row.createdAt)}
@@ -186,14 +182,6 @@ export function TransactionsPanel() {
                   {granted ? "+" : "−"}
                   {fmtCredits(Math.abs(row.creditsDeducted))}
                 </span>
-                {row.rawCostUsd != null && row.rawCostUsd > 0 && (
-                  <span
-                    className="mono-label text-[9px] tabular-nums text-muted-foreground/60"
-                    title={t("The weave's internal cost — bookkeeping, never a charge")}
-                  >
-                    ≈ €{row.rawCostUsd.toFixed(2)}
-                  </span>
-                )}
               </span>
             </li>
           );

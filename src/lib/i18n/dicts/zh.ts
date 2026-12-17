@@ -1556,4 +1556,7 @@ export const zh: TranslationDict = {
   "The code could not be checked. Try again.": "无法验证验证码。请重试。",
   "Enter the six-digit code from the email.": "请输入邮件中的六位数验证码。",
   "Too many tries. Wait a few minutes, then ask for a fresh code.": "尝试次数过多。请等几分钟后再获取新验证码。",
+  /* payments trust & spending (Claude, 2026-12-17) */
+  "Your spending": "你的消费",
+  "Prices": "价格",
 };

@@ -886,4 +886,7 @@ export const hi: TranslationDict = {
   "The code could not be checked. Try again.": "कोड जाँचा नहीं जा सका। फिर से प्रयास करें।",
   "Enter the six-digit code from the email.": "ईमेल से छह अंकों का कोड दर्ज करें।",
   "Too many tries. Wait a few minutes, then ask for a fresh code.": "बहुत अधिक प्रयास। कुछ मिनट रुकें, फिर नया कोड माँगें।",
+  /* payments trust & spending (Claude, 2026-12-17) */
+  "Your spending": "आपका ख़र्च",
+  "Prices": "कीमतें",
 };

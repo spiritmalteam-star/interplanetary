@@ -4438,4 +4438,7 @@ export const ar: TranslationDict = {
   "The code could not be checked. Try again.": "تعذّر التحقق من الرمز. حاول مجددًا.",
   "Enter the six-digit code from the email.": "أدخل الرمز المكوّن من ستة أرقام من البريد.",
   "Too many tries. Wait a few minutes, then ask for a fresh code.": "محاولات كثيرة. انتظر بضع دقائق ثم اطلب رمزًا جديدًا.",
+  /* payments trust & spending (Claude, 2026-12-17) */
+  "Your spending": "إنفاقك",
+  "Prices": "الأسعار",
 };

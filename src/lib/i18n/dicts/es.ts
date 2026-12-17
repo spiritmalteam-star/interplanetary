@@ -6450,4 +6450,7 @@ export const es: TranslationDict = {
   "The code could not be checked. Try again.": "No se pudo comprobar el código. Inténtalo de nuevo.",
   "Enter the six-digit code from the email.": "Escribe el código de seis dígitos del correo.",
   "Too many tries. Wait a few minutes, then ask for a fresh code.": "Demasiados intentos. Espera unos minutos y pide un código nuevo.",
+  /* payments trust & spending (Claude, 2026-12-17) */
+  "Your spending": "Tus gastos",
+  "Prices": "Precios",
 };
