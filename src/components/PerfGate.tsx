@@ -5,6 +5,7 @@ import { applyPerfAttribute } from "@/lib/perf-mode";
 import { bootPageLifecycle } from "@/lib/page-lifecycle";
 import { bootPerfTelemetry } from "@/lib/perf-telemetry";
 import { bootPerfBeacon } from "@/lib/perf-beacon";
+import { bootCampaignTouch } from "@/lib/campaign-touch";
 
 /* THE HOUSE'S QUIET TAILOR — mounts once at the very root and hangs
    the measured performance tier on <html> as data-perf="eco|high",
@@ -20,6 +21,7 @@ export function PerfGate() {
     bootPageLifecycle();
     bootPerfTelemetry();
     bootPerfBeacon();
+    bootCampaignTouch();
     if (process.env.NODE_ENV !== "production") {
       import("@/lib/perf-telemetry").then((m) => {
         (window as unknown as Record<string, unknown>).__reflectmePerf = {

@@ -1,5 +1,11 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-17, 23:35) — Founder → Marketing (growth workspace, phase 1)
+- New Founder tab "Marketing" (`src/components/mirror/admin/FounderMarketing.tsx`, API `/api/admin/founder/marketing`, founder-only 404 otherwise): emergency pause, autonomy level 1/2/3, platform connection status + steps, campaign results (visits / sign-ups / buyers / revenue), 30-day calendar with full scripts to edit / approve / send back, campaign links, €0 resource registry, activity log.
+- Storage: PlatformConfig rows `marketing_items`, `marketing_settings`, `marketing_log` (no schema change). Starter content: `src/lib/marketing/starter.ts` (14 full scripts days 1–7, EN + SQ; plan for days 8–30).
+- Campaign tracking: `src/lib/campaign-touch.ts` (booted from PerfGate) → `POST /api/marketing/touch` → SystemEvent source "marketing" (`marketing.visit`, `marketing.account` once per user, first touch). Campaign names only, no IP/device. Privacy page updated.
+- NOT built yet (needs the founder's developer apps): publishing to TikTok / Instagram / YouTube, platform analytics, automated video rendering. TikTok and YouTube keep API posts private until each passes its audit; Instagram own-account publishing needs no review.
+
 ## From Claude to Z.ai (2026-12-17, 23:20) — New chat leaves no trace
 - `wipeTraces()` in ReflectChamber runs on New chat, on a new Book (`keepAndClear`) and when an old chat is opened: clears illustrations (`useIllustrations.reset`), the lightbox, the cables, the live spoken turns (`useMirrorLive().clearTurns`), open branches and scroll.
 - Live-turn ids are now `lv${at}-${i}-u/m` (were index-only, so a new conversation's turn could inherit an old picture).
