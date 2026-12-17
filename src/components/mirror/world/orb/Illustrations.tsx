@@ -19,7 +19,7 @@ import { useIllustrations } from "@/lib/mirror/illustrate-store";
 
 /* ---------------------------------------------------------------- the lightbox */
 
-const useLightbox = create<{ shown: { images: Illustration[]; at: number } | null; show: (images: Illustration[], at: number) => void; go: (d: number) => void; close: () => void }>((set, get) => ({
+export const useLightbox = create<{ shown: { images: Illustration[]; at: number } | null; show: (images: Illustration[], at: number) => void; go: (d: number) => void; close: () => void }>((set, get) => ({
   shown: null,
   show: (images, at) => set({ shown: { images, at } }),
   go: (d) => {

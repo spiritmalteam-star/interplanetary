@@ -35,7 +35,7 @@ import { useHallPlayer } from "@/lib/orb/hall-player-store";
 import { ensureSignedIn, isGuest, mayGrowBranches, openLockedScope, resumeNextStep } from "@/lib/orb/sign-in-gate";
 import { ChromeContext } from "@/components/mirror/landing/CrystalChrome";
 import { BookLamp } from "./orb/BookLamp";
-import { IllustratedText, IllustrateToggle, IllustrationLightbox, IllustrationRail } from "./orb/Illustrations";
+import { IllustratedText, IllustrateToggle, IllustrationLightbox, IllustrationRail, useLightbox } from "./orb/Illustrations";
 import { useIllustrations } from "@/lib/mirror/illustrate-store";
 import { illustratable } from "@/lib/mirror/illustrate-shared";
 import { HallHistory, HallHistoryButton } from "./orb/HallHistory";
@@ -579,8 +579,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       if (text) out.push({ id: `${m.id}-a`, role: "mirror", text: sv ? sv.text : text, at: at + 1, ...(sv ? { pending: true } : {}) });
     }
     live.turns.forEach((u, i) => {
-      if (u.user) out.push({ id: `lv${i}-u`, role: "you", text: u.user, at: u.at - 1 });
-      if (u.mirror) out.push({ id: `lv${i}-m`, role: "mirror", text: u.mirror, at: u.at });
+      if (u.user) out.push({ id: `lv${u.at}-${i}-u`, role: "you", text: u.user, at: u.at - 1 });
+      if (u.mirror) out.push({ id: `lv${u.at}-${i}-m`, role: "mirror", text: u.mirror, at: u.at });
     });
     out.sort((a, b) => a.at - b.at);
     /* what is being said right now stays at the foot */
@@ -848,14 +848,27 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   }, [items, loading, shelfKey]);
   /* a conversation still waiting to be kept is kept at once before a new one begins (a new chat, a new language) */
   const pendingSave = useRef<(() => void) | null>(null);
+  /* A NEW CHAT LEAVES NO TRACE (founder, 2026-12-17): the last conversation's pictures, cables, open branches, spoken turns,
+     lightbox and scroll position all go with it — the new one starts on a clean page */
+  const clearLive = live.clearTurns;
+  const wipeTraces = useCallback(() => {
+    useIllustrations.getState().reset();
+    useLightbox.getState().close();
+    useOrbCables.getState().clear();
+    clearLive();
+    setBranchFor(null);
+    setThreadAway(false);
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [clearLive]);
   const newConversation = useCallback(() => {
     pendingSave.current?.();
     convGen.current += 1;
     chatIds.current[shelfKey] = null;
     if (scope) useMiniMirrors.getState().clear(scope);
     else useMirror.getState().newChat("interplanetary");
+    wipeTraces();
     setHistoryOpen(false);
-  }, [scope, shelfKey]);
+  }, [scope, shelfKey, wipeTraces]);
   /* A NEW BOOK, A NEW PAGE (founder, 2026-12-17): asking for a new book, or coming to the Book to make one, keeps the book
      written so far in the history (saved at once, under its own id) and opens a clean page — a new book never continues the
      old one's thread. Reopening the old book is one touch in the history. */
@@ -872,8 +885,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     convGen.current += 1;
     chatIds.current[k] = null;
     useMiniMirrors.getState().clear(k);
+    wipeTraces();
     return true;
-  }, []);
+  }, [wipeTraces]);
   /* the Book entered by its orb, a door or a cable: a fresh page, the last book kept */
   const enter = useCallback(
     (k: MiniMirrorKey | null) => {
@@ -902,6 +916,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       if (!item || !Array.isArray(item.payload)) return;
       pendingSave.current?.(); // the conversation on screen is kept before another is opened
       convGen.current += 1;
+      wipeTraces(); // nothing of the conversation on screen stays over the one being opened
       const turns = item.payload;
       const k = item.scope !== "mirror" && isMiniMirrorKey(item.scope) ? item.scope : null;
       if (k) {
@@ -925,7 +940,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       setScope(k);
       setHistoryOpen(false);
     },
-    []
+    [wipeTraces]
   );
 
   /* THE LIBRARY'S DOOR (founder, 2026-12-13): "Continue this conversation" in the profile opens it here */
