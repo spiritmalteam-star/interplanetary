@@ -7,7 +7,7 @@
    the house voice) stands behind it. Back and Configuration keep their places. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, Maximize2, Minimize2, Send, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Send, UserRound, X } from "lucide-react";
 import { MOSAIC_HIDDEN } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
 import { useMirror, type ChatMessage } from "@/lib/mirror-store";
@@ -1202,7 +1202,14 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
             </div>
             <ReturnToLatest scrollRef={scrollRef} />
           </div>
-          {/* (2026-12-17) no "Proceed" button any more: the Book turns its own pages as the reader goes on */}
+          {/* THE BOOK's Proceed button stays (founder, 2026-12-17): the reader may ask for the next pages at any time — only the
+              narrator's own "shall I continue?" questions are gone from the pages */}
+          {mini?.pages && !loading && !liveOn && (miniThread ?? []).some((x) => x.role === "mirror" && !x.failed && !x.pending) && (
+            <button type="button" className="mm-proceed" onClick={() => void askMini(mini.key, t("Proceed"), lang)} data-testid="mm-proceed">
+              {t("Proceed")}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </button>
+          )}
 
           {/* LIVING TIMELINES (Akashic, behind its own switch): walk into the memory the conversation speaks of */}
           {scope === "akashic" && !loading && !liveOn && <MemoryDoor lang={lang} />}

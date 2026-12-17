@@ -613,7 +613,7 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 ## PR: The Mirror's voice fixes (Claude, 2026-12-17)
 - **Aether:** `asksForMusicInAether()` (in mirror-actions) treats any non-question music wish inside the Aether as a request to compose ("music for sleep", "a song about the sea", "një këngë për nënën"). It is used for typed, spoken and queued asks. In plain talk, the Aether's law now forbids describing a song as if it were playing.
 - **Central Mirror** (`MIRROR_PRESENCE_PROMPT`): THE MIRROR'S MEASURE asks for 220–380 words on real questions, the direct answer first, then concrete substance, with philosophy serving the answer.
-- **Book:** pages are 450–600 words each (two per reply, max_tokens 5200). The Proceed button is removed; the Book turns its own pages. `withoutContinueAsk()` hides a trailing "shall I continue?" in any house language.
+- **Book:** pages are 450–600 words each (two per reply, max_tokens 5200). The reader's Proceed button stays; the narrator never asks to go on, and `withoutContinueAsk()` hides a trailing "shall I continue?" in any house language.
 - **Branches** (FlowCanvas):
   - `focusId`/`focusKey` make the view glide to a card at a readable size; OrbBranches focuses a touched question's new card, and its answer when it arrives.
   - Tapping a card (with no drag) focuses it, and ‹ › step from card to card.

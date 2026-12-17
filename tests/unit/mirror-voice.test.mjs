@@ -20,12 +20,12 @@ test("the central Mirror answers fuller and more direct, its depth serving the a
   assert.match(tx, /The first paragraph says the answer itself in plain, concrete words/);
 });
 
-test("the Book writes long pages and never asks to go on", async () => {
+test("the Book writes long pages; the narrator never asks to go on, the reader's Proceed button stays", async () => {
   const scope = read("src/app/api/mirror-scope/route.ts");
   assert.match(scope, /EACH PAGE IS LONG: 450–600 words/);
   assert.match(scope, /const max_tokens = m\.pages \? 5200/);
   const room = read("src/components/mirror/world/ReflectChamber.tsx");
-  assert.doesNotMatch(room, /data-testid="mm-proceed"/, "no Proceed button: the Book turns its own pages");
+  assert.match(room, /data-testid="mm-proceed"/, "the reader's own Proceed button stays");
   const { withoutContinueAsk } = await import("../../src/components/mirror/world/ReflectChamber.tsx").catch(() => ({}));
   if (withoutContinueAsk) {
     assert.equal(withoutContinueAsk("— Page 1 —\n\nText.\n\nShall I continue the story?"), "— Page 1 —\n\nText.");
