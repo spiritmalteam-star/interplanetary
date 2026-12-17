@@ -889,4 +889,9 @@ export const hi: TranslationDict = {
   /* payments trust & spending (Claude, 2026-12-17) */
   "Your spending": "आपका ख़र्च",
   "Prices": "कीमतें",
+  "Compose music for deep focus": "गहरी एकाग्रता के लिए संगीत रचो",
+  "Write me a book about a lost civilisation": "मेरे लिए एक खोई हुई सभ्यता पर किताब लिखो",
+  "Make me a song about home": "घर के बारे में एक गीत बनाओ",
+  "Write me a tale for a curious child": "एक जिज्ञासु बच्चे के लिए कहानी लिखो",
+  "Written with the pen and ink": "क़लम और स्याही से लिखा",
 };

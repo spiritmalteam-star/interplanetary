@@ -3731,4 +3731,9 @@ export const nl: TranslationDict = {
   /* payments trust & spending (Claude, 2026-12-17) */
   "Your spending": "Je uitgaven",
   "Prices": "Prijzen",
+  "Compose music for deep focus": "Componeer muziek voor diepe focus",
+  "Write me a book about a lost civilisation": "Schrijf me een boek over een verloren beschaving",
+  "Make me a song about home": "Maak een lied over thuis",
+  "Write me a tale for a curious child": "Schrijf een verhaal voor een nieuwsgierig kind",
+  "Written with the pen and ink": "Geschreven met pen en inkt",
 };

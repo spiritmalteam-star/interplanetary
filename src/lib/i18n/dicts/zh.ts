@@ -1559,4 +1559,9 @@ export const zh: TranslationDict = {
   /* payments trust & spending (Claude, 2026-12-17) */
   "Your spending": "你的消费",
   "Prices": "价格",
+  "Compose music for deep focus": "为深度专注创作音乐",
+  "Write me a book about a lost civilisation": "为我写一本关于失落文明的书",
+  "Make me a song about home": "为我做一首关于家的歌",
+  "Write me a tale for a curious child": "为好奇的孩子写一个故事",
+  "Written with the pen and ink": "以笔与墨写成",
 };

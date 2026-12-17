@@ -36,6 +36,8 @@ type PlayerState = {
   /** songs of a set that just became ready: added to the queue in their order (and started when nothing plays) */
   arrive: (tracks: PlayTrack[], autoplay: boolean) => void;
   stop: () => void;
+  /** pause and keep the song (a new experience begins): nothing plays again until the visitor presses play */
+  pause: () => void;
 };
 
 let audio: HTMLAudioElement | null = null;
@@ -217,6 +219,11 @@ export const useMusicPlayer = create<PlayerState>((set, get) => ({
       const first = [...tracks].sort((a, b) => (a.setIndex ?? 0) - (b.setIndex ?? 0))[0];
       get().play(first, [...tracks].sort((a, b) => (a.setIndex ?? 0) - (b.setIndex ?? 0)));
     }
+  },
+  pause: () => {
+    const a = audio;
+    if (a && !a.paused) a.pause();
+    set({ playing: false });
   },
   stop: () => {
     const a = el();

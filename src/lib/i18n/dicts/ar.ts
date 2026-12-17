@@ -4441,4 +4441,9 @@ export const ar: TranslationDict = {
   /* payments trust & spending (Claude, 2026-12-17) */
   "Your spending": "إنفاقك",
   "Prices": "الأسعار",
+  "Compose music for deep focus": "ألّف موسيقى للتركيز العميق",
+  "Write me a book about a lost civilisation": "اكتب لي كتابًا عن حضارة مفقودة",
+  "Make me a song about home": "اصنع لي أغنية عن الوطن",
+  "Write me a tale for a curious child": "اكتب لي حكاية لطفل فضولي",
+  "Written with the pen and ink": "كُتب بالقلم والحبر",
 };

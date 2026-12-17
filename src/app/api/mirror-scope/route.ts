@@ -115,6 +115,25 @@ function systemFor(m: MiniMirror, languageName: string, lang: string, tune: stri
   return [miniMirrorNature(m), shape, m.key === "aether" ? aetherLaw(composing) : "", tune, language].filter(Boolean).join("\n\n");
 }
 
+/**
+ * THE PEN AND INK (founder, 2026-12-17) — a real-time co-writer, awake ONLY while the visitor holds the pen and asks. Their words
+ * change the trajectory from this moment: a twist, a revelation, a turn of fortune, a hidden history brought to light. Never
+ * applied to an ordinary message, so nothing changes the story unless they asked for it with the pen.
+ */
+function penLaw(key: string): string {
+  const where = key === "akashic" ? "the record being read" : "the story";
+  return [
+    "THE PEN AND INK — REAL-TIME CO-WRITING (this message only, authoritative):",
+    `- The visitor is holding the pen: their words are a direct instruction to change the trajectory of ${where} from THIS point.`,
+    "- Carry it out at once and visibly: reveal the twist, turn the fate, open the hidden history, introduce the new force — whatever they asked — woven so it feels inevitable in hindsight, never pasted on.",
+    "- Keep every established fact, name and voice that their words do not change; what they change, change boldly.",
+    key === "akashic"
+      ? "- Begin with one short line naming the new thread the record now follows, then continue the reading along it."
+      : "- Continue the book from the last page with the next pages (same page law and numbering), the turn happening in them.",
+    "- Do not explain what you did or ask anything back: the new trajectory itself is the answer.",
+  ].join("\n");
+}
+
 async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextResponse> {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const scope = body?.scope;
@@ -135,7 +154,10 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
     const extra = bookStepCredits(cleanBook(body.tune)) - SCOPE_BASE_CREDITS;
     if (extra > 0) ctx.chargeExtra(extra, "the book's tuned pages");
   }
-  const messages = [{ role: "system" as const, content: systemFor(m, languageName, lang, brief, scope === "aether" && body?.composing === true) }, ...history, { role: "user" as const, content: message }];
+  /* the pen writes only in the Book and the Akashic records, and only when the visitor held it to ask */
+  const pen = body?.pen === true && (scope === "book" || scope === "akashic");
+  const system = systemFor(m, languageName, lang, brief, scope === "aether" && body?.composing === true) + (pen ? `\n\n${penLaw(scope)}` : "");
+  const messages = [{ role: "system" as const, content: system }, ...history, { role: "user" as const, content: message }];
   /* THE SCOPES' OWN ROOM — the deep scopes need the wider sky: the
      Guardian's whole reading and HyperX's full analysis are long by
      calling; a ceiling that clips them mid-word is the old cutting bug

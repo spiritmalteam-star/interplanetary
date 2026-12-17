@@ -6453,4 +6453,9 @@ export const es: TranslationDict = {
   /* payments trust & spending (Claude, 2026-12-17) */
   "Your spending": "Tus gastos",
   "Prices": "Precios",
+  "Compose music for deep focus": "Compón música para concentrarse a fondo",
+  "Write me a book about a lost civilisation": "Escríbeme un libro sobre una civilización perdida",
+  "Make me a song about home": "Hazme una canción sobre el hogar",
+  "Write me a tale for a curious child": "Escríbeme un cuento para un niño curioso",
+  "Written with the pen and ink": "Escrito con pluma y tinta",
 };

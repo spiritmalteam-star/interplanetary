@@ -130,6 +130,8 @@ export function MemoryDoor({ lang }: { lang: string }) {
   const enter = async () => {
     if (composing) return;
     setComposing(true);
+    /* a new experience begins in silence: the music waits until the visitor presses play again (founder, 2026-12-17) */
+    void import("@/lib/orb/music-player-store").then((m) => m.useMusicPlayer.getState().pause());
     const context = (thread ?? [])
       .filter((x) => !x.failed && !x.pending && !x.hidden)
       .slice(-8)

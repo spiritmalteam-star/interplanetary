@@ -9801,6 +9801,7 @@ html[data-lite] .xp-lens__img { animation: none; }
 }
 .mm-scope:hover, .mm-scope:focus-visible { outline: none; border-color: var(--mm-dot, #f5d08a); }
 .mm-scope__dot { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--mm-dot, #d9c6ff) 60%); box-shadow: 0 0 10px var(--mm-dot, #d9c6ff); }
+.mm-ring-probe { position: absolute; left: 50%; top: 50%; width: calc(var(--mm-r) * 2 + 90px); height: 0; transform: translateX(-50%); visibility: hidden; pointer-events: none; }
 .mm-ring {
   position: absolute; z-index: 30; left: 50%; top: 50%;
   width: calc(var(--mm-r) * 2 + 90px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
@@ -11130,3 +11131,58 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .mm-memory-failed__btn { min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1px solid rgba(217, 186, 134, 0.6); background: rgba(217, 186, 134, 0.14); color: inherit; font: inherit; cursor: pointer; }
 .mm-memory-failed__btn--ghost { border-color: rgba(200, 210, 225, 0.35); background: transparent; }
 .mm-memory-failed__btn:focus-visible { outline: 2px solid rgba(217, 186, 134, 0.9); outline-offset: 2px; }
+
+/* THE PEN AND INK (founder, 2026-12-17) — a very small co-writing orb in the Book's and the Akashic's top corner */
+.pen { position: relative; --pen-c: #e9c98f; }
+.pen-orb { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border-radius: 50%; cursor: pointer; color: #1b1328; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(circle at 34% 28%, #fff 0, color-mix(in srgb, var(--pen-c) 80%, #fff) 30%, var(--pen-c) 62%, color-mix(in srgb, var(--pen-c) 45%, #000) 100%);
+  border: 1px solid rgb(255 255 255 / .7); box-shadow: 0 0 10px -2px var(--pen-c); transition: transform .2s ease, box-shadow .2s ease; }
+.pen-orb:disabled { opacity: .45; cursor: default; }
+.pen-ico { width: 13px; height: 13px; }
+.pen-orb:hover:not(:disabled), .pen-orb:focus-visible { outline: none; transform: scale(1.08); box-shadow: 0 0 16px 0 var(--pen-c); }
+.pen[data-state="listening"] .pen-orb { transform: scale(1.18); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pen-c) 45%, transparent), 0 0 22px 2px var(--pen-c); animation: penInk 1.1s ease-in-out infinite; }
+.pen[data-state="listening"] .pen-drop { animation: penDrop 1.1s ease-in-out infinite; }
+@keyframes penInk { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--pen-c) 20%, transparent), 0 0 28px 4px var(--pen-c); } }
+@keyframes penDrop { 50% { transform: translateY(1.5px); } }
+.pen-bubble { position: absolute; top: calc(100% + 8px); right: -6px; z-index: 40; width: max-content; max-width: min(260px, 70vw); margin: 0; padding: 7px 10px;
+  font-size: 12.5px; line-height: 1.35; color: #fff; border-radius: 10px; background: rgb(24 16 48 / .92); border: 1px solid color-mix(in srgb, var(--pen-c) 60%, transparent);
+  box-shadow: 0 8px 22px -10px rgb(0 0 0 / .8); }
+.pen-field { position: absolute; top: calc(100% + 8px); right: -6px; z-index: 40; display: flex; align-items: center; gap: 4px; width: min(300px, 78vw); padding: 4px;
+  border-radius: 999px; background: rgb(24 16 48 / .94); border: 1px solid color-mix(in srgb, var(--pen-c) 70%, transparent); box-shadow: 0 10px 26px -10px rgb(0 0 0 / .85); }
+.pen-field input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; font: inherit; font-size: 14px; color: #fff; background: transparent; border: 0; outline: none; }
+.pen-field input::placeholder { color: rgb(255 255 255 / .55); }
+.pen-send, .pen-close { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%; cursor: pointer; font-size: 14px; border: 0; }
+.pen-send { color: #1b1328; background: var(--pen-c); }
+.pen-send:disabled { opacity: .4; cursor: default; }
+.pen-close { color: #fff; background: transparent; font-size: 18px; }
+.mq-pen { color: #e9c98f; }
+@media (prefers-reduced-motion: reduce) { .pen[data-state="listening"] .pen-orb, .pen[data-state="listening"] .pen-drop { animation: none; } }
+
+/* THE JOURNEY'S HANDS — the pen and the mini player live only at the very top of the conversation (founder, 2026-12-17) */
+.mq-journey { display: inline-flex; align-items: center; gap: 6px; transition: opacity .25s ease, transform .25s ease; }
+.mq-journey[data-away] { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+.mp { position: relative; --mp-c: #d9c6ff; }
+.mp-orb { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border-radius: 50%; cursor: pointer; color: #fff;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--mp-c) 55%, #fff) 0, color-mix(in srgb, var(--mp-c) 70%, #1a1236) 70%);
+  border: 1px solid color-mix(in srgb, var(--mp-c) 70%, #fff); box-shadow: 0 0 10px -3px var(--mp-c); transition: transform .2s ease, box-shadow .2s ease; }
+.mp-orb svg { width: 12px; height: 12px; }
+.mp-orb:hover, .mp-orb:focus-visible { outline: none; transform: scale(1.08); box-shadow: 0 0 16px 0 var(--mp-c); }
+.mp-orb[data-playing] { animation: mpBeat 1.6s ease-in-out infinite; }
+@keyframes mpBeat { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--mp-c) 22%, transparent), 0 0 16px 0 var(--mp-c); } }
+.mp-panel { position: absolute; top: calc(100% + 8px); right: -6px; z-index: 40; width: min(230px, 72vw); padding: 8px; border-radius: 14px;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--mp-c) 22%, rgb(22 14 44 / .96)), rgb(18 12 38 / .96));
+  border: 1px solid color-mix(in srgb, var(--mp-c) 55%, transparent); box-shadow: 0 12px 28px -12px rgb(0 0 0 / .85), 0 0 18px -10px var(--mp-c); color: #fff; }
+.mp-now { margin: 0 2px 6px; font-size: 11.5px; line-height: 1.3; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-row { display: flex; align-items: center; gap: 4px; }
+.mp-btn { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 50%; cursor: pointer; color: #fff; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .2); }
+.mp-btn:disabled { opacity: .35; cursor: default; }
+.mp-btn svg { width: 12px; height: 12px; }
+.mp-play { width: 30px; height: 30px; background: var(--mp-c); color: #160f26; border-color: transparent; }
+.mp-vol { flex: 1; min-width: 0; height: 3px; accent-color: var(--mp-c); }
+.mp-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 132px; overflow-y: auto; }
+.mp-track { display: block; width: 100%; padding: 5px 6px; text-align: left; font: inherit; font-size: 12px; line-height: 1.25; color: #fff; background: transparent; border: 0; border-radius: 8px; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-track:hover, .mp-track:focus-visible { outline: none; background: rgb(255 255 255 / .08); }
+.mp-track[aria-current] { color: var(--mp-c); }
+.mp-empty { padding: 6px; font-size: 11.5px; opacity: .75; }
+@media (prefers-reduced-motion: reduce) { .mp-orb[data-playing] { animation: none; } }

@@ -4082,4 +4082,9 @@ export const ru: TranslationDict = {
   /* payments trust & spending (Claude, 2026-12-17) */
   "Your spending": "Ваши расходы",
   "Prices": "Цены",
+  "Compose music for deep focus": "Сочини музыку для глубокой сосредоточенности",
+  "Write me a book about a lost civilisation": "Напиши книгу о потерянной цивилизации",
+  "Make me a song about home": "Сделай песню о доме",
+  "Write me a tale for a curious child": "Напиши сказку для любопытного ребёнка",
+  "Written with the pen and ink": "Написано пером и чернилами",
 };

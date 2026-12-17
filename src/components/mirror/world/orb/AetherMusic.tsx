@@ -45,7 +45,7 @@ function setTracks(song: Song): PlayTrack[] {
 const shelfTrack = (t: SongTrack): PlayTrack | null => (t.audioUrl ? { id: t.id, title: t.title || "Untitled", url: t.audioUrl } : null);
 
 /* THE HOUSE'S OWN SONGS (founder, 2026-12-13): only the real songs the founder published — no stand-in tones */
-function useHouseTracks(on: boolean): { tracks: PlayTrack[]; loaded: boolean } {
+export function useHouseTracks(on: boolean): { tracks: PlayTrack[]; loaded: boolean } {
   const [state, setState] = useState<{ tracks: PlayTrack[]; loaded: boolean }>({ tracks: [], loaded: false });
   useEffect(() => {
     if (!on) return;

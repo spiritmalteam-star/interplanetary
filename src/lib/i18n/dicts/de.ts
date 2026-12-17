@@ -6433,4 +6433,9 @@ export const de: TranslationDict = {
   /* payments trust & spending (Claude, 2026-12-17) */
   "Your spending": "Deine Ausgaben",
   "Prices": "Preise",
+  "Compose music for deep focus": "Komponiere Musik für tiefe Konzentration",
+  "Write me a book about a lost civilisation": "Schreib mir ein Buch über eine verlorene Zivilisation",
+  "Make me a song about home": "Mach mir ein Lied über Zuhause",
+  "Write me a tale for a curious child": "Schreib mir eine Geschichte für ein neugieriges Kind",
+  "Written with the pen and ink": "Mit Feder und Tinte geschrieben",
 };
