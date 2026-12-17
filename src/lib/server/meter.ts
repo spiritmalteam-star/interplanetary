@@ -116,6 +116,13 @@ interface BodyWeigh {
 }
 
 async function bodyWeighFor(operation: string, req: NextRequest): Promise<BodyWeigh | null> {
+  if (operation === "illustrate") {
+    /* ONE illustrated answer: 5–8 pictures from one painted grid, priced by its size (founder-configurable) */
+    const b = (await req.clone().json().catch(() => null)) as { size?: string } | null;
+    const prices = await servicePrices();
+    const big = b?.size === "2K";
+    return { actionType: "ILLUSTRATE", cost: big ? prices.illustrate2k : prices.illustrate1k, description: `illustrated answer — ${big ? "2K" : "1K"}` };
+  }
   if (operation === "light_codes") {
     const b = (await req.clone().json().catch(() => null)) as {
       compose?: boolean;

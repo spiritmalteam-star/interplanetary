@@ -35,6 +35,9 @@ import { useHallPlayer } from "@/lib/orb/hall-player-store";
 import { ensureSignedIn, isGuest, mayGrowBranches, openLockedScope, resumeNextStep } from "@/lib/orb/sign-in-gate";
 import { ChromeContext } from "@/components/mirror/landing/CrystalChrome";
 import { BookLamp } from "./orb/BookLamp";
+import { IllustratedText, IllustrateToggle, IllustrationLightbox, IllustrationRail } from "./orb/Illustrations";
+import { useIllustrations } from "@/lib/mirror/illustrate-store";
+import { illustratable } from "@/lib/mirror/illustrate-shared";
 import { HallHistory, HallHistoryButton } from "./orb/HallHistory";
 import { getShelf, saveShelf } from "@/lib/orb/hall-shelf";
 import { ScopeTuner } from "./orb/ScopeTuner";
@@ -652,6 +655,21 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   /* THE CHAT'S TWO HANDS (founder, 2026-12-13): zoom opens the conversation over the hall in this scope's own form (the Book becomes a
      page); branches opens the board of ways forward from the last topic here (not for the Book or music) */
   const [zoom, setZoom] = useState(false);
+  /* the pictures stand beside the conversation only on a wide screen with room to its left; otherwise they follow their paragraph */
+  const [wideRail, setWideRail] = useState(false);
+  useEffect(() => {
+    const look = () => {
+      const talk = rootRef.current?.querySelector<HTMLElement>(".mq-talk");
+      setWideRail(window.innerWidth >= 1024 && !!talk && talk.getBoundingClientRect().left >= 210 && rootRef.current?.dataset.layout !== "stack");
+    };
+    look();
+    window.addEventListener("resize", look);
+    const id = window.setTimeout(look, 400);
+    return () => {
+      window.removeEventListener("resize", look);
+      window.clearTimeout(id);
+    };
+  }, [zoom, scope]);
   /* the Book, read like a book: while scrolling down every button rests out of sight */
   const [reading, setReading] = useState(false);
   /* the branches open inside the reply they grow from (founder): one reply at a time; a chosen question goes straight to the Mirror */
@@ -964,6 +982,20 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     useEvolution.getState().record(qLen, last.text.length, scope);
   }, [items, loading, scope]);
 
+  /* ILLUSTRATED ANSWERS (founder, 2026-12-17): once a reply has finished streaming, and only where its Mirror uses pictures
+     and the visitor turned them on, the pictures are asked for in the background — the words never wait for them */
+  const illuOn = useIllustrations((st) => (st.prefs[scope ?? "mirror"]?.on ?? false));
+  useEffect(() => {
+    useIllustrations.getState().hydrate();
+  }, []);
+  useEffect(() => {
+    if (!illuOn || !illustratable(scope) || loading || liveOn || miniBusy) return;
+    const last = items[items.length - 1];
+    if (!last || last.role !== "mirror" || last.pending || last.song || last.text.length < 380) return;
+    if (last.text === t("The reflection could not finish.") || isGuest()) return;
+    void useIllustrations.getState().request(last.id, last.text, scope);
+  }, [items, loading, liveOn, miniBusy, illuOn, scope, t]);
+
   /* a finished reply asks once for its cables (only when cables may show) */
   useEffect(() => {
     if (cableKinds.length === 0 || loading || liveOn) return;
@@ -1121,6 +1153,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               />
             )}
             </span>
+            {illustratable(scope) && scope !== "book" && <IllustrateToggle scope={scope} accent={mini?.accent ?? "#d9c6ff"} />}
             <HallHistoryButton onOpen={() => setHistoryOpen(true)} />
             {/* THE BOOK, FULL SCREEN (founder): its menu sits top right, beside a small minimize back to the chamber */}
             {scope === "book" && (
@@ -1173,7 +1206,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                         onClose={closeBranches}
                       />
                     )}
-                    <p>{it.text}</p>
+                    {it.role === "mirror" && !it.pending ? <IllustratedText turnId={it.id} text={it.text} inline={!wideRail} /> : <p>{it.text}</p>}
                     {it.role === "mirror" && !it.pending && it.text.length > 1 && (
                       <TurnActions
                         text={it.text}
@@ -1243,6 +1276,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           </form>
         </section>
       </main>
+      <IllustrationRail threadRef={scrollRef} on={wideRail && illuOn && illustratable(scope)} />
+      <IllustrationLightbox />
       {scope === "interplanetary" && <CodexLens lang={lang} onClose={() => choose(null)} />}
       {/* THE HOUSE PLAYER floats over the hall — not in the chat (founder, 2026-12-13) */}
       {!musical && hallPlayerOpen && (

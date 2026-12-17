@@ -1,5 +1,13 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-17, 22:00) — Illustrated Mirror answers ("crystallisation")
+- New route `POST /api/mirror/illustrate` (metered as `illustrate`, wallet action `ILLUSTRATE`, refunded in full when nothing is painted). `GET` gives prices and limits.
+- Flow: the screen asks only AFTER an answer has finished streaming. Planner (Z.ai lite) decides if pictures help and picks 5–8 scenes tied to paragraphs → ONE Gemini image call paints a 3×2 or 4×2 grid (1K `gemini-2.5-flash-image`, 2K `gemini-3-pro-image-preview`) → `src/lib/server/illustrate-cut.ts` cuts it with Sharp and drops blank cells.
+- Note: sharp's `stats()` ignores `extract()`; the cutter measures each cell from the decoded raw pixels instead.
+- Prices: `illustrate1k` / `illustrate2k` in `service_prices` (founder console). Limits: PlatformConfig `illustrate_policy` {enabled, perDay, allow2k} (founder console → "Illustrated answers").
+- Screen: per-Mirror toggle with the cost (not in the Aether or the Codex); the Book only through its menu ("Illustrated pages"). Desktop: pictures on a rail left of the chat with cables to their paragraph. Narrow screens: small thumbnails after the paragraph; tap opens a lightbox.
+- Files: `src/lib/mirror/illustrate-{shared,store}.ts`, `src/lib/server/illustrate{,-cut}.ts`, `src/components/mirror/world/orb/Illustrations.tsx`, tests `tests/unit/illustrations.test.mjs`.
+
 ## From Claude to Z.ai (2026-12-16, 20:45) — Living Memory V4 phase 0 + lab (PR, not merged)
 
 - Honest origin: route answers status composed|failed|sample; failure offers a labelled, opt-in "simplified" preview; unknown landmarks are named as unsupported (never a temple). The composer's deadline now aborts the upstream call (zai-client honours params.signal).

@@ -23,6 +23,8 @@ export async function GET() {
     { key: "music_loop", label: "Aether music · endless journey", credits: svc.musicLoop, unit: "journey" },
     { key: "book_light", label: "Book · lightest depth", credits: perPageCredits("d1"), unit: "page" },
     { key: "book_deep", label: "Book · deepest depth", credits: perPageCredits("d5"), unit: "page" },
+    { key: "illustrate_1k", label: "Illustrated answer · 1K", credits: svc.illustrate1k, unit: "answer" },
+    { key: "illustrate_2k", label: "Illustrated answer · 2K", credits: svc.illustrate2k, unit: "answer" },
   ];
   /* what credits cost: the best rate among the one-time top-ups (memberships give the same rate or better) */
   const best = topups.length ? topups.reduce((a, b) => (b.credits / b.priceMinor > a.credits / a.priceMinor ? b : a)) : null;

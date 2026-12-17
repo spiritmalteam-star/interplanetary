@@ -11325,3 +11325,47 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 /* the suggestions step away while the ring of spheres is open (founder, 2026-12-17) */
 .oc { transition: opacity .25s ease; }
 .oc[data-away] { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s ease, visibility 0s linear .2s; }
+
+/* ---------------- ILLUSTRATED ANSWERS (founder, 2026-12-17) ---------------- */
+.il-tg { position: relative; }
+.il-tg__orb { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; cursor: pointer; color: #fff;
+  border: 1px solid rgb(255 255 255 / .55); background: linear-gradient(180deg, rgb(255 255 255 / .28), rgb(255 255 255 / .08)); transition: background .2s, color .2s, box-shadow .2s; }
+.il-tg__orb svg { width: 15px; height: 15px; }
+.il-tg__orb[data-on] { color: #1c1440; background: linear-gradient(180deg, #fff, color-mix(in oklab, var(--il-c) 45%, #fff)); box-shadow: 0 0 14px color-mix(in oklab, var(--il-c) 70%, transparent); }
+.il-tg__panel { position: absolute; top: 38px; right: 0; z-index: 40; width: 250px; padding: 12px; border-radius: 14px; color: #f3efff; font-size: 12.5px;
+  background: rgb(22 16 48 / .94); border: 1px solid rgb(200 185 255 / .3); box-shadow: 0 14px 40px rgb(0 0 0 / .35); }
+.il-tg__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 500; }
+.il-tg__row input { width: 16px; height: 16px; accent-color: var(--il-c); }
+.il-tg__sizes { display: flex; gap: 6px; margin-top: 10px; }
+.il-tg__sizes button { flex: 1; padding: 6px 0; border-radius: 9px; cursor: pointer; color: inherit; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .18); font-size: 12px; }
+.il-tg__sizes button small { opacity: .65; font-size: 10.5px; }
+.il-tg__sizes button[aria-checked="true"] { background: color-mix(in oklab, var(--il-c) 35%, transparent); border-color: var(--il-c); }
+.il-tg__sizes button:disabled { opacity: .35; cursor: not-allowed; }
+.il-tg__cost { margin: 10px 0 0; font-weight: 600; color: #fff; }
+.il-tg__note { margin: 6px 0 0; font-size: 11px; line-height: 1.45; opacity: .72; }
+
+.il-para { transition: background-color .3s; border-radius: 3px; }
+.il-thumbs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; white-space: normal; }
+.il-thumb { width: 64px; height: 60px; padding: 0; overflow: hidden; cursor: zoom-in; border-radius: 8px; border: 1px solid rgb(255 255 255 / .35);
+  background: rgb(0 0 0 / .2); animation: il-in .45s ease both; }
+.il-thumb img, .il-rail__pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.il-working { display: block; font-size: 11.5px; letter-spacing: .04em; opacity: .62; animation: il-breathe 1.6s ease-in-out infinite; }
+
+.il-rail { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+.il-rail__wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.il-rail__wires path { fill: none; stroke: rgb(214 200 255 / .55); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.il-rail__wires circle { fill: #e9e0ff; }
+.il-rail__pic { position: absolute; padding: 0; overflow: hidden; cursor: zoom-in; pointer-events: auto; border-radius: 12px; border: 1px solid rgb(255 255 255 / .45);
+  background: rgb(0 0 0 / .25); box-shadow: 0 10px 28px rgb(0 0 0 / .28); animation: il-in .5s ease both; transition: transform .2s; }
+.il-rail__pic:hover { transform: scale(1.04); }
+
+.il-box { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 24px; background: rgb(8 5 20 / .86); backdrop-filter: blur(6px); }
+.il-box figure { margin: 0; max-width: min(92vw, 1100px); }
+.il-box img { display: block; max-width: 100%; max-height: 78vh; border-radius: 14px; box-shadow: 0 20px 60px rgb(0 0 0 / .5); }
+.il-box figcaption { margin-top: 10px; text-align: center; color: rgb(240 236 255 / .82); font-size: 13px; }
+.il-box__nav, .il-box__close { position: absolute; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; color: #fff;
+  background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .3); }
+.il-box__nav--prev { left: 14px; top: 50%; } .il-box__nav--next { right: 14px; top: 50%; } .il-box__close { right: 14px; top: 14px; }
+@keyframes il-in { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes il-breathe { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .il-thumb, .il-rail__pic, .il-working { animation: none; } }
