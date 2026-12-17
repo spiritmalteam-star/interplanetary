@@ -1,7 +1,8 @@
 import { db } from "@/lib/db";
 import { mailOrigin, sendLetter } from "@/lib/server/mail";
 import { purchaseReceipt, refundNotice, type MailLang } from "@/lib/server/email-templates";
-import { formatMinor } from "@/lib/server/payments/paypal/money";
+import { displayMoney } from "@/lib/server/payments/paypal/money";
+import { ensureWallet } from "@/lib/server/wallet";
 import { receiptData, receiptPdf, receiptUrl } from "@/lib/server/payments/receipt-doc";
 
 async function recipient(userId: string | null): Promise<{ email: string; lang: MailLang } | null> {
@@ -16,16 +17,22 @@ export async function sendPurchaseReceipt(ledgerId: string): Promise<void> {
   const d = await receiptData(ledgerId);
   const to = d ? await recipient(d.userId) : null;
   if (!d || !to) return;
-  const wallet = d.userId ? await db.userWallet.findUnique({ where: { userId: d.userId } }) : null;
+  /* the balance exactly as the app's own header shows it */
+  const wallet = d.userId ? await ensureWallet(d.userId).catch(() => null) : null;
   const origin = mailOrigin();
-  const amount = `${formatMinor(d.amountMinor, d.currency)} ${d.currency}`;
+  const sq = to.lang === "sq";
+  const amount = displayMoney(d.amountMinor, d.currency, to.lang);
+  const n = d.credits.toLocaleString(sq ? "sq-AL" : "en-US");
+  const item = d.kind === "membership"
+    ? sq ? `Anëtarësimi ${d.plan || "ReflectMe"} (mujor) — ${n} kredite` : `${d.plan || "ReflectMe"} membership (monthly) — ${n} credits`
+    : sq ? `${n} kredite (rimbushje një herë)` : `${n} credits (one-time top-up)`;
   const mail = purchaseReceipt({
     lang: to.lang,
     origin,
-    item: d.item,
+    item,
     amount,
     credits: d.credits,
-    balance: wallet ? wallet.freeCreditsRemaining + wallet.paidCreditsRemaining : null,
+    balance: wallet ? wallet.total : null,
     number: d.number,
     method: d.method,
     at: d.paidAt,
@@ -53,7 +60,7 @@ export async function sendRefundNotice(o: { ledgerId: string; refundId: string; 
   const { receiptNumber } = await import("@/lib/server/payments/receipt-doc");
   const meta = (row.metadata ?? {}) as { capturedAt?: string };
   const number = receiptNumber(row.id, meta.capturedAt ? new Date(meta.capturedAt) : row.updatedAt);
-  const mail = refundNotice({ lang: to.lang, origin: mailOrigin(), amount: `${formatMinor(o.amountMinor, o.currency)} ${o.currency}`, number, creditsTaken: o.creditsTaken ?? 0, at: new Date() });
+  const mail = refundNotice({ lang: to.lang, origin: mailOrigin(), amount: displayMoney(o.amountMinor, o.currency, to.lang), number, creditsTaken: o.creditsTaken ?? 0, at: new Date() });
   const out = await sendLetter({ to: to.email, subject: mail.subject, text: mail.text, html: mail.html, tag: mail.tag, idempotencyKey: `refund:${o.refundId}` });
   console.log(JSON.stringify({ kind: "refund_mail", ledgerId: o.ledgerId, sent: out.sent, reason: out.reason ?? null }));
 }

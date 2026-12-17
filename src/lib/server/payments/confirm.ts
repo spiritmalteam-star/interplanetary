@@ -117,6 +117,11 @@ async function creditOnce(row: Row, captureId: string | null, by: string): Promi
     }
     return { credited: true as const, total: wallet.freeCreditsRemaining + wallet.paidCreditsRemaining };
   });
+  /* the balance as the app's own header shows it */
+  if (result.credited) {
+    const snap = await ensureWallet(userId).catch(() => null);
+    if (snap) result.total = snap.total;
+  }
   if (result.credited && captureId) {
     /* lets a later refund / reversal event find this purchase (the table may be missing before PayPal is activated) */
     try {

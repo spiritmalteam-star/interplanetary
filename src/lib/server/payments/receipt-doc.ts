@@ -28,6 +28,7 @@ export async function receiptUrl(origin: string, ledgerId: string): Promise<stri
   return `${origin}/api/payments/receipt/${encodeURIComponent(ledgerId)}?t=${await receiptToken(ledgerId)}`;
 }
 
+/* the receipt's data, read only from the purchase's own row: the amount and credits are exactly what the buyer paid and got */
 export async function receiptData(ledgerId: string): Promise<(ReceiptData & { userId: string | null }) | null> {
   const row = await db.paymentLedger.findUnique({ where: { id: ledgerId } });
   if (!row || !["captured", "refunded", "partially_refunded"].includes(row.status)) return null;
@@ -40,7 +41,9 @@ export async function receiptData(ledgerId: string): Promise<(ReceiptData & { us
     refunded = rf.reduce((a, r) => a + r.amountMinor, 0);
   } catch { /* the refund table may not exist before PayPal is activated */ }
   const n = row.coinsCredited.toLocaleString("en-US");
-  const plan = row.planId ? row.planId.charAt(0).toUpperCase() + row.planId.slice(1).toLowerCase() : "";
+  /* the plan's own name, as the app shows it (Explorer, Expansion, Infinite Explorer) */
+  const { PROPOSED_PLANS } = await import("@/lib/server/payments/paypal/subscriptions");
+  const plan = PROPOSED_PLANS.find((p) => p.key === row.planId)?.label ?? (row.planId ? row.planId.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "");
   return {
     userId: row.userId,
     kind: row.kind,
@@ -48,7 +51,8 @@ export async function receiptData(ledgerId: string): Promise<(ReceiptData & { us
     ledgerId: row.id,
     paidAt,
     buyer: [user?.name, user?.email].filter(Boolean).join(" · ") || "—",
-    item: row.kind === "membership" ? `${plan || "ReflectMe"} membership — ${n} credits` : `${n} ReflectMe credits`,
+    item: row.kind === "membership" ? `${plan || "ReflectMe"} membership (monthly) — ${n} credits` : `${n} credits (one-time top-up)`,
+    plan,
     amountMinor: row.amountCents,
     currency: row.currency,
     credits: row.coinsCredited,

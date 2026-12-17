@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
-import { formatMinor } from "./paypal/money.ts";
+import { displayMoney } from "./paypal/money.ts";
 
 /* The receipt PDF itself — pure (no database), so it can be tested. receipt-doc.ts reads the purchase and calls this. */
 
@@ -12,6 +12,8 @@ export function receiptNumber(id: string, paidAt: Date): string {
 
 export interface ReceiptData {
   kind: string;
+  /** the membership's name (memberships only) */
+  plan?: string;
   number: string;
   ledgerId: string;
   paidAt: Date;
@@ -43,7 +45,7 @@ export async function receiptPdf(d: ReceiptData): Promise<Uint8Array> {
   const R = 595.28 - 56;
   const text = (s: string, x: number, y: number, size = 10.5, f: PDFFont = font, color = ink) => page.drawText(safe(s), { x, y, size, font: f, color });
   const right = (s: string, y: number, size = 10.5, f: PDFFont = font, color = ink) => text(s, R - f.widthOfTextAtSize(safe(s), size), y, size, f, color);
-  const money = (minor: number) => `${formatMinor(minor, d.currency)} ${d.currency}`;
+  const money = (minor: number) => displayMoney(minor, d.currency, "en");
   const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Europe/Tirane" }).format(d.paidAt);
 
   let y = 780;
@@ -92,7 +94,7 @@ export async function receiptPdf(d: ReceiptData): Promise<Uint8Array> {
   [
     "Credits are used only when a creation is made, at the prices shown in your profile.",
     "If a creation fails, its credits return to your account automatically.",
-    "To ask for a refund, open Profile > Credits > Purchases and quote the receipt number.",
+    "To ask for a refund, open Profile > Credits > Purchases and refunds, and quote the receipt number.",
   ].forEach((line, i) => text(line, L, y - i * 14, 9.5, font, faint));
   text("ReflectMe · reflectme.space · operated by Kind X, Tirana, Albania", L, 48, 8.5, font, faint);
   return pdf.save();

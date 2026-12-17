@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       {
         ...summarizeSpending(rows, days),
-        balance: { total: wallet.freeCreditsRemaining + wallet.paidCreditsRemaining, gift: wallet.freeCreditsRemaining, purchased: wallet.paidCreditsRemaining },
+        balance: { total: wallet.total, gift: wallet.freeCreditsRemaining, purchased: wallet.paidCreditsRemaining },
       },
       { headers: H }
     );

@@ -82,7 +82,7 @@ test("spending by category: spends, automatic returns, purchases, gifts", () => 
       { actionType: "AKASHIC", creditsDeducted: -5, createdAt: at },
       { actionType: "AKASHIC", creditsDeducted: 5, metadata: { refundOf: "x" }, createdAt: at },
       { actionType: "LIGHT_CODES", creditsDeducted: -15, createdAt: "2026-12-17T08:00:00Z" },
-      { actionType: "TOPUP_PURCHASE", creditsDeducted: 4990, createdAt: at },
+      { actionType: "TOPUP_PURCHASE", creditsDeducted: 399, createdAt: at },
       { actionType: "DEPOSIT_ZAI", creditsDeducted: 1000, createdAt: at },
     ],
     7,
@@ -90,7 +90,7 @@ test("spending by category: spends, automatic returns, purchases, gifts", () => 
   );
   assert.equal(s.spent, 20);
   assert.equal(s.returned, 5);
-  assert.equal(s.added, 4990);
+  assert.equal(s.added, 399);
   assert.deepEqual(s.categories.map((c) => [c.key, c.credits, c.count, c.returned]), [["LIGHT_CODES", 15, 1, 0], ["AKASHIC", 5, 2, 5]]);
   assert.equal(s.daily.length, 7);
   assert.deepEqual(s.daily.slice(-2), [{ date: "2026-12-16", credits: 5 }, { date: "2026-12-17", credits: 15 }]);
@@ -102,7 +102,7 @@ test("the receipt is a real PDF with the receipt number, amount, credits and ref
   const paidAt = new Date("2026-12-17T08:30:00Z");
   const number = receiptNumber("cmabcdef123xyz9k", paidAt);
   assert.equal(number, "RM-20261217-3XYZ9K");
-  const bytes = await receiptPdf({ kind: "coins", number, ledgerId: "cmabcdef123xyz9k", paidAt, buyer: "Genti · g@example.com", item: "4,990 ReflectMe credits", amountMinor: 499, currency: "EUR", credits: 4990, method: "PayPal", providerRef: "CAP-1", refundedMinor: 100, status: "Paid · partly refunded" });
+  const bytes = await receiptPdf({ kind: "coins", number, ledgerId: "cmabcdef123xyz9k", paidAt, buyer: "Genti · g@example.com", item: "399 credits (one-time top-up)", amountMinor: 499, currency: "EUR", credits: 399, method: "PayPal", providerRef: "CAP-1", refundedMinor: 100, status: "Paid · partly refunded" });
   assert.equal(Buffer.from(bytes.slice(0, 5)).toString(), "%PDF-");
   const doc = await PDFDocument.load(bytes);
   assert.equal(doc.getPageCount(), 1);
@@ -134,4 +134,13 @@ test("a creation that breaks after it started gives its credits back", () => {
   const book = read("src/app/api/dream-book/route.ts");
   assert.match(book, /if \(!payload \|\| inner\.status >= 400\) await ctx\?\.refund/);
   assert.match(book, /await ctx\?\.refund\("weave_threw"\)/);
+});
+
+test("receipt money reads like the app: €4.99 in English, 4,99 € in Albanian; a €4.99 top-up is 399 credits at the Explorer rate", async () => {
+  const { displayMoney } = await import("../../src/lib/server/payments/paypal/money.ts");
+  assert.equal(displayMoney(499, "EUR", "en"), "€4.99");
+  assert.match(displayMoney(499, "EUR", "sq"), /^4,99\s€$/);
+  const { PROPOSED_PLANS } = await import("../../src/lib/server/payments/paypal/subscriptions.ts");
+  const explorer = PROPOSED_PLANS.find((p) => p.key === "explorer");
+  assert.equal(Math.floor(499 * (explorer.creditsPerPeriod / explorer.priceMinor)), 399);
 });

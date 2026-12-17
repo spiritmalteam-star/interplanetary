@@ -32,3 +32,13 @@ export function creditsOwedForRefund(grantedCredits: number, purchaseMinor: numb
   const owed = Math.ceil((grantedCredits * Math.min(refundedCumulativeMinor, purchaseMinor)) / purchaseMinor);
   return Math.min(grantedCredits, owed);
 }
+
+/** money as people read it, the same way the app shows it: "€4.99" in English, "4,99 €" in Albanian */
+export function displayMoney(minor: number, currency: string, lang: "en" | "sq" = "en"): string {
+  const cur = currency.toUpperCase();
+  try {
+    return new Intl.NumberFormat(lang === "sq" ? "sq-AL" : "en-GB", { style: "currency", currency: cur }).format(minor / 10 ** minorDigits(cur));
+  } catch {
+    return `${formatMinor(minor, cur)} ${cur}`;
+  }
+}
