@@ -521,5 +521,7 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
 
   useEffect(() => () => teardown(), [teardown]);
 
-  return { status, veiled, held, mode, caption, turns, error, read, open, close, setVeiled, sendText };
+  /* a new conversation starts clean: the spoken turns of the last one do not follow it (founder, 2026-12-17) */
+  const clearTurns = useCallback(() => setTurns([]), []);
+  return { status, veiled, held, mode, caption, turns, error, read, open, close, setVeiled, sendText, clearTurns };
 }

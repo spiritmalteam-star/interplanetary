@@ -37,6 +37,8 @@ interface State {
   setPref: (scope: string | null, p: Partial<Pref>) => void;
   loadPrices: () => Promise<void>;
   request: (turnId: string, text: string, scope: string | null) => Promise<void>;
+  /** a new conversation: no picture of the last one stays on screen */
+  reset: () => void;
 }
 
 export const useIllustrations = create<State>((set, get) => ({
@@ -69,6 +71,7 @@ export const useIllustrations = create<State>((set, get) => ({
       /* the toggle shows no price until it can */
     }
   },
+  reset: () => set({ byTurn: {} }),
   request: async (turnId, text, scope) => {
     if (!illustratable(scope) || get().byTurn[turnId]) return;
     const pref = get().prefFor(scope);

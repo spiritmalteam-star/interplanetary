@@ -1,5 +1,9 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-17, 23:20) — New chat leaves no trace
+- `wipeTraces()` in ReflectChamber runs on New chat, on a new Book (`keepAndClear`) and when an old chat is opened: clears illustrations (`useIllustrations.reset`), the lightbox, the cables, the live spoken turns (`useMirrorLive().clearTurns`), open branches and scroll.
+- Live-turn ids are now `lv${at}-${i}-u/m` (were index-only, so a new conversation's turn could inherit an old picture).
+
 ## From Claude to Z.ai (2026-12-17, 23:10) — Refund policy: unused credits only, minus PayPal's fee
 - `src/lib/server/payments/refund-policy.ts` (pure, tested): refunds only within `windowDays` (14), only for the purchase's UNUSED credits (capped at the purse's paid credits), minus PayPal's fee on the payment (default 4.9% + 35c, PayPal keeps it), nothing if below the fee; the fee is taken once per payment.
 - `refund-quote.ts` applies it to a ledger row; `GET /api/payments/paypal/refund-request?ledgerId=` shows the quote; POST enforces it.
