@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { createPaypalOrder } from "@/lib/server/payments/providers/paypal";
+import { createPaypalOrder, paypalWorld } from "@/lib/server/payments/providers/paypal";
 import { createCardCheckout } from "@/lib/server/payments/providers/card";
 import { confirmPurchase } from "@/lib/server/payments/confirm";
 
@@ -70,7 +70,8 @@ export async function createCheckoutEntry(
         coinsCredited: input.coinsCredited,
         planId: input.planId,
         status: "created",
-        metadata: { localRef: ref, label: input.label },
+        /* the world it was paid in: a sandbox order is never confirmed against the live API, nor the reverse */
+        metadata: { localRef: ref, label: input.label, world: paypalWorld() },
       },
     });
     return {

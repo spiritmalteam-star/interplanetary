@@ -31,7 +31,7 @@ export async function receiptUrl(origin: string, ledgerId: string): Promise<stri
 /* the receipt's data, read only from the purchase's own row: the amount and credits are exactly what the buyer paid and got */
 export async function receiptData(ledgerId: string): Promise<(ReceiptData & { userId: string | null }) | null> {
   const row = await db.paymentLedger.findUnique({ where: { id: ledgerId } });
-  if (!row || !["captured", "refunded", "partially_refunded"].includes(row.status)) return null;
+  if (!row || !["captured", "refunded", "partially_refunded", "disputed", "reversed"].includes(row.status)) return null;
   const meta = (row.metadata ?? {}) as { capturedAt?: string; captureId?: string; label?: string; saleId?: string };
   const paidAt = meta.capturedAt ? new Date(meta.capturedAt) : row.updatedAt;
   const user = row.userId ? await db.user.findUnique({ where: { id: row.userId }, select: { email: true, name: true } }) : null;
@@ -59,7 +59,7 @@ export async function receiptData(ledgerId: string): Promise<(ReceiptData & { us
     method: row.provider === "paypal" ? "PayPal" : "Card",
     providerRef: meta.captureId ?? meta.saleId ?? row.providerRef,
     refundedMinor: refunded,
-    status: row.status === "refunded" ? "Refunded" : row.status === "partially_refunded" ? "Paid · partly refunded" : "Paid",
+    status: row.status === "refunded" ? "Refunded" : row.status === "partially_refunded" ? "Paid · partly refunded" : row.status === "reversed" ? "Reversed" : row.status === "disputed" ? "Paid · under dispute" : "Paid",
   };
 }
 

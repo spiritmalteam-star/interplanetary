@@ -58,6 +58,7 @@ import { AdminConsole } from "./AdminConsole";
 import { FuelEnginePanel } from "./FuelEnginePanel";
 import { FounderOverview } from "./admin/FounderOverview";
 import { FounderPaypal } from "./admin/FounderPaypal";
+import { FounderPaymentsMonitor } from "./admin/FounderPaymentsMonitor";
 import { FounderReconciliation } from "./admin/FounderReconciliation";
 import { FounderPerformance } from "./admin/FounderPerformance";
 import { EconomyCharts } from "./admin/EconomyCharts";
@@ -1145,6 +1146,7 @@ function Founder() {
         {tab === "payments" && (
           <>
             <FounderPaypal />
+            <FounderPaymentsMonitor />
             <FounderReconciliation />
           </>
         )}

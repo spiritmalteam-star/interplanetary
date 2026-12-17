@@ -51,7 +51,10 @@ const EVENTS = [
   "BILLING.SUBSCRIPTION.EXPIRED",
   "BILLING.SUBSCRIPTION.PAYMENT.FAILED",
   "CUSTOMER.DISPUTE.CREATED",
+  "CUSTOMER.DISPUTE.UPDATED",
+  "CUSTOMER.DISPUTE.RESOLVED",
 ];
+export const WEBHOOK_EVENTS = EVENTS;
 
 export interface ConnectResult {
   ok: boolean;
@@ -68,7 +71,13 @@ export async function connectPaypal(origin: string, actor: string): Promise<Conn
   const mode = base.mode;
   if (!base.clientId || !base.clientSecret) return { ok: false, mode, error: "The PayPal client id and secret are not set." };
   const client = new PaypalClient(base);
-  const url = `${origin.replace(/\/+$/, "")}/api/webhooks/paypal`;
+  let url = `${origin.replace(/\/+$/, "")}/api/webhooks/paypal`;
+  /* PayPal never follows a redirect: if this address redirects (reflectme.space → www.reflectme.space), register the final one */
+  try {
+    const probe = await fetch(url, { method: "POST", redirect: "manual", body: "{}", headers: { "content-type": "application/json" } });
+    const loc = probe.status >= 300 && probe.status < 400 ? probe.headers.get("location") : null;
+    if (loc) url = `${new URL(loc, url).origin}/api/webhooks/paypal`;
+  } catch { /* keep the address as given */ }
   if (!url.startsWith("https://")) return { ok: false, mode, error: "PayPal webhooks need an https address — connect from the live site." };
 
   /* 1 · the webhook: reuse the one already pointing here, else create it */

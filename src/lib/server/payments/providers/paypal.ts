@@ -1,5 +1,6 @@
 import { paypalAllowance } from "@/lib/server/payments/mode";
 import { parseMinor } from "@/lib/server/payments/paypal/money";
+import { paypalConfig } from "@/lib/server/payments/paypal/config";
 /* ------------------------------------------------------------------ */
 /*  THE PAYPAL PROVIDER — the vault's PayPal door, wrapped honestly.   */
 /*  The keys live only in the env vault; the browser never sees one.   */
@@ -12,11 +13,14 @@ export function paypalConfigured(): boolean {
   return paypalAllowance().ok;
 }
 
+/** the API of the world the switchboard names (sandbox unless PAYPAL_MODE=live with the live keys) */
 function apiBase(): string {
-  /* sandbox unless the environment is explicitly "live" */
-  return process.env.PAYPAL_ENV === "live"
-    ? "https://api-m.paypal.com"
-    : "https://api-m.sandbox.paypal.com";
+  return paypalConfig().apiBase;
+}
+
+/** which world this server takes money in — recorded on every purchase so a sandbox order is never confirmed against live */
+export function paypalWorld(): "sandbox" | "live" {
+  return paypalConfig().mode;
 }
 
 interface TokenVerdict {
@@ -25,15 +29,18 @@ interface TokenVerdict {
   error?: string;
 }
 
-let cachedToken: { token: string; at: number } | null = null;
+let cachedToken: { token: string; at: number; key: string } | null = null;
 
 async function accessToken(): Promise<TokenVerdict> {
   /* the same key breathes for a little under an hour — cache five minutes */
-  if (cachedToken && Date.now() - cachedToken.at < 5 * 60 * 1000) {
+  const cfg = paypalConfig();
+  const id = cfg.clientId;
+  const secret = cfg.clientSecret;
+  const key = `${cfg.mode}:${id.slice(0, 8)}`;
+  if (cachedToken && cachedToken.key === key && Date.now() - cachedToken.at < 5 * 60 * 1000) {
     return { ok: true, token: cachedToken.token };
   }
-  const id = process.env.PAYPAL_CLIENT_ID ?? "";
-  const secret = process.env.PAYPAL_CLIENT_SECRET ?? "";
+  if (!id || !secret) return { ok: false, error: `paypal ${cfg.mode} credentials are not set` };
   try {
     const res = await fetch(`${apiBase()}/v1/oauth2/token`, {
       method: "POST",
@@ -51,7 +58,7 @@ async function accessToken(): Promise<TokenVerdict> {
     if (!data.access_token) {
       return { ok: false, error: "paypal answered without a key" };
     }
-    cachedToken = { token: data.access_token, at: Date.now() };
+    cachedToken = { token: data.access_token, at: Date.now(), key };
     return { ok: true, token: data.access_token };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "paypal auth failed" };
@@ -142,6 +149,8 @@ export interface PaypalCapture {
   captureId?: string;
   amountMinor?: number;
   currency?: string;
+  /** why PayPal holds a PENDING capture (e.g. RECEIVING_PREFERENCE_MANDATES_MANUAL_ACTION, PENDING_REVIEW) */
+  reason?: string;
   error?: string;
 }
 
@@ -149,7 +158,7 @@ type CaptureJson = {
   status?: string;
   purchase_units?: {
     payments?: {
-      captures?: { id?: string; status?: string; amount?: { value?: string; currency_code?: string } }[];
+      captures?: { id?: string; status?: string; status_details?: { reason?: string }; amount?: { value?: string; currency_code?: string } }[];
     };
   }[];
 };
@@ -165,7 +174,7 @@ function readCapture(body: CaptureJson): PaypalCapture {
   const currency = (cap.amount?.currency_code ?? "").toUpperCase();
   const amountMinor = cap.amount?.value && currency ? parseMinor(cap.amount.value, currency) ?? undefined : undefined;
   const state: CaptureState = cap.status === "COMPLETED" ? "completed" : cap.status === "PENDING" ? "pending" : "declined";
-  return { ok: state === "completed" || state === "pending", state, completed: state === "completed", captureId: cap.id, amountMinor, currency };
+  return { ok: state === "completed" || state === "pending", state, completed: state === "completed", captureId: cap.id, amountMinor, currency, reason: cap.status_details?.reason };
 }
 
 /** the order as PayPal holds it now: its capture state, amount and currency */

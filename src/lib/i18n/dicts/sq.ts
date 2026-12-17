@@ -8264,6 +8264,7 @@ export const sq: TranslationDict = {
   "Not completed · nothing charged": "Nuk u krye · asgjë nuk u tarifua",
   "Partly refunded": "Rimbursuar pjesërisht",
   "Reversed by PayPal": "Kthyer nga PayPal",
+  "Under dispute with PayPal": "Në mosmarrëveshje me PayPal",
   "Akashic readings": "Leximet Akashike",
   "ArtX images": "Imazhet ArtX",
   "Aether music": "Muzika Aether",

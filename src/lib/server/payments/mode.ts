@@ -13,6 +13,8 @@
 /*  silently open a new charging path.                                 */
 /* ------------------------------------------------------------------ */
 
+import { paypalConfig } from "./paypal/config.ts";
+
 export type PaymentsMode = "off" | "sandbox" | "live";
 type Env = Record<string, string | undefined>;
 
@@ -41,11 +43,13 @@ export function cardAllowance(env: Env = process.env): Allowance {
 export function paypalAllowance(env: Env = process.env): Allowance {
   const mode = paymentsMode(env);
   if (mode === "off") return { ok: false, reason: "mode_off" };
-  if (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_CLIENT_SECRET) {
-    return { ok: false, reason: "not_configured" };
-  }
-  const paypalEnv = (env.PAYPAL_ENV ?? "sandbox").toLowerCase();
-  if (mode === "sandbox" && paypalEnv === "sandbox") return { ok: true };
-  if (mode === "live" && paypalEnv === "live") return { ok: true };
-  return { ok: false, reason: "credential_mode_mismatch" };
+  /* ONE SWITCHBOARD (paypal/config.ts): the checkout, the capture, the webhook, memberships and refunds all read the same
+     mode and the same credentials. PAYMENTS_V2_MODE must name the same world as PAYPAL_MODE; live also needs the
+     founder's PAYPAL_LIVE_APPROVED and the PAYPAL_LIVE_* keys (never the sandbox ones). */
+  const cfg = paypalConfig(env);
+  if (cfg.missing.includes("PAYPAL_MODE and PAYPAL_ENV disagree")) return { ok: false, reason: "credential_mode_mismatch" };
+  if (cfg.mode !== mode) return { ok: false, reason: "credential_mode_mismatch" };
+  if (!cfg.clientId || !cfg.clientSecret) return { ok: false, reason: "not_configured" };
+  if (mode === "live" && !cfg.liveApproved) return { ok: false, reason: "not_configured" };
+  return { ok: true };
 }
