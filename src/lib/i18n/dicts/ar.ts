@@ -4457,4 +4457,7 @@ export const ar: TranslationDict = {
   "Bloom": "إزهار",
   "Radiance": "إشراق",
   "Open the Codex": "افتح المخطوطة",
+  "Previous card": "البطاقة السابقة",
+  "Next card": "البطاقة التالية",
+  "Touch a card to bring it close · drag to move": "المس بطاقة لتقريبها · اسحب للتحريك",
 };

@@ -9,7 +9,7 @@
    - "Fit" measures the drawn nodes once and frames them all; it runs on open and whenever `fitKey` changes. */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { Maximize, Minus, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize, Minus, Plus } from "lucide-react";
 import { useT } from "@/lib/i18n";
 
 export interface FlowNode {
@@ -52,6 +52,8 @@ export function FlowCanvas({
   flowing = false,
   testId = "flow-canvas",
   ariaLabel,
+  focusId,
+  focusKey,
 }: {
   nodes: FlowNode[];
   edges: FlowEdge[];
@@ -63,6 +65,10 @@ export function FlowCanvas({
   flowing?: boolean;
   testId?: string;
   ariaLabel?: string;
+  /** FOCUS (founder, 2026-12-17): when focusKey changes, the view glides to this node at a readable size — a new answer comes to
+      the eye by itself, no scrolling or pinching needed */
+  focusId?: string | null;
+  focusKey?: string | number;
 }) {
   const t = useT();
   const viewRef = useRef<HTMLDivElement>(null);
@@ -70,6 +76,8 @@ export function FlowCanvas({
   const view = useRef({ x: 24, y: 24, k: 1 });
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ d: number; k: number; cx: number; cy: number } | null>(null);
+  /* a tap (no travel) on a card focuses it — the way to move around without dragging or pinching */
+  const tap = useRef<{ x: number; y: number; node: string | null; moved: boolean } | null>(null);
 
   const apply = useCallback(() => {
     const { x, y, k } = view.current;
@@ -122,6 +130,61 @@ export function FlowCanvas({
     fit();
   }, [fit, fitKey]);
 
+  /* a glide, not a jump: the field's transform eases to the new place, then movement is direct again */
+  const glide = useCallback(() => {
+    const w = worldRef.current;
+    const v = viewRef.current;
+    if (!w || !v) return;
+    w.style.transition = "transform .45s cubic-bezier(.2,.8,.2,1)";
+    v.style.transition = "background-position .45s cubic-bezier(.2,.8,.2,1), background-size .45s cubic-bezier(.2,.8,.2,1)";
+    window.setTimeout(() => {
+      w.style.transition = "";
+      v.style.transition = "";
+    }, 480);
+  }, []);
+
+  /** bring one node to the eye: centred across, its top near the top when it is taller than the view; at a size that reads */
+  const focusNode = useCallback(
+    (id: string) => {
+      const v = viewRef.current;
+      const w = worldRef.current;
+      if (!v || !w) return;
+      const el = w.querySelector<HTMLElement>(`[data-flow-id="${CSS.escape(id)}"]`);
+      if (!el) return;
+      const vw = v.clientWidth, vh = v.clientHeight;
+      const k = Math.min(1.1, Math.max(0.85, Math.min(1, (vw - 32) / el.offsetWidth)));
+      const nw = el.offsetWidth * k, nh = el.offsetHeight * k;
+      const x = (vw - nw) / 2 - el.offsetLeft * k;
+      const y = nh + 32 <= vh ? (vh - nh) / 2 - el.offsetTop * k : 20 - el.offsetTop * k;
+      glide();
+      view.current = { x, y, k };
+      apply();
+      v.dataset.focus = id;
+    },
+    [apply, glide]
+  );
+
+  useEffect(() => {
+    if (!focusId || focusKey === undefined) return;
+    /* after the new card has been laid out */
+    const id = window.requestAnimationFrame(() => focusNode(focusId));
+    return () => window.cancelAnimationFrame(id);
+  }, [focusId, focusKey, focusNode]);
+
+  /* step from card to card in reading order (top to bottom, left to right) without dragging */
+  const step = (dir: 1 | -1) => {
+    const w = worldRef.current;
+    const v = viewRef.current;
+    if (!w || !v) return;
+    const ids = Array.from(w.querySelectorAll<HTMLElement>("[data-flow-node]"))
+      .sort((a, b) => a.offsetLeft - b.offsetLeft || a.offsetTop - b.offsetTop)
+      .map((el) => el.dataset.flowId ?? "");
+    if (!ids.length) return;
+    const at = ids.indexOf(v.dataset.focus ?? "");
+    const next = ids[at < 0 ? 0 : (at + dir + ids.length) % ids.length];
+    if (next) focusNode(next);
+  };
+
   /* the wheel zooms around the cursor; it is a non-passive listener so the page behind does not scroll */
   useEffect(() => {
     const v = viewRef.current;
@@ -147,6 +210,7 @@ export function FlowCanvas({
     if (!v) return;
     v.setPointerCapture(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    tap.current = pointers.current.size === 1 ? { x: e.clientX, y: e.clientY, node: (e.target as HTMLElement).closest<HTMLElement>("[data-flow-node]")?.dataset.flowId ?? null, moved: false } : null;
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
       const r = v.getBoundingClientRect();
@@ -160,6 +224,7 @@ export function FlowCanvas({
     if (!prev) return;
     const next = { x: e.clientX, y: e.clientY };
     pointers.current.set(e.pointerId, next);
+    if (tap.current && Math.hypot(next.x - tap.current.x, next.y - tap.current.y) > 6) tap.current.moved = true;
     if (pointers.current.size >= 2 && pinch.current) {
       const [a, b] = [...pointers.current.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
@@ -173,6 +238,9 @@ export function FlowCanvas({
 
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     pointers.current.delete(e.pointerId);
+    const tp = tap.current;
+    tap.current = null;
+    if (tp && !tp.moved && tp.node && e.type === "pointerup") focusNode(tp.node);
     if (pointers.current.size < 2) pinch.current = null;
     if (!pointers.current.size && viewRef.current) delete viewRef.current.dataset.dragging;
   };
@@ -222,6 +290,7 @@ export function FlowCanvas({
             <section
               key={n.id}
               data-flow-node=""
+              data-flow-id={n.id}
               data-testid={n.testId}
               data-waiting={n.waiting || undefined}
               data-selected={n.selected || undefined}
@@ -249,11 +318,17 @@ export function FlowCanvas({
         <button type="button" className="fl-tool" aria-label={t("Zoom in")} onClick={() => { const c = center(); zoomAt(1.25, c.x, c.y); }}>
           <Plus className="h-4 w-4" aria-hidden="true" />
         </button>
-        <button type="button" className="fl-tool" aria-label={t("Show everything")} data-testid={`${testId}-fit`} onClick={fit}>
+        <button type="button" className="fl-tool" aria-label={t("Previous card")} data-testid={`${testId}-prev`} onClick={() => step(-1)}>
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        </button>
+        <button type="button" className="fl-tool" aria-label={t("Next card")} data-testid={`${testId}-next`} onClick={() => step(1)}>
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        </button>
+        <button type="button" className="fl-tool" aria-label={t("Show everything")} data-testid={`${testId}-fit`} onClick={() => { glide(); fit(); }}>
           <Maximize className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
-      <p className="fl-hint" aria-hidden="true">{t("Drag to move · pinch or scroll to zoom")}</p>
+      <p className="fl-hint" aria-hidden="true">{t("Touch a card to bring it close · drag to move")}</p>
     </div>
   );
 }

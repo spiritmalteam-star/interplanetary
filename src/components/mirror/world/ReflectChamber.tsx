@@ -21,7 +21,7 @@ import { extractVessel, elideFormingFence } from "@/lib/vessel/spec";
 import { extractConstellation } from "@/lib/vessel/constellation";
 import { isMiniMirrorKey, MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
 import { useMiniMirrors } from "@/lib/mirror/mini-mirror-store";
-import { actionScope, asksForMusic, readAction } from "@/lib/orb/mirror-actions";
+import { actionScope, asksForMusicInAether, readAction } from "@/lib/orb/mirror-actions";
 import { OrbScopes } from "./OrbScopes";
 import { OrbCables } from "./orb/OrbCables";
 import { PenInk } from "./orb/PenInk";
@@ -58,6 +58,16 @@ const wordsOnly = (raw: string): string => {
   return out.replace(/\n{3,}/g, "\n\n").trim();
 };
 
+
+/* THE BOOK NEVER ASKS TO GO ON (founder, 2026-12-17): if a page still ends by asking "shall I continue?" (in any of the house's
+   languages), that closing question is not shown — the Book turns its own pages */
+const CONTINUE_ASK = /(continu|proceed|go on|keep going|more pages|next pages|vazhd|më tej|me tej|fortfahr|weiter|doorgaan|verder|continuer|la suite|seguir|prosseguir|продолж|дальше|जारी|आगे|أكمل|نكمل|继续)/iu;
+export function withoutContinueAsk(text: string): string {
+  const paras = text.replace(/\s+$/u, "").split(/\n{2,}/u);
+  const last = paras.at(-1)?.trim() ?? "";
+  if (paras.length > 1 && last.length < 260 && /[?？؟]\s*["”»]?$/u.test(last) && CONTINUE_ASK.test(last)) return paras.slice(0, -1).join("\n\n");
+  return text;
+}
 
 type Item = { id: string; role: "you" | "mirror"; text: string; at: number; pending?: boolean; song?: Song; pen?: boolean };
 
@@ -178,7 +188,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       if (useMiniMirrors.getState().busy[k]) return;
       /* THE AETHER COMPOSES WHEN ASKED (founder, 2026-12-13): a request for music becomes a song inside the chat, with the sound
          panel's choices, while the Aether speaks as the one channeling it; talk about music stays talk */
-      const song = k === "aether" && asksForMusic(q);
+      const song = k === "aether" && asksForMusicInAether(q);
       void useMiniMirrors.getState().ask(k, q, useMirror.getState().language, { composing: song });
       if (song) {
         const ts = useScopeTune.getState();
@@ -275,7 +285,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     const said = fresh.map((u) => u.user ?? "").filter(Boolean).at(-1) ?? "";
     if (!said) return;
     const lang = useMirror.getState().language;
-    if (k === "aether" && asksForMusic(said)) {
+    if (k === "aether" && asksForMusicInAether(said)) {
       const ts = useScopeTune.getState();
       if (!ts.loaded) ts.hydrate();
       void useAetherSongs.getState().compose(said, useScopeTune.getState().tunes.aether, lang);
@@ -364,7 +374,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           waitingAsk.current = text;
           return;
         }
-        const song = k === "aether" && asksForMusic(text);
+        const song = k === "aether" && asksForMusicInAether(text);
         void useMiniMirrors.getState().ask(k, text, lang, { composing: song });
         if (song) {
           const ts = useScopeTune.getState();
@@ -510,9 +520,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const musical = scope === "aether";
   const hallPlayerOpen = useHallPlayer((s) => s.open);
   const [threadAway, setThreadAway] = useState(false);
-  /* THE CODEX IS THE INTERPLANETARY MIRROR'S OWN MECHANISM (founder, 2026-12-17): entering Interplanetary opens the Codex lens
-     by default; closing it returns to the Mirror's conversation, and the small "Codex" door at the top opens it again */
-  const [codexOpen, setCodexOpen] = useState(false);
+  /* THE CODEX IS THE INTERPLANETARY MIRROR (founder, 2026-12-17): there is no separate Interplanetary chat — entering
+     Interplanetary IS the Codex, and its only conversations are each civilisation's and entity's own bridge. Closing the Codex
+     returns to the central Mirror. */
   /* A NEW EXPERIENCE BEGINS IN SILENCE (founder, 2026-12-17): entering any Mirror (the Book, the Akashic, every scope) pauses
      whatever music was playing — it stays paused until the visitor presses play again (the mini player at the top keeps the
      song, so one touch brings it back). The Aether is music itself and keeps its own player. */
@@ -522,7 +532,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     scopeSeen.current = scope;
     if (scope && scope !== "aether") useMusicPlayer.getState().pause();
     setThreadAway(false);
-    setCodexOpen(scope === "interplanetary");
   }, [scope]);
   useEffect(() => {
     const from = useMusicPlayer.getState().current?.setId;
@@ -547,7 +556,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         if (x.pending && !x.text) continue;
         if (x.hidden) continue; // the Book turning its own pages: never shown as a visitor's line
         const sv = x.role === "mirror" && !x.failed ? voiced(x.text, x.text) : null;
-        out.push({ id: x.id, role: x.role, text: sv ? sv.text : x.failed ? t(x.text) : x.text, at: x.at, pending: sv ? true : x.pending, ...(x.pen ? { pen: true } : {}) });
+        const shown = scope === "book" && x.role === "mirror" && !x.failed ? withoutContinueAsk(x.text) : x.text;
+        out.push({ id: x.id, role: x.role, text: sv ? sv.text : x.failed ? t(x.text) : shown, at: x.at, pending: sv ? true : x.pending, ...(x.pen ? { pen: true } : {}) });
       }
       if (liveOn && live.caption.user) out.push({ id: "now-u", role: "you", text: live.caption.user, at: Infinity, pending: true });
       if (liveOn && live.caption.mirror) out.push({ id: "now-m", role: "mirror", text: live.caption.mirror, at: Infinity, pending: true });
@@ -724,6 +734,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (!target) return false;
     /* a NEW book asked for inside the Book, after a book was already written there: the old one is kept, a fresh page begins */
     if (target === here && !(action.kind === "book" && useMiniMirrors.getState().threads.book?.some((x) => x.role === "mirror" && !x.pending))) return false;
+    /* Interplanetary has no chat of its own: an ask for it opens the Codex, where each civilisation answers on its own bridge */
+    if (target === "interplanetary") {
+      if (here !== "interplanetary") choose("interplanetary");
+      return true;
+    }
     if (useMiniMirrors.getState().busy[target]) return false;
     if (target === "book") keepAndClear("book");
     if (target !== here) choose(target);
@@ -1094,11 +1109,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 conversation — they fade away as soon as it is scrolled down, and return at the top */}
             <span className="mq-journey" data-away={threadAway || undefined}>
             {!musical && <MiniPlayer accent={mini?.accent ?? "#d9c6ff"} label={mini ? mini.name : "The Mirror"} />}
-            {scope === "interplanetary" && (
-              <button type="button" className="mq-codex" onClick={() => setCodexOpen(true)} aria-label={t("Open the Codex")} title={t("Open the Codex")} data-testid="open-codex">
-                {t("Codex")}
-              </button>
-            )}
             {(scope === "book" || scope === "akashic") && (
               <PenInk
                 accent={mini?.accent ?? "#e9c98f"}
@@ -1191,7 +1201,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
             </div>
             <ReturnToLatest scrollRef={scrollRef} />
           </div>
-          {/* THE BOOK waits after every two pages: Proceed writes the next two */}
+          {/* THE BOOK's Proceed button stays (founder, 2026-12-17): the reader may ask for the next pages at any time — only the
+              narrator's own "shall I continue?" questions are gone from the pages */}
           {mini?.pages && !loading && !liveOn && (miniThread ?? []).some((x) => x.role === "mirror" && !x.failed && !x.pending) && (
             <button type="button" className="mm-proceed" onClick={() => void askMini(mini.key, t("Proceed"), lang)} data-testid="mm-proceed">
               {t("Proceed")}
@@ -1232,7 +1243,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           </form>
         </section>
       </main>
-      {codexOpen && scope === "interplanetary" && <CodexLens lang={lang} onClose={() => setCodexOpen(false)} />}
+      {scope === "interplanetary" && <CodexLens lang={lang} onClose={() => choose(null)} />}
       {/* THE HOUSE PLAYER floats over the hall — not in the chat (founder, 2026-12-13) */}
       {!musical && hallPlayerOpen && (
         <div className="hall-dock" data-testid="hall-dock">

@@ -609,3 +609,17 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
   - Restored `public/chronoscope/exopedia.json`, its 1000 artworks and detail chunks 000–007 from history (from before 36d7f583, ~104 MB). The objects already existed in the repo's history.
   - `codex/CodexLens.tsx` is a 3D ring slideshow of 250 civilisations and 80 entities (`idm-archive.json`), with art views, the full record, and a per-profile Bridge chat via `/api/codex-chat` (thread kept in localStorage per id).
   - It opens by default when entering Interplanetary; a small "Codex" door reopens it.
+
+## PR: The Mirror's voice fixes (Claude, 2026-12-17)
+- **Aether:** `asksForMusicInAether()` (in mirror-actions) treats any non-question music wish inside the Aether as a request to compose ("music for sleep", "a song about the sea", "një këngë për nënën"). It is used for typed, spoken and queued asks. In plain talk, the Aether's law now forbids describing a song as if it were playing.
+- **Central Mirror** (`MIRROR_PRESENCE_PROMPT`): THE MIRROR'S MEASURE asks for 220–380 words on real questions, the direct answer first, then concrete substance, with philosophy serving the answer.
+- **Book:** pages are 450–600 words each (two per reply, max_tokens 5200). The reader's Proceed button stays; the narrator never asks to go on, and `withoutContinueAsk()` hides a trailing "shall I continue?" in any house language.
+- **Branches** (FlowCanvas):
+  - `focusId`/`focusKey` make the view glide to a card at a readable size; OrbBranches focuses a touched question's new card, and its answer when it arrives.
+  - Tapping a card (with no drag) focuses it, and ‹ › step from card to card.
+- **PayPal env** (production, 2026-12-17 evening): the founder set `PAYPAL_LIVE_CLIENT_ID`, `PAYPAL_LIVE_CLIENT_SECRET` and `PAYMENTS_V2_MODE` (Sensitive) and removed the sandbox keys. Claude restored `PAYPAL_MODE=live`, `PAYPAL_PAYMENTS_ENABLED=true` and `PAYPAL_MEMBERSHIPS_ENABLED=true`, which had been removed. `PAYPAL_LIVE_APPROVED` is still for the founder to add.
+- **Same PR, later that evening (founder):**
+  - **Codex speed:** a cover-flow with 5 cards on screen plus 2 unseen that only preload. Tilt and drag write CSS variables once a frame instead of React state, with no deviceorientation, no backdrop or brightness filters, and no endless animations. The art is now landscape 3:2 and larger. The lens is portalled to `<body>` at z 200.
+  - **Bridge:** it sits beside the lens on wide screens (the lens makes room), and takes the full screen on phones and tablets under 900px (the lens stops drawing behind it). The log scrolls itself, never the lens.
+  - **Interplanetary IS the Codex:** no Interplanetary chat. Entering Interplanetary renders `CodexLens`, and closing it returns to the central Mirror. Router asks aimed at Interplanetary open the Codex.
+  - **Cables:** they hide (`.oc[data-away]`) while the ring of spheres is open.

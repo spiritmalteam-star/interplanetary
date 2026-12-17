@@ -106,6 +106,7 @@ export function OrbCables({
   const [colW, setColW] = useState(220);
   const [wires, setWires] = useState<Wire[]>([]);
   const [box, setBox] = useState({ w: 0, h: 0 });
+  const [ringOpen, setRingOpen] = useState(false);
   const [pos, setPos] = useState<Record<string, { left: number; top: number }>>({});
   const els = useRef(new Map<string, HTMLElement>());
 
@@ -197,9 +198,12 @@ export function OrbCables({
     ro.observe(stage);
     if (sphereRef.current) ro.observe(sphereRef.current);
     const late = window.setTimeout(measure, 450);
-    /* the ring opening or closing re-lays the chips at once (phones and tablets) */
+    /* the ring opening or closing: the suggestions step away while the spheres are chosen from (founder, 2026-12-17), and are
+       laid out again when it closes */
     const stack = sphereRef.current?.closest(".mm-orb__stack");
-    const mo = stack && typeof MutationObserver !== "undefined" ? new MutationObserver(() => window.requestAnimationFrame(measure)) : null;
+    const ringNow = () => setRingOpen(!!stack?.querySelector(".mm-ring"));
+    ringNow();
+    const mo = stack && typeof MutationObserver !== "undefined" ? new MutationObserver(() => { ringNow(); window.requestAnimationFrame(measure); }) : null;
     if (stack && mo) mo.observe(stack, { childList: true });
     return () => {
       mo?.disconnect();
@@ -217,7 +221,7 @@ export function OrbCables({
   };
 
   return (
-    <div className="oc" data-mode={mode} data-still={lite || undefined} style={{ "--oc-c": accent } as CSSProperties} data-testid="orb-cables">
+    <div className="oc" data-mode={mode} data-still={lite || undefined} data-away={ringOpen || undefined} aria-hidden={ringOpen || undefined} style={{ "--oc-c": accent } as CSSProperties} data-testid="orb-cables">
       <svg className="oc-wires" width={box.w} height={box.h} viewBox={`0 0 ${box.w || 1} ${box.h || 1}`} aria-hidden="true">
         <defs>
           <filter id="oc-glow" x="-20%" y="-20%" width="140%" height="140%">

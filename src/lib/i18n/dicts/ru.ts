@@ -4098,4 +4098,7 @@ export const ru: TranslationDict = {
   "Bloom": "Цветение",
   "Radiance": "Сияние",
   "Open the Codex": "Открыть Кодекс",
+  "Previous card": "Предыдущая карточка",
+  "Next card": "Следующая карточка",
+  "Touch a card to bring it close · drag to move": "Коснитесь карточки, чтобы приблизить · тяните, чтобы двигать",
 };

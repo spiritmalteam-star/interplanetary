@@ -8357,4 +8357,7 @@ export const sq: TranslationDict = {
   "Where it is met": "Ku takohet",
   "Stability": "Qëndrueshmëria",
   "Open the Codex": "Hap Kodeksin",
+  "Previous card": "Karta e mëparshme",
+  "Next card": "Karta tjetër",
+  "Touch a card to bring it close · drag to move": "Prek një kartë për ta afruar · tërhiq për të lëvizur",
 };

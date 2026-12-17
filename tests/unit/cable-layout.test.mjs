@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { layoutChips } from "../../src/lib/orb/cable-layout.ts";
+import { readFileSync } from "node:fs";
+const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
 const chips = (n, w = 200, h = 46) => Array.from({ length: n }, (_, i) => ({ id: `c${i}`, w: w - (i % 3) * 30, h: h + (i % 2) * 18 }));
 
@@ -78,8 +80,27 @@ test("the Codex is restored whole: 250 civilisations, each with its four artwork
   for (const p of idx.profiles) assert.ok(ids.has(p.i), `${p.i} has its record`);
   assert.equal(JSON.parse(fs.readFileSync("src/lib/data/idm-archive.json", "utf8")).length, 80);
   const room = fs.readFileSync("src/components/mirror/world/ReflectChamber.tsx", "utf8");
-  assert.match(room, /setCodexOpen\(scope === "interplanetary"\)/, "the Codex opens by default in Interplanetary");
+  assert.match(room, /\{scope === "interplanetary" && <CodexLens lang=\{lang\} onClose=\{\(\) => choose\(null\)\} \/>\}/, "Interplanetary IS the Codex");
+  assert.match(room, /if \(target === "interplanetary"\) \{\n      if \(here !== "interplanetary"\) choose\("interplanetary"\);\n      return true;/, "no Interplanetary chat: an ask for it opens the Codex");
   const lens = fs.readFileSync("src/components/mirror/world/codex/CodexLens.tsx", "utf8");
   assert.match(lens, /fetch\("\/api\/codex-chat"/, "each profile has its own bridge");
   assert.match(lens, /threadKey = \(id: string\) => `rm\.codex\.bridge\.\$\{id\}`/, "one thread per civilisation");
+});
+
+test("the Codex is light: no re-render on tilt or drag, five cards on screen, landscape art, and above the hall", () => {
+  const lens = read("src/components/mirror/world/codex/CodexLens.tsx");
+  assert.doesNotMatch(lens, /setTilt|setDragDx|deviceorientation/);
+  assert.match(lens, /el\.style\.setProperty\("--cx-ty"/);
+  assert.match(lens, /createPortal\(body, document\.body\)/);
+  assert.match(lens, /el\.scrollTop = el\.scrollHeight/, "the bridge's log never scrolls the lens behind it");
+  const css = read("src/app/globals.css");
+  const cx = css.slice(css.indexOf("/* THE CODEX LENS"), css.indexOf("/* the suggestions step away"));
+  assert.doesNotMatch(cx, /backdrop-filter|filter: brightness/);
+  assert.match(cx, /aspect-ratio: 3 \/ 2/);
+});
+
+test("the suggestions step away while the ring of spheres is open", () => {
+  const oc = read("src/components/mirror/world/orb/OrbCables.tsx");
+  assert.match(oc, /data-away=\{ringOpen \|\| undefined\}/);
+  assert.match(oc, /setRingOpen\(!!stack\?\.querySelector\("\.mm-ring"\)\)/);
 });

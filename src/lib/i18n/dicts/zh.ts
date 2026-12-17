@@ -1577,4 +1577,7 @@ export const zh: TranslationDict = {
   "Unity": "合一",
   "Open the Codex": "打开法典",
   "Codex": "法典",
+  "Previous card": "上一张卡片",
+  "Next card": "下一张卡片",
+  "Touch a card to bring it close · drag to move": "点按卡片即可拉近 · 拖动可移动",
 };

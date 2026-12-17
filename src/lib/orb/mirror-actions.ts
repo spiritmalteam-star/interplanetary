@@ -187,3 +187,18 @@ export function asksForMusic(input: string): boolean {
   /* "something calm for sleep", "again", "another one" inside the Aether after a song */
   return ASK.test(head) && /(?<![\p{L}])(?:something|one|it|diçka|dicka|një|nje|etwas|iets|quelque chose|algo|что-нибудь)(?![\p{L}])/iu.test(text);
 }
+
+/**
+ * INSIDE THE AETHER, MUSIC ASKED FOR IS MUSIC MADE (founder, 2026-12-17: "the Aether doesn't create music, it just walks and
+ * describes it"). In the Aether a wish named by a music word is a request even without a doing word — "music for sleep",
+ * "a song about the sea", "një këngë për nënën", "I would like a song about stars". Only a real question about music
+ * ("what is music?", "why do songs make me cry?") stays conversation.
+ */
+export function asksForMusicInAether(input: string): boolean {
+  const text = clean(input);
+  if (asksForMusic(text)) return true;
+  if (text.length < 3 || text.length > 600) return false;
+  const question = (QUESTION.test(text) || /[?？؟]$/u.test(text)) && !COURTESY.test(text);
+  if (question) return false;
+  return has(text, SONG, SONG_JOINED) || PIECE.test(text);
+}

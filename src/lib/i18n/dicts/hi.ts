@@ -907,4 +907,7 @@ export const hi: TranslationDict = {
   "Unity": "एकता",
   "Open the Codex": "कोडेक्स खोलें",
   "Codex": "कोडेक्स",
+  "Previous card": "पिछला कार्ड",
+  "Next card": "अगला कार्ड",
+  "Touch a card to bring it close · drag to move": "कार्ड छुएँ और पास लाएँ · खींचकर घुमाएँ",
 };
