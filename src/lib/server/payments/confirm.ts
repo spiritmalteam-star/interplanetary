@@ -1,7 +1,7 @@
 import { after } from "next/server";
 import { db } from "@/lib/db";
 import { ensureWallet } from "@/lib/server/wallet";
-import { capturePaypalOrder, readPaypalOrder, type PaypalCapture } from "@/lib/server/payments/providers/paypal";
+import { capturePaypalOrder, paypalWorld, readPaypalOrder, type PaypalCapture } from "@/lib/server/payments/providers/paypal";
 import { verifyCardSession } from "@/lib/server/payments/providers/card";
 import { sendPurchaseReceipt } from "@/lib/server/payments/receipt";
 
@@ -59,6 +59,29 @@ type Row = {
   status: string;
   metadata: unknown;
 };
+
+/**
+ * THE PAYMENTS AUDIT TRAIL — every money decision outside the webhook (whose events are kept whole in PaypalEvent) is
+ * written as one SystemEvent row: what happened, to which purchase, by which door, when. Never a secret, never blocking.
+ */
+export async function audit(kind: string, row: { id: string; userId: string | null; amountCents?: number; currency?: string; sku?: string }, extra: Record<string, unknown> = {}): Promise<void> {
+  try {
+    await db.systemEvent.create({
+      data: {
+        eventId: `payaudit:${kind}:${row.id}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`,
+        type: `payment.${kind}`,
+        actorType: "system",
+        actorId: row.userId,
+        source: "payments",
+        correlationId: row.id,
+        payload: JSON.stringify({ ledgerId: row.id, amountMinor: row.amountCents ?? null, currency: row.currency ?? null, sku: row.sku ?? null, ...extra }).slice(0, 4000),
+        deliveredAt: new Date(),
+      },
+    });
+  } catch (err) {
+    console.error("[payments/audit]", kind, err instanceof Error ? err.message : err);
+  }
+}
 
 const meta = (r: Row) => ((r.metadata && typeof r.metadata === "object" ? r.metadata : {}) as Record<string, unknown>);
 
@@ -133,6 +156,7 @@ async function creditOnce(row: Row, captureId: string | null, by: string): Promi
     } catch { /* never blocks a verified payment */ }
   }
   if (result.credited) {
+    await audit("purchase_credited", row, { coins, captureId, by });
     console.log(JSON.stringify({ kind: "purchase_credited", ledgerId: row.id, sku: row.sku, coins, amountMinor: row.amountCents, currency: row.currency, by }));
     try {
       after(() => sendPurchaseReceipt(row.id).catch(() => undefined));
@@ -166,6 +190,9 @@ export async function confirmPurchase(rowId: string, by: "return" | "webhook" | 
   if (!OPEN.includes(row.status)) return verdict(row, "closed");
 
   if (row.provider === "paypal") {
+    /* SANDBOX ISOLATION — rows from before the world was recorded are sandbox (live was never on) */
+    const world = (meta(row).world as string | undefined) ?? "sandbox";
+    if (world !== paypalWorld()) return verdict(row, "closed");
     const cap = capture ? await capturePaypalOrder(row.providerRef) : await readPaypalOrder(row.providerRef);
     if (cap.state === "error") {
       console.error(`[payments/confirm] ${row.id} provider error: ${cap.error ?? "unknown"}`);
@@ -174,16 +201,23 @@ export async function confirmPurchase(rowId: string, by: "return" | "webhook" | 
     if (cap.state === "not_approved") return verdict(row, "not_paid");
     if (cap.state === "declined") {
       await note(row.id, "failed", { failedAt: new Date().toISOString(), reason: "declined" });
+      await audit("purchase_declined", row, { by });
       return verdict(row, "not_paid");
     }
     if (!sameMoney(row, cap)) {
       /* money moved, but not the amount asked: nobody is credited blindly and nobody is ignored — the founder reviews it */
       console.error(JSON.stringify({ kind: "purchase_mismatch", ledgerId: row.id, asked: row.amountCents, askedCurrency: row.currency, landed: cap.amountMinor ?? null, landedCurrency: cap.currency ?? null }));
+      await audit("purchase_mismatch", row, { landedMinor: cap.amountMinor ?? null, landedCurrency: cap.currency ?? null, by });
       await note(row.id, "review", { mismatch: { landedMinor: cap.amountMinor ?? null, landedCurrency: cap.currency ?? null, captureId: cap.captureId ?? null, at: new Date().toISOString() } });
       return verdict(row, "mismatch");
     }
     if (cap.state === "pending") {
-      if (row.status !== "pending") await note(row.id, "pending", { pendingSince: new Date().toISOString(), captureId: cap.captureId ?? null });
+      /* NEVER CREDITED WHILE PENDING — PayPal holds the money (a review, an eCheck, a receiving-account setting); the
+         credits follow only when PAYMENT.CAPTURE.COMPLETED arrives or the sweep reads it completed */
+      if (row.status !== "pending") {
+        await note(row.id, "pending", { pendingSince: new Date().toISOString(), captureId: cap.captureId ?? null, pendingReason: cap.reason ?? null });
+        await audit("purchase_pending", row, { reason: cap.reason ?? null, by });
+      }
       return verdict(row, "pending");
     }
     const done = await creditOnce(row, cap.captureId ?? null, by);
@@ -232,10 +266,12 @@ export async function sweepOpenPurchases(opts: { userId?: string; limit?: number
     },
     orderBy: { createdAt: "desc" },
     take: Math.min(20, Math.max(1, opts.limit ?? 5)),
-    select: { id: true, status: true },
+    select: { id: true, status: true, metadata: true },
   });
   let credited = 0;
+  const world = paypalWorld();
   for (const r of rows) {
+    if ((((r.metadata ?? {}) as { world?: string }).world ?? "sandbox") !== world) continue;
     try {
       /* an order still "created" has no approval yet: read only, never capture what the buyer did not approve on PayPal */
       const out = await confirmPurchase(r.id, "sweep", r.status !== "created");

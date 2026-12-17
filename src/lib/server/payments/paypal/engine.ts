@@ -13,6 +13,27 @@ import { creditsOwedForRefund, maxRefundable, parseMinor } from "./money.ts";
 /*  original ledger entry.                                              */
 /* ------------------------------------------------------------------ */
 
+export interface DisputeFact {
+  ledgerId: string;
+  disputeId: string;
+  status: string;
+  stage: string;
+  reason: string;
+  amountMinor: number | null;
+  currency: string;
+  outcome: string;
+  /** "open" while it runs, "won" (seller), "lost" (money went back to the buyer), "closed" (cancelled / no money moved) */
+  result: "open" | "won" | "lost" | "closed";
+}
+
+/** what a dispute's outcome means for the money (PayPal's outcome codes) */
+export function disputeResult(status: string, outcome: string): DisputeFact["result"] {
+  if (status !== "RESOLVED") return "open";
+  if (["RESOLVED_BUYER_FAVOUR", "RESOLVED_WITH_PAYOUT", "ACCEPTED"].includes(outcome)) return "lost";
+  if (["RESOLVED_SELLER_FAVOUR", "DENIED"].includes(outcome)) return "won";
+  return "closed";
+}
+
 export interface PaypalEventIn { id: string; event_type: string; resource?: Record<string, unknown>; create_time?: string }
 
 export interface LedgerRow { id: string; userId: string | null; amountCents: number; currency: string; coinsCredited: number; status: string; kind: string }
@@ -33,6 +54,8 @@ export interface PaypalStore {
   /** confirm a one-time order from a verified event: capture=true captures an approved order; false only reads a completed one.
       The provider is asked again and the amount verified — the event body is never trusted for money. */
   confirmOrder?(orderId: string, capture: boolean): Promise<string>;
+  /** a dispute / chargeback on one of our purchases: kept on the purchase for the founder (status, stage, outcome) */
+  recordDispute?(d: DisputeFact): Promise<void>;
   /** tell the buyer a refund was completed (the store keeps it to one letter per refund id) */
   notifyRefund?(r: { ledgerId: string; refundId: string; amountMinor: number; currency: string }): Promise<void>;
 }
@@ -134,6 +157,10 @@ async function apply(store: PaypalStore, type: string, r: Record<string, unknown
       if (row.userId) await store.proposeCreditReview({ key: `paypal:reversal:${str(r.id)}`, ledgerId: row.id, captureId: str(r.id), userId: row.userId, grantedCredits: row.coinsCredited, purchaseCents: row.amountCents, refundedCumulativeCents: row.amountCents, paidBalance: await store.paidBalance(row.userId), kind: "reversal" });
       return { status: "processed" };
     }
+    case "CUSTOMER.DISPUTE.CREATED":
+    case "CUSTOMER.DISPUTE.UPDATED":
+    case "CUSTOMER.DISPUTE.RESOLVED":
+      return dispute(store, r);
     default:
       return { status: "ignored", note: "unsupported event type" };
   }
@@ -163,4 +190,59 @@ export function refundPreview(o: { grantedCredits: number; purchaseMinor: number
   const cumulative = o.refundedMinor + o.pendingMinor + o.requestMinor;
   const plan = planRefundRecovery({ grantedCredits: o.grantedCredits, purchaseCents: o.purchaseMinor, refundedCumulativeCents: cumulative, alreadyRecoveredCredits: o.alreadyRecovered ?? 0, alreadyExceptionCredits: o.alreadyException ?? 0, paidBalance: o.paidBalance });
   return { allowed, maxRefundableMinor: max, credits: plan, upperBoundCredits: creditsOwedForRefund(o.grantedCredits, o.purchaseMinor, cumulative) };
+}
+
+/**
+ * DISPUTES AND CHARGEBACKS — a buyer's claim against one of our purchases. While it is open the purchase is marked
+ * "disputed" for the founder (nothing is taken from anyone on a claim alone). When PayPal resolves it in the buyer's
+ * favour, the money went back: the purchase becomes "reversed" and the same credit recovery as a refund follows, keyed to
+ * the dispute so it happens once (and counted together with any refund or reversal of the same payment).
+ */
+async function dispute(store: PaypalStore, r: Record<string, unknown>): Promise<{ status: "processed" | "ignored"; note?: string }> {
+  const txns = Array.isArray(r.disputed_transactions) ? (r.disputed_transactions as Record<string, unknown>[]) : [];
+  const captureId = txns.map((t) => str(t.seller_transaction_id)).find(Boolean) ?? "";
+  const row = captureId ? await store.ledgerByCapture(captureId) : null;
+  if (!row) return { status: "ignored", note: "dispute on a payment we do not hold" };
+  const status = str(r.status);
+  const outcome = str(nested(r, "dispute_outcome", "outcome_code"));
+  const cur = str(nested(r, "dispute_amount", "currency_code")) || row.currency;
+  const parsed = parseMinor(str(nested(r, "dispute_amount", "value")), cur);
+  const amountMinor = parsed === null ? null : cur.toUpperCase() === row.currency.toUpperCase() ? Math.min(parsed, row.amountCents) : row.amountCents;
+  const fact: DisputeFact = {
+    ledgerId: row.id,
+    disputeId: str(r.dispute_id),
+    status,
+    stage: str(r.dispute_life_cycle_stage),
+    reason: str(r.reason),
+    amountMinor,
+    currency: cur.toUpperCase(),
+    outcome,
+    result: disputeResult(status, outcome),
+  };
+  if (store.recordDispute) await store.recordDispute(fact);
+  if (fact.result === "open") {
+    if (row.status === "captured") await store.setLedgerStatus(row.id, "disputed", `dispute ${fact.disputeId} ${fact.stage}`);
+    return { status: "processed", note: `dispute ${fact.stage || "open"}` };
+  }
+  if (fact.result === "won" || fact.result === "closed") {
+    if (row.status === "disputed") await store.setLedgerStatus(row.id, "captured", `dispute ${fact.disputeId} ${outcome}`);
+    return { status: "processed", note: `dispute ${fact.result}` };
+  }
+  /* lost: the money went back to the buyer */
+  await store.setLedgerStatus(row.id, "reversed", `dispute ${fact.disputeId} lost (${outcome})`);
+  if (row.userId) {
+    const refunded = await store.refundedSoFar(row.id);
+    await store.proposeCreditReview({
+      key: `paypal:dispute:${fact.disputeId}`,
+      ledgerId: row.id,
+      captureId,
+      userId: row.userId,
+      grantedCredits: row.coinsCredited,
+      purchaseCents: row.amountCents,
+      refundedCumulativeCents: Math.min(row.amountCents, refunded + (amountMinor ?? row.amountCents)),
+      paidBalance: await store.paidBalance(row.userId),
+      kind: "reversal",
+    });
+  }
+  return { status: "processed", note: `dispute lost (${outcome})` };
 }

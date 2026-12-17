@@ -573,3 +573,21 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
   - **Refunds:** once PayPal completes a refund, the buyer gets an email (idempotent per refund id).
   - **Purchase confirmation:** after paying, a "Payment successful" screen shows the amount, credits, balance and reference, with buttons for "View receipt" and "Done". Purchases lists "Receipt (PDF)".
   - **Meter refunds:** `ctx.refund()` returns the draw when a creation that answered 200 fails later. A guarded stream refunds when the server's own stream errors, and the dream-book stream lane uses it.
+
+## PR — PayPal ready for live, not switched on (Claude, 2026-12-17)
+- **One switchboard:** `providers/paypal.ts` and `mode.ts` now read `paypal/config.ts`. Live uses only `PAYPAL_LIVE_*` keys
+  plus `PAYPAL_LIVE_APPROVED`. `PAYMENTS_V2_MODE`, `PAYPAL_MODE` and `PAYPAL_ENV` must agree, or checkout stays closed.
+  Each purchase records its `world`; a sandbox order is never confirmed against live, and the sweep skips the other
+  world.
+- **Disputes and chargebacks:** `CUSTOMER.DISPUTE.CREATED/UPDATED/RESOLVED` mark a purchase `disputed` while open,
+  return it to `captured` when won, and set it `reversed` when lost, with a credit recovery keyed
+  `paypal:dispute:<id>` (counted with any refunds).
+- **PENDING captures** keep PayPal's reason and are never credited.
+- **Audit trail:** every money decision outside the webhook is written as a `SystemEvent` with `source: "payments"`.
+  Webhook events stay whole in `PaypalEvent`.
+- **Founder monitor:** `GET/POST /api/admin/founder/payments` with `FounderPaymentsMonitor` shows the go-live
+  checklist, the webhook as PayPal holds it (URL, missing events), attention items, 30-day totals, sandbox credits in
+  production, the audit trail, and a "check every open payment" sweep.
+- **Webhook address:** Connect registers the final webhook address. `reflectme.space` returns 308 to `www`, and PayPal
+  does not follow redirects.
+- Runbook: `docs/paypal-go-live.md` (eligibility, variables, E2E tests, switch steps).

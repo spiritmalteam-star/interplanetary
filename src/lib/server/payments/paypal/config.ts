@@ -34,9 +34,13 @@ export function paypalConfig(env: Env = process.env, connected: ConnectedIds | n
   const legacyEnv = (env.PAYPAL_ENV ?? "").trim().toLowerCase();
   const raw = (env.PAYPAL_MODE ?? legacyEnv ?? "").trim().toLowerCase();
   const mode: PaypalMode = raw === "live" ? "live" : "sandbox";
+  /* both switches must name the same world: PAYPAL_MODE and the older PAYPAL_ENV may never disagree */
+  const conflict = Boolean(legacyEnv && env.PAYPAL_MODE && legacyEnv !== (env.PAYPAL_MODE ?? "").trim().toLowerCase());
   const P = mode === "live" ? "PAYPAL_LIVE_" : "PAYPAL_SANDBOX_";
-  /* the older single-credential names still work, but only when their own env matches the mode */
-  const legacyOk = (legacyEnv || "sandbox") === mode;
+  /* SANDBOX ISOLATION — the older single-credential names (PAYPAL_CLIENT_ID / _SECRET) are sandbox keys and are read ONLY in
+     sandbox mode: live money is taken exclusively with PAYPAL_LIVE_CLIENT_ID / PAYPAL_LIVE_CLIENT_SECRET, so a test key can
+     never reach the live API and a live key can never be mistaken for a test one. */
+  const legacyOk = mode === "sandbox" && (legacyEnv || "sandbox") === "sandbox";
   const clientId = (env[`${P}CLIENT_ID`] ?? (legacyOk ? env.PAYPAL_CLIENT_ID : "") ?? "").trim();
   const clientSecret = (env[`${P}CLIENT_SECRET`] ?? (legacyOk ? env.PAYPAL_CLIENT_SECRET : "") ?? "").trim();
   const webhookId = (env[`${P}WEBHOOK_ID`] ?? connected?.webhookId ?? "").trim();
@@ -50,6 +54,7 @@ export function paypalConfig(env: Env = process.env, connected: ConnectedIds | n
   if (!webhookId) missing.push(`${P}WEBHOOK_ID`);
   if (!merchantId) missing.push(`${P}MERCHANT_ID`);
   if (mode === "live" && !liveApproved) missing.push("PAYPAL_LIVE_APPROVED");
+  if (conflict) missing.push("PAYPAL_MODE and PAYPAL_ENV disagree");
   return {
     mode,
     paymentsEnabled,

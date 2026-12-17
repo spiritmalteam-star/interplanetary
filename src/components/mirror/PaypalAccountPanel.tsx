@@ -17,6 +17,7 @@ const STATUS: Record<string, string> = {
   refunded: "Refunded",
   partially_refunded: "Partly refunded",
   reversed: "Reversed by PayPal",
+  disputed: "Under dispute with PayPal",
 };
 
 interface Purchase { id: string; kind: string; sku: string; amountCents: number; currency: string; coinsCredited: number; status: string; createdAt: string }
@@ -113,7 +114,7 @@ export function PaypalAccountPanel() {
                   <p className="text-[13px] text-[var(--mg-ink-faint)]">{when(p.createdAt)} · {t(STATUS[p.status] ?? p.status.replace(/_/g, " "))}</p>
                 </div>
                 <p className="text-[13.5px] text-[var(--mg-ink-faint)]">{t("{n} credits", { n: p.coinsCredited.toLocaleString("en-US") })} · <span title={t("Quote this reference for any question about this payment")}>{t("Reference")} {p.id}</span></p>
-                {(p.status === "captured" || p.status === "refunded" || p.status === "partially_refunded") && (
+                {["captured", "refunded", "partially_refunded", "disputed", "reversed"].includes(p.status) && (
                   <a className="mt-1 inline-block text-[13.5px] underline text-[var(--mg-ink-soft)]" href={`/api/payments/receipt/${encodeURIComponent(p.id)}`} target="_blank" rel="noopener" data-testid="paypal-receipt">{t("Receipt (PDF)")}</a>
                 )}
                 {rf.map((r) => (

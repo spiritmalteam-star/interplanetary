@@ -144,3 +144,59 @@ test("receipt money reads like the app: €4.99 in English, 4,99 € in Albanian
   const explorer = PROPOSED_PLANS.find((p) => p.key === "explorer");
   assert.equal(Math.floor(499 * (explorer.creditsPerPeriod / explorer.priceMinor)), 399);
 });
+
+test("sandbox isolation: live money only with the live keys, the founder's approval, and every switch agreeing", async () => {
+  const { paypalAllowance } = await import("../../src/lib/server/payments/mode.ts");
+  const sandboxKeys = { PAYPAL_CLIENT_ID: "sb", PAYPAL_CLIENT_SECRET: "sb" };
+  assert.equal(paypalAllowance({ PAYMENTS_V2_MODE: "sandbox", PAYPAL_MODE: "sandbox", ...sandboxKeys }).ok, true);
+  /* live with only the old (sandbox) names: refused */
+  assert.equal(paypalAllowance({ PAYMENTS_V2_MODE: "live", PAYPAL_MODE: "live", PAYPAL_ENV: "live", PAYPAL_LIVE_APPROVED: "true", ...sandboxKeys }).ok, false);
+  /* live keys but no founder approval: refused */
+  assert.equal(paypalAllowance({ PAYMENTS_V2_MODE: "live", PAYPAL_MODE: "live", PAYPAL_LIVE_CLIENT_ID: "l", PAYPAL_LIVE_CLIENT_SECRET: "l" }).ok, false);
+  /* the switches disagree: refused */
+  assert.equal(paypalAllowance({ PAYMENTS_V2_MODE: "live", PAYPAL_MODE: "sandbox", PAYPAL_LIVE_CLIENT_ID: "l", PAYPAL_LIVE_CLIENT_SECRET: "l", PAYPAL_LIVE_APPROVED: "true" }).reason, "credential_mode_mismatch");
+  assert.equal(paypalAllowance({ PAYMENTS_V2_MODE: "live", PAYPAL_MODE: "live", PAYPAL_ENV: "sandbox", PAYPAL_LIVE_CLIENT_ID: "l", PAYPAL_LIVE_CLIENT_SECRET: "l", PAYPAL_LIVE_APPROVED: "true" }).reason, "credential_mode_mismatch");
+  /* everything agreeing: open */
+  assert.equal(paypalAllowance({ PAYMENTS_V2_MODE: "live", PAYPAL_MODE: "live", PAYPAL_LIVE_CLIENT_ID: "l", PAYPAL_LIVE_CLIENT_SECRET: "l", PAYPAL_LIVE_APPROVED: "true" }).ok, true);
+  const confirm = read("src/lib/server/payments/confirm.ts");
+  assert.match(confirm, /if \(world !== paypalWorld\(\)\) return verdict\(row, "closed"\)/, "a sandbox order is never confirmed against live");
+  assert.match(read("src/lib/server/payments/ledger.ts"), /world: paypalWorld\(\)/);
+  assert.doesNotMatch(read("src/lib/server/payments/providers/paypal.ts"), /process\.env\.PAYPAL_/, "credentials come only from the switchboard");
+});
+
+test("disputes and chargebacks: marked while open, recovered once when lost, released when won", async () => {
+  const { disputeResult } = await import("../../src/lib/server/payments/paypal/engine.ts");
+  assert.equal(disputeResult("OPEN", ""), "open");
+  assert.equal(disputeResult("RESOLVED", "RESOLVED_BUYER_FAVOUR"), "lost");
+  assert.equal(disputeResult("RESOLVED", "RESOLVED_SELLER_FAVOUR"), "won");
+  assert.equal(disputeResult("RESOLVED", "CANCELED_BY_BUYER"), "closed");
+  const row = { id: "L1", userId: "u1", amountCents: 999, currency: "EUR", coinsCredited: 799, status: "captured", kind: "coins" };
+  const facts = [];
+  const reviews = [];
+  const statuses = [];
+  const s = {
+    ...store(),
+    async ledgerByCapture(c) { return c === "CAP7" ? row : null; },
+    async setLedgerStatus(_id, st) { row.status = st; statuses.push(st); },
+    async recordDispute(d) { facts.push(d); },
+    async proposeCreditReview(r) { reviews.push(r); },
+  };
+  const ev = (id, status, outcome) => ({ id, event_type: status === "RESOLVED" ? "CUSTOMER.DISPUTE.RESOLVED" : "CUSTOMER.DISPUTE.CREATED", resource: { dispute_id: "PP-D-1", status, dispute_life_cycle_stage: "CHARGEBACK", reason: "UNAUTHORISED", dispute_amount: { currency_code: "EUR", value: "9.99" }, disputed_transactions: [{ seller_transaction_id: "CAP7" }], ...(outcome ? { dispute_outcome: { outcome_code: outcome } } : {}) } });
+  await handleEvent(s, ev("D1", "OPEN"));
+  assert.equal(row.status, "disputed");
+  assert.equal(reviews.length, 0, "a claim alone takes nothing");
+  await handleEvent(s, ev("D2", "RESOLVED", "RESOLVED_BUYER_FAVOUR"));
+  assert.equal(row.status, "reversed");
+  assert.equal(reviews.length, 1);
+  assert.equal(reviews[0].key, "paypal:dispute:PP-D-1");
+  assert.equal(reviews[0].refundedCumulativeCents, 999);
+  assert.equal(facts.length, 2);
+});
+
+test("the founder can see everything that matters without any secret", () => {
+  const mon = read("src/app/api/admin/founder/payments/route.ts");
+  assert.match(mon, /isAdminRequest\(req\)/);
+  assert.doesNotMatch(mon, /clientSecret\s*[:,}]|CLIENT_SECRET|webhookId:\s*cfg|\.\.\.cfg/, "no secret value is ever put in the answer");
+  for (const k of ["readyForLive", "missingEvents", "attention", "sandboxCreditsInThisDatabase", "audit"]) assert.match(mon, new RegExp(k));
+  assert.match(read("src/lib/server/payments/paypal/connect.ts"), /redirect: "manual"/, "the webhook is registered at the final address, never one that redirects");
+});

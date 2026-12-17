@@ -37,6 +37,16 @@ export function prismaPaypalStore(): PaypalStore {
     async finishEvent(eventId, status, note) {
       await D.paypalEvent.update({ where: { eventId }, data: { status, note: note ?? null } });
     },
+    async recordDispute(d) {
+      const row = await D.paymentLedger.findUnique({ where: { id: d.ledgerId } });
+      if (!row) return;
+      const meta = (row.metadata ?? {}) as Record<string, unknown>;
+      const disputes = (meta.disputes ?? {}) as Record<string, unknown>;
+      disputes[d.disputeId || "unknown"] = { status: d.status, stage: d.stage, reason: d.reason, amountMinor: d.amountMinor, currency: d.currency, outcome: d.outcome, result: d.result, at: new Date().toISOString() };
+      await D.paymentLedger.update({ where: { id: d.ledgerId }, data: { metadata: { ...meta, disputes } } });
+      const { audit } = await import("../confirm");
+      await audit(`dispute_${d.result}`, { id: row.id, userId: row.userId, amountCents: row.amountCents, currency: row.currency, sku: row.sku }, { disputeId: d.disputeId, stage: d.stage, reason: d.reason, outcome: d.outcome });
+    },
     async notifyRefund(r) {
       const { sendRefundNotice } = await import("../receipt");
       await sendRefundNotice(r).catch(() => undefined);
