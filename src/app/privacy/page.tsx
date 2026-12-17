@@ -122,6 +122,11 @@ export default function PrivacyPage() {
           Your browser also keeps some things for you — guest conversations, your theme, your place in a book — which you can clear at any
           time from your browser&apos;s settings.
         </p>
+        <p className="mt-3">
+          If you arrive from one of our videos or posts, its link names the campaign (for example &ldquo;a TikTok video from day 1&rdquo;). We
+          count that visit, and if you later create an account we note which campaign first brought you, so we know which videos are
+          useful. Only the campaign&apos;s name is kept: no cookie, no advertising profile, and nothing is shared with the platforms.
+        </p>
       </Section>
 
       <Section id="p-time" title="How long we keep things">

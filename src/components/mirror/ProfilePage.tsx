@@ -60,6 +60,7 @@ import { AdminConsole } from "./AdminConsole";
 import { FuelEnginePanel } from "./FuelEnginePanel";
 import { FounderOverview } from "./admin/FounderOverview";
 import { FounderPaypal } from "./admin/FounderPaypal";
+import { FounderMarketing } from "./admin/FounderMarketing";
 import { FounderPaymentsMonitor } from "./admin/FounderPaymentsMonitor";
 import { FounderReconciliation } from "./admin/FounderReconciliation";
 import { FounderPerformance } from "./admin/FounderPerformance";
@@ -1140,6 +1141,7 @@ function Developer({ summary }: { summary: Summary | null }) {
 const FOUNDER_TABS = [
   { id: "overview", label: "Overview" },
   { id: "payments", label: "Payments & refunds" },
+  { id: "marketing", label: "Marketing" },
   { id: "pricing", label: "Pricing · 2× real cost" },
   { id: "members", label: "Members & prices" },
   { id: "performance", label: "Performance" },
@@ -1177,6 +1179,7 @@ function Founder() {
         )}
         {tab === "pricing" && <FounderPricing suggested={SUGGESTED_PRICES} />}
         {tab === "members" && <AdminConsole part="economy" />}
+        {tab === "marketing" && <FounderMarketing />}
         {tab === "performance" && <FounderPerformance />}
         {tab === "fuel" && <FuelEnginePanel />}
       </div>
