@@ -1,0 +1,181 @@
+import { sliceGrid } from "./illustrate-cut";
+import ZAI from "@/lib/zai-client";
+import { db } from "@/lib/db";
+import { looseObject } from "@/lib/orb/cables";
+import { gridFor, paragraphsOf, type Illustration, type IllustrateSize } from "@/lib/mirror/illustrate-shared";
+
+/* ------------------------------------------------------------------ */
+/*  THE ILLUSTRATOR (founder, 2026-12-17)                              */
+/*  1. the PLANNER reads the finished answer and decides whether        */
+/*     pictures would truly help; if so it draws 5–8 distinct scenes    */
+/*     from the answer's meaning and progression, each tied to its      */
+/*     paragraph — otherwise nothing is painted and nothing is charged; */
+/*  2. ONE Gemini request paints all scenes as one grid (3×2 or 4×2),   */
+/*     1K by default, 2K when asked;                                    */
+/*  3. Sharp cuts the grid into its cells and drops the blank ones.     */
+/* ------------------------------------------------------------------ */
+
+export interface Scene {
+  p: number;
+  scene: string;
+  alt: string;
+}
+
+const STYLE: Record<string, string> = {
+  mirror: "luminous painterly digital art, cinematic soft light, deep indigo, violet and warm gold, ethereal and serene",
+  akashic: "ancient luminous archive aesthetic, golden light, starlit indigo, sacred geometry subtly present, painterly",
+  healx: "soft healing light, gentle greens and pearl whites, calm organic forms, painterly and tender",
+  evolvemed: "clean futuristic biological illustration, glowing cells and fields, teal and silver, precise and wondrous",
+  hyperx: "vast cosmic hyper-dimensional vistas, nebulae and luminous structures, deep space palette, cinematic",
+  particlex: "quantum-scale wonder, glowing particles and wave fields, electric blues and magentas, dreamlike precision",
+  manifest: "radiant dawn light, golden pathways, uplifting and grounded, painterly realism",
+  invent: "inventor's workshop concept art, brass, glass and light, technical yet magical",
+  book: "storybook illustration, rich painterly detail, warm cinematic light, consistent characters",
+};
+
+/** the planner: does this answer want pictures, and which ones? (≈1–3 s, a short JSON answer) */
+export async function planScenes(text: string, scope: string | null): Promise<Scene[] | null> {
+  const paras = paragraphsOf(text);
+  if (paras.length < 2 || text.length < 380) return null; // too short to need pictures
+  const numbered = paras.map((p, i) => `[${i}] ${p.slice(0, 900)}`).join("\n\n");
+  const system = [
+    "You decide whether a written answer would be understood better with illustrations, and if so you design them.",
+    "Illustrate ONLY when pictures add real meaning: places, beings, processes, transformations, symbols, scenes, journeys, structures, a story's moments. Do NOT illustrate greetings, short practical replies, lists of steps, pricing, technical instructions, or abstract talk with nothing to see.",
+    'If not worth it, answer exactly {"illustrate":false}.',
+    'If worth it, answer {"illustrate":true,"scenes":[{"p":<paragraph index>,"scene":"<one vivid concrete visual description, 25–45 words: subject, setting, light, composition>","alt":"<6–12 words saying what it shows>"}, …]} with 5 to 8 scenes, in the order of the answer, each from a DIFFERENT moment of its meaning, each tied to the paragraph it illustrates (a long paragraph may hold two scenes).',
+    "Scenes must be visual only: never ask for words, letters, labels, captions, diagrams with text or user-interface elements. No real people, no famous people, no logos.",
+    "Answer with the JSON object only.",
+  ].join("\n");
+  try {
+    const zai = await ZAI.create();
+    const done = await Promise.race([
+      zai.chat.completions.create({
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: `THE ANSWER (paragraphs numbered):\n\n${numbered}` },
+        ],
+        thinking: { type: "disabled" },
+        max_tokens: 900,
+        temperature: 0.5,
+        tier: "lite",
+      } as Parameters<typeof zai.chat.completions.create>[0]),
+      new Promise<null>((r) => setTimeout(() => r(null), 12_000)),
+    ]);
+    const o = looseObject(done?.choices?.[0]?.message?.content ?? "");
+    if (!o || o.illustrate !== true || !Array.isArray(o.scenes)) return null;
+    const scenes = (o.scenes as unknown[])
+      .map((x) => x as { p?: unknown; scene?: unknown; alt?: unknown })
+      .filter((x) => typeof x.scene === "string" && x.scene.trim().length > 8)
+      .map((x) => ({
+        p: Math.max(0, Math.min(paras.length - 1, Math.round(Number(x.p) || 0))),
+        scene: String(x.scene).replace(/\s+/g, " ").slice(0, 400),
+        alt: String(x.alt ?? x.scene).replace(/\s+/g, " ").slice(0, 120),
+      }))
+      .slice(0, 8);
+    return scenes.length >= 5 ? scenes : null;
+  } catch (err) {
+    console.warn("[illustrate] planner rested:", err instanceof Error ? err.message.slice(0, 120) : err);
+    return null;
+  }
+}
+
+function gridPrompt(scenes: Scene[], scope: string | null): string {
+  const { cols, rows } = gridFor(scenes.length);
+  const style = STYLE[scope ?? "mirror"] ?? STYLE.mirror;
+  const cells = cols * rows;
+  const list = scenes.map((s, i) => `${i + 1}. (row ${Math.floor(i / cols) + 1}, column ${(i % cols) + 1}) ${s.scene}`).join("\n");
+  return [
+    `Create ONE image that is an exact grid of ${cols} columns and ${rows} rows of equal rectangular cells (${cells} cells), divided by perfectly straight, thin, pure black gutters of equal width. Every cell is an independent, complete illustration that stays fully inside its own cell — nothing crosses a gutter, nothing overlaps.`,
+    `Shared style for every cell: ${style}.`,
+    "Absolutely no text anywhere: no letters, words, numbers, captions, labels, signatures or watermarks. No frames or borders inside the cells.",
+    `Cells, left to right, top row first:\n${list}`,
+    scenes.length < cells ? `Cells ${scenes.length + 1} to ${cells}: leave completely empty — solid pure black, nothing drawn.` : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+/** ONE request to Gemini for the whole grid */
+export async function paintGrid(scenes: Scene[], scope: string | null, size: IllustrateSize, signal: AbortSignal): Promise<{ bytes: Buffer; model: string; usage?: unknown }> {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (!apiKey) throw new Error("no image key is configured");
+  const { aspect } = gridFor(scenes.length);
+  const model =
+    size === "2K"
+      ? process.env.GEMINI_ILLUSTRATE_2K_MODEL?.trim() || "gemini-3-pro-image-preview"
+      : process.env.GEMINI_ILLUSTRATE_MODEL?.trim() || process.env.GEMINI_IMAGE_MODEL?.trim() || "gemini-2.5-flash-image";
+  const imageConfig: Record<string, string> = { aspectRatio: aspect };
+  if (size === "2K") imageConfig.imageSize = "2K";
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: gridPrompt(scenes, scope) }] }],
+      generationConfig: { responseModalities: ["IMAGE"], imageConfig },
+    }),
+    signal,
+  });
+  if (!res.ok) throw new Error(`${model}: ${res.status} ${(await res.text()).slice(0, 160)}`);
+  const data = (await res.json().catch(() => null)) as { candidates?: { content?: { parts?: { inlineData?: { data?: string } }[] } }[]; usageMetadata?: unknown } | null;
+  for (const part of data?.candidates?.[0]?.content?.parts ?? []) {
+    const d = part.inlineData?.data;
+    if (d) return { bytes: Buffer.from(d, "base64"), model, usage: data?.usageMetadata };
+  }
+  throw new Error(`${model}: answered without a picture`);
+}
+
+/* ------------------------- the founder's limits ------------------------- */
+
+export interface IllustratePolicy {
+  enabled: boolean;
+  /** illustrated answers per person per day (0 = no limit) */
+  perDay: number;
+  /** may members ask for 2K? */
+  allow2k: boolean;
+}
+const POLICY_FALLBACK: IllustratePolicy = { enabled: true, perDay: 40, allow2k: true };
+
+export async function illustratePolicy(): Promise<IllustratePolicy> {
+  try {
+    const row = await db.platformConfig.findUnique({ where: { key: "illustrate_policy" } });
+    const v = (row?.value ?? {}) as Partial<IllustratePolicy>;
+    return {
+      enabled: typeof v.enabled === "boolean" ? v.enabled : POLICY_FALLBACK.enabled,
+      perDay: typeof v.perDay === "number" && v.perDay >= 0 ? Math.floor(v.perDay) : POLICY_FALLBACK.perDay,
+      allow2k: typeof v.allow2k === "boolean" ? v.allow2k : POLICY_FALLBACK.allow2k,
+    };
+  } catch {
+    return { ...POLICY_FALLBACK };
+  }
+}
+
+/** how many illustrated answers this person was charged for today (UTC) */
+export async function illustratedToday(userId: string): Promise<number> {
+  const since = new Date();
+  since.setUTCHours(0, 0, 0, 0);
+  try {
+    /* a returned charge (nothing painted, or a stumble) writes its own positive row — those do not count against the day */
+    const where = { userId, actionType: "ILLUSTRATE", createdAt: { gte: since } };
+    const [spent, returned] = await Promise.all([
+      db.creditLedger.count({ where: { ...where, creditsDeducted: { lt: 0 } } }),
+      db.creditLedger.count({ where: { ...where, creditsDeducted: { gt: 0 } } }),
+    ]);
+    return Math.max(0, spent - returned);
+  } catch {
+    return 0;
+  }
+}
+
+/** plan → paint → cut: the finished pictures, each tied to its paragraph (null when the answer needs none) */
+export async function illustrate(text: string, scope: string | null, size: IllustrateSize, signal: AbortSignal): Promise<{ images: Illustration[]; model: string; ms: Record<string, number> } | null> {
+  const t0 = Date.now();
+  const scenes = await planScenes(text, scope);
+  const t1 = Date.now();
+  if (!scenes) return null;
+  const grid = await paintGrid(scenes, scope, size, signal);
+  const t2 = Date.now();
+  const cells = await sliceGrid(grid.bytes, scenes.length, gridFor(scenes.length), size === "2K" ? 1000 : 720);
+  const t3 = Date.now();
+  const images = scenes.flatMap((s, i) => (cells[i] ? [{ p: s.p, alt: s.alt, src: cells[i]! }] : []));
+  return { images, model: grid.model, ms: { plan: t1 - t0, paint: t2 - t1, cut: t3 - t2 } };
+}

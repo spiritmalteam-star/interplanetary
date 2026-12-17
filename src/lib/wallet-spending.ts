@@ -15,6 +15,7 @@ export const SPEND_LABELS: Record<string, string> = {
   ME_API: "BridgeX API",
   ME_MCP: "BridgeX MCP",
   CHAT: "Conversations",
+  ILLUSTRATE: "Illustrated answers",
 };
 
 export const ADD_LABELS: Record<string, string> = {

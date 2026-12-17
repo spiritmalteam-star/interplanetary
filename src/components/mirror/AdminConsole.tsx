@@ -78,7 +78,10 @@ interface EconomyData {
     akashicReading: number;
     bookShort: number;
     bookExtended: number;
+    illustrate1k: number;
+    illustrate2k: number;
   };
+  illustratePolicy?: { enabled: boolean; perDay: number; allow2k: boolean };
   packs: { id: string; label: string; credits: number; priceCents: number; currency: string }[];
   limits: Record<string, number>;
   lcEngine: {
@@ -230,6 +233,8 @@ export function AdminConsole({ part = "all" }: { part?: "all" | "economy" } = {}
     { key: "akashicReading", label: t("Akashic creative reading") },
     { key: "bookShort", label: t("Short book") },
     { key: "bookExtended", label: t("Extended book") },
+    { key: "illustrate1k", label: t("Illustrated answer · 1K") },
+    { key: "illustrate2k", label: t("Illustrated answer · 2K") },
   ];
 
   return (
@@ -462,6 +467,9 @@ export function AdminConsole({ part = "all" }: { part?: "all" | "economy" } = {}
         </p>
       </section>
 
+      {/* ---------- the illustrations' limits (founder, 2026-12-17) ---------- */}
+      {data.illustratePolicy && <IllustrateLimits initial={data.illustratePolicy} />}
+
       {/* ---------- the ledger's thirty days ---------- */}
       {part === "all" && (
         <section>
@@ -495,5 +503,41 @@ export function AdminConsole({ part = "all" }: { part?: "all" | "economy" } = {}
         </div>
       </section>
     </div>
+  );
+}
+
+
+/* THE ILLUSTRATIONS' LIMITS — on or off for everyone, how many illustrated answers one person may make a day, and whether 2K is open */
+function IllustrateLimits({ initial }: { initial: { enabled: boolean; perDay: number; allow2k: boolean } }) {
+  const t = useT();
+  const [p, setP] = useState(initial);
+  const [note, setNote] = useState<string | null>(null);
+  const save = async () => {
+    setNote(null);
+    const res = await fetch("/api/admin/economy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "setIllustratePolicy", policy: p }) }).catch(() => null);
+    setNote(res?.ok ? t("Saved.") : t("Not saved — try again."));
+  };
+  return (
+    <section data-testid="admin-illustrate">
+      <p className="mono-label mb-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{t("Illustrated answers")}</p>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <label className="flex items-center justify-between gap-2 rounded-lg border hairline bg-[var(--glass-bg-soft)] px-3 py-2 text-[12.5px]">
+          <span>{t("Open to members")}</span>
+          <input type="checkbox" checked={p.enabled} onChange={(e) => setP({ ...p, enabled: e.target.checked })} />
+        </label>
+        <label className="flex items-center justify-between gap-2 rounded-lg border hairline bg-[var(--glass-bg-soft)] px-3 py-2 text-[12.5px]">
+          <span>{t("Per person per day (0 = no limit)")}</span>
+          <input type="number" min={0} value={p.perDay} onChange={(e) => setP({ ...p, perDay: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} className="h-8 w-16 rounded-md border hairline bg-background/60 px-2 text-right font-mono" />
+        </label>
+        <label className="flex items-center justify-between gap-2 rounded-lg border hairline bg-[var(--glass-bg-soft)] px-3 py-2 text-[12.5px]">
+          <span>{t("2K open")}</span>
+          <input type="checkbox" checked={p.allow2k} onChange={(e) => setP({ ...p, allow2k: e.target.checked })} />
+        </label>
+      </div>
+      <button type="button" onClick={() => void save()} className="focus-glow mt-2 h-9 rounded-full border hairline px-4 text-[12.5px]">
+        {t("Save the limits")}
+      </button>
+      {note && <p className="mt-1 text-[11.5px] text-muted-foreground">{note}</p>}
+    </section>
   );
 }

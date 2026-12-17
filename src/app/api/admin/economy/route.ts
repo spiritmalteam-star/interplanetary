@@ -1,3 +1,4 @@
+import { illustratePolicy, type IllustratePolicy } from "@/lib/server/illustrate";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { isAdminEmail, isAdminRequest } from "@/lib/server/admin";
@@ -219,6 +220,7 @@ export async function GET(req: NextRequest) {
         .sort((a, b) => b.count - a.count)
         .slice(0, 40),
       prices,
+      illustratePolicy: await illustratePolicy(),
       packs: WALLET_PACKS,
       limits: LC_LIMITS,
       lcEngine,
@@ -320,6 +322,8 @@ export async function POST(req: NextRequest) {
         akashicReading: clean(body.prices?.akashicReading, current.akashicReading),
         bookShort: clean(body.prices?.bookShort, current.bookShort),
         bookExtended: clean(body.prices?.bookExtended, current.bookExtended),
+        illustrate1k: clean(body.prices?.illustrate1k, current.illustrate1k),
+        illustrate2k: clean(body.prices?.illustrate2k, current.illustrate2k),
       };
       const requester = await getSessionUser(req);
       const updatedBy = isAdminEmail(requester?.email) ? requester!.email : adminEmail;
@@ -329,6 +333,25 @@ export async function POST(req: NextRequest) {
         update: { value: next as unknown as Record<string, number>, updatedBy },
       });
       return NextResponse.json({ ok: true, prices: next });
+    }
+
+    /* THE ILLUSTRATIONS' LIMITS (founder, 2026-12-17): on or off, a daily number per person, whether 2K may be asked */
+    if (body.action === "setIllustratePolicy") {
+      const cur = await illustratePolicy();
+      const p = ((body as { policy?: unknown }).policy ?? {}) as Partial<IllustratePolicy>;
+      const next: IllustratePolicy = {
+        enabled: typeof p.enabled === "boolean" ? p.enabled : cur.enabled,
+        perDay: typeof p.perDay === "number" && Number.isFinite(p.perDay) && p.perDay >= 0 ? Math.min(1000, Math.floor(p.perDay)) : cur.perDay,
+        allow2k: typeof p.allow2k === "boolean" ? p.allow2k : cur.allow2k,
+      };
+      const requester = await getSessionUser(req);
+      const updatedBy = isAdminEmail(requester?.email) ? requester!.email : adminEmail;
+      await db.platformConfig.upsert({
+        where: { key: "illustrate_policy" },
+        create: { key: "illustrate_policy", value: next as unknown as Record<string, unknown>, updatedBy },
+        update: { value: next as unknown as Record<string, unknown>, updatedBy },
+      });
+      return NextResponse.json({ ok: true, illustratePolicy: next });
     }
 
     return NextResponse.json({ error: "The console does not know that action." }, { status: 400 });

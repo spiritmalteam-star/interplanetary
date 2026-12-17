@@ -9,10 +9,11 @@
    Nothing leaves the device: the download is made here, from the pages already written. */
 
 import { useEffect, useRef, useState } from "react";
-import { BookmarkCheck, BookmarkPlus, Download, Gauge, Loader2, Maximize2, Mic2, Minimize2, MoreHorizontal, Pause, Play, Square, Volume2 } from "lucide-react";
+import { BookmarkCheck, BookmarkPlus, Download, Gauge, ImageIcon, Loader2, Maximize2, Mic2, Minimize2, MoreHorizontal, Pause, Play, Square, Volume2 } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { PACES, VOICES, voiceMeta } from "@/lib/i18n/core";
 import { useBookNarrator } from "@/lib/orb/book-narrator";
+import { useIllustrations } from "@/lib/mirror/illustrate-store";
 
 const MARK_KEY = "rm.book.mark.v1";
 
@@ -87,6 +88,13 @@ export function BookMenu({
   place?: "top" | "bar";
 }) {
   const t = useT();
+  const illu = useIllustrations((st) => st.prefs.book) ?? { on: false, size: "1K" as const };
+  const illuPrices = useIllustrations((st) => st.prices);
+  const illuCost = illuPrices ? illuPrices[illu.size] : null;
+  useEffect(() => {
+    useIllustrations.getState().hydrate();
+    void useIllustrations.getState().loadPrices();
+  }, []);
   const [open, setOpen] = useState(false);
   const [mark, setMark] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -225,6 +233,12 @@ export function BookMenu({
             <Gauge aria-hidden="true" />
             {t("Pace")}
             <em className="bk-state">{t(PACE_NAMES[narr.pace] ?? "Calm")}</em>
+          </button>
+          {/* ILLUSTRATED STORIES (founder, 2026-12-17): only by choice, here in the book's own settings */}
+          <button type="button" role="menuitemcheckbox" aria-checked={illu.on} onClick={() => useIllustrations.getState().setPref("book", { on: !illu.on })} data-testid="bk-illustrate">
+            <ImageIcon aria-hidden="true" />
+            {t("Illustrated pages")}
+            <em className="bk-state">{illu.on ? (illuCost !== null ? t("On · +{n} credits a page", { n: illuCost }) : t("On")) : t("Off")}</em>
           </button>
         </div>
       )}

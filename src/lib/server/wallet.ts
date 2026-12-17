@@ -72,6 +72,8 @@ export type WalletActionType =
   | "ART_X"
   | "LIGHT_CODES"
   | "DREAM_BOOK"
+  /* illustrated answers: one grid of 5–8 pictures for one answer (founder, 2026-12-17) */
+  | "ILLUSTRATE"
   | "SUBSCRIPTION_GRANT"
   | "TOPUP_PURCHASE"
   /* M.E for other programs (BridgeX): the API and the MCP server, billed by real tokens */
@@ -120,6 +122,9 @@ export interface ServicePrices {
   akashicReading: number;
   bookShort: number;
   bookExtended: number;
+  /** one illustrated answer (5–8 pictures from one painted grid), at 1K and at 2K */
+  illustrate1k: number;
+  illustrate2k: number;
 }
 
 const PRICE_FALLBACK: ServicePrices = {
@@ -129,6 +134,8 @@ const PRICE_FALLBACK: ServicePrices = {
   akashicReading: walletCost("AKASHIC", 5),
   bookShort: walletCost("BOOK_SHORT", 15),
   bookExtended: walletCost("BOOK_LONG", 40),
+  illustrate1k: walletCost("ILLUSTRATE_1K", 7),
+  illustrate2k: walletCost("ILLUSTRATE_2K", 22),
 };
 
 export async function servicePrices(): Promise<ServicePrices> {
@@ -147,6 +154,8 @@ export async function servicePrices(): Promise<ServicePrices> {
       akashicReading: clean(v.akashicReading, PRICE_FALLBACK.akashicReading),
       bookShort: clean(v.bookShort, PRICE_FALLBACK.bookShort),
       bookExtended: clean(v.bookExtended, PRICE_FALLBACK.bookExtended),
+      illustrate1k: clean(v.illustrate1k, PRICE_FALLBACK.illustrate1k),
+      illustrate2k: clean(v.illustrate2k, PRICE_FALLBACK.illustrate2k),
     };
   } catch {
     return { ...PRICE_FALLBACK };
