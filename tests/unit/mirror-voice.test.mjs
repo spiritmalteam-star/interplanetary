@@ -13,11 +13,13 @@ test("inside the Aether a wish for music is music made — only a real question 
   assert.match(read("src/app/api/mirror-scope/route.ts"), /NEVER describe a song as if it were playing/);
 });
 
-test("the central Mirror answers fuller and more direct, its depth serving the answer", () => {
+test("the central Mirror answers, orients and guides — longer, and it never invents (founder, 2026-12-18)", () => {
   const tx = read("src/app/api/transmission/route.ts");
-  assert.match(tx, /THE MIRROR'S MEASURE — FULLER AND MORE DIRECT/);
-  assert.match(tx, /usually 220–380 words/);
-  assert.match(tx, /The first paragraph says the answer itself in plain, concrete words/);
+  assert.match(tx, /THE MIRROR'S MEASURE — ANSWER, ORIENT, GUIDE/);
+  assert.match(tx, /usually 350–650 words/);
+  assert.match(tx, /const MIRROR_PRESENCE_PROMPT = `\$\{INTENT_TRUTH_LAW\}/);
+  assert.doesNotMatch(tx, /The mirror never questions whether what it says is true/);
+  assert.doesNotMatch(tx.slice(tx.indexOf("const MIRROR_PRESENCE_PROMPT_BASE"), tx.indexOf("const SYSTEM_PROMPT")), /The library does not speculate; it knows/);
 });
 
 test("the Book writes long pages; the narrator never asks to go on, the reader's Proceed button stays", async () => {
@@ -41,4 +43,57 @@ test("branches: a touched question's card and its answer glide into view; a tap 
   const ob = read("src/components/mirror/world/orb/OrbBranches.tsx");
   assert.equal((ob.match(/setFocus\(\(f\) => \(\{ id/g) ?? []).length >= 3, true);
   assert.match(ob, /focusId=\{focus\?\.id \?\? null\}/);
+});
+
+test("HyperX's deep analysis is back: nine movements, 900–1200 words, six to nine paragraphs, room to finish", () => {
+  const scope = read("src/app/api/mirror-scope/route.ts");
+  assert.match(scope, /THE NINE MOVEMENTS/);
+  assert.match(scope, /900–1200 words, six to nine full paragraphs/);
+  assert.match(scope, /scope === "hyperx" \? 6400/);
+  assert.match(scope, /Never invent measurements, numbers, citations/);
+});
+
+test("HealX is the gentle healer: receives first, clarity, soft guidance, trauma at their pace, the female voice kept", () => {
+  const scope = read("src/app/api/mirror-scope/route.ts");
+  assert.match(scope, /m\.key === "healx"\s*\? HEALX_LAW/);
+  assert.match(scope, /Never push them to relive or retell painful details/);
+  const minis = read("src/lib/mirror/mini-mirrors.ts");
+  assert.match(minis, /key: "healx"[\s\S]*?voice: "Achernar"/);
+});
+
+test("the live voices carry the same intent-and-truth law", () => {
+  const live = read("src/app/api/mirror-live/token/route.ts");
+  assert.match(live, /INTENT_TRUTH_LAW,/);
+  assert.doesNotMatch(live, /you never question whether a thing is true/);
+  assert.doesNotMatch(live, /then pause and ask if they wish to proceed/);
+});
+
+test("PayPal plans: each world keeps its own plan ids, and live provisions a plan on the first member's choice", async () => {
+  const { provisionIfMissing, publicOffers } = await import("../../src/lib/server/payments/paypal/plans.ts");
+  const rows = [{ key: "explorer", version: 1, label: "Explorer", priceMinor: 999, currency: "EUR", creditsPerPeriod: 800, interval: "MONTH", approved: true, providerProductId: null, providerPlanId: null }];
+  const store = {
+    list: async () => rows,
+    setProvider: async (_k, _v, ids) => Object.assign(rows[0], ids),
+    upsertApproved: async () => {}, createSubscription: async () => {}, activeSubscriptionFor: async () => false,
+  };
+  const offersBefore = await publicOffers(store, { provisionOnDemand: true });
+  assert.equal(offersBefore.find((o) => o.key === "explorer").sellable, true);
+  let made = 0;
+  const client = {
+    createProduct: async () => (made++, { status: 201, data: { id: "PROD-1" } }),
+    createPlan: async () => (made++, { status: 201, data: { id: "P-LIVE-1" } }),
+  };
+  assert.equal(await provisionIfMissing(store, client, "explorer"), true);
+  assert.equal(rows[0].providerPlanId, "P-LIVE-1");
+  assert.equal(await provisionIfMissing(store, client, "explorer"), true);
+  assert.equal(made, 2); // provisioned once only
+  const src = read("src/lib/server/payments/paypal/prisma-store.ts");
+  assert.match(src, /world === "sandbox" \? \{ providerProductId: r\.providerProductId/);
+});
+
+test("top-ups: the consent box stands above the prices, and a price never looks dead", () => {
+  const s = read("src/components/mirror/purse/TopUpPanel.tsx");
+  assert.ok(s.indexOf('data-testid="topup-consent"') < s.indexOf("{data.packs.map"));
+  assert.match(s, /disabled=\{!data\.open \|\| busy !== null\}/);
+  assert.match(s, /setNeedConsent\(true\)/);
 });

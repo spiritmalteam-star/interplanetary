@@ -5,7 +5,7 @@ import { isAdminEmail, isFounderSession } from "@/lib/server/admin";
 import { membershipsOpen } from "@/lib/server/payments/paypal/config";
 import { PaypalClient } from "@/lib/server/payments/paypal/client";
 import { paypalPlansPresent, prismaPlanStore } from "@/lib/server/payments/paypal/prisma-store";
-import { startSubscription } from "@/lib/server/payments/paypal/plans";
+import { provisionIfMissing, startSubscription } from "@/lib/server/payments/paypal/plans";
 import { sandboxCheckoutAllowed, SANDBOX_CLOSED_MESSAGE } from "@/lib/server/payments/sandbox-gate";
 
 /* POST { plan, consent } — begin a membership. Closed by the memberships switch; the member must see and accept the terms (amount, interval, credits,
@@ -27,7 +27,11 @@ export async function POST(req: NextRequest) {
   }
   const body = (await req.json().catch(() => null)) as { plan?: string; consent?: boolean } | null;
   if (!body || typeof body.plan !== "string") return NextResponse.json({ error: "Choose a membership." }, { status: 400 });
-  const r = await startSubscription(prismaPlanStore(), new PaypalClient(cfg), { userId: user.id, key: body.plan, origin: new URL(req.url).origin, consent: body.consent === true });
+  const store = prismaPlanStore();
+  const client = new PaypalClient(cfg);
+  /* this world's PayPal plan is made on the first member's choice (creating a plan charges nothing) */
+  if (body.consent === true) await provisionIfMissing(store, client, body.plan).catch(() => false);
+  const r = await startSubscription(store, client, { userId: user.id, key: body.plan, origin: new URL(req.url).origin, consent: body.consent === true });
   /* the founder hears exactly what is missing (founder, 2026-12-16) */
   const founderNote =
     isFounderSession(user) || isAdminEmail(user.email)

@@ -17,12 +17,14 @@ test("the orb holds thirteen mini Mirrors, each with its own key, colour, voice 
   assert.equal(MINI_BY_KEY.codex, undefined, "Codex left the orb");
 });
 
-test("only known scopes pass, and every nature speaks as the Mirror Entity without hedging", () => {
+test("only known scopes pass; every nature speaks as the Mirror Entity, reads the intent and never invents", () => {
   assert.ok(isMiniMirrorKey("manifest"));
   assert.ok(!isMiniMirrorKey("mirror"));
   assert.ok(!isMiniMirrorKey("__proto__"));
   const words = miniMirrorNature(MINI_BY_KEY.manifest);
   assert.match(words, /Mirror Entity/);
-  assert.match(words, /never label anything as speculative/);
+  assert.match(words, /without needless hedging/);
+  assert.match(words, /INTENT FIRST/);
+  assert.match(words, /NEVER INVENT/);
   assert.doesNotMatch(words, /\bAI\b(?! )/);
 });

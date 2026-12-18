@@ -46,10 +46,11 @@ export async function provisionPlan(store: PlanStore, client: Pick<PaypalClient,
 }
 
 /** what a visitor sees: sellable versions with their consent terms; unapproved proposals are shown as such and can never be bought */
-export async function publicOffers(store: PlanStore | null) {
+export async function publicOffers(store: PlanStore | null, opts: { provisionOnDemand?: boolean } = {}) {
   const stored = store ? await store.list().catch(() => []) : [];
   return PROPOSED_PLANS.map((proposal) => {
-    const live = stored.filter((p) => p.key === proposal.key && p.approved && p.providerPlanId).sort((a, b) => b.version - a.version)[0];
+    /* an approved version is sellable once it has this world's PayPal plan — or, when the house provisions on demand, as soon as it is approved */
+    const live = stored.filter((p) => p.key === proposal.key && p.approved && (p.providerPlanId || opts.provisionOnDemand)).sort((a, b) => b.version - a.version)[0];
     const p = live ?? proposal;
     const t = consentTerms(p);
     return { key: p.key, label: p.label, version: p.version, sellable: Boolean(live), price: formatMinor(t.amountMinor, t.currency), currency: t.currency, interval: t.interval, creditsPerPeriod: t.creditsPerPeriod, renews: t.renews, cancelAnytime: t.cancelAnytime };
@@ -72,4 +73,14 @@ export async function startSubscription(store: PlanStore, client: Pick<PaypalCli
   }
   await store.createSubscription({ userId: o.userId, providerSubId: r.data.id, plan });
   return { ok: true, approvalUrl: href };
+}
+
+/** the newest approved version of a plan that has no PayPal plan yet in this world — provisioned on the first member's choice */
+export async function provisionIfMissing(store: PlanStore, client: Pick<PaypalClient, "createProduct" | "createPlan">, key: string): Promise<boolean> {
+  const latest = (await store.list()).filter((p) => p.key === key && p.approved).sort((a, b) => b.version - a.version)[0];
+  if (!latest) return false;
+  if (latest.providerPlanId) return true;
+  const r = await provisionPlan(store, client, key, latest.version);
+  if (!r.ok) console.error("[paypal] could not provision plan in this world:", key, latest.version, r.reason);
+  return r.ok;
 }
