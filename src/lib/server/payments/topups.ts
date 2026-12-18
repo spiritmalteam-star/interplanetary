@@ -34,7 +34,7 @@ function prices(): number[] {
 /** the rate a top-up follows: the Explorer plan's credits per cent (live version first, else the proposal) */
 async function explorerRate(): Promise<{ perMinor: number; currency: string }> {
   const tables = await paypalPlansPresent().catch(() => false);
-  const offers = await publicOffers(tables ? prismaPlanStore() : null);
+  const offers = await publicOffers(tables ? prismaPlanStore() : null, { provisionOnDemand: true });
   const explorer = offers.find((o) => o.key === "explorer") ?? offers[0];
   const priceMinor = Math.round(Number.parseFloat(explorer.price) * 100);
   return { perMinor: explorer.creditsPerPeriod / Math.max(1, priceMinor), currency: explorer.currency };

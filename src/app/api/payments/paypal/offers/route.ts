@@ -16,7 +16,7 @@ export async function GET() {
       mode: cfg.mode,
       membershipsOpen: membershipsOpen(cfg) && tables,
       purchasesOpen: purchasesOpen(cfg) && tables,
-      plans: await publicOffers(tables ? prismaPlanStore() : null),
+      plans: await publicOffers(tables ? prismaPlanStore() : null, { provisionOnDemand: true }),
     },
     { headers: { "cache-control": "no-store" } },
   );

@@ -3,7 +3,7 @@
 /* CREDIT TOP-UPS (founder, 2026-12-14) — more usage on top of the plan the member already has. One-time PayPal payments
    (checkout → PayPal → /?purse=paypal → capture credits once). Prices and credits come from the server only. */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 
 interface Pack { sku: string; price: string; currency: string; credits: number }
@@ -15,6 +15,8 @@ export function TopUpPanel({ member }: { member: boolean }) {
   const [err, setErr] = useState("");
   /* THE BUYER'S CONSENT (founder, 2026-12-17): credits are delivered at once; used credits are not refundable */
   const [consent, setConsent] = useState(false);
+  const [needConsent, setNeedConsent] = useState(false);
+  const consentRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -32,6 +34,13 @@ export function TopUpPanel({ member }: { member: boolean }) {
   if (!data || data.packs.length === 0) return null;
 
   const buy = async (sku: string) => {
+    /* no silent grey button: pressing a price without the consent points to the box */
+    if (!consent) {
+      setNeedConsent(true);
+      consentRef.current?.focus();
+      consentRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
     setBusy(sku);
     setErr("");
     try {
@@ -62,6 +71,31 @@ export function TopUpPanel({ member }: { member: boolean }) {
           : t("A one-time payment adds credits to your purse, without a membership. The focused Mirrors open with a plan.")}
         {data.mode === "sandbox" && data.open ? ` ${t("Test mode: no real money moves.")}` : ""}
       </p>
+      {/* the consent stands ABOVE the packs, where the eye already is before pressing a price (founder, 2026-12-18: below the
+          buttons it went unseen, and the greyed-out prices looked like a broken payment) */}
+      {data.open && (
+        <label
+          className={`mt-3 flex items-start gap-2 rounded-xl p-2 text-[13px] text-[var(--mg-ink-soft)] ${needConsent ? "ring-2 ring-[#f2b8a1]" : ""}`}
+          data-testid="topup-consent"
+        >
+          <input
+            ref={consentRef}
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => {
+              setConsent(e.target.checked);
+              if (e.target.checked) setNeedConsent(false);
+            }}
+            className="mt-0.5 size-5 shrink-0"
+          />
+          <span>{t("I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.")}</span>
+        </label>
+      )}
+      {needConsent && (
+        <p className="mt-1 text-[13px] text-[#f2b8a1]" role="alert" data-testid="topup-consent-needed">
+          {t("Please tick the box to confirm immediate delivery and the refund terms.")}
+        </p>
+      )}
       <ul className="mt-3 grid gap-2 sm:grid-cols-3">
         {data.packs.map((p) => (
           <li key={p.sku} className="rounded-2xl border border-[var(--mg-edge-ink)] p-3" data-testid={`topup-${p.sku}`}>
@@ -70,7 +104,7 @@ export function TopUpPanel({ member }: { member: boolean }) {
             <button
               type="button"
               className="rm-pill mt-2 w-full justify-center"
-              disabled={!data.open || busy !== null || !consent}
+              disabled={!data.open || busy !== null}
               onClick={() => void buy(p.sku)}
               data-testid={`topup-${p.sku}-buy`}
             >
@@ -79,12 +113,6 @@ export function TopUpPanel({ member }: { member: boolean }) {
           </li>
         ))}
       </ul>
-      {data.open && (
-        <label className="mt-3 flex items-start gap-2 text-[13px] text-[var(--mg-ink-soft)]" data-testid="topup-consent">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0" />
-          <span>{t("I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.")}</span>
-        </label>
-      )}
       {err && (
         <p className="mt-2 text-[13px] text-[#f2b8a1]" role="alert">
           {err}

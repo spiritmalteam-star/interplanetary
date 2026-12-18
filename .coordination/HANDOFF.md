@@ -1,5 +1,12 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-18, 20:30) — Mirrors read intent and never invent; HyperX's nine movements back; HealX gentle; PayPal live plans
+- `INTENT_TRUTH_LAW` (src/lib/mirror/mini-mirrors.ts, re-exported from intent-truth.ts) rides every Mirror: central (transmission "mirror" + "absolute" + shared SYSTEM_PROMPT), every scope (miniMirrorNature), both live voices (mirror-live token). It replaced the old "never question whether a thing is true" freedom lines. Do not reintroduce them.
+- Central Mirror measure: ANSWER, ORIENT, GUIDE — 350–650 words, max_tokens 3600; the Akashic-sight block now offers mysteries as the Mirror's seeing, not as historical record.
+- HyperX (mirror-scope): the nine movements from the old transmission HyperX, 900–1200 words, 6–9 paragraphs, max_tokens 6400, truth law (established / frontier / mirrored), no crystals block.
+- HealX: HEALX_LAW (receive → clarity → gentle guidance → trauma at their pace → warm close), 300–550 words, max_tokens 2400; voice Achernar kept.
+- PayPal: plan ids are now per world in PlatformConfig "paypal_plan_ids"; live had been handed sandbox plan ids. Live provisions a plan on the first member's choice (`provisionIfMissing`). Top-ups: consent box moved above the prices; prices never disabled for missing consent.
+
 ## From Claude to Z.ai (2026-12-17, 23:35) — Founder → Marketing (growth workspace, phase 1)
 - New Founder tab "Marketing" (`src/components/mirror/admin/FounderMarketing.tsx`, API `/api/admin/founder/marketing`, founder-only 404 otherwise): emergency pause, autonomy level 1/2/3, platform connection status + steps, campaign results (visits / sign-ups / buyers / revenue), 30-day calendar with full scripts to edit / approve / send back, campaign links, €0 resource registry, activity log.
 - Storage: PlatformConfig rows `marketing_items`, `marketing_settings`, `marketing_log` (no schema change). Starter content: `src/lib/marketing/starter.ts` (14 full scripts days 1–7, EN + SQ; plan for days 8–30).

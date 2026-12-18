@@ -150,18 +150,37 @@ export function prismaRefundStore(): RefundStore {
 
 /* ---- the plan desk's store ---- */
 import type { PlanStore, StoredPlan } from "./plans";
+import { paypalWorld } from "@/lib/server/payments/providers/paypal";
 
-export function prismaPlanStore(): PlanStore {
+/* PLAN IDS BELONG TO ONE PAYPAL WORLD (founder, 2026-12-18): the plans were first provisioned while the house ran in sandbox, and
+   the live world was then handed those sandbox plan ids — PayPal refused every live membership. Each world now keeps its own ids
+   in PlatformConfig "paypal_plan_ids" ({ live: { "key:version": ids }, sandbox: {...} }); the old columns are read only as the
+   sandbox world's legacy ids. No schema change. */
+type PlanIds = { providerProductId: string; providerPlanId: string };
+type PlanIdMap = Partial<Record<"live" | "sandbox", Record<string, PlanIds>>>;
+async function readPlanIds(): Promise<PlanIdMap> {
+  const row = await db.platformConfig.findUnique({ where: { key: "paypal_plan_ids" } }).catch(() => null);
+  return ((row?.value as PlanIdMap | undefined) ?? {}) as PlanIdMap;
+}
+
+export function prismaPlanStore(world: "live" | "sandbox" = paypalWorld()): PlanStore {
   return {
     async list() {
-      const rows = await D.paypalPlan.findMany({ orderBy: [{ key: "asc" }, { version: "asc" }] });
-      return rows.map((r: any) => ({ key: r.key, version: r.version, label: r.label, priceMinor: r.priceMinor, currency: r.currency, creditsPerPeriod: r.creditsPerPeriod, interval: r.interval, approved: r.approved, providerProductId: r.providerProductId, providerPlanId: r.providerPlanId }) as StoredPlan);
+      const [rows, ids] = await Promise.all([D.paypalPlan.findMany({ orderBy: [{ key: "asc" }, { version: "asc" }] }), readPlanIds()]);
+      const mine = ids[world] ?? {};
+      return rows.map((r: any) => {
+        const own = mine[`${r.key}:${r.version}`];
+        const legacy = world === "sandbox" ? { providerProductId: r.providerProductId ?? null, providerPlanId: r.providerPlanId ?? null } : { providerProductId: null, providerPlanId: null };
+        return { key: r.key, version: r.version, label: r.label, priceMinor: r.priceMinor, currency: r.currency, creditsPerPeriod: r.creditsPerPeriod, interval: r.interval, approved: r.approved, ...(own ?? legacy) } as StoredPlan;
+      });
     },
     async upsertApproved(p, actor) {
       await D.paypalPlan.create({ data: { key: p.key, version: p.version, label: p.label, priceMinor: p.priceMinor, currency: p.currency, creditsPerPeriod: p.creditsPerPeriod, interval: p.interval, approved: true, approvedBy: actor } });
     },
-    async setProvider(key, version, ids) {
-      await D.paypalPlan.update({ where: { key_version: { key, version } }, data: ids });
+    async setProvider(key, version, planIds) {
+      const all = await readPlanIds();
+      const next: PlanIdMap = { ...all, [world]: { ...(all[world] ?? {}), [`${key}:${version}`]: planIds } };
+      await db.platformConfig.upsert({ where: { key: "paypal_plan_ids" }, create: { key: "paypal_plan_ids", value: next as never, updatedBy: `paypal-${world}` }, update: { value: next as never, updatedBy: `paypal-${world}` } });
     },
     async createSubscription(s) {
       await D.paypalSubscription.create({ data: { providerSubId: s.providerSubId, userId: s.userId, planKey: s.plan.key, planVersion: s.plan.version, priceMinor: s.plan.priceMinor, currency: s.plan.currency, creditsPerPeriod: s.plan.creditsPerPeriod, status: "approval_pending" } });
