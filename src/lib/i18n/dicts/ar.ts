@@ -4184,6 +4184,7 @@ export const ar: TranslationDict = {
   "3rd millennium CE": "الألفية الثالثة للميلاد",
   "Ambient": "موسيقى أجواء",
   "Healing frequencies": "ترددات شافية",
+  "Other — my prompt only": "أخرى — طلبي فقط",
   "Cinematic": "سينمائية",
   "Classical": "كلاسيكية",
   "Electronic": "إلكترونية",

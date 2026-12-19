@@ -7824,6 +7824,7 @@ export const sq: TranslationDict = {
   "3rd millennium CE": "Mijëvjeçari III e.s.",
   "Ambient": "Ambient",
   "Healing frequencies": "Frekuenca shëruese",
+  "Other — my prompt only": "Tjetër — vetëm kërkesa ime",
   "Cinematic": "Kinematografike",
   "Classical": "Klasike",
   "Electronic": "Elektronike",

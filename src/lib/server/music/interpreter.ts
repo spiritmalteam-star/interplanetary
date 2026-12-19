@@ -27,7 +27,12 @@ export interface StudioTuning {
   exclusions?: string;
   lyricsMode?: string;
   genres?: string[];
+  /** the Aether's "Other — my prompt only": the visitor's words decide everything, no house character is added */
+  promptOnly?: boolean;
 }
+
+/** the mark a prompt-only brief carries in its stored style, so each take of the set keeps to it */
+export const PROMPT_ONLY_MARK = "PROMPT ONLY —";
 
 export interface TrackBrief {
   title: string;
@@ -162,7 +167,21 @@ export function buildJobBrief(args: BriefArgs): TrackBrief {
       ? args.userLyrics.trim().slice(0, 600)
       : null;
 
-  const style = genres.length
+  /* OTHER — MY PROMPT ONLY (founder, 2026-12-19): no house genre, no "quiet light", no gentle-mix rule, no civilisation
+     unless chosen — the engine receives the visitor's own words as the whole direction */
+  const literal = args.studio?.promptOnly === true;
+  const voiceWords = args.instrumental
+    ? "Instrumental — no vocals."
+    : args.studio?.vocalMode && args.studio.vocalMode !== "Auto" && args.studio.vocalMode !== "instrumental"
+      ? `Vocals: ${args.studio.vocalMode.toLowerCase()}, singing lyrics that fit the prompt.`
+      : "";
+  const style = literal
+    ? `${PROMPT_ONLY_MARK} make exactly the music this prompt describes, without deviation: "${intention.slice(0, 400)}". ` +
+      "Take the genre, era, tempo, rhythm, instruments, energy, production style and mood from these words alone — any style is welcome. " +
+      "Do not add spiritual, healing, meditative, ambient, new-age, sacred or cosmic character unless the prompt asks for it. " +
+      `${voiceWords ? voiceWords + " " : ""}${args.civilization ? `Flavour: the character of the ${args.civilization} world. ` : ""}` +
+      "Structure the song the way its genre is normally structured, with a professional, well-balanced mix."
+    : genres.length
     ? `${genreNames}: ${genreContract(genres)}. ${
         studio.length ? studio.join("; ") + ". " : ""
       }${intention ? `The visitor's own direction: ${intention.slice(0, 200)}. ` : ""}` +
@@ -172,7 +191,9 @@ export function buildJobBrief(args: BriefArgs): TrackBrief {
       }${studio.length ? studio.join("; ") + ". " : ""}` +
       "One continuous, seamlessly connected piece — no abrupt breaks, no long silent gaps.";
 
-  const notes = `The chamber wove the direction itself: ${
+  const notes = literal
+    ? `Made from your words alone${intention ? ` — “${intention.slice(0, 80)}”` : ""}. No house style was added.`
+    : `The chamber wove the direction itself: ${
     genres.length ? genreNames.toLowerCase() : MODE_NOTES[mode] ?? mode
   } shaped by your words${intention ? ` — “${intention.slice(0, 80)}”` : ""}. The sound follows the shape you set.`;
 
@@ -215,6 +236,16 @@ const SET_TURNS = [
   "a still, intimate close: minimal, breath-like, led by a single solo instrument",
 ];
 
+/** a prompt-only set: each song differs, but always inside the style the visitor asked for (no instruments imposed) */
+const LITERAL_TURNS = [
+  "its own opening hook and the tempo the prompt suggests",
+  "a slightly faster, more driving feel within the same style",
+  "a different groove and arrangement within the same style",
+  "a more stripped-back arrangement within the same style",
+  "a bigger, fuller chorus within the same style",
+  "a calmer, more intimate take within the same style",
+];
+
 /** one track's own walk of the brief — each song of a set is a real
     variation, never a copy: its turn rotates the palette honestly */
 export function buildTrackBrief(
@@ -228,7 +259,8 @@ export function buildTrackBrief(
   const suffix = TITLE_SUFFIXES[h % TITLE_SUFFIXES.length];
   /* A SET OF SONGS (founder, 2026-12-13): the same vibe, but each a truly different song — its own melody, key, pulse and
      lead voice, chosen by its place in the set so no two songs of one set share them */
-  const turn = SET_TURNS[index % SET_TURNS.length];
+  const literal = base.style.startsWith(PROMPT_ONLY_MARK);
+  const turn = literal ? LITERAL_TURNS[index % LITERAL_TURNS.length] : SET_TURNS[index % SET_TURNS.length];
   const variation =
     total > 1
       ? `\n\nThis is song ${index + 1} of ${total} in one set. Keep the same mood, world and intention as the others, but make it a completely different song: a new melody and hook, a different key, ${turn}. It must never sound like a variation of another song in the set.`

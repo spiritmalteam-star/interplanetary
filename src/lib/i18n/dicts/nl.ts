@@ -3475,6 +3475,7 @@ export const nl: TranslationDict = {
   "3rd millennium CE": "3e millennium n.Chr.",
   "Ambient": "Ambient",
   "Healing frequencies": "Helende frequenties",
+  "Other — my prompt only": "Anders — alleen mijn prompt",
   "Cinematic": "Filmisch",
   "Classical": "Klassiek",
   "Electronic": "Elektronisch",
