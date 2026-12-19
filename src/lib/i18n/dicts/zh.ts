@@ -1285,6 +1285,7 @@ export const zh: TranslationDict = {
   "3rd millennium CE": "公元第三个千年",
   "Ambient": "氛围音乐",
   "Healing frequencies": "疗愈频率",
+  "Other — my prompt only": "其他 — 仅按我的描述",
   "Cinematic": "电影配乐",
   "Classical": "古典",
   "Electronic": "电子",

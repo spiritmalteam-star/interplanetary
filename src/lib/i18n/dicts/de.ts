@@ -6177,6 +6177,7 @@ export const de: TranslationDict = {
   "3rd millennium CE": "3. Jahrtausend n. Chr.",
   "Ambient": "Ambient",
   "Healing frequencies": "Heilfrequenzen",
+  "Other — my prompt only": "Andere — nur mein Prompt",
   "Cinematic": "Filmisch",
   "Classical": "Klassik",
   "Electronic": "Elektronisch",

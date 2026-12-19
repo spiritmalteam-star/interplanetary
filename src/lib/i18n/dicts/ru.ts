@@ -3823,6 +3823,7 @@ export const ru: TranslationDict = {
   "3rd millennium CE": "III тысячелетие н. э.",
   "Ambient": "Эмбиент",
   "Healing frequencies": "Целительные частоты",
+  "Other — my prompt only": "Другое — только мой запрос",
   "Cinematic": "Кинематографичная",
   "Classical": "Классическая",
   "Electronic": "Электронная",

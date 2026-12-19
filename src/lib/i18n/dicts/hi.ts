@@ -612,6 +612,7 @@ export const hi: TranslationDict = {
   "3rd millennium CE": "ईसवी तीसरी सहस्राब्दी",
   "Ambient": "एम्बिएंट",
   "Healing frequencies": "उपचारक आवृत्तियाँ",
+  "Other — my prompt only": "अन्य — केवल मेरा विवरण",
   "Cinematic": "सिनेमाई",
   "Classical": "शास्त्रीय",
   "Electronic": "इलेक्ट्रॉनिक",

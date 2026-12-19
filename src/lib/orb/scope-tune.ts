@@ -110,6 +110,8 @@ export const AE_GENRES: Opt[] = [
   { id: "shamanic", label: "Shamanic journey" },
   { id: "cosmic", label: "Cosmic" },
   { id: "classical", label: "Classical" },
+  /* OTHER — MY PROMPT ONLY (founder, 2026-12-19): any music at all, made from the visitor's words alone — no spiritual frame */
+  { id: "other", label: "Other — my prompt only" },
 ]
 export const AE_CIVS: Opt[] = [
   { id: "none", label: "Earth today" },
@@ -245,6 +247,9 @@ export function tuneBrief(scope: string, raw: unknown): string {
     const t = cleanAether(raw);
     return [
       "THE VISITOR TUNED THE MUSIC (a song is being composed from their words as you answer):",
+      ...(t.genre === "other"
+        ? ["- GENRE: OTHER — THE VISITOR'S PROMPT ONLY. The song follows their words exactly (any style: pop, rock, rap, jazz, folk, electronic, metal…). Describe it in their terms, with no spiritual, healing or cosmic framing unless they asked for it."]
+        : []),
       `- Genre: ${labelOf(AE_GENRES, t.genre)} · civilisation: ${labelOf(AE_CIVS, t.civ)} · ${t.lyrics ? `with lyrics, ${labelOf(AE_VOCALS, t.vocal)}` : "instrumental"} · ${t.count === "1" ? "one song" : `a set of ${t.count} different songs in one vibe`}.`,
       "- In 2–4 sentences, tell what the song will carry and how it will feel. Do not write the lyrics out; never promise a link or a file.",
     ].join("\n");
@@ -278,7 +283,17 @@ export function aetherStudio(t: AetherTune): {
   instruments: string;
   vocalMode: string;
   lyricsMode: string;
+  promptOnly?: boolean;
 } {
+  if (t.genre === "other")
+    return {
+      genres: [],
+      moods: [],
+      instruments: "",
+      vocalMode: t.lyrics ? labelOf(AE_VOCALS, t.vocal) : "instrumental",
+      lyricsMode: t.lyrics ? "generate" : "none",
+      promptOnly: true,
+    };
   const e = AE_ENGINE[t.genre] ?? AE_ENGINE.relaxing;
   return {
     genres: e.genres,
