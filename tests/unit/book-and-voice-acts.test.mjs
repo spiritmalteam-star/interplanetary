@@ -18,7 +18,7 @@ test("the Book turns its own pages and stays three pages ahead; its auto asks ar
 
 test("spoken requests act: the Aether composes from the voice, other Mirrors receive a spoken direct ask", () => {
   const room = read("src/components/mirror/world/ReflectChamber.tsx");
-  assert.match(room, /if \(k === "aether" && asksForMusicInAether\(said\)\)/);
+  assert.match(room, /if \(k === "aether" && asksForMusicInAether\(said, aetherPromptOnly\(\)\)\)/);
   assert.match(room, /window\.setTimeout\(\(\) => actRef\.current\(said\), 350\);/);
 });
 
