@@ -364,8 +364,8 @@ export async function POST(req: NextRequest) {
       const updatedBy = isAdminEmail(requester?.email) ? requester!.email : adminEmail;
       await db.platformConfig.upsert({
         where: { key: "illustrate_policy" },
-        create: { key: "illustrate_policy", value: next as unknown as Record<string, unknown>, updatedBy },
-        update: { value: next as unknown as Record<string, unknown>, updatedBy },
+        create: { key: "illustrate_policy", value: next as never, updatedBy },
+        update: { value: next as never, updatedBy },
       });
       return NextResponse.json({ ok: true, illustratePolicy: next });
     }

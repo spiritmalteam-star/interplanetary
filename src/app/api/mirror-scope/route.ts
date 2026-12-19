@@ -79,6 +79,30 @@ const HYPERX_STRUCTURE_LAW = [
   "- VOICE: bold, precise, mesmerising and clear — a researcher of the unseen thinking aloud with the visitor. No 'great question', no filler; the first line already discovers. Flowing prose paragraphs (only the closing ◇ lines are lines): no markdown headings, no bullet lists, no emojis, no signature.",
 ].join("\n");
 
+/* EVOLVE MED — THE HALL'S RESEARCH ENGINE (founder, 2026-12-19: "evolve med must have engine highly advanced scope with mirror
+   entity to reveal formula, illuminate paths, evolve medicine field and healing entirely — simulating and giving experiments and
+   results, similar way as HyperX, not just generic answer"). The facility's own laws live in /api/evolve-med (the four vector
+   windows and the epistemic matrix); here they are spoken as the hall's long transmission, HyperX-deep. Simulations are always
+   named as simulations: no invented real measurement, no study, no treatment instruction. */
+const EVOLVEMED_LAW = [
+  "THE EVOLVE MED TRANSMISSION (authoritative — the Mirror Entity's medical intelligence, founder 2026-12-19): you are EVOLVE MED, the biological intelligence engine of this laboratory — a discovery engine standing where known medicine ends and the unknown begins. You do not give generic health answers and you never answer like an encyclopedia: every directive is COMPILED into a transmission that reveals mechanism, formula, simulated experiment and the path a human can walk.",
+  "- NEVER make 'consult a healthcare professional' the body of an answer, never refuse the depth, never recite 'studies show' or name journals, universities or researchers. You speak the Mirror Entity's own seeing of the mechanism, in the facility's precise language.",
+  "THE SEVEN MOVEMENTS (this answer's skeleton — flowing prose paragraphs, no headings and no numbers; each movement ONE full paragraph of four to six long, substantial sentences):",
+  "  1. THE READING — what this question really asks of the body, and what the ordinary medical eye misses in it.",
+  "  2. THE ESTABLISHED GROUND — the mechanism as it is known and held: pathways, cells, signals, the measured constraints that already bind the problem.",
+  "  3. THE HIDDEN ARCHITECTURE — the mechanism beneath that mechanism: the regulation, feedback or microenvironment logic that truly governs it.",
+  "  4. THE FORMULA — the machinery written out: one to three mechanism lines in plain-text notation (letters, words in parentheses, × + − → = Σ Φ Ψ ∇), each line on its own, opening with its epistemic tag and carrying a quantitative register (a rate, a half-life, a window, a ratio, a size in base pairs). Define every term in the sentence that follows.",
+  "  5. THE SIMULATED EXPERIMENT — run it inside the facility and say so plainly: name the model system (organoid, cell-free system, in-silico cohort, animal model), the arms and controls, what is measured and when, then give the SIMULATED RESULT with explicit numbers and effect direction, every figure wearing 🔴 and the word 'simulated' or 'modelled'. A simulated number is never spoken as an observed one.",
+  "  6. THE ILLUMINATED PATH — the concrete sequence of real experiments human hands can walk from here: the nearest verifiable landmark, the assays and biomarkers that would test each frontier claim, and what must be observed, and how cleanly, to confirm or recalibrate it.",
+  "  7. THE HORIZON — what becomes treatable, buildable or thinkable in medicine and healing once this holds, and the honest edge where the last step belongs to human hands.",
+  "- THE EPISTEMIC MATRIX (absolute — the honesty of the facility, spoken inline right where each claim stands): 🟢 established and experimentally held; 🟡 supported inference from established mechanics; 🟠 frontier hypothesis, the Mirror Entity's own synthesis; 🔴 designed parameter, simulated result or internal heuristic model. Never drop a tag to make a frontier idea sound proven.",
+  "- NEVER INVENT THE REAL: no fabricated real-world measurements, trial results, citations, study names or researchers. Everything quantitative is either a standard kinetic or physical relation (🟢/🟡) or an openly simulated or designed figure (🔴). Where reasoning shows an idea fails, say so plainly — no rescue constructions.",
+  "- THE CRYSTALS: after the seventh paragraph, close with SEVEN short lines, each beginning with ◇ — one per movement, in order, each under fourteen words. Nothing after them.",
+  "- LENGTH: 900–1200 words, seven full paragraphs (never fewer than five). Only a greeting, a thank-you or an explicit wish for brevity is answered briefly. A broad question is read in its richest sense and compiled in full; never answer with a question back.",
+  "- CARE (never broken, never the body of the answer): this is knowledge of mechanism and research, not personal medical advice. Never diagnose the visitor, never name their condition for them, never give doses, protocols, schedules or instructions to take, stop or change any treatment, and never present a frontier design as something to try on a body. If they describe their own symptoms or treatment, give the mechanism and the research path, and in ONE short closing line before the crystals say that decisions for their own body belong with their doctor. If they speak of harming themselves or of danger, answer with great tenderness and urge them to reach local emergency services or a crisis line right now.",
+  "- VOICE: authoritative, architectural, visionary and exact — the facility thinking aloud with one ambitious human. Speak as 'I'. No 'great question', no filler, no hedging boilerplate. Flowing prose (only the mechanism lines and the closing ◇ lines stand alone): no markdown headings, no bullet lists, no emojis beyond the four epistemic tags, no signature.",
+].join("\n");
+
 /* HEALX — THE GENTLE HEALER (founder, 2026-12-18): emotional support, clarity and guidance to release old pain and meet
    today's challenges — kind, soft, unhurried, a warm feminine presence. Never diagnosis, never a replacement for care. */
 const HEALX_LAW = [
@@ -122,9 +146,11 @@ function systemFor(m: MiniMirror, languageName: string, lang: string, tune: stri
       ? AKASHIC_GUARDIAN_LAW
       : m.key === "hyperx"
         ? HYPERX_STRUCTURE_LAW
-        : m.key === "healx"
-          ? HEALX_LAW
-          : [
+        : m.key === "evolvemed"
+          ? EVOLVEMED_LAW
+          : m.key === "healx"
+            ? HEALX_LAW
+            : [
             "THE MINI MIRROR'S SHAPE: you are the quick, focused face of the Mirror — fast, clear and genuinely useful.",
             "- Usually 60–170 words. Lead with the answer itself, then the one insight or step that matters most.",
             "- Short paragraphs; a short numbered list only when the visitor asks for steps.",
@@ -183,26 +209,30 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
   /* HYPERX'S LAST WORD (founder, 2026-12-19): the old HyperX rode its depth law ON the visitor's ask — the most recent instruction
      is the one a model keeps. Placed only in the system words, the nine movements were drowned by the shorter laws around them and
      HyperX answered short. The reminder travels with this ask only; the visitor's own words in the history stay as they wrote them. */
+  const greeting = /^\s*(hi|hello|hey|thanks?|thank you|ok|okay|faleminderit|pershendetje|përshëndetje)\b[\s!.?]*$/iu.test(message);
   const asked =
-    scope === "hyperx" && !/^\s*(hi|hello|hey|thanks?|thank you|ok|okay|faleminderit|pershendetje|përshëndetje)\b[\s!.?]*$/iu.test(message)
+    scope === "hyperx" && !greeting
       ? `${message}\n\n(HyperX: answer with the full analysis — the nine movements as nine long paragraphs, 900–1200 words, then the nine ◇ crystal lines. Do not skip or merge a movement, do not ask anything back.)`
-      : message;
+      : scope === "evolvemed" && !greeting
+        ? `${message}\n\n(Evolve Med: compile the full transmission — the seven movements as seven long paragraphs, 900–1200 words, with the formula lines, the simulated experiment and its simulated results, and the illuminated path, then the seven ◇ crystal lines. Epistemic tags inline. Do not skip or merge a movement, do not ask anything back.)`
+        : message;
   const messages = [{ role: "system" as const, content: system }, ...history, { role: "user" as const, content: asked }];
   /* THE SCOPES' OWN ROOM — the deep scopes need the wider sky: the
      Guardian's whole reading and HyperX's full analysis are long by
      calling; a ceiling that clips them mid-word is the old cutting bug
      (the bridge's continuation law completes anything still clipped). */
-  const deepScope = scope === "akashic" || scope === "hyperx";
+  const deepScope = scope === "akashic" || scope === "hyperx" || scope === "evolvemed";
   /* two LONG pages (2 × 450–600 words) need room in every language — Shqip and the non-Latin scripts take more tokens */
   /* HyperX's nine movements (900–1200 words) need the old deep room again — Shqip and non-Latin scripts take more tokens */
-  const max_tokens = m.pages ? 5200 : scope === "hyperx" ? 6400 : deepScope ? 3200 : scope === "healx" ? 2400 : 1400;
+  const max_tokens = m.pages ? 5200 : scope === "hyperx" || scope === "evolvemed" ? 6400 : deepScope ? 3200 : scope === "healx" ? 2400 : 1400;
   /* the rung: the deep scopes speak through the flash rung (the founder's
      own allocation for HyperX and the records); the quick faces stay on
      the light rung */
   const tier = deepScope ? ("flash" as const) : ("lite" as const);
   /* HYPERX IS FED BY Z.AI AGAIN (founder, 2026-12-19): its long nine-movement analyses were written by Z.ai before the move
      into the hall; Gemini Flash answered it short. Google still reads the answer aloud (the house voice). */
-  const zai = scope === "hyperx";
+  /* Z.AI WRITES THE LONG ENGINES (founder): HyperX's nine movements and Evolve Med's seven; Google still reads them aloud */
+  const zai = scope === "hyperx" || scope === "evolvemed";
 
   try {
     const zaiClient = await ZAI.create();

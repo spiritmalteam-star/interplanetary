@@ -49,7 +49,7 @@ test("HyperX's deep analysis is back: nine movements, 900–1200 words, six to n
   const scope = read("src/app/api/mirror-scope/route.ts");
   assert.match(scope, /THE NINE MOVEMENTS/);
   assert.match(scope, /900–1200 words, nine full paragraphs \(never fewer than six\)/);
-  assert.match(scope, /scope === "hyperx" \? 6400/);
+  assert.match(scope, /scope === "hyperx" \|\| scope === "evolvemed" \? 6400/);
   assert.match(scope, /Never invent measurements, numbers, citations/);
 });
 
