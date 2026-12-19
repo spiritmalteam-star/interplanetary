@@ -23,7 +23,7 @@ test("a long HyperX answer is read whole, in parts of at most 1700 characters, n
 
 test("HyperX is written by Z.ai again; the live line is never opened in HyperX; Google reads it in the researcher's voice", () => {
   const scope = read("src/app/api/mirror-scope/route.ts");
-  assert.match(scope, /const zai = scope === "hyperx";/);
+  assert.match(scope, /const zai = scope === "hyperx" \|\| scope === "evolvemed";/);
   assert.match(scope, /\.\.\.\(zai \? \{ zai: true \} : \{\}\)/);
   assert.match(scope, /export const maxDuration = 300;/);
   const client = read("src/lib/zai-client.ts");

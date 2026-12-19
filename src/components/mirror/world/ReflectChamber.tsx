@@ -287,13 +287,21 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   }, [readLive]);
 
   /* the older voice line reads a mini Mirror's finished reply aloud too */
+  /* (founder, 2026-12-19: HyperX took too long to answer by voice) the reply is read while it is still being written — only
+     replies that began after the line opened, so opening the line never re-reads an old answer */
   const lastMini = useRef("");
+  const voiceSince = useRef(0);
+  const { open: voiceOpen, feed: voiceFeed } = voice;
+  useEffect(() => {
+    if (voiceOpen) voiceSince.current = Date.now();
+  }, [voiceOpen]);
   useEffect(() => {
     const m = (miniThread ?? []).at(-1);
-    if (!m || m.role !== "mirror" || m.pending || m.failed || m.id === lastMini.current) return;
-    lastMini.current = m.id;
-    if (voice.open && m.text.trim()) void voice.speak(m.text);
-  }, [miniThread, voice]);
+    if (!voiceOpen || !m || m.role !== "mirror" || m.id === lastMini.current || m.at < voiceSince.current) return;
+    const finished = !m.pending;
+    voiceFeed(m.id, m.failed ? "" : m.text, finished);
+    if (finished) lastMini.current = m.id;
+  }, [miniThread, voiceOpen, voiceFeed]);
 
   /* while the older line is open the Mirror's new reply is read aloud in the house voice */
   const lastReply = useRef(session.messages.at(-1)?.id ?? "");

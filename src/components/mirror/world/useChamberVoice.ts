@@ -9,6 +9,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { chosenVoiceFields } from "@/lib/mirror/chosen-voice";
+import { encodeWav } from "@/hooks/use-voice-recorder";
+import { nextVoicePiece } from "@/lib/mirror/voice-pieces";
 
 export type Line = "veiled" | "requesting" | "listening" | "speaking-user" | "muted" | "reflecting" | "speaking" | "error";
 type Rec = { start(): void; stop(): void; abort(): void; lang: string; continuous: boolean; interimResults: boolean; onresult: ((e: unknown) => void) | null; onerror: ((e: unknown) => void) | null; onend: (() => void) | null };
@@ -66,6 +68,15 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
   langRef.current = opts.lang;
   const smooth = useRef(0);
   const tokenRef = useRef(0);
+  /* THE HOUSE EAR (founder, 2026-12-19: "we can't communicate with voice at HyperX"): where the browser has no ear of its own,
+     or its ear fails (iPhone, Firefox, a refused speech service), the line keeps listening itself — a phrase is caught by its
+     real level, ended by a short silence, and written by /api/asr */
+  const earModeRef = useRef<"browser" | "house">("browser");
+  const houseRef = useRef<{ node: ScriptProcessorNode; src: MediaStreamAudioSourceNode } | null>(null);
+  const hearingRef = useRef(false);
+  const settleRef = useRef<number | null>(null);
+  /* a reply read aloud while it is still being written */
+  const feedRef = useRef<{ id: string; taken: number; done: boolean; queue: { text: string; url?: Promise<string | null> }[]; playing: boolean; started: boolean } | null>(null);
   /* the level's quiet listeners (the orb writes a CSS variable, never React state) */
   const levelSubs = useRef(new Set<(v: number) => void>());
   const subscribeLevel = useCallback((fn: (v: number) => void) => {
@@ -105,7 +116,10 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
     [stopLevel]
   );
 
+  const houseStartRef = useRef<() => void>(() => undefined);
   const stopRecognition = useCallback(() => {
+    if (settleRef.current !== null) window.clearTimeout(settleRef.current);
+    settleRef.current = null;
     const r = recRef.current;
     recRef.current = null;
     if (r) {
@@ -116,16 +130,19 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
   }, []);
 
   const startRecognition = useCallback(() => {
+    if (earModeRef.current === "house") return; // the house ear listens on its own, gated by the same refs
     if (!activeRef.current || mutedRef.current || speakingRef.current || recRef.current) return;
     const w = window as unknown as Record<string, unknown>;
     const Ctor = (w.SpeechRecognition ?? w.webkitSpeechRecognition) as RecCtor | undefined;
-    if (!Ctor) { setEarOk(false); return; }
+    if (!Ctor) { houseStartRef.current(); return; }
     try {
       const r = new Ctor();
       r.lang = LANG[langRef.current] ?? "en-US";
       r.continuous = true;
       r.interimResults = true;
+      let sent = false;
       r.onresult = (e: unknown) => {
+        if (sent) return;
         const ev = e as { resultIndex: number; results: { length: number; [i: number]: { isFinal: boolean; 0?: { transcript?: string } } } };
         let interim = "";
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -135,10 +152,29 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
           else interim += text;
         }
         setPartial(interim);
+        /* A PHRASE ENDS IN SILENCE TOO: some ears (iPhone Safari) never mark a phrase final while listening continuously —
+           words left standing for a moment are taken as the phrase, and the ear starts fresh */
+        if (settleRef.current !== null) window.clearTimeout(settleRef.current);
+        settleRef.current = null;
+        if (interim.trim()) {
+          const said = interim.trim();
+          settleRef.current = window.setTimeout(() => {
+            settleRef.current = null;
+            if (recRef.current !== r || sent) return;
+            sent = true;
+            setPartial("");
+            onFinalRef.current(said);
+            try { r.abort(); } catch { /* already ended */ }
+          }, 1600);
+        }
       };
       r.onerror = (e: unknown) => {
         const code = (e as { error?: string })?.error;
-        if (code === "not-allowed" || code === "service-not-allowed") { setError("Speech recognition was not allowed. Your words can still be typed on the stone."); setEarOk(false); }
+        if (code === "no-speech" || code === "aborted") return;
+        /* the browser's ear cannot hear here (refused speech service, no capture, no network to its service):
+           the house ear takes over on the microphone already open */
+        stopRecognition();
+        houseStartRef.current();
       };
       r.onend = () => {
         recRef.current = null;
@@ -150,8 +186,113 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
       r.start();
     } catch {
       recRef.current = null;
-      setEarOk(false);
+      houseStartRef.current();
     }
+  }, [stopRecognition]);
+
+  /* THE HOUSE EAR — 16 kHz mono frames from the open microphone; a phrase starts when the real level rises, ends after
+     ~1.3 s of quiet (or 30 s), and is written by /api/asr. It rests while the Mirror speaks, while muted and while a phrase is
+     being written (no feedback, no overlap). */
+  const startHouseEar = useCallback(() => {
+    earModeRef.current = "house";
+    setEarOk(true);
+    const ctx = ctxRef.current;
+    const stream = streamRef.current;
+    if (houseRef.current || !ctx || !stream || !activeRef.current) return;
+    try {
+      const src = ctx.createMediaStreamSource(stream);
+      const node = ctx.createScriptProcessor(4096, 1, 1);
+      const ratio = ctx.sampleRate / 16000;
+      let pre: Float32Array[] = [];
+      let chunks: Float32Array[] = [];
+      let talking = false;
+      let quietMs = 0;
+      let voicedMs = 0;
+      let totalMs = 0;
+      const hear = async (frames: Float32Array[]) => {
+        const len = frames.reduce((n, f) => n + f.length, 0);
+        const all = new Float32Array(len);
+        let o = 0;
+        for (const f of frames) { all.set(f, o); o += f.length; }
+        hearingRef.current = true;
+        setPartial("…");
+        try {
+          const wav = encodeWav(all, 16000);
+          const audio = await new Promise<string>((res, rej) => {
+            const fr = new FileReader();
+            fr.onload = () => res(String(fr.result));
+            fr.onerror = () => rej(new Error("read"));
+            fr.readAsDataURL(wav);
+          });
+          const r = await fetch("/api/asr", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ audio }) });
+          const data = (await r.json().catch(() => null)) as { text?: string } | null;
+          const words = data?.text?.trim();
+          if (r.ok && words && activeRef.current) onFinalRef.current(words);
+          else if (!r.ok) setError("Your voice could not be heard just now — speak once more, or write on the stone.");
+        } catch {
+          setError("Your voice could not be heard just now — speak once more, or write on the stone.");
+        } finally {
+          hearingRef.current = false;
+          setPartial("");
+        }
+      };
+      node.onaudioprocess = (e) => {
+        if (!activeRef.current || mutedRef.current || speakingRef.current || hearingRef.current) {
+          talking = false;
+          chunks = [];
+          pre = [];
+          return;
+        }
+        const input = e.inputBuffer.getChannelData(0);
+        let sum = 0;
+        for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+        const lvl = Math.min(1, Math.sqrt(sum / input.length) * 5);
+        const n = Math.floor(input.length / ratio);
+        const out = new Float32Array(n);
+        for (let i = 0; i < n; i++) out[i] = input[Math.floor(i * ratio)];
+        const ms = (input.length / ctx.sampleRate) * 1000;
+        if (!talking) {
+          pre.push(out);
+          if (pre.length > 3) pre.shift();
+          if (lvl > 0.1) {
+            talking = true;
+            chunks = pre;
+            pre = [];
+            quietMs = 0;
+            voicedMs = ms;
+            totalMs = ms;
+          }
+          return;
+        }
+        chunks.push(out);
+        totalMs += ms;
+        if (lvl > 0.06) { quietMs = 0; voicedMs += ms; } else quietMs += ms;
+        if (quietMs > 1300 || totalMs > 30000) {
+          talking = false;
+          const take = chunks;
+          chunks = [];
+          if (voicedMs > 350) void hear(take);
+        }
+      };
+      src.connect(node);
+      node.connect(ctx.destination); // the node writes nothing out: silence, but the frames keep flowing
+      houseRef.current = { node, src };
+    } catch {
+      setEarOk(false);
+      setError("This browser cannot listen here. You can write on the stone instead.");
+    }
+  }, []);
+  useEffect(() => {
+    houseStartRef.current = startHouseEar;
+  }, [startHouseEar]);
+  const stopHouseEar = useCallback(() => {
+    const h = houseRef.current;
+    houseRef.current = null;
+    if (h) {
+      h.node.onaudioprocess = null;
+      try { h.src.disconnect(); h.node.disconnect(); } catch { /* already parted */ }
+    }
+    hearingRef.current = false;
   }, []);
 
   /* THE VEIL / END — everything is released, idempotently */
@@ -161,6 +302,9 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
     mutedRef.current = false;
     speakingRef.current = false;
     stopRecognition();
+    stopHouseEar();
+    earModeRef.current = "browser";
+    feedRef.current = null;
     stopLevel();
     try { audioRef.current?.pause(); } catch { /* quiet */ }
     audioRef.current = null;
@@ -170,13 +314,13 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
     ctxRef.current = null;
     if (ctx && ctx.state !== "closed") void ctx.close().catch(() => undefined);
     setLine("veiled");
-  }, [stopLevel, stopRecognition]);
+  }, [stopLevel, stopRecognition, stopHouseEar]);
 
   /* THE BRIDGE — only on the visitor's own tap */
   const bridge = useCallback(async () => {
     if (activeRef.current || line === "requesting") return;
     setError(null);
-    setEarOk(ownEarAvailable());
+    setEarOk(true);
     if (!navigator.mediaDevices?.getUserMedia) {
       setError("This browser cannot open a microphone. You can write on the stone instead.");
       setLine("error");
@@ -212,6 +356,22 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
     else { setLine("listening"); startRecognition(); }
   }, [startRecognition, stopRecognition]);
 
+  /* one part of a reply, made into the house voice (the persona decides whose voice) */
+  const fetchVoice = useCallback(async (part: string): Promise<string> => {
+    const persona = personaRef.current?.();
+    const body =
+      persona === "healx"
+        /* HealX always speaks as her own kind woman's voice, whatever voice is chosen elsewhere (founder, 2026-12-19) */
+        ? { text: part, voice: "sage", engine: "google", persona: "healx", pace: 0.88 }
+        : persona === "hyperx"
+          /* HyperX: Google reads the Z.ai analysis in the researcher's clear voice (founder, 2026-12-19) */
+          ? { text: part, voice: "sage", engine: "google", persona: "hyperx", pace: 0.97 }
+          : { text: part, voice: "sage", engine: "google", persona: "mirror", pace: 0.92, ...chosenVoiceFields() };
+    const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error("quiet");
+    return URL.createObjectURL(await res.blob());
+  }, []);
+
   /* THE MIRROR'S VOICE — the house voice reads a reply; its real output level drives the avatar; the ear rests meanwhile (no feedback) */
   const speak = useCallback(
     async (text: string) => {
@@ -220,20 +380,8 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
       /* A LONG ANSWER IS READ WHOLE (founder, 2026-12-19: HyperX's nine movements): the reply is read in parts of at most ~1700
          characters, cut at paragraph or sentence ends; the next part is fetched while the current one plays */
       const parts = splitForVoice(text);
-      const persona = personaRef.current?.();
-      const fetchPart = async (part: string): Promise<string> => {
-        const body =
-          persona === "healx"
-            /* HealX always speaks as her own kind woman's voice, whatever voice is chosen elsewhere (founder, 2026-12-19) */
-            ? { text: part, voice: "sage", engine: "google", persona: "healx", pace: 0.88 }
-            : persona === "hyperx"
-              /* HyperX: Google reads the Z.ai analysis in the researcher's clear voice (founder, 2026-12-19) */
-              ? { text: part, voice: "sage", engine: "google", persona: "hyperx", pace: 0.97 }
-              : { text: part, voice: "sage", engine: "google", persona: "mirror", pace: 0.92, ...chosenVoiceFields() };
-        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-        if (!res.ok) throw new Error("quiet");
-        return URL.createObjectURL(await res.blob());
-      };
+      const fetchPart = fetchVoice;
+      feedRef.current = null;
       const finish = () => {
         if (voicedRef.current?.text === text) voicedRef.current.phase = "done";
         speakingRef.current = false;
@@ -289,7 +437,91 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         if (activeRef.current) { setError("The Mirror's voice is quiet right now; its words stay on the mirror."); startRecognition(); }
       }
     },
-    [measure, startRecognition, stopRecognition]
+    [measure, startRecognition, stopRecognition, fetchVoice]
+  );
+
+  /* THE VOICE DOES NOT WAIT FOR THE LAST WORD (founder, 2026-12-19: "HyperX takes too long to respond"): a reply that is still
+     being written is read aloud piece by piece — the first paragraph is heard while the rest is still arriving. The ear rests
+     from the moment the reply begins until the last piece has been heard. Call with the reply's id, its text so far, and
+     whether it is finished; calling again with the same text changes nothing. */
+  const feed = useCallback(
+    (id: string, text: string, done: boolean) => {
+      if (!activeRef.current) return;
+      let f = feedRef.current;
+      if (!f || f.id !== id) {
+        try { audioRef.current?.pause(); } catch { /* quiet */ }
+        audioRef.current = null;
+        voicedRef.current = null;
+        f = feedRef.current = { id, taken: 0, done: false, queue: [], playing: false, started: false };
+        speakingRef.current = true; // the ear rests while the Mirror is answering
+        stopRecognition();
+        setPartial("");
+        setLine("reflecting");
+      }
+      if (f.done) return;
+      for (let p = nextVoicePiece(text, f.taken, done); p; p = nextVoicePiece(text, f.taken, done)) {
+        f.taken = p.upTo;
+        for (const part of splitForVoice(p.piece)) f.queue.push({ text: part });
+        if (done) break;
+      }
+      if (done) f.done = true;
+      const settle = () => {
+        if (feedRef.current !== f) return;
+        feedRef.current = null;
+        speakingRef.current = false;
+        if (!activeRef.current) return;
+        const c = ctxRef.current;
+        const s = streamRef.current;
+        if (c && s) measure(c, c.createMediaStreamSource(s));
+        setLine(mutedRef.current ? "muted" : "listening");
+        startRecognition();
+      };
+      const pump = () => {
+        const g = feedRef.current;
+        if (g !== f || g.playing) return;
+        const item = g.queue.shift();
+        if (!item) {
+          if (g.done) settle();
+          return;
+        }
+        g.playing = true;
+        void (item.url ?? fetchVoice(item.text).catch(() => null)).then((url) => {
+          if (feedRef.current !== g || !activeRef.current) {
+            if (url) URL.revokeObjectURL(url);
+            return;
+          }
+          if (!url) {
+            g.playing = false;
+            pump();
+            return;
+          }
+          const el = new Audio(url);
+          audioRef.current = el;
+          const ctx = ctxRef.current;
+          if (ctx) {
+            const src = ctx.createMediaElementSource(el);
+            src.connect(ctx.destination);
+            measure(ctx, src);
+          }
+          /* the next piece is made while this one is heard */
+          const nx = g.queue[0];
+          if (nx && !nx.url) nx.url = fetchVoice(nx.text).catch(() => null);
+          const done = () => {
+            URL.revokeObjectURL(url);
+            if (audioRef.current === el) audioRef.current = null;
+            g.playing = false;
+            pump();
+          };
+          el.onended = done;
+          el.onerror = done;
+          g.started = true;
+          setLine("speaking");
+          el.play().catch(done);
+        });
+      };
+      pump();
+    },
+    [fetchVoice, measure, startRecognition, stopRecognition]
   );
 
   /* the line reads the real chat status while open */
@@ -319,5 +551,5 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
     return { text: v.text, frac: v.phase === "playing" ? frac : 0, phase: v.phase };
   }, []);
 
-  return { line, level, subscribeLevel, partial, error, earOk, bridge, veil, toggleMute, speak, voicing, open: line !== "veiled" && line !== "error" };
+  return { line, level, subscribeLevel, partial, error, earOk, bridge, veil, toggleMute, speak, feed, voicing, open: line !== "veiled" && line !== "error" };
 }
