@@ -1,7 +1,8 @@
 /* ------------------------------------------------------------------ */
 /*  THE CODEX'S RECORDS (founder, 2026-12-17) — the 250 civilisations  */
 /*  of the Exopedia (each with four artworks: being, world, life,      */
-/*  technology) and the 80 interdimensional entities of the archive.   */
+/*  technology) and the 80 interdimensional records of the archive,   */
+/*  each with its own subject, locus, geometry and encounter art.     */
 /*  The index is small and read once; a civilisation's full record is */
 /*  read from its own chunk only when it is looked at.                 */
 /* ------------------------------------------------------------------ */
@@ -9,6 +10,24 @@
 export type CodexKind = "civ" | "entity";
 export const ART_VIEWS = ["being", "world", "life", "technology"] as const;
 export type ArtView = (typeof ART_VIEWS)[number];
+export const ENTITY_ART_VIEWS = ["subject", "locus", "geometry", "encounter"] as const;
+export type EntityArtView = (typeof ENTITY_ART_VIEWS)[number];
+export type CodexArtView = ArtView | EntityArtView;
+
+/** Use existing translated labels, with distinct meanings for the entity archive. */
+export const ART_VIEW_LABELS: Record<CodexArtView, string> = {
+  being: "Being", world: "World", life: "Life", technology: "Technology",
+  subject: "Appearance", locus: "Locus", geometry: "Geometry", encounter: "Encounters",
+};
+
+export function artViews(kind: CodexKind): readonly CodexArtView[] {
+  return kind === "entity" ? ENTITY_ART_VIEWS : ART_VIEWS;
+}
+
+export function activeArtView(kind: CodexKind, view: CodexArtView): CodexArtView {
+  const views = artViews(kind);
+  return views.includes(view) ? view : views[0];
+}
 
 export interface CodexCard {
   kind: CodexKind;
@@ -217,3 +236,14 @@ export async function loadDetail(card: CodexCard): Promise<CodexDetail | null> {
 }
 
 export const artUrl = (file: string) => `/chronoscope/art/${file}`;
+
+/** Entity plates use their original archive IDs and roles; no shared placeholders. */
+export function cardArtUrl(card: CodexCard, view: CodexArtView): string | null {
+  const active = activeArtView(card.kind, view);
+  if (card.kind === "entity") {
+    if (!/^(?:IDM|PRT|RLM|IFL|IFN)-\d{4}$/.test(card.id)) return null;
+    return `/idm-archive/${card.id}/${active}.jpg`;
+  }
+  const file = card.art?.[active as ArtView] ?? card.art?.being;
+  return file ? artUrl(file) : null;
+}

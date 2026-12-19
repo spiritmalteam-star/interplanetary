@@ -61,3 +61,7 @@ _Last updated: 2026-11-29 by Z.ai (sandbox session web-6fefa0f9, ZAI-29)_
   aligned to origin `a0260ef7` (documented, recoverable, human-informed).
 - PR #17 (Claude): Transmission AI failure classification (code/retryable/upstream), read-only production
   AI probe, mirror-intelligence fixes. Preserved and built upon.
+
+## Interplanetary Codex entity-profile restoration (ChatGPT, 2026-12-19)
+
+Prepared on `agent/chatgpt/interplanetary-entity-profiles` from main `c584f28f`; **ready for review only**. All 80 existing textual entity records are preserved, including their original provenance. Their 320 original JPEG artworks and 80 symbols are restored from archived Git objects, and the active Codex exposes four correctly labeled entity views. See HANDOFF for tests and limitations. No change to integration or production state.

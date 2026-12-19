@@ -2,7 +2,7 @@
 
 /* THE CODEX LENS (founder, 2026-12-17) — the Interplanetary Mirror's own mechanism, open by default when the visitor enters it:
    a 3D, virtual-reality-like slideshow of every civilisation (250, each with four artworks: its being, its world, its life,
-   its technology) and every interdimensional entity (80). The profiles stand on a slowly turning ring of light; the one in
+   its technology) and every interdimensional record (80, each with original subject, locus, geometry and encounter art). The profiles stand on a slowly turning ring of light; the one in
    front is the one you meet. Drag, swipe, the arrows or the keyboard turn the ring; moving the pointer (or the phone) tilts
    the whole view like a window into another space.
    Each profile has its own BRIDGE: a real conversation with the energy of that civilisation or entity, its own thread kept
@@ -13,7 +13,7 @@ import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, MessageCircle, Pause, Play, Search, Send, X } from "lucide-react";
 import { useT } from "@/lib/i18n";
 import { usePerfMode } from "@/lib/perf-mode";
-import { ART_VIEWS, artUrl, loadCivilisations, loadDetail, loadEntities, type ArtView, type CodexCard, type CodexDetail, type CodexKind } from "@/lib/codex/codex-data";
+import { ART_VIEW_LABELS, activeArtView, artViews, cardArtUrl, loadCivilisations, loadDetail, loadEntities, type CodexArtView, type CodexCard, type CodexDetail, type CodexKind } from "@/lib/codex/codex-data";
 
 const NEAR = 3; // profiles kept each side of the one in front (the outermost only preloads its picture, unseen)
 
@@ -42,7 +42,8 @@ export function CodexLens({ onClose, lang }: { onClose: () => void; lang: string
   const [all, setAll] = useState<Record<CodexKind, CodexCard[]>>({ civ: [], entity: [] });
   const [q, setQ] = useState("");
   const [at, setAt] = useState(0);
-  const [view, setView] = useState<ArtView>("being");
+  const [view, setView] = useState<CodexArtView>("being");
+  const currentView = activeArtView(kind, view);
   const [detail, setDetail] = useState<CodexDetail | null>(null);
   const [auto, setAuto] = useState(false);
   const [bridge, setBridge] = useState(false);
@@ -187,7 +188,8 @@ export function CodexLens({ onClose, lang }: { onClose: () => void; lang: string
             {Array.from({ length: Math.min(n, NEAR * 2 + 1) }, (_, j) => j - Math.min(NEAR, Math.floor((Math.min(n, NEAR * 2 + 1) - 1) / 2))).map((off) => {
               const c = list[(((idx + off) % n) + n) % n];
               const front = off === 0;
-              const src = c.kind === "civ" && c.art ? c.art[front ? view : "being"] ?? c.art.being : null;
+              const frameView = front ? currentView : artViews(c.kind)[0];
+              const src = cardArtUrl(c, frameView);
               const unseen = Math.abs(off) > 2; // drawn only to load its picture before it turns into view
               return (
                 <button
@@ -203,7 +205,7 @@ export function CodexLens({ onClose, lang }: { onClose: () => void; lang: string
                   tabIndex={front || unseen ? -1 : 0}
                 >
                   {src ? (
-                    <img src={artUrl(src)} alt={front ? `${c.name} — ${t(view)}` : ""} decoding="async" fetchPriority={front ? "high" : "low"} draggable={false} />
+                    <img src={src} alt={front ? `${c.name} — ${t(ART_VIEW_LABELS[frameView])}` : ""} decoding="async" fetchPriority={front ? "high" : "low"} draggable={false} />
                   ) : (
                     <span className="cx-sigil" aria-hidden="true">
                       <span />
@@ -241,15 +243,13 @@ export function CodexLens({ onClose, lang }: { onClose: () => void; lang: string
               <MessageCircle aria-hidden="true" /> {card.kind === "civ" ? t("Speak with this civilisation") : t("Speak with this entity")}
             </button>
           </div>
-          {card.kind === "civ" && (
-            <div className="cx-views" role="tablist" aria-label={t("Views")}>
-              {ART_VIEWS.map((v) => (
-                <button key={v} type="button" role="tab" aria-selected={view === v} className="cx-view" onClick={() => setView(v)}>
-                  {t(v === "being" ? "Being" : v === "world" ? "World" : v === "life" ? "Life" : "Technology")}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="cx-views" role="tablist" aria-label={t("Views")}>
+            {artViews(card.kind).map((v) => (
+              <button key={v} type="button" role="tab" aria-selected={currentView === v} className="cx-view" onClick={() => setView(v)} data-testid={`codex-view-${v}`}>
+                {t(ART_VIEW_LABELS[v])}
+              </button>
+            ))}
+          </div>
           {!detail ? (
             <p className="cx-reading">{t("Reading the record…")}</p>
           ) : (
