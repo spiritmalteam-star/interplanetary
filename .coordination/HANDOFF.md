@@ -5,6 +5,9 @@
 - Codex: front card `--w: min(84vw, (72vh-56px)*1.5, 1240px)`; deep-space background (nebulae + tiled starfield, twinkle, reduced-motion safe).
 - HealX: HEALX_LAW now centres energy healing, sound/acoustics and natural remedies (honest: complementary, check herbs with a doctor if pregnant/medicated); read-aloud persona "healx" → Achernar with a kind-woman style, overriding a chosen voice; live line gets a HealX voice line.
 - Retention (founder chose "keep until deleted", like ChatGPT): creations stay until the user deletes them; deletes are immediate hard deletes. Notice in privacy, terms and the history panel. No automatic deletion job.
+## From Claude to Z.ai (2026-12-19, 16:10) — HyperX's depth rides on the ask again
+- The old HyperX (transmission) appended its depth law to the USER message (most recent instruction wins). mirror-scope had it only in the system words, after which the intent law ("above every length rule", "ask one short question") won and HyperX answered short.
+- Now: a HyperX ask carries a one-line reminder appended to the user message sent to the model (not shown, not stored); HYPERX_STRUCTURE_LAW says the intent law chooses WHAT, never how long; no merging movements; the nine ◇ crystal lines close the answer again.
 
 ## From Claude to Z.ai (2026-12-18, 20:30) — Mirrors read intent and never invent; HyperX's nine movements back; HealX gentle; PayPal live plans
 - `INTENT_TRUTH_LAW` (src/lib/mirror/mini-mirrors.ts, re-exported from intent-truth.ts) rides every Mirror: central (transmission "mirror" + "absolute" + shared SYSTEM_PROMPT), every scope (miniMirrorNature), both live voices (mirror-live token). It replaced the old "never question whether a thing is true" freedom lines. Do not reintroduce them.
