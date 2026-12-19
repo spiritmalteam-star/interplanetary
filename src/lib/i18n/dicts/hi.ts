@@ -934,4 +934,5 @@ export const hi: TranslationDict = {
   "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "बचे बिना इस्तेमाल क्रेडिट का मूल्य PayPal द्वारा रखे गए शुल्क से कम है, इसलिए वापस करने को कुछ नहीं है।",
   "This purchase has already been refunded.": "यह खरीद पहले ही रिफ़ंड हो चुकी है।",
   "Please tick the box to confirm immediate delivery and the refund terms.": "तुरंत डिलीवरी और रिफ़ंड शर्तों की पुष्टि के लिए बॉक्स पर टिक करें।",
+  "New conversation — the last one is saved in your history.": "नई बातचीत — पिछली आपके इतिहास में सहेजी गई है।",
 };

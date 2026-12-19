@@ -24,7 +24,7 @@ test("a new language opens a clean conversation; the old one is kept first", () 
   const rc = read("src/components/mirror/world/ReflectChamber.tsx");
   assert.match(rc, /useOrbCables\.getState\(\)\.clear\(\);\s*newConversation\(\);/);
   assert.match(rc, /pendingSave\.current\?\.\(\);\s*convGen\.current \+= 1;/, "a waiting save is kept before the new page");
-  assert.match(rc, /if \(saved && convGen\.current === gen\) chatIds\.current\[key\] = saved;/, "a late save never lands on the new conversation");
+  assert.match(rc, /if \(saved && convGen\.current === gen\) \{\s*chatIds\.current\[key\] = saved;/, "a late save never lands on the new conversation");
 });
 
 test("entangling: a pulse in the hand, a larger breathing Orb; at rest it gathers itself", () => {

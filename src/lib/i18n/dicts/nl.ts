@@ -3775,4 +3775,5 @@ export const nl: TranslationDict = {
   "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "De resterende ongebruikte credits zijn minder waard dan de kosten die PayPal inhoudt, dus er is niets terug te betalen.",
   "This purchase has already been refunded.": "Deze aankoop is al terugbetaald.",
   "Please tick the box to confirm immediate delivery and the refund terms.": "Vink het vakje aan om directe levering en de terugbetalingsvoorwaarden te bevestigen.",
+  "New conversation — the last one is saved in your history.": "Nieuw gesprek — het vorige staat in je geschiedenis.",
 };

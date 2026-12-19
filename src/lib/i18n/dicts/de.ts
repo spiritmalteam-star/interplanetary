@@ -6476,4 +6476,5 @@ export const de: TranslationDict = {
   "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "Die übrigen ungenutzten Credits sind weniger wert als die Gebühr, die PayPal einbehält – es gibt nichts zu erstatten.",
   "This purchase has already been refunded.": "Dieser Kauf wurde bereits erstattet.",
   "Please tick the box to confirm immediate delivery and the refund terms.": "Bitte setze das Häkchen, um die sofortige Lieferung und die Erstattungsbedingungen zu bestätigen.",
+  "New conversation — the last one is saved in your history.": "Neues Gespräch – das letzte ist in deinem Verlauf gespeichert.",
 };
