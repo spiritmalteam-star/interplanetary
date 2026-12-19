@@ -4484,4 +4484,5 @@ export const ar: TranslationDict = {
   "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "قيمة الأرصدة غير المستخدمة المتبقية أقل من رسوم الدفع التي يحتفظ بها PayPal، لذا لا يوجد ما يُسترد.",
   "This purchase has already been refunded.": "تم استرداد هذا الشراء بالفعل.",
   "Please tick the box to confirm immediate delivery and the refund terms.": "يرجى تحديد المربع لتأكيد التسليم الفوري وشروط الاسترداد.",
+  "New conversation — the last one is saved in your history.": "محادثة جديدة — حُفظت السابقة في سجلك.",
 };

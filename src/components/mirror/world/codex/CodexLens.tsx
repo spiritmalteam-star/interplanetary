@@ -197,7 +197,7 @@ export function CodexLens({ onClose, lang }: { onClose: () => void; lang: string
                   data-front={front || undefined}
                   data-unseen={unseen || undefined}
                   aria-hidden={unseen || undefined}
-                  style={{ "--off": off, "--d": Math.min(4, Math.abs(off)), "--x": off === 0 ? 0 : Math.sign(off) * (0.62 + (Math.abs(off) - 1) * 0.2), "--ry": off === 0 ? 0 : -Math.sign(off) * 36, "--z": 10 - Math.abs(off), "--h": c.hue, "--acc": c.accent ?? `hsl(${c.hue} 80% 70%)` } as CSSProperties}
+                  style={{ "--off": off, "--d": Math.min(4, Math.abs(off)), "--x": off === 0 ? 0 : Math.sign(off) * (0.56 + (Math.abs(off) - 1) * 0.16), "--ry": off === 0 ? 0 : -Math.sign(off) * 36, "--z": 10 - Math.abs(off), "--h": c.hue, "--acc": c.accent ?? `hsl(${c.hue} 80% 70%)` } as CSSProperties}
                   onClick={() => (front ? undefined : turn(off))}
                   aria-label={front ? c.name : t("Turn to {name}", { name: c.name })}
                   tabIndex={front || unseen ? -1 : 0}

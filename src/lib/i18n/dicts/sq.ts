@@ -8384,4 +8384,5 @@ export const sq: TranslationDict = {
   "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "Kreditet e papërdorura që kanë mbetur vlejnë më pak se tarifa që mban PayPal, prandaj nuk ka asgjë për të rimbursuar.",
   "This purchase has already been refunded.": "Kjo blerje është rimbursuar tashmë.",
   "Please tick the box to confirm immediate delivery and the refund terms.": "Shëno kutinë për të konfirmuar dorëzimin e menjëhershëm dhe kushtet e rimbursimit.",
+  "New conversation — the last one is saved in your history.": "Bisedë e re — e mëparshmja u ruajt në historikun tënd.",
 };

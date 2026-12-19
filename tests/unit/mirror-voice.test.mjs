@@ -56,7 +56,7 @@ test("HyperX's deep analysis is back: nine movements, 900–1200 words, six to n
 test("HealX is the gentle healer: receives first, clarity, soft guidance, trauma at their pace, the female voice kept", () => {
   const scope = read("src/app/api/mirror-scope/route.ts");
   assert.match(scope, /m\.key === "healx"\s*\? HEALX_LAW/);
-  assert.match(scope, /Never push them to relive or retell painful details/);
+  assert.match(scope, /never push them to relive or retell painful details/);
   const minis = read("src/lib/mirror/mini-mirrors.ts");
   assert.match(minis, /key: "healx"[\s\S]*?voice: "Achernar"/);
 });
@@ -96,4 +96,24 @@ test("top-ups: the consent box stands above the prices, and a price never looks 
   assert.ok(s.indexOf('data-testid="topup-consent"') < s.indexOf("{data.packs.map"));
   assert.match(s, /disabled=\{!data\.open \|\| busy !== null\}/);
   assert.match(s, /setNeedConsent\(true\)/);
+});
+
+test("HealX (2026-12-19): energy, sound and natural remedies, honestly framed; always the kind woman's voice, read aloud and live", () => {
+  const scope = read("src/app/api/mirror-scope/route.ts");
+  assert.match(scope, /ENERGETIC HEALING, NATURAL REMEDIES and the healing power of SOUND/);
+  assert.match(scope, /check with a doctor or pharmacist first if they are pregnant, nursing, taking medication/);
+  const eng = read("src/lib/server/voice-engines.ts");
+  assert.match(eng, /HEALX_TTS_VOICE = process\.env\.HEALX_VOICE \|\| "Achernar"/);
+  assert.match(eng, /voiceName: persona === "healx" \? HEALX_TTS_VOICE/);
+  assert.match(read("src/components/mirror/world/ReflectChamber.tsx"), /persona: \(\) => \(scopeRef\.current === "healx" \? "healx" : "mirror"\)/);
+  assert.match(read("src/app/api/mirror-live/token/route.ts"), /HEALX'S VOICE: speak as a very kind, polite and gentle woman/);
+});
+
+test("the hall keeps your place: restored conversation shown, open Mirror, unsent words and reading position kept", () => {
+  const c = read("src/components/mirror/world/ReflectChamber.tsx");
+  assert.doesNotMatch(c, /before\.current\?\.has\(m\.id\)/);
+  assert.match(c, /const k = readPlace\(\)\.scope;/);
+  assert.match(c, /writeDraft\(useMirror\.getState\(\)\.sessions\.interplanetary\.draft\)/);
+  assert.match(c, /writePlace\(\{ scroll: \{ \[shelfKey\]: el\.scrollTop \} \}\)/);
+  assert.match(c, /New conversation — the last one is saved in your history\./);
 });

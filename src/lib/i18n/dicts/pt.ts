@@ -997,4 +997,5 @@ export const pt: TranslationDict = {
   "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "Os créditos não usados restantes valem menos do que a taxa que o PayPal retém, por isso não há nada a reembolsar.",
   "This purchase has already been refunded.": "Esta compra já foi reembolsada.",
   "Please tick the box to confirm immediate delivery and the refund terms.": "Marque a caixa para confirmar a entrega imediata e os termos de reembolso.",
+  "New conversation — the last one is saved in your history.": "Nova conversa — a anterior foi guardada no seu histórico.",
 };

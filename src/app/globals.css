@@ -11208,11 +11208,30 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 /* THE CODEX LENS (founder, 2026-12-17; faster and larger the same evening) — the Interplanetary Mirror itself: a 3D slideshow
    of every civilisation and entity. Light on the device: no blur filters, no brightness filters, no endless animations; the
    cards move by transform and opacity only, and only five are on screen. */
+/* DEEP SPACE (founder, 2026-12-19): not a dark-blue wash — a real starfield with nebulae, the sky of the interplanetary worlds */
 .cx { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; color: #f4efff;
-  background: radial-gradient(120% 80% at 50% 30%, #241b5e 0%, #0f0a2c 55%, #07051a 100%); -webkit-overflow-scrolling: touch; }
-.cx-sky { position: fixed; inset: 0; pointer-events: none; opacity: .6;
-  background-image: radial-gradient(1px 1px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 72% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 42% 64%, #e9dcff, transparent),
-    radial-gradient(1px 1px at 86% 48%, #fff, transparent), radial-gradient(1px 1px at 24% 82%, #cfe8ff, transparent), radial-gradient(1.5px 1.5px at 58% 36%, #fff, transparent), radial-gradient(1px 1px at 92% 86%, #fff, transparent); }
+  background:
+    radial-gradient(38% 30% at 18% 24%, rgb(146 70 220 / .38), transparent 70%),
+    radial-gradient(34% 28% at 84% 18%, rgb(40 150 210 / .28), transparent 70%),
+    radial-gradient(46% 34% at 72% 82%, rgb(214 72 150 / .26), transparent 72%),
+    radial-gradient(30% 24% at 28% 86%, rgb(60 200 180 / .16), transparent 70%),
+    radial-gradient(140% 100% at 50% 40%, #120b2e 0%, #06041a 60%, #020109 100%);
+  -webkit-overflow-scrolling: touch; }
+.cx-sky { position: fixed; inset: 0; pointer-events: none; opacity: .95;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, #dfe9ff, transparent),
+    radial-gradient(1.5px 1.5px at 55% 35%, #fff, transparent), radial-gradient(1px 1px at 75% 85%, #fff4e0, transparent),
+    radial-gradient(1px 1px at 90% 10%, #fff, transparent), radial-gradient(1px 1px at 45% 92%, #e8dcff, transparent),
+    radial-gradient(1px 1px at 65% 55%, #fff, transparent), radial-gradient(1px 1px at 20% 48%, #cfe8ff, transparent),
+    radial-gradient(1px 1px at 15% 30%, rgb(255 255 255 / .7), transparent), radial-gradient(1px 1px at 60% 15%, rgb(255 255 255 / .6), transparent),
+    radial-gradient(1px 1px at 85% 60%, rgb(255 255 255 / .6), transparent), radial-gradient(1px 1px at 40% 50%, rgb(255 255 255 / .5), transparent),
+    radial-gradient(2px 2px at 22% 12%, #fff, rgb(200 180 255 / .4) 60%, transparent), radial-gradient(2px 2px at 78% 40%, #fff, rgb(160 210 255 / .4) 60%, transparent),
+    radial-gradient(2.5px 2.5px at 48% 78%, #fff, rgb(255 200 230 / .35) 60%, transparent);
+  background-size: 220px 220px, 260px 260px, 310px 310px, 190px 190px, 340px 340px, 280px 280px, 240px 240px, 300px 300px,
+    120px 120px, 150px 150px, 170px 170px, 130px 130px, 900px 700px, 1100px 800px, 1300px 950px;
+  animation: cxTwinkle 7s ease-in-out infinite alternate; }
+@keyframes cxTwinkle { from { opacity: .75; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cx-sky { animation: none; } }
 .cx-head { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 14px 10px;
   background: rgb(10 7 32 / .94); border-bottom: 1px solid rgb(255 255 255 / .08); }
 .cx-title { font-family: var(--font-serif); font-size: 18px; letter-spacing: .08em; margin-right: 6px; }
@@ -11228,7 +11247,8 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .cx-head .cx-icon:last-child { margin-left: auto; }
 
 /* the ring: landscape cards the shape of the art (3:2), the front one large */
-.cx-stage { --w: clamp(300px, 58vw, 900px); position: relative; flex: none; height: calc(var(--w) * 2 / 3 + 56px); max-height: 72vh;
+/* the front picture stands WIDE (founder, 2026-12-19): as wide as the screen allows, held only by the height it may take */
+.cx-stage { --w: min(84vw, calc((72vh - 56px) * 1.5), 1240px); position: relative; flex: none; height: calc(var(--w) * 2 / 3 + 56px); max-height: 72vh;
   perspective: 2000px; touch-action: pan-y; user-select: none; -webkit-user-select: none; overflow: hidden; contain: layout paint; }
 /* a cover-flow: the one in front stands flat and whole, its neighbours turn away beside it and sit behind it (z-index keeps the
    order exact — no card ever cuts into the front one) */
@@ -11285,7 +11305,7 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
   background: linear-gradient(170deg, color-mix(in srgb, var(--acc) 14%, #120c34), #0b0824); border-left: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
   box-shadow: -24px 0 50px -30px rgb(0 0 0 / .9); }
 .cx[data-bridge] > .cx-head, .cx[data-bridge] > .cx-stage, .cx[data-bridge] > .cx-profile { margin-right: 420px; }
-.cx[data-bridge] > .cx-stage { --w: clamp(280px, calc((100vw - 420px) * .62), 760px); }
+.cx[data-bridge] > .cx-stage { --w: min(calc((100vw - 420px) * .8), calc((72vh - 56px) * 1.5), 980px); }
 .cx[data-bridge] > .cx-profile { width: auto; margin-left: 14px; }
 .cx-bridge__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: max(14px, env(safe-area-inset-top)) 14px 12px; border-bottom: 1px solid rgb(255 255 255 / .1); }
 .cx-bridge__head strong { display: block; font-family: var(--font-serif); font-size: 16px; }
