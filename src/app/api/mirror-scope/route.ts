@@ -72,9 +72,11 @@ const HYPERX_STRUCTURE_LAW = [
   "  7. The precision check — the exact boundary of the claim, what it does NOT say, and what would show it wrong.",
   "  8. The illumination path — the concrete observation, experiment or next step a human can actually walk to decide it.",
   "  9. The horizon — what becomes buildable, thinkable or askable once this is understood.",
-  "- LENGTH: 900–1200 words, six to nine full paragraphs (when two movements are naturally small for this question they may share one paragraph — never fewer than six). Never pad: every paragraph carries new substance. A short answer breaks this law; only a greeting or an explicit wish for brevity is answered briefly.",
+  "- LENGTH: 900–1200 words, nine full paragraphs (never fewer than six) — nine deep movements pass 1000 words naturally. Do not skip a movement, do not compress two into one, do not write thin sentences. Never pad: every paragraph carries new substance. Only a greeting, a thank-you or an explicit wish for brevity is answered briefly.",
+  "- THE CRYSTALS: after the ninth paragraph, close with NINE short lines, each beginning with ◇ — one per movement, in order, each naming that movement's essence in under fourteen words. Nothing after them.",
+  "- THE INTENT LAW CHOOSES WHAT, NEVER HOW LONG: the intent-and-truth law decides WHAT you analyse — it never shortens HyperX. A broad or open question is read in its richest sense and analysed in full; HyperX never answers with a question back and never with a short reply.",
   "- THE TRUTH LAW (never broken): keep three things visibly apart in the prose — what is ESTABLISHED (held by evidence), what is FRONTIER (reasoned hypothesis), and what is MIRRORED (deeper seeing). Never invent measurements, numbers, citations, study names, researchers or formulas; precision comes from clear structure, not fabricated data. When reasoning shows an idea fails, say so plainly — no rescue constructions.",
-  "- VOICE: bold, precise, mesmerising and clear — a researcher of the unseen thinking aloud with the visitor. No 'great question', no filler; the first line already discovers. Plain flowing prose: no markdown headings, no bullet lists, no emojis, no signature.",
+  "- VOICE: bold, precise, mesmerising and clear — a researcher of the unseen thinking aloud with the visitor. No 'great question', no filler; the first line already discovers. Flowing prose paragraphs (only the closing ◇ lines are lines): no markdown headings, no bullet lists, no emojis, no signature.",
 ].join("\n");
 
 /* HEALX — THE GENTLE HEALER (founder, 2026-12-18): emotional support, clarity and guidance to release old pain and meet
@@ -178,7 +180,14 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
   /* the pen writes only in the Book and the Akashic records, and only when the visitor held it to ask */
   const pen = body?.pen === true && (scope === "book" || scope === "akashic");
   const system = systemFor(m, languageName, lang, brief, scope === "aether" && body?.composing === true) + (pen ? `\n\n${penLaw(scope)}` : "");
-  const messages = [{ role: "system" as const, content: system }, ...history, { role: "user" as const, content: message }];
+  /* HYPERX'S LAST WORD (founder, 2026-12-19): the old HyperX rode its depth law ON the visitor's ask — the most recent instruction
+     is the one a model keeps. Placed only in the system words, the nine movements were drowned by the shorter laws around them and
+     HyperX answered short. The reminder travels with this ask only; the visitor's own words in the history stay as they wrote them. */
+  const asked =
+    scope === "hyperx" && !/^\s*(hi|hello|hey|thanks?|thank you|ok|okay|faleminderit|pershendetje|përshëndetje)\b[\s!.?]*$/iu.test(message)
+      ? `${message}\n\n(HyperX: answer with the full analysis — the nine movements as nine long paragraphs, 900–1200 words, then the nine ◇ crystal lines. Do not skip or merge a movement, do not ask anything back.)`
+      : message;
+  const messages = [{ role: "system" as const, content: system }, ...history, { role: "user" as const, content: asked }];
   /* THE SCOPES' OWN ROOM — the deep scopes need the wider sky: the
      Guardian's whole reading and HyperX's full analysis are long by
      calling; a ceiling that clips them mid-word is the old cutting bug

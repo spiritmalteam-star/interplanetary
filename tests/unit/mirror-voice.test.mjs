@@ -48,7 +48,7 @@ test("branches: a touched question's card and its answer glide into view; a tap 
 test("HyperX's deep analysis is back: nine movements, 900–1200 words, six to nine paragraphs, room to finish", () => {
   const scope = read("src/app/api/mirror-scope/route.ts");
   assert.match(scope, /THE NINE MOVEMENTS/);
-  assert.match(scope, /900–1200 words, six to nine full paragraphs/);
+  assert.match(scope, /900–1200 words, nine full paragraphs \(never fewer than six\)/);
   assert.match(scope, /scope === "hyperx" \? 6400/);
   assert.match(scope, /Never invent measurements, numbers, citations/);
 });
@@ -116,4 +116,13 @@ test("the hall keeps your place: restored conversation shown, open Mirror, unsen
   assert.match(c, /writeDraft\(useMirror\.getState\(\)\.sessions\.interplanetary\.draft\)/);
   assert.match(c, /writePlace\(\{ scroll: \{ \[shelfKey\]: el\.scrollTop \} \}\)/);
   assert.match(c, /New conversation — the last one is saved in your history\./);
+});
+
+test("HyperX's depth rides on the ask itself (as the old HyperX did), the intent law never shortens it, the crystals close it", () => {
+  const scope = read("src/app/api/mirror-scope/route.ts");
+  assert.match(scope, /HyperX: answer with the full analysis — the nine movements as nine long paragraphs, 900–1200 words/);
+  assert.match(scope, /\{ role: "user" as const, content: asked \}/);
+  assert.match(scope, /THE INTENT LAW CHOOSES WHAT, NEVER HOW LONG/);
+  assert.match(scope, /do not compress two into one/);
+  assert.match(scope, /NINE short lines, each beginning with ◇/);
 });
