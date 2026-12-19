@@ -195,10 +195,15 @@ const MIRROR_TTS_VOICE = process.env.MIRROR_VOICE || "Sulafat";
 const MIRROR_TTS_STYLE =
   "Speak in a kind, warm, gentle woman's voice — soft, caring and unhurried, as if sitting beside the listener on a quiet evening:";
 
+/* HEALX'S OWN VOICE (founder, 2026-12-19): always a woman — very kind, polite and soothing — the same voice as HealX's live line */
+const HEALX_TTS_VOICE = process.env.HEALX_VOICE || "Achernar";
+const HEALX_TTS_STYLE =
+  "Speak in a very kind, polite and gentle woman's voice — soft, soothing and nurturing, slow and calm, like a caring healer holding a quiet, safe space:";
+
 export async function speakWithGoogle(
   text: string,
   speed: number,
-  persona?: "mirror",
+  persona?: "mirror" | "healx",
   chosen?: VoiceId
 ): Promise<{ buffer: Buffer; error?: string } | null> {
   const key = process.env.GEMINI_API_KEY;
@@ -210,12 +215,12 @@ export async function speakWithGoogle(
     try {
       const response = await client.models.generateContent({
         model,
-        contents: [{ parts: [{ text: googleTtsPrompt(chosen ? voiceMeta(chosen).style : persona === "mirror" ? MIRROR_TTS_STYLE : GOOGLE_TTS_STYLE, text) }] }],
+        contents: [{ parts: [{ text: googleTtsPrompt(persona === "healx" ? HEALX_TTS_STYLE : chosen ? voiceMeta(chosen).style : persona === "mirror" ? MIRROR_TTS_STYLE : GOOGLE_TTS_STYLE, text) }] }],
         config: {
           responseModalities: ["AUDIO"],
           speechConfig: {
             voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: chosen ? voiceMeta(chosen).google : persona === "mirror" ? MIRROR_TTS_VOICE : GOOGLE_TTS_VOICE },
+              prebuiltVoiceConfig: { voiceName: persona === "healx" ? HEALX_TTS_VOICE : chosen ? voiceMeta(chosen).google : persona === "mirror" ? MIRROR_TTS_VOICE : GOOGLE_TTS_VOICE },
             },
           },
         },

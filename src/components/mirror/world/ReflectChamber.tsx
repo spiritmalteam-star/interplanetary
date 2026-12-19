@@ -35,6 +35,7 @@ import { useHallPlayer } from "@/lib/orb/hall-player-store";
 import { ensureSignedIn, isGuest, mayGrowBranches, openLockedScope, resumeNextStep } from "@/lib/orb/sign-in-gate";
 import { ChromeContext } from "@/components/mirror/landing/CrystalChrome";
 import { BookLamp } from "./orb/BookLamp";
+import { readDraft, readPlace, writeDraft, writePlace } from "@/lib/orb/hall-place";
 import { IllustratedText, IllustrateToggle, IllustrationLightbox, IllustrationRail, useLightbox } from "./orb/Illustrations";
 import { useIllustrations } from "@/lib/mirror/illustrate-store";
 import { illustratable } from "@/lib/mirror/illustrate-shared";
@@ -86,6 +87,28 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const t = useT();
   const session = useMirror((s) => s.sessions.interplanetary);
   const draft = session.draft;
+  /* the words not yet sent stay in the writing stone, across a reload or a return from another app (founder, 2026-12-19) */
+  useEffect(() => {
+    if (!useMirror.getState().sessions.interplanetary.draft) {
+      const kept = readDraft();
+      if (kept) useMirror.getState().setDraft(kept);
+    }
+  }, []);
+  useEffect(() => {
+    const id = window.setTimeout(() => writeDraft(draft), 250);
+    return () => window.clearTimeout(id);
+  }, [draft]);
+  /* leaving for another app or tab: keep the words at once (the phone may close the page before any timer runs) */
+  useEffect(() => {
+    const flush = () => writeDraft(useMirror.getState().sessions.interplanetary.draft);
+    const onHide = () => document.visibilityState === "hidden" && flush();
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, []);
   const setDraft = useMirror((s) => s.setDraft);
   const askMirror = useMirror((s) => s.askMirror);
   const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
@@ -138,7 +161,12 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     useMirror.getState().setMode("interplanetary");
   }, []);
   /* THE ORB'S SCOPES — null is the central Mirror; a key turns the chamber to one mini Mirror (its colour, tone, voice and own thread) */
-  const [scope, setScope] = useState<MiniMirrorKey | null>(null);
+  const [scope, setScope] = useState<MiniMirrorKey | null>(() => {
+    /* THE SAME PLACE ON RETURN (founder, 2026-12-19): the Mirror that was open comes back */
+    if (typeof window === "undefined") return null;
+    const k = readPlace().scope;
+    return k && isMiniMirrorKey(k) ? k : null;
+  });
   const scopeRef = useRef<MiniMirrorKey | null>(null);
   scopeRef.current = scope;
   const mini = scope ? MINI_BY_KEY[scope] : null;
@@ -213,6 +241,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const voice = useChamberVoice({
     lang,
     reflecting: loading,
+    persona: () => (scopeRef.current === "healx" ? "healx" : "mirror"),
     onFinal: (text) => {
       const m = useMirror.getState();
       const cur = m.sessions.interplanetary.draft;
@@ -549,8 +578,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     useMusicPlayer.getState().setDuck(duckOn && (liveOn || voiceSpeaking) ? 0.1 : narrating ? 0.12 : 1);
   }, [duckOn, liveOn, voiceSpeaking]);
 
-  const before = useRef<Set<string> | null>(null);
-  if (before.current === null) before.current = new Set(useMirror.getState().sessions.interplanetary.messages.map((m) => m.id));
+  /* (founder, 2026-12-19) the hall IS the home now: the conversation restored on return is shown, never hidden — the old
+     "before" filter dated from when the hall was a room entered from elsewhere, and made every return look like a new chat */
   const items = useMemo<Item[]>(() => {
     const out: Item[] = [];
     if (scope) {
@@ -571,7 +600,6 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       return out;
     }
     for (const m of session.messages) {
-      if (before.current?.has(m.id)) continue;
       const at = Date.parse(m.createdAt) || 0;
       if (m.query?.trim()) out.push({ id: `${m.id}-q`, role: "you", text: m.query.trim(), at });
       const text = m.failed ? t("The reflection could not finish.") : wordsOnly(m.text);
@@ -820,8 +848,10 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   }, [cableKinds.length, items, scope, lang]);
 
   /* YOUR CONVERSATIONS (founder): each conversation — the central Mirror's and each scope's — is kept by itself after every
-     finished reply: in the visitor's account when signed in, on this device otherwise. One id per open conversation. */
-  const chatIds = useRef<Record<string, string | null>>({});
+     finished reply: in the visitor's account when signed in, on this device otherwise. One id per open conversation.
+     The ids survive a reload (founder, 2026-12-19), so a conversation continued after a return updates itself in the history
+     instead of appearing twice. */
+  const chatIds = useRef<Record<string, string | null>>(typeof window === "undefined" ? {} : readPlace().chatIds);
   const convGen = useRef(0);
   const [historyOpen, setHistoryOpen] = useState(false);
   const shelfKey = scope ?? "mirror";
@@ -839,13 +869,46 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       if (convGen.current !== gen) return; // a new page began (a new book): the old one was already kept by keepAndClear
       void saveShelf("chats", { id: chatIds.current[key] ?? null, scope: key, title, payload: turns }).then((saved) => {
         /* a save that lands after a new conversation began belongs to the old one, never to the new */
-        if (saved && convGen.current === gen) chatIds.current[key] = saved;
+        if (saved && convGen.current === gen) {
+          chatIds.current[key] = saved;
+          writePlace({ chatIds: { [key]: saved } });
+        }
       });
     };
     pendingSave.current = save;
     const id = window.setTimeout(save, 1500);
     return () => window.clearTimeout(id);
   }, [items, loading, shelfKey]);
+  /* THE SAME PLACE ON RETURN: the open Mirror and the reading position are kept as they change; on arrival the thread
+     scrolls back to where it was (once per Mirror) */
+  useEffect(() => {
+    writePlace({ scope });
+  }, [scope]);
+  const placeRestored = useRef<Record<string, boolean>>({});
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    let raf = 0;
+    const keep = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        writePlace({ scroll: { [shelfKey]: el.scrollTop } });
+      });
+    };
+    el.addEventListener("scroll", keep, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", keep);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [shelfKey]);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || placeRestored.current[shelfKey] || items.length === 0) return;
+    placeRestored.current[shelfKey] = true;
+    const top = readPlace().scroll[shelfKey];
+    if (typeof top === "number" && top > 0) window.requestAnimationFrame(() => el.scrollTo({ top }));
+  }, [items.length, shelfKey]);
   /* a conversation still waiting to be kept is kept at once before a new one begins (a new chat, a new language) */
   const pendingSave = useRef<(() => void) | null>(null);
   /* A NEW CHAT LEAVES NO TRACE (founder, 2026-12-17): the last conversation's pictures, cables, open branches, spoken turns,
@@ -864,11 +927,17 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     pendingSave.current?.();
     convGen.current += 1;
     chatIds.current[shelfKey] = null;
+    writePlace({ chatIds: { [shelfKey]: null }, scroll: { [shelfKey]: 0 } });
+    const hadWords = (scope ? (useMiniMirrors.getState().threads[scope] ?? []).length : useMirror.getState().sessions.interplanetary.messages.length) > 0;
     if (scope) useMiniMirrors.getState().clear(scope);
     else useMirror.getState().newChat("interplanetary");
     wipeTraces();
     setHistoryOpen(false);
-  }, [scope, shelfKey, wipeTraces]);
+    /* the page is truly blank: no words left waiting in the stone either, and the visitor sees that the old one was kept */
+    useMirror.getState().setDraft("");
+    writeDraft("");
+    if (hadWords) void import("sonner").then(({ toast }) => toast(t("New conversation — the last one is saved in your history.")));
+  }, [scope, shelfKey, wipeTraces, t]);
   /* A NEW BOOK, A NEW PAGE (founder, 2026-12-17): asking for a new book, or coming to the Book to make one, keeps the book
      written so far in the history (saved at once, under its own id) and opens a clean page — a new book never continues the
      old one's thread. Reopening the old book is one touch in the history. */
@@ -884,6 +953,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     }
     convGen.current += 1;
     chatIds.current[k] = null;
+    writePlace({ chatIds: { [k]: null }, scroll: { [k]: 0 } });
     useMiniMirrors.getState().clear(k);
     wipeTraces();
     return true;
@@ -937,6 +1007,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         useMirror.setState((st) => ({ sessions: { ...st.sessions, interplanetary: { ...st.sessions.interplanetary, messages, status: "idle" } } }));
       }
       chatIds.current[k ?? "mirror"] = item.id;
+      writePlace({ chatIds: { [k ?? "mirror"]: item.id }, scroll: { [k ?? "mirror"]: 0 } });
       setScope(k);
       setHistoryOpen(false);
     },

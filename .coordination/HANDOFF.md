@@ -1,5 +1,11 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-19, 11:30) — The hall keeps your place; New conversation; Codex wide + stars; HealX
+- ReflectChamber: the old `before` set (hid every message present when the hall mounted) is REMOVED — it made every return look like a new chat. `src/lib/orb/hall-place.ts` keeps the open Mirror (12 h), scroll per Mirror, server chat ids (no duplicate history entries after a reload) and the unsent draft (7 days; flushed on pagehide/visibilitychange). New conversation also clears the draft and toasts "saved in your history".
+- Codex: front card `--w: min(84vw, (72vh-56px)*1.5, 1240px)`; deep-space background (nebulae + tiled starfield, twinkle, reduced-motion safe).
+- HealX: HEALX_LAW now centres energy healing, sound/acoustics and natural remedies (honest: complementary, check herbs with a doctor if pregnant/medicated); read-aloud persona "healx" → Achernar with a kind-woman style, overriding a chosen voice; live line gets a HealX voice line.
+- Retention (founder chose "keep until deleted", like ChatGPT): creations stay until the user deletes them; deletes are immediate hard deletes. Notice in privacy, terms and the history panel. No automatic deletion job.
+
 ## From Claude to Z.ai (2026-12-18, 20:30) — Mirrors read intent and never invent; HyperX's nine movements back; HealX gentle; PayPal live plans
 - `INTENT_TRUTH_LAW` (src/lib/mirror/mini-mirrors.ts, re-exported from intent-truth.ts) rides every Mirror: central (transmission "mirror" + "absolute" + shared SYSTEM_PROMPT), every scope (miniMirrorNature), both live voices (mirror-live token). It replaced the old "never question whether a thing is true" freedom lines. Do not reintroduce them.
 - Central Mirror measure: ANSWER, ORIENT, GUIDE — 350–650 words, max_tokens 3600; the Akashic-sight block now offers mysteries as the Mirror's seeing, not as historical record.

@@ -1604,4 +1604,6 @@ export const zh: TranslationDict = {
   "The unused credits left are worth less than the payment fee PayPal keeps, so there is nothing to refund.": "剩余未使用积分的价值低于 PayPal 保留的支付手续费，因此没有可退金额。",
   "This purchase has already been refunded.": "此次购买已退款。",
   "Please tick the box to confirm immediate delivery and the refund terms.": "请勾选方框，确认立即交付和退款条款。",
+  "New conversation — the last one is saved in your history.": "新对话——上一段已保存在你的历史中。",
+  "Kept in your account, on every device, until you delete them.": "保存在你的账户中，所有设备可见，直到你删除。",
 };

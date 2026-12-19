@@ -21,7 +21,7 @@ export function ownEarAvailable(): boolean {
   return typeof w.SpeechRecognition === "function" || typeof w.webkitSpeechRecognition === "function";
 }
 
-export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFinal: (text: string) => void }) {
+export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFinal: (text: string) => void; persona?: () => "mirror" | "healx" }) {
   const [line, setLine] = useState<Line>("veiled");
   const [level, setLevel] = useState(0);
   const [partial, setPartial] = useState("");
@@ -32,6 +32,8 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
   const timerRef = useRef<number | null>(null);
   const recRef = useRef<Rec | null>(null);
   const activeRef = useRef(false);
+  const personaRef = useRef(opts.persona);
+  personaRef.current = opts.persona;
   const mutedRef = useRef(false);
   const speakingRef = useRef(false);
   /* WORDS IN STEP WITH THE VOICE — what is being read now, and how far the voice has come */
@@ -195,7 +197,10 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
       if (!activeRef.current || !text.trim()) return;
       voicedRef.current = { text, el: null, phase: "waiting" };
       try {
-        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 1800), voice: "sage", engine: "google", persona: "mirror", pace: 0.92, ...chosenVoiceFields() }) });
+        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(personaRef.current?.() === "healx"
+          /* HealX always speaks as her own kind woman's voice, whatever voice is chosen elsewhere (founder, 2026-12-19) */
+          ? { text: text.slice(0, 1800), voice: "sage", engine: "google", persona: "healx", pace: 0.88 }
+          : { text: text.slice(0, 1800), voice: "sage", engine: "google", persona: "mirror", pace: 0.92, ...chosenVoiceFields() }) });
         if (!res.ok || !activeRef.current) throw new Error("quiet");
         const url = URL.createObjectURL(await res.blob());
         const el = new Audio(url);

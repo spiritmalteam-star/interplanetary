@@ -131,8 +131,11 @@ export default function PrivacyPage() {
 
       <Section id="p-time" title="How long we keep things">
         <ul className={li}>
-          <li>Your account and what you saved stay until you delete them or delete your account.</li>
-          <li>You can delete any conversation or tree yourself, at any time, from its history.</li>
+          <li>
+            Your creations — conversations, books, songs, pictures and trees — are kept until you delete them or delete your account. We never
+            delete them on our own, the way the large AI services keep your saved work until you remove it.
+          </li>
+          <li>You can delete any conversation, creation or tree yourself, at any time. When you do, it is removed from your account and from our database at once, and it cannot be brought back.</li>
           <li>
             Records of payments and credits are kept as long as tax and accounting law requires. After your account is deleted they are kept
             only as anonymous entries that no longer name you.

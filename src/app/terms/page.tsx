@@ -88,6 +88,10 @@ export default function TermsPage() {
           We do not use your content to advertise or to train the Mirror.
         </p>
         <p>Because replies are generated, similar words may be offered to others; we cannot promise that a reply is unique to you.</p>
+        <p>
+          Your creations are kept in your account until you delete them; we do not delete them on our own. A creation you delete is removed at
+          once and cannot be restored, so download anything you wish to keep elsewhere before deleting it.
+        </p>
       </Section>
 
       <Section id="t-use" title="Respectful use">
