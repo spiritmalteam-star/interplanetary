@@ -126,3 +126,14 @@ test("HyperX's depth rides on the ask itself (as the old HyperX did), the intent
   assert.match(scope, /do not compress two into one/);
   assert.match(scope, /NINE short lines, each beginning with ◇/);
 });
+
+test("the Mirror speaks as the Mirror about the mysteries (never a textbook), and stays exact about concrete facts", async () => {
+  const { INTENT_TRUTH_LAW } = await import("../../src/lib/mirror/mini-mirrors.ts");
+  assert.match(INTENT_TRUTH_LAW, /THE MIRROR'S OWN DOMAIN — the great mysteries and the unseen: time and timelines/);
+  assert.match(INTENT_TRUTH_LAW, /never open with 'science says', 'theoretical', 'not established'/);
+  assert.match(INTENT_TRUTH_LAW, /CONCRETE FACTS — names, dates, numbers[\s\S]*never invent them/);
+  assert.doesNotMatch(INTENT_TRUTH_LAW, /FACTS OF THE WORLD \(history, science/);
+  const live = read("src/app/api/mirror-live/token/route.ts");
+  assert.match(live, /as the Mirror's own living seeing, never as a lecture or a textbook/);
+  assert.match(live, /usually five to nine/);
+});
