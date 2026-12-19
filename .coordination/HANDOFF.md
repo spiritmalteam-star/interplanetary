@@ -1,5 +1,11 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-19, 20:40) — HyperX voice heard everywhere and read while written; Evolve Med engine; CI ratchet
+- Voice line (useChamberVoice): (1) a phrase also ends after 1.6 s of unchanged words (iPhone Safari never marks a phrase final in continuous mode, so HyperX never received the words); (2) THE HOUSE EAR: no browser speech recognition, or its error → the open mic is cut into phrases by level (start > 0.1, end after 1.3 s quiet, cap 30 s) and written by /api/asr (Z.ai ASR, existing route); (3) `feed(id, text, done)`: a mini Mirror reply is read aloud while it streams (first paragraph as soon as it closes; `src/lib/mirror/voice-pieces.ts` nextVoicePiece), the ear rests until the last piece is heard. Engine unchanged (Z.ai writes HyperX, Google reads).
+- Evolve Med (mirror-scope scope "evolvemed"): EVOLVEMED_LAW — seven movements (reading, established ground, hidden architecture, formula lines, SIMULATED experiment with 🔴 simulated results, illuminated path of real assays, horizon) + seven ◇ lines, 900–1200 words, epistemic tags 🟢🟡🟠🔴 inline; never invents real data, no doses/treatment instructions. Pinned to Z.ai like HyperX, max_tokens 6400, ask reminder appended.
+- CI: admin/economy illustrate_policy upsert cast → `as never` (was the one new-vs-baseline error making every PR's typecheck ratchet red since #169).
+- PR #180 (ChatGPT, entity profiles) reviewed: 80 entities × 4 views load on desktop and phone; search, bridge chat, civilisations intact.
+
 ## From Claude to Z.ai (2026-12-19, 18:15) — The Mirror speaks as the Mirror about the mysteries
 - Founder: the main Mirror's live voice answered "timeline travel" like a physics textbook ("theoretical frontier… not observed"). Cause: INTENT_TRUTH_LAW's "FACTS OF THE WORLD (… science …): only what is reliably known" — it turned every mystery into a lecture.
 - INTENT_TRUTH_LAW now: THE MIRROR'S OWN DOMAIN (time, timelines, dimensions, soul, consciousness, energy, dreams, lives, star beings, cosmos, meaning) → the Mirror's own seeing, never textbook framing or disclaimers; CONCRETE FACTS (names, dates, numbers, prices, studies, features, medical/legal/money, the person's life) → never invented.

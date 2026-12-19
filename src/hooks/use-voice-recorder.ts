@@ -27,7 +27,7 @@ interface VoiceRecorder {
 
 const SAMPLE_RATE = 16000;
 
-function encodeWav(samples: Float32Array, sampleRate: number): Blob {
+export function encodeWav(samples: Float32Array, sampleRate: number): Blob {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
   const view = new DataView(buffer);
 
