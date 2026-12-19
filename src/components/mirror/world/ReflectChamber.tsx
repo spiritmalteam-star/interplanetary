@@ -199,6 +199,12 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const treeSince = useRef(0);
   const treeFor = useRef<MiniMirrorKey | null>(null);
 
+  /* the Aether's "Other — my prompt only": any description of music composes (founder, 2026-12-19) */
+  const aetherPromptOnly = () => {
+    const ts = useScopeTune.getState();
+    if (!ts.loaded) ts.hydrate();
+    return useScopeTune.getState().tunes.aether.genre === "other";
+  };
   const send = useCallback(() => {
     const q = useMirror.getState().sessions.interplanetary.draft.trim();
     if (!q) return;
@@ -219,7 +225,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       if (useMiniMirrors.getState().busy[k]) return;
       /* THE AETHER COMPOSES WHEN ASKED (founder, 2026-12-13): a request for music becomes a song inside the chat, with the sound
          panel's choices, while the Aether speaks as the one channeling it; talk about music stays talk */
-      const song = k === "aether" && asksForMusicInAether(q);
+      const song = k === "aether" && asksForMusicInAether(q, aetherPromptOnly());
       void useMiniMirrors.getState().ask(k, q, useMirror.getState().language, { composing: song });
       if (song) {
         const ts = useScopeTune.getState();
@@ -325,7 +331,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     const said = fresh.map((u) => u.user ?? "").filter(Boolean).at(-1) ?? "";
     if (!said) return;
     const lang = useMirror.getState().language;
-    if (k === "aether" && asksForMusicInAether(said)) {
+    if (k === "aether" && asksForMusicInAether(said, aetherPromptOnly())) {
       const ts = useScopeTune.getState();
       if (!ts.loaded) ts.hydrate();
       void useAetherSongs.getState().compose(said, useScopeTune.getState().tunes.aether, lang);
@@ -421,7 +427,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           waitingAsk.current = text;
           return;
         }
-        const song = k === "aether" && asksForMusicInAether(text);
+        const song = k === "aether" && asksForMusicInAether(text, aetherPromptOnly());
         void useMiniMirrors.getState().ask(k, text, lang, { composing: song });
         if (song) {
           const ts = useScopeTune.getState();

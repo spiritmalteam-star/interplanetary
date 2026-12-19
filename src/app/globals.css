@@ -11250,6 +11250,9 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 /* the front picture stands WIDE (founder, 2026-12-19): as wide as the screen allows, held only by the height it may take */
 .cx-stage { --w: min(84vw, calc((72vh - 56px) * 1.5), 1240px); position: relative; flex: none; height: calc(var(--w) * 2 / 3 + 56px); max-height: 72vh;
   perspective: 2000px; touch-action: pan-y; user-select: none; -webkit-user-select: none; overflow: hidden; contain: layout paint; }
+/* (founder, 2026-12-19: the slide buttons did nothing on phones) the older Mirror Constellation overlay shares the name
+   ".cx-stage" and sets pointer-events: none and z-index 38 — in the Codex the stage takes touches (arrows, swipe, side cards) */
+.cx > .cx-stage { pointer-events: auto; z-index: 1; }
 /* a cover-flow: the one in front stands flat and whole, its neighbours turn away beside it and sit behind it (z-index keeps the
    order exact — no card ever cuts into the front one) */
 .cx-ring { position: absolute; inset: 0; perspective: 1600px; transform: rotateX(var(--cx-tx, 0deg)) rotateY(var(--cx-ty, 0deg)); transition: transform .35s ease-out; will-change: transform; }

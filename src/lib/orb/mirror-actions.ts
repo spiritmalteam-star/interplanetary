@@ -194,11 +194,16 @@ export function asksForMusic(input: string): boolean {
  * "a song about the sea", "një këngë për nënën", "I would like a song about stars". Only a real question about music
  * ("what is music?", "why do songs make me cry?") stays conversation.
  */
-export function asksForMusicInAether(input: string): boolean {
+export function asksForMusicInAether(input: string, promptOnly = false): boolean {
   const text = clean(input);
   if (asksForMusic(text)) return true;
   if (text.length < 3 || text.length > 600) return false;
   const question = (QUESTION.test(text) || /[?？؟]$/u.test(text)) && !COURTESY.test(text);
   if (question) return false;
-  return has(text, SONG, SONG_JOINED) || PIECE.test(text);
+  if (has(text, SONG, SONG_JOINED) || PIECE.test(text)) return true;
+  /* "OTHER — MY PROMPT ONLY" (founder, 2026-12-19): with this genre chosen, the visitor's words ARE the song's description
+     ("upbeat 90s eurodance about summer nights") — every message that is not a question or a bare greeting composes */
+  if (!promptOnly) return false;
+  const words = text.replace(COURTESY, "").trim().split(/\s+/u).filter(Boolean);
+  return words.length >= 2 && !/^(?:hi|hello|hey|thanks|thank you|ok|okay|yes|no|faleminderit|përshëndetje|pershendetje|po|jo)\b/iu.test(text);
 }

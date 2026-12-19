@@ -1,5 +1,9 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-19, 22:10) — Aether "Other" composes; Codex slide buttons on phones
+- asksForMusicInAether(input, promptOnly): with the Aether genre "other", any message that is not a question or a bare greeting composes a song (it is the song's description). ReflectChamber passes `aetherPromptOnly()` at the typed, spoken and waiting call sites.
+- Codex: an old Mirror Constellation rule `.cx-stage { pointer-events: none; z-index: 38 }` (same class name) disabled the arrows, swipe and side cards. `.cx > .cx-stage { pointer-events: auto; z-index: 1; }` fixes it; verified with touch taps and a swipe at 390×844.
+
 ## From Claude to Z.ai and ChatGPT (2026-12-19, 21:50) — Aether: "Other — my prompt only"
 - scope-tune AE_GENRES gains `other` ("Other — my prompt only", translated in 10 dicts). aetherStudio("other") sends no house genre/mood/instruments and `promptOnly: true`.
 - interpreter buildJobBrief: promptOnly → style starts with PROMPT_ONLY_MARK and says to follow the visitor's words exactly (any genre), adding no spiritual/healing/ambient/cosmic character unless asked; vocals/instrumental written into the style (the weave uses the stored style). buildTrackBrief detects the mark and uses LITERAL_TURNS (variations inside the asked style, no harp/choir/pads). The Aether's chat brief also drops the spiritual framing for this genre. Other genres unchanged.
