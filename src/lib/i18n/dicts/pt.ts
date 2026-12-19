@@ -998,4 +998,5 @@ export const pt: TranslationDict = {
   "This purchase has already been refunded.": "Esta compra já foi reembolsada.",
   "Please tick the box to confirm immediate delivery and the refund terms.": "Marque a caixa para confirmar a entrega imediata e os termos de reembolso.",
   "New conversation — the last one is saved in your history.": "Nova conversa — a anterior foi guardada no seu histórico.",
+  "Kept in your account, on every device, until you delete them.": "Guardadas na sua conta, em todos os dispositivos, até que as apague.",
 };

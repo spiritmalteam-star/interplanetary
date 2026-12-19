@@ -6497,4 +6497,5 @@ export const es: TranslationDict = {
   "This purchase has already been refunded.": "Esta compra ya se ha reembolsado.",
   "Please tick the box to confirm immediate delivery and the refund terms.": "Marca la casilla para confirmar la entrega inmediata y las condiciones de reembolso.",
   "New conversation — the last one is saved in your history.": "Nueva conversación: la anterior se guardó en tu historial.",
+  "Kept in your account, on every device, until you delete them.": "Guardadas en tu cuenta, en todos tus dispositivos, hasta que las borres.",
 };

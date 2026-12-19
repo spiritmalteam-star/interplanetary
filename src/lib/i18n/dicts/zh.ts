@@ -1605,4 +1605,5 @@ export const zh: TranslationDict = {
   "This purchase has already been refunded.": "此次购买已退款。",
   "Please tick the box to confirm immediate delivery and the refund terms.": "请勾选方框，确认立即交付和退款条款。",
   "New conversation — the last one is saved in your history.": "新对话——上一段已保存在你的历史中。",
+  "Kept in your account, on every device, until you delete them.": "保存在你的账户中，所有设备可见，直到你删除。",
 };

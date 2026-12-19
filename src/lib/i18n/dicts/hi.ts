@@ -935,4 +935,5 @@ export const hi: TranslationDict = {
   "This purchase has already been refunded.": "यह खरीद पहले ही रिफ़ंड हो चुकी है।",
   "Please tick the box to confirm immediate delivery and the refund terms.": "तुरंत डिलीवरी और रिफ़ंड शर्तों की पुष्टि के लिए बॉक्स पर टिक करें।",
   "New conversation — the last one is saved in your history.": "नई बातचीत — पिछली आपके इतिहास में सहेजी गई है।",
+  "Kept in your account, on every device, until you delete them.": "आपके खाते में, हर डिवाइस पर, तब तक सहेजी रहती हैं जब तक आप उन्हें न हटाएँ।",
 };

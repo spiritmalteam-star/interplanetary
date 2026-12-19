@@ -6477,4 +6477,5 @@ export const de: TranslationDict = {
   "This purchase has already been refunded.": "Dieser Kauf wurde bereits erstattet.",
   "Please tick the box to confirm immediate delivery and the refund terms.": "Bitte setze das Häkchen, um die sofortige Lieferung und die Erstattungsbedingungen zu bestätigen.",
   "New conversation — the last one is saved in your history.": "Neues Gespräch – das letzte ist in deinem Verlauf gespeichert.",
+  "Kept in your account, on every device, until you delete them.": "In deinem Konto gespeichert, auf jedem Gerät, bis du sie löschst.",
 };

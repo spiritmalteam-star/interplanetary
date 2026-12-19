@@ -119,7 +119,7 @@ export function HallHistory({
             </section>
           ))}
         </div>
-        <p className="hh-foot">{signedIn() ? t("Kept in your account, on every device.") : t("Kept on this device only. Sign in to keep them on every device.")}</p>
+        <p className="hh-foot">{signedIn() ? t("Kept in your account, on every device, until you delete them.") : t("Kept on this device only. Sign in to keep them on every device.")}</p>
       </aside>
     </div>,
     document.body

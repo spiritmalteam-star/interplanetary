@@ -8385,4 +8385,5 @@ export const sq: TranslationDict = {
   "This purchase has already been refunded.": "Kjo blerje është rimbursuar tashmë.",
   "Please tick the box to confirm immediate delivery and the refund terms.": "Shëno kutinë për të konfirmuar dorëzimin e menjëhershëm dhe kushtet e rimbursimit.",
   "New conversation — the last one is saved in your history.": "Bisedë e re — e mëparshmja u ruajt në historikun tënd.",
+  "Kept in your account, on every device, until you delete them.": "Ruhen në llogarinë tënde, në çdo pajisje, derisa t'i fshish.",
 };
