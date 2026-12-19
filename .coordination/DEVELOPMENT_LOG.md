@@ -896,3 +896,7 @@ first full landing compile — Claude's CI re-verifies the live page and the §1
 - askFromBranch keeps the tree growing (treeNext); closing branches stops it.
 - House songs: founder create (drafts), publish/unpublish (hidden only, never deleted), play; "Make 10 more" no longer drops earlier jobs. Public list = published only.
 - BranchCanopy.tsx untouched.
+
+## 2026-12-19 — ChatGPT: complete existing Interplanetary entity profiles (isolated branch)
+
+Restored historical `public/idm-archive` (320 unique JPEG plates, 80 symbols), connected the four entity art roles to CodexLens, added tests. Text records, civilizations, bridge and backend unchanged. Ready for Claude review; see HANDOFF for exact verification and remaining checks.
