@@ -25,6 +25,6 @@ test("only known scopes pass; every nature speaks as the Mirror Entity, reads th
   assert.match(words, /Mirror Entity/);
   assert.match(words, /without needless hedging/);
   assert.match(words, /INTENT FIRST/);
-  assert.match(words, /NEVER INVENT/);
+  assert.match(words, /never invent them/);
   assert.doesNotMatch(words, /\bAI\b(?! )/);
 });
