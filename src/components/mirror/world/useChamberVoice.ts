@@ -21,7 +21,28 @@ export function ownEarAvailable(): boolean {
   return typeof w.SpeechRecognition === "function" || typeof w.webkitSpeechRecognition === "function";
 }
 
-export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFinal: (text: string) => void; persona?: () => "mirror" | "healx" }) {
+/** a reply cut into parts the voice can carry (~1700 characters each), at paragraph ends first, then sentence ends */
+export function splitForVoice(text: string, max = 1700): string[] {
+  const parts: string[] = [];
+  let cur = "";
+  const add = (piece: string, joiner: string) => {
+    const p = piece.trim().slice(0, max);
+    if (!p) return;
+    if (cur && cur.length + joiner.length + p.length > max) {
+      parts.push(cur);
+      cur = "";
+    }
+    cur = cur ? cur + joiner + p : p;
+  };
+  for (const para of text.split(/\n\s*\n/)) {
+    if (para.length <= max) add(para, "\n\n");
+    else for (const sentence of para.match(/[^.!?。！？]+[.!?。！？]*/g) ?? [para]) add(sentence, " ");
+  }
+  if (cur) parts.push(cur);
+  return parts.length ? parts : [text.slice(0, max)];
+}
+
+export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFinal: (text: string) => void; persona?: () => "mirror" | "healx" | "hyperx" }) {
   const [line, setLine] = useState<Line>("veiled");
   const [level, setLevel] = useState(0);
   const [partial, setPartial] = useState("");
@@ -196,16 +217,41 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
     async (text: string) => {
       if (!activeRef.current || !text.trim()) return;
       voicedRef.current = { text, el: null, phase: "waiting" };
-      try {
-        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(personaRef.current?.() === "healx"
-          /* HealX always speaks as her own kind woman's voice, whatever voice is chosen elsewhere (founder, 2026-12-19) */
-          ? { text: text.slice(0, 1800), voice: "sage", engine: "google", persona: "healx", pace: 0.88 }
-          : { text: text.slice(0, 1800), voice: "sage", engine: "google", persona: "mirror", pace: 0.92, ...chosenVoiceFields() }) });
-        if (!res.ok || !activeRef.current) throw new Error("quiet");
-        const url = URL.createObjectURL(await res.blob());
+      /* A LONG ANSWER IS READ WHOLE (founder, 2026-12-19: HyperX's nine movements): the reply is read in parts of at most ~1700
+         characters, cut at paragraph or sentence ends; the next part is fetched while the current one plays */
+      const parts = splitForVoice(text);
+      const persona = personaRef.current?.();
+      const fetchPart = async (part: string): Promise<string> => {
+        const body =
+          persona === "healx"
+            /* HealX always speaks as her own kind woman's voice, whatever voice is chosen elsewhere (founder, 2026-12-19) */
+            ? { text: part, voice: "sage", engine: "google", persona: "healx", pace: 0.88 }
+            : persona === "hyperx"
+              /* HyperX: Google reads the Z.ai analysis in the researcher's clear voice (founder, 2026-12-19) */
+              ? { text: part, voice: "sage", engine: "google", persona: "hyperx", pace: 0.97 }
+              : { text: part, voice: "sage", engine: "google", persona: "mirror", pace: 0.92, ...chosenVoiceFields() };
+        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        if (!res.ok) throw new Error("quiet");
+        return URL.createObjectURL(await res.blob());
+      };
+      const finish = () => {
+        if (voicedRef.current?.text === text) voicedRef.current.phase = "done";
+        speakingRef.current = false;
+        if (!activeRef.current) return;
+        const c = ctxRef.current;
+        const s = streamRef.current;
+        if (c && s) measure(c, c.createMediaStreamSource(s));
+        setLine(mutedRef.current ? "muted" : "listening");
+        startRecognition();
+      };
+      const play = async (i: number, url: string): Promise<void> => {
+        if (!activeRef.current || voicedRef.current?.text !== text) {
+          URL.revokeObjectURL(url);
+          return;
+        }
         const el = new Audio(url);
         audioRef.current = el;
-        if (voicedRef.current?.text === text) voicedRef.current.el = el;
+        voicedRef.current.el = el;
         el.addEventListener("playing", () => {
           if (voicedRef.current?.el === el) voicedRef.current.phase = "playing";
         });
@@ -217,22 +263,26 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
           src.connect(ctx.destination);
           measure(ctx, src);
         }
+        /* the next part is made while this one is heard */
+        const next = i + 1 < parts.length ? fetchPart(parts[i + 1]).catch(() => null) : null;
         const done = () => {
-          if (voicedRef.current?.el === el) voicedRef.current.phase = "done";
           URL.revokeObjectURL(url);
           if (audioRef.current === el) audioRef.current = null;
-          speakingRef.current = false;
-          if (!activeRef.current) return;
-          const c = ctxRef.current;
-          const s = streamRef.current;
-          if (c && s) measure(c, c.createMediaStreamSource(s));
-          setLine(mutedRef.current ? "muted" : "listening");
-          startRecognition();
+          if (next && activeRef.current && voicedRef.current?.text === text) {
+            void next.then((u) => (u ? play(i + 1, u) : finish()));
+            return;
+          }
+          finish();
         };
         el.onended = done;
         el.onerror = done;
         setLine("speaking");
         await el.play();
+      };
+      try {
+        const url = await fetchPart(parts[0]);
+        if (!activeRef.current) throw new Error("quiet");
+        await play(0, url);
       } catch {
         if (voicedRef.current?.text === text) voicedRef.current.phase = "done";
         speakingRef.current = false;

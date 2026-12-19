@@ -57,7 +57,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
       const spoken = text.replace(/\s+/g, " ").trim().slice(0, 2400);
       const sky = wantsOpenAI
         ? await speakWithOpenAI(spoken, speed, chosen)
-        : await speakWithGoogle(spoken, speed, body?.persona === "healx" ? "healx" : body?.persona === "mirror" ? "mirror" : undefined, body?.persona === "healx" ? undefined : chosen);
+        : await speakWithGoogle(spoken, speed, body?.persona === "healx" || body?.persona === "hyperx" ? body.persona : body?.persona === "mirror" ? "mirror" : undefined, body?.persona === "healx" || body?.persona === "hyperx" ? undefined : chosen);
       if (sky && sky.buffer.length > 0) {
         return new NextResponse(new Uint8Array(sky.buffer), {
           status: 200,

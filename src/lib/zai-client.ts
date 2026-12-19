@@ -45,6 +45,8 @@ interface ChatParams {
       "deep" (HyperX discoveries) pick the matching Gemini rung when one
       is configured; unset rides the standard rung. Never sent upstream. */
   tier?: ModelTier;
+  /** pin this ask to the Z.ai sky (GLM) whatever the allocation says — HyperX's deep analysis (founder, 2026-12-19). Never sent upstream. */
+  zai?: boolean;
   [key: string]: unknown;
 }
 
@@ -1394,6 +1396,10 @@ function raceSlow<T>(p: Promise<T>, ms: number): Promise<T> {
 
 /* the ask's rung: the route's explicit tier, else the metered door's own */
 function withTier(params: ChatParams): ChatParams {
+  if (params.zai) {
+    const { zai: _z, tier: _t, ...rest } = params;
+    return rest as ChatParams;
+  }
   const tier = params.tier ?? tierForOperation(currentAiOperation());
   return tier ? { ...params, tier } : params;
 }
@@ -1408,11 +1414,13 @@ function chainChatBackends(
   const withFallback = async (
     run: (sky: ZAIClient) => Promise<ChatCompletion>,
     patience: number,
-    tier?: ModelTier
+    tier?: ModelTier,
+    pinned = false
   ): Promise<ChatCompletion> => {
     /* a workspace the founder has not assigned to Gemini keeps its
-       existing Z.ai assignment — no Gemini attempt, no extra cost */
-    if (!(tier ?? tierForOperation(currentAiOperation()))) return run(fallback);
+       existing Z.ai assignment — no Gemini attempt, no extra cost;
+       an ask pinned to Z.ai (HyperX) goes straight there too */
+    if (pinned || !(tier ?? tierForOperation(currentAiOperation()))) return run(fallback);
     /* THE CREATIVE LAW — a manuscript is never silently handed to another model:
        when the allocated rung cannot answer, the creation pauses (state preserved) */
     const strict = isStrictCreativeOperation(currentAiOperation());
@@ -1446,13 +1454,15 @@ function chainChatBackends(
           withFallback(
             (sky) => sky.chat.completions.create(withTier(params)),
             slowSkyPatience(params.max_tokens),
-            params.tier
+            params.tier,
+            params.zai === true
           ),
         createVision: (params: ChatParams) =>
           withFallback(
             (sky) => sky.chat.completions.createVision(withTier(params)),
             slowSkyPatience(params.max_tokens),
-            params.tier
+            params.tier,
+            params.zai === true
           ),
         /* the stream rides the PRIMARY sky alone — a fallback sky
            serves the one-breath answer instead (the routes fall back
@@ -1461,8 +1471,8 @@ function chainChatBackends(
           ? {
               createStream: (params: ChatParams) => {
                 const t = withTier(params);
-                /* an unassigned workspace streams from Z.ai as before */
-                if (!t.tier && fallback.chat.completions.createStream) {
+                /* an unassigned workspace (or an ask pinned to Z.ai) streams from Z.ai as before */
+                if ((params.zai === true || !t.tier) && fallback.chat.completions.createStream) {
                   return fallback.chat.completions.createStream(t);
                 }
                 return primary.chat.completions.createStream!(t);

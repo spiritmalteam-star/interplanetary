@@ -105,7 +105,7 @@ test("HealX (2026-12-19): energy, sound and natural remedies, honestly framed; a
   const eng = read("src/lib/server/voice-engines.ts");
   assert.match(eng, /HEALX_TTS_VOICE = process\.env\.HEALX_VOICE \|\| "Achernar"/);
   assert.match(eng, /voiceName: persona === "healx" \? HEALX_TTS_VOICE/);
-  assert.match(read("src/components/mirror/world/ReflectChamber.tsx"), /persona: \(\) => \(scopeRef\.current === "healx" \? "healx" : "mirror"\)/);
+  assert.match(read("src/components/mirror/world/ReflectChamber.tsx"), /persona: \(\) => \(scopeRef\.current === "healx" \? "healx" :/);
   assert.match(read("src/app/api/mirror-live/token/route.ts"), /HEALX'S VOICE: speak as a very kind, polite and gentle woman/);
 });
 
