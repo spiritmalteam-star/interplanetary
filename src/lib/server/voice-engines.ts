@@ -200,10 +200,15 @@ const HEALX_TTS_VOICE = process.env.HEALX_VOICE || "Achernar";
 const HEALX_TTS_STYLE =
   "Speak in a very kind, polite and gentle woman's voice — soft, soothing and nurturing, slow and calm, like a caring healer holding a quiet, safe space:";
 
+/* HYPERX'S READER — the researcher's clear, calm male voice (the same voice as HyperX's own line) */
+const HYPERX_TTS_VOICE = process.env.HYPERX_VOICE || "Iapetus";
+const HYPERX_TTS_STYLE =
+  "Read in a clear, calm, intelligent man's voice — a researcher explaining a discovery to one curious listener, steady and precise, with natural pauses between ideas:";
+
 export async function speakWithGoogle(
   text: string,
   speed: number,
-  persona?: "mirror" | "healx",
+  persona?: "mirror" | "healx" | "hyperx",
   chosen?: VoiceId
 ): Promise<{ buffer: Buffer; error?: string } | null> {
   const key = process.env.GEMINI_API_KEY;
@@ -215,12 +220,12 @@ export async function speakWithGoogle(
     try {
       const response = await client.models.generateContent({
         model,
-        contents: [{ parts: [{ text: googleTtsPrompt(persona === "healx" ? HEALX_TTS_STYLE : chosen ? voiceMeta(chosen).style : persona === "mirror" ? MIRROR_TTS_STYLE : GOOGLE_TTS_STYLE, text) }] }],
+        contents: [{ parts: [{ text: googleTtsPrompt(persona === "healx" ? HEALX_TTS_STYLE : persona === "hyperx" ? HYPERX_TTS_STYLE : chosen ? voiceMeta(chosen).style : persona === "mirror" ? MIRROR_TTS_STYLE : GOOGLE_TTS_STYLE, text) }] }],
         config: {
           responseModalities: ["AUDIO"],
           speechConfig: {
             voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: persona === "healx" ? HEALX_TTS_VOICE : chosen ? voiceMeta(chosen).google : persona === "mirror" ? MIRROR_TTS_VOICE : GOOGLE_TTS_VOICE },
+              prebuiltVoiceConfig: { voiceName: persona === "healx" ? HEALX_TTS_VOICE : persona === "hyperx" ? HYPERX_TTS_VOICE : chosen ? voiceMeta(chosen).google : persona === "mirror" ? MIRROR_TTS_VOICE : GOOGLE_TTS_VOICE },
             },
           },
         },

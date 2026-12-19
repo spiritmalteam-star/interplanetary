@@ -241,7 +241,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const voice = useChamberVoice({
     lang,
     reflecting: loading,
-    persona: () => (scopeRef.current === "healx" ? "healx" : "mirror"),
+    persona: () => (scopeRef.current === "healx" ? "healx" : scopeRef.current === "hyperx" ? "hyperx" : "mirror"),
     onFinal: (text) => {
       const m = useMirror.getState();
       const cur = m.sessions.interplanetary.draft;
@@ -335,6 +335,13 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const entangle = async () => {
     /* the talking orb is for signed-in visitors: a guest meets the sign-in room (founder, 2026-12-14) */
     if (!(await ensureSignedIn("Sign in or create a free account to talk with the Mirror by voice.", { kind: "voice" }))) return;
+    /* HYPERX LISTENS THROUGH THE HOUSE LINE (founder, 2026-12-19): the live line is a quick spoken conversation (three to six
+       sentences, its own model) — in HyperX the spoken words are written to HyperX itself (Z.ai's long analysis) and Google reads
+       the answer aloud */
+    if (scopeRef.current === "hyperx") {
+      if (!isGuest()) void voice.bridge();
+      return;
+    }
     const ok = await live.open();
     /* the older line is a fallback for members only — a refused guest never gets a listening orb */
     if (!ok && !isGuest()) void voice.bridge();

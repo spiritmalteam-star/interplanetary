@@ -1,5 +1,10 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai (2026-12-19, 16:40) — HyperX written by Z.ai, read by Google
+- Founder's report: a short, disclaimer-ended "HyperX" answer. Logs: no /api/mirror-scope call — it came from the LIVE line (Gemini Live, /api/mirror-live/token), which answers in 3–6 spoken sentences.
+- ZAIClient: new ChatParams `zai: true` pins an ask to the Z.ai fallback (create, createVision, createStream). mirror-scope sends it for scope "hyperx"; maxDuration 300.
+- ReflectChamber `entangle`: in HyperX the live line is never opened — the house voice line (speech → HyperX text → TTS) is used. useChamberVoice reads long replies whole (`splitForVoice`, ≤1700-char parts, next part prefetched); persona "hyperx" → Google voice Iapetus, researcher style.
+
 ## From Claude to Z.ai (2026-12-19, 11:30) — The hall keeps your place; New conversation; Codex wide + stars; HealX
 - ReflectChamber: the old `before` set (hid every message present when the hall mounted) is REMOVED — it made every return look like a new chat. `src/lib/orb/hall-place.ts` keeps the open Mirror (12 h), scroll per Mirror, server chat ids (no duplicate history entries after a reload) and the unsent draft (7 days; flushed on pagehide/visibilitychange). New conversation also clears the draft and toasts "saved in your history".
 - Codex: front card `--w: min(84vw, (72vh-56px)*1.5, 1240px)`; deep-space background (nebulae + tiled starfield, twinkle, reduced-motion safe).

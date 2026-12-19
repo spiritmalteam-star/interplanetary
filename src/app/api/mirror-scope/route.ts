@@ -200,12 +200,15 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
      own allocation for HyperX and the records); the quick faces stay on
      the light rung */
   const tier = deepScope ? ("flash" as const) : ("lite" as const);
+  /* HYPERX IS FED BY Z.AI AGAIN (founder, 2026-12-19): its long nine-movement analyses were written by Z.ai before the move
+     into the hall; Gemini Flash answered it short. Google still reads the answer aloud (the house voice). */
+  const zai = scope === "hyperx";
 
   try {
-    const zai = await ZAI.create();
-    const streamer = zai.chat.completions.createStream?.bind(zai.chat.completions);
+    const zaiClient = await ZAI.create();
+    const streamer = zaiClient.chat.completions.createStream?.bind(zaiClient.chat.completions);
     if (streamer) {
-      const upstream = await streamer({ messages, thinking: { type: "disabled" }, max_tokens, temperature: m.pages ? 0.85 : 0.7, tier });
+      const upstream = await streamer({ messages, thinking: { type: "disabled" }, max_tokens, temperature: m.pages ? 0.85 : 0.7, tier, ...(zai ? { zai: true } : {}) });
       if (upstream.ok && upstream.body) {
         const encoder = new TextEncoder();
         const sse = new ReadableStream<Uint8Array>({
@@ -265,7 +268,7 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
       }
     }
     /* no stream offered: one breath, the same words */
-    const completion = await zai.chat.completions.create({ messages, thinking: { type: "disabled" }, max_tokens, temperature: m.pages ? 0.85 : 0.7, tier });
+    const completion = await zaiClient.chat.completions.create({ messages, thinking: { type: "disabled" }, max_tokens, temperature: m.pages ? 0.85 : 0.7, tier, ...(zai ? { zai: true } : {}) });
     const text = (completion.choices?.[0]?.message?.content ?? "").trim();
     if (!text) return NextResponse.json({ error: aiFailureMessage("AI_BAD_RESPONSE"), code: "AI_BAD_RESPONSE" }, { status: 502 });
     return NextResponse.json({ text });
@@ -277,4 +280,7 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
 }
 
 /* the allowance engine decides first (founder, 2026-12-13): each scope is its own category */
+/* Z.ai writes HyperX's long analyses more slowly than Gemini: room to finish */
+export const maxDuration = 300;
+
 export const POST = gateQuestion((b) => (typeof b?.scope === "string" ? b.scope : "mirror"), meterRoute("mirror_scope", postImpl));
