@@ -2,11 +2,10 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { ArrowLeft, Cable, Crown, Gem, Languages, MoonStar, History, Layers, Maximize2, Minimize2, Moon, Music2, Plus, Settings2, Sparkles, Sun, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Cable, Crown, Gem, Languages, MoonStar, History, Layers, Maximize2, Minimize2, Moon, Music2, Plus, Settings2, Sun } from "lucide-react";
 import { useHallPlayer } from "@/lib/orb/hall-player-store";
 import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
 import { LanguageButton } from "@/components/mirror/LanguageButton";
-import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
 import { useT } from "@/lib/i18n";
 import { useMirror } from "@/lib/mirror-store";
 import { FounderControlCenter } from "@/components/mirror/admin/FounderControlCenter";
@@ -96,8 +95,6 @@ export function CrystalOverlayToggle({ scope, className, onDone }: { scope: stri
 /** THE CONTROLS SHARD — one fragment for the sound, the full screen and the view */
 export function ControlsShard({
   accent,
-  sound,
-  onSound,
   fullOn,
   onFull,
   crystalScope,
@@ -110,8 +107,9 @@ export function ControlsShard({
   /** a world's own configuration jewel: the art is the button, the words stay real text (hidden visually) */
   art?: string;
   accent?: string;
-  sound: boolean;
-  onSound: () => void;
+  /** kept for callers; the glass sound switch is gone (founder, 2026-12-20) */
+  sound?: boolean;
+  onSound?: () => void;
   /** true while the Mirror stands full screen (the hand then leaves it); undefined when there is no such hand */
   fullOn?: boolean;
   onFull?: () => void;
@@ -126,8 +124,6 @@ export function ControlsShard({
   /* THE FOUNDER CONTROL CENTER (founder, 2026-12-13): a small crown in the tray, for the founder alone (the server re-checks) */
   const founder = useMirror((s) => Boolean(s.me?.admin));
   const [controlOpen, setControlOpen] = useState(false);
-  /* light visuals rest the liquid and the swim (phones by default); the visitor may choose either way here */
-  const lite = usePerfMode((s) => s.lite);
   /* the Orb's cables (the lines and panels around the central Mirror) — only in the Mirror chamber's tray */
   const cablesOn = useOrbPrefs((s) => s.prefs.hudModeEnabled);
   const darkHall = useOrbPrefs((s) => s.prefs.darkHall === true);
@@ -208,18 +204,8 @@ export function ControlsShard({
               <span className="sh-state">{resolvedTheme === "dark" ? t("Night") : t("Pearl")}</span>
             </button>
             )}
-            <button ref={chrome.openHistory ? undefined : first} type="button" data-testid="fragments-sound" aria-pressed={sound} onClick={onSound} className="rm-pill sh-item">
-              {sound ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4" aria-hidden="true" />}
-              <span>{t("Glass sound")}</span>
-              <span className="sh-state">{sound ? t("On") : t("Off")}</span>
-            </button>
-            {!inHall && (
-            <button type="button" data-testid="fragments-visuals" aria-pressed={!lite} onClick={() => setVisualsChoice(lite ? "full" : "light")} className="rm-pill sh-item">
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              <span>{t("Living visuals")}</span>
-              <span className="sh-state">{lite ? t("Light") : t("Full")}</span>
-            </button>
-            )}
+            {/* (founder, 2026-12-20) the glass sound and the living-visuals switch are gone from the settings; the visuals follow the
+                device by themselves (perf-mode), and the glass is quiet */}
             {inHall && (
               /* the house's language (founder): every word of the house and every reply of the Mirror follow it */
               <div className="rm-pill sh-item sh-lang">
@@ -240,14 +226,6 @@ export function ControlsShard({
                 <Music2 className="h-4 w-4" aria-hidden="true" />
                 <span>{t("Music in the hall")}</span>
                 <span className="sh-state">{hallPlayerOpen ? t("Open") : t("Closed")}</span>
-              </button>
-            )}
-            {inHall && (
-              /* the coolest phone: Light visuals (founder, 2026-12-13 — the setting now lives where the hall is) */
-              <button type="button" data-testid="hall-visuals" aria-pressed={!lite} onClick={() => setVisualsChoice(lite ? "full" : "light")} className="rm-pill sh-item">
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>{t("Living visuals")}</span>
-                <span className="sh-state">{lite ? t("Light") : t("Full")}</span>
               </button>
             )}
             {inHall && (

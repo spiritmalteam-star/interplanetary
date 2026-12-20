@@ -1,5 +1,10 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-20, 11:40) — Entangle / Veil; settings trimmed; Cables switch real
+- The line's button under the Mirror's name reads **Entangle** (start) / **Veil** (end); welcome "Press Entangle to speak with the Mirror." (7 keys in 13 dicts).
+- Settings tray (CrystalChrome ControlsShard): "Glass sound" and both "Living visuals" switches removed; `sound`/`onSound` props now optional and unused; glass-audio `bootSound()` always quiet (`on = false`). Visuals follow the device (perf-mode).
+- Cables switch (`hudModeEnabled`) now governs the suggestions row: off → no row at all (persisted across reloads).
+
 ## From Claude to Z.ai and ChatGPT (2026-12-20, 11:20) — Orb opens the Mirror, Call/End button, turning ring, matte planets
 - The Orb's tap now opens the central Mirror (`onTap={() => enter(null)}`); the call is started/ended by `.rc-call` (Call ↔ End, testids rc-entangle / rc-sleep) under the Mirror's name, at `--call-top` (ring bottom + 8). The geometry reserves CALL_ROW = 50 px under the circle. `.mq-state` is screen-reader only now (its dot lives in the End button).
 - OrbScopes: the ring turns under a finger (drag on `.mm-plate` or a planet; momentum unless reduced motion); `spin` is added to each planet's angle; a drag never opens a planet (`turned`).
