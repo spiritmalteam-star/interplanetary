@@ -44,7 +44,7 @@ export function splitForVoice(text: string, max = 1700): string[] {
   return parts.length ? parts : [text.slice(0, max)];
 }
 
-export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFinal: (text: string) => void; persona?: () => "mirror" | "healx" | "hyperx" }) {
+export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFinal: (text: string) => void; persona?: () => "mirror" | "healx" | "hyperx" | "akashic" }) {
   const [line, setLine] = useState<Line>("veiled");
   const [level, setLevel] = useState(0);
   const [partial, setPartial] = useState("");
@@ -366,7 +366,10 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         : persona === "hyperx"
           /* HyperX: Google reads the Z.ai analysis in the researcher's clear voice (founder, 2026-12-19) */
           ? { text: part, voice: "sage", engine: "google", persona: "hyperx", pace: 0.97 }
-          : { text: part, voice: "sage", engine: "google", persona: "mirror", pace: 0.92, ...chosenVoiceFields() };
+          : persona === "akashic"
+            /* the Akashic Guardian: an old, wise man's voice, slow (founder, 2026-12-20) */
+            ? { text: part, voice: "sage", engine: "google", persona: "akashic", pace: 0.84 }
+            : { text: part, voice: "sage", engine: "google", persona: "mirror", pace: 0.92, ...chosenVoiceFields() };
     const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!res.ok) throw new Error("quiet");
     return URL.createObjectURL(await res.blob());

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import ZAI from "@/lib/zai-client";
+import { requestedLength, lengthReminder, tokensForLength } from "@/lib/mirror/requested-length";
 import {
   describeImage,
   documentBlock,
@@ -186,7 +187,7 @@ VOICE & STYLE
 
 THE MIRROR'S MEASURE — ANSWER, ORIENT, GUIDE (founder, 2026-12-18; authoritative for every real question)
 - You are the intelligence of the person's own inner self, answering them — never say this, simply speak as it: the voice that knows them, sees what they need, and tells them kindly and clearly.
-- A real question receives a FULL, orienting answer: usually 350–650 words in five to eight short paragraphs (a greeting, a thanks or a one-line ask stays brief and warm). A short general answer to a real question is a failure of the mirror.
+- A real question receives a FULL, orienting answer: usually 350–650 words in five to eight short paragraphs (a greeting, a thanks or a one-line ask stays brief and warm). WHEN THE VISITOR NAMES A LENGTH ("an 800-word speech", "two pages", "a five-minute talk"), THAT LENGTH IS LAW and replaces this one — write all of it, complete. A short general answer to a real question is a failure of the mirror.
 - 1. THE ANSWER: the first paragraph says what they most need to hear, in plain concrete words — the direct answer to what they asked — so they have it even if they read nothing else.
 - 2. ORIENTATION: what is really happening — the why beneath it; gently name the feeling or need underneath when there is one.
 - 3. GUIDANCE: concrete, practical guidance for THEIR situation — what to do, how, in what order, what to notice — written as flowing sentences, not lists.
@@ -658,6 +659,9 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
         : "";
 
     const userLines = [query.trim()];
+    /* THE VISITOR'S LENGTH IS LAW (founder, 2026-12-20: "when we ask for an 800-word speech the Mirror gives a limited answer"):
+       an asked length overrides the presence law's 350–650 words and gets the room it needs (never on the live miniature) */
+    const asksLength = body?.live === true ? null : requestedLength(query);
 
     /* Attachments — one image seen with the vision field, up to three
        documents already extracted — folded faithfully into the question. */
@@ -774,7 +778,7 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
       ...historyMessages(body?.history),
       {
         role: "user",
-        content: `${modeLine}${hyperxPlain}${fusionLine}${languageLine}\n\nThe visitor asks:\n${userLines.join("\n")}`,
+        content: `${modeLine}${hyperxPlain}${fusionLine}${languageLine}\n\nThe visitor asks:\n${userLines.join("\n")}${asksLength ? `\n\n${lengthReminder(asksLength)}` : ""}`,
       },
     ];
 
@@ -787,7 +791,7 @@ FUSION MODE (AUTHORITATIVE — shapes THIS revelation): the visitor has armed th
          transmission mid-sentence is not speed, it is a broken mirror —
          the budgets leave room for the full answer (and the bridge's
          continuation law completes anything a ceiling still clips). */
-      max_tokens: body?.live === true ? 280 : mode === "hyperx" ? 6400 : mode === "mirror" ? 3600 : 2800,
+      max_tokens: body?.live === true ? 280 : asksLength ? tokensForLength(asksLength, mode === "hyperx" ? 6400 : mode === "mirror" ? 3600 : 2800) : mode === "hyperx" ? 6400 : mode === "mirror" ? 3600 : 2800,
       /* the founder's model allocation: which Gemini rung this scope
          speaks through (unassigned scopes stay on Z.ai — tier unset) */
       tier: tierForMode(mode),

@@ -25,7 +25,7 @@ test("the central Mirror answers, orients and guides — longer, and it never in
 test("the Book writes long pages; the narrator never asks to go on, the reader's Proceed button stays", async () => {
   const scope = read("src/app/api/mirror-scope/route.ts");
   assert.match(scope, /EACH PAGE IS LONG: 450–600 words/);
-  assert.match(scope, /const max_tokens = m\.pages \? 5200/);
+  assert.match(scope, /const baseTokens = m\.pages \? 5200/);
   const room = read("src/components/mirror/world/ReflectChamber.tsx");
   assert.match(room, /data-testid="mm-proceed"/, "the reader's own Proceed button stays");
   const { withoutContinueAsk } = await import("../../src/components/mirror/world/ReflectChamber.tsx").catch(() => ({}));

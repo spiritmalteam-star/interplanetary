@@ -1,3 +1,4 @@
+import { requestedLength, lengthReminder, tokensForLength } from "@/lib/mirror/requested-length";
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
 import { meterRoute, type MeterContext } from "@/lib/server/meter";
@@ -210,8 +211,12 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
      is the one a model keeps. Placed only in the system words, the nine movements were drowned by the shorter laws around them and
      HyperX answered short. The reminder travels with this ask only; the visitor's own words in the history stay as they wrote them. */
   const greeting = /^\s*(hi|hello|hey|thanks?|thank you|ok|okay|faleminderit|pershendetje|përshëndetje)\b[\s!.?]*$/iu.test(message);
-  const asked =
-    scope === "hyperx" && !greeting
+  /* THE VISITOR'S LENGTH IS LAW (founder, 2026-12-20): an asked length ("an 800-word speech", "two pages") replaces the scope's
+     own length rule and gets the room it needs */
+  const length = requestedLength(message);
+  const asked = length
+    ? `${message}\n\n${lengthReminder(length)}`
+    : scope === "hyperx" && !greeting
       ? `${message}\n\n(HyperX: answer with the full analysis — the nine movements as nine long paragraphs, 900–1200 words, then the nine ◇ crystal lines. Do not skip or merge a movement, do not ask anything back.)`
       : scope === "evolvemed" && !greeting
         ? `${message}\n\n(Evolve Med: compile the full transmission — the seven movements as seven long paragraphs, 900–1200 words, with the formula lines, the simulated experiment and its simulated results, and the illuminated path, then the seven ◇ crystal lines. Epistemic tags inline. Do not skip or merge a movement, do not ask anything back.)`
@@ -224,7 +229,8 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
   const deepScope = scope === "akashic" || scope === "hyperx" || scope === "evolvemed";
   /* two LONG pages (2 × 450–600 words) need room in every language — Shqip and the non-Latin scripts take more tokens */
   /* HyperX's nine movements (900–1200 words) need the old deep room again — Shqip and non-Latin scripts take more tokens */
-  const max_tokens = m.pages ? 5200 : scope === "hyperx" || scope === "evolvemed" ? 6400 : deepScope ? 3200 : scope === "healx" ? 2400 : 1400;
+  const baseTokens = m.pages ? 5200 : scope === "hyperx" || scope === "evolvemed" ? 6400 : deepScope ? 3200 : scope === "healx" ? 2400 : 1400;
+  const max_tokens = length ? tokensForLength(length, baseTokens) : baseTokens;
   /* the rung: the deep scopes speak through the flash rung (the founder's
      own allocation for HyperX and the records); the quick faces stay on
      the light rung */

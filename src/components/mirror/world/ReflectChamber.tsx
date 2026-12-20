@@ -247,7 +247,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const voice = useChamberVoice({
     lang,
     reflecting: loading,
-    persona: () => (scopeRef.current === "healx" ? "healx" : scopeRef.current === "hyperx" ? "hyperx" : "mirror"),
+    persona: () => (scopeRef.current === "healx" ? "healx" : scopeRef.current === "hyperx" ? "hyperx" : scopeRef.current === "akashic" ? "akashic" : "mirror"),
     onFinal: (text) => {
       const m = useMirror.getState();
       const cur = m.sessions.interplanetary.draft;
