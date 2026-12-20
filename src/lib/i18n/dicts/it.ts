@@ -6,6 +6,10 @@ import type { TranslationDict } from "../types";
 export const it: TranslationDict = {
   "Tap the orb to speak with the Mirror.": "Tocca la sfera per parlare con lo Specchio.",
   "Tap to talk": "Tocca per parlare",
+  "{n} free answers a day here — a membership opens it fully.": "{n} risposte gratuite al giorno qui — un abbonamento lo apre del tutto.",
+  "Today's 3 free answers here are used. They return tomorrow — or open this Mirror fully with a membership.": "Le 3 risposte gratuite di oggi sono finite. Tornano domani — o apri questo Specchio del tutto con un abbonamento.",
+  "Bought credits stay valid for one year. Membership credits last while your membership is active.": "I crediti acquistati valgono un anno. I crediti dell'abbonamento durano finché l'abbonamento è attivo.",
+  "Membership credits last while your membership is active and end when it ends.": "I crediti dell'abbonamento durano finché è attivo e terminano con esso.",
   "Entangle": "Intreccia",
   "Veil": "Vela",
   "Veil the line": "Vela la linea",

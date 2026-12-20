@@ -119,6 +119,11 @@ export default function TermsPage() {
           <li>The price of an action is shown in the app before you use it. Prices may change; a change never affects credits already spent.</li>
           <li>Credits have no cash value, cannot be transferred, and are lost if your account is deleted.</li>
           <li>
+            How long credits last: credits you buy last for one year from the day you buy them. Credits that come with a membership last
+            while your membership is active and end when the membership ends. When you use credits, the ones that end soonest are used
+            first (membership credits, then the oldest bought credits). Credits you held before 20 December 2026 do not end.
+          </li>
+          <li>
             When you buy credits or a membership in a mobile app, the purchase is handled by Apple&apos;s App Store or Google Play and follows their
             terms, including their refund rules. On the web, payments are handled by our payment providers.
           </li>

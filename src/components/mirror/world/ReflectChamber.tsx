@@ -439,6 +439,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const dark = mounted && darkPref;
   const doorsEnforced = useOrbDoors((s) => s.enforced);
   const doorsTier = useOrbDoors((s) => s.tier);
+  const doorsTrial = useOrbDoors((s) => s.trial);
   useEffect(() => {
     void useOrbDoors.getState().load();
   }, []);
@@ -1337,6 +1338,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 <div className="mq-empty" data-testid="mm-welcome">
                   <h2>{t(mini.name)}</h2>
                   <p>{t(mini.line)}</p>
+                  {doorsTrial[mini.key] ? <p className="mm-hint" data-testid="mm-trial">{t("{n} free answers a day here — a membership opens it fully.", { n: doorsTrial[mini.key] })}</p> : null}
                   <div className="mm-starters">
                     {mini.starters.map((q) => (
                       <button key={q} type="button" className="mm-starter" onClick={() => askNow(t(q))} disabled={loading}>

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { sweepCreditLots } from "@/lib/server/credit-lots";
 import { REFUND_CLAIM_TYPE, isUniqueViolation, refundClaimId } from "@/lib/server/idempotency-keys";
 
 /* ------------------------------------------------------------------ */
@@ -338,7 +339,16 @@ export async function ensureWallet(
   opts?: { gift?: number }
 ): Promise<WalletSnapshot> {
   const existing = await db.userWallet.findUnique({ where: { userId } });
-  if (existing) return snapshotOf(existing);
+  if (existing) {
+    /* THE CREDITS' TERMS (founder, 2026-12-20): what has ended (a year-old purchase, a finished membership) leaves first —
+       at most once a minute per visitor, never throwing */
+    const swept = await sweepCreditLots(userId);
+    if (swept.expired > 0) {
+      const again = await db.userWallet.findUnique({ where: { userId } });
+      if (again) return snapshotOf(again);
+    }
+    return snapshotOf(existing);
+  }
   const gift = typeof opts?.gift === "number" && opts.gift >= 0 ? Math.floor(opts.gift) : BIRTH_GIFT;
 
   try {
@@ -463,6 +473,7 @@ export async function spendWalletCredits(
   }
 ): Promise<SpendResult> {
   const cost = Math.max(0, Math.floor(meta.cost));
+  await sweepCreditLots(userId);
   if (cost === 0) {
     const w = await ensureWallet(userId);
     return { ok: true, free: w.freeCreditsRemaining, paid: w.paidCreditsRemaining, total: w.total };

@@ -156,6 +156,9 @@ async function creditOnce(row: Row, captureId: string | null, by: string): Promi
     } catch { /* never blocks a verified payment */ }
   }
   if (result.credited) {
+    /* THE CREDITS' TERMS (founder, 2026-12-20): bought credits last a year; a membership's credits last as long as it does */
+    const { recordCreditLot } = await import("../credit-lots");
+    await recordCreditLot({ userId, kind: row.kind === "membership" ? "plan" : "coins", credits: coins, reference: `ledger:${row.id}` });
     await audit("purchase_credited", row, { coins, captureId, by });
     console.log(JSON.stringify({ kind: "purchase_credited", ledgerId: row.id, sku: row.sku, coins, amountMinor: row.amountCents, currency: row.currency, by }));
     try {

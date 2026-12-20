@@ -191,7 +191,7 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
   if (!isMiniMirrorKey(scope) || !message) {
     return NextResponse.json({ error: "A scope and a message are required." }, { status: 400 });
   }
-  const locked = await scopeGate(req, scope);
+  const locked = await scopeGate(req, scope, { trial: true });
   if (locked) return locked;
   const m = MINI_BY_KEY[scope];
   const history = cleanHistory(body?.history);

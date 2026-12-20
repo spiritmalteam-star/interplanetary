@@ -24,9 +24,9 @@ test("reading like a book: buttons rest while scrolling down; the lamp dims or b
 
 test("the Orb rests when nothing moves; phones draw gently; production stops logging every query", () => {
   const s = read("src/components/mirror/world/LivingMirrorSphere.tsx");
-  assert.match(s, /const restGap = 1000 \/ 15;/);
+  assert.match(s, /const restGap = 1000 \/ 10;/);
   assert.match(s, /const gap = moving \? activeGap : restGap;/);
-  assert.match(s, /perfLite\(\) \? 1 : coarse \? 1\.25 : 1\.5/);
+  assert.match(s, /perfLite\(\) \|\| coarse \? 1 : 1\.5/);
   assert.match(read("src/lib/db.ts"), /log: process\.env\.NODE_ENV === 'production' \? \['warn', 'error'\] : \['query'\]/);
 });
 

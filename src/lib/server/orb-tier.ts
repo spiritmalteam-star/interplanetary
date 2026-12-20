@@ -13,6 +13,35 @@ import { highestTier, orbTiersOn, scopeOpenFor, tierFromPlan, tierNeededFor, typ
 
 export { orbTiersOn };
 
+/** the Mirrors that answer a few questions a day outside the plan (founder, 2026-12-20) */
+export const TRIAL_SCOPES: Record<string, number> = { healx: 3, manifest: 3 };
+
+/** one of today's free answers in a trial scope — counted by account, or for a guest by passage and (looser) by network */
+async function takeTrialAnswer(req: NextRequest, user: SessionUser | null, key: string, daily: number): Promise<boolean> {
+  try {
+    const { consume, giveBack, dayIn } = await import("@/lib/server/allowance");
+    const { getExchangeConfig } = await import("@/lib/server/exchange-config");
+    const conf = await getExchangeConfig().catch(() => null);
+    const day = dayIn(conf?.resetTimeZone ?? "Europe/Tirane");
+    const category = `trial:${key}`;
+    const guest = !user || user.email.startsWith("anon:") || user.id.startsWith("stateless:");
+    const subject = guest ? `tg:${user?.id ?? "none"}` : `t:${user.id}`;
+    if (!(await consume(subject, category, day, daily))) return false;
+    if (guest) {
+      const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+      const { createHash } = await import("node:crypto");
+      const net = `tn:${createHash("sha256").update(`${process.env.SESSION_SECRET || "reflectme-allowance"}|${ip}`).digest("base64url").slice(0, 24)}`;
+      if (!(await consume(net, category, day, daily * 3))) {
+        await giveBack(subject, category, day);
+        return false;
+      }
+    }
+    return true;
+  } catch {
+    return true; // the counters rest (the database is waking): the answer is let through rather than refusing everyone
+  }
+}
+
 const D = db as unknown as Record<string, any>;
 
 /** the visitor's tier: the highest of the wallet's plan, an active workspace plan and an active PayPal membership */
@@ -46,11 +75,28 @@ export async function orbTierFor(user: SessionUser | null): Promise<MembershipTi
 }
 
 /** null when the scope may open; otherwise the answer to send (403, with the tier it needs) */
-export async function scopeGate(req: NextRequest, key: string): Promise<NextResponse | null> {
+export async function scopeGate(req: NextRequest, key: string, opts: { trial?: boolean } = {}): Promise<NextResponse | null> {
   if (!orbTiersOn()) return null; // switched off: no extra read, every scope open
   const user = await getSessionUser(req).catch(() => null);
   const tier = await orbTierFor(user);
   if (scopeOpenFor(tier, key)) return null;
+  /* THE DAILY TASTE (founder, 2026-12-20: "open HealX and Manifest, but limited — 3 answers a day each"): where the plan does not
+     reach them, these two answer a few written questions a day; then they wait for tomorrow or a membership */
+  const daily = TRIAL_SCOPES[key];
+  if (daily && opts.trial) {
+    const ok = await takeTrialAnswer(req, user, key, daily);
+    if (ok) return null;
+    return NextResponse.json(
+      {
+        error: `Today's ${daily} free answers here are used. They return tomorrow — or open this Mirror fully with a membership.`,
+        code: "trial_spent",
+        locked: true,
+        need: tierNeededFor(key),
+        tier,
+      },
+      { status: 429, headers: { "cache-control": "no-store" } }
+    );
+  }
   return NextResponse.json(
     { error: "This scope opens with membership.", locked: true, need: tierNeededFor(key), tier },
     { status: 403, headers: { "cache-control": "no-store" } }

@@ -11,6 +11,8 @@ interface OrbDoors {
   open: string[] | null;
   /** may grow branches (members and the founder) — null until asked */
   branches: boolean | null;
+  /** scopes open with a few answers a day outside the plan (founder, 2026-12-20): key → answers per day */
+  trial: Record<string, number>;
   load: (force?: boolean) => Promise<void>;
   isOpen: (key: string) => boolean;
 }
@@ -22,14 +24,15 @@ export const useOrbDoors = create<OrbDoors>((set, get) => ({
   enforced: false,
   open: null,
   branches: null,
+  trial: {},
   load: async (force = false) => {
     if (inflight && !force) return inflight;
     inflight = (async () => {
       try {
         const r = await fetch("/api/orb/profile", { cache: "no-store", credentials: "same-origin" });
         if (!r.ok) return;
-        const d = (await r.json()) as { tier?: string; enforced?: boolean; open?: string[]; branches?: boolean };
-        set({ tier: d.tier ?? "free", enforced: d.enforced === true, open: Array.isArray(d.open) ? d.open : null, branches: d.branches === true });
+        const d = (await r.json()) as { tier?: string; enforced?: boolean; open?: string[]; branches?: boolean; trial?: Record<string, number> };
+        set({ tier: d.tier ?? "free", enforced: d.enforced === true, open: Array.isArray(d.open) ? d.open : null, branches: d.branches === true, trial: d.trial && typeof d.trial === "object" ? d.trial : {} });
       } catch {
         /* offline: keep what we had */
       }

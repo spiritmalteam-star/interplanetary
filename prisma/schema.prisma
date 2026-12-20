@@ -461,6 +461,7 @@ model UserWallet {
   planTier              String    @default("FREE") // FREE | SEEKER | OBSERVATORY_PRO
   freeCreditsRemaining  Int       @default(5) // the birth gift — spent first
   paidCreditsRemaining  Int       @default(0) // every purchase lands here
+  endlessCredits        Int? // the part of paidCreditsRemaining that never ends (held before 2026-12-20); null until the first lot
   depositCredits        BigInt    @default(0) // the great deposit — reflection pulses converted from the skies' own API accumulation (Int32 cannot hold it)
   depositSource         String?   // where the great deposit was borrowed from (e.g. "zai_api_accumulation")
   stripeCustomerId      String?   @unique
@@ -481,6 +482,26 @@ model CreditLedger {
 
   @@index([userId])
   @@index([userId, createdAt])
+}
+
+// THE CREDITS' TERMS (founder, 2026-12-20): every grant from now on is kept as a lot with its own end —
+//  - kind "plan": a membership's credits — they last while the membership lasts and end with it;
+//  - kind "coins": bought credits — they last one year from the purchase (expiresAt).
+// The wallet's paidCreditsRemaining stays the spendable total; the lots say what part of it ends when. Spending takes
+// membership credits first, then the coins that end soonest. Credits held before this date have no lot and never end.
+// reference is unique: the same grant never makes two lots.
+model CreditLot {
+  id        String    @id @default(cuid())
+  userId    String
+  kind      String // plan | coins
+  granted   Int
+  remaining Int
+  expiresAt DateTime? // coins: purchase + 365 days; plan: none (ends with the membership)
+  reference String?   @unique
+  expiredAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, expiredAt])
 }
 
 // A hold on credits for an operation whose final cost is not yet known (reserve -> settle | release).
