@@ -1,5 +1,11 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-20, 11:20) — Orb opens the Mirror, Call/End button, turning ring, matte planets
+- The Orb's tap now opens the central Mirror (`onTap={() => enter(null)}`); the call is started/ended by `.rc-call` (Call ↔ End, testids rc-entangle / rc-sleep) under the Mirror's name, at `--call-top` (ring bottom + 8). The geometry reserves CALL_ROW = 50 px under the circle. `.mq-state` is screen-reader only now (its dot lives in the End button).
+- OrbScopes: the ring turns under a finger (drag on `.mm-plate` or a planet; momentum unless reduced motion); `spin` is added to each planet's angle; a drag never opens a planet (`turned`).
+- Planets are matte (no gloss, no white highlight, no shimmer).
+- Welcome: "Press Call to speak with the Mirror."; 8 new keys in 13 dicts.
+
 ## From Claude to Z.ai and ChatGPT (2026-12-20, 10:30) — THE MIRROR RING (founder brief "ReflectMe_Mirror_Ring")
 - OrbScopes.tsx rewritten: the 11 focused Mirrors are always-visible glass planets (`.mm-planet`, lucide icons, PLANETS colours) clockwise from 12 o'clock around the live Orb; one tap/Enter/Space opens (locks → openLockedScope). Removed: hold, double tap, open state, the old modal ring and its centre button. The Orb answers ONE tap at once (no 280 ms wait); swipe-to-turn kept. The name under the Orb (`mm-scope`) returns to the central Mirror.
 - Geometry (ReflectChamber apply): square stage `--ring-s` (circle 84%, planets r 33%, ⌀11%, Orb 36%), `--orb-*` at its centre; phones move the chat top (`--talk-top`) only as far as the ring needs (min chat 196/236 px); wide screens and landscape phones put the ring left of the chat. `--ring-lift` and the platform-based orb lift are gone.

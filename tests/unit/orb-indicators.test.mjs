@@ -26,7 +26,7 @@ test("the cables are on unless the visitor turned them off, and keep below the t
 test("the Mirror ring: a square stage around the Orb (circle 84%, planets at 33%, Orb 36%) sized to its room, the chat below or beside it", () => {
   assert.match(chamber, /const orbD = Math\.round\(S \* 0\.36\);/);
   assert.match(chamber, /"--ring-s": `\$\{S\}px`/);
-  assert.match(chamber, /talkTop = Math\.round\(Math\.min\(Math\.max\(natural, top0 \+ S0 \+ 8\), H - minChat\)\);/);
+  assert.match(chamber, /talkTop = Math\.round\(Math\.min\(Math\.max\(natural, top0 \+ S0 \* 0\.84 \+ CALL_ROW \+ 6\), H - minChat\)\);/);
   assert.match(css, /\.mm-plate \{[^}]*width: calc\(var\(--ring-s, 600px\) \* \.84\)/);
   assert.match(css, /left: calc\(50% \+ var\(--px\) \* var\(--ring-s, 600px\) \* \.33\)/);
 });
