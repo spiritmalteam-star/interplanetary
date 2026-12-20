@@ -7,7 +7,7 @@
    the house voice) stands behind it. Back and Configuration keep their places. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Maximize2, Minimize2, Send, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, AudioLines, Maximize2, Mic, Minimize2, Send, UserRound, X } from "lucide-react";
 import { MOSAIC_HIDDEN } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
 import { useMirror, type ChatMessage } from "@/lib/mirror-store";
@@ -22,7 +22,8 @@ import { extractConstellation } from "@/lib/vessel/constellation";
 import { isMiniMirrorKey, MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
 import { useMiniMirrors } from "@/lib/mirror/mini-mirror-store";
 import { actionScope, asksForMusicInAether, readAction } from "@/lib/orb/mirror-actions";
-import { OrbScopes } from "./OrbScopes";
+import { OrbScopes, planetColor } from "./OrbScopes";
+import { SuggestionRow } from "./orb/SuggestionRow";
 import { OrbCables } from "./orb/OrbCables";
 import { PenInk } from "./orb/PenInk";
 import { MiniPlayer } from "./orb/MiniPlayer";
@@ -119,36 +120,66 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   /* the hall's geometry: where the Orb floats and where the platform stands on this screen, as CSS variables */
   const rootRef = useRef<HTMLDivElement>(null);
   const [hallVars, setHallVars] = useState<Record<string, string>>({});
+  /* the suggestions stand in their own row under the header (phones, short side views) or beside the ring (wide screens) */
+  const [rowMode, setRowMode] = useState(true);
   useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
     const apply = () => {
       const L = hallLayout(el.clientWidth, el.clientHeight);
-      /* THE ORB RISES A LITTLE ON PHONES (founder, 2026-12-13): room for the taller chat below, never under the top buttons */
-      const stacked = hallMode(el.clientWidth, el.clientHeight) === "stack";
-      /* …and a little higher on wide screens too (founder, 2026-12-14), so the scopes' ring has room below it */
+      const W = el.clientWidth;
       const H = el.clientHeight;
-      /* phones: 10 px more (founder, 2026-12-14 evening) so the spheres' names below the orb show */
-      const lift = Math.round(H * (stacked ? 0.045 : 0.035)) + (stacked ? 10 : 0);
-      const orbY = Math.max(Math.round(L.orbD / 2) + 96, L.orbY - lift);
-      /* THE WHOLE RING SHOWS (founder, 2026-12-14): a double tap opens the scopes around the orb; the ring's radius shrinks to the
-         screen when it must, and the orb rises while the ring is open until the lowest sphere and its name are in view */
-      const BALL = 56; // a sphere and its name below it
-      const ringR = Math.max(90, Math.min(Math.round(L.orbD * 0.68), Math.floor((H - 64 - 16) / 2) - BALL));
-      const below = orbY + ringR + BALL - (H - 16);
-      const room = orbY - ringR - BALL / 2 - 64;
-      const ringLift = Math.max(0, Math.min(below, room));
+      const mode = hallMode(W, H);
+      const stacked = mode === "stack";
+      /* THE MIRROR RING (founder, 2026-12-20 — the ring brief): a square stage around the Orb — the luminous circle at 84% of it,
+         the planets' centres at 33%, the Orb about 36% wide — sized to the room between the suggestions row and the chat */
+      const headB = Math.round(el.querySelector(".rc-head")?.getBoundingClientRect().bottom ?? 0) - Math.round(el.getBoundingClientRect().top) || 60;
+      const short = H < 640;
+      const rowH = short ? 46 : 54;
+      const rowTop = headB + 2;
+      let S: number, cx: number, cy: number, talkTop = 0, row = stacked, rowLeft = 8, rowRight = W - 8;
+      if (stacked) {
+        const top0 = rowTop + rowH + 12;
+        /* the chat's own top (its old law), then moved down only as far as the ring needs and the chat can give */
+        const natural = Math.min(H - 10 - 1.25 * (H - 6 - L.platBottom), H - 298);
+        const S0 = Math.min(W - 12, 460);
+        const minChat = short ? 196 : 236;
+        talkTop = Math.round(Math.min(Math.max(natural, top0 + S0 + 8), H - minChat));
+        const room = talkTop - 8 - top0;
+        S = Math.max(170, Math.min(W - 12, room));
+        cx = W / 2;
+        cy = top0 + Math.max(S, room) / 2;
+      } else {
+        /* wide screens and a phone on its side: the chat stands at the right; the row and the ring share the room at its left */
+        const talk = el.querySelector(".mq-talk")?.getBoundingClientRect();
+        const talkLeft = talk && talk.width > 0 ? talk.left - el.getBoundingClientRect().left : W * 0.62;
+        row = true;
+        rowRight = talkLeft - 10;
+        const top0 = rowTop + rowH + 12;
+        const bottom0 = H - 12;
+        S = Math.max(170, Math.min(bottom0 - top0, talkLeft - 28, 680));
+        cx = talkLeft / 2;
+        cy = top0 + (bottom0 - top0) / 2;
+      }
+      S = Math.round(S);
+      const orbD = Math.round(S * 0.36);
       setHallVars({
-        "--orb-x": `${L.orbX}px`,
-        "--orb-y": `${orbY}px`,
-        "--orb-d": `${L.orbD}px`,
-        "--ring-r": `${ringR}px`,
-        "--ring-lift": `${ringLift}px`,
+        "--orb-x": `${Math.round(cx)}px`,
+        "--orb-y": `${Math.round(cy)}px`,
+        "--orb-d": `${orbD}px`,
+        "--ring-s": `${S}px`,
+        "--ring-r": `${Math.round(S * 0.33)}px`,
+        "--row-top": `${rowTop}px`,
+        "--row-h": `${rowH}px`,
+        "--row-left": `${rowLeft}px`,
+        "--row-w": `${Math.max(0, rowRight - rowLeft)}px`,
+        ...(stacked ? { "--talk-top": `${talkTop}px` } : {}),
         "--plat-top": `${L.platTop}px`,
         "--plat-bottom": `${L.platBottom}px`,
       });
+      setRowMode(row);
       el.dataset.hall = L.hall;
-      el.dataset.layout = hallMode(el.clientWidth, el.clientHeight);
+      el.dataset.layout = mode;
     };
     apply();
     if (typeof ResizeObserver === "undefined") return;
@@ -1209,13 +1240,18 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         <section ref={stageRef} className="mq-stage" aria-label={t("The Mirror")}>
           <OrbScopes current={scope} onChoose={enter} awake={awake} onTap={() => (busy ? undefined : awake ? sleep() : void entangle())} onSwipe={turnOrb}>
             <div ref={sphereRef} className="mq-sphere">
-              <LivingMirrorSphere read={readSphere} className="rc-sphere" dark={dark} />
+              <LivingMirrorSphere read={readSphere} className="rc-sphere" dark={dark} color={planetColor(scope)} />
             </div>
           </OrbScopes>
           {/* the line's state is a light in the middle of the orb (founder, 2026-12-13): green listening, red asleep, orange on hold —
               quiet after the Mirror spoke, nothing is spent until the visitor speaks again; the words stay for screen readers */}
           <p className="mq-state" role="status" data-testid="rc-voice-state" data-line={liveOn ? "live" : voice.line} data-on={live.held ? "hold" : awake ? "true" : busy ? "pending" : "false"} data-err={(live.error && !voice.open) || voice.error ? "true" : undefined} title={status}>
+            {/* THE ORB SAYS IT CAN BE TOUCHED (founder, 2026-12-20: "not just a green light"): a small sign inside the Orb — a
+                microphone and "Tap to talk" at rest (with a slow ring of light spreading from the Orb), moving sound bars and
+                "Tap to end" while the call is open; its colour still tells listening, speaking, hold and trouble */}
             <span className="mq-dot" aria-hidden="true" />
+            {awake || liveOn || voice.open ? <AudioLines className="mq-state__ico mq-state__ico--live" aria-hidden="true" /> : <Mic className="mq-state__ico" aria-hidden="true" />}
+            <span className="mq-state__word" aria-hidden="true">{live.held ? t("On hold") : awake || liveOn || voice.open ? t("Tap to end") : busy ? t("Connecting…") : t("Tap to talk")}</span>
             <span className="sr-only">{status}</span>
           </p>
           {/* the orb itself wakes and sleeps the line now (one tap); these stay for keyboards and screen readers */}
@@ -1231,7 +1267,18 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           {live.error && !voice.open && <p className="rc-error sr-only" role="alert">{t(live.error)}</p>}
           {/* the line's troubles are told by its light (red) and to screen readers — no red words over the hall */}
           {voice.error && <p className="rc-error sr-only" role="alert">{t(voice.error)}</p>}
-          {(cableKinds.length > 0 || (items.length === 0 && !liveOn && !voice.open)) && (
+          {/* the suggestions: their own row under the header where the ring fills the width (phones, a phone on its side), the
+              cables beside the ring where the screen is wide (founder, 2026-12-20 — the ring brief) */}
+          {rowMode && (
+            <SuggestionRow
+              accent={mini ? planetColor(mini.key) ?? mini.accent : "#d9c6ff"}
+              allowed={cableKinds}
+              onAsk={askFromCable}
+              onOpenScope={openScopeFromCable}
+              idle={items.length === 0 ? introChips : idleChips}
+            />
+          )}
+          {!rowMode && (cableKinds.length > 0 || (items.length === 0 && !liveOn && !voice.open)) && (
             <OrbCables
               stageRef={stageRef}
               sphereRef={sphereRef}
@@ -1292,8 +1339,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               ) : items.length === 0 ? (
                 <div className="mq-empty" data-testid="rc-welcome">
                   <h2>{t("Welcome to the chamber.")}</h2>
-                  <p>{t("Touch the orb to speak with the Mirror live, or write into the stone below.")}</p>
-                  <p className="mm-hint">{t("Touch the orb twice to choose a focused Mirror.")}</p>
+                  <p>{t("Tap the orb to speak with the Mirror.")}</p>
                 </div>
               ) : (
                 items.map((it, idx) => (

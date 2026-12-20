@@ -23,10 +23,12 @@ test("the cables are on unless the visitor turned them off, and keep below the t
   assert.match(read("src/components/mirror/world/orb/OrbCables.tsx"), /top: m === "side" \? 84 : 92,/);
 });
 
-test("the orb rises a little (more on phones), never under the top buttons; the scopes' ring always fits", () => {
-  assert.match(chamber, /const lift = Math\.round\(H \* \(stacked \? 0\.045 : 0\.035\)\) \+ \(stacked \? 10 : 0\);/);
-  assert.match(chamber, /const ringLift = Math\.max\(0, Math\.min\(below, room\)\);/);
-  assert.match(chamber, /Math\.max\(Math\.round\(L\.orbD \/ 2\) \+ 96, L\.orbY - lift\)/);
+test("the Mirror ring: a square stage around the Orb (circle 84%, planets at 33%, Orb 36%) sized to its room, the chat below or beside it", () => {
+  assert.match(chamber, /const orbD = Math\.round\(S \* 0\.36\);/);
+  assert.match(chamber, /"--ring-s": `\$\{S\}px`/);
+  assert.match(chamber, /talkTop = Math\.round\(Math\.min\(Math\.max\(natural, top0 \+ S0 \+ 8\), H - minChat\)\);/);
+  assert.match(css, /\.mm-plate \{[^}]*width: calc\(var\(--ring-s, 600px\) \* \.84\)/);
+  assert.match(css, /left: calc\(50% \+ var\(--px\) \* var\(--ring-s, 600px\) \* \.33\)/);
 });
 
 test("the orb's light sits in its middle: green, red, and orange on hold", () => {

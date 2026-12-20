@@ -4,6 +4,13 @@ import type { TranslationDict } from "../types";
  *  Complete to the house's full key union where the voice has spoken; missing keys
  *  gracefully fall back to the English source. */
 export const el: TranslationDict = {
+  "Tap the orb to speak with the Mirror.": "Αγγίξτε τη σφαίρα για να μιλήσετε με τον Καθρέφτη.",
+  "Tap to talk": "Αγγίξτε για να μιλήσετε",
+  "Tap to end": "Αγγίξτε για τερματισμό",
+  "On hold": "Σε αναμονή",
+  "Connecting…": "Σύνδεση…",
+  "Suggestions": "Προτάσεις",
+  "Suggestions {n} of {m}": "Προτάσεις {n} από {m}",
   " ": " ",
   ",": ",",
   ".": ".",
