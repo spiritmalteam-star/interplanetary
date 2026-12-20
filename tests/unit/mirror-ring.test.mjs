@@ -43,11 +43,21 @@ test("the Orb opens the central Mirror; Call / End stand under the Mirror's name
 });
 
 test("the suggestions have their own row; the old double-tap hint is gone in every language", () => {
-  assert.match(chamber, /\{rowMode && \(\n\s*<SuggestionRow/);
-  assert.match(chamber, /<p>\{t\("Press Call to speak with the Mirror\."\)\}<\/p>/);
+  assert.match(chamber, /\{rowMode && cablesOn && \(\n\s*<SuggestionRow/);
+  assert.match(chamber, /<p>\{t\("Press Entangle to speak with the Mirror\."\)\}<\/p>/);
   for (const l of ["sq", "de", "es", "fr", "pt", "nl", "ru", "ar", "hi", "zh"]) {
     const d = readFileSync(new URL(`../../src/lib/i18n/dicts/${l}.ts`, import.meta.url), "utf8");
     assert.doesNotMatch(d, /Touch the orb twice/, l);
     assert.match(d, /"Tap to talk": "/, l);
   }
+});
+
+test("Entangle / Veil name the line's button; the Cables switch shows or hides the suggestions; no glass sound or visuals switch", () => {
+  assert.match(chamber, /<span>\{t\("Entangle"\)\}<\/span>/);
+  assert.match(chamber, /t\("Veil"\)/);
+  assert.match(chamber, /\{rowMode && cablesOn && \(\n\s*<SuggestionRow/);
+  const tray = readFileSync(new URL("../../src/components/mirror/landing/CrystalChrome.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(tray, /t\("Glass sound"\)|t\("Living visuals"\)/);
+  const glass = readFileSync(new URL("../../src/lib/mirror/glass-audio.ts", import.meta.url), "utf8");
+  assert.match(glass, /export function bootSound\(\): boolean \{\n  on = false;/);
 });

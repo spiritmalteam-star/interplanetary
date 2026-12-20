@@ -25,19 +25,17 @@ export function readSoundPref(stored: string | null): boolean {
 }
 
 let ctx: AudioContext | null = null;
-let on = true;
+let on = false;
 let lastHover = 0;
 
 export function soundEnabled(): boolean {
   return on;
 }
 
+/* THE GLASS IS QUIET (founder, 2026-12-20: "remove glass sound" from the settings): the soft glass notes no longer play, whatever
+   was kept before */
 export function bootSound(): boolean {
-  try {
-    on = readSoundPref(window.localStorage.getItem(KEY));
-  } catch {
-    on = true;
-  }
+  on = false;
   return on;
 }
 

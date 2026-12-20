@@ -1254,15 +1254,15 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               the Mirror's name. Its light still tells the line: green listening, gold speaking, orange on hold, red trouble. */}
           <div className="rc-call" data-on={live.held ? "hold" : awake ? "true" : busy ? "pending" : "false"} data-err={(live.error && !voice.open) || voice.error ? "true" : undefined}>
             {awake || busy ? (
-              <button type="button" className="rc-call__btn rc-call__btn--end" onClick={sleep} data-testid="rc-sleep" aria-label={t("End the call")}>
+              <button type="button" className="rc-call__btn rc-call__btn--end" onClick={sleep} data-testid="rc-sleep" aria-label={t("Veil the line")}>
                 <span className="rc-call__dot" aria-hidden="true" />
                 {awake ? <AudioLines className="rc-call__ico rc-call__ico--live" aria-hidden="true" /> : <PhoneOff className="rc-call__ico" aria-hidden="true" />}
-                <span>{live.held ? t("On hold") : busy && !awake ? t("Connecting…") : t("End")}</span>
+                <span>{live.held ? t("On hold") : busy && !awake ? t("Connecting…") : t("Veil")}</span>
               </button>
             ) : (
-              <button type="button" className="rc-call__btn" onClick={() => void entangle()} data-testid="rc-entangle" aria-label={mini ? t("Call {name}", { name: t(mini.name) }) : t("Call the Mirror")}>
+              <button type="button" className="rc-call__btn" onClick={() => void entangle()} data-testid="rc-entangle" aria-label={mini ? t("Entangle with {name}", { name: t(mini.name) }) : t("Entangle with the Mirror")}>
                 <Phone className="rc-call__ico" aria-hidden="true" />
-                <span>{t("Call")}</span>
+                <span>{t("Entangle")}</span>
               </button>
             )}
           </div>
@@ -1270,13 +1270,15 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           <p className="mq-state sr-only" role="status" data-testid="rc-voice-state" data-line={liveOn ? "live" : voice.line} data-on={live.held ? "hold" : awake ? "true" : busy ? "pending" : "false"} data-err={(live.error && !voice.open) || voice.error ? "true" : undefined} title={status}>
             {status}
           </p>
-          {(liveOn || voice.open) && <p className="mq-note sr-only" data-testid="rc-voice-notice">{t("Your microphone is on only while the call is open. Press End to close it.")}</p>}
+          {(liveOn || voice.open) && <p className="mq-note sr-only" data-testid="rc-voice-notice">{t("Your microphone is on only while the line is open. Press Veil to close it.")}</p>}
           {live.error && !voice.open && <p className="rc-error sr-only" role="alert">{t(live.error)}</p>}
           {/* the line's troubles are told by its light (red) and to screen readers — no red words over the hall */}
           {voice.error && <p className="rc-error sr-only" role="alert">{t(voice.error)}</p>}
           {/* the suggestions: their own row under the header where the ring fills the width (phones, a phone on its side), the
               cables beside the ring where the screen is wide (founder, 2026-12-20 — the ring brief) */}
-          {rowMode && (
+          {/* THE CABLES SWITCH DECIDES (founder, 2026-12-20: "the cables button must work properly"): Cables on — the suggestions
+              row stands under the header; Cables off — no suggestions at all */}
+          {rowMode && cablesOn && (
             <SuggestionRow
               accent={mini ? planetColor(mini.key) ?? mini.accent : "#d9c6ff"}
               allowed={cableKinds}
@@ -1346,7 +1348,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               ) : items.length === 0 ? (
                 <div className="mq-empty" data-testid="rc-welcome">
                   <h2>{t("Welcome to the chamber.")}</h2>
-                  <p>{t("Press Call to speak with the Mirror.")}</p>
+                  <p>{t("Press Entangle to speak with the Mirror.")}</p>
                 </div>
               ) : (
                 items.map((it, idx) => (
