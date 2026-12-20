@@ -220,7 +220,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     const turns = (useMiniMirrors.getState().threads[k] ?? []).filter((x) => !x.pending && !x.failed).slice(-6);
     return turns.map((x) => `${x.role === "you" ? "Visitor" : "Mirror"}: ${x.text.slice(0, 380)}`).join("\n").slice(0, 2400);
   }, []);
-  const live = useMirrorLive({ lang, scope, recent: scope ? miniRecent : undefined });
+  /* a live line refused in its first moments (the engine's spending cap, a dropped door): members continue at once on the house line */
+  const lostToHouse = useRef<() => void>(() => undefined);
+  const live = useMirrorLive({ lang, scope, recent: scope ? miniRecent : undefined, onLost: () => lostToHouse.current() });
   const liveOn = live.status === "live";
   const liveOnRef = useRef(false);
   liveOnRef.current = liveOn;
@@ -293,6 +295,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     },
   });
   const { subscribeLevel } = voice;
+  useEffect(() => {
+    lostToHouse.current = () => {
+      if (!isGuest()) void voice.bridge();
+    };
+  });
   const levelNow = useRef(0);
   useEffect(() => subscribeLevel((v) => { levelNow.current = v; }), [subscribeLevel]);
   const lineRef = useRef(voice.line);
@@ -394,8 +401,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       return;
     }
     const ok = await live.open();
-    /* the older line is a fallback for members only — a refused guest never gets a listening orb */
-    if (!ok && !isGuest()) void voice.bridge();
+    /* the older line is a fallback for members only — a refused guest never gets a listening orb, and a Mirror whose voice the
+       plan does not open is not opened another way */
+    if (!ok && !isGuest() && !live.wasLocked()) void voice.bridge();
   };
   const sleep = () => {
     if (liveOnRef.current || live.status === "connecting") live.close();
@@ -1267,6 +1275,10 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               </button>
             )}
           </div>
+          {/* WHY THE LINE DID NOT OPEN, IN WORDS (founder, 2026-12-20: "Entangle is not working") — never a silent button */}
+          {!liveOn && !busy && (voice.error || live.error) ? (
+            <p className="rc-call__why" role="alert" data-testid="rc-call-why" data-calm={awake || undefined}>{t(voice.error || live.error || "")}</p>
+          ) : null}
           {/* the line's state, for screen readers (and its colour on the call button above) */}
           <p className="mq-state sr-only" role="status" data-testid="rc-voice-state" data-line={liveOn ? "live" : voice.line} data-on={live.held ? "hold" : awake ? "true" : busy ? "pending" : "false"} data-err={(live.error && !voice.open) || voice.error ? "true" : undefined} title={status}>
             {status}
