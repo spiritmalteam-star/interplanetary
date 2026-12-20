@@ -16,7 +16,7 @@ const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`
 
 const FRAG = `
 precision highp float;
-uniform vec2 uRes; uniform float uTime; uniform vec3 uAudio; uniform float uListen; uniform float uSpeak; uniform vec2 uTilt; uniform float uDark; uniform float uSpin;
+uniform vec2 uRes; uniform float uTime; uniform vec3 uAudio; uniform float uListen; uniform float uSpeak; uniform vec2 uTilt; uniform float uDark; uniform float uSpin; uniform vec3 uScope; uniform float uScopeAmt;
 
 float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float noise(vec3 x){
@@ -66,6 +66,8 @@ void main(){
   vec3 gold = vec3(0.96, 0.82, 0.54);
   vec3 tint = mix(violet, cyan, uListen);
   tint = mix(tint, gold, uSpeak);
+  /* THE ORB WEARS THE CHOSEN MIRROR'S COLOUR (founder, 2026-12-20): a focused Mirror's light colours its glow and its glass */
+  tint = mix(tint, uScope, uScopeAmt * 0.85);
   float en = energy();
 
   /* the halo stands outside the glass, drawn from the ray's closest approach to the centre */
@@ -101,6 +103,9 @@ void main(){
     col += tint * pow(ndv, 2.0) * 0.16 * (0.5 + en);
     vec3 L = normalize(vec3(-0.5, 0.8, 0.6));
     col += pow(max(dot(r, L), 0.0), 90.0) * 1.2 * vec3(1.0, 0.96, 0.9);
+    /* the glass itself takes the colour too, keeping its own light and dark (luminance carried into the chosen hue) */
+    float lum = dot(col, vec3(0.30, 0.55, 0.15));
+    col = mix(col, uScope * (0.30 + lum * 1.45) + col * 0.15, uScopeAmt * 0.72);
     col = col / (1.0 + col * 0.35);
     cov = 1.0;
   } else if (minD < 0.012) {
@@ -127,7 +132,19 @@ function compile(gl: WebGLRenderingContext, type: number, src: string): WebGLSha
   return s;
 }
 
-export function LivingMirrorSphere({ read, className, dark = false }: { read: () => SphereRead; className?: string; dark?: boolean }) {
+/** "#rrggbb" → 0..1 rgb, or null */
+function hexRgb(hex: string | null | undefined): [number, number, number] | null {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? "");
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+export function LivingMirrorSphere({ read, className, dark = false, color = null }: { read: () => SphereRead; className?: string; dark?: boolean; /** the chosen Mirror's colour (hex); null = the central Mirror's own violet */ color?: string | null }) {
+  const colorRef = useRef(hexRgb(color));
+  useEffect(() => {
+    colorRef.current = hexRgb(color);
+  }, [color]);
   const darkRef = useRef(dark ? 1 : 0);
   darkRef.current = dark ? 1 : 0;
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -156,7 +173,8 @@ export function LivingMirrorSphere({ read, className, dark = false }: { read: ()
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = (n: string) => gl.getUniformLocation(prog, n);
-    const uRes = U("uRes"), uTime = U("uTime"), uAudio = U("uAudio"), uListen = U("uListen"), uSpeak = U("uSpeak"), uTilt = U("uTilt"), uDark = U("uDark"), uSpin = U("uSpin");
+    const uRes = U("uRes"), uTime = U("uTime"), uAudio = U("uAudio"), uListen = U("uListen"), uSpeak = U("uSpeak"), uTilt = U("uTilt"), uDark = U("uDark"), uSpin = U("uSpin"), uScope = U("uScope"), uScopeAmt = U("uScopeAmt");
+    const scope = { r: 0.65, g: 0.55, b: 0.98, amt: 0 };
     let darkNow = darkRef.current;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -212,7 +230,8 @@ export function LivingMirrorSphere({ read, className, dark = false }: { read: ()
       const a = readRef.current();
       const moving =
         a.low + a.mid + a.high > 0.02 || s.low + s.mid + s.high > 0.02 || s.listen > 0.02 || s.speak > 0.02 || a.mode !== "idle" ||
-        spin.v !== spin.to || Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) > 0.004;
+        spin.v !== spin.to || Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) > 0.004 ||
+      Math.abs((colorRef.current ? 1 : 0) - scope.amt) > 0.01;
       const gap = moving ? activeGap : restGap;
       if (gap && now - last < gap) return;
       last = now;
@@ -238,6 +257,12 @@ export function LivingMirrorSphere({ read, className, dark = false }: { read: ()
       gl.uniform1f(uSpin, spin.v);
       darkNow += (darkRef.current - darkNow) * 0.08; // the hall's change of light passes over the orb softly
       gl.uniform1f(uDark, darkNow);
+      /* the chosen colour flows in (and back out to the central Mirror's violet) over about a second */
+      const want = colorRef.current;
+      if (want) { scope.r += (want[0] - scope.r) * 0.12; scope.g += (want[1] - scope.g) * 0.12; scope.b += (want[2] - scope.b) * 0.12; }
+      scope.amt += ((want ? 1 : 0) - scope.amt) * 0.08;
+      gl.uniform3f(uScope, scope.r, scope.g, scope.b);
+      gl.uniform1f(uScopeAmt, scope.amt);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     raf = requestAnimationFrame(tick);

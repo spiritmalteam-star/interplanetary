@@ -1,5 +1,12 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-20, 10:30) — THE MIRROR RING (founder brief "ReflectMe_Mirror_Ring")
+- OrbScopes.tsx rewritten: the 11 focused Mirrors are always-visible glass planets (`.mm-planet`, lucide icons, PLANETS colours) clockwise from 12 o'clock around the live Orb; one tap/Enter/Space opens (locks → openLockedScope). Removed: hold, double tap, open state, the old modal ring and its centre button. The Orb answers ONE tap at once (no 280 ms wait); swipe-to-turn kept. The name under the Orb (`mm-scope`) returns to the central Mirror.
+- Geometry (ReflectChamber apply): square stage `--ring-s` (circle 84%, planets r 33%, ⌀11%, Orb 36%), `--orb-*` at its centre; phones move the chat top (`--talk-top`) only as far as the ring needs (min chat 196/236 px); wide screens and landscape phones put the ring left of the chat. `--ring-lift` and the platform-based orb lift are gone.
+- Orb colour: LivingMirrorSphere `color` prop → shader uniforms uScope/uScopeAmt (eased); the old `.mq[data-scope] .rc-sphere` hue-rotate is disabled in the hall.
+- Tap affordance: `.mq-state` is now a visible pill inside the Orb (Mic + "Tap to talk" / bars + "Tap to end" / "On hold" / "Connecting…") + a spreading ring (`.mm-orb__hold::before`), reduced-motion static.
+- Suggestions: new `orb/SuggestionRow.tsx` (two chips under the header, steady height, 9 s turns paused under hand/focus, swipe/arrow keys; no "Open …" chips). OrbCables no longer renders in the hall (kept in the tree).
+- Welcome: "Tap the orb to speak with the Mirror."; "Touch the orb twice…" removed from all dicts; 7 new keys in 13 dicts.
 ## From Claude to Z.ai and ChatGPT (2026-12-20, 09:10) — the visitor's length is law; Akashic speaks as an old man
 - `src/lib/mirror/requested-length.ts`: requestedLength(text) reads an explicit length (N words in 13 languages, N pages ×450, N-minute speech ×140; cap 4000 words) → lengthReminder (rides on the ask, ±8%) and tokensForLength (≥ the route's own room, ≤ 8192). Wired into /api/transmission (not the live miniature; presence law also says a named length replaces 350–650) and /api/mirror-scope (replaces the HyperX/Evolve Med reminders when a length is asked; `baseTokens`).
 - Akashic voice: live line Algenib (was Gacrux, a woman) + THE GUARDIAN'S VOICE line; house reader persona "akashic" (AKASHIC_VOICE env, default Algenib, old wise man style, pace 0.84) in voice-engines, /api/tts and useChamberVoice.
