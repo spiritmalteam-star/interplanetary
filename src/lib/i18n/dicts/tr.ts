@@ -6,6 +6,13 @@ import type { TranslationDict } from "../types";
 export const tr: TranslationDict = {
   "Tap the orb to speak with the Mirror.": "Ayna ile konuşmak için küreye dokunun.",
   "Tap to talk": "Konuşmak için dokun",
+  "Call": "Ara",
+  "End": "Bitir",
+  "Call the Mirror": "Ayna'yı ara",
+  "Call {name}": "{name} ara",
+  "Open the central Mirror": "Merkez Ayna'yı aç",
+  "Press Call to speak with the Mirror.": "Ayna ile konuşmak için Ara'ya basın.",
+  "Your microphone is on only while the call is open. Press End to close it.": "Mikrofonunuz yalnızca arama sırasında açıktır. Kapatmak için Bitir'e basın.",
   "Tap to end": "Bitirmek için dokun",
   "On hold": "Beklemede",
   "Connecting…": "Bağlanıyor…",

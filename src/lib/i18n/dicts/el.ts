@@ -6,6 +6,13 @@ import type { TranslationDict } from "../types";
 export const el: TranslationDict = {
   "Tap the orb to speak with the Mirror.": "Αγγίξτε τη σφαίρα για να μιλήσετε με τον Καθρέφτη.",
   "Tap to talk": "Αγγίξτε για να μιλήσετε",
+  "Call": "Κλήση",
+  "End": "Τέλος",
+  "Call the Mirror": "Κλήση στον Καθρέφτη",
+  "Call {name}": "Κλήση: {name}",
+  "Open the central Mirror": "Άνοιγμα του κεντρικού Καθρέφτη",
+  "Press Call to speak with the Mirror.": "Πατήστε Κλήση για να μιλήσετε με τον Καθρέφτη.",
+  "Your microphone is on only while the call is open. Press End to close it.": "Το μικρόφωνο είναι ανοιχτό μόνο κατά την κλήση. Πατήστε Τέλος για να την κλείσετε.",
   "Tap to end": "Αγγίξτε για τερματισμό",
   "On hold": "Σε αναμονή",
   "Connecting…": "Σύνδεση…",

@@ -7,7 +7,7 @@
    the house voice) stands behind it. Back and Configuration keep their places. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, AudioLines, Maximize2, Mic, Minimize2, Send, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, AudioLines, Maximize2, Minimize2, Phone, PhoneOff, Send, UserRound, X } from "lucide-react";
 import { MOSAIC_HIDDEN } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
 import { useMirror, type ChatMessage } from "@/lib/mirror-store";
@@ -84,6 +84,9 @@ function spokenPart(text: string, frac: number): string {
   return text.slice(0, cut > 0 ? cut : 0);
 }
 
+/** the Call / End button's row under the ring (px) */
+const CALL_ROW = 50;
+
 export default function ReflectChamber({ onBack, controls }: { onBack: () => void; controls: ReactNode }) {
   const t = useT();
   const session = useMirror((s) => s.sessions.interplanetary);
@@ -144,11 +147,12 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         const natural = Math.min(H - 10 - 1.25 * (H - 6 - L.platBottom), H - 298);
         const S0 = Math.min(W - 12, 460);
         const minChat = short ? 196 : 236;
-        talkTop = Math.round(Math.min(Math.max(natural, top0 + S0 + 8), H - minChat));
-        const room = talkTop - 8 - top0;
-        S = Math.max(170, Math.min(W - 12, room));
+        /* the circle (84% of the stage) and the Call button under it share the room down to the chat */
+        talkTop = Math.round(Math.min(Math.max(natural, top0 + S0 * 0.84 + CALL_ROW + 6), H - minChat));
+        const room = talkTop - 6 - top0;
+        S = Math.max(170, Math.min(W - 12, (room - CALL_ROW) / 0.84));
         cx = W / 2;
-        cy = top0 + Math.max(S, room) / 2;
+        cy = top0 + S * 0.42 + Math.max(0, room - (S * 0.84 + CALL_ROW)) / 2;
       } else {
         /* wide screens and a phone on its side: the chat stands at the right; the row and the ring share the room at its left */
         const talk = el.querySelector(".mq-talk")?.getBoundingClientRect();
@@ -156,10 +160,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         row = true;
         rowRight = talkLeft - 10;
         const top0 = rowTop + rowH + 12;
-        const bottom0 = H - 12;
-        S = Math.max(170, Math.min(bottom0 - top0, talkLeft - 28, 680));
+        const bottom0 = H - 10;
+        const room = bottom0 - top0;
+        S = Math.max(170, Math.min((room - CALL_ROW) / 0.84, talkLeft - 28, 680));
         cx = talkLeft / 2;
-        cy = top0 + (bottom0 - top0) / 2;
+        cy = top0 + S * 0.42 + Math.max(0, room - (S * 0.84 + CALL_ROW)) / 2;
       }
       S = Math.round(S);
       const orbD = Math.round(S * 0.36);
@@ -169,6 +174,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         "--orb-d": `${orbD}px`,
         "--ring-s": `${S}px`,
         "--ring-r": `${Math.round(S * 0.33)}px`,
+        "--call-top": `${Math.round(cy + S * 0.42 + 8)}px`,
         "--row-top": `${rowTop}px`,
         "--row-h": `${rowH}px`,
         "--row-left": `${rowLeft}px`,
@@ -1238,32 +1244,33 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
 
       <main className="mq-body">
         <section ref={stageRef} className="mq-stage" aria-label={t("The Mirror")}>
-          <OrbScopes current={scope} onChoose={enter} awake={awake} onTap={() => (busy ? undefined : awake ? sleep() : void entangle())} onSwipe={turnOrb}>
+          <OrbScopes current={scope} onChoose={enter} awake={awake} onTap={() => enter(null)} onSwipe={turnOrb}>
             <div ref={sphereRef} className="mq-sphere">
               <LivingMirrorSphere read={readSphere} className="rc-sphere" dark={dark} color={planetColor(scope)} />
             </div>
           </OrbScopes>
-          {/* the line's state is a light in the middle of the orb (founder, 2026-12-13): green listening, red asleep, orange on hold —
-              quiet after the Mirror spoke, nothing is spent until the visitor speaks again; the words stay for screen readers */}
-          <p className="mq-state" role="status" data-testid="rc-voice-state" data-line={liveOn ? "live" : voice.line} data-on={live.held ? "hold" : awake ? "true" : busy ? "pending" : "false"} data-err={(live.error && !voice.open) || voice.error ? "true" : undefined} title={status}>
-            {/* THE ORB SAYS IT CAN BE TOUCHED (founder, 2026-12-20: "not just a green light"): a small sign inside the Orb — a
-                microphone and "Tap to talk" at rest (with a slow ring of light spreading from the Orb), moving sound bars and
-                "Tap to end" while the call is open; its colour still tells listening, speaking, hold and trouble */}
-            <span className="mq-dot" aria-hidden="true" />
-            {awake || liveOn || voice.open ? <AudioLines className="mq-state__ico mq-state__ico--live" aria-hidden="true" /> : <Mic className="mq-state__ico" aria-hidden="true" />}
-            <span className="mq-state__word" aria-hidden="true">{live.held ? t("On hold") : awake || liveOn || voice.open ? t("Tap to end") : busy ? t("Connecting…") : t("Tap to talk")}</span>
-            <span className="sr-only">{status}</span>
-          </p>
-          {/* the orb itself wakes and sleeps the line now (one tap); these stay for keyboards and screen readers */}
-          <div className="mq-call sr-only">
-            <button type="button" className="mq-btn mq-entangle" onClick={() => void entangle()} disabled={awake || busy} aria-pressed={awake} data-testid="rc-entangle">
-              {t("Entangle")}
-            </button>
-            <button type="button" className="mq-btn mq-sleep" onClick={sleep} disabled={!awake && !busy} data-testid="rc-sleep">
-              {t("Sleep")}
-            </button>
+          {/* THE CALL HAS ITS OWN BUTTON (founder, 2026-12-20: "the Mirror is the default when we click the orb… make the buttons of
+              call and end below where the word Mirror is"): the Orb opens the central Mirror; the call is started and ended here, under
+              the Mirror's name. Its light still tells the line: green listening, gold speaking, orange on hold, red trouble. */}
+          <div className="rc-call" data-on={live.held ? "hold" : awake ? "true" : busy ? "pending" : "false"} data-err={(live.error && !voice.open) || voice.error ? "true" : undefined}>
+            {awake || busy ? (
+              <button type="button" className="rc-call__btn rc-call__btn--end" onClick={sleep} data-testid="rc-sleep" aria-label={t("End the call")}>
+                <span className="rc-call__dot" aria-hidden="true" />
+                {awake ? <AudioLines className="rc-call__ico rc-call__ico--live" aria-hidden="true" /> : <PhoneOff className="rc-call__ico" aria-hidden="true" />}
+                <span>{live.held ? t("On hold") : busy && !awake ? t("Connecting…") : t("End")}</span>
+              </button>
+            ) : (
+              <button type="button" className="rc-call__btn" onClick={() => void entangle()} data-testid="rc-entangle" aria-label={mini ? t("Call {name}", { name: t(mini.name) }) : t("Call the Mirror")}>
+                <Phone className="rc-call__ico" aria-hidden="true" />
+                <span>{t("Call")}</span>
+              </button>
+            )}
           </div>
-          {(liveOn || voice.open) && <p className="mq-note sr-only" data-testid="rc-voice-notice">{t("Your microphone is on only while the call is open. Touch the orb to end it.")}</p>}
+          {/* the line's state, for screen readers (and its colour on the call button above) */}
+          <p className="mq-state sr-only" role="status" data-testid="rc-voice-state" data-line={liveOn ? "live" : voice.line} data-on={live.held ? "hold" : awake ? "true" : busy ? "pending" : "false"} data-err={(live.error && !voice.open) || voice.error ? "true" : undefined} title={status}>
+            {status}
+          </p>
+          {(liveOn || voice.open) && <p className="mq-note sr-only" data-testid="rc-voice-notice">{t("Your microphone is on only while the call is open. Press End to close it.")}</p>}
           {live.error && !voice.open && <p className="rc-error sr-only" role="alert">{t(live.error)}</p>}
           {/* the line's troubles are told by its light (red) and to screen readers — no red words over the hall */}
           {voice.error && <p className="rc-error sr-only" role="alert">{t(voice.error)}</p>}
@@ -1339,7 +1346,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
               ) : items.length === 0 ? (
                 <div className="mq-empty" data-testid="rc-welcome">
                   <h2>{t("Welcome to the chamber.")}</h2>
-                  <p>{t("Tap the orb to speak with the Mirror.")}</p>
+                  <p>{t("Press Call to speak with the Mirror.")}</p>
                 </div>
               ) : (
                 items.map((it, idx) => (

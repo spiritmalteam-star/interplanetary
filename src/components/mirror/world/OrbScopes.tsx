@@ -3,8 +3,8 @@
 /* THE MIRROR RING (founder, 2026-12-20 — "ReflectMe_Mirror_Ring" brief): the eleven focused Mirrors stand always visible around the
    live Orb as glass planets on a luminous circle, clockwise from 12 o'clock. One tap, click, Enter or Space on a planet opens its
    Mirror (locked planets keep their lock: guests sign in, members meet the plans). The Orb itself answers ONE tap at once — it
-   wakes or ends the call (no waiting for a second tap, no hold, no double tap any more); a sideways swipe still turns it for new
-   suggestions. The circle and the planets never move; only a gentle shimmer passes over the glass (none with reduced motion). */
+   opens the central Mirror (founder, 2026-12-20; the call has its own Call / End button under the Mirror's name); no hold, no
+   double tap. A sideways swipe still turns the Orb for new suggestions; a drag on the ring turns the planets. The circle and the planets never move; only a gentle shimmer passes over the glass (none with reduced motion). */
 
 import { openLockedScope } from "@/lib/orb/sign-in-gate";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -94,6 +94,75 @@ export function OrbScopes({
     onTap?.();
   };
 
+  /* THE RING TURNS UNDER A FINGER (founder, 2026-12-20: "allow the user to rotate the ring of planets — for the sensation, not a
+     function"): a drag on the circle or a planet turns the whole ring around the Orb (names stay upright), with a little momentum
+     when let go (none with reduced motion). A drag never opens a planet; a plain touch still does. */
+  const navRef = useRef<HTMLElement>(null);
+  const [spin, setSpinState] = useState(0);
+  const spinRef = useRef(0);
+  const turnRaf = useRef(0);
+  const turned = useRef(false);
+  const drag = useRef<{ id: number; s0: number; total: number; la: number; lt: number; v: number; moved: boolean } | null>(null);
+  const setSpin = (v: number) => {
+    spinRef.current = v;
+    setSpinState(v);
+  };
+  const angleAt = (x: number, y: number) => {
+    const r = navRef.current?.getBoundingClientRect();
+    return r ? Math.atan2(y - (r.top + r.height / 2), x - (r.left + r.width / 2)) : 0;
+  };
+  const turnStart = (e: React.PointerEvent) => {
+    cancelAnimationFrame(turnRaf.current);
+    turned.current = false;
+    const a = angleAt(e.clientX, e.clientY);
+    drag.current = { id: e.pointerId, s0: spinRef.current, total: 0, la: a, lt: performance.now(), v: 0, moved: false };
+  };
+  const turnMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const a = angleAt(e.clientX, e.clientY);
+    let step = a - d.la;
+    if (step > Math.PI) step -= Math.PI * 2;
+    if (step < -Math.PI) step += Math.PI * 2;
+    const now = performance.now();
+    d.v = step / Math.max(1, now - d.lt);
+    d.la = a;
+    d.lt = now;
+    d.total += step;
+    if (!d.moved && Math.abs(d.total) > 0.08) {
+      d.moved = true;
+      try {
+        (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+      } catch {
+        /* the pointer is already gone */
+      }
+    }
+    if (d.moved) setSpin(d.s0 + d.total);
+  };
+  const turnEnd = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    if (!d.moved) return;
+    turned.current = true;
+    window.setTimeout(() => (turned.current = false), 0);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    /* a little momentum, fading */
+    let v = Math.max(-0.02, Math.min(0.02, d.v)); // radians per millisecond
+    let last = performance.now();
+    const glide = (now: number) => {
+      const dt = Math.min(48, now - last);
+      last = now;
+      v *= Math.pow(0.94, dt / 16);
+      if (Math.abs(v) < 0.00004) return;
+      setSpin(spinRef.current + v * dt);
+      turnRaf.current = requestAnimationFrame(glide);
+    };
+    turnRaf.current = requestAnimationFrame(glide);
+  };
+  useEffect(() => () => cancelAnimationFrame(turnRaf.current), []);
+  const turnHands = { onPointerDown: turnStart, onPointerMove: turnMove, onPointerUp: turnEnd, onPointerCancel: turnEnd };
+
   const cur = current ? MINI_BY_KEY[current] : null;
   /* the founder's tiers: a locked planet shows its lock and, when touched, opens sign-in or the plans instead */
   const doorsOpen = useOrbDoors((s) => s.open);
@@ -109,13 +178,12 @@ export function OrbScopes({
     <div className="mm-orb" data-testid="mm-orb">
       <div className="mm-orb__stack">
         {/* the luminous circle behind the Orb (decorative: touches pass through it) */}
-        <span className="mm-plate" aria-hidden="true" />
+        <span className="mm-plate" aria-hidden="true" {...turnHands} />
         <div
           className="mm-orb__hold"
           role={onTap ? "button" : undefined}
           tabIndex={onTap ? 0 : undefined}
-          aria-pressed={onTap ? awake : undefined}
-          aria-label={onTap ? (awake ? t("Touch the orb to let the Mirror sleep") : t("Touch the orb to speak with the Mirror")) : undefined}
+          aria-label={onTap ? t("Open the central Mirror") : undefined}
           onKeyDown={(e) => {
             if (!onTap) return;
             if (e.key === "Enter" || e.key === " ") {
@@ -138,9 +206,9 @@ export function OrbScopes({
         )}
         {/* the ring's size, always measurable: the cables keep their chips outside it */}
         <span className="mm-ring-probe" aria-hidden="true" />
-        <nav className="mm-planets" aria-label={t("Choose a focused Mirror")} data-testid="mm-ring">
+        <nav ref={navRef} className="mm-planets" aria-label={t("Choose a focused Mirror")} data-testid="mm-ring">
           {MINI_MIRRORS.map((m, i) => {
-            const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+            const a = (i / n) * Math.PI * 2 - Math.PI / 2 + spin;
             const locked = lockedKey(m.key);
             const P = PLANETS[m.key];
             const Icon = P?.icon ?? Sparkle;
@@ -153,9 +221,16 @@ export function OrbScopes({
                 data-locked={locked || undefined}
                 data-key={m.key}
                 style={{ "--px": Math.cos(a).toFixed(4), "--py": Math.sin(a).toFixed(4), "--pc": P?.color ?? m.accent, "--pd": `${(i * 0.37).toFixed(2)}s` } as CSSProperties}
-                onPointerDown={(e) => e.stopPropagation()}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  turnStart(e);
+                }}
+                onPointerMove={turnMove}
+                onPointerUp={turnEnd}
+                onPointerCancel={turnEnd}
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (turned.current) return; // the ring was turned, not a planet chosen
                   if (locked) toShop(m.key);
                   else onChoose(m.key);
                 }}

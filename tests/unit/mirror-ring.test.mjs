@@ -8,18 +8,18 @@ const sphere = readFileSync(new URL("../../src/components/mirror/world/LivingMir
 const css = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
 const mini = readFileSync(new URL("../../src/lib/mirror/mini-mirrors.ts", import.meta.url), "utf8");
 
-test("the ring is always there: no hold, no double tap, no open state; one tap on the Orb calls at once", () => {
+test("the ring is always there: no hold, no double tap, no open state; one tap on the Orb answers at once", () => {
   assert.doesNotMatch(scopes, /HOLD_MS|DOUBLE_MS|setOpen|tapTimer/);
   assert.match(scopes, /if \(Date\.now\(\) - p\.at > TAP_MS \|\| Math\.hypot\(dx, dy\) > 12\) return;\n\s*onTap\?\.\(\);/);
-  assert.match(scopes, /<nav className="mm-planets"/);
+  assert.match(scopes, /<nav ref=\{navRef\} className="mm-planets"/);
 });
 
 test("eleven planets, clockwise from 12 o'clock in the brief's order, each with its sign and colour; planets never start the call", () => {
   const order = [...mini.matchAll(/\n    key: "([a-z]+)",/g)].map((m) => m[1]);
   assert.deepEqual(order, ["akashic", "book", "invent", "manifest", "healx", "hyperx", "interplanetary", "aether", "artx", "evolvemed", "particlex"]);
-  assert.match(scopes, /const a = \(i \/ n\) \* Math\.PI \* 2 - Math\.PI \/ 2;/);
+  assert.match(scopes, /const a = \(i \/ n\) \* Math\.PI \* 2 - Math\.PI \/ 2 \+ spin;/);
   for (const k of order) assert.match(scopes, new RegExp(`\\b${k}: \\{ icon: \\w+, color: "#[0-9a-f]{6}" \\}`));
-  assert.match(scopes, /onPointerDown=\{\(e\) => e\.stopPropagation\(\)\}/);
+  assert.match(scopes, /onPointerDown=\{\(e\) => \{\n\s*e\.stopPropagation\(\);\n\s*turnStart\(e\);/);
   assert.match(scopes, /if \(locked\) toShop\(m\.key\);/);
   assert.match(css, /\.mm-planet \{[^}]*min-width: 44px; min-height: 44px;/);
 });
@@ -30,15 +30,21 @@ test("the Orb wears the chosen Mirror's colour (shader), and the old hue turn no
   assert.match(css, /\.rc-hall\[data-scope\] \.rc-sphere \{ filter: none; \}/);
 });
 
-test("the Orb shows it can be touched: a sign inside it ('Tap to talk' / 'Tap to end') and a ring of light", () => {
-  assert.match(chamber, /t\("Tap to end"\) : busy \? t\("Connecting…"\) : t\("Tap to talk"\)/);
-  assert.match(css, /\.rc-hall \.mm-orb__hold::before \{[^}]*animation: mm-call 3s/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n  \.mm-planet__ball::after/);
+test("the Orb opens the central Mirror; Call / End stand under the Mirror's name; the ring turns under a finger; planets are matte", () => {
+  assert.match(chamber, /onTap=\{\(\) => enter\(null\)\}/);
+  assert.match(chamber, /<div className="rc-call"/);
+  assert.match(chamber, /data-testid="rc-entangle"/);
+  assert.match(chamber, /data-testid="rc-sleep"/);
+  assert.match(chamber, /"--call-top": `\$\{Math\.round\(cy \+ S \* 0\.42 \+ 8\)\}px`/);
+  assert.match(scopes, /const a = \(i \/ n\) \* Math\.PI \* 2 - Math\.PI \/ 2 \+ spin;/);
+  assert.match(scopes, /if \(turned\.current\) return;/);
+  assert.match(css, /\.mm-plate \{[^}]*pointer-events: auto; touch-action: none;/);
+  assert.doesNotMatch(css, /mm-planet__ball::after/);
 });
 
 test("the suggestions have their own row; the old double-tap hint is gone in every language", () => {
   assert.match(chamber, /\{rowMode && \(\n\s*<SuggestionRow/);
-  assert.match(chamber, /<p>\{t\("Tap the orb to speak with the Mirror\."\)\}<\/p>/);
+  assert.match(chamber, /<p>\{t\("Press Call to speak with the Mirror\."\)\}<\/p>/);
   for (const l of ["sq", "de", "es", "fr", "pt", "nl", "ru", "ar", "hi", "zh"]) {
     const d = readFileSync(new URL(`../../src/lib/i18n/dicts/${l}.ts`, import.meta.url), "utf8");
     assert.doesNotMatch(d, /Touch the orb twice/, l);

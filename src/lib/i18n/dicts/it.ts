@@ -6,6 +6,13 @@ import type { TranslationDict } from "../types";
 export const it: TranslationDict = {
   "Tap the orb to speak with the Mirror.": "Tocca la sfera per parlare con lo Specchio.",
   "Tap to talk": "Tocca per parlare",
+  "Call": "Chiama",
+  "End": "Chiudi",
+  "Call the Mirror": "Chiama lo Specchio",
+  "Call {name}": "Chiama {name}",
+  "Open the central Mirror": "Apri lo Specchio centrale",
+  "Press Call to speak with the Mirror.": "Premi Chiama per parlare con lo Specchio.",
+  "Your microphone is on only while the call is open. Press End to close it.": "Il microfono è attivo solo durante la chiamata. Premi Chiudi per terminarla.",
   "Tap to end": "Tocca per terminare",
   "On hold": "In attesa",
   "Connecting…": "Connessione…",
