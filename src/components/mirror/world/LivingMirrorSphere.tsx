@@ -78,7 +78,7 @@ void main(){
   float b = dot(ro, rd); float c = dot(ro, ro) - 2.25; float h = b * b - c;
   if (h > 0.0) {
     t = -b - sqrt(h);
-    for (int i = 0; i < 56; i++) {
+    for (int i = 0; i < STEPS; i++) {
       p = ro + rd * t;
       float d = map(p);
       minD = min(minD, d);
@@ -158,7 +158,9 @@ export function LivingMirrorSphere({ read, className, dark = false, color = null
     const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: false, powerPreference: "low-power" }) as WebGLRenderingContext | null;
     if (!gl) { setFailed(true); return; }
     const vs = compile(gl, gl.VERTEX_SHADER, VERT);
-    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+    /* phones march fewer steps through the glass: the same Orb, less heat */
+    const coarseNow = window.matchMedia("(pointer: coarse)").matches;
+    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG.replace("precision highp float;", `precision highp float;\n#define STEPS ${coarseNow || perfLite() ? 40 : 56}`));
     const prog = gl.createProgram();
     if (!vs || !fs || !prog) { setFailed(true); return; }
     gl.attachShader(prog, vs);
@@ -183,7 +185,7 @@ export function LivingMirrorSphere({ read, className, dark = false, color = null
     let w = 0, h = 0;
     const size = () => {
       /* phones draw at a gentler resolution even in Full: the shader runs per pixel, and heat follows pixels (founder, 2026-12-13) */
-      const dpr = Math.min(window.devicePixelRatio || 1, perfLite() ? 1 : coarse ? 1.25 : 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, perfLite() || coarse ? 1 : 1.5);
       const r = canvas.getBoundingClientRect();
       w = Math.max(2, Math.round(r.width * dpr));
       h = Math.max(2, Math.round(r.height * dpr));
@@ -221,7 +223,8 @@ export function LivingMirrorSphere({ read, className, dark = false, color = null
        finger it draws smoothly (light visuals 30 fps, phones 40, desktops full speed); at rest it breathes at 15 frames a second */
     /* never past 60 a second, even on 120/144 Hz screens — the eye sees no more on a breathing orb, the battery does (audit 2026-12-16) */
     const activeGap = perfLite() ? 1000 / 30 : coarse ? 1000 / 40 : 1000 / 60;
-    const restGap = 1000 / 15;
+    /* at rest the Orb breathes at 10 frames a second (phones were warm at 15 — founder, 2026-12-20) */
+    const restGap = 1000 / 10;
     let last = 0;
     const tick = (now: number) => {
       if (!alive) return;

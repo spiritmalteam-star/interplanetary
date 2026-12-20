@@ -91,6 +91,11 @@ export function TopUpPanel({ member }: { member: boolean }) {
           <span>{t("I ask for my credits to be delivered immediately, and I understand that credits I use cannot be refunded. Unused credits can be refunded within 14 days, minus PayPal's payment fee.")}</span>
         </label>
       )}
+      {data.open && (
+        <p className="mt-1 px-2 text-[12px] text-[var(--mg-ink-soft)]" data-testid="topup-validity">
+          {t("Bought credits stay valid for one year. Membership credits last while your membership is active.")}
+        </p>
+      )}
       {needConsent && (
         <p className="mt-1 text-[13px] text-[#f2b8a1]" role="alert" data-testid="topup-consent-needed">
           {t("Please tick the box to confirm immediate delivery and the refund terms.")}

@@ -107,6 +107,9 @@ export function prismaPaypalStore(): PaypalStore {
       if (!sub) return "duplicate";
       try { await D.paypalPeriodGrant.create({ data: { providerTxnId, subscriptionId: subId, credits } }); } catch { return "duplicate"; }
       await grantWalletCredits(sub.userId, { credits, actionType: "SUBSCRIPTION_GRANT", referenceId: `paypal:${providerTxnId}`, description: "Membership allowance", extraMetadata: { subscriptionId: subId } });
+      /* the membership's credits last as long as the membership (founder, 2026-12-20) */
+      const { recordCreditLot } = await import("@/lib/server/credit-lots");
+      await recordCreditLot({ userId: sub.userId, kind: "plan", credits, reference: `paypal:${providerTxnId}` });
       /* every membership charge is a purchase on the member's own record: it can be seen in their history, asked back and refunded like any other */
       try {
         const led = await D.paymentLedger.create({ data: { visitorId: sub.userId, userId: sub.userId, provider: "paypal", providerRef: `paypal-sale:${providerTxnId}`, kind: "membership", sku: `plan:${sub.planKey}:v${sub.planVersion}`, amountCents: sub.priceMinor, currency: sub.currency, coinsCredited: credits, planId: sub.planKey, status: "captured", metadata: { subscriptionId: subId, saleId: providerTxnId } } });

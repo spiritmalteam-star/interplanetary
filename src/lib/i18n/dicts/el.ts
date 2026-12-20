@@ -6,6 +6,10 @@ import type { TranslationDict } from "../types";
 export const el: TranslationDict = {
   "Tap the orb to speak with the Mirror.": "Αγγίξτε τη σφαίρα για να μιλήσετε με τον Καθρέφτη.",
   "Tap to talk": "Αγγίξτε για να μιλήσετε",
+  "{n} free answers a day here — a membership opens it fully.": "{n} δωρεάν απαντήσεις την ημέρα εδώ — μια συνδρομή το ανοίγει πλήρως.",
+  "Today's 3 free answers here are used. They return tomorrow — or open this Mirror fully with a membership.": "Οι 3 δωρεάν απαντήσεις της ημέρας χρησιμοποιήθηκαν. Επιστρέφουν αύριο — ή ανοίξτε πλήρως αυτόν τον Καθρέφτη με συνδρομή.",
+  "Bought credits stay valid for one year. Membership credits last while your membership is active.": "Οι αγορασμένες μονάδες ισχύουν για ένα έτος. Οι μονάδες συνδρομής ισχύουν όσο η συνδρομή είναι ενεργή.",
+  "Membership credits last while your membership is active and end when it ends.": "Οι μονάδες συνδρομής ισχύουν όσο είναι ενεργή και λήγουν όταν λήξει.",
   "Entangle": "Διαπλοκή",
   "Veil": "Κάλυψη",
   "Veil the line": "Κάλυψη της γραμμής",

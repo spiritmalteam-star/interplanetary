@@ -6,6 +6,10 @@ import type { TranslationDict } from "../types";
 export const tr: TranslationDict = {
   "Tap the orb to speak with the Mirror.": "Ayna ile konuşmak için küreye dokunun.",
   "Tap to talk": "Konuşmak için dokun",
+  "{n} free answers a day here — a membership opens it fully.": "Burada günde {n} ücretsiz yanıt — üyelik tamamen açar.",
+  "Today's 3 free answers here are used. They return tomorrow — or open this Mirror fully with a membership.": "Bugünkü 3 ücretsiz yanıt kullanıldı. Yarın geri gelir — ya da bu Ayna'yı üyelikle tamamen açın.",
+  "Bought credits stay valid for one year. Membership credits last while your membership is active.": "Satın alınan krediler bir yıl geçerlidir. Üyelik kredileri üyeliğiniz etkin olduğu sürece geçerlidir.",
+  "Membership credits last while your membership is active and end when it ends.": "Üyelik kredileri üyelik etkin olduğu sürece geçerlidir ve üyelik bitince sona erer.",
   "Entangle": "Dolan",
   "Veil": "Örtün",
   "Veil the line": "Hattı ört",

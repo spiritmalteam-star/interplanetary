@@ -183,6 +183,11 @@ async function mintWithDepositRetry(input: {
       stripeSubscriptionId: input.stripeSubscriptionId ?? null,
     });
   }
+  if (result.ok) {
+    /* the credits' terms (founder, 2026-12-20): a membership's credits end with it; bought credits last a year */
+    const { recordCreditLot } = await import("./credit-lots");
+    await recordCreditLot({ userId: input.userId, kind: input.actionType === "SUBSCRIPTION_GRANT" ? "plan" : "coins", credits: input.credits, reference: `stripe:${input.referenceId}` });
+  }
   if (!result.ok && !result.duplicate) {
     console.error(
       `[billing] PURCHASE OWED — the wallet grant failed after the deposit IN (${input.purchaseReference}); the keeper owes this light:`,
