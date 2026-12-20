@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { isAdminRequest } from "@/lib/server/admin";
 
 /* GET /api/mirror-live/diag — PREVIEW ONLY (404 everywhere else). Opens real live sessions the way the browser does (a one-use key,
    then the live socket) and says where each one stops, with a few variants of the session's settings — so a broken live line can
@@ -97,8 +98,9 @@ async function attempt(key: string, model: string, v: Variant): Promise<Record<s
   }
 }
 
-export async function GET() {
-  if (process.env.VERCEL_ENV !== "preview") return NextResponse.json({ error: "Not found" }, { status: 404 });
+export async function GET(req: NextRequest) {
+  /* previews for everyone with access to them; production for the founder alone (signed in) */
+  if (process.env.VERCEL_ENV !== "preview" && !(await isAdminRequest(req).catch(() => false))) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const key = process.env.GEMINI_API_KEY;
   if (!key) return NextResponse.json({ error: "no key in this environment" }, { status: 501 });
   const model = process.env.MIRROR_LIVE_MODEL || "gemini-3.8-live";

@@ -2,7 +2,7 @@ import { INTENT_TRUTH_LAW } from "@/lib/mirror/intent-truth";
 import { NextRequest, NextResponse } from "next/server";
 import { meterRoute } from "@/lib/server/meter";
 import { MINI_BY_KEY, isMiniMirrorKey, miniMirrorNature, type MiniMirror } from "@/lib/mirror/mini-mirrors";
-import { scopeGate } from "@/lib/server/orb-tier";
+import { scopeAccess } from "@/lib/server/orb-tier";
 import { gateQuestion, gateVoice } from "@/lib/server/allowance";
 
 /* ------------------------------------------------------------------ */
@@ -88,9 +88,13 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   } catch {
     /* no body: the default language stands */
   }
+  /* HealX and Manifest open to everyone with a few uses a day (founder, 2026-12-20): a voice call there is one of them, and a
+     short one (five minutes) */
+  let trial = false;
   if (mini) {
-    const locked = await scopeGate(req, mini.key);
-    if (locked) return locked;
+    const door = await scopeAccess(req, mini.key, { trial: true });
+    if (door.denied) return door.denied;
+    trial = door.trial;
   }
   const model = process.env.MIRROR_LIVE_MODEL || DEFAULT_MODEL;
   try {
@@ -102,7 +106,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
         uses: 1,
         /* one minute to open the session, thirty to speak through it */
         newSessionExpireTime: new Date(now + 60_000).toISOString(),
-        expireTime: new Date(now + 30 * 60_000).toISOString(),
+        expireTime: new Date(now + (trial ? 5 : 30) * 60_000).toISOString(),
         liveConnectConstraints: {
           model,
           config: {

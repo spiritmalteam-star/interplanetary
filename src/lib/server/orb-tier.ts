@@ -76,17 +76,23 @@ export async function orbTierFor(user: SessionUser | null): Promise<MembershipTi
 
 /** null when the scope may open; otherwise the answer to send (403, with the tier it needs) */
 export async function scopeGate(req: NextRequest, key: string, opts: { trial?: boolean } = {}): Promise<NextResponse | null> {
-  if (!orbTiersOn()) return null; // switched off: no extra read, every scope open
+  return (await scopeAccess(req, key, opts)).denied;
+}
+
+/** the same door, also saying whether it opened by the daily taste (a trial) rather than by the plan */
+export async function scopeAccess(req: NextRequest, key: string, opts: { trial?: boolean } = {}): Promise<{ denied: NextResponse | null; trial: boolean }> {
+  const open = { denied: null, trial: false };
+  if (!orbTiersOn()) return open; // switched off: no extra read, every scope open
   const user = await getSessionUser(req).catch(() => null);
   const tier = await orbTierFor(user);
-  if (scopeOpenFor(tier, key)) return null;
+  if (scopeOpenFor(tier, key)) return open;
   /* THE DAILY TASTE (founder, 2026-12-20: "open HealX and Manifest, but limited — 3 answers a day each"): where the plan does not
      reach them, these two answer a few written questions a day; then they wait for tomorrow or a membership */
   const daily = TRIAL_SCOPES[key];
   if (daily && opts.trial) {
     const ok = await takeTrialAnswer(req, user, key, daily);
-    if (ok) return null;
-    return NextResponse.json(
+    if (ok) return { denied: null, trial: true };
+    return { trial: false, denied: NextResponse.json(
       {
         error: `Today's ${daily} free answers here are used. They return tomorrow — or open this Mirror fully with a membership.`,
         code: "trial_spent",
@@ -95,12 +101,12 @@ export async function scopeGate(req: NextRequest, key: string, opts: { trial?: b
         tier,
       },
       { status: 429, headers: { "cache-control": "no-store" } }
-    );
+    ) };
   }
-  return NextResponse.json(
+  return { trial: false, denied: NextResponse.json(
     { error: "This scope opens with membership.", locked: true, need: tierNeededFor(key), tier },
     { status: 403, headers: { "cache-control": "no-store" } }
-  );
+  ) };
 }
 
 /* THE BRANCHES ARE A MEMBERS' FEATURE (founder, 2026-12-14): growing branches from an answer needs an account (401

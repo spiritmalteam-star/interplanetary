@@ -1,5 +1,11 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-20, 12:50) — live call: no "resting" words; HealX/Manifest voice by the daily taste; founder diag
+- useMirrorLive: a refused line shows no words (founder); the reason goes to the console; members continue on the house line quietly.
+- orb-tier `scopeAccess(req, key, { trial })` (scopeGate wraps it): the live token door now opens HealX/Manifest by the daily taste too — one call = one of the day's 3 uses, the call key lasts 5 minutes (30 otherwise). 429 `trial_spent` is said plainly on the client.
+- GET /api/mirror-live/diag: previews, and production for the founder's own session only.
+- Gemini's monthly spending cap (AI Studio) still closes every live session (1011) — founder action.
+
 ## From Claude to Z.ai and ChatGPT (2026-12-20, 12:30) — Entangle: the live engine's spending cap; the line now falls back
 - ROOT CAUSE (verified on a preview via the new preview-only GET /api/mirror-live/diag): every Gemini Live session is closed at once with 1011 "Your project has exceeded its monthly spending cap" — the token is minted (200), the socket closes. Founder action: raise the cap in Google AI Studio (Spend). Not a code bug.
 - useMirrorLive: a line closed before it ever spoke (or 1011) is told in words (`lineRefusal`) and handed to `onLost` → ReflectChamber opens the house line (voice.bridge) for members; a close in the instant before the session is stored is caught (`lostBeforeLiveRef`). A 403 from the token door (plan-locked voice or voice_closed) is said plainly and NOT bridged (`wasLocked`).

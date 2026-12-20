@@ -63,7 +63,9 @@ test("HealX and Manifest answer 3 times a day where the plan does not reach them
   const scope = readFileSync(new URL("../../src/app/api/mirror-scope/route.ts", import.meta.url), "utf8");
   assert.match(scope, /scopeGate\(req, scope, \{ trial: true \}\)/);
   const live = readFileSync(new URL("../../src/app/api/mirror-live/token/route.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(live, /trial: true/, "the live voice line stays a members' door");
+  /* a voice call in HealX / Manifest is one of the day's uses, and a short one */
+  assert.match(live, /scopeAccess\(req, mini\.key, \{ trial: true \}\)/);
+  assert.match(live, /expireTime: new Date\(now \+ \(trial \? 5 : 30\) \* 60_000\)/);
   const prof = readFileSync(new URL("../../src/app/api/orb/profile/route.ts", import.meta.url), "utf8");
   assert.match(prof, /scopeOpenFor\(tier, k\) \|\| k in trial/);
 });

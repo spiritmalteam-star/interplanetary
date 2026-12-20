@@ -64,7 +64,8 @@ test("Entangle / Veil name the line's button; the Cables switch shows or hides t
 
 test("a live line refused at the door is told in words and members continue on the house line; a plan-locked voice is said plainly", () => {
   const live = readFileSync(new URL("../../src/components/mirror/world/useMirrorLive.ts", import.meta.url), "utf8");
-  assert.match(live, /spending cap\|quota\|billing\|exceeded/);
+  assert.match(live, /console\.warn\("\[mirror-live\] line refused:"/);
+  assert.doesNotMatch(live, /The live voice is resting just now/);
   assert.match(live, /if \(early \|\| code === 1011\) \{/);
   assert.match(live, /onLostRef\.current\?\.\(reason\);/);
   assert.match(live, /if \(lostBeforeLiveRef\.current !== null\) \{/);
