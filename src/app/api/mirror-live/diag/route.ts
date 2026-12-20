@@ -110,7 +110,7 @@ export async function GET() {
     { name: "plain", voice: "Puck", hints: false, resume: false },
     { name: "akashic-voice", voice: "Algenib", hints: true, resume: true },
   ];
-  const results = [];
+  const results: Record<string, unknown>[] = [];
   for (const v of variants) results.push(await attempt(key, model, v));
   return NextResponse.json({ model, modelFromEnv: Boolean(process.env.MIRROR_LIVE_MODEL), results }, { headers: { "cache-control": "no-store" } });
 }
