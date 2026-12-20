@@ -41,7 +41,9 @@ function miniWords(m: MiniMirror, lang: string, recent: string): string {
       : "SPOKEN FORM: begin with one clear sentence, then speak in short, natural sentences — usually three to six. Be quick and genuinely useful.",
     m.key === "healx"
       ? "HEALX'S VOICE: speak as a very kind, polite and gentle woman — soft, slow and soothing, with warm pauses. Receive the feeling first, then offer one gentle energy, sound or natural practice, guided step by step (a slow breath, a hum felt in the chest, a calming tea). Complementary care only — never diagnosis or medical instruction."
-      : "",
+      : m.key === "akashic"
+        ? "THE GUARDIAN'S VOICE: speak as a very old, wise man — slow, deep and warm, with long thoughtful pauses, like an ancient keeper of the records who has seen many lives. Never hurried, never theatrical."
+        : "",
     recent ? `THIS SCOPE'S MEMORY (the last exchanges of this same conversation — continue from them, never repeat them):\n${recent}` : "",
     `Speak ONLY in ${language} — the language the visitor chose in the house — whatever language the visitor speaks; never switch.`,
   ].filter(Boolean).join("\n\n");

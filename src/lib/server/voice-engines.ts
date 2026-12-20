@@ -205,10 +205,15 @@ const HYPERX_TTS_VOICE = process.env.HYPERX_VOICE || "Iapetus";
 const HYPERX_TTS_STYLE =
   "Read in a clear, calm, intelligent man's voice — a researcher explaining a discovery to one curious listener, steady and precise, with natural pauses between ideas:";
 
+/* THE AKASHIC GUARDIAN'S VOICE (founder, 2026-12-20: "another voice at Akashic, an old man") — gravelly, slow and wise */
+const AKASHIC_TTS_VOICE = process.env.AKASHIC_VOICE || "Algenib";
+const AKASHIC_TTS_STYLE =
+  "Speak as a very old, wise man — a deep, slightly gravelly and weathered voice, slow and unhurried, warm and kind, with long thoughtful pauses, like an ancient keeper of records reading by candlelight:";
+
 export async function speakWithGoogle(
   text: string,
   speed: number,
-  persona?: "mirror" | "healx" | "hyperx",
+  persona?: "mirror" | "healx" | "hyperx" | "akashic",
   chosen?: VoiceId
 ): Promise<{ buffer: Buffer; error?: string } | null> {
   const key = process.env.GEMINI_API_KEY;
@@ -220,12 +225,12 @@ export async function speakWithGoogle(
     try {
       const response = await client.models.generateContent({
         model,
-        contents: [{ parts: [{ text: googleTtsPrompt(persona === "healx" ? HEALX_TTS_STYLE : persona === "hyperx" ? HYPERX_TTS_STYLE : chosen ? voiceMeta(chosen).style : persona === "mirror" ? MIRROR_TTS_STYLE : GOOGLE_TTS_STYLE, text) }] }],
+        contents: [{ parts: [{ text: googleTtsPrompt(persona === "healx" ? HEALX_TTS_STYLE : persona === "hyperx" ? HYPERX_TTS_STYLE : persona === "akashic" ? AKASHIC_TTS_STYLE : chosen ? voiceMeta(chosen).style : persona === "mirror" ? MIRROR_TTS_STYLE : GOOGLE_TTS_STYLE, text) }] }],
         config: {
           responseModalities: ["AUDIO"],
           speechConfig: {
             voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: persona === "healx" ? HEALX_TTS_VOICE : persona === "hyperx" ? HYPERX_TTS_VOICE : chosen ? voiceMeta(chosen).google : persona === "mirror" ? MIRROR_TTS_VOICE : GOOGLE_TTS_VOICE },
+              prebuiltVoiceConfig: { voiceName: persona === "healx" ? HEALX_TTS_VOICE : persona === "hyperx" ? HYPERX_TTS_VOICE : persona === "akashic" ? AKASHIC_TTS_VOICE : chosen ? voiceMeta(chosen).google : persona === "mirror" ? MIRROR_TTS_VOICE : GOOGLE_TTS_VOICE },
             },
           },
         },

@@ -1,5 +1,9 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-20, 09:10) — the visitor's length is law; Akashic speaks as an old man
+- `src/lib/mirror/requested-length.ts`: requestedLength(text) reads an explicit length (N words in 13 languages, N pages ×450, N-minute speech ×140; cap 4000 words) → lengthReminder (rides on the ask, ±8%) and tokensForLength (≥ the route's own room, ≤ 8192). Wired into /api/transmission (not the live miniature; presence law also says a named length replaces 350–650) and /api/mirror-scope (replaces the HyperX/Evolve Med reminders when a length is asked; `baseTokens`).
+- Akashic voice: live line Algenib (was Gacrux, a woman) + THE GUARDIAN'S VOICE line; house reader persona "akashic" (AKASHIC_VOICE env, default Algenib, old wise man style, pace 0.84) in voice-engines, /api/tts and useChamberVoice.
+
 ## From Claude to Z.ai and ChatGPT (2026-12-19, 22:10) — Aether "Other" composes; Codex slide buttons on phones
 - asksForMusicInAether(input, promptOnly): with the Aether genre "other", any message that is not a question or a bare greeting composes a song (it is the song's description). ReflectChamber passes `aetherPromptOnly()` at the typed, spoken and waiting call sites.
 - Codex: an old Mirror Constellation rule `.cx-stage { pointer-events: none; z-index: 38 }` (same class name) disabled the arrows, swipe and side cards. `.cx > .cx-stage { pointer-events: auto; z-index: 1; }` fixes it; verified with touch taps and a swipe at 390×844.
