@@ -83,7 +83,15 @@ function recentWords(): string {
   }
 }
 
-export function useMirrorLive(opts: { lang: string; scope?: string | null; recent?: () => string }) {
+/** the live engine's own words for "the account's spending cap is reached" — told plainly to the visitor */
+function lineRefusal(reason: string): string {
+  if (/spending cap|quota|billing|exceeded/i.test(reason)) return "The live voice is resting just now. The Mirror listens through its house voice instead.";
+  return reason ? `The live voice line closed: ${reason.slice(0, 120)}` : "The live voice line closed. The Mirror listens through its house voice instead.";
+}
+
+export function useMirrorLive(opts: { lang: string; scope?: string | null; recent?: () => string; /** the line was refused in its first moments (the caller opens the house line instead) */ onLost?: (reason: string) => void }) {
+  const onLostRef = useRef(opts.onLost);
+  onLostRef.current = opts.onLost;
   const [status, setStatus] = useState<LiveStatus>("off");
   const [veiled, setVeiledState] = useState(false);
   const [mode, setMode] = useState<LiveMode>("idle");
@@ -130,6 +138,11 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
   const healingRef = useRef(false);
   const healRef = useRef<() => void>(() => {});
   const openedAtRef = useRef(0);
+  /** the line has spoken at least once (a line closing before that was refused, not ended) */
+  const heardRef = useRef(false);
+  const lostBeforeLiveRef = useRef<string | null>(null);
+  /** the last refusal was the visitor's plan (no other line may stand in for it) */
+  const lockedRef = useRef(false);
   const turnRef = useRef({ user: "", mirror: "" });
 
   /* the sphere reads these every frame — no React state per frame */
@@ -289,7 +302,10 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
         commit();
       }
       for (const p of sc.modelTurn?.parts ?? []) {
-        if (p.inlineData?.data) queueAudio(p.inlineData.data);
+        if (p.inlineData?.data) {
+          heardRef.current = true;
+          queueAudio(p.inlineData.data);
+        }
       }
       if (sc.inputTranscription?.text) {
         /* the visitor speaks again: a turn still finishing its voice joins the record first */
@@ -322,7 +338,15 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ recent: recentRef.current ? recentRef.current() : recentWords(), lang: langRef.current, scope: scopeRef.current ?? undefined, ...(handle ? { handle } : {}) }),
     });
-    if (!res.ok) throw new Error(res.status === 501 ? "The live voice line is not yet placed." : "The live voice line could not be opened just now.");
+    if (!res.ok) {
+      const j = (await res.json().catch(() => null)) as { locked?: boolean; code?: string } | null;
+      /* a Mirror whose voice the visitor's plan does not open: said plainly (no other line is opened for it) */
+      if (res.status === 403 && (j?.locked || j?.code === "voice_closed")) {
+        lockedRef.current = true;
+        throw new Error(j?.code === "voice_closed" ? "The voice is resting just now. You can still write to the Mirror." : "Speaking with this Mirror opens with membership. You can still write to it.");
+      }
+      throw new Error(res.status === 501 ? "The live voice line is not yet placed." : "The live voice line could not be opened just now.");
+    }
     return (await res.json()) as { token: string; model: string };
   }, []);
 
@@ -347,8 +371,24 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
             onerror: (e: unknown) => {
               if (!settled) { settled = true; window.clearTimeout(timer); reject(new Error(e instanceof Error ? e.message : "The live voice line was refused.")); }
             },
-            onclose: () => {
+            onclose: (ev: unknown) => {
+              const reason = String((ev as { reason?: string } | null)?.reason ?? "");
+              const code = Number((ev as { code?: number } | null)?.code ?? 0);
+              /* REFUSED AT THE DOOR (founder, 2026-12-20: "Entangle is not working" — the engine closed every line at once with
+                 1011, its monthly spending cap reached): a line that closes before it ever spoke is told in words and handed to the
+                 caller, which opens the house line instead — never a button that silently flips back */
+              const early = !!me && sessionRef.current === me && !heardRef.current && Date.now() - openedAtRef.current < 20000;
+              if (!settled) { settled = true; window.clearTimeout(timer); reject(new Error(lineRefusal(reason))); return; }
+              /* closed in the instant between the connection and the line being kept: open() sees it and gives up */
+              if (!sessionRef.current && !healingRef.current) { lostBeforeLiveRef.current = reason || "closed"; return; }
               if (!me || sessionRef.current !== me || healingRef.current) return;
+              if (early || code === 1011) {
+                teardown();
+                setStatus("off");
+                setError(lineRefusal(reason));
+                onLostRef.current?.(reason);
+                return;
+              }
               if (handleRef.current) { healRef.current(); return; }
               teardown();
               setStatus("off");
@@ -369,6 +409,7 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
   const open = useCallback(async (): Promise<boolean> => {
     if (sessionRef.current || openingRef.current) return sessionRef.current !== null;
     openingRef.current = true;
+    lockedRef.current = false;
     setStatus("connecting");
     setError(null);
     try {
@@ -411,7 +452,14 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
       src.connect(node);
 
       await sdk;
+      lostBeforeLiveRef.current = null;
       const session = await connectLine(await keyAsk);
+      if (lostBeforeLiveRef.current !== null) {
+        const why = lostBeforeLiveRef.current;
+        lostBeforeLiveRef.current = null;
+        try { session.close(); } catch { /* already closed */ }
+        throw new Error(lineRefusal(why));
+      }
       sessionRef.current = session;
 
       node.port.onmessage = (e: MessageEvent<ArrayBuffer>) => {
@@ -427,6 +475,7 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
       veiledRef.current = false;
       setVeiledState(false);
       openedAtRef.current = Date.now();
+      heardRef.current = false;
       setStatus("live");
       return true;
     } catch (err) {
@@ -523,5 +572,6 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
 
   /* a new conversation starts clean: the spoken turns of the last one do not follow it (founder, 2026-12-17) */
   const clearTurns = useCallback(() => setTurns([]), []);
-  return { status, veiled, held, mode, caption, turns, error, read, open, close, setVeiled, sendText, clearTurns };
+  const wasLocked = useCallback(() => lockedRef.current, []);
+  return { status, veiled, held, mode, caption, turns, error, read, open, close, setVeiled, sendText, clearTurns, wasLocked };
 }

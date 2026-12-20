@@ -61,3 +61,15 @@ test("Entangle / Veil name the line's button; the Cables switch shows or hides t
   const glass = readFileSync(new URL("../../src/lib/mirror/glass-audio.ts", import.meta.url), "utf8");
   assert.match(glass, /export function bootSound\(\): boolean \{\n  on = false;/);
 });
+
+test("a live line refused at the door is told in words and members continue on the house line; a plan-locked voice is said plainly", () => {
+  const live = readFileSync(new URL("../../src/components/mirror/world/useMirrorLive.ts", import.meta.url), "utf8");
+  assert.match(live, /spending cap\|quota\|billing\|exceeded/);
+  assert.match(live, /if \(early \|\| code === 1011\) \{/);
+  assert.match(live, /onLostRef\.current\?\.\(reason\);/);
+  assert.match(live, /if \(lostBeforeLiveRef\.current !== null\) \{/);
+  assert.match(live, /Speaking with this Mirror opens with membership/);
+  assert.match(chamber, /if \(!ok && !isGuest\(\) && !live\.wasLocked\(\)\) void voice\.bridge\(\);/);
+  assert.match(chamber, /lostToHouse\.current = \(\) => \{\n\s*if \(!isGuest\(\)\) void voice\.bridge\(\);/);
+  assert.match(chamber, /data-testid="rc-call-why"/);
+});

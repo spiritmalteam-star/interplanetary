@@ -21,7 +21,7 @@ test("branches are a members' feature: guests sign in, free accounts see the pla
 test("the talking orb: an unknown visitor is asked about first, a refused guest never gets the older listening line", () => {
   const room = read("src/components/mirror/world/ReflectChamber.tsx");
   assert.match(room, /if \(!\(await ensureSignedIn\(/);
-  assert.match(room, /if \(!ok && !isGuest\(\)\) void voice\.bridge\(\);/);
+  assert.match(room, /if \(!ok && !isGuest\(\) && !live\.wasLocked\(\)\) void voice\.bridge\(\);/);
 });
 
 test("suggestions on entry come out as the Orb's branches (cables) for every visitor, phones included", () => {
