@@ -7,7 +7,7 @@
    the house voice) stands behind it. Back and Configuration keep their places. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, AudioLines, Maximize2, Minimize2, Phone, PhoneOff, Send, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, AudioLines, Check, Copy, Maximize2, Minimize2, Phone, PhoneOff, Send, UserRound, X } from "lucide-react";
 import { MOSAIC_HIDDEN } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
 import { useMirror, type ChatMessage } from "@/lib/mirror-store";
@@ -848,6 +848,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     }
     const target = actionScope(action) as MiniMirrorKey | null;
     if (!target) return false;
+    /* ArtX keeps its own (founder, 2026-12-21): a picture about a song — a cover, a scene of singers — is ArtX's work; music asked
+       inside ArtX goes to the Aether only when the Aether is named */
+    if (here === "artx" && action.kind === "music") return false;
     /* a NEW book asked for inside the Book, after a book was already written there: the old one is kept, a fresh page begins */
     if (target === here && !(action.kind === "book" && useMiniMirrors.getState().threads.book?.some((x) => x.role === "mirror" && !x.pending))) return false;
     /* Interplanetary has no chat of its own: an ask for it opens the Codex, where each civilisation answers on its own bridge */
@@ -1387,6 +1390,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                       />
                     )}
                     {it.role === "mirror" && !it.pending ? <IllustratedText turnId={it.id} text={it.text} inline={!wideRail} /> : <p>{it.text}</p>}
+                    {/* a copy of the visitor's own words, at one touch (founder, 2026-12-21) */}
+                    {it.role === "you" && it.text.trim().length > 0 && <CopyMine text={it.text} />}
                     {it.role === "mirror" && !it.pending && it.text.length > 1 && (
                       <TurnActions
                         text={it.text}
@@ -1466,5 +1471,56 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         </div>
       )}
     </div>
+  );
+}
+
+/** one touch copies the visitor's own message (founder, 2026-12-21) */
+function CopyMine({ text }: { text: string }) {
+  const t = useT();
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className="mq-copy-mine"
+      onClick={async () => {
+        const byHand = () => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          return ok;
+        };
+        let ok = false;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          }
+        } catch {
+          /* the clipboard was refused — the older way below */
+        }
+        if (!ok) {
+          try {
+            ok = byHand();
+          } catch {
+            ok = false;
+          }
+        }
+        if (ok) {
+          setDone(true);
+          window.setTimeout(() => setDone(false), 1600);
+        }
+      }}
+      aria-label={done ? t("Copied") : t("Copy my message")}
+      title={done ? t("Copied") : t("Copy my message")}
+      data-testid="copy-mine"
+    >
+      {done ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
+    </button>
   );
 }

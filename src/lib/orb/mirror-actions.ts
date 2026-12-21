@@ -111,6 +111,15 @@ const clean = (s: string) => s.replace(/\s+/g, " ").trim();
 const TELL = word(["tell", "tell me", "read me", "trego", "më trego", "me trego", "rrëfe", "erzähl", "erzähle", "vertel", "raconte", "cuéntame", "cuentame", "conta", "conte-me", "расскажи"]);
 
 /** what the visitor asked the Mirror to DO, or null when it is simply something to talk about */
+/** a request for a TEXT about music — a prompt for it, or lyrics / a description to be WRITTEN — rather than the music itself
+    ("write a prompt so I can create this song", "write lyrics for a song about my father"). "A pop song with lyrics" still sings. */
+const PROMPT_WORD = /(?<![\p{L}])(?:prompts?|promt|promp|prompti|promptin)(?![\p{L}])/iu;
+const WRITE_VERB = /(?<![\p{L}])(?:write|draft|shkruaj|shkruani|shkruam|schreib\p{L}*|écri\p{L}*|ecri\p{L}*|escrib\p{L}*|scriv\p{L}*|schrijf|напиш\p{L}*|लिख\p{L}*|写)(?![\p{L}])/iu;
+const TEXT_THING = /(?<![\p{L}])(?:lyrics?|text|description|script|words|caption|tekst\p{L}*|vargje|përshkrim\p{L}*|pershkrim\p{L}*|liedtext|songtext|paroles|letra|testo|текст|слова|बोल|歌词)(?![\p{L}])/iu;
+export function writesAboutMusic(text: string): boolean {
+  return PROMPT_WORD.test(text) || (WRITE_VERB.test(text) && TEXT_THING.test(text));
+}
+
 export function readAction(input: string): MirrorAction | null {
   const text = clean(input);
   if (text.length < 4 || text.length > 600) return null;
@@ -145,9 +154,11 @@ export function readAction(input: string): MirrorAction | null {
       }
     }
   }
-  /* a song: make / compose / sing / play / "I want" … a song, music, a melody (founder, 2026-12-16: any direct ask) */
+  /* a song: make / compose / sing / play / "I want" … a song, music, a melody (founder, 2026-12-16: any direct ask) — but NOT a
+     request to WRITE about one (founder, 2026-12-21: "write a prompt so I can create this song" was sent straight to the Aether):
+     a prompt, lyrics, a description or a script for a song is words, answered where it was asked */
   const askHead = ASK.test(lead.split(" ").slice(0, 3).join(" "));
-  if ((make || askHead) && (has(text, SONG, SONG_JOINED) || (askHead && PIECE.test(text)))) return { kind: "music", prompt: text };
+  if ((make || askHead) && (has(text, SONG, SONG_JOINED) || (askHead && PIECE.test(text))) && !writesAboutMusic(text)) return { kind: "music", prompt: text };
   /* a book: write / make / begin / tell … a book, a story, a tale */
   const telling = TELL.test(head) && !/(?<![\p{L}])(?:tell(?: me)? about|trego (?:për|per|rreth)|erzähl(?:e)? (?:mir )?(?:von|über)|raconte(?:-moi)? sur|расскажи (?:о|об|про))(?![\p{L}])/iu.test(lead);
   if ((make || open || telling) && has(text, BOOK, BOOK_JOINED)) return { kind: "book", prompt: text };
@@ -176,6 +187,7 @@ const PIECE = stem([
 export function asksForMusic(input: string): boolean {
   const text = clean(input);
   if (text.length < 3 || text.length > 600) return false;
+  if (writesAboutMusic(text)) return false;
   if (readAction(text)?.kind === "music") return true;
   if ((QUESTION.test(text) || /[?？؟]$/u.test(text)) && !COURTESY.test(text)) return false;
   let lead = text;
@@ -196,6 +208,8 @@ export function asksForMusic(input: string): boolean {
  */
 export function asksForMusicInAether(input: string, promptOnly = false): boolean {
   const text = clean(input);
+  /* asked to WRITE a prompt or lyrics: the Aether answers in words (founder, 2026-12-21) */
+  if (writesAboutMusic(text)) return false;
   if (asksForMusic(text)) return true;
   if (text.length < 3 || text.length > 600) return false;
   const question = (QUESTION.test(text) || /[?？؟]$/u.test(text)) && !COURTESY.test(text);

@@ -1,5 +1,11 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-21, 15:50) — song routing, copy my message, Aether variety & quality
+- mirror-actions `writesAboutMusic`: a request to WRITE a prompt / lyrics / description about a song is words (no Aether jump, no compose — also inside the Aether). ReflectChamber: music asked inside ArtX stays in ArtX.
+- `CopyMine` under every visitor message (clipboard, then execCommand fallback); "Copy my message"/"Copied" in 13 dicts.
+- Music brief (interpreter): GENRE kept strictly; the visitor's words are theme only (CONTEXT_NOT_LYRICS); QUALITY_LAW (hi-fi, no noise) on every take; SUNG_MARK when lyrics are wanted. job.ts weaveTrack: the visitor's own lyrics are now actually sent; otherwise `lyricist.writeLyrics` (Z.ai chain) writes original lyrics per take (verse/chorus/bridge, one hook, singer labels), rejected if it copies 6+ words of the prompt. Before this, the weave sent only the style (lyrics, vocal choice and the mix line were dropped).
+- Aether genres +13 from the catalogue (ballad, pop, R&B & soul, acoustic & folk, jazz & lounge, gospel, rock, electronic & house, dance, hip-hop, lo-fi, latin, cinematic orchestra); the folk categories stay out (earlier founder decision, tested).
+- Reminder: Lyria (music) and Gemini Live use the same Gemini key — the AI Studio spending cap blocks both until raised.
 ## From Claude to Z.ai and ChatGPT (2026-12-20, 12:50) — live call: no "resting" words; HealX/Manifest voice by the daily taste; founder diag
 - useMirrorLive: a refused line shows no words (founder); the reason goes to the console; members continue on the house line quietly.
 - orb-tier `scopeAccess(req, key, { trial })` (scopeGate wraps it): the live token door now opens HealX/Manifest by the daily taste too — one call = one of the day's 3 uses, the call key lasts 5 minutes (30 otherwise). 429 `trial_spent` is said plainly on the client.
