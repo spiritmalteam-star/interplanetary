@@ -11527,3 +11527,10 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
   margin: 0; padding: 4px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.3; text-align: center; color: #fff; background: rgb(120 20 50 / .72); }
 .rc-hall[data-zoom] .rc-call__why { display: none; }
 .rc-call__why[data-calm] { background: rgb(40 24 110 / .7); }
+
+/* the copy button under the visitor's own message (founder, 2026-12-21) */
+.mq-turn[data-role="you"] { position: relative; }
+.mq-copy-mine { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-top: 2px; margin-inline-start: auto; padding: 0;
+  border: 0; border-radius: 999px; cursor: pointer; color: currentColor; opacity: .6; background: transparent; }
+.mq-copy-mine:hover, .mq-copy-mine:focus-visible { opacity: 1; background: rgb(127 127 160 / .15); }
+.mq-copy-mine:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }

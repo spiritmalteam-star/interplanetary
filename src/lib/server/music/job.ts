@@ -6,6 +6,7 @@ import {
 } from "@/lib/server/wallet";
 import { keepWovenSound } from "@/lib/server/music-vault";
 import {
+  SUNG_MARK,
   buildJobBrief,
   buildTrackBrief,
   type StudioTuning,
@@ -393,7 +394,16 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
       job.intention
     );
     /* the honest promptText: the job's own contract rebuilt for this take */
-    const prompt = brief.promptText;
+    let prompt = brief.promptText;
+    /* THE WORDS OF A SUNG SONG (founder, 2026-12-21): the visitor's own lyrics are set as given; otherwise each take receives its
+       own original lyrics written from the theme — never the prompt sung word for word */
+    if (job.lyrics?.trim()) {
+      prompt += `\n\nLyrics (set them exactly, section by section):\n${job.lyrics.trim().slice(0, 1800)}`;
+    } else if ((job.style ?? "").includes(SUNG_MARK)) {
+      const { writeLyrics } = await import("@/lib/server/music/lyricist");
+      const words = await writeLyrics({ theme: job.intention ?? "", style: job.style ?? "", language: job.language ?? "en", take: track.index, total });
+      if (words) prompt += `\n\nLyrics (sing these, section by section, with the hook clearly in the chorus):\n${words}`;
+    }
 
     const weave = await lyriaWeave(prompt, key);
     const bytes = Buffer.from(weave.audioB64, "base64");

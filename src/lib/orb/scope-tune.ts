@@ -110,6 +110,20 @@ export const AE_GENRES: Opt[] = [
   { id: "shamanic", label: "Shamanic journey" },
   { id: "cosmic", label: "Cosmic" },
   { id: "classical", label: "Classical" },
+  /* EVERY KIND OF MUSIC (founder, 2026-12-21: "Aether needs more variety") — from the house's genre catalogue, each kept strictly */
+  { id: "ballad", label: "Emotional ballad" },
+  { id: "pop", label: "Pop" },
+  { id: "rnb", label: "R&B & soul" },
+  { id: "acoustic", label: "Acoustic & folk" },
+  { id: "jazz", label: "Jazz & lounge" },
+  { id: "gospel", label: "Gospel" },
+  { id: "rock", label: "Rock" },
+  { id: "electronic", label: "Electronic & house" },
+  { id: "dance", label: "Dance" },
+  { id: "hiphop", label: "Hip-hop" },
+  { id: "lofi", label: "Lo-fi chill" },
+  { id: "latin", label: "Latin" },
+  { id: "cinematic", label: "Cinematic orchestra" },
   /* OTHER — MY PROMPT ONLY (founder, 2026-12-19): any music at all, made from the visitor's words alone — no spiritual frame */
   { id: "other", label: "Other — my prompt only" },
 ]
@@ -274,6 +288,19 @@ const AE_ENGINE: Record<string, { genres: string[]; moods: string[]; instruments
   shamanic: { genres: ["shamanic"], moods: ["journeying", "primal", "visionary"], instruments: "shamanic frame drum, rattles, didgeridoo, overtone voice" },
   cosmic: { genres: ["cinematic", "ambient"], moods: ["vast", "awe", "stellar"], instruments: "deep space pads, slow evolving synths, distant choir" },
   classical: { genres: ["neoclassical", "solo-piano"], moods: ["elegant", "reflective"], instruments: "piano, string quartet" },
+  ballad: { genres: ["pop", "soul"], moods: ["heartfelt", "tender", "emotional", "hopeful"], instruments: "piano, warm strings, soft acoustic guitar, gentle drums that never crowd the voice" },
+  pop: { genres: ["pop"], moods: ["uplifting", "catchy", "bright"], instruments: "modern pop production, clean synths, punchy but smooth drums" },
+  rnb: { genres: ["rnb", "neo-soul"], moods: ["smooth", "warm", "intimate"], instruments: "Rhodes keys, warm bass, laid-back groove, lush harmonies" },
+  acoustic: { genres: ["indie-pop"], moods: ["intimate", "honest", "warm"], instruments: "fingerpicked acoustic guitar, light percussion, soft harmonies" },
+  jazz: { genres: ["neo-soul"], moods: ["relaxed", "elegant", "late-night"], instruments: "jazz piano, upright bass, brushed drums, muted trumpet or saxophone" },
+  gospel: { genres: ["gospel", "soul"], moods: ["uplifting", "faithful", "powerful"], instruments: "Hammond organ, piano, choir, handclaps" },
+  rock: { genres: ["rock", "alt-rock"], moods: ["driving", "passionate"], instruments: "electric guitars, bass, live drums" },
+  electronic: { genres: ["deep-house", "synth-pop"], moods: ["hypnotic", "warm", "flowing"], instruments: "deep basslines, analog synths, steady four-on-the-floor" },
+  dance: { genres: ["dance-pop", "house"], moods: ["euphoric", "energetic"], instruments: "big synth hooks, punchy kick, bright leads" },
+  hiphop: { genres: ["boom-bap", "alt-hiphop"], moods: ["confident", "reflective"], instruments: "head-nodding drums, sampled keys, deep bass" },
+  lofi: { genres: ["lofi-hiphop"], moods: ["chill", "cozy", "nostalgic"], instruments: "mellow keys, soft drums, warm bass" },
+  latin: { genres: ["latin-pop", "bachata"], moods: ["romantic", "warm", "rhythmic"], instruments: "Spanish guitar, latin percussion, warm bass" },
+  cinematic: { genres: ["cinematic", "orchestral"], moods: ["epic", "moving", "grand"], instruments: "full orchestra, strings, horns, timpani, choir" },
 };
 
 /** the studio tuning the music engine receives for an Aether song */

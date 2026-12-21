@@ -33,6 +33,13 @@ export interface StudioTuning {
 
 /** the mark a prompt-only brief carries in its stored style, so each take of the set keeps to it */
 export const PROMPT_ONLY_MARK = "PROMPT ONLY —";
+/** the mark of a song that is SUNG: each take receives its own original lyrics, written from the theme (founder, 2026-12-21) */
+export const SUNG_MARK = "Sung with original lyrics";
+/** THE SOUND'S QUALITY (founder, 2026-12-21: "remove noise from the music, deliver higher quality") — on every take */
+export const QUALITY_LAW =
+  "Production: a pristine, high-fidelity studio recording — clean, polished mix and mastering, clear and present lead vocals, no background noise, hiss, hum, crackle, distortion, clipping, muddiness or lo-fi artifacts (unless the chosen genre itself is lo-fi).";
+/** the visitor's words are a direction, never a script (founder, 2026-12-21: "do not use the prompt as lyrics literally") */
+const CONTEXT_NOT_LYRICS = "Use the visitor's words only as the theme, story and mood — never sing their sentences word for word.";
 
 export interface TrackBrief {
   title: string;
@@ -170,26 +177,31 @@ export function buildJobBrief(args: BriefArgs): TrackBrief {
   /* OTHER — MY PROMPT ONLY (founder, 2026-12-19): no house genre, no "quiet light", no gentle-mix rule, no civilisation
      unless chosen — the engine receives the visitor's own words as the whole direction */
   const literal = args.studio?.promptOnly === true;
+  const sung = !args.instrumental && (args.studio?.lyricsMode === "generate" || !!lyrics);
+  const vocal = args.studio?.vocalMode && args.studio.vocalMode !== "Auto" && args.studio.vocalMode !== "instrumental" ? args.studio.vocalMode.toLowerCase() : "";
   const voiceWords = args.instrumental
     ? "Instrumental — no vocals."
-    : args.studio?.vocalMode && args.studio.vocalMode !== "Auto" && args.studio.vocalMode !== "instrumental"
-      ? `Vocals: ${args.studio.vocalMode.toLowerCase()}, singing lyrics that fit the prompt.`
-      : "";
+    : sung
+      ? `${SUNG_MARK}${vocal ? ` — vocals: ${vocal}` : ""}: an expressive, emotionally true vocal performance with a smooth, singable melody line and one memorable hook.`
+      : vocal
+        ? `Vocals: ${vocal}.`
+        : "";
   const style = literal
-    ? `${PROMPT_ONLY_MARK} make exactly the music this prompt describes, without deviation: "${intention.slice(0, 400)}". ` +
-      "Take the genre, era, tempo, rhythm, instruments, energy, production style and mood from these words alone — any style is welcome. " +
-      "Do not add spiritual, healing, meditative, ambient, new-age, sacred or cosmic character unless the prompt asks for it. " +
-      `${voiceWords ? voiceWords + " " : ""}${args.civilization ? `Flavour: the character of the ${args.civilization} world. ` : ""}` +
-      "Structure the song the way its genre is normally structured, with a professional, well-balanced mix."
+    ? `${PROMPT_ONLY_MARK} make exactly the music this description asks for, without deviation. Description: ${intention.slice(0, 400)}. ` +
+      "Take the genre, era, tempo, rhythm, instruments, energy, production style and mood from it alone — any style is welcome. " +
+      "Do not add spiritual, healing, meditative, ambient, new-age, sacred or cosmic character unless the description asks for it. " +
+      `${CONTEXT_NOT_LYRICS} ${voiceWords ? voiceWords + " " : ""}${args.civilization ? `Flavour: the character of the ${args.civilization} world. ` : ""}` +
+      `Structure the song the way its genre is normally structured. ${QUALITY_LAW}`
     : genres.length
-    ? `${genreNames}: ${genreContract(genres)}. ${
+    ? /* THE GENRE IS KEPT (founder, 2026-12-21: "be more accurate to the category we send") */
+      `GENRE — follow it strictly: ${genreNames}. ${genreContract(genres)}. The piece must be unmistakably ${genreNames}: its typical instruments, rhythm, tempo, vocal style and production — never drifting into another style. ${
         studio.length ? studio.join("; ") + ". " : ""
-      }${intention ? `The visitor's own direction: ${intention.slice(0, 200)}. ` : ""}` +
-      "One continuous, seamlessly connected piece — no abrupt breaks, no long silent gaps."
+      }${intention ? `Theme from the visitor: ${intention.slice(0, 240)}. ${CONTEXT_NOT_LYRICS} ` : ""}${voiceWords ? voiceWords + " " : ""}` +
+      `One continuous, seamlessly connected piece — no abrupt breaks, no long silent gaps. ${QUALITY_LAW}`
     : `${MODE_NOTES[mode] ?? "a transmission woven from quiet light"}. ${
         shape ? shape + ". " : ""
-      }${studio.length ? studio.join("; ") + ". " : ""}` +
-      "One continuous, seamlessly connected piece — no abrupt breaks, no long silent gaps.";
+      }${studio.length ? studio.join("; ") + ". " : ""}${voiceWords ? voiceWords + " " : ""}` +
+      `One continuous, seamlessly connected piece — no abrupt breaks, no long silent gaps. ${QUALITY_LAW}`;
 
   const notes = literal
     ? `Made from your words alone${intention ? ` — “${intention.slice(0, 80)}”` : ""}. No house style was added.`

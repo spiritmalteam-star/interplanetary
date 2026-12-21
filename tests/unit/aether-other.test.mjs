@@ -14,7 +14,7 @@ test("the Aether offers 'Other — my prompt only'; it sends no house genre, moo
 
 test("a prompt-only song follows the visitor's words without spiritual framing, and each take keeps to it", () => {
   assert.match(interp, /const literal = args\.studio\?\.promptOnly === true;/);
-  assert.match(interp, /Do not add spiritual, healing, meditative, ambient, new-age, sacred or cosmic character unless the prompt asks for it/);
+  assert.match(interp, /Do not add spiritual, healing, meditative, ambient, new-age, sacred or cosmic character unless the description asks for it/);
   assert.match(interp, /const literal = base\.style\.startsWith\(PROMPT_ONLY_MARK\)/);
   /* the gentle house turns (pads, harp, choir) are never imposed on a prompt-only set */
   const lit = interp.slice(interp.indexOf("const LITERAL_TURNS"), interp.indexOf("/** one track's own walk"));
