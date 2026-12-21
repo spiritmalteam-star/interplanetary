@@ -84,9 +84,11 @@ function recentWords(): string {
 }
 
 /** the live engine's own words for "the account's spending cap is reached" — told plainly to the visitor */
+/* (founder, 2026-12-20: "we don't want this message") a refused line says nothing on the screen — the call simply continues on the
+   house line; the reason is kept for the console only */
 function lineRefusal(reason: string): string {
-  if (/spending cap|quota|billing|exceeded/i.test(reason)) return "The live voice is resting just now. The Mirror listens through its house voice instead.";
-  return reason ? `The live voice line closed: ${reason.slice(0, 120)}` : "The live voice line closed. The Mirror listens through its house voice instead.";
+  if (reason) console.warn("[mirror-live] line refused:", reason.slice(0, 200));
+  return "";
 }
 
 export function useMirrorLive(opts: { lang: string; scope?: string | null; recent?: () => string; /** the line was refused in its first moments (the caller opens the house line instead) */ onLost?: (reason: string) => void }) {
@@ -339,7 +341,12 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
       body: JSON.stringify({ recent: recentRef.current ? recentRef.current() : recentWords(), lang: langRef.current, scope: scopeRef.current ?? undefined, ...(handle ? { handle } : {}) }),
     });
     if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as { locked?: boolean; code?: string } | null;
+      const j = (await res.json().catch(() => null)) as { locked?: boolean; code?: string; error?: string } | null;
+      /* the day's free uses of this Mirror are spent (HealX, Manifest): said plainly, no other line */
+      if (res.status === 429 && j?.code === "trial_spent") {
+        lockedRef.current = true;
+        throw new Error(j.error || "Today's 3 free answers here are used. They return tomorrow — or open this Mirror fully with a membership.");
+      }
       /* a Mirror whose voice the visitor's plan does not open: said plainly (no other line is opened for it) */
       if (res.status === 403 && (j?.locked || j?.code === "voice_closed")) {
         lockedRef.current = true;
@@ -482,7 +489,8 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
       teardown();
       setStatus("off");
       const name = err instanceof Error ? err.name : "";
-      setError(name === "NotAllowedError" ? "The microphone was not allowed — the writing stone is open." : err instanceof Error && err.message ? err.message.slice(0, 140) : "The live voice line could not be opened.");
+      /* a refused line (empty message) is quiet: the caller continues on the house line */
+      setError(name === "NotAllowedError" ? "The microphone was not allowed — the writing stone is open." : err instanceof Error && err.message ? err.message.slice(0, 140) : err instanceof Error && err.message === "" ? null : "The live voice line could not be opened.");
       return false;
     } finally {
       openingRef.current = false;
