@@ -218,6 +218,12 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
   { path: "/updates", changeFrequency: "weekly", priority: 0.6 },
   { path: "/journal", changeFrequency: "monthly", priority: 0.6 },
   {
+    path: "/journal/what-are-the-akashic-records",
+    updated: "2026-12-23",
+    changeFrequency: "monthly",
+    priority: 0.7,
+  },
+  {
     path: "/journal/what-is-coherence-intelligence",
     changeFrequency: "monthly",
     priority: 0.6,

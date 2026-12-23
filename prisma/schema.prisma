@@ -2017,3 +2017,19 @@ model WhopReview {
   @@unique([kind, ref])
   @@index([resolved, createdAt])
 }
+
+// people who asked for ReflectMe's updates by email (double opt-in). Additive. Only the address, its state and where it was asked.
+model UpdateSubscriber {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  status           String    @default("pending") // pending | confirmed | unsubscribed
+  confirmHash      String?   @unique // sha256 of the one-time confirmation token
+  unsubscribeHash  String    @unique // sha256 of the permanent unsubscribe token
+  source           String? // the page the request came from (path only)
+  createdAt        DateTime  @default(now())
+  confirmedAt      DateTime?
+  unsubscribedAt   DateTime?
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status, createdAt])
+}

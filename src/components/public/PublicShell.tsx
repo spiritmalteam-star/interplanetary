@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NAV_LINKS, SITE } from "@/lib/seo";
+import { UpdatesSignup } from "./UpdatesSignup";
 
 /* ================================================================== */
 /*  THE PUBLIC SHELL — the quiet frame around every explanatory page   */
@@ -41,6 +42,7 @@ const FOOTER_COLUMNS: {
       { href: "/journal", label: "Journal" },
       { href: "/faq", label: "FAQ" },
       { href: "/how-it-works", label: "How it works" },
+      { href: "/pricing", label: "Memberships" },
       { href: "/updates", label: "Updates" },
       { href: "/contact", label: "Contact" },
     ],
@@ -140,6 +142,7 @@ export function PublicShell({
                 {SITE.sloganSecondary}
               </p>
             </div>
+            <UpdatesSignup />
             <div className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
               {FOOTER_COLUMNS.map((column) => (
                 <nav key={column.title} aria-label={column.title}>
