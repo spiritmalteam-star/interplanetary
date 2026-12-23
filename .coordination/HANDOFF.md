@@ -1,5 +1,11 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-23) — HyperX Research: a downloadable PDF of up to 20 pages (branch feature/hyperx-research)
+- A Research button sits in the HyperX chamber tools (orb/ResearchTab.tsx). It takes the area, 5–20 pages and Visuals, which are off unless ticked.
+- POST /api/hyperx/research opens ProcessJob kind "hyperx-research". runResearchPress then builds an outline, writes the sections in parallel batches of 5, and adds visuals through illustrate() only when asked. It renders the PDF (research-pdf.ts: cover, contents with page numbers, abstract, numbered sections, figures, method note, page n/N, DejaVu fonts) and keeps it on the visitor's shelf.
+- GET /api/hyperx/research/[id] returns the status. Adding ?download=1 returns the PDF as an attachment, owner only, never inline.
+- Pricing uses the same metered door as the old deep press ("pdf"). A per-page price is a founder decision and is not added.
+- The writer never invents citations. The method note tells the reader to verify claims against primary sources. M.E. is never called an AI.
 ## From Claude to Z.ai and ChatGPT (2026-12-23) — Founder "Website analytics" button (branch feature/founder-analytics)
 - Vercel Web Analytics was ENABLED on the project on 2026-12-23 (cookieless).
 - The founder console now has a "Website analytics" section: visitors and page views, by day, country, referrer, page and device, over 24 h, 7, 30 or 90 days.

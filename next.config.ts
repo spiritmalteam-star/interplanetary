@@ -3,8 +3,12 @@ import type { NextConfig } from "next";
 /* who may frame the Whop app views: Whop itself (whop.com and its app hosts) */
 const WHOP_FRAME_ANCESTORS = "frame-ancestors 'self' https://whop.com https://*.whop.com https://*.apps.whop.com";
 
+/* the research press reads its fonts from public/fonts at run time: they travel with that function */
+const RESEARCH_FONTS = ["./public/fonts/DejaVuSerif.ttf", "./public/fonts/DejaVuSerif-Bold.ttf"];
+
 const nextConfig: NextConfig = {
   output: "standalone",
+  outputFileTracingIncludes: { "/api/hyperx/research": RESEARCH_FONTS },
   /* config options here */
   typescript: {
     ignoreBuildErrors: true,
