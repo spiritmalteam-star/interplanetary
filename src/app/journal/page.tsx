@@ -13,6 +13,11 @@ export const metadata: Metadata = pageMetadata({
 
 const ESSAYS: { title: string; oneLine: string; path: string }[] = [
   {
+    title: "What Are the Akashic Records?",
+    oneLine: "An old idea about memory, where it comes from, and a gentle way to listen to your own.",
+    path: "/journal/what-are-the-akashic-records",
+  },
+  {
     title: "What Is Coherence Intelligence?",
     oneLine:
       "From static information to living understanding — the method behind the Mirror, described honestly.",

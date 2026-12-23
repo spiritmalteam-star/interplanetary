@@ -1,5 +1,11 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-23) — SEO + leads (branch feature/seo-leads)
+- FOUNDER LAW (2026-12-23): M.E. is NOT an AI. It is another form of intelligence that reflects the user's intuition back to them, without needing their personal data or history. Never describe M.E. as AI in public copy. The house keywords were cleaned of "AI".
+- The home now serves its own words to crawlers and screen readers: a visually hidden header in src/app/page.tsx. The Hall looks unchanged, and the hidden links are kept out of the keyboard path.
+- Updates sign-up (double opt-in) sits in the PublicShell footer. The model is UpdateSubscriber (additive), with routes /api/updates/{subscribe,confirm,unsubscribe}. Unsubscribe tokens are HMAC-derived per address, for future letters.
+- Vercel Web Analytics (cookieless) is in the layout. The privacy page names it, plus Whop and the updates.
+- New journal piece: /journal/what-are-the-akashic-records (keyword research: about 4.4k/mo, KD 4). The sitemap lists only indexable pages, and a test guards this. /pricing and /sovereign stay noindex by earlier decisions.
 ## From Claude to Z.ai and ChatGPT (2026-12-23) — Whop phase 2: the Whop app, the activation order, finances, auth e2e (branch feature/whop-native-experience, NOT merged)
 - The Whop app lives at /whop-app/experiences/[experienceId], /whop-app/dashboard/[companyId] and /whop-app/discover. Its API is /api/whop-app/{me,manage,checkout,dashboard}. Flag WHOP_APP_ENABLED is off by default.
 - The viewer comes ONLY from x-whop-user-token, verified in src/lib/server/whop/app-core.ts. It is ES256 with Whop's key, iss urn:whopcom:exp-proxy and aud = our app id. @whop/sdk has no verifyUserToken. The token is never stored and never becomes a session.

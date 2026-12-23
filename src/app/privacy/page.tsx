@@ -108,7 +108,9 @@ export default function PrivacyPage() {
           <li>Vercel and our database host — to run the service and store your account data securely;</li>
           <li>PayPal and Stripe — to process payments;</li>
           <li>Google — when you choose to sign in with Google;</li>
-          <li>Resend — to send you sign-in codes and important account emails.</li>
+          <li>Resend — to send you sign-in codes, important account emails, and the updates you asked for;</li>
+          <li>Whop — when you choose to sign in with Whop or pay for a membership through Whop;</li>
+          <li>Vercel Web Analytics — to count page visits and where they come from, without cookies and without identifying you.</li>
         </ul>
         <p>
           Each acts on our instructions and under its own privacy commitments. If this list changes, we update this page. When ReflectMe is
@@ -119,6 +121,8 @@ export default function PrivacyPage() {
       <Section id="p-device" title="Cookies and your device">
         <p>
           We use only the cookies needed to keep you signed in and to protect your account. We do not use advertising or tracking cookies.
+          Page visits are counted without cookies. If you ask for our updates by email, we keep only your address; nothing is sent until you
+          confirm, and every letter has a one-click way out.
           Your browser also keeps some things for you — guest conversations, your theme, your place in a book — which you can clear at any
           time from your browser&apos;s settings.
         </p>

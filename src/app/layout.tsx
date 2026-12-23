@@ -7,6 +7,7 @@ import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/mirror/theme-provider";
 import { QueryProvider } from "@/components/mirror/query-provider";
 import { PerfGate } from "@/components/PerfGate";
+import { Analytics } from "@vercel/analytics/next";
 
 /* THE FONTS ARE THE HOUSE'S OWN FILES. They were fetched from Google at
    build time (next/font/google) until a transient fetch failure broke a
@@ -74,12 +75,14 @@ export const metadata: Metadata = {
     "Reflective Intelligence",
     "Universal Intelligence platform",
     "Living Crystal Mirror",
-    "AI for self-awareness",
+    "intuition reflection",
+    "reflect your intuition",
     "digital self-reflection",
+    "self-reflection without personal data",
     "philosophical exploration",
-    "scientific exploration assistant",
-    "AI creative writing workspace",
-    "human AI cooperation",
+    "scientific exploration",
+    "creative writing with the Mirror",
+    "music from your own words",
   ],
   /* the favicon itself is src/app/icon.png (App Router convention) —
      the white glyph on the near-black brand ground */
@@ -235,6 +238,8 @@ export default function RootLayout({
           <SonnerToaster position="top-center" />
           </QueryProvider>
         </ThemeProvider>
+        {/* page views and where visitors come from — counted without cookies and without identifying anyone (Vercel Web Analytics) */}
+        <Analytics />
       </body>
     </html>
   );
