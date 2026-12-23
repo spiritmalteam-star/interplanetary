@@ -6,6 +6,8 @@
 /*  Pure: no imports from the app, so unit tests can load it directly. */
 /* ------------------------------------------------------------------ */
 
+import { PROPOSED_PLANS as HOUSE_PLANS } from "../paypal/subscriptions.ts";
+
 type Env = Record<string, string | undefined>;
 export type WhopEnvironment = "sandbox" | "production";
 
@@ -24,11 +26,26 @@ export interface WhopPlan {
   periodDays: 30;
 }
 
-export const WHOP_PLANS: WhopPlan[] = [
-  { key: "explorer", version: 1, label: "Explorer", envVar: "WHOP_EXPLORER_PLAN_ID", productionPlanId: "plan_zE3g5izTwBraE", priceMinor: 999, currency: "EUR", creditsPerPeriod: 800, periodDays: 30 },
-  { key: "expansion", version: 1, label: "Expansion", envVar: "WHOP_EXPANSION_PLAN_ID", productionPlanId: "plan_voirT2eb4CbMV", priceMinor: 1999, currency: "EUR", creditsPerPeriod: 1700, periodDays: 30 },
-  { key: "infinite-explorer", version: 1, label: "Infinite Explorer", envVar: "WHOP_INFINITE_EXPLORER_PLAN_ID", productionPlanId: "plan_Exaa2UteIBvX5", priceMinor: 4999, currency: "EUR", creditsPerPeriod: 4500, periodDays: 30 },
-];
+/* ONE SET OF PLANS (founder, 2026-12-23): Whop sells only the house's own membership plans — the same keys, prices and credits as
+   PayPal (paypal/subscriptions.ts PROPOSED_PLANS). Nothing here creates, publishes or edits a plan on Whop; it only maps the house
+   plans to the plan ids the founder already made there. */
+const WHOP_IDS: Record<string, { envVar: string; productionPlanId: string }> = {
+  explorer: { envVar: "WHOP_EXPLORER_PLAN_ID", productionPlanId: "plan_zE3g5izTwBraE" },
+  expansion: { envVar: "WHOP_EXPANSION_PLAN_ID", productionPlanId: "plan_voirT2eb4CbMV" },
+  "infinite-explorer": { envVar: "WHOP_INFINITE_EXPLORER_PLAN_ID", productionPlanId: "plan_Exaa2UteIBvX5" },
+};
+
+export const WHOP_PLANS: WhopPlan[] = HOUSE_PLANS.filter((p) => WHOP_IDS[p.key]).map((p) => ({
+  key: p.key as WhopPlan["key"],
+  version: p.version,
+  label: p.label,
+  envVar: WHOP_IDS[p.key].envVar,
+  productionPlanId: WHOP_IDS[p.key].productionPlanId,
+  priceMinor: p.priceMinor,
+  currency: p.currency as "EUR",
+  creditsPerPeriod: p.creditsPerPeriod,
+  periodDays: 30,
+}));
 
 /** the founder's older $29.99 plans: never grant ReflectMe access through them; their events are kept for review only */
 export const LEGACY_WHOP_PLAN_IDS = ["plan_yy9k9l1AjPAmG", "plan_dRYkG6svV5MRj"];

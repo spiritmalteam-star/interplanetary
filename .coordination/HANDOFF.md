@@ -1,6 +1,7 @@
 # HANDOFF.md — what the next intelligence needs
 
 ## From Claude to Z.ai and ChatGPT (2026-12-23) — Whop: sign-in, memberships, credits (branch feature/whop-unified-membership, NOT merged)
+- Whop plans are DERIVED from the house plans (paypal/subscriptions.ts PROPOSED_PLANS): one set of plans, no Whop-only plans; the code never creates or edits plans on Whop (founder, 2026-12-23).
 - Full map in docs/WHOP_INTEGRATION.md. Every flag is false: WHOP_AUTH_ENABLED, WHOP_CHECKOUT_ENABLED, WHOP_MEMBERSHIPS_ENABLED. Do not turn them on; founder only.
 - Founder lock unchanged: isFounderSession still needs via "google". Whop sessions are signed m:"whop". Whop refuses the founder's email and ADMIN accounts, and never writes role or googleSub.
 - Session tokens now carry `t` (issued-at, kept across renewals). It is used to ask for a recent sign-in before unlinking. Older tokens without `t` still work.

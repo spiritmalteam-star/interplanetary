@@ -19,7 +19,7 @@ Status: **implemented, unit-tested with mocks, not live-verified.** Every flag d
 - **Webhook** — `POST /api/webhooks/whop`. The raw body is verified with Whop's own `unwrapWebhook` (Standard Webhooks, 5-minute tolerance), then deduplicated by `webhook-id`.
   - Every fact is read back from the Whop API (membership, payment, refund, dispute) before anything moves.
   - The webhook does not depend on the checkout flag.
-- **Credits** — 800 / 1,700 / 4,500 per paid period come from our plan map (`WHOP_PLANS`, versioned).
+- **Credits** — 800 / 1,700 / 4,500 per paid period. `WHOP_PLANS` is derived from the house membership plans (the same list PayPal sells), so Whop has no plans of its own; the code never creates, publishes or edits a plan on Whop.
   - Granted only for `status: paid`, our business, our product and a mapped plan, and only when the currency and amount match the plan version. Otherwise the payment goes to review.
   - Granted once per payment id (unique `grantLock`, plus the wallet's own replay guard), through the existing wallet, CreditLot (plan credits end with the membership) and the PaymentLedger (`provider "whop"`).
   - Activation never grants credits.

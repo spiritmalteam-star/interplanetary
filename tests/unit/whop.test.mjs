@@ -109,6 +109,18 @@ test("sandbox never borrows production ids; production knows the founder's plan 
   assert.equal(planByKey(p, "infinite-explorer").plan.priceMinor, 4999);
 });
 
+test("Whop sells only the house's own plans: same keys, prices, currency and credits as the membership plans", async () => {
+  const { PROPOSED_PLANS } = await import("../../src/lib/server/payments/paypal/subscriptions.ts");
+  assert.deepEqual(
+    WHOP_PLANS.map((p) => [p.key, p.version, p.priceMinor, p.currency, p.creditsPerPeriod]),
+    PROPOSED_PLANS.map((p) => [p.key, p.version, p.priceMinor, p.currency, p.creditsPerPeriod])
+  );
+  /* nothing in the Whop code creates or edits a plan on Whop */
+  for (const f of ["src/lib/server/payments/whop/client.ts", "src/lib/server/payments/whop/engine.ts", "src/app/api/admin/founder/whop/route.ts"]) {
+    assert.doesNotMatch(readFileSync(new URL(`../../${f}`, import.meta.url), "utf8"), /\.(plans|variants|products)\.(create|update|delete)\(/);
+  }
+});
+
 test("a legacy plan id can never be mapped as a ReflectMe plan", () => {
   const c = cfgFull({ WHOP_EXPLORER_PLAN_ID: LEGACY_WHOP_PLAN_IDS[0] });
   assert.equal(c.plans[LEGACY_WHOP_PLAN_IDS[0]], undefined);
