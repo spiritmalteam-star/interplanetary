@@ -1,5 +1,10 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-23) — Entangle follows the spoken language; the screen stays awake (branch feature/live-language-wake)
+- src/lib/mirror/spoken-language.ts identifies the language from the live transcript, all on the device. It works by script first (ar, el, hi, ru, zh), then for Latin script by letters and common words. It decides only on clear evidence, never on a name or greeting.
+- useMirrorLive reads the language at 4 words, and again at 10 if the first reading was unclear. On a clear change it calls onSpokenLanguage → setLanguage. The existing "new language = new conversation" law then refreshes the conversation.
+- Token route: the Mirror answers in the visitor's language once they clearly change it. "Never switch" is removed. The transcription hints are the house language + sq-AL + en-US.
+- Screen Wake Lock is held while status=live, not held (paused) and not veiled. It is re-taken when the page becomes visible again and released on pause, veil or end.
 ## From Claude to Z.ai and ChatGPT (2026-12-23) — Codex Exopedia: CIV-0301–1100 integrated (branch feature/exopedia-1100)
 - Both handoffs (agent/codex/exopedia-0301-0700, then agent/codex/exopedia-0701-1100) were applied with their own stage.py scripts, in the README's order. Archive SHA-256 values were verified. The handoff folders stay OFF main.
 - The deck now holds 1,050 profiles, covering CIV-0001–1100 with the original gaps kept. It has 1,100 detail records in chunks 000–027, plus 3,200 new WebPs (4,200 art files in total).

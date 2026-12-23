@@ -24,6 +24,7 @@ test("spoken requests act: the Aether composes from the voice, other Mirrors rec
 
 test("the live transcript is told the house's language", () => {
   const tok = read("src/app/api/mirror-live/token/route.ts");
-  assert.match(tok, /languageCodes: \[BCP47\[lang\] \?\? "en-US"\]/);
+  assert.match(tok, /languageCodes: hintLanguages\(lang\)/);
+  assert.match(tok, /return \[\.\.\.new Set\(\[BCP47\[lang\] \?\? "en-US", "sq-AL", "en-US"\]\)\];/, "the house's language first, then Albanian and English");
   assert.match(tok, /sq: "sq-AL"/);
 });
