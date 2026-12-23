@@ -16,7 +16,7 @@ test("the Google callback signs the session as a Google session, and the token c
   const access = read("src/lib/server/access.ts");
   assert.match(access, /m: via/);
   assert.match(access, /via: meta\.m \?\? null/);
-  assert.match(access, /setSessionCookie\(res, meta\.uid, meta\.v, req, meta\.m\)/, "renewal keeps how the session was opened");
+  assert.match(access, /setSessionCookie\(res, meta\.uid, meta\.v, req, meta\.m(, meta\.t \?\? 0)?\)/, "renewal keeps how the session was opened");
 });
 
 test("password, register and code sign-ins never raise the founder flag", () => {

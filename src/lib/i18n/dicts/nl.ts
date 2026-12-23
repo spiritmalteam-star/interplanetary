@@ -3818,4 +3818,5 @@ export const nl: TranslationDict = {
   "Please tick the box to confirm immediate delivery and the refund terms.": "Vink het vakje aan om directe levering en de terugbetalingsvoorwaarden te bevestigen.",
   "New conversation — the last one is saved in your history.": "Nieuw gesprek — het vorige staat in je geschiedenis.",
   "Kept in your account, on every device, until you delete them.": "Bewaard in je account, op elk apparaat, tot je ze verwijdert.",
+  "Not set — signed in with Whop": "Niet ingesteld — aangemeld met Whop",
 };

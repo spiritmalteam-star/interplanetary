@@ -5,6 +5,7 @@ import { FounderOverview } from "./admin/FounderOverview";
 import { FounderReconciliation } from "./admin/FounderReconciliation";
 import { FounderPerformance } from "./admin/FounderPerformance";
 import { FounderPaypal } from "./admin/FounderPaypal";
+import { FounderWhop } from "./admin/FounderWhop";
 import { FounderPaymentsMonitor } from "./admin/FounderPaymentsMonitor";
 import { LoaderCircle, Search, ShieldCheck } from "lucide-react";
 import { useMirror } from "@/lib/mirror-store";
@@ -244,6 +245,7 @@ export function AdminConsole({ part = "all" }: { part?: "all" | "economy" } = {}
         <>
           <FounderOverview />
           <FounderPaypal />
+          <FounderWhop />
           <FounderPaymentsMonitor />
           <FounderReconciliation />
           <FounderPerformance />

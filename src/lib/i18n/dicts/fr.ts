@@ -6539,4 +6539,5 @@ export const fr: TranslationDict = {
   "Please tick the box to confirm immediate delivery and the refund terms.": "Coche la case pour confirmer la livraison immédiate et les conditions de remboursement.",
   "New conversation — the last one is saved in your history.": "Nouvelle conversation — la précédente est enregistrée dans ton historique.",
   "Kept in your account, on every device, until you delete them.": "Conservées dans ton compte, sur tous tes appareils, jusqu’à ce que tu les supprimes.",
+  "Not set — signed in with Whop": "Non défini — connecté avec Whop",
 };

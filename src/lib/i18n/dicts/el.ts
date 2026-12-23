@@ -5846,4 +5846,5 @@ export const el: TranslationDict = {
   "No door stands closed — every maker's word may reach you.": "Καμία πόρτα δεν μένει κλειστή — ο λόγος κάθε δημιουργού μπορεί να σε φτάσει.",
   "The walls are being read…": "Τα τείχη διαβάζονται…",
   "Open the door again": "Άνοιξε την πόρτα ξανά",
+  "Not set — signed in with Whop": "Δεν έχει οριστεί — σύνδεση με Whop",
 };

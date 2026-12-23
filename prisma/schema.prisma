@@ -1877,3 +1877,143 @@ model RateBucket {
 
   @@index([expiresAt])
 }
+
+// ------------------- Whop (DISABLED until the founder turns the flags on) -------------------
+// Additive only. Every Whop fact is keyed by Whop's own id, so a replay can never apply twice.
+// Money is integer minor units; nothing here holds card data or Whop's OAuth tokens.
+
+// one external sign-in bound to one ReflectMe account (one person, one account)
+model ExternalIdentity {
+  id            String    @id @default(cuid())
+  userId        String
+  provider      String // whop
+  subject       String // the provider's stable user id (Whop: user_…)
+  email         String? // the provider's email, kept for display only (never used to merge accounts)
+  emailVerified Boolean   @default(false)
+  username      String?
+  linkedAt      DateTime  @default(now())
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([provider, subject])
+  @@unique([userId, provider])
+  @@index([userId])
+}
+
+// a checkout ReflectMe's server created (Flow B): the correlation id rides Whop's metadata back to us
+model WhopCheckout {
+  id               String   @id @default(cuid())
+  correlationId    String   @unique
+  userId           String
+  planKey          String
+  planVersion      Int
+  planId           String
+  checkoutConfigId String?
+  status           String   @default("created") // created | completed | abandoned
+  membershipId     String?
+  environment      String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([userId, createdAt])
+}
+
+// a Whop membership as Whop's API reports it. userId null = paid on Whop, not yet claimed (Flow A)
+model WhopMembership {
+  id                String    @id @default(cuid())
+  membershipId      String    @unique // mem_…
+  whopUserId        String?
+  userId            String?
+  planId            String
+  planKey           String
+  planVersion       Int
+  status            String // trialing | active | past_due | completed | canceled | expired | unresolved
+  cancelAtPeriodEnd Boolean   @default(false)
+  periodStart       DateTime?
+  periodEnd         DateTime?
+  correlationId     String?
+  environment       String
+  note              String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([userId, status])
+  @@index([whopUserId, userId])
+  @@index([status, updatedAt])
+}
+
+// one Whop payment, with what it granted and what was taken back
+model WhopPayment {
+  id               String    @id @default(cuid())
+  paymentId        String    @unique // pay_…
+  membershipId     String?
+  whopUserId       String?
+  userId           String?
+  planKey          String
+  planVersion      Int
+  status           String // Whop's payment status
+  substatus        String?
+  billingReason    String?
+  amountMinor      Int
+  currency         String
+  feeMinor         Int?
+  refundedMinor    Int       @default(0)
+  creditsGranted   Int       @default(0)
+  creditsRecovered Int       @default(0)
+  verdict          String // credited | awaiting_claim | review | not_paid
+  grantLock        String?   @unique // set once, atomically, by the one grant of this payment
+  disputed         Boolean   @default(false)
+  ledgerId         String?
+  periodStart      DateTime?
+  periodEnd        DateTime?
+  paidAt           DateTime?
+  environment      String
+  note             String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([membershipId])
+  @@index([verdict, createdAt])
+}
+
+model WhopRefund {
+  refundId    String   @id // rf_…
+  paymentId   String
+  amountMinor Int
+  currency    String
+  status      String
+  createdAt   DateTime @default(now())
+
+  @@index([paymentId])
+}
+
+// every verified webhook delivery, deduplicated by Whop's webhook-id (personal data stripped)
+model WhopWebhookEvent {
+  webhookId  String   @id
+  type       String
+  resourceId String?
+  status     String   @default("received") // received | processed | ignored | failed
+  note       String?
+  attempts   Int      @default(1)
+  payload    Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([type, createdAt])
+}
+
+// items the founder should look at (legacy plan, amount mismatch, duplicate recurring, payer mismatch…)
+model WhopReview {
+  id        String   @id @default(cuid())
+  kind      String
+  ref       String
+  note      String
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([kind, ref])
+  @@index([resolved, createdAt])
+}

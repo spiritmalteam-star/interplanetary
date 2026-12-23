@@ -189,7 +189,10 @@ export function prismaPlanStore(world: "live" | "sandbox" = paypalWorld()): Plan
       await D.paypalSubscription.create({ data: { providerSubId: s.providerSubId, userId: s.userId, planKey: s.plan.key, planVersion: s.plan.version, priceMinor: s.plan.priceMinor, currency: s.plan.currency, creditsPerPeriod: s.plan.creditsPerPeriod, status: "approval_pending" } });
     },
     async activeSubscriptionFor(userId) {
-      return (await D.paypalSubscription.count({ where: { userId, status: { in: ["active", "past_due"] } } })) > 0;
+      if ((await D.paypalSubscription.count({ where: { userId, status: { in: ["active", "past_due"] } } })) > 0) return true;
+      /* one recurring membership across providers: an active Whop membership also counts (the table may not exist yet) */
+      const whop = await D.whopMembership?.count?.({ where: { userId, status: { in: ["active", "trialing", "past_due"] } } }).catch(() => 0);
+      return (whop ?? 0) > 0;
     },
   };
 }

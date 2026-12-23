@@ -38,6 +38,22 @@ const GOOGLE_NOTES: Record<string, [string, string]> = {
   error: ["The Google passage stumbled.", "Rest a breath, then try again — the email door always serves."],
 };
 
+/* what the Whop door's return reasons mean, in the visitor's words */
+const WHOP_NOTES: Record<string, [string, string]> = {
+  closed: ["Whop sign-in is not open yet", "Use Google or email for now."],
+  cancelled: ["Whop sign-in was cancelled", "Nothing changed."],
+  state: ["The Whop sign-in expired", "Please try again."],
+  token: ["Whop could not confirm who you are", "Please try again."],
+  unavailable: ["Whop is not reachable right now", "Please try again in a moment."],
+  email_exists: ["An account with this email already exists", "Sign in with Google or your email first, then link Whop in Profile → Account."],
+  linked_elsewhere: ["This Whop account is linked to another ReflectMe account", "Sign in to that account, or unlink it there first."],
+  founder: ["This account cannot use Whop sign-in", "Sign in with Google."],
+  session_changed: ["Your session changed during the Whop sign-in", "Please try linking again."],
+  not_signed_in: ["Sign in first", "Then link Whop in Profile → Account."],
+  sign_in_first: ["Sign in first", "Then link Whop in Profile → Account."],
+  error: ["The Whop sign-in did not finish", "Please try again."],
+};
+
 export default function MirrorHome() {
   const t = useT();
   useDocumentLang();
@@ -62,6 +78,36 @@ export default function MirrorHome() {
       window.history.replaceState(null, "", window.location.pathname);
       const [title, body] = GOOGLE_NOTES[reason] ?? GOOGLE_NOTES.error;
       void import("sonner").then(({ toast }) => toast.error(t(title), { description: t(body) }));
+    }
+    /* the Whop door's return: a reason (sign-in) or a checkout to confirm — success is shown only when the server has seen Whop's word */
+    const w = params.get("whop");
+    if (w) {
+      const corr = params.get("c");
+      params.delete("whop");
+      params.delete("c");
+      const rest = params.toString();
+      window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : "") + window.location.hash);
+      void import("sonner").then(async ({ toast }) => {
+        if (w === "return" && corr && /^rmc_[a-f0-9]{24}$/.test(corr)) {
+          const id = toast.loading(t("Confirming your membership with Whop…"));
+          for (let i = 0; i < 20; i++) {
+            const r = await fetch(`/api/payments/whop/status?c=${corr}`, { cache: "no-store" }).catch(() => null);
+            const j = r && r.ok ? ((await r.json().catch(() => null)) as { state?: string } | null) : null;
+            if (j?.state === "active" || j?.state === "activating") {
+              toast.success(t("Your membership is active."), { id, description: j.state === "activating" ? t("Your credits arrive in a moment.") : undefined });
+              void refreshMe(true);
+              return;
+            }
+            if (j?.state === "action_required") { toast.error(t("Whop needs you to confirm the payment."), { id }); return; }
+            await new Promise((res) => setTimeout(res, 3000));
+          }
+          toast.message(t("Still confirming with Whop."), { id, description: t("Nothing is lost — your membership appears here as soon as Whop confirms it.") });
+          return;
+        }
+        if (w === "linked") { toast.success(t("Whop is now linked to your account.")); return; }
+        const [title, body] = WHOP_NOTES[w] ?? WHOP_NOTES.error;
+        toast.error(t(title), { description: t(body) });
+      });
     }
   }, [refreshMe, t]);
 
