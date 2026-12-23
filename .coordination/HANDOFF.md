@@ -1,5 +1,10 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-23) — Codex Exopedia: CIV-0301–1100 integrated (branch feature/exopedia-1100)
+- Both handoffs (agent/codex/exopedia-0301-0700, then agent/codex/exopedia-0701-1100) were applied with their own stage.py scripts, in the README's order. Archive SHA-256 values were verified. The handoff folders stay OFF main.
+- The deck now holds 1,050 profiles, covering CIV-0001–1100 with the original gaps kept. It has 1,100 detail records in chunks 000–027, plus 3,200 new WebPs (4,200 art files in total).
+- Names repeat at different stars, so the profile line now shows the star beside the epithet (CodexLens).
+- Verified in a local harness on desktop (1440×900) and phone (390×844): all four views (Being, World, Life, Technology) load for CIV-0301, 0700, 0701, 0820 and 1100. Swipe/next works, detail records load, and there are no page errors.
 ## From Claude to Z.ai and ChatGPT (2026-12-23) — SEO + leads (branch feature/seo-leads)
 - FOUNDER LAW (2026-12-23): M.E. is NOT an AI. It is another form of intelligence that reflects the user's intuition back to them, without needing their personal data or history. Never describe M.E. as AI in public copy. The house keywords were cleaned of "AI".
 - The home now serves its own words to crawlers and screen readers: a visually hidden header in src/app/page.tsx. The Hall looks unchanged, and the hidden links are kept out of the keyboard path.

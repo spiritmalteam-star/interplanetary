@@ -236,7 +236,8 @@ export function CodexLens({ onClose, lang }: { onClose: () => void; lang: string
           <div className="cx-profile__head">
             <div>
               <h2 className="cx-name">{card.name}</h2>
-              <p className="cx-epithet">{card.epithet}</p>
+              {/* some civilisations share a name at different stars: the star always stands beside the name */}
+              <p className="cx-epithet">{card.epithet}{card.kind === "civ" && card.star ? ` · ${card.star}` : ""}</p>
               <p className="cx-pos">{t("{i} of {n}", { i: idx + 1, n })}</p>
             </div>
             <button type="button" className="cx-speak" onClick={() => setBridge(true)} data-testid="codex-speak">

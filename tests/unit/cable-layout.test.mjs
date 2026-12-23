@@ -70,13 +70,15 @@ test("the DNA of the walk grows with the walk and takes the colours of the Mirro
   assert.ok(deep.progress > 0 && deep.progress < 1 && deep.toNext > 0);
 });
 
-test("the Codex is restored whole: 250 civilisations, each with its four artworks and its full record, and the 80 entities", async () => {
+test("the Codex is whole: 1,050 civilisations (CIV-0001–1100, original gaps kept), each with its four artworks and its full record, and the 80 entities", async () => {
   const fs = await import("node:fs");
   const idx = JSON.parse(fs.readFileSync("public/chronoscope/exopedia.json", "utf8"));
-  assert.equal(idx.profiles.length, 250);
+  assert.equal(idx.profiles.length, 1050);
+  assert.equal(idx.count, 1050);
+  assert.equal(new Set(idx.profiles.map((p) => p.i)).size, 1050, "every id once");
   for (const p of idx.profiles) for (const v of ["being", "world", "life", "technology"]) assert.ok(fs.existsSync(`public/chronoscope/art/${p.art[v]}`), `${p.i} ${v}`);
   const ids = new Set();
-  for (let i = 0; i < 8; i++) for (const r of JSON.parse(fs.readFileSync(`public/chronoscope/details/chunk-${String(i).padStart(3, "0")}.json`, "utf8"))) ids.add(r.i);
+  for (let i = 0; i < 28; i++) for (const r of JSON.parse(fs.readFileSync(`public/chronoscope/details/chunk-${String(i).padStart(3, "0")}.json`, "utf8"))) ids.add(r.i);
   for (const p of idx.profiles) assert.ok(ids.has(p.i), `${p.i} has its record`);
   assert.equal(JSON.parse(fs.readFileSync("src/lib/data/idm-archive.json", "utf8")).length, 80);
   const room = fs.readFileSync("src/components/mirror/world/ReflectChamber.tsx", "utf8");
