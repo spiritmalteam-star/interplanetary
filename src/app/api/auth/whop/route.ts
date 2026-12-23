@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { derivedCookieKey, ensureSteadySecret, getSessionUser, requestIsSecure } from "@/lib/server/access";
-import { effectiveDoors, whopConfig } from "@/lib/server/payments/whop/config";
-import { whopDiscovery, whopSwitches } from "@/lib/server/whop/oauth";
+import { whopConfig } from "@/lib/server/payments/whop/config";
+import { whopDiscovery, whopDoors } from "@/lib/server/whop/oauth";
 import { authorizeUrl, OAUTH_TTL_MS, pkcePair, randomToken, sealOAuthCookie, WHOP_OAUTH_COOKIE, type WhopIntent } from "@/lib/server/whop/oauth-core";
 import { publicOrigin, safeReturnPath } from "../google/callback/route";
 
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: NextRequest) {
   const origin = publicOrigin(req.nextUrl.origin);
   const c = whopConfig();
-  const doors = effectiveDoors(c, await whopSwitches());
+  const doors = await whopDoors(c);
   const back = (reason: string) => {
     const res = NextResponse.redirect(`${origin}/?whop=${encodeURIComponent(reason)}`);
     res.headers.set("cache-control", "private, no-store");

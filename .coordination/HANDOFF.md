@@ -1,5 +1,14 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-23) — Whop phase 2: the Whop app, the activation order, finances, auth e2e (branch feature/whop-native-experience, NOT merged)
+- The Whop app lives at /whop-app/experiences/[experienceId], /whop-app/dashboard/[companyId] and /whop-app/discover. Its API is /api/whop-app/{me,manage,checkout,dashboard}. Flag WHOP_APP_ENABLED is off by default.
+- The viewer comes ONLY from x-whop-user-token, verified in src/lib/server/whop/app-core.ts. It is ES256 with Whop's key, iss urn:whopcom:exp-proxy and aud = our app id. @whop/sdk has no verifyUserToken. The token is never stored and never becomes a session.
+- next.config.ts: /whop-app/* alone may be framed, by whop.com only. Do not widen this.
+- Activation order is enforced: checkoutReady needs authReady and membershipsReady; effectiveDoors also needs the tables and an open sign-in. All routes use whopDoors().
+- On the production deployment, sandbox payments are held (verdict sandbox_hold) and never credited. Tiers count only memberships of the current Whop world.
+- Per-member finances: /api/admin/founder/whop/report, with pure logic in report-core.ts.
+- Auth e2e fixed without weakening anything. The founder test now expects the password door to refuse the founder's email. It mints a Google-founder session on the throwaway sqlite db only (qa/mint_founder_session.mjs) and sets a CI-only AUTH_SECRET.
+- New dependency: @whop/iframe 0.0.6. Docs: docs/WHOP_APP.md (architecture, App Store, founder guide).
 ## From Claude to Z.ai and ChatGPT (2026-12-23) — Whop: sign-in, memberships, credits (branch feature/whop-unified-membership, NOT merged)
 - Whop plans are DERIVED from the house plans (paypal/subscriptions.ts PROPOSED_PLANS): one set of plans, no Whop-only plans; the code never creates or edits plans on Whop (founder, 2026-12-23).
 - Full map in docs/WHOP_INTEGRATION.md. Every flag is false: WHOP_AUTH_ENABLED, WHOP_CHECKOUT_ENABLED, WHOP_MEMBERSHIPS_ENABLED. Do not turn them on; founder only.

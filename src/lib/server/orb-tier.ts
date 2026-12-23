@@ -60,8 +60,12 @@ export async function orbTierFor(user: SessionUser | null): Promise<MembershipTi
     if (wallet?.planTier) tiers.push(tierFromPlan(wallet.planTier));
     if (paypal?.planKey) tiers.push(tierFromPlan(paypal.planKey));
     /* a Whop membership counts only once the founder opens it (WHOP_MEMBERSHIPS_ENABLED=true), and only while Whop says active/trialing */
-    if (process.env.WHOP_MEMBERSHIPS_ENABLED === "true" && D.whopMembership?.findFirst) {
-      const whop = await D.whopMembership.findFirst({ where: { userId: user.id, status: { in: ["active", "trialing"] } }, orderBy: { updatedAt: "desc" }, select: { planKey: true } }).catch(() => null);
+    const whopWorldProd = (process.env.WHOP_ENVIRONMENT ?? "").trim().toLowerCase() === "production";
+    /* the Whop sandbox never opens a door on the production deployment */
+    if (process.env.WHOP_MEMBERSHIPS_ENABLED === "true" && D.whopMembership?.findFirst && (whopWorldProd || process.env.VERCEL_ENV !== "production")) {
+      /* only memberships of THIS Whop world count: a sandbox purchase never opens a production door (and the reverse) */
+      const world = whopWorldProd ? "production" : "sandbox";
+      const whop = await D.whopMembership.findFirst({ where: { userId: user.id, environment: world, status: { in: ["active", "trialing"] } }, orderBy: { updatedAt: "desc" }, select: { planKey: true } }).catch(() => null);
       if (whop?.planKey) tiers.push(tierFromPlan(whop.planKey));
     }
     if (member?.workspaceId) {

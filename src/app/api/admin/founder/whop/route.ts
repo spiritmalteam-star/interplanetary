@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/server/access";
 import { isAdminRequest } from "@/lib/server/admin";
-import { effectiveDoors, whopConfig, whopStatus } from "@/lib/server/payments/whop/config";
+import { whopConfig, whopStatus } from "@/lib/server/payments/whop/config";
 import { engineConfig, handleWhopEvent, syncMembership, syncPayment, type WhopEventIn } from "@/lib/server/payments/whop/engine";
 import { whopApi } from "@/lib/server/payments/whop/client";
 import { prismaWhopStore, whopTablesPresent } from "@/lib/server/payments/whop/prisma-store";
-import { forgetWhopSwitches, whopSwitches } from "@/lib/server/whop/oauth";
+import { forgetWhopSwitches, whopDoors, whopSwitches } from "@/lib/server/whop/oauth";
 
 /* GET  /api/admin/founder/whop — the founder's Whop desk: what is set (names, never values), the doors, webhook health, members by tier,
         money by currency (gross, Whop's fees, net, refunds), credits issued and taken back, items to review, and PayPal + Whop side by side
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
   if (!(await isAdminRequest(req))) return NextResponse.json({ error: "Not found" }, { status: 404, headers: H });
   const c = whopConfig();
   const switches = await whopSwitches();
-  const base = { status: whopStatus(c), doors: effectiveDoors(c, switches), switches: switches ?? {}, urls: { callback: "/api/auth/whop/callback", webhook: "/api/webhooks/whop" } };
+  const base = { status: whopStatus(c), doors: await whopDoors(c).then(({ auth, memberships, checkout, tables }) => ({ auth, memberships, checkout, tables })), switches: switches ?? {}, urls: { callback: "/api/auth/whop/callback", webhook: "/api/webhooks/whop" } };
   if (!(await whopTablesPresent())) return NextResponse.json({ ...base, tablesInstalled: false }, { headers: H });
   const since = new Date(Date.now() - 30 * 864e5);
   const [events, failed, lastEvent, members, payments, reviews, unclaimed, ledger] = await Promise.all([

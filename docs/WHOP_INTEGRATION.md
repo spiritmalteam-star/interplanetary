@@ -115,13 +115,16 @@ Keep production values in the Production scope only. Previews use sandbox values
 7. Refund part, then all, from Whop: the unspent credits go back, the balance never goes negative, and the founder desk shows the exception.
 8. Founder desk: check the webhook health, reconcile a `mem_`, and close sign-in with the emergency switch (the button disappears).
 
-## Activation checklist (founder)
+## Activation checklist (founder) — corrected order (2026-12-23)
+
+Checkout cannot open ahead of the steps it depends on (enforced in code and tested). Full step-by-step guide with dashboard locations: `docs/WHOP_APP.md` §4.
 
 - [ ] Sandbox plan above passed on a preview.
 - [ ] Production keys, ids, webhook and redirect URI set in Vercel (Production scope).
-- [ ] Legacy $29.99 plans reviewed (keep, hide or archive in Whop — ReflectMe never grants through them).
-- [ ] Plans published / stock opened on Whop.
-- [ ] `WHOP_AUTH_ENABLED=true`, then `WHOP_CHECKOUT_ENABLED=true`, then `WHOP_MEMBERSHIPS_ENABLED=true` (and `ORB_TIERS=on` when tiers are enforced).
+- [ ] **1 Authentication** — `WHOP_AUTH_ENABLED=true` (needs client id, the exact redirect URI and the tables).
+- [ ] **2 Membership recognition and fulfilment** — `WHOP_MEMBERSHIPS_ENABLED=true` (needs webhook secret, API key, business, product and all three plan ids). Set `ORB_TIERS=on` when tiers are enforced.
+- [ ] **3 Checkout** — `WHOP_CHECKOUT_ENABLED=true`. It opens only while 1 and 2 are open now; an emergency close of sign-in also closes checkout.
+- [ ] **4 Purchasable plans** — add stock to the three plans in Whop. The legacy $29.99 plans stay hidden and disabled.
 - [ ] Production deploy approved.
 
 ## Rollback

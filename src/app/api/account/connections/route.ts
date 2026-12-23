@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/server/access";
-import { effectiveDoors, whopConfig } from "@/lib/server/payments/whop/config";
-import { whopSwitches } from "@/lib/server/whop/oauth";
+import { whopConfig } from "@/lib/server/payments/whop/config";
+import { whopDoors } from "@/lib/server/whop/oauth";
 import { isWhopPlaceholderEmail, mayUnlink } from "@/lib/server/whop/oauth-core";
 import { publicOrigin } from "@/app/api/auth/google/callback/route";
 
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
     email: u && !isWhopPlaceholderEmail(u.email) ? u.email : null,
     whop: whop ? { username: whop.username ?? null, linkedAt: whop.linkedAt } : null,
     /* the founder's account is never linked to Whop */
-    whopLinkable: effectiveDoors(c, await whopSwitches()).auth && u?.role !== "ADMIN",
+    whopLinkable: (await whopDoors(c)).auth && u?.role !== "ADMIN",
   }, { headers: H });
 }
 

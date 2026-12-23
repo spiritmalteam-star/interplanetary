@@ -1,0 +1,73 @@
+/* THE WHOP APP — ReflectMe's door inside Whop. Mobile first, the crystal calm of the house: deep night, one living orb, gold-violet light. */
+.wa-root {
+  min-height: 100dvh;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(124, 92, 230, 0.22), transparent 60%),
+    radial-gradient(90% 60% at 50% 100%, rgba(232, 217, 176, 0.08), transparent 70%),
+    #07060f;
+  color: #ece8f6;
+}
+.wa {
+  margin: 0 auto;
+  max-width: 560px;
+  padding: max(16px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.wa--note { align-items: center; text-align: center; padding-top: 18vh; }
+.wa-top { display: flex; align-items: center; gap: 10px; }
+.wa-logo { width: 30px; height: 30px; }
+.wa-brand { font-family: var(--font-cinzel), Georgia, serif; letter-spacing: 0.16em; font-size: 13px; text-transform: uppercase; opacity: 0.85; }
+.wa-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-top: 6px; }
+.wa-orb { width: min(62vw, 260px); aspect-ratio: 1; }
+.wa-sphere { display: block; width: 100%; height: 100%; pointer-events: none; }
+.wa-title { font-family: var(--font-cinzel), Georgia, serif; font-size: clamp(28px, 8vw, 38px); letter-spacing: 0.08em; margin: 4px 0 0; }
+.wa-sub { font-size: 14px; letter-spacing: 0.04em; color: rgba(236, 232, 246, 0.72); margin: 0; }
+.wa-ask { font-family: var(--font-literata), Georgia, serif; font-style: italic; font-size: 17px; color: #e8d9b0; margin: 10px 0 4px; }
+.wa-primary {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 28px; border-radius: 999px;
+  background: linear-gradient(135deg, #e8d9b0, #b9a3f2);
+  color: #120e22; font-weight: 600; font-size: 16px; text-decoration: none; border: 0; cursor: pointer;
+  box-shadow: 0 10px 34px rgba(155, 124, 240, 0.32);
+}
+.wa-primary:focus-visible, .wa-pill:focus-visible, .wa-tab:focus-visible { outline: 2px solid #e8d9b0; outline-offset: 3px; }
+.wa-primary:disabled { opacity: 0.55; cursor: default; }
+.wa-primary--sm { min-height: 44px; font-size: 15px; }
+.wa-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); }
+.wa-tab { min-height: 44px; border-radius: 12px; border: 0; background: transparent; color: rgba(236, 232, 246, 0.75); font-size: 13.5px; cursor: pointer; }
+.wa-tab[data-on="true"] { background: rgba(232, 217, 176, 0.14); color: #fff; }
+.wa-card { border-radius: 20px; padding: 16px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.09); backdrop-filter: blur(10px); }
+.wa-k { font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(236, 232, 246, 0.55); margin: 12px 0 2px; }
+.wa-k:first-child { margin-top: 0; }
+.wa-v { font-size: 15.5px; margin: 0; line-height: 1.5; }
+.wa-big { font-family: var(--font-cinzel), Georgia, serif; font-size: 40px; margin: 0; }
+.wa-fine { font-size: 13px; color: rgba(236, 232, 246, 0.62); margin: 6px 0 0; line-height: 1.5; }
+.wa-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.wa-col { display: grid; gap: 10px; margin-top: 10px; }
+.wa-pill { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(232, 217, 176, 0.35); background: transparent; color: #ece8f6; font-size: 14px; cursor: pointer; }
+.wa-pill:disabled { opacity: 0.55; }
+.wa-plans { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; }
+.wa-plan { border-radius: 16px; padding: 12px 14px; border: 1px solid rgba(255, 255, 255, 0.1); }
+.wa-plan-h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.wa-consent { display: flex; gap: 10px; font-size: 13px; line-height: 1.5; color: rgba(236, 232, 246, 0.8); }
+.wa-consent input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+.wa-note { font-size: 14px; margin: 12px 0 0; }
+.wa-note--err { color: #f2b8a1; }
+.wa-h2 { font-family: var(--font-cinzel), Georgia, serif; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; margin: 4px 0 8px; opacity: 0.85; }
+.wa-cats ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.wa-cat { display: grid; grid-template-columns: 12px 1fr auto; column-gap: 10px; align-items: baseline; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); }
+.wa-dot { width: 10px; height: 10px; border-radius: 50%; align-self: center; }
+.wa-cat-n { font-weight: 600; font-size: 14.5px; }
+.wa-cat-l { grid-column: 2 / 4; font-size: 12.5px; color: rgba(236, 232, 246, 0.6); }
+.wa-cat-lock { font-size: 11.5px; color: #e8d9b0; grid-column: 3; grid-row: 1; }
+.wa-cat:not([data-open]) .wa-cat-n { opacity: 0.75; }
+.wa-list { margin: 4px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
+.wa-test { text-align: center; }
+.wa-foot { text-align: center; font-size: 12px; color: rgba(236, 232, 246, 0.4); margin-top: 6px; }
+@media (min-width: 720px) {
+  .wa { max-width: 640px; padding-top: 28px; }
+  .wa-cats ul { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .wa-primary { box-shadow: none; } }
