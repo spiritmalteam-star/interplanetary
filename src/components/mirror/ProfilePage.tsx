@@ -50,6 +50,7 @@ import { AppearanceSelect } from "@/components/mirror/AppearanceSelect";
 import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
 import { Slider } from "@/components/ui/slider";
 import { PaypalAccountPanel } from "./PaypalAccountPanel";
+import { ConnectedAccounts, WhopMembershipPanel } from "./WhopMembershipPanel";
 import { PurseShop } from "./purse/PurseShop";
 import { useProfileNav } from "@/lib/mirror/profile-nav";
 import { TransactionsPanel } from "./wallet/TransactionsPanel";
@@ -419,6 +420,7 @@ function Credits({ membership, balance }: { membership: string | null; balance: 
       </Card>
       <Card title={t("Purchases and refunds")} testId="profile-purse-account">
         <PaypalAccountPanel />
+        <WhopMembershipPanel />
       </Card>
       <Card title={t("Credit history")}>
         <TransactionsPanel />
@@ -851,6 +853,7 @@ function Account({ summary }: { summary: Summary | null }) {
   return (
     <>
       <Security />
+      <ConnectedAccounts />
       <section className="ph-card">
         <button type="button" className="ph-fold" onClick={() => setDev((d) => !d)} aria-expanded={dev} data-testid="profile-developer-fold">
           <KeyRound className="h-4 w-4" aria-hidden="true" />
@@ -904,7 +907,7 @@ function Security() {
   return (
     <>
       <Card title={t("Sign-in")}>
-        <Row label={t("Email")} hint={me?.email}>
+        <Row label={t("Email")} hint={me?.email?.endsWith(".invalid") ? t("Not set — signed in with Whop") : me?.email}>
           {me?.emailVerified ? (
             <span className="ph-tag ph-tag--ok">
               <Check className="h-3 w-3" aria-hidden="true" />

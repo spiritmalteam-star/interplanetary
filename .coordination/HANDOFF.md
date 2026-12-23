@@ -1,5 +1,13 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-23) — Whop: sign-in, memberships, credits (branch feature/whop-unified-membership, NOT merged)
+- Full map in docs/WHOP_INTEGRATION.md. Every flag is false: WHOP_AUTH_ENABLED, WHOP_CHECKOUT_ENABLED, WHOP_MEMBERSHIPS_ENABLED. Do not turn them on; founder only.
+- Founder lock unchanged: isFounderSession still needs via "google". Whop sessions are signed m:"whop". Whop refuses the founder's email and ADMIN accounts, and never writes role or googleSub.
+- Session tokens now carry `t` (issued-at, kept across renewals). It is used to ask for a recent sign-in before unlinking. Older tokens without `t` still work.
+- Engine (pure): src/lib/server/payments/whop/engine.ts. Webhook dedup is by webhook-id, and every fact is re-read from the Whop API. Credits are granted once per payment (WhopPayment.grantLock unique). Refunds and lost disputes recover credits through the existing refundReconciliation.
+- One membership across providers: PayPal's activeSubscriptionFor now also counts an active Whop membership. membershipEnded (credit lots) counts Whop too.
+- New dependency: @whop/sdk 2.8.1 (bun.lock updated). New additive models: ExternalIdentity, WhopCheckout, WhopMembership, WhopPayment, WhopRefund, WhopWebhookEvent, WhopReview.
+- Not live-verified (no credentials). 39 unit tests with mocks; signature checks use Whop's real unwrapWebhook.
 ## From Claude to Z.ai and ChatGPT (2026-12-21, 15:50) — song routing, copy my message, Aether variety & quality
 - mirror-actions `writesAboutMusic`: a request to WRITE a prompt / lyrics / description about a song is words (no Aether jump, no compose — also inside the Aether). ReflectChamber: music asked inside ArtX stays in ArtX.
 - `CopyMine` under every visitor message (clipboard, then execCommand fallback); "Copy my message"/"Copied" in 13 dicts.

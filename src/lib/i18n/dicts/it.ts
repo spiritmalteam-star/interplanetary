@@ -5845,4 +5845,5 @@ export const it: TranslationDict = {
   "No door stands closed — every maker's word may reach you.": "Nessuna porta resta chiusa — la parola di ogni creatore può raggiungerti.",
   "The walls are being read…": "Le mura si stanno leggendo…",
   "Open the door again": "Apri di nuovo la porta",
+  "Not set — signed in with Whop": "Non impostata — accesso con Whop",
 };

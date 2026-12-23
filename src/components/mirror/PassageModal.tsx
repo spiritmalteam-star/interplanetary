@@ -63,6 +63,17 @@ export function AuthModal() {
   const refreshMe = useMirror((s) => s.refreshMe);
 
   const [view, setView] = useState<DoorView>("signin");
+  /* CONTINUE WITH WHOP — shown only when the server says the door is open (the founder's flag) */
+  const [whopOpen, setWhopOpen] = useState(false);
+  useEffect(() => {
+    if (!authOpen) return;
+    let live = true;
+    fetch("/api/auth/whop/available", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { open?: boolean } | null) => { if (live) setWhopOpen(j?.open === true); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [authOpen]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -1336,6 +1347,22 @@ export function AuthModal() {
               </svg>
               {t("Continue with Google")}
             </button>
+            {whopOpen && (
+              <button
+                type="button"
+                onClick={() => {
+                  const back = window.location.pathname + window.location.search + window.location.hash;
+                  window.location.href = `/api/auth/whop?next=${encodeURIComponent(back)}`;
+                }}
+                data-testid="passage-whop"
+                className="focus-glow mt-2 flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border hairline bg-[var(--glass-bg-soft)] text-[14.5px] font-medium text-foreground/85 transition-all duration-300 hover:border-[rgba(232,217,176,0.5)] hover:bg-[var(--glass-bg)]"
+              >
+                <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+                  <path fill="currentColor" d="M3 7l3.2 10h2.4L12 9.6 15.4 17h2.4L21 7h-2.6l-1.9 6.6L13.3 7h-2.6l-3.2 6.6L5.6 7z" />
+                </svg>
+                {t("Continue with Whop")}
+              </button>
+            )}
           </>
         )}
       </div>

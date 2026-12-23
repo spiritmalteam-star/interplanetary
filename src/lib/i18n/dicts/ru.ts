@@ -4168,4 +4168,5 @@ export const ru: TranslationDict = {
   "Please tick the box to confirm immediate delivery and the refund terms.": "Отметьте галочку, чтобы подтвердить немедленное зачисление и условия возврата.",
   "New conversation — the last one is saved in your history.": "Новый разговор — прошлый сохранён в истории.",
   "Kept in your account, on every device, until you delete them.": "Хранятся в вашем аккаунте на всех устройствах, пока вы их не удалите.",
+  "Not set — signed in with Whop": "Не задан — вход через Whop",
 };

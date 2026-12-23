@@ -59,6 +59,11 @@ export async function orbTierFor(user: SessionUser | null): Promise<MembershipTi
     ]);
     if (wallet?.planTier) tiers.push(tierFromPlan(wallet.planTier));
     if (paypal?.planKey) tiers.push(tierFromPlan(paypal.planKey));
+    /* a Whop membership counts only once the founder opens it (WHOP_MEMBERSHIPS_ENABLED=true), and only while Whop says active/trialing */
+    if (process.env.WHOP_MEMBERSHIPS_ENABLED === "true" && D.whopMembership?.findFirst) {
+      const whop = await D.whopMembership.findFirst({ where: { userId: user.id, status: { in: ["active", "trialing"] } }, orderBy: { updatedAt: "desc" }, select: { planKey: true } }).catch(() => null);
+      if (whop?.planKey) tiers.push(tierFromPlan(whop.planKey));
+    }
     if (member?.workspaceId) {
       const sub = await db.subscription.findFirst({
         where: { workspaceId: member.workspaceId, status: { in: ["active", "trialing", "past_due"] } },

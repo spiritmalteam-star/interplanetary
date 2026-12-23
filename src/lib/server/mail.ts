@@ -45,6 +45,8 @@ const FROM_DEFAULT = "ReflectMe <onboarding@resend.dev>";
 
 export async function sendLetter(letter: Letter): Promise<{ sent: boolean; reason?: string; id?: string }> {
   const apiKey = process.env.RESEND_API_KEY;
+  /* a Whop-made account carries a mailbox that never exists (…@whop.reflectme.invalid): no letter is ever sent there */
+  if (/\.invalid$/i.test(letter.to.trim())) return { sent: false, reason: "no_mailbox" };
   if (!apiKey) {
     /* honest fallback: only the subject rests in the log (never the code or link) */
     console.info(`[mail] RESEND_API_KEY not set — "${letter.subject}" to ${letter.to.replace(/^(.).*@/, "$1…@")} was not sent.`);

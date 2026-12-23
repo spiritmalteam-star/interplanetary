@@ -44,7 +44,9 @@ export interface SessionUser {
   provider?: string;
   /** How THIS session was opened ("google" when the Google passage signed it).
    *  The founder's console opens only for a session opened through Google. */
-  via?: "google" | "email" | null;
+  via?: "google" | "email" | "whop" | null;
+  /** When this session was opened (ms) — present on sessions carved after the Whop door arrived; used to re-prove ownership. */
+  issuedAt?: number | null;
   /** True when the mailbox was proven: Google vouches its own emails;
    *  email passages prove theirs by the verification letter. */
   emailVerified?: boolean;
@@ -180,12 +182,18 @@ function sign(payload: string): string {
   return b64url(createHmac("sha256", secret()).update(payload).digest());
 }
 
+/** a key of its own for short-lived signed cookies (the Whop OAuth handoff), derived from the session secret — never the secret itself */
+export function derivedCookieKey(purpose: string): string {
+  return b64url(createHmac("sha256", secret()).update(`derived:${purpose}`).digest());
+}
+
 /** The signed passage carries its owner, the session version it was
  *  carved under and its own expiry — the cookie's life and the token's
  *  life are one and the same (30 days). */
-export function createSessionToken(userId: string, version = 0, via?: "google" | "email"): string {
+export function createSessionToken(userId: string, version = 0, via?: SessionVia, issuedAt: number = Date.now()): string {
   const exp = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
-  const payload = b64url(JSON.stringify(via ? { uid: userId, v: version, exp, m: via } : { uid: userId, v: version, exp }));
+  /* t: when the session was opened (kept across renewals) — the house can ask for a recent sign-in before a sensitive change */
+  const payload = b64url(JSON.stringify(via ? { uid: userId, v: version, exp, m: via, t: issuedAt } : { uid: userId, v: version, exp, t: issuedAt }));
   return `${payload}.${sign(payload)}`;
 }
 
@@ -194,8 +202,13 @@ interface SessionTokenMeta {
   v: number;
   exp: number;
   /** how the session was opened (signed inside the token, so it cannot be claimed) */
-  m?: "google" | "email";
+  m?: SessionVia;
+  /** when the session was opened (absent on older tokens) */
+  t?: number;
 }
+
+/** how a session was opened: Google, the password door, or Whop. Only "google" can ever be the founder's. */
+export type SessionVia = "google" | "email" | "whop";
 
 /* the token's own shape and the public meta are one shape */
 export type SessionMeta = SessionTokenMeta;
@@ -214,10 +227,11 @@ function readSessionToken(token: string | undefined): SessionTokenMeta | null {
   try {
     const json = JSON.parse(
       Buffer.from(payload.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8")
-    ) as { uid?: string; v?: number; exp?: number; m?: unknown };
+    ) as { uid?: string; v?: number; exp?: number; m?: unknown; t?: unknown };
     if (!json.uid || !json.exp || Date.now() > json.exp) return null;
-    const m = json.m === "google" || json.m === "email" ? json.m : undefined;
-    return { uid: json.uid, v: typeof json.v === "number" ? json.v : 0, exp: json.exp, ...(m ? { m } : {}) };
+    const m = json.m === "google" || json.m === "email" || json.m === "whop" ? json.m : undefined;
+    const t = typeof json.t === "number" && Number.isFinite(json.t) ? json.t : undefined;
+    return { uid: json.uid, v: typeof json.v === "number" ? json.v : 0, exp: json.exp, ...(m ? { m } : {}), ...(t ? { t } : {}) };
   } catch {
     return null;
   }
@@ -296,9 +310,10 @@ export function setSessionCookie(
   userId: string,
   version = 0,
   req?: NextRequest,
-  via?: "google" | "email"
+  via?: SessionVia,
+  issuedAt?: number
 ): void {
-  res.cookies.set(SESSION_COOKIE, createSessionToken(userId, version, via), {
+  res.cookies.set(SESSION_COOKIE, createSessionToken(userId, version, via, issuedAt), {
     httpOnly: true,
     sameSite: "lax",
     secure: requestIsSecure(req),
@@ -319,7 +334,8 @@ export function renewSessionCookie(
 ): void {
   const HALF_LIFE = (SESSION_DAYS * 24 * 60 * 60 * 1000) / 2;
   if (meta.exp - Date.now() > HALF_LIFE) return; // still young — nothing to do
-  setSessionCookie(res, meta.uid, meta.v, req, meta.m);
+  /* the renewal keeps the moment the session was opened (an older token without one stays without one) */
+  setSessionCookie(res, meta.uid, meta.v, req, meta.m, meta.t ?? 0);
 }
 
 /* THE CONFUSING GHOSTS — an earlier deployment may have left a session
@@ -420,6 +436,7 @@ export async function getSessionUser(req: NextRequest): Promise<SessionUser | nu
       role: user.role,
       provider: user.provider,
       via: meta.m ?? null,
+      issuedAt: meta.t ?? null,
       emailVerified:
         Boolean(user.emailVerifiedAt) || user.provider === "google",
     };

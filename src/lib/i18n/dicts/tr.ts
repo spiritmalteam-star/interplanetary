@@ -5844,4 +5844,5 @@ export const tr: TranslationDict = {
   "No door stands closed — every maker's word may reach you.": "Hiçbir kapı kapalı kalmaz — her üreticinin kelimesi sana ulaşabilir.",
   "The walls are being read…": "Duvarlar okunuyor…",
   "Open the door again": "Kapıyı yeniden aç",
+  "Not set — signed in with Whop": "Ayarlanmadı — Whop ile giriş yapıldı",
 };

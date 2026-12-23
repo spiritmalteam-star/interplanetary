@@ -4527,4 +4527,5 @@ export const ar: TranslationDict = {
   "Please tick the box to confirm immediate delivery and the refund terms.": "يرجى تحديد المربع لتأكيد التسليم الفوري وشروط الاسترداد.",
   "New conversation — the last one is saved in your history.": "محادثة جديدة — حُفظت السابقة في سجلك.",
   "Kept in your account, on every device, until you delete them.": "محفوظة في حسابك على كل جهاز حتى تحذفها.",
+  "Not set — signed in with Whop": "غير محدد — تم تسجيل الدخول عبر Whop",
 };

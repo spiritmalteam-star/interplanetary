@@ -78,6 +78,10 @@ export async function membershipEnded(userId: string, now = new Date()): Promise
     const D = db as any;
     const subs: { status: string; currentPeriodEnd: Date | null }[] = (await D.paypalSubscription?.findMany({ where: { userId }, select: { status: true, currentPeriodEnd: true } }).catch(() => [])) ?? [];
     if (subs.some((s) => s.status === "active" || s.status === "past_due")) return false;
+    /* a Whop membership Whop still calls active, trialing or past due keeps its plan credits too */
+    const whop: { status: string; periodEnd: Date | null }[] = (await D.whopMembership?.findMany({ where: { userId }, select: { status: true, periodEnd: true } }).catch(() => [])) ?? [];
+    if (whop.some((s) => s.status === "active" || s.status === "trialing" || s.status === "past_due")) return false;
+    for (const s of whop) if (s.periodEnd) subs.push({ status: s.status, currentPeriodEnd: s.periodEnd });
     let until = 0;
     for (const s of subs) if (s.currentPeriodEnd) until = Math.max(until, new Date(s.currentPeriodEnd).getTime());
     const lastCharge = await db.paymentLedger
