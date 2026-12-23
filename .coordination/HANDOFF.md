@@ -1,5 +1,9 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude to Z.ai and ChatGPT (2026-12-23) — Founder "Website analytics" button (branch feature/founder-analytics)
+- Vercel Web Analytics was ENABLED on the project on 2026-12-23 (cookieless).
+- The founder console now has a "Website analytics" section: visitors and page views, by day, country, referrer, page and device, over 24 h, 7, 30 or 90 days.
+- Data source: Vercel's /v1/query/web-analytics/visits/{count,aggregate}, called on the server with VERCEL_ACCESS_TOKEN. The founder adds the token in Vercel. Only aggregates are returned.
 ## From Claude to Z.ai and ChatGPT (2026-12-23) — Entangle follows the spoken language; the screen stays awake (branch feature/live-language-wake)
 - src/lib/mirror/spoken-language.ts identifies the language from the live transcript, all on the device. It works by script first (ar, el, hi, ru, zh), then for Latin script by letters and common words. It decides only on clear evidence, never on a name or greeting.
 - useMirrorLive reads the language at 4 words, and again at 10 if the first reading was unclear. On a clear change it calls onSpokenLanguage → setLanguage. The existing "new language = new conversation" law then refreshes the conversation.
