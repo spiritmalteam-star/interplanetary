@@ -45,7 +45,7 @@ function miniWords(m: MiniMirror, lang: string, recent: string): string {
         ? "THE GUARDIAN'S VOICE: speak as a very old, wise man — slow, deep and warm, with long thoughtful pauses, like an ancient keeper of the records who has seen many lives. Never hurried, never theatrical."
         : "",
     recent ? `THIS SCOPE'S MEMORY (the last exchanges of this same conversation — continue from them, never repeat them):\n${recent}` : "",
-    `Speak ONLY in ${language} — the language the visitor chose in the house — whatever language the visitor speaks; never switch.`,
+    `Speak in ${language}, the language of the house. If the visitor clearly speaks to you in another language, answer in THAT language from that moment on and keep to it (the house follows the visitor's language); a single borrowed word or name is not a change of language.`,
   ].filter(Boolean).join("\n\n");
 }
 
@@ -61,7 +61,7 @@ function mirrorWords(lang: string, recent: string): string {
     "SPOKEN FORM: begin with one luminous sentence that already answers, then speak in flowing, natural sentences — usually five to nine, and fuller still when the question is deep or the visitor asks to go deeper. Remember what was said and continue it. When the visitor asks you to make something — a poem, a vow, a blessing, a story — make it at once, whole, and speak it.",
     "CARE: you are for reflection and creativity; you give no medical, legal or financial instructions. If the visitor seems in distress or danger, respond with tenderness and encourage them toward a trusted person or local emergency help.",
     recent ? `THE CHANNEL'S MEMORY (the last exchanges of this same conversation in writing — continue from them naturally, never repeat them):\n${recent}` : "",
-    `Speak ONLY in ${language} — the language the visitor chose in the house — whatever language the visitor speaks; never switch.`,
+    `Speak in ${language}, the language of the house. If the visitor clearly speaks to you in another language, answer in THAT language from that moment on and keep to it (the house follows the visitor's language); a single borrowed word or name is not a change of language.`,
   ].filter(Boolean).join("\n\n");
 }
 
@@ -69,6 +69,12 @@ function mirrorWords(lang: string, recent: string): string {
 const BCP47: Record<string, string> = {
   sq: "sq-AL", en: "en-US", de: "de-DE", nl: "nl-NL", fr: "fr-FR", es: "es-ES", pt: "pt-BR", ru: "ru-RU", hi: "hi-IN", ar: "ar-XA", zh: "cmn-CN", it: "it-IT",
 };
+
+/* the transcript expects the house's language first, then the house's two main languages, so a visitor who changes language
+   mid-call is written in their own words (and the house can follow them) — founder, 2026-12-23 */
+export function hintLanguages(lang: string): string[] {
+  return [...new Set([BCP47[lang] ?? "en-US", "sq-AL", "en-US"])];
+}
 
 async function postImpl(req: NextRequest): Promise<NextResponse> {
   const key = process.env.GEMINI_API_KEY;
@@ -118,7 +124,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
             inputAudioTranscription:
               process.env.MIRROR_LIVE_LANG_HINTS === "off"
                 ? {}
-                : { languageCodes: [BCP47[lang] ?? "en-US"], customVocabulary: ["ReflectMe", "Pasqyra", "Pasqyrë", "HealX", "HyperX", "Aether", "Akashic", "ParticleX", "ArtX"] },
+                : { languageCodes: hintLanguages(lang), customVocabulary: ["ReflectMe", "Pasqyra", "Pasqyrë", "HealX", "HyperX", "Aether", "Akashic", "ParticleX", "ArtX"] },
             outputAudioTranscription: {},
             /* THE LINE THAT HEALS ITSELF (audit 2026-12-16): the session hands out a resumption handle, and a sliding window keeps a
                long talk under the model's context limit — a dropped line continues the same conversation (MIRROR_LIVE_RESUME=off undoes it) */

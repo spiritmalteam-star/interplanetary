@@ -222,7 +222,13 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   }, []);
   /* a live line refused in its first moments (the engine's spending cap, a dropped door): members continue at once on the house line */
   const lostToHouse = useRef<() => void>(() => undefined);
-  const live = useMirrorLive({ lang, scope, recent: scope ? miniRecent : undefined, onLost: () => lostToHouse.current() });
+  /* the visitor speaks another language during the call: the whole house follows at once, as if the language button were pressed
+     (the language change below already opens a fresh conversation in the new language) */
+  const followSpokenLanguage = useCallback((l: string) => {
+    const s = useMirror.getState();
+    if (s.language !== l) s.setLanguage(l as Parameters<typeof s.setLanguage>[0]);
+  }, []);
+  const live = useMirrorLive({ lang, scope, recent: scope ? miniRecent : undefined, onLost: () => lostToHouse.current(), onSpokenLanguage: followSpokenLanguage });
   const liveOn = live.status === "live";
   const liveOnRef = useRef(false);
   liveOnRef.current = liveOn;

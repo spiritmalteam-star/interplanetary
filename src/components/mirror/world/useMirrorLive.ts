@@ -12,6 +12,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useMirror } from "@/lib/mirror-store";
 import type { Session, LiveServerMessage } from "@google/genai";
 
+import { detectSpokenLanguage, shouldSwitch, type SpokenLang } from "@/lib/mirror/spoken-language";
+
 export type LiveStatus = "off" | "connecting" | "live";
 export type LiveMode = "idle" | "listening" | "speaking";
 export type LiveTurn = { user: string; mirror: string; at: number };
@@ -91,9 +93,21 @@ function lineRefusal(reason: string): string {
   return "";
 }
 
-export function useMirrorLive(opts: { lang: string; scope?: string | null; recent?: () => string; /** the line was refused in its first moments (the caller opens the house line instead) */ onLost?: (reason: string) => void }) {
+export function useMirrorLive(opts: {
+  lang: string;
+  scope?: string | null;
+  recent?: () => string;
+  /** the line was refused in its first moments (the caller opens the house line instead) */
+  onLost?: (reason: string) => void;
+  /** the visitor clearly speaks another language: the house follows at once (founder, 2026-12-23) */
+  onSpokenLanguage?: (lang: SpokenLang) => void;
+}) {
   const onLostRef = useRef(opts.onLost);
   onLostRef.current = opts.onLost;
+  const onSpokenRef = useRef(opts.onSpokenLanguage);
+  onSpokenRef.current = opts.onSpokenLanguage;
+  /* the language is read at most twice per spoken turn: at 4 words, and again at 10 if the first reading was not clear */
+  const langReadRef = useRef(0);
   const [status, setStatus] = useState<LiveStatus>("off");
   const [veiled, setVeiledState] = useState(false);
   const [mode, setMode] = useState<LiveMode>("idle");
@@ -210,6 +224,7 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
       flushTimerRef.current = null;
     }
     revealRef.current = [];
+    langReadRef.current = 0;
     const c = turnRef.current;
     if (!c.user.trim() && !c.mirror.trim()) return;
     const item = { user: c.user.trim(), mirror: c.mirror.trim(), at: Date.now() };
@@ -314,6 +329,15 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
         if (flushTimerRef.current !== null) commit();
         turnRef.current.user += sc.inputTranscription.text;
         setCaption((c) => ({ ...c, user: turnRef.current.user }));
+        /* THE LANGUAGE THE VISITOR SPEAKS (founder, 2026-12-23): read from the words as they arrive; a clear change moves the
+           whole house into that language at once, exactly like pressing the language button */
+        const words = turnRef.current.user.trim().split(/\s+/).length;
+        const due = langReadRef.current === 0 ? 4 : langReadRef.current === 1 ? 10 : Infinity;
+        if (onSpokenRef.current && words >= due) {
+          const guess = detectSpokenLanguage(turnRef.current.user);
+          langReadRef.current = guess ? 2 : langReadRef.current + 1;
+          if (shouldSwitch(langRef.current, guess)) onSpokenRef.current(guess.lang);
+        }
       }
       if (sc.outputTranscription?.text) {
         if (flushTimerRef.current !== null) commit();
@@ -577,6 +601,33 @@ export function useMirrorLive(opts: { lang: string; scope?: string | null; recen
   }, [commit]);
 
   useEffect(() => () => teardown(), [teardown]);
+
+  /* THE SCREEN STAYS AWAKE WHILE YOU TALK (founder, 2026-12-23): a live, unpaused line holds the screen on (Screen Wake Lock);
+     the pause (held), the veil or the end of the call lets it rest again. The browser drops the lock when the page hides,
+     so it is taken again when the page returns. Where the browser has no wake lock, nothing changes. */
+  const awake = status === "live" && !held && !veiled;
+  useEffect(() => {
+    if (!awake || typeof navigator === "undefined" || !("wakeLock" in navigator)) return;
+    let lock: { release: () => Promise<void> } | null = null;
+    let gone = false;
+    const take = async () => {
+      if (gone || document.visibilityState !== "visible") return;
+      try {
+        lock = await (navigator as Navigator & { wakeLock: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } }).wakeLock.request("screen");
+        if (gone) void lock.release().catch(() => {});
+      } catch {
+        lock = null; // refused (battery saver, no gesture yet): the screen simply follows its own settings
+      }
+    };
+    const onVisible = () => { if (document.visibilityState === "visible") void take(); };
+    void take();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      gone = true;
+      document.removeEventListener("visibilitychange", onVisible);
+      void lock?.release().catch(() => {});
+    };
+  }, [awake]);
 
   /* a new conversation starts clean: the spoken turns of the last one do not follow it (founder, 2026-12-17) */
   const clearTurns = useCallback(() => setTurns([]), []);
