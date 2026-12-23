@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { effectiveDoors, WHOP_PLANS, whopConfig } from "@/lib/server/payments/whop/config";
-import { whopSwitches } from "@/lib/server/whop/oauth";
+import { WHOP_PLANS, whopConfig } from "@/lib/server/payments/whop/config";
+import { whopDoors } from "@/lib/server/whop/oauth";
 
 /* GET /api/payments/whop/offers — whether paying with Whop is open, and the plan versions it would sell (no ids, no secrets) */
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const c = whopConfig();
-  const doors = effectiveDoors(c, await whopSwitches());
+  const doors = await whopDoors(c);
   return NextResponse.json(
     {
       open: doors.checkout,

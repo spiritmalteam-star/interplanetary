@@ -127,14 +127,67 @@ test("a legacy plan id can never be mapped as a ReflectMe plan", () => {
   assert.ok(c.missing.some((m) => m.includes("legacy")));
 });
 
+const ALL_ON = { WHOP_AUTH_ENABLED: "true", WHOP_MEMBERSHIPS_ENABLED: "true", WHOP_CHECKOUT_ENABLED: "true" };
+
 test("emergency switches only close doors; masked status never carries a secret", () => {
-  const c = cfgFull({ WHOP_AUTH_ENABLED: "true", WHOP_CHECKOUT_ENABLED: "true" });
-  assert.deepEqual(effectiveDoors(c, null), { auth: true, checkout: true });
-  assert.deepEqual(effectiveDoors(c, { authOff: true, checkoutOff: true }), { auth: false, checkout: false });
-  assert.deepEqual(effectiveDoors(cfgFull(), { authOff: false }), { auth: false, checkout: false });
+  const c = cfgFull(ALL_ON);
+  assert.deepEqual(effectiveDoors(c, null, { tables: true }), { auth: true, memberships: true, checkout: true });
+  assert.deepEqual(effectiveDoors(c, { authOff: true, checkoutOff: true }, { tables: true }), { auth: false, memberships: true, checkout: false });
+  assert.deepEqual(effectiveDoors(cfgFull(), { authOff: false }, { tables: true }), { auth: false, memberships: false, checkout: false });
   const text = JSON.stringify(whopStatus(cfgFull({ WHOP_API_KEY: "sk_super_secret_value" })));
   assert.ok(!text.includes("sk_super_secret_value"));
   assert.ok(!text.includes("ws_test"));
+});
+
+/* ---------------- the activation order (founder, 2026-12-23): auth → memberships → checkout → purchasable plans ---------------- */
+
+test("checkout stays closed while authentication is not ready", () => {
+  const c = cfgFull({ WHOP_MEMBERSHIPS_ENABLED: "true", WHOP_CHECKOUT_ENABLED: "true" });
+  assert.equal(c.checkoutReady, false);
+  assert.ok(c.checkoutBlockedBy[0].startsWith("authentication"));
+  assert.equal(effectiveDoors(c, null, { tables: true }).checkout, false);
+  /* without a client id or redirect the auth door is not ready even with its flag on */
+  assert.equal(cfgFull({ ...ALL_ON, WHOP_CLIENT_ID: "" }).checkoutReady, false);
+  assert.equal(cfgFull({ ...ALL_ON, WHOP_OAUTH_REDIRECT_URI: "" }).checkoutReady, false);
+});
+
+test("checkout stays closed while membership fulfilment is not ready", () => {
+  const c = cfgFull({ WHOP_AUTH_ENABLED: "true", WHOP_CHECKOUT_ENABLED: "true" });
+  assert.equal(c.membershipsReady, false);
+  assert.equal(c.checkoutReady, false);
+  assert.ok(c.checkoutBlockedBy.some((b) => b.startsWith("membership fulfilment")));
+});
+
+test("checkout stays closed without the webhook or the provider configuration", () => {
+  assert.equal(cfgFull({ ...ALL_ON, WHOP_WEBHOOK_SECRET: "" }).checkoutReady, false);
+  assert.equal(cfgFull({ ...ALL_ON, WHOP_API_KEY: "" }).checkoutReady, false);
+  assert.equal(cfgFull({ ...ALL_ON, WHOP_EXPANSION_PLAN_ID: LEGACY_WHOP_PLAN_IDS[0] }).checkoutReady, false, "a refused plan id leaves the plan map incomplete");
+  assert.equal(whopConfig({ ...ALL_ON, WHOP_API_KEY: "k", WHOP_CLIENT_ID: "app_x", WHOP_WEBHOOK_SECRET: "ws_x", WHOP_OAUTH_REDIRECT_URI: "https://x.y/api/auth/whop/callback" }).checkoutReady, false, "sandbox without its own ids is not ready");
+});
+
+test("checkout stays closed without the database tables, and when sign-in is closed by the founder's switch", () => {
+  const c = cfgFull(ALL_ON);
+  assert.equal(c.checkoutReady, true);
+  assert.deepEqual(effectiveDoors(c, null, {}), { auth: false, memberships: false, checkout: false }, "unknown tables count as missing");
+  assert.equal(effectiveDoors(c, null, { tables: false }).checkout, false);
+  assert.equal(effectiveDoors(c, { authOff: true }, { tables: true }).checkout, false, "no checkout without a working sign-in");
+});
+
+test("checkout opens only when every earlier step is ready and its own flag is on", () => {
+  const c = cfgFull(ALL_ON);
+  assert.deepEqual(c.checkoutBlockedBy, []);
+  assert.equal(effectiveDoors(c, null, { tables: true }).checkout, true);
+  assert.equal(cfgFull({ WHOP_AUTH_ENABLED: "true", WHOP_MEMBERSHIPS_ENABLED: "true" }).checkoutReady, false, "its own flag still decides last");
+  const st = whopStatus(c);
+  assert.deepEqual(st.activationOrder.map((x) => x[0]), ["1", "2", "3", "4"]);
+});
+
+test("every route asks the one door helper (env, switches and tables together)", () => {
+  for (const f of ["src/app/api/auth/whop/route.ts", "src/app/api/auth/whop/callback/route.ts", "src/app/api/auth/whop/available/route.ts", "src/app/api/payments/whop/offers/route.ts", "src/lib/server/payments/whop/gate.ts"]) {
+    const t = readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+    assert.match(t, /whopDoors\(/, f);
+    assert.doesNotMatch(t, /effectiveDoors\(/, f);
+  }
 });
 
 test("the redirect URI must be our exact callback path", () => {

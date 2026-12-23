@@ -86,7 +86,7 @@ export interface MemRow {
   note: string | null;
 }
 
-export type PayVerdict = "credited" | "awaiting_claim" | "review" | "not_paid";
+export type PayVerdict = "credited" | "awaiting_claim" | "review" | "not_paid" | "sandbox_hold";
 
 export interface PayRow {
   paymentId: string;
@@ -139,8 +139,17 @@ export interface WhopStore {
   flag(kind: string, ref: string, note: string): Promise<void>;
 }
 
-export interface EngineConfig { accountId: string; productId: string; plans: Record<string, WhopPlan>; environment: string }
-export const engineConfig = (c: WhopConfig): EngineConfig => ({ accountId: c.accountId, productId: c.productId, plans: c.plans, environment: c.environment });
+export interface EngineConfig {
+  accountId: string;
+  productId: string;
+  plans: Record<string, WhopPlan>;
+  environment: string;
+  /** false on a PRODUCTION deployment running the Whop SANDBOX: play money is recorded, never credited (previews use the preview database) */
+  grantsAllowed: boolean;
+}
+/** sandbox purchases never grant anything on the production deployment */
+export const sandboxBlocked = (environment: string, vercelEnv: string | undefined) => environment !== "production" && (vercelEnv ?? "") === "production";
+export const engineConfig = (c: WhopConfig, vercelEnv: string | undefined = process.env.VERCEL_ENV): EngineConfig => ({ accountId: c.accountId, productId: c.productId, plans: c.plans, environment: c.environment, grantsAllowed: !sandboxBlocked(c.environment, vercelEnv) });
 
 /* ---------- helpers ---------- */
 
@@ -374,7 +383,7 @@ export async function syncPayment(store: WhopStore, api: WhopApi, cfg: EngineCon
   const paid = p.status === "paid";
   const priceOk = p.currency === plan.currency && (p.subtotalMinor === plan.priceMinor || p.totalMinor === plan.priceMinor);
   const userId = prev?.userId ?? memRow?.userId ?? null;
-  let verdict: PayVerdict = prev?.verdict === "credited" ? "credited" : !paid ? "not_paid" : !priceOk ? "review" : userId ? "credited" : "awaiting_claim";
+  const verdict: PayVerdict = prev?.verdict === "credited" ? "credited" : !paid ? "not_paid" : !priceOk ? "review" : !cfg.grantsAllowed ? "sandbox_hold" : userId ? "credited" : "awaiting_claim";
   const row: PayRow = {
     paymentId: p.id,
     membershipId: p.membershipId,

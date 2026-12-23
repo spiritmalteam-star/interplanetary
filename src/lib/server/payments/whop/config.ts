@@ -73,8 +73,16 @@ export interface WhopConfig {
   /** problems that keep a door shut (names only, never values) */
   missing: string[];
   authReady: boolean;
+  /** memberships are recognized and fulfilled (tiers count, credits flow): needs the webhook, the API to read facts back, and the plan map */
+  membershipsReady: boolean;
+  /** checkout may open only when everything it depends on is ready (activation order: auth → memberships → checkout → purchasable plans) */
   checkoutReady: boolean;
+  /** the reasons checkout is not ready, in activation order (names only) */
+  checkoutBlockedBy: string[];
   webhookReady: boolean;
+  /** the Whop app (iframe experience): its id is the OAuth app id unless WHOP_APP_ID names another */
+  appId: string;
+  appEnabled: boolean;
 }
 
 const on = (v: string | undefined) => (v ?? "").trim().toLowerCase() === "true";
@@ -110,8 +118,22 @@ export function whopConfig(env: Env = process.env): WhopConfig {
   const authEnabled = on(env.WHOP_AUTH_ENABLED);
   const checkoutEnabled = on(env.WHOP_CHECKOUT_ENABLED);
   const membershipsEnabled = on(env.WHOP_MEMBERSHIPS_ENABLED);
+  const appEnabled = on(env.WHOP_APP_ENABLED);
+  const appId = val(env.WHOP_APP_ID) || clientId;
   const redirectOk = !!redirectUri && !missing.some((m) => m.startsWith("WHOP_OAUTH_REDIRECT_URI"));
   const plansOk = Object.keys(plans).length === WHOP_PLANS.length;
+  const webhookReady = !!webhookSecret && !!accountId && !!productId;
+  const authReady = authEnabled && !!clientId && redirectOk;
+  const membershipsReady = membershipsEnabled && webhookReady && !!apiKey && plansOk;
+  /* THE ACTIVATION ORDER (founder, 2026-12-23): 1 authentication · 2 membership recognition and fulfilment · 3 checkout · 4 purchasable plans.
+     Checkout never opens ahead of the doors it relies on: a buyer must be able to sign in and claim, and the paid membership must be
+     recognized and credited, before anyone can pay. */
+  const checkoutBlockedBy: string[] = [];
+  if (!authReady) checkoutBlockedBy.push("authentication (WHOP_AUTH_ENABLED, WHOP_CLIENT_ID, WHOP_OAUTH_REDIRECT_URI)");
+  if (!membershipsReady) checkoutBlockedBy.push("membership fulfilment (WHOP_MEMBERSHIPS_ENABLED, webhook, API key, plan map)");
+  if (!webhookReady) checkoutBlockedBy.push("webhook (WHOP_WEBHOOK_SECRET, WHOP_ACCOUNT_ID, WHOP_PRODUCT_ID)");
+  if (!apiKey || !accountId || !productId || !plansOk) checkoutBlockedBy.push("provider configuration (WHOP_API_KEY, business, product, the three plan ids)");
+  if (!checkoutEnabled) checkoutBlockedBy.push("WHOP_CHECKOUT_ENABLED");
   return {
     environment,
     apiBase: `${host}/api/v1`,
@@ -128,10 +150,14 @@ export function whopConfig(env: Env = process.env): WhopConfig {
     checkoutEnabled,
     membershipsEnabled,
     missing,
-    authReady: authEnabled && !!clientId && redirectOk,
-    checkoutReady: checkoutEnabled && !!apiKey && !!accountId && !!productId && plansOk && !!webhookSecret,
+    authReady,
+    membershipsReady,
+    checkoutReady: checkoutBlockedBy.length === 0,
+    checkoutBlockedBy,
     /* the webhook door stays open whenever it can verify: reconciliation never waits for checkout */
-    webhookReady: !!webhookSecret && !!accountId && !!productId,
+    webhookReady,
+    appId,
+    appEnabled,
   };
 }
 
@@ -155,13 +181,22 @@ export function whopStatus(c: WhopConfig = whopConfig()) {
     redirectUri: c.redirectUri || null,
     missing: c.missing,
     authReady: c.authReady,
+    membershipsReady: c.membershipsReady,
     checkoutReady: c.checkoutReady,
+    checkoutBlockedBy: c.checkoutBlockedBy,
     webhookReady: c.webhookReady,
+    app: { enabled: c.appEnabled, appIdSet: !!c.appId },
+    activationOrder: ["1 authentication", "2 membership recognition and fulfilment", "3 checkout", "4 purchasable plans on Whop (founder, in Whop)"],
   };
 }
 
 /** the founder's emergency switches (PlatformConfig "whop_switches"): they can only CLOSE a door the env opened, never open one */
 export interface WhopSwitches { authOff?: boolean; checkoutOff?: boolean }
-export function effectiveDoors(c: WhopConfig, s: WhopSwitches | null) {
-  return { auth: c.authReady && !s?.authOff, checkout: c.checkoutReady && !s?.checkoutOff };
+/** the doors as they stand now. `tables` = the Whop tables are installed (unknown counts as not installed for checkout and sign-in). */
+export function effectiveDoors(c: WhopConfig, s: WhopSwitches | null, infra: { tables?: boolean } = {}) {
+  const tables = infra.tables === true;
+  const auth = c.authReady && !s?.authOff && tables;
+  const memberships = c.membershipsReady && tables;
+  /* checkout depends on every earlier door being OPEN right now — a closed sign-in (even by the emergency switch) closes checkout too */
+  return { auth, memberships, checkout: c.checkoutReady && !s?.checkoutOff && auth && memberships };
 }

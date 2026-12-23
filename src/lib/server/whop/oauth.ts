@@ -41,3 +41,15 @@ export async function whopSwitches(): Promise<{ authOff?: boolean; checkoutOff?:
 export function forgetWhopSwitches() {
   sw = null;
 }
+
+/** the Whop doors as they stand right now: env flags + readiness, the founder's switches, and whether the tables exist (cached 60 s) */
+let tablesSeen: { at: number; ok: boolean } | null = null;
+export async function whopDoors(c?: import("@/lib/server/payments/whop/config").WhopConfig) {
+  const { whopConfig, effectiveDoors } = await import("@/lib/server/payments/whop/config");
+  const cfg = c ?? whopConfig();
+  if (!tablesSeen || Date.now() - tablesSeen.at > 60_000 || !tablesSeen.ok) {
+    const { whopTablesPresent } = await import("@/lib/server/payments/whop/prisma-store");
+    tablesSeen = { at: Date.now(), ok: await whopTablesPresent() };
+  }
+  return { c: cfg, ...effectiveDoors(cfg, await whopSwitches(), { tables: tablesSeen.ok }), tables: tablesSeen.ok };
+}

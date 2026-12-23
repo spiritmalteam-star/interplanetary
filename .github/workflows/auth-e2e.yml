@@ -26,6 +26,7 @@ jobs:
         env:
           DATABASE_URL: file:./db/custom.db
           SESSION_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+          AUTH_SECRET: ci-only-auth-secret-throwaway-0123456789abcdef
         run: |
           mkdir -p db
           npx prisma generate --schema "$(node scripts/select-schema.mjs)" || true
@@ -35,6 +36,7 @@ jobs:
         env:
           DATABASE_URL: file:./db/custom.db
           SESSION_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+          AUTH_SECRET: ci-only-auth-secret-throwaway-0123456789abcdef
         run: |
           nohup npx next start -p 3000 > server.log 2>&1 &
           for i in $(seq 1 40); do curl -sf http://localhost:3000/ >/dev/null && break; sleep 3; done
@@ -47,4 +49,5 @@ jobs:
       - name: Founder Control Center e2e (throwaway db)
         env:
           DATABASE_URL: file:./db/custom.db
+          AUTH_SECRET: ci-only-auth-secret-throwaway-0123456789abcdef
         run: python qa/founder_e2e.py http://localhost:3000

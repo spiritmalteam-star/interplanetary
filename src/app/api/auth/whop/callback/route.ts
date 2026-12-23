@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { clearForeignSessionCookies, derivedCookieKey, ensureSteadySecret, getSessionUser, mergeAnonLibrary, readAnonId, setSessionCookie } from "@/lib/server/access";
 import { ADMIN_EMAIL } from "@/lib/server/admin";
-import { effectiveDoors, whopConfig } from "@/lib/server/payments/whop/config";
-import { whopDiscovery, whopSwitches } from "@/lib/server/whop/oauth";
+import { whopConfig } from "@/lib/server/payments/whop/config";
+import { whopDiscovery, whopDoors } from "@/lib/server/whop/oauth";
 import { decideWhopSignIn, isWhopUserId, openOAuthCookie, sameString, tokenRequestBody, verifyIdToken, whopPlaceholderEmail, WHOP_OAUTH_COOKIE } from "@/lib/server/whop/oauth-core";
 import { publicOrigin } from "../../google/callback/route";
 
@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
     return res;
   };
   try {
-    if (!effectiveDoors(c, await whopSwitches()).auth) return done("/", "closed");
+    if (!(await whopDoors(c)).auth) return done("/", "closed");
     await ensureSteadySecret();
     const ck = openOAuthCookie(req.cookies.get(WHOP_OAUTH_COOKIE)?.value, derivedCookieKey("whop-oauth"));
     const code = req.nextUrl.searchParams.get("code");

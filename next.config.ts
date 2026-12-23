@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 
+/* who may frame the Whop app views: Whop itself (whop.com and its app hosts) */
+const WHOP_FRAME_ANCESTORS = "frame-ancestors 'self' https://whop.com https://*.whop.com https://*.apps.whop.com";
+
 const nextConfig: NextConfig = {
   output: "standalone",
   /* config options here */
@@ -78,6 +81,16 @@ const nextConfig: NextConfig = {
           },
           { key: "Content-Security-Policy", value: cspEnforced },
           { key: "Content-Security-Policy-Report-Only", value: cspReportOnly },
+        ],
+      },
+      /* THE WHOP APP'S FRAME (founder, 2026-12-23): only the Whop app views (/whop-app/…) may be framed, and only by Whop.
+         The last matching rule wins in Next.js, so these lines replace the house's frame rules for these paths alone; every other
+         page keeps frame-ancestors 'self' and X-Frame-Options SAMEORIGIN. (A CSP frame-ancestors makes browsers ignore X-Frame-Options.) */
+      {
+        source: "/whop-app/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: cspEnforced.replace("frame-ancestors 'self'", WHOP_FRAME_ANCESTORS) },
+          { key: "Content-Security-Policy-Report-Only", value: cspReportOnly.split("frame-ancestors 'self'").join(WHOP_FRAME_ANCESTORS) },
         ],
       },
     ];

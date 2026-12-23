@@ -11,6 +11,51 @@ type Info = any;
 
 const money = (m: Record<string, number> | undefined) => (m && Object.keys(m).length ? Object.entries(m).map(([c, v]) => `${(v / 100).toFixed(2)} ${c}`).join(" · ") : "—");
 
+/* the per-member finances (GET /api/admin/founder/whop/report) */
+function WhopReport() {
+  const [r, setR] = useState<Info | null>(null);
+  const [days, setDays] = useState(30);
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/admin/founder/whop/report?days=${days}`, { cache: "no-store" }).then((x) => (x.ok ? x.json() : null)).then((j) => { if (live) setR(j); }).catch(() => {});
+    return () => { live = false; };
+  }, [days]);
+  if (!r) return null;
+  const T = r.totals;
+  return (
+    <div className="text-xs space-y-1" data-testid="whop-report">
+      <p className="font-medium">
+        Finances ({r.environment}) ·{" "}
+        <select className="bg-transparent border border-white/20 rounded" value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Period">
+          {[7, 30, 90, 365].map((d) => <option key={d} value={d}>{d} days</option>)}
+        </select>
+      </p>
+      <p>Revenue {money(T.revenueMinor)} · fees {money(T.feeMinor)} · refunds {money(T.refundedMinor)} · net {money(T.netMinor)} · MRR {money(T.mrrMinor)}</p>
+      <p>Credits granted {T.creditsGranted} · taken back {T.creditsRecovered} · consumed {T.creditsConsumed} · AI cost ${T.aiCostUsd}{T.aiCostHasEstimates ? " (includes estimates)" : ""} · margin {T.marginEur === null ? "set REPORT_EUR_PER_USD" : `€${T.marginEur}`}</p>
+      <p>Retention: {r.retention.active}/{r.retention.everPaid} active ({r.retention.retainedPct ?? "—"}%) · renewed at least once {r.retention.renewedPct ?? "—"}% · ending {r.retention.scheduledToEnd} · ended {r.retention.ended}</p>
+      <p>Conversion: checkouts {r.conversion.checkoutsCompleted}/{r.conversion.checkoutsCreated} ({r.conversion.checkoutCompletionPct ?? "—"}%) · linked Whop accounts {r.conversion.linkedWhopAccounts}, paying {r.conversion.payingLinkedAccounts} ({r.conversion.linkedToPayingPct ?? "—"}%)</p>
+      {r.members.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left">
+            <thead><tr><th>Member</th><th>Plan</th><th>Status</th><th>Paid</th><th>Revenue</th><th>Fees</th><th>Refunds</th><th>Credits used</th><th>AI $</th><th>Margin €</th></tr></thead>
+            <tbody>
+              {r.members.slice(0, 100).map((m: any) => (
+                <tr key={m.membershipId}>
+                  <td title={m.membershipId}>{m.userId ? m.userId.slice(-6) : "unclaimed"}</td>
+                  <td>{m.planKey}</td><td>{m.status}</td><td>{m.paidPeriods}</td>
+                  <td>{(m.revenueMinor / 100).toFixed(2)} {m.currency}</td><td>{(m.feeMinor / 100).toFixed(2)}</td><td>{(m.refundedMinor / 100).toFixed(2)}</td>
+                  <td>{m.creditsConsumed ?? "—"}</td><td>{m.aiCostUsd ?? "—"}{m.aiCostEstimated ? "*" : ""}</td><td>{m.marginEur ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <ul className="opacity-70">{r.notes.map((n: string) => <li key={n}>{n}</li>)}</ul>
+    </div>
+  );
+}
+
 export function FounderWhop() {
   const [info, setInfo] = useState<Info | null>(null);
   const [msg, setMsg] = useState("");
@@ -37,7 +82,7 @@ export function FounderWhop() {
   return (
     <section className="rounded-2xl border border-white/10 p-4 space-y-3" data-testid="founder-whop">
       <h3 className="text-sm font-medium">
-        Whop · {s.environment} · sign-in {info.doors.auth ? "OPEN" : "closed"} · checkout {info.doors.checkout ? "OPEN" : "closed"} · memberships count {s.flags.memberships ? "ON" : "off"} · webhook {s.webhookReady ? "ready" : "not ready"}
+        Whop · {s.environment} · sign-in {info.doors.auth ? "OPEN" : "closed"} · memberships {info.doors.memberships ? "recognized" : "off"} · checkout {info.doors.checkout ? "OPEN" : "closed"} · webhook {s.webhookReady ? "ready" : "not ready"}
       </h3>
       <ul className="text-xs grid grid-cols-2 gap-1">
         {Object.entries(s.credentials).map(([k, v]) => <li key={k}>{k}: {String(v)}</li>)}
@@ -47,6 +92,7 @@ export function FounderWhop() {
       <p className="text-xs opacity-80">
         Callback URL (Whop OAuth app): <code>{s.redirectUri ?? "set WHOP_OAUTH_REDIRECT_URI"}</code>. Webhook URL: <code>{info.urls.webhook}</code>. Still missing: {s.missing.length ? s.missing.join(", ") : "nothing"}.
       </p>
+      {s.checkoutBlockedBy.length > 0 && <p className="text-xs">Checkout waits for (in activation order): {s.checkoutBlockedBy.join(" · ")}</p>}
       <ul className="text-xs">
         {s.plans.map((p: any) => <li key={p.key}>{p.label} v{p.version}: €{(p.priceMinor / 100).toFixed(2)} / {p.periodDays} days · {p.creditsPerPeriod} credits · {p.planId ?? "no plan id"}</li>)}
         <li className="opacity-80">Legacy plans (never grant access, review before launch): {s.legacyPlanIds.join(", ")}</li>
@@ -70,6 +116,7 @@ export function FounderWhop() {
           </p>
           <p className="text-xs">Credits issued {info.credits.issued} · taken back {info.credits.recovered}. {info.note}</p>
           <p className="text-xs">PayPal + Whop (one purchase ledger, no double counting): {JSON.stringify(info.combined)}</p>
+          <WhopReport />
           {info.webhook.failed.length > 0 && (
             <ul className="text-xs space-y-1">
               {info.webhook.failed.map((e: any) => (

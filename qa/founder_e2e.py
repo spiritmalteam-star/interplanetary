@@ -12,8 +12,12 @@ with sync_playwright() as p:
     anon = pw.new_context(base_url=base); r = anon.get('/api/admin/founder/overview'); check('anonymous -> 404', r.status == 404, r.status)
     user = pw.new_context(base_url=base); user.post('/api/auth/register', data={'email': f'plain.{int(time.time())}@example.test', 'password': PW})
     r = user.get('/api/admin/founder/overview'); check('ordinary signed-in user -> 404', r.status == 404, r.status)
-    founder = pw.new_context(base_url=base); rr = founder.post('/api/auth/register', data={'email': ADMIN, 'password': PW}); check('founder register/session', rr.status in (200, 201), rr.status)
-    if rr.status not in (200, 201): founder.post('/api/auth/login', data={'email': ADMIN, 'password': PW})
+    # THE FOUNDER'S LOCK (founder, 2026-12-13): the founder's email never opens by password — the register door must refuse it
+    pwd = pw.new_context(base_url=base); rr = pwd.post('/api/auth/register', data={'email': ADMIN, 'password': PW}); check('founder email refused at the password door', rr.status in (400, 401, 403, 409), rr.status)
+    r = pwd.get('/api/admin/founder/overview'); check('no founder access through the password door', r.status == 404, r.status)
+    # the founder arrives the way the app accepts: a Google session of the bound founder (stood in for on the throwaway db only)
+    m = subprocess.run(['node', 'qa/mint_founder_session.mjs', ADMIN], capture_output=True, text=True); check('founder google session minted (CI only)', m.returncode == 0, m.stderr[-200:])
+    founder = pw.new_context(base_url=base, extra_http_headers={'cookie': f'mirror_session={m.stdout.strip()}'})
     r = founder.get('/api/admin/founder/overview?days=30'); check('founder -> 200', r.status == 200, r.status)
     d0 = r.json()['metrics']
     check('zero revenue is zero (verified)', d0['grossRevenue']['value'] == 0 and d0['grossRevenue']['status'] == 'verified')
