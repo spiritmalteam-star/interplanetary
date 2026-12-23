@@ -38,6 +38,7 @@ import { ChromeContext } from "@/components/mirror/landing/CrystalChrome";
 import { BookLamp } from "./orb/BookLamp";
 import { readDraft, readPlace, writeDraft, writePlace } from "@/lib/orb/hall-place";
 import { IllustratedText, IllustrateToggle, IllustrationLightbox, IllustrationRail, useLightbox } from "./orb/Illustrations";
+import { ResearchTab } from "./orb/ResearchTab";
 import { useIllustrations } from "@/lib/mirror/illustrate-store";
 import { illustratable } from "@/lib/mirror/illustrate-shared";
 import { HallHistory, HallHistoryButton } from "./orb/HallHistory";
@@ -1343,6 +1344,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
             )}
             </span>
             {illustratable(scope) && scope !== "book" && <IllustrateToggle scope={scope} accent={mini?.accent ?? "#d9c6ff"} />}
+            {/* HYPERX RESEARCH (founder, 2026-12-23): a long research document, downloaded as a PDF */}
+            {scope === "hyperx" && <ResearchTab accent={mini?.accent ?? "#9fd4ff"} />}
             <HallHistoryButton onOpen={() => setHistoryOpen(true)} />
             {/* THE BOOK, FULL SCREEN (founder): its menu sits top right, beside a small minimize back to the chamber */}
             {scope === "book" && (

@@ -11534,3 +11534,19 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
   border: 0; border-radius: 999px; cursor: pointer; color: currentColor; opacity: .6; background: transparent; }
 .mq-copy-mine:hover, .mq-copy-mine:focus-visible { opacity: 1; background: rgb(127 127 160 / .15); }
 .mq-copy-mine:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+
+/* HYPERX RESEARCH — the mini tab (founder, 2026-12-23) */
+.rs-panel { width: min(300px, calc(100vw - 32px)); display: grid; gap: 8px; }
+.rs-title { margin: 0; font-weight: 600; font-size: 13.5px; }
+.rs-label { font-size: 12px; opacity: .85; }
+.rs-topic { width: 100%; resize: vertical; min-height: 64px; padding: 8px 10px; border-radius: 10px; color: inherit; font: inherit; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .2); }
+.rs-panel input[type="range"] { width: 100%; accent-color: var(--il-c); }
+.rs-row { margin-top: 2px; }
+.rs-fine { margin: 0; font-size: 11.5px; opacity: .7; line-height: 1.45; }
+.rs-go { margin-top: 2px; min-height: 40px; border-radius: 999px; border: 0; cursor: pointer; font-weight: 600; color: #120e22; background: linear-gradient(135deg, #fff, color-mix(in oklab, var(--il-c) 55%, #fff)); }
+.rs-go:disabled { opacity: .5; cursor: default; }
+.rs-bar { height: 6px; border-radius: 6px; background: rgb(255 255 255 / .12); overflow: hidden; margin: 6px 0; }
+.rs-bar span { display: block; height: 100%; background: var(--il-c); transition: width .6s ease; }
+.rs-ok { margin: 0; font-size: 12.5px; }
+.rs-ok a { text-decoration: underline; }
+.rs-err { margin: 0; font-size: 12.5px; color: #f2b8a1; }
