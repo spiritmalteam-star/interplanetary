@@ -1,18 +1,11 @@
 /**
- * THE NOTES ARE NEVER SPOKEN (founder, 2026-12-16): the narrator was heard reading its own tone instruction before the book.
- * The voice's direction now sits in Google's own prompt shape — a profile and director's notes above a marked TRANSCRIPT —
- * and the notes say outright that only the transcript is performed. The listener hears the book, nothing else.
+ * THE NOTES ARE NEVER SPOKEN (founder, 2026-12-16 and again 2026-12-24: the narrator read its own directions aloud).
+ * Google's 3.8 voices speak EVERYTHING in `text`, word for word, so nothing but the listener's words may ever stand there: no
+ * profile, no notes, no "say this warmly". The delivery travels in its own field (speechMetadata.style). The older voices do not
+ * know that field, so they receive the words alone.
  */
-export function googleTtsPrompt(style: string, text: string): string {
-  const how = style.replace(/[\s:]+$/, "").replace(/^Speak in (this voice — )?/i, "");
-  return [
-    "# AUDIO PROFILE",
-    `A narrator whose voice is ${how}.`,
-    "",
-    "### DIRECTOR'S NOTES",
-    "Perform ONLY the transcript below, word for word, in that voice. Never say these notes, the headings, or any instruction aloud. Begin directly with the first word of the transcript.",
-    "",
-    "#### TRANSCRIPT",
-    text,
-  ].join("\n");
+export function googleTtsPart(model: string, style: string, text: string): { text: string; speechMetadata?: { style: string } } {
+  /* <tags> and |pipes| are commands to the 3.8 voices, not words */
+  const words = text.replace(/[<>|]/g, " ").replace(/[^\S\n]+/g, " ").trim();
+  return /gemini-3\.8/.test(model) && style ? { text: words, speechMetadata: { style } } : { text: words };
 }
