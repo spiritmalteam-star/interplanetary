@@ -1,5 +1,13 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-24 · Studio mini-books for audiobook films (same PR as the connector)
+
+- Founder: books for YouTube (15–20 minutes) must be written by the Book itself, in its narrator's voice, invisible to visitors.
+- New Studio tools: start/continue/read_mini_book, narrate (MP3), paint_scene. Logic in `src/lib/server/studio/mini-book.ts`, tests in tests/unit/studio-mini-book.test.mjs.
+- `/api/dream-book` with header `x-me-studio: book` weaves without touching the person's shelf. Everything else in the loom is unchanged.
+- New dependency: `@breezystack/lamejs` (MP3, pure JS). No schema change.
+- Not yet verified: a live weave, reading and painting. They need the Studio switched on and connected.
+
 ## From Claude — 2026-12-24 · M.E. Studio connector + co-founder role
 
 - Founder approved:

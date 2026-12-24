@@ -124,6 +124,23 @@ export async function paintGrid(scenes: Scene[], scope: string | null, size: Ill
   throw new Error(`${model}: answered without a picture`);
 }
 
+/** ONE full-size picture from one finished prompt (the Studio's films) */
+export async function paintOne(prompt: string, aspect: "16:9" | "9:16", signal: AbortSignal): Promise<{ bytes: Buffer; model: string }> {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (!apiKey) throw new Error("no image key is configured");
+  const model = process.env.GEMINI_ILLUSTRATE_MODEL?.trim() || process.env.GEMINI_IMAGE_MODEL?.trim() || "gemini-2.5-flash-image";
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: aspect } } }),
+    signal,
+  });
+  if (!res.ok) throw new Error(`${model}: ${res.status} ${(await res.text()).slice(0, 160)}`);
+  const data = (await res.json().catch(() => null)) as { candidates?: { content?: { parts?: { inlineData?: { data?: string } }[] } }[] } | null;
+  for (const part of data?.candidates?.[0]?.content?.parts ?? []) if (part.inlineData?.data) return { bytes: Buffer.from(part.inlineData.data, "base64"), model };
+  throw new Error(`${model}: answered without a picture`);
+}
+
 /* ------------------------- the founder's limits ------------------------- */
 
 export interface IllustratePolicy {
