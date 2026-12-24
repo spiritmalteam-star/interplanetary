@@ -1,5 +1,12 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-24 · The narrators: no directions read aloud, no static
+
+- Founder heard both in a Studio book. Every Google voice was affected (`speakWithGoogle`: books, HealX, HyperX, Akashic, previews).
+- Directions: `gemini-3.8-flash-tts` speaks everything in `text`. The words now stand alone; tone goes in `speechMetadata.style` (`src/lib/tts-prompt.ts`). Never put notes back in `text`.
+- Static: 3.8 answers a whole WAV. We wrapped it in a second header, so its trailing metadata played as noise. `googleSound()` in the new `src/lib/server/wav.ts` keeps only the sound.
+- To check live after merge: narrate a page and listen to its start and end.
+
 ## From Claude — 2026-12-24 · M.E. Studio sign-in fix
 
 - Problem: the founder pressed Allow, then Claude's connection was refused. The code was signed with the shared secret; Claude's own calls (token, mcp) carry no cookie, so they never drew it and checked with the cold-start key.
