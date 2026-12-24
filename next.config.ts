@@ -25,6 +25,15 @@ const nextConfig: NextConfig = {
      be measured. The Permissions-Policy is fully live but conservative:
      the microphone stays open to the house's own voice doors (ASR),
      every other sensitive capability is closed by default. */
+  /* M.E. STUDIO's OAuth discovery (founder, 2026-12-24): the well-known addresses Claude's connector reads */
+  async rewrites() {
+    return [
+      { source: "/.well-known/oauth-authorization-server", destination: "/api/studio/oauth/metadata" },
+      { source: "/.well-known/oauth-authorization-server/:path*", destination: "/api/studio/oauth/metadata" },
+      { source: "/.well-known/oauth-protected-resource", destination: "/api/studio/oauth/resource" },
+      { source: "/.well-known/oauth-protected-resource/:path*", destination: "/api/studio/oauth/resource" },
+    ];
+  },
   async headers() {
     /* the policy the trial watches: the origins the house truly names —
        its own self, the platform's own websockets, and Stripe's

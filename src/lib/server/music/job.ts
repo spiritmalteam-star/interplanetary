@@ -487,6 +487,17 @@ async function failTrack(
 }
 
 /** the claim-and-charge — atomic by the status flip, priced by the track */
+/* the co-founder's songs ride free too (founder, 2026-12-24) — only a row whose Google identity is bound, never the email alone */
+async function cofounderOwns(userId: string): Promise<boolean> {
+  try {
+    const { isCofounderEmail } = await import("@/lib/server/cofounder");
+    const u = await db.user.findUnique({ where: { id: userId }, select: { email: true, googleSub: true, role: true } });
+    return Boolean(u && u.googleSub && u.role !== "ADMIN" && isCofounderEmail(u.email));
+  } catch {
+    return false;
+  }
+}
+
 async function claimAndChargeTrack(
   job: JobRow,
   track: JobTrackRow
@@ -496,7 +507,7 @@ async function claimAndChargeTrack(
 
   /* the house's own songs are the founder's gift to the hall: never charged to anyone */
   const { isHouseJob } = await import("@/lib/server/music/house");
-  const house = await isHouseJob(job.id);
+  const house = (await isHouseJob(job.id)) || (await cofounderOwns(job.visitorId));
   const spend = house ? { ok: true as const, ledgerId: null } : await spendWalletCredits(job.visitorId, "LIGHT_CODES", {
     cost: perTrackCost(),
     description: "A song of the durable shelf — held before its weave",
