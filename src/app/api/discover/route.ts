@@ -1,3 +1,4 @@
+import { NOT_STUDIO_SONG } from "@/lib/server/studio/song";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
@@ -468,7 +469,7 @@ export async function GET(req: NextRequest) {
           select: { id: true, sector: true, title: true, excerpt: true, cover: true, createdAt: true },
         }),
         db.musicTrack.findMany({
-          where: { userId },
+          where: { userId, ...NOT_STUDIO_SONG },
           orderBy: { createdAt: "desc" },
           take: 20,
           select: { id: true, title: true, audioUrl: true, durationSec: true, createdAt: true },

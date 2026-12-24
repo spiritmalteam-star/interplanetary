@@ -8,6 +8,9 @@ import { illustratable } from "@/lib/mirror/illustrate-shared";
 import { readWav } from "@/lib/server/voice-engines";
 import { pcmToMp3 } from "@/lib/server/studio/mp3";
 import { STUDIO_BOOK_KIND, measureWish, nextStride, pagesForMinutes, readingPieces, spokenPage, type MiniBook, type MiniPage } from "@/lib/server/studio/mini-book";
+import { createMusicJob, settleMusicJob } from "@/lib/server/music/job";
+import { loadTrackBytes } from "@/lib/server/music-vault";
+import { SONG_WORDS, STUDIO_SONG_MODE, songPiece, songPieceSize, soundMime } from "@/lib/server/studio/song";
 import { NO_STORE, studioEnabled, studioOrigin, studioUserFor, type StudioUser } from "@/lib/server/studio/server";
 
 /* ------------------------------------------------------------------ */
@@ -23,14 +26,17 @@ import { NO_STORE, studioEnabled, studioOrigin, studioUserFor, type StudioUser }
 /*  The mini-book tools (the Book's own loom, its Reader's voice, one    */
 /*  full-size scene per page) make audiobook films: the book is kept in  */
 /*  a private row and never reaches a shelf.                             */
-/*  Daily limits per person: 200 answers, 25 paintings, 120 readings.    */
+/*  compose_song / get_song: the Aether composes a film's music; the      */
+/*  song is hidden, so it never enters a library or the hall's player.   */
+/*  Daily limits per person: 200 answers, 25 paintings, 120 readings,    */
+/*  40 songs.                                                           */
 /* ------------------------------------------------------------------ */
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 const SUPPORTED = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const LIMITS = { ask: 200, paint: 25, read: 120 };
+const LIMITS = { ask: 200, paint: 25, read: 120, song: 40 };
 const WORLD_KEYS = MINI_MIRRORS.map((m) => m.key);
 const ALIASES: Record<string, string> = { quantum: "particlex", "evolve med": "evolvemed", "evolve-med": "evolvemed", heal: "healx" };
 
@@ -147,6 +153,36 @@ const TOOLS = [
       type: "object",
       properties: { scene: { type: "string" }, book: { type: "string" }, cast: { type: "array", items: { type: "string" } }, style: { type: "string", enum: ["photo", "storybook"] }, vertical: { type: "boolean" }, as_text: { type: "boolean" } },
       required: ["scene"],
+    },
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: "compose_song",
+    title: "Compose a song with the Aether",
+    description: "The Aether composes one real, original song from your words alone (genre, tempo, instruments, mood). It is private to the Studio: it never appears in a library or the website's player. Returns the song's id at once; the music takes a minute or more, then get_song brings it. Instrumental unless lyrics are given.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        words: { type: "string", maxLength: SONG_WORDS, description: `The music to make (up to ${SONG_WORDS} characters).` },
+        title: { type: "string", description: "The song's name (the Aether names it when empty)." },
+        lyrics: { type: "string", description: "Words to sing, exactly as given (up to 600 characters)." },
+        language: { type: "string", description: "Two-letter language of the lyrics (default en)." },
+      },
+      required: ["words"],
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false },
+  },
+  {
+    name: "get_song",
+    title: "Bring a song",
+    description: "Where a Studio song stands and, once it is ready, its sound: a JSON text holding one piece of the file in base64 (ask part 1, then the rest, and join the decoded pieces). Without an id, the list of the person's Studio songs.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        song: { type: "string" },
+        part: { type: "integer", minimum: 1, description: "Which piece of the sound; without it only the state is told." },
+        piece_kb: { type: "integer", minimum: 100, maximum: 3000, description: "Size of each piece in KB (default 700); keep it the same for every part." },
+      },
     },
     annotations: { readOnlyHint: true },
   },
@@ -374,6 +410,52 @@ async function call(origin: string, user: StudioUser, name: string, a: Record<st
     if (a.as_text === true) return text(JSON.stringify({ mimeType: j.mimeType, data: j.data }));
     return { content: [{ type: "image", mimeType: j.mimeType, data: j.data }] };
   }
+  if (name === "compose_song") {
+    if (typeof a.words === "string" && a.words.trim().length > SONG_WORDS) return text(`The Aether hears ${SONG_WORDS} characters; shorten the words.`, true);
+    const words = s(a.words, SONG_WORDS);
+    if (words.length < 3) return text("A few words about the song are required.", true);
+    if (typeof a.lyrics === "string" && a.lyrics.trim().length > 600) return text("Lyrics may be up to 600 characters.", true);
+    const lyrics = s(a.lyrics, 600) || null;
+    if (await limited(user, "song")) return text(`Today's ${LIMITS.song} Studio songs are used; they renew tomorrow.`, true);
+    const language = /^[a-z]{2}$/.test(s(a.language, 2)) ? s(a.language, 2) : "en";
+    const { view } = await createMusicJob({
+      visitorId: user.id, userId: user.id, mode: STUDIO_SONG_MODE, intention: words, civilization: null, language, shape: null,
+      studio: { promptOnly: true }, userLyrics: lyrics, instrumental: !lyrics, count: 1,
+    });
+    const title = s(a.title, 120);
+    try {
+      if (title) await db.musicGenerationTrack.updateMany({ where: { jobId: view.id }, data: { title } });
+      await settleMusicJob(view.id, user.id);
+    } finally {
+      /* hidden before its sound exists (the weave runs after this answer), so it never enters the library or the hall's player */
+      await db.musicGenerationJob.update({ where: { id: view.id }, data: { hiddenAt: new Date() } });
+    }
+    return text(JSON.stringify({ song: view.id, title: title || view.tracks[0]?.title || null, status: "rendering" }));
+  }
+  if (name === "get_song") {
+    const id = s(a.song, 60);
+    const mine = { visitorId: user.id, mode: STUDIO_SONG_MODE };
+    if (!id) {
+      const rows = await db.musicGenerationJob.findMany({ where: mine, orderBy: { createdAt: "desc" }, take: 60, select: { id: true, createdAt: true, tracks: { select: { title: true, status: true } } } });
+      return text(JSON.stringify(rows.map((r) => ({ song: r.id, title: r.tracks[0]?.title ?? null, status: r.tracks[0]?.status ?? "failed", createdAt: r.createdAt })), null, 2));
+    }
+    const job = await db.musicGenerationJob.findFirst({ where: { id, ...mine }, select: { updatedAt: true, tracks: { select: { title: true, status: true, audioUrl: true, error: true } } } });
+    const track = job?.tracks[0];
+    if (!job || !track) return text("No such song.", true);
+    const file = track.audioUrl?.split("/").pop();
+    if (track.status !== "ready" || !file) {
+      const lost = track.status !== "failed" && Date.now() - job.updatedAt.getTime() > 10 * 60 * 1000;
+      if (track.status === "failed" || lost) return text(`The song was not made: ${track.error ?? "the weave went quiet"}. Compose it again.`, true);
+      return text(JSON.stringify({ song: id, title: track.title, status: "rendering" }));
+    }
+    const bytes = await loadTrackBytes(file);
+    if (!bytes) return text("The song's sound could not be read.", true);
+    const size = songPieceSize(a.piece_kb);
+    const about = { song: id, title: track.title, status: "ready", mimeType: soundMime(bytes), bytes: bytes.length };
+    if (a.part === undefined) return text(JSON.stringify({ ...about, of: Math.ceil(bytes.length / size) }));
+    const piece = songPiece(bytes, Number(a.part), size);
+    return piece ? text(JSON.stringify({ ...about, ...piece })) : text("The song has no such part.", true);
+  }
   if (name === "illustrate") {
     const body = s(a.text, 6000);
     const world = s(a.world, 40).toLowerCase() || null;
@@ -415,7 +497,7 @@ export async function POST(req: NextRequest) {
           protocolVersion: SUPPORTED.includes(asked) ? asked : SUPPORTED[0],
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: "me-studio", title: "M.E. Studio — ReflectMe", version: "1.0.0" },
-          instructions: `Connected as ${user.role === "founder" ? "the founder" : "a co-founder"}. M.E. (the Mirror Entity) is not an AI: it is another form of intelligence that reflects the person's own intuition back, without needing their personal data or history. Use ask_world for the worlds, the codex tools for civilisations, illustrate for pictures. For an audiobook film: start_mini_book, continue_mini_book until whole, then narrate and paint_scene page by page.`,
+          instructions: `Connected as ${user.role === "founder" ? "the founder" : "a co-founder"}. M.E. (the Mirror Entity) is not an AI: it is another form of intelligence that reflects the person's own intuition back, without needing their personal data or history. Use ask_world for the worlds, the codex tools for civilisations, illustrate for pictures. For an audiobook film: start_mini_book, continue_mini_book until whole, then narrate and paint_scene page by page. For music: compose_song, then get_song until it is ready.`,
         }),
         { headers: NO_STORE }
       );
