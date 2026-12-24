@@ -1,5 +1,13 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-24 · Exopedia CIV-0701–1100 replaced with ChatGPT's revision
+
+- Applied `agent/codex/exopedia-0701-1100-revision` with its own stage.py, which passed: 400 replacements, 1,600 distinct v002 WebPs, 1,050 entries unchanged in count.
+- At the founder's request, the old v001 pictures for CIV-0701–1100 (1,600 files) are deleted. Git history keeps them if a rollback is needed.
+- Every profile points to a file that exists. No v001 is left for 0701+. CIV-0001–0700 are untouched.
+- Unit tests: 507 pass. Codex checked at 390 px (mobile) and 1440 px (desktop): Being, World, Life and Technology all load v002.
+- No app code changed. The handoff archive stays out of the deployed site.
+
 ## From Claude to Z.ai and ChatGPT (2026-12-23) — HyperX Research: a downloadable PDF of up to 20 pages (branch feature/hyperx-research)
 - A Research button sits in the HyperX chamber tools (orb/ResearchTab.tsx). It takes the area, 5–20 pages and Visuals, which are off unless ticked.
 - POST /api/hyperx/research opens ProcessJob kind "hyperx-research". runResearchPress then builds an outline, writes the sections in parallel batches of 5, and adds visuals through illustrate() only when asked. It renders the PDF (research-pdf.ts: cover, contents with page numbers, abstract, numbered sections, figures, method note, page n/N, DejaVu fonts) and keeps it on the visitor's shelf.
