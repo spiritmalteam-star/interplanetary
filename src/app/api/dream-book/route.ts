@@ -39,6 +39,7 @@ import {
 } from "@/lib/book-resonance";
 import { JsonParagraphTracker } from "@/lib/server/json-stream";
 import { guardianNote, joinFindings, ledgerProtected, observe, sanitizeFindings, type GuardianFinding } from "@/lib/creation-guardian";
+import { birthCharter, birthOf, birthWays, castNames, sanitizeRefusals, wornNames } from "@/lib/book-uniqueness";
 import { HEART_AT_BIRTH, carriesHeart, heartBlock, liftRepeatedChapters } from "@/lib/story-heart";
 import { drainUpstreamSse, sseResponse } from "@/lib/server/sse-lane";
 import { SHQIP_NATURALNESS_LAW } from "@/lib/server/shqip";
@@ -1203,6 +1204,11 @@ async function weaveImpl(
        refuses every bone the visitor's previous conjuring drew (the
        echo rides with the asking). On every stride after, the skeleton
        rides inside the volume's own config and keeps its hold. */
+    /* ONE OF ONE (founder, 2026-12-24) — names minted for this book alone and a way of telling crossed by chance; what the shelf's
+       own keeper hands back (names, titles, ways of earlier books) is refused */
+    const askedAt = Date.now();
+    const refusals = sanitizeRefusals(body?.refuse);
+    const birth = birthOf(refusals);
     let resonanceDraw: ResonanceDraw | null = null;
     let resonanceCharterText = "";
     let resonanceHoldText = "";
@@ -1217,6 +1223,7 @@ async function weaveImpl(
         (taleBias
           ? `\n- THE KIND OF TALE THE VISITOR CHOSE: ${taleBias} — every drawn axis above is bent to serve THIS kind of tale: its names, its techniques, its connections and its situations must all feel born for a ${taleBias.split(" — ")[0]}, never borrowed from another kind of book.`
           : "");
+      resonanceCharterText += `\n\n${birthCharter(birth, refusals)}`;
     } else {
       /* the skeleton's hold — spoken from the volume's own kept draw */
       const held = {
@@ -1396,6 +1403,23 @@ async function weaveImpl(
       parsed = salvageJson(raw);
       pages = parsed ? normalizePages(parsed.pages, pageNumber, span) : [];
     }
+    /* a name worn before slipped in, unasked: the Mirror is told which, and opens the book once more itself */
+    if (phase === "open" && parsed && pages.length > 0) {
+      const worn = wornNames(castNames(parseLedger(parsed.ledger)?.characters), refusals.names ?? [], `${topic} ${wishes}`);
+      /* only while there is time left for a second telling */
+      if (worn.length > 0 && Date.now() - askedAt < 120_000) {
+        const again = await channelReply(
+          false,
+          `\n\nTHE NAMES WERE WORN BEFORE: ${worn.join(", ")}. Open the book again with new names for them, made for this book (${birth.names.join(", ")}, or others of their music).`
+        ).catch(() => "");
+        const second = extractJson(again);
+        const fresh = second ? normalizePages(second.pages, pageNumber, span) : [];
+        if (second && fresh.length >= pages.length) {
+          parsed = second;
+          pages = fresh;
+        }
+      }
+    }
     pages = liftRepeatedChapters(pressPages, pages);
     if (!parsed || pages.length === 0) {
       return NextResponse.json(
@@ -1538,6 +1562,7 @@ async function weaveImpl(
       if (resonanceDraw) {
         out.resonance = resonanceEcho(resonanceDraw);
       }
+      out.ways = birthWays(birth);
 
       /* the whole living volume enters the library — pages, thread,
          config — so it can be brought back and continued any evening */

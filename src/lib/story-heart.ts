@@ -59,7 +59,7 @@ export const STORY_CRAFT = [
   "- PLANT AND RETURN: what is given weight early comes back later and matters. A wonder that is introduced (a strange tide, a locked box) must do something.",
   "- TOLD ONCE: a look, a colour, a trait is told once and then trusted. It appears again only when it does something in the scene. Never dress the same hero in the same words page after page.",
   "- ONE SURPRISE THAT WAS ALWAYS TRUE: at least one turn the reader did not see coming, and could have.",
-  "- SHOW THE FEELING: end on an act or an image. Never state the lesson, never list what everyone learned, never say that a house was full of love: let one small thing prove it.",
+  "- SHOW THE FEELING: end on an act or an image. Never state the lesson, never list what everyone learned, never say that a house was full of love: let one small thing prove it. (A fable, or a tale whose chosen form asks for a moral, may speak one line of it.)",
 ].join("\n");
 
 /** Spoken once, when a book opens. */

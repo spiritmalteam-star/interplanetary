@@ -11,6 +11,7 @@ import { sseResponse } from "@/lib/server/sse-lane";
 import { MINI_BY_KEY, isMiniMirrorKey, miniMirrorNature, type MiniMirror } from "@/lib/mirror/mini-mirrors";
 import { gateQuestion, gateVoice } from "@/lib/server/allowance";
 import { STORY_CRAFT } from "@/lib/story-heart";
+import { birthCharter, birthOf } from "@/lib/book-uniqueness";
 import { bookPagesFrom, bookTurn, watchBook } from "@/lib/book-watch";
 
 /* ------------------------------------------------------------------ */
@@ -191,6 +192,14 @@ function penLaw(key: string): string {
   ].join("\n");
 }
 
+/** what rides with the Book's next pages: at a book's birth, names and a way of telling drawn for it alone (chance only, nothing read
+    about anyone); once it lives, the Guardian's quiet note */
+function bookNote(history: unknown, message: string): string {
+  const pages = bookPagesFrom(history);
+  if (pages.length) return `\n\nTHE NAMES HOLD: every name already given in this book stays exactly as it is.${watchBook(pages, message)}`;
+  return `\n\n${birthCharter(birthOf())}`;
+}
+
 async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextResponse> {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const scope = body?.scope;
@@ -213,7 +222,7 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
   }
   /* the pen writes only in the Book and the Akashic records, and only when the visitor held it to ask */
   const pen = body?.pen === true && (scope === "book" || scope === "akashic");
-  const system = systemFor(m, languageName, lang, brief, scope === "aether" && body?.composing === true) + (pen ? `\n\n${penLaw(scope)}` : "") + (m.pages ? watchBook(bookPagesFrom(body?.history), message) : "");
+  const system = systemFor(m, languageName, lang, brief, scope === "aether" && body?.composing === true) + (pen ? `\n\n${penLaw(scope)}` : "") + (m.pages ? bookNote(body?.history, message) : "");
   /* HYPERX'S LAST WORD (founder, 2026-12-19): the old HyperX rode its depth law ON the visitor's ask — the most recent instruction
      is the one a model keeps. Placed only in the system words, the nine movements were drowned by the shorter laws around them and
      HyperX answered short. The reminder travels with this ask only; the visitor's own words in the history stay as they wrote them. */

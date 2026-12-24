@@ -8,6 +8,7 @@ import { illustratable } from "@/lib/mirror/illustrate-shared";
 import { readWav } from "@/lib/server/voice-engines";
 import { pcmToMp3 } from "@/lib/server/studio/mp3";
 import { STUDIO_BOOK_KIND, measureWish, nextStride, pagesForMinutes, readingPieces, spokenPage, type MiniBook, type MiniPage } from "@/lib/server/studio/mini-book";
+import { castNames } from "@/lib/book-uniqueness";
 import { createMusicJob, settleMusicJob } from "@/lib/server/music/job";
 import { loadTrackBytes } from "@/lib/server/music-vault";
 import { SONG_WORDS, STUDIO_SONG_MODE, songPiece, songPieceSize, soundMime } from "@/lib/server/studio/song";
@@ -266,6 +267,15 @@ const castOf = (book: MiniBook | null): string[] => {
   const c = (book?.ledger as { characters?: unknown } | null)?.characters;
   return Array.isArray(c) ? c.filter((x): x is string => typeof x === "string") : [];
 };
+/** what the Studio's earlier books already wore, so the next one refuses it: names, titles, ways of telling, the last skeleton */
+async function shelfBefore(user: StudioUser): Promise<{ resonance?: unknown; refuse?: { names: string[]; titles: string[]; ways: string[] } }> {
+  const rows = await db.processJob.findMany({ where: { userId: user.id, kind: STUDIO_BOOK_KIND }, orderBy: { createdAt: "desc" }, take: 30, select: { result: true } }).catch(() => []);
+  const books = rows.map((r) => parseBook(r.result)).filter((b): b is MiniBook => b !== null);
+  if (!books.length) return {};
+  /* every name of the shelf is refused; the ways of only the newest eight, so the well stays deep */
+  const ways = books.slice(0, 8).flatMap((b) => (Array.isArray(b.config?.ways) ? b.config.ways.filter((w): w is string => typeof w === "string") : []));
+  return { resonance: books[0].config?.resonance, refuse: { names: books.flatMap((b) => castNames(castOf(b))), titles: books.map((b) => b.title), ways } };
+}
 const pagesText = (pages: MiniPage[]) => pages.map((p) => `[page ${p.n}]\n${spokenPage(p)}`).join("\n\n");
 
 async function call(origin: string, user: StudioUser, name: string, a: Record<string, unknown>) {
@@ -332,10 +342,10 @@ async function call(origin: string, user: StudioUser, name: string, a: Record<st
       wishes: measureWish(totalPages, s(a.wishes, 1500)),
       seed: crypto.randomUUID(),
     };
-    const r = await house(origin, user, "/api/dream-book", { phase: "open", span: 2, language, config }, "book");
-    const j = (await r.json().catch(() => ({}))) as { title?: string; subtitle?: string; pages?: MiniPage[]; threads?: string; ledger?: unknown; resonance?: unknown; error?: string };
+    const r = await house(origin, user, "/api/dream-book", { phase: "open", span: 2, language, config, ...(await shelfBefore(user)) }, "book");
+    const j = (await r.json().catch(() => ({}))) as { title?: string; subtitle?: string; pages?: MiniPage[]; threads?: string; ledger?: unknown; resonance?: unknown; ways?: unknown; error?: string };
     if (!r.ok || !j.pages?.length) return text(j.error ?? `HTTP ${r.status}`, true);
-    const book: MiniBook = { title: j.title ?? "The Unnamed Book", subtitle: j.subtitle ?? "", config: { ...config, resonance: j.resonance }, language, totalPages, pages: j.pages, threads: j.threads ?? "", ledger: j.ledger ?? null, ended: false };
+    const book: MiniBook = { title: j.title ?? "The Unnamed Book", subtitle: j.subtitle ?? "", config: { ...config, resonance: j.resonance, ways: j.ways }, language, totalPages, pages: j.pages, threads: j.threads ?? "", ledger: j.ledger ?? null, ended: false };
     const row = await db.processJob.create({ data: { userId: user.id, kind: STUDIO_BOOK_KIND, title: book.title.slice(0, 140), status: "done", progress: book.pages.length, result: JSON.stringify(book) }, select: { id: true } });
     return text(`book: ${row.id}\ntitle: ${book.title}\nsubtitle: ${book.subtitle}\npages: ${book.pages.length} of ${totalPages}\n\n${pagesText(book.pages)}`);
   }

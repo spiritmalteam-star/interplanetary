@@ -94,7 +94,8 @@ test("both of the Book's rooms are awake", () => {
   assert.equal((loom.match(/\.\.\.heartLines,/g) ?? []).length, 3, "next, extend and close");
   assert.match(loom, /pages = liftRepeatedChapters\(pressPages, pages\);/);
   const hall = src("src/app/api/mirror-scope/route.ts");
-  assert.match(hall, /watchBook\(bookPagesFrom\(body\?\.history\), message\)/);
+  assert.match(hall, /m\.pages \? bookNote\(body\?\.history, message\)/);
+  assert.match(hall, /watchBook\(pages, message\)/);
   assert.match(hall, /STORY_CRAFT,/);
   assert.match(src("src/app/api/studio/mcp/route.ts"), /level: a\.age === "young" \? "d1" : "d2"/);
 });
