@@ -371,6 +371,8 @@ async function call(origin: string, user: StudioUser, name: string, a: Record<st
     }, "book");
     const j = (await r.json().catch(() => ({}))) as { pages?: MiniPage[]; threads?: string; ledger?: unknown; error?: string };
     if (!r.ok || !j.pages?.length) return text(j.error ?? `HTTP ${r.status}`, true);
+    /* a stride that came back a page short is not laid: the book stays as it was and the pages are asked for again */
+    if (j.pages.length < step.span) return text("The pages came back incomplete; nothing was lost. Call continue_mini_book again.", true);
     const grown: MiniBook = { ...book, pages: [...book.pages, ...j.pages], threads: j.threads ?? book.threads, ledger: j.ledger ?? book.ledger, ended: step.phase === "close" };
     /* only the stride that read this very state may write: two calls at once cannot lay the same pages twice */
     const kept = await db.processJob.updateMany({ where: { id, userId: user.id, kind: STUDIO_BOOK_KIND, progress: book.pages.length }, data: { result: JSON.stringify(grown), progress: grown.pages.length } });

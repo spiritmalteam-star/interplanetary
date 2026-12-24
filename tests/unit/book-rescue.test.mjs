@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rescueReply } from "../../src/lib/book-rescue.ts";
+import { mendQuotes, readObject, rescueReply } from "../../src/lib/book-rescue.ts";
 import { namedTruth, parseInner, parseSeeds } from "../../src/lib/book-fold.ts";
 
 const page = (n, t) => `{"n":${n},"paragraphs":["${t}","He said \\"no\\" {softly} [twice]."]}`;
@@ -44,4 +44,23 @@ test("the memory's plain lines are read, and the kept shape still is", () => {
 test("the inner thread explained aloud is seen", () => {
   assert.match(namedTruth(["For forty years he had believed that the train came because he counted. Now he saw that the rails did not ask for perfect feet."]), /^Now he saw/);
   assert.equal(namedTruth(["He saw the lanterns come out of the mist. She knew the way home in the dark."]), null);
+});
+
+test("people may speak in straight quotes: no page is lost to dialogue", () => {
+  const p3 = '{"n":3,"chapter":"Chapter Two — The Order","paragraphs":["He raised his gavel. "Silence in the hall!" he barked, "or I leave."","Nobody moved, not even the "clerk"."]}';
+  const p4 = '{"n":4,"paragraphs":[""Stand clear, Your Honor!" shouted Tindve.","He bowed: "Done.""]}';
+  for (const r of [rescueReply(reply(memory, `${p3},${p4}`)), rescueReply(reply(`${memory}}`, `${p3},${p4}`))]) {
+    assert.equal(r.pages.length, 2);
+    assert.equal(r.pages[0].paragraphs[0], 'He raised his gavel. "Silence in the hall!" he barked, "or I leave."');
+    assert.equal(r.pages[0].paragraphs.length, 2);
+    assert.equal(r.pages[1].paragraphs[0], '"Stand clear, Your Honor!" shouted Tindve.');
+    assert.equal(r.pages[1].paragraphs[1], 'He bowed: "Done."');
+  }
+});
+
+test("a sound text is not touched, and a dream with a spoken word is read", () => {
+  const ok = reply(memory, TWO);
+  assert.equal(mendQuotes(ok), ok);
+  assert.equal(JSON.parse(mendQuotes('{"a":true,"b":[1,2],"c":{"d":"x"},"e":null}')).c.d, "x");
+  assert.equal(readObject('{"path":["he says "no" twice","b"]}').path[0], 'he says "no" twice');
 });

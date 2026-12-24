@@ -59,3 +59,10 @@ test("the Studio writes two pages at a time and tells the loom the length", () =
   assert.match(src("src/app/api/studio/mcp/route.ts"), /phase: "open", span: 2, totalPages,/);
   assert.match(src("src/app/api/dream-book/route.ts"), /secondLookAsk\(\{/);
 });
+
+test("a book is whole only when its last page is there", () => {
+  const five = [1, 2, 3, 4, 5];
+  assert.deepEqual(nextStride({ pages: five, totalPages: 6, ended: true }), { phase: "close", pageNumber: 6, span: 1 });
+  assert.deepEqual(nextStride({ pages: five, totalPages: 8, ended: false }), { phase: "next", pageNumber: 6, span: 1 });
+  assert.equal(nextStride({ pages: [...five, 6], totalPages: 6, ended: true }), null);
+});

@@ -309,7 +309,7 @@ function buildUserPrompt(body: {
   const { phase, age, tale, volume, topic, wishes, languageName, rewrites } = body;
   const span = Math.min(
     8,
-    Math.max(phase === "open" ? 1 : 2, Math.round(body.span ?? 2))
+    Math.max(1, Math.round(body.span ?? 2))
   );
   const ageLine = AGE_PLAN[age] ?? AGE_PLAN.timeless;
   const taleLine = TALE_HINTS[tale] ?? TALE_HINTS.wonder;
@@ -453,7 +453,7 @@ function buildUserPrompt(body: {
       ``,
       NAMES_CONTINUE_LAW,
       ``,
-      `Write the NEXT ${span === 2 ? "TWO pages" : `${span} pages`} (pages ${body.pageNumber} through ${(body.pageNumber ?? 2) + span - 1}) of the same volume, in the same voice. Where the book's own rhythm opens a chapter, that page carries the next numbered chapter line; most strides carry no chapter at all.`,
+      `Write the NEXT ${span === 1 ? "ONE page, and no more" : span === 2 ? "TWO pages" : `${span} pages`} (pages ${body.pageNumber} through ${(body.pageNumber ?? 2) + span - 1}) of the same volume, in the same voice. Where the book's own rhythm opens a chapter, that page carries the next numbered chapter line; most strides carry no chapter at all.`,
       `THE FULL PAGE LAW holds: ${span === 2 ? "both pages are real book pages — three to five full paragraphs each (grown readers; two to four for the young), never a lone paragraph" : "every page is a real book page, never a lone paragraph"}. THE PAGE'S MEASURE: each of these pages carries near ${specForAge(age).storyWordsPerPage} words — hold the measure, page after page.`,
       ...(span > 2
         ? [
@@ -494,7 +494,7 @@ function buildUserPrompt(body: {
     );
   } else {
     lines.push(
-      `WRITE THE FINAL TWO PAGES (${body.pageNumber} and ${(body.pageNumber ?? 2) + 1}) — the reader has chosen to let the volume complete itself, and the ending is yours to land.`,
+      `${span === 1 ? `WRITE THE FINAL PAGE (${body.pageNumber})` : `WRITE THE FINAL TWO PAGES (${body.pageNumber} and ${(body.pageNumber ?? 2) + 1})`} — the reader has chosen to let the volume complete itself, and the ending is yours to land.`,
       ...topicLines,
       ...sketchLines,
       ...(body.resonanceHold ? [body.resonanceHold] : []),
@@ -539,7 +539,7 @@ function buildUserPrompt(body: {
         : span === 2
           ? `TWO page objects, in order, numbered ${phase === "open" ? "1 and 2" : `${body.pageNumber} and ${(body.pageNumber ?? 2) + 1}`}`
           : `${span} page objects, in order, numbered ${body.pageNumber} through ${(body.pageNumber ?? 2) + span - 1}`
-    }. ${body.reveal ? "Each page carries 1–2 paragraphs (3 only at a true turning point)" : "Each page is a FULL book page — three to five full paragraphs for grown readers (two to four shorter ones for the young); a lone-paragraph page never leaves the loom"}. "chapter" carries the chapter's number and its title as a printed book would (e.g. "Chapter One — The Cartographer of Ashes"; the style may follow the book's own tongue) — given ONLY when a genuinely new chapter opens on that page (a new chapter every 8–14 pages AT MOST; most strides carry NO chapter at all; NEVER repeat a chapter title or number already given). "part" is given ONLY on the page where a NEW part opens (two to four parts for volumes of 60+ pages) and names it like a printed book (e.g. "Part Two — The Drowning Choir"); a part already announced is never announced again. Page text is pure prose — no headings, no markdown, no asterisks, no emojis. In verse forms a paragraph string may contain real line breaks (\\n) so every verse line sits on its own line.`,
+    }. ${body.reveal ? "Each page carries 1–2 paragraphs (3 only at a true turning point)" : "Each page is a FULL book page — three to five full paragraphs for grown readers (two to four shorter ones for the young); a lone-paragraph page never leaves the loom"}. "chapter" carries the chapter's number and its title as a printed book would (e.g. "Chapter One — The Cartographer of Ashes"; the style may follow the book's own tongue) — given ONLY when a genuinely new chapter opens on that page (a new chapter every 8–14 pages AT MOST; most strides carry NO chapter at all; NEVER repeat a chapter title or number already given). "part" is given ONLY on the page where a NEW part opens (two to four parts for volumes of 60+ pages) and names it like a printed book (e.g. "Part Two — The Drowning Choir"); a part already announced is never announced again. When someone speaks inside a page, use curly quotes “like this”, NEVER the straight \" sign: a straight one breaks the JSON and the page is lost. Page text is pure prose — no headings, no markdown, no asterisks, no emojis. In verse forms a paragraph string may contain real line breaks (\\n) so every verse line sits on its own line.`,
     `The "ledger" is your own book's memory: "seeds" carries every seed you received plus any planted on these pages, and says "returned" only for the ones that truly came back and mattered; "inner" adds one "turn:" line for these pages. Both are plain lists of short strings. Carry forward EVERY line you received, updated by what these new pages changed — a line that still holds is never dropped, objects keep their state, and the new chapter (if any) is appended to "chapters". Keep every line ONE short clause (at most ~12 words); canon at most 10 lines, characters at most 12, objects at most 10, timeline at most 16 (when it overflows, the earliest events fold into one summarizing line; its LAST line always says what day and hour the story now stands at, and the next pages keep to it), and "chapters" carries only the LAST 12 chapters, each summary one short line. "discoveries" is the book's memory of what has ALREADY BEEN UNDERSTOOD: add a line only when a character truly realizes something new on these pages, keep earlier lines (at most 16), and mark one "fulfilled" once its meaning has been lived — a fulfilled discovery is never announced again; later pages may only apply it, pay for it, test it or let someone else see it differently.`,
     `The channel is open: manifest the book.${strictJsonLine(languageName, body.requestedLanguage)}`
   );
@@ -989,8 +989,11 @@ async function weaveImpl(
        and lays twice the reading, so the reader rarely catches the
        loom up). */
     const spanRaw = Number(body?.span);
-    const span = (phase === "open" || phase === "next") && Number.isFinite(spanRaw)
-      ? Math.min(8, Math.max(phase === "open" ? 1 : 2, Math.round(spanRaw)))
+    /* one page alone is asked for only when a book stands one page short */
+    const span = phase === "close" && spanRaw === 1
+      ? 1
+      : (phase === "open" || phase === "next") && Number.isFinite(spanRaw)
+      ? Math.min(8, Math.max(1, Math.round(spanRaw)))
       : phase === "next"
         ? 4
         : 2;

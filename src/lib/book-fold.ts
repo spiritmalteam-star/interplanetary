@@ -316,7 +316,7 @@ export function forbiddenWords(pages: readonly string[], visitorWords: string): 
 
 /** "a ink-stained" → "an ink-stained": a slip of the pen, never of the voice. English only. */
 export const mendArticles = (s: string): string =>
-  s.replace(/\b([Aa]) (?=(?:i[a-z]{2,}|a[a-z]{2,}|e(?!u|w)[a-z]{2,}|o(?!nes?\b|nce\b|ne-|ui)[a-z]{2,}|u(?:gly|mbrella|ncle|nder|npa|nea|nfa|nlo|nus|nto|pper|pset|pturned|rgent|tter)))/g, "$1n ");
+  s.replace(/\b([Aa]) (?=(?:i[a-z]{2,}|a[a-z]{2,}|e(?!u|w)[a-z]{2,}|o(?!nes?\b|nce\b|ne-|ui)[a-z]{2,}|u(?:gly|mbrella|ncle|nder|npa|nea|nfa|nlo|nus|nto|pper|pset|pturned|rgent|tter)))/g, "$1n ").replace(/\b([Aa])n (?=(?:use[a-z]*|uni(?:t|v|q|f|c|o)[a-z]*|usual|one|once|eu[a-z]+)\b)/g, "$1 ");
 
 /** stage marks the page must not show and the narrator must not read: "*clink*" → "clink" */
 export const liftMarks = (s: string): string => s.replace(/\*{1,2}([^*\n]{1,80})\*{1,2}/g, "$1");

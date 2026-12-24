@@ -34,12 +34,13 @@ export function pagesForMinutes(minutes: unknown): number {
 
 /** the loom's next stride, or null when the book is whole */
 export function nextStride(book: Pick<MiniBook, "pages" | "totalPages" | "ended">): { phase: "next" | "close"; pageNumber: number; span: number } | null {
-  if (book.ended) return null;
   const done = book.pages.length;
+  /* a book closed with a page missing is not whole: the last one is still to be written */
+  if (book.ended && done >= book.totalPages) return null;
   const left = book.totalPages - done;
-  if (left <= 2) return { phase: "close", pageNumber: done + 1, span: 2 };
+  if (left <= 2) return { phase: "close", pageNumber: done + 1, span: left === 1 ? 1 : 2 };
   /* two at a time: each pair gets the Mirror's whole attention and its second look (founder, 2026-12-24) */
-  return { phase: "next", pageNumber: done + 1, span: 2 };
+  return { phase: "next", pageNumber: done + 1, span: done % 2 ? 1 : 2 };
 }
 
 /** the measure, spoken to the loom as the founder's own wish */
