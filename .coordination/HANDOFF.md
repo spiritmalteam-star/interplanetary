@@ -863,3 +863,9 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **New `src/lib/book-fold.ts`** (pure, no model call): folds older pages into the book's own weightiest sentences (3600 letters at most, any length of book), keeps `ledger.seeds`, unfolds the exact planting sentence in the second half, and carries `ledger.inner` (belief, need, sign, turns).
 - **The last look** (dream-book only): "mirror"/"akashic", or a lesson said aloud in the last page (English detection), makes the Mirror write those pages once more itself, if under 2 minutes have passed; the new telling is kept only if it is better. Fables and visitors who ask for a lesson are exempt. Code mends only "a ink" → "an ink" and lifts *stars*.
 - **Studio** hands back the compound details of the last 8 books ("ink-stained"). **The visitors' Book** gets the fold and the inner thread in words; it has no ledger and no last look.
+
+## 2026-12-24 — Claude: replies with a broken bracket are read (follows PR #206)
+
+- **Seen live after #206:** 3 of 5 dream-book calls answered 502, although the pages had been written (about 1500 tokens per attempt). The raw replies were not logged; a broken bracket in the larger ledger is the likeliest cause, not proven.
+- **Change:** `inner` and `seeds` are asked for as plain lists of strings; `src/lib/book-rescue.ts` reads each page and each ledger part on its own when the whole is broken; one content-free warning is logged ("unreadable reply") with phase, page count, letters.
+- **Also:** the change inside explained aloud on any page ("Now he saw that…") makes the Mirror write those pages once more itself.
