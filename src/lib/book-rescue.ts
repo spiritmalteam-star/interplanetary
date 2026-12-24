@@ -21,6 +21,27 @@ function balanced(s: string, at: number): string | null {
   return null;
 }
 
+/** Speech in straight quotes ("Silence!" he barked) used to end its own paragraph too early, and the page was lost. A quote closes a
+    text only when the JSON truly goes on after it; every other one belongs to someone speaking. */
+export function mendQuotes(s: string): string {
+  let out = "";
+  let inside = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (!inside) {
+      if (c === '"') inside = true;
+      out += c;
+    } else if (c === "\\") {
+      out += c + (s[++i] ?? "");
+    } else if (c !== '"') out += c;
+    else if (/^\s*(?:$|:\s*["{[\d\-tfn]|[}\]]\s*(?:[,}\]]|$)|,\s*(?:"|[{[}\]]|-?\d))/.test(s.slice(i + 1, i + 60))) {
+      inside = false;
+      out += c;
+    } else out += '\\"';
+  }
+  return out;
+}
+
 /** a raw line break inside a string is the commonest slip: it is read as the break it is; trailing commas are let go */
 const mended = (s: string): string =>
   s.replace(/"(?:[^"\\]|\\[\s\S])*"/g, (q) => q.replace(/\r?\n/g, "\\n").replace(/\t/g, "\\t")).replace(/,(\s*[}\]])/g, "$1");
@@ -50,11 +71,18 @@ const MEMORY_LISTS = ["inner", "seeds", "looks", "canon", "characters", "objects
 
 /** the first object in a text, read whole or with its small slips mended */
 export function readObject(raw: string): Record<string, unknown> | null {
-  const v = read(balanced(raw, Math.max(0, raw.indexOf("{"))));
+  const at = (s: string) => read(balanced(s, Math.max(0, s.indexOf("{"))));
+  const v = at(raw) ?? at(mendQuotes(raw));
   return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 }
 
-export function rescueReply(raw: string): Record<string, unknown> | null {
+export function rescueReply(text: string): Record<string, unknown> | null {
+  const [plain, spoken] = [rescueFrom(text), rescueFrom(mendQuotes(text))];
+  const count = (r: Record<string, unknown> | null) => (Array.isArray(r?.pages) ? r.pages.length : 0);
+  return count(spoken) >= count(plain) ? spoken : plain;
+}
+
+function rescueFrom(raw: string): Record<string, unknown> | null {
   const whole = read(balanced(raw, Math.max(0, raw.indexOf("{"))));
   if (whole && typeof whole === "object" && Array.isArray((whole as { pages?: unknown }).pages)) return whole as Record<string, unknown>;
   const pages: unknown[] = [];

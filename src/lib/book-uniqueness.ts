@@ -177,7 +177,7 @@ export function birthCharter(b: BookBirth, refuse: BookRefusals = {}): string {
   return [
     "ONE OF ONE (drawn by chance for this book alone; never printed. Whatever the visitor's own words name or ask for stands above every line here):",
     `- NAMES: a name the visitor spoke is kept exactly. Every other name is newly made for this book. Its music is ${b.music}; people here are ${b.reason}. Names minted for it, to use, to bend to the story's own land and language, or to answer with others of the same music: ${b.names.join(", ")}. In a real country, choose uncommon names that truly belong there.`,
-    "- NEVER the first name that comes: not Barnaby, Elara, Lyra, Kael, Luna, Milo, Pip, Finn, Willow, Thistle, Oliver, Aria, Elias, Theo, Hazel or their cousins. No two names in the cast begin alike.",
+    "- NEVER the first name that comes: not Barnaby, Elara, Lyra, Kael, Luna, Milo, Pip, Finn, Willow, Thistle, Oliver, Aria, Elias, Theo, Hazel or their cousins. No two names in the cast begin alike. No ink-stained or ink-smudged fingers: every book has had them.",
     ...(used.length ? [`- ALREADY WORN by earlier books, so never here (unless the visitor names them): ${used.join(", ")}.`] : []),
     ...(titles.length ? [`- TITLES ALREADY GIVEN, so this one shares neither their words nor their shape: ${titles.map((t) => `“${t}”`).join(", ")}.`] : []),
     ...(refuse.details?.length ? [`- DETAILS EARLIER BOOKS ALREADY WORE, so find this book's own: ${refuse.details.slice(0, 40).join(", ")}.`] : []),

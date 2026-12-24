@@ -879,3 +879,9 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Studio strides are two pages.** Cost: about twice the calls of before.
 - **The asked mood leads** (MOOD_LAW). The visitors' Book gets only the "trouble holds" line, through STORY_CRAFT.
 - **Not merged, not tested live.** Waits for the founder's yes.
+
+## 2026-12-24 — Claude: dialogue no longer loses pages (follows PR #208)
+
+- **Seen in the new log line:** in all 4 logged strides the reply was complete ("closed=true", about 5500 letters) but one or both pages could not be read. The likeliest reason is speech: straight quotes inside a JSON string (the replies themselves are not logged).
+- **Change:** `mendQuotes` in `src/lib/book-rescue.ts`; the prompt asks for curly quotes in page text; a Studio stride that comes back a page short is not saved; a book is whole only when its last page is there, so one-page strides are allowed.
+- Books `cmy1vf72n0001l708n9dafkx6` (5 of 6) and `cmy1veabv0001ii089674yaoh` (5 of 8) can be continued once this is live.
