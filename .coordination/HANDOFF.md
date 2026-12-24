@@ -1,5 +1,18 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-24 · The Book: the Invisible Guardian awake, the story's heart
+
+- Founder: evolve the Book and its guardian so coming stories reach a higher level.
+- Found: `observe()` was never called by any room, so the Guardian had never watched a book.
+- Two rooms write books. `/api/dream-book` (the loom, now only M.E. Studio) and `/api/mirror-scope` scope `book` (visitors).
+- `src/lib/story-heart.ts`: the Mirror decides want, trouble, cost, returning thing and ending at the first page and keeps them in `ledger.heart`. Handed back every stride with the beat of the moment. Never printed. Poems and riddles carry none. The visitor's words outrank it.
+- Guardian: now runs on the server in both rooms. New findings: `epithet` (same two words dressing page after page) and `unreturned` (a planted thing forgotten). No model call, no extra cost.
+- Visitors' Book: the newest pages are handed back whole. Before, only the first 2,400 characters were, so the Mirror could not see how its last page ended.
+- `liftRepeatedChapters`: a chapter heading announced twice is dropped; the page's words are untouched.
+- Studio mini-books for all ages use depth d2 (was d1, which asks for an ending "exactly when expected"). `young` stays d1.
+- The one-author law stands: no second model writes, plans or rewrites.
+- To check live: weave a new mini-book and compare.
+
 ## From Claude — 2026-12-24 · The narrators: no directions read aloud, no static
 
 - Founder heard both in a Studio book. Every Google voice was affected (`speakWithGoogle`: books, HealX, HyperX, Akashic, previews).
@@ -835,3 +848,10 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Wired:** `src/lib/codex/codex-data.ts` and `src/components/mirror/world/codex/CodexLens.tsx`: native entity view tabs Appearance, Locus, Geometry and Encounters use the actual record ID/role paths; each adjacent card preloads only its subject art. Civ tabs and existing /chronoscope paths/fallbacks are unchanged. Existing per-profile bridge, search, movement, lazy loading, panel styling and text remain intact. Existing translation keys reused.
 - **Verification:** inspected proposed Git tree: restored subtree SHA matches the historical subtree exactly; 80 canonical records, 320/320 expected JPEG paths, 320 distinct Git blob IDs, no missing or empty files, 80 symbol SVGs. Three runnable local Node tests passed for the view contracts, civ regression and profile/URL coverage. Added `tests/unit/codex-entity-profiles.test.mjs` with an additional full-checkout JPEG signature and content-hash uniqueness test. The full project checkout, asset-byte test, lint, typecheck, build and browser flows were not run locally; CI/Claude must run them prior to merge. No production verification claimed.
 - **Claude next:** fetch the branch, inspect the restored asset-only subtree and small code diff, run existing unit suite, CI, and check Interplanetary > Entities on desktop and mobile (all four views, switching civ/entity, search/swipe, bridge). Confirm image cropping and responsive layout before merging; retain any newer main changes. Do not regenerate, overwrite, or remove the existing profiles.
+
+## 2026-12-24 — Claude: one of one, endless names and ways of telling (PR #205, second part)
+
+- **Founder:** "limitless names and techniques for books so every story is unique".
+- **New `src/lib/book-uniqueness.ts`** (pure): mints names from 12 sound families, crosses two of the techniques with a use, a spark and a turn (about 2.9 billion combinations before names). Refuses the usual storybook names and whatever earlier books are handed back. The visitor's own names always win.
+- **Wired:** `/api/dream-book` at `open` (`body.refuse`, answers `ways`; a worn name in the opening cast causes one re-opening if under 2 minutes have passed), Studio `start_mini_book` (hands back names and titles of the last 30 books, ways of the last 8, and the last book's resonance), `/api/mirror-scope` Book at its first pages only.
+- **Limit:** the visitors' Book is told nothing about a visitor's earlier books, on purpose (no history is read). It relies on chance.
