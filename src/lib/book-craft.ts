@@ -58,12 +58,12 @@ The book has exactly ${total} pages. ${MOOD_LAW}
    - About halfway: one turn that makes us see an earlier page differently.
    - Page ${total - 2}: the worst moment. Everything tried has made it worse and the last way out is gone. The trouble is NOT solved here or before.
    - Page ${total - 1}: the hero does one brave, foolish or generous thing nobody expected, using something planted by page 3 that everyone (the reader too) took for unimportant.
-   - Page ${total}: what it cost or gave, in one scene, with a last small surprise and a last image that answers page 1. No lesson, no summary.
+   - Page ${total}: the PRICE is seen and stays paid (no prize, stranger or luck gives it back). What it cost and what it gave, in one scene, with a last small surprise and a last image that answers page 1. No lesson, no summary.
    - REFUSE THE ENDING EVERYONE GUESSES by page 2: the monster that was only friendly, the dream, the magic that puts it right by itself, the enemy who simply smiles, the crowd that claps while all is forgiven. If the wish names a fear, the hero does the feared thing alone and by choice before any help comes. If the hero is a rascal, their rascality is what saves the day AND what it costs.
 4. Fix the LOOKS: every person, creature and thing that matters, with its material, colour, size and one mark. They never change.
 
 Return STRICT JSON only:
-{"dreams":["<story — its weakness>","<…>","<…>"],"chosen":"<the story in one breath>","heart":{"want":"<…>","trouble":"<…>","cost":"<…>","thing":"<…>","ending":"<the last image>"},"inner":["belief: <…>","need: <…>","sign: <…>"],"seeds":["<thing> — p.<page> — waiting — <what it quietly promises>"],"path":["1: <…>","2: <…>"],"looks":["<name — material, colour, size, one mark>"]}
+{"dreams":["<story — its weakness>","<…>","<…>"],"chosen":"<the story in one breath>","heart":{"want":"<…>","trouble":"<…>","cost":"<…>","thing":"<…>","ending":"<the last image>","price":"<what the hero loves or wants and truly gives up on the last pages, never handed back>"},"inner":["belief: <…>","need: <…>","sign: <…>"],"seeds":["<thing> — p.<page> — waiting — <what it quietly promises>"],"path":["1: <…>","2: <…>"],"looks":["<name — material, colour, size, one mark>"]}
 Keep every line short. ${a.language === "English" ? "" : `Write the lines in ${a.language}; the JSON keys stay as they are.`}`;
 }
 
@@ -93,6 +93,45 @@ const STUFF = "tin|brass|copper|iron|steel|silver|golden|gold|wooden|oak|pine|gl
 const SAME: Record<string, string> = { golden: "gold", woollen: "wool", oak: "wood", pine: "wood", wooden: "wood", steel: "iron" };
 /* light and weather are painted, not made */
 const PAINTED = /^(?:light|mist|fog|glow|sky|sun|moon|moonlight|sunlight|hills?|leaves|leaf|eyes?|fur|hair|voice|rain|dust|sound|hour|hours|thread|paint|tail|ears?|paws?|afternoon|morning|evening|haze|warmth|and|or|of|in|on|with|that|like)$/;
+
+/** "whistle — tarnished tin, thumb-long" read as "tin whistle", so the looks can be compared like any page */
+export function looksAsText(looks: readonly string[] | undefined): string {
+  return (looks ?? [])
+    .map((l) => {
+      const [name, ...rest] = l.split(/\s[—–-]\s|:/);
+      const noun = (name.toLowerCase().match(/[a-z]{3,}/g) ?? []).at(-1);
+      const stuff = new RegExp(`\\b(${STUFF})\\b`).exec(rest.join(" ").toLowerCase())?.[1];
+      return noun && stuff ? `${stuff} ${noun}.` : "";
+    })
+    .filter(Boolean)
+    .join(" ");
+}
+
+const CLOTH = "wool|silk|cotton|linen|hemp|velvet";
+/* tools that quietly become one another in the same hand */
+const TWINS: readonly (readonly string[])[] = [["pen", "pencil", "quill"], ["spectacles", "monocle"], ["lantern", "torch"], ["clipboard", "ledger", "notebook"]];
+
+/** a thing that changes inside the same pages: a wool thread that is silk three lines later, a pen that becomes a pencil. English only. */
+export function changedWithin(now: readonly string[], before: readonly string[] = []): string[] {
+  const text = now.join("\n").toLowerCase();
+  const out: string[] = [];
+  const cloth = new Set<string>();
+  for (const m of text.matchAll(new RegExp(`\\b(?:yarn|thread|spool|roll|ball|strand|skein|yards?|line)s? of (?:[a-z-]+ ){0,3}?(${CLOTH})\\b|\\b(${CLOTH}) (?:yarn|thread|spool|roll|ball|strand|skein|line)\\b`, "g"))) cloth.add(m[1] ?? m[2]);
+  if (cloth.size > 1) out.push(`the thread is ${[...cloth].join(" and ")} on these pages: if it is the same thread, it is one or the other`);
+  const all = `${before.join("\n").toLowerCase()}\n${text}`;
+  for (const twins of TWINS) {
+    const here = twins.filter((t) => new RegExp(`\\b${t}s?\\b`).test(all));
+    if (here.length > 1 && here.some((t) => new RegExp(`\\b${t}s?\\b`).test(text))) out.push(`${here.join(" and ")} both appear: if it is the same thing in the same hand, it keeps one name`);
+  }
+  const made = new Map<string, Set<string>>();
+  for (const m of text.matchAll(new RegExp(`\\b(${STUFF}) ([a-z]{3,})\\b`, "g"))) {
+    const noun = m[2].replace(/s$/, "");
+    if (PAINTED.test(noun) || new RegExp(`^(?:${STUFF})$`).test(noun)) continue;
+    made.set(noun, (made.get(noun) ?? new Set()).add(SAME[m[1]] ?? m[1]));
+  }
+  for (const [noun, s] of made) if (s.size > 1) out.push(`the ${noun} is both ${[...s].join(" and ")} on these pages: if it is the same one, it stays what it was first`);
+  return out.slice(0, 4);
+}
 
 /** things made of one stuff before and of another now ("tin whistle" → "brass whistle"). English only. */
 export function changedStuff(before: readonly string[], now: readonly string[]): string[] {
@@ -132,7 +171,7 @@ Read it as a stranger who may stop at any line, then write the same pages again 
 - People talk to each other to get something, in their own voices, and do not explain what they feel.
 - Who is where, what is in whose hands, what hour it is: could it be filmed? Mend what could not.
 - Verbs carry it. Let short sentences land next to long ones. No sentence tells the reader what it all means.
-${a.opening ? "- The first sentence makes one want the second. The first page shows someone wanting something, in trouble or about to be.\n" : ""}${a.closing ? "- The end is caused by the hero's own act, gives one last small surprise, and answers page 1 in an image. The last sentence is a deed or a thing seen, not a thought.\n" : ""}- Keep what already lives: the best lines stay as they are. Same events, same names, same page numbers, near ${a.words} words a page.
+${a.opening ? "- The first sentence makes one want the second. The first page shows someone wanting something, in trouble or about to be.\n" : ""}${a.closing ? "- The price is paid on the page, in a deed, and nobody hands it back. If a prize or a pardon falls from the sky, take it out.\n- The end is caused by the hero's own act, gives one last small surprise, and answers page 1 in an image. The last sentence is a deed or a thing seen, not a thought.\n" : ""}- Keep what already lives: the best lines stay as they are. Same events, same names, same page numbers, near ${a.words} words a page.
 Return the whole JSON as asked above, with these final pages and the memory brought up to date.`;
 }
 

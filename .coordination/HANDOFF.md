@@ -892,3 +892,13 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Change:** a last reader in `book-rescue.ts` finds pages by their words when the brackets are wrong; text under another key is found; sound JSON with misplaced pages is rescued too. A permanent test breaks a sample reply at every sign (over 700 ways, at most 4 may fail; before, 261 of 1288 did in a wider run).
 - **If it still fails,** the log line now has `shape=`: the reply's punctuation with every word removed.
 - `dreamAsk` refuses the endings everyone guesses.
+
+## 2026-12-24 — Claude: the plan is read before it is written
+
+- **Founder:** new Studio books avoid earlier key objects and endings; a plan whose end is free or too easy is planned again; object changes on the same page are caught.
+- **New `src/lib/book-plan.ts`** (pure): `toldBy` (what a book turned on, its last two sentences), `planFaults` (code: no price, worn thing, shared last image), `readPlanAsk`/`readingFaults` (the Mirror's own hard reading, six questions), `dreamAgain`.
+- **Route, `open` only:** dream → read → dream again, three rounds at most, a new round only within 30 s; the plan with the fewest faults is used, so a plan with faults can still pass when time or rounds run out. Logs `plan read: round= seen= read=`.
+- **Studio** sends `refuse.things` and `refuse.endings` (the last 12 books; endings of whole books only).
+- **`heart.price`** is new: what is given up and not handed back.
+- **`changedWithin`:** wool/silk thread, pen/pencil, one noun of two materials on the same pages (English only).
+- The visitors' Book is unchanged.
