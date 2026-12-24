@@ -3,13 +3,18 @@
    Everyone else is refused at the Allow page and at every call. Kill switch: ME_STUDIO_ENABLED must be "true". */
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { derivedCookieKey } from "@/lib/server/access";
+import { derivedCookieKey, ensureSteadySecret } from "@/lib/server/access";
 import { isAdminEmail } from "@/lib/server/admin";
 import { isCofounderEmail } from "@/lib/server/cofounder";
 import { publicOrigin } from "@/app/api/auth/google/callback/route";
 import { read } from "./tokens";
 
-export const studioKey = () => derivedCookieKey("me-studio-v1");
+/** the Studio's signing key. The shared secret is drawn first: Claude's own calls (token, mcp) carry no cookie, so nothing
+    else draws it, and a fresh instance would sign and read with its private cold-start key ("allowed", then refused). */
+export async function studioKey(): Promise<string> {
+  await ensureSteadySecret();
+  return derivedCookieKey("me-studio-v1");
+}
 export const studioEnabled = () => process.env.ME_STUDIO_ENABLED === "true";
 /** production speaks from the canonical www house; a preview speaks from its own address (sandbox isolation: never calls production) */
 export const studioOrigin = (reqOrigin: string) => (process.env.VERCEL_ENV === "production" ? publicOrigin(reqOrigin) : reqOrigin.replace(/\/$/, ""));
@@ -35,7 +40,7 @@ export interface StudioUser {
 
 /** the user behind a pass (access or refresh), or null — the session version must still match (sign-out-everywhere cuts it) */
 export async function studioUserFor(pass: string | null | undefined, type: "access" | "refresh"): Promise<StudioUser | null> {
-  const data = read<{ uid?: string; v?: number }>(studioKey(), type, pass);
+  const data = read<{ uid?: string; v?: number }>(await studioKey(), type, pass);
   if (!data?.uid) return null;
   const u = await db.user.findUnique({ where: { id: data.uid }, select: { id: true, email: true, name: true, role: true, googleSub: true, sessionVersion: true } }).catch(() => null);
   if (!u || (u.sessionVersion ?? 0) !== data.v) return null;

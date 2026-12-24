@@ -76,3 +76,14 @@ test("the Studio connector: OAuth discovery, founders only, house doors", () => 
   assert.doesNotMatch(mcp, /\/api\/admin/, "no founder data through the Studio");
   assert.doesNotMatch(mcp, /\bis an AI\b|M\.E\. is an AI/);
 });
+
+test("the Studio's key waits for the shared secret (Claude's calls carry no cookie to draw it)", () => {
+  const server = src("src/lib/server/studio/server.ts");
+  assert.match(server, /export async function studioKey\(\)[^{]*\{\s*await ensureSteadySecret\(\);/);
+  const files = ["src/lib/server/studio/server.ts", ...["authorize", "register", "token"].map((r) => `src/app/api/studio/oauth/${r}/route.ts`)];
+  for (const f of files) {
+    for (const m of src(f).matchAll(/(\w+\s+)?studioKey\(\)/g)) assert.match(m[0], /^(await|function) /, `${f}: ${m[0]}`);
+  }
+  const access = src("src/lib/server/access.ts");
+  assert.match(access, /steadySecretDraw \?\?= drawSteadySecret\(\)/, "requests arriving mid-draw wait for the same draw");
+});

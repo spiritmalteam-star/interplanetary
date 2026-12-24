@@ -104,12 +104,19 @@ function secret(): string {
    instance's random secret and /api/auth/me on another instance could
    not read it back — the very "signed in, then asked again" complaint.
    Idempotent and cheap: it returns at once once the env speaks. */
-let steadySecretTried = false;
+let steadySecretDraw: Promise<void> | null = null;
 export async function ensureSteadySecret(): Promise<void> {
   const existing = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "";
   if (existing.length >= 16) return; // the vault already speaks
-  if (steadySecretTried) return; // one quiet attempt per request-cycle
-  steadySecretTried = true;
+  /* one draw at a time, and every caller waits for it: a second request
+     arriving mid-draw must not go on to sign with the cold-start key */
+  steadySecretDraw ??= drawSteadySecret().finally(() => {
+    steadySecretDraw = null;
+  });
+  return steadySecretDraw;
+}
+
+async function drawSteadySecret(): Promise<void> {
   try {
     const { randomBytes } = await import("crypto");
     const KEY = "auth_secret";
@@ -142,7 +149,6 @@ export async function ensureSteadySecret(): Promise<void> {
        hiccup at cold boot pinned the instance to its cold-start secret,
        and every cookie signed by the vault failed here — the visitor
        signed in and was asked again (the persistence complaint). */
-    steadySecretTried = false;
     console.warn(
       "[access] the shared secret was not reachable this request (the next request will draw again):",
       err instanceof Error ? err.message : err

@@ -18,8 +18,8 @@ async function body(req: NextRequest): Promise<Record<string, string>> {
   return f ? Object.fromEntries([...f.entries()].map(([k, v]) => [k, String(v)])) : {};
 }
 
-function issue(uid: string, v: number, c: string) {
-  const key = studioKey();
+async function issue(uid: string, v: number, c: string) {
+  const key = await studioKey();
   return NextResponse.json(
     { access_token: mint(key, "access", { uid, v, c }), token_type: "Bearer", expires_in: TTL.access / 1000, refresh_token: mint(key, "refresh", { uid, v, c }), scope: "studio" },
     { headers: NO_STORE }
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
   if (!rateLimit(`studio-token:${ip}`, { limit: 60, windowMs: 600_000 }).ok) return oauthError("too_many_requests", 429);
   const b = await body(req);
-  const key = studioKey();
+  const key = await studioKey();
   if (b.grant_type === "authorization_code") {
     const code = read<{ uid?: string; v?: number; c?: string; r?: string; ch?: string }>(key, "code", b.code);
     if (!code?.uid) return oauthError("invalid_grant");

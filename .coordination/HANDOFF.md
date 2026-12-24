@@ -1,5 +1,12 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-24 · M.E. Studio sign-in fix
+
+- Problem: the founder pressed Allow, then Claude's connection was refused. The code was signed with the shared secret; Claude's own calls (token, mcp) carry no cookie, so they never drew it and checked with the cold-start key.
+- `studioKey()` is now async and awaits `ensureSteadySecret()`. Always `await studioKey()`.
+- `ensureSteadySecret()` (access.ts): requests arriving mid-draw now wait for the same draw instead of going on with the cold-start key.
+- Not yet verified live: a real connection from claude.ai.
+
 ## From Claude — 2026-12-24 · Studio mini-books for audiobook films (same PR as the connector)
 
 - Founder: books for YouTube (15–20 minutes) must be written by the Book itself, in its narrator's voice, invisible to visitors.
