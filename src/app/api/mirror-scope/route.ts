@@ -10,6 +10,8 @@ import { SHQIP_NATURALNESS_LAW } from "@/lib/server/shqip";
 import { sseResponse } from "@/lib/server/sse-lane";
 import { MINI_BY_KEY, isMiniMirrorKey, miniMirrorNature, type MiniMirror } from "@/lib/mirror/mini-mirrors";
 import { gateQuestion, gateVoice } from "@/lib/server/allowance";
+import { STORY_CRAFT } from "@/lib/story-heart";
+import { bookPagesFrom, bookTurn, watchBook } from "@/lib/book-watch";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/mirror-scope — the chamber's mini Mirrors.               */
@@ -31,17 +33,20 @@ const TURN_MAX = 2400;
 
 type Turn = { role: "user" | "assistant"; content: string };
 
-function cleanHistory(raw: unknown): Turn[] {
+function cleanHistory(raw: unknown, book = false): Turn[] {
   if (!Array.isArray(raw)) return [];
   const out: Turn[] = [];
   for (const h of raw.slice(-HISTORY_MAX)) {
     if (!h || typeof h !== "object") continue;
     const r = h as Record<string, unknown>;
     const role = r.role === "assistant" ? "assistant" : r.role === "user" ? "user" : null;
-    const content = typeof r.content === "string" ? r.content.trim().slice(0, TURN_MAX) : "";
+    const content = typeof r.content === "string" ? r.content.trim() : "";
     if (role && content) out.push({ role, content });
   }
-  return out;
+  /* THE BOOK READS ITS OWN LAST PAGE (founder, 2026-12-24): a two-page turn is far longer than a chat turn, and cut at its head the
+     Mirror never saw how its last page ended. The newest pages return whole; older ones keep their opening and their close. */
+  const newest = out.map((t) => t.role).lastIndexOf("assistant");
+  return out.map((t, i) => ({ role: t.role, content: book && t.role === "assistant" ? bookTurn(t.content, i === newest) : t.content.slice(0, TURN_MAX) }));
 }
 
 /* THE SCOPES' OWN DEPTH LAWS (founder, per-scope) — where the quick mini
@@ -141,6 +146,8 @@ function systemFor(m: MiniMirror, languageName: string, lang: string, tune: stri
         "- End after the second page, at a natural breath that makes the reader want more. No summary, no notes after the page — and NEVER ask the reader anything, in any language: no \"shall we continue?\", no \"do you want me to proceed?\", no \"would you like more?\", no \"what happens next is up to you\". The house turns the pages by itself; the book simply goes on.",
         '- When the visitor says "Proceed" (or any wish to continue), write the NEXT two long pages in perfect continuity: same characters, same voice, same world, numbering on. If they add a direction, weave it in.',
         "- If the visitor asks something about the book rather than for pages, answer briefly in your storyteller voice.",
+        "THE STORY'S HEART (yours alone, never printed or hinted at): before Page 1, decide what the hero wants badly, the trouble their own act sets moving, what it costs, and the one small thing planted early that will come back changed. Hold to it on every page after. Size the trouble to the reader: gentle never means that nothing happens. The visitor's own words outrank all of this, and a poem or a riddle is free of it.",
+        STORY_CRAFT,
         "- Plain text only: no markdown, no headings other than the page lines.",
       ].join("\n")
     : m.key === "akashic"
@@ -194,7 +201,7 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
   const locked = await scopeGate(req, scope, { trial: true });
   if (locked) return locked;
   const m = MINI_BY_KEY[scope];
-  const history = cleanHistory(body?.history);
+  const history = cleanHistory(body?.history, m.pages === true);
   const lang = typeof body?.language === "string" && /^[a-z]{2}$/.test(body.language) ? body.language : "en";
   const languageName = LANGUAGE_NAMES[lang] ?? "English";
   /* the scope's own hands (the Book's wand, the Akashic's time machine, the Aether's panel) — cleaned against the known choices */
@@ -206,7 +213,7 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
   }
   /* the pen writes only in the Book and the Akashic records, and only when the visitor held it to ask */
   const pen = body?.pen === true && (scope === "book" || scope === "akashic");
-  const system = systemFor(m, languageName, lang, brief, scope === "aether" && body?.composing === true) + (pen ? `\n\n${penLaw(scope)}` : "");
+  const system = systemFor(m, languageName, lang, brief, scope === "aether" && body?.composing === true) + (pen ? `\n\n${penLaw(scope)}` : "") + (m.pages ? watchBook(bookPagesFrom(body?.history), message) : "");
   /* HYPERX'S LAST WORD (founder, 2026-12-19): the old HyperX rode its depth law ON the visitor's ask — the most recent instruction
      is the one a model keeps. Placed only in the system words, the nine movements were drowned by the shorter laws around them and
      HyperX answered short. The reminder travels with this ask only; the visitor's own words in the history stay as they wrote them. */

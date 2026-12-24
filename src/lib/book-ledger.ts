@@ -11,6 +11,7 @@
 
 import type { Discovery } from "./semantic-progression.ts";
 import { sanitizeDiscoveries } from "./semantic-progression.ts";
+import { mergeHeart, parseHeart, type StoryHeart } from "./story-heart.ts";
 
 export interface LedgerBrief {
   premise?: string;
@@ -27,6 +28,8 @@ export interface LedgerChapter {
 }
 
 export interface BookLedger {
+  /** THE STORY'S HEART — decided by the Mirror at the first page, never printed */
+  heart?: StoryHeart;
   brief?: LedgerBrief;
   canon?: string[];
   characters?: string[];
@@ -118,7 +121,9 @@ export function parseLedger(raw: unknown): BookLedger | null {
     }
     if (out.length > 0) chapters = out;
   }
+  const heart = parseHeart(o.heart);
   const ledger: BookLedger = {
+    ...(heart ? { heart } : {}),
     ...(brief ? { brief } : {}),
     ...(lines(o.canon, 16) ? { canon: lines(o.canon, 16) } : {}),
     ...(lines(o.characters, 18) ? { characters: lines(o.characters, 18) } : {}),
@@ -141,6 +146,8 @@ export function mergeLedger(
   if (!fresh) return base;
   if (!base) return fresh;
   const out: BookLedger = { ...base };
+  const heart = mergeHeart(base.heart, fresh.heart);
+  if (heart) out.heart = heart;
   if (fresh.brief) out.brief = { ...base.brief, ...fresh.brief };
   const arrKeys = [
     "canon",

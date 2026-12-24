@@ -1,5 +1,18 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-24 · The Book: the Invisible Guardian awake, the story's heart
+
+- Founder: evolve the Book and its guardian so coming stories reach a higher level.
+- Found: `observe()` was never called by any room, so the Guardian had never watched a book.
+- Two rooms write books. `/api/dream-book` (the loom, now only M.E. Studio) and `/api/mirror-scope` scope `book` (visitors).
+- `src/lib/story-heart.ts`: the Mirror decides want, trouble, cost, returning thing and ending at the first page and keeps them in `ledger.heart`. Handed back every stride with the beat of the moment. Never printed. Poems and riddles carry none. The visitor's words outrank it.
+- Guardian: now runs on the server in both rooms. New findings: `epithet` (same two words dressing page after page) and `unreturned` (a planted thing forgotten). No model call, no extra cost.
+- Visitors' Book: the newest pages are handed back whole. Before, only the first 2,400 characters were, so the Mirror could not see how its last page ended.
+- `liftRepeatedChapters`: a chapter heading announced twice is dropped; the page's words are untouched.
+- Studio mini-books for all ages use depth d2 (was d1, which asks for an ending "exactly when expected"). `young` stays d1.
+- The one-author law stands: no second model writes, plans or rewrites.
+- To check live: weave a new mini-book and compare.
+
 ## From Claude — 2026-12-24 · The narrators: no directions read aloud, no static
 
 - Founder heard both in a Studio book. Every Google voice was affected (`speakWithGoogle`: books, HealX, HyperX, Akashic, previews).

@@ -38,7 +38,8 @@ import {
   type ResonanceDraw,
 } from "@/lib/book-resonance";
 import { JsonParagraphTracker } from "@/lib/server/json-stream";
-import { guardianNote, sanitizeFindings, type GuardianFinding } from "@/lib/creation-guardian";
+import { guardianNote, joinFindings, ledgerProtected, observe, sanitizeFindings, type GuardianFinding } from "@/lib/creation-guardian";
+import { HEART_AT_BIRTH, carriesHeart, heartBlock, liftRepeatedChapters } from "@/lib/story-heart";
 import { drainUpstreamSse, sseResponse } from "@/lib/server/sse-lane";
 import { SHQIP_NATURALNESS_LAW } from "@/lib/server/shqip";
 
@@ -311,6 +312,10 @@ function buildUserPrompt(body: {
   const levelLine =
     LEVEL_PLAN[LEGACY_LEVEL_MAP[body.level] ?? body.level] ?? "";
   const isVerse = VERSE_FORMS.has(tale);
+  const hearted = carriesHeart(tale, body.ground?.tiny);
+  const heartLines = hearted
+    ? [heartBlock(body.ledger?.heart, { page: (body.pageNumber ?? 3) + span / 2, total: body.totalPages ?? 0, closing: phase === "close" })].filter(Boolean)
+    : [];
 
   const veinLine =
     body.vein === "ground"
@@ -394,6 +399,7 @@ function buildUserPrompt(body: {
             : []),
       ...(isShortVolume && !body.ground?.tiny ? [``, SHORT_BOOK_LAW] : []),
       ...(isVerse ? [``, VERSE_LAW] : []),
+      ...(hearted ? [``, HEART_AT_BIRTH, ``] : []),
       wishes.trim()
         ? `- Whispered wishes (honor them faithfully, fold them in as the book's own bones): """${wishes.trim().slice(0, 1200)}"""`
         : `- No whispered wishes — everything the visitor did not say is yours to imagine.`,
@@ -427,6 +433,7 @@ function buildUserPrompt(body: {
       ...(isVerse ? [``, VERSE_LAW] : []),
       body.threads ? `- THE THREAD (your own memory of the volume): ${body.threads}` : "",
       ...(body.ledger ? [ledgerBlock(body.ledger)] : []),
+      ...heartLines,
       ...(body.guardian?.length ? [guardianNote({ words: 0, loopRate: 0, novelty: 1, findings: body.guardian })] : []),
       body.recentPages?.length
         ? `- THE PAGES JUST READ (continue seamlessly from exactly this voice and moment — never re-tell them, never contradict them):
@@ -458,6 +465,7 @@ function buildUserPrompt(body: {
       ...(isVerse ? [``, VERSE_LAW] : []),
       body.threads ? `- THE THREAD (your own memory of the volume): ${body.threads}` : "",
       ...(body.ledger ? [ledgerBlock(body.ledger)] : []),
+      ...heartLines,
       ...(body.guardian?.length ? [guardianNote({ words: 0, loopRate: 0, novelty: 1, findings: body.guardian })] : []),
       body.recentPages?.length
         ? `- THE PAGES JUST READ:\n"""${body.recentPages.join("\n\n").slice(-2600)}"""`
@@ -484,6 +492,7 @@ function buildUserPrompt(body: {
       ...(isVerse ? [``, VERSE_LAW] : []),
       body.threads ? `- THE THREAD (your own memory of the volume): ${body.threads}` : "",
       ...(body.ledger ? [ledgerBlock(body.ledger)] : []),
+      ...heartLines,
       ...(body.guardian?.length ? [guardianNote({ words: 0, loopRate: 0, novelty: 1, findings: body.guardian })] : []),
       body.recentPages?.length
         ? `- THE PAGES JUST READ:\n"""${body.recentPages.join("\n\n").slice(-2600)}"""`
@@ -513,7 +522,7 @@ function buildUserPrompt(body: {
   lines.push(
     ``,
     `OUTPUT FORMAT — return STRICT JSON only, no markdown fences, no text outside the JSON:`,
-    `{"title":"<book title — only in phase open>","subtitle":"<one line — only in phase open>","sigil":"<one short invocation line tuned to the subject — only in phase open>","axiom":"<one crystallizing sentence: why this volume is conjured now — only in phase open>","dedication":"<1–2 sentences — only in phase open>","totalPages":<number — in phase open or extend, or in a continuation ONLY when the rewriting hand explicitly asks for a different length>,"threads":"<the compact living memory of the volume so far>","ledger":{"canon":["<a stable fact of the world, one short clause>"],"characters":["<Name — one short clause of who they are>"],"objects":["<object — its present state>"],"timeline":["<what happened — one short clause>"],"discoveries":[{"who":"<who understood>","understood":"<one plain sentence of what became understood — ONLY a genuine realization on these pages>","consequence":"<what followed from it, if anything yet>","fulfilled":<true when its purpose in the book is served>}],"chapters":[{"title":"<chapter>","pages":"<n–m>","summary":"<one line>"}]},"pages":[{"n":<page number>,"part":"<part line — ONLY on the page where a new part opens>","chapter":"<chapter line — only if a chapter opens on this page>","paragraphs":["<paragraph 1>","<paragraph 2>","<paragraph 3>"]}]}`,
+    `{"title":"<book title — only in phase open>","subtitle":"<one line — only in phase open>","sigil":"<one short invocation line tuned to the subject — only in phase open>","axiom":"<one crystallizing sentence: why this volume is conjured now — only in phase open>","dedication":"<1–2 sentences — only in phase open>","totalPages":<number — in phase open or extend, or in a continuation ONLY when the rewriting hand explicitly asks for a different length>,"threads":"<the compact living memory of the volume so far>","ledger":{${hearted ? `"heart":{"want":"<…>","trouble":"<…>","cost":"<…>","thing":"<…>","ending":"<…>","now":"<what last truly changed>"},` : ""}"canon":["<a stable fact of the world, one short clause>"],"characters":["<Name — one short clause of who they are>"],"objects":["<object — its present state>"],"timeline":["<what happened — one short clause>"],"discoveries":[{"who":"<who understood>","understood":"<one plain sentence of what became understood — ONLY a genuine realization on these pages>","consequence":"<what followed from it, if anything yet>","fulfilled":<true when its purpose in the book is served>}],"chapters":[{"title":"<chapter>","pages":"<n–m>","summary":"<one line>"}]},"pages":[{"n":<page number>,"part":"<part line — ONLY on the page where a new part opens>","chapter":"<chapter line — only if a chapter opens on this page>","paragraphs":["<paragraph 1>","<paragraph 2>","<paragraph 3>"]}]}`,
     `Rules: exactly ${
       span === 1
         ? `ONE page object, in order, numbered ${body.pageNumber}`
@@ -521,7 +530,7 @@ function buildUserPrompt(body: {
           ? `TWO page objects, in order, numbered ${phase === "open" ? "1 and 2" : `${body.pageNumber} and ${(body.pageNumber ?? 2) + 1}`}`
           : `${span} page objects, in order, numbered ${body.pageNumber} through ${(body.pageNumber ?? 2) + span - 1}`
     }. ${body.reveal ? "Each page carries 1–2 paragraphs (3 only at a true turning point)" : "Each page is a FULL book page — three to five full paragraphs for grown readers (two to four shorter ones for the young); a lone-paragraph page never leaves the loom"}. "chapter" carries the chapter's number and its title as a printed book would (e.g. "Chapter One — The Cartographer of Ashes"; the style may follow the book's own tongue) — given ONLY when a genuinely new chapter opens on that page (a new chapter every 8–14 pages AT MOST; most strides carry NO chapter at all; NEVER repeat a chapter title or number already given). "part" is given ONLY on the page where a NEW part opens (two to four parts for volumes of 60+ pages) and names it like a printed book (e.g. "Part Two — The Drowning Choir"); a part already announced is never announced again. Page text is pure prose — no headings, no markdown, no asterisks, no emojis. In verse forms a paragraph string may contain real line breaks (\\n) so every verse line sits on its own line.`,
-    `The "ledger" is your own book's memory: carry forward EVERY line you received, updated by what these new pages changed — a line that still holds is never dropped, objects keep their state, and the new chapter (if any) is appended to "chapters". Keep every line ONE short clause (at most ~12 words); canon at most 10 lines, characters at most 12, objects at most 10, timeline at most 16 (when it overflows, the earliest events fold into one summarizing line), and "chapters" carries only the LAST 12 chapters, each summary one short line. "discoveries" is the book's memory of what has ALREADY BEEN UNDERSTOOD: add a line only when a character truly realizes something new on these pages, keep earlier lines (at most 16), and mark one "fulfilled" once its meaning has been lived — a fulfilled discovery is never announced again; later pages may only apply it, pay for it, test it or let someone else see it differently.`,
+    `The "ledger" is your own book's memory: carry forward EVERY line you received, updated by what these new pages changed — a line that still holds is never dropped, objects keep their state, and the new chapter (if any) is appended to "chapters". Keep every line ONE short clause (at most ~12 words); canon at most 10 lines, characters at most 12, objects at most 10, timeline at most 16 (when it overflows, the earliest events fold into one summarizing line; its LAST line always says what day and hour the story now stands at, and the next pages keep to it), and "chapters" carries only the LAST 12 chapters, each summary one short line. "discoveries" is the book's memory of what has ALREADY BEEN UNDERSTOOD: add a line only when a character truly realizes something new on these pages, keep earlier lines (at most 16), and mark one "fulfilled" once its meaning has been lived — a fulfilled discovery is never announced again; later pages may only apply it, pay for it, test it or let someone else see it differently.`,
     `The channel is open: manifest the book.${strictJsonLine(languageName, body.requestedLanguage)}`
   );
 
@@ -1219,6 +1228,22 @@ async function weaveImpl(
       }
     }
 
+    /* THE INVISIBLE GUARDIAN WATCHES HERE (founder, 2026-12-24) — the manuscript itself is read before every stride, in code, in a
+       few milliseconds; what has become habit and what has been forgotten is told to the Mirror once, quietly */
+    const guardianSees =
+      phase === "open"
+        ? undefined
+        : joinFindings(
+            observe({
+              genre: VERSE_FORMS.has(taleKey) ? "poetry" : undefined,
+              pages: pressPages.map((p) => p.paragraphs.join("\n")),
+              protectedTerms: ledgerProtected(incomingLedger, topic, wishes),
+              planted: [incomingLedger?.heart?.thing ?? "", ...(incomingLedger?.objects ?? [])].filter(Boolean),
+              progress: phase === "close" ? 1 : totalPages > 0 ? pageNumber / totalPages : 0,
+            }).findings,
+            sanitizeFindings(body?.guardian)
+          );
+
     const askLoom = async (reminder: boolean, suffix = ""): Promise<string> => {
       const chatParams = {
         messages: [
@@ -1244,7 +1269,7 @@ async function weaveImpl(
                 rewrites,
                 ground,
                 ledger: incomingLedger,
-                guardian: phase === "open" ? undefined : sanitizeFindings(body?.guardian),
+                guardian: guardianSees,
                 span,
                 reveal: revealFlavor,
                 plannedPages: phase === "open" && !ground.tiny ? plannedPages : undefined,
@@ -1371,6 +1396,7 @@ async function weaveImpl(
       parsed = salvageJson(raw);
       pages = parsed ? normalizePages(parsed.pages, pageNumber, span) : [];
     }
+    pages = liftRepeatedChapters(pressPages, pages);
     if (!parsed || pages.length === 0) {
       return NextResponse.json(
         { error: "The loom fell silent for a moment. Breathe, then weave again." },

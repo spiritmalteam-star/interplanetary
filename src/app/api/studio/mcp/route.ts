@@ -326,7 +326,8 @@ async function call(origin: string, user: StudioUser, name: string, a: Record<st
       age: a.age === "young" ? "young" : "timeless",
       tale: s(a.tale, 40) || "wonder",
       volume: "short",
-      level: "d1",
+      /* a story for all ages carries a second current beneath the first; the youngest keep clear daylight (founder, 2026-12-24) */
+      level: a.age === "young" ? "d1" : "d2",
       topic,
       wishes: measureWish(totalPages, s(a.wishes, 1500)),
       seed: crypto.randomUUID(),
