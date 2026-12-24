@@ -9,7 +9,7 @@ test("branches are a members' feature: guests sign in, free accounts see the pla
   const gate = tier.slice(tier.indexOf("export async function branchesGate"));
   assert.match(gate, /status: 401/);
   assert.match(gate, /code: "sign_in_required"/);
-  assert.match(gate, /if \(isFounderSession\(user\)\) return null;/);
+  assert.match(gate, /if \(isFounderSession\(user\) \|\| isCofounderSession\(user\)\) return null;/, "the founder (and the co-founders, 2026-12-24) always have them");
   assert.match(gate, /code: "membership_required"/);
   for (const f of ["src/app/api/orb/branches/route.ts", "src/app/api/orb/grow/route.ts"])
     assert.match(read(f), /export const POST = async \(req: NextRequest\) => \(await branchesGate\(req\)\) \?\? metered\(req\);/, f);

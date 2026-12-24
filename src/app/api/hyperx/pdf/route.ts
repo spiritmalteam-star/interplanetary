@@ -1,3 +1,4 @@
+import { isCofounderSession } from "@/lib/server/cofounder";
 import { NextRequest, NextResponse, after } from "next/server";
 import { db } from "@/lib/db";
 import { meterRoute } from "@/lib/server/meter";
@@ -68,7 +69,7 @@ async function hyperxPdfImpl(req: NextRequest): Promise<NextResponse> {
         : "open";
     if (gateMode === "pro") {
       const visitor = await resolveVisitor(req);
-      const isAdmin = visitor.user.role === "ADMIN";
+      const isAdmin = visitor.user.role === "ADMIN" || isCofounderSession(visitor.user);
       let pro = isAdmin;
       if (!pro) {
         const wallet = await db.userWallet

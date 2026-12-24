@@ -1,3 +1,4 @@
+import { isCofounderSession } from "@/lib/server/cofounder";
 import { NextRequest, NextResponse, after } from "next/server";
 import ZAI from "@/lib/zai-client";
 import { requestedLength, lengthReminder, tokensForLength } from "@/lib/mirror/requested-length";
@@ -490,7 +491,7 @@ async function postImpl(
           ? String((gate.value as { mode?: unknown }).mode ?? "open")
           : "open";
       if (gateMode === "pro") {
-        const isAdmin = visitor.user.role === "ADMIN";
+        const isAdmin = visitor.user.role === "ADMIN" || isCofounderSession(visitor.user);
         let pro = isAdmin;
         if (!pro) {
           const wallet = await db.userWallet

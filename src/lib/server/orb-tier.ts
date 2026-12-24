@@ -7,6 +7,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { isFounderSession } from "@/lib/server/admin";
+import { isCofounderSession } from "@/lib/server/cofounder";
 import { getSessionUser, type SessionUser } from "@/lib/server/access";
 import { highestTier, orbTiersOn, scopeOpenFor, tierFromPlan, tierNeededFor, type MembershipTier } from "@/lib/orb/orb-profile";
 
@@ -47,7 +48,7 @@ const D = db as unknown as Record<string, any>;
 /** the visitor's tier: the highest of the wallet's plan, an active workspace plan and an active PayPal membership */
 export async function orbTierFor(user: SessionUser | null): Promise<MembershipTier> {
   if (!user || user.email.startsWith("anon:") || user.id.startsWith("stateless:")) return "free";
-  if (isFounderSession(user)) return "member_plus";
+  if (isFounderSession(user) || isCofounderSession(user)) return "member_plus";
   const tiers: MembershipTier[] = [];
   try {
     const [wallet, member, paypal] = await Promise.all([
@@ -126,7 +127,7 @@ export async function branchesGate(req: NextRequest): Promise<NextResponse | nul
   const noStore = { "cache-control": "no-store" };
   if (!user || user.email.startsWith("anon:") || user.id.startsWith("stateless:"))
     return NextResponse.json({ error: "Sign in to grow branches from an answer.", code: "sign_in_required" }, { status: 401, headers: noStore });
-  if (isFounderSession(user)) return null;
+  if (isFounderSession(user) || isCofounderSession(user)) return null;
   const tier = await orbTierFor(user);
   if (tier !== "free") return null;
   return NextResponse.json(
@@ -138,6 +139,6 @@ export async function branchesGate(req: NextRequest): Promise<NextResponse | nul
 /** may this visitor grow branches (for the board's lock; the routes decide again) */
 export async function branchesOpenFor(user: SessionUser | null): Promise<boolean> {
   if (!user || user.email.startsWith("anon:") || user.id.startsWith("stateless:")) return false;
-  if (isFounderSession(user)) return true;
+  if (isFounderSession(user) || isCofounderSession(user)) return true;
   return (await orbTierFor(user)) !== "free";
 }

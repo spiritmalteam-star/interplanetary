@@ -52,9 +52,21 @@ async function countOf(subject: string, category: string, day: string): Promise<
 }
 
 /** may this question be asked? (a text question in one category) */
+/** the co-founder's session (Google + listed email): every question and the voice, unlimited — never the founder's console */
+async function isCofounderRequest(req: NextRequest): Promise<boolean> {
+  try {
+    const { getSessionUser } = await import("@/lib/server/access");
+    const { isCofounderSession } = await import("@/lib/server/cofounder");
+    return isCofounderSession(await getSessionUser(req));
+  } catch {
+    return false;
+  }
+}
+
 export async function decideQuestion(req: NextRequest, category: string, cfg?: ExchangeConfig): Promise<Verdict> {
   const conf = cfg ?? (await getExchangeConfig());
   if (await isAdminRequest(req)) return { ok: true, as: "founder", remaining: null, release: noop };
+  if (await isCofounderRequest(req)) return { ok: true, as: "founder", remaining: null, release: noop };
   const visitor = await resolveVisitor(req).catch(() => null);
   const u = visitor?.user;
   const guest = !u || u.anon || u.provider === "anon" || u.id.startsWith("stateless:");
@@ -92,6 +104,7 @@ export async function decideQuestion(req: NextRequest, category: string, cfg?: E
 /** voice: members only (the founder always), and only while the founder keeps it open for members */
 export async function decideVoice(req: NextRequest): Promise<Verdict> {
   if (await isAdminRequest(req)) return { ok: true, as: "founder", remaining: null, release: noop };
+  if (await isCofounderRequest(req)) return { ok: true, as: "founder", remaining: null, release: noop };
   const conf = await getExchangeConfig();
   const visitor = await resolveVisitor(req).catch(() => null);
   const u = visitor?.user;

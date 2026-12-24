@@ -1,5 +1,20 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-24 · M.E. Studio connector + co-founder role
+
+- Founder approved:
+  - a founder-only Claude connector (OAuth via the house's Google sign-in, daily limits)
+  - co-founder `spiritmalteam@gmail.com`: free unlimited, no founder data or changes
+- `src/lib/server/cofounder.ts`: `isCofounderSession` requires a Google session plus a listed email, and never the ADMIN role.
+  - Wired into `orbTierFor` (member_plus), `branchesGate`/`branchesOpenFor`, `decideQuestion`/`decideVoice` (unlimited), the meter's wallet weigh (`keeperFree`), music track charges, and the transmission and HyperX PDF pro gates.
+  - Untouched: `admin.ts` and `isKeeperFree` (founder console, admin agents, timelines).
+- `/api/studio/mcp` and `/api/studio/oauth/{metadata,resource,register,authorize,token}`, plus the well-known rewrites in next.config.
+  - No schema change.
+  - Kill switch: `ME_STUDIO_ENABLED`.
+  - See docs/ME_STUDIO.md.
+- Tests: tests/unit/me-studio.test.mjs. members-branches updated. 512 pass. tsc stays at 70 (baseline).
+- Not yet verified: the full Claude → Google → Allow → tools flow. It needs the production switch and a live sign-in.
+
 ## From Claude — 2026-12-24 · Exopedia: photographic profiles only (650)
 
 - Founder: keep only civilisations with photographic-looking art, not the 3D-animation style.

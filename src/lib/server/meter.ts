@@ -1,3 +1,4 @@
+import { isCofounderSession } from "@/lib/server/cofounder";
 import {
   isUniqueViolation,
   parseIdempotencyKey,
@@ -330,7 +331,8 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
             description: `the ${operation} door — weighed before serving`,
           }
         : dynamicWeigh;
-      const keeperFree = isKeeperFree(visitor.user);
+      /* the co-founder (founder, 2026-12-24) walks the paid doors free as well — usage still recorded below, never billed */
+      const keeperFree = isKeeperFree(visitor.user) || isCofounderSession(visitor.user);
 
       /* THE VERIFICATION GATE — a paid door stands open only to a
          passage that has proven its mailbox: an email-and-password
