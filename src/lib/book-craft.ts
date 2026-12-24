@@ -59,6 +59,7 @@ The book has exactly ${total} pages. ${MOOD_LAW}
    - Page ${total - 2}: the worst moment. Everything tried has made it worse and the last way out is gone. The trouble is NOT solved here or before.
    - Page ${total - 1}: the hero does one brave, foolish or generous thing nobody expected, using something planted by page 3 that everyone (the reader too) took for unimportant.
    - Page ${total}: what it cost or gave, in one scene, with a last small surprise and a last image that answers page 1. No lesson, no summary.
+   - REFUSE THE ENDING EVERYONE GUESSES by page 2: the monster that was only friendly, the dream, the magic that puts it right by itself, the enemy who simply smiles, the crowd that claps while all is forgiven. If the wish names a fear, the hero does the feared thing alone and by choice before any help comes. If the hero is a rascal, their rascality is what saves the day AND what it costs.
 4. Fix the LOOKS: every person, creature and thing that matters, with its material, colour, size and one mark. They never change.
 
 Return STRICT JSON only:

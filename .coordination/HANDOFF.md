@@ -885,3 +885,10 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Seen in the new log line:** in all 4 logged strides the reply was complete ("closed=true", about 5500 letters) but one or both pages could not be read. The likeliest reason is speech: straight quotes inside a JSON string (the replies themselves are not logged).
 - **Change:** `mendQuotes` in `src/lib/book-rescue.ts`; the prompt asks for curly quotes in page text; a Studio stride that comes back a page short is not saved; a book is whole only when its last page is there, so one-page strides are allowed.
 - Books `cmy1vf72n0001l708n9dafkx6` (5 of 6) and `cmy1veabv0001ii089674yaoh` (5 of 8) can be continued once this is live.
+
+## 2026-12-24 — Claude: replies are read whatever sign is wrong (follows PR #209)
+
+- **Seen after #209:** closing `cmy1vf72n0001l708n9dafkx6` still failed twice (pages=0/1, closed=true, 3644 and 4302 letters). Dialogue was at most part of the cause; the exact fault is still unknown.
+- **Change:** a last reader in `book-rescue.ts` finds pages by their words when the brackets are wrong; text under another key is found; sound JSON with misplaced pages is rescued too. A permanent test breaks a sample reply at every sign (over 700 ways, at most 4 may fail; before, 261 of 1288 did in a wider run).
+- **If it still fails,** the log line now has `shape=`: the reply's punctuation with every word removed.
+- `dreamAsk` refuses the endings everyone guesses.
