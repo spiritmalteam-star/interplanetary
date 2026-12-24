@@ -148,6 +148,8 @@ export interface BookBirth {
 export interface BookRefusals {
   names?: string[];
   titles?: string[];
+  /** small dresses earlier books wore ("ink-stained") */
+  details?: string[];
   /** techniques, sparks and turns that earlier books of the same shelf were told with */
   ways?: string[];
 }
@@ -178,6 +180,7 @@ export function birthCharter(b: BookBirth, refuse: BookRefusals = {}): string {
     "- NEVER the first name that comes: not Barnaby, Elara, Lyra, Kael, Luna, Milo, Pip, Finn, Willow, Thistle, Oliver, Aria, Elias, Theo, Hazel or their cousins. No two names in the cast begin alike.",
     ...(used.length ? [`- ALREADY WORN by earlier books, so never here (unless the visitor names them): ${used.join(", ")}.`] : []),
     ...(titles.length ? [`- TITLES ALREADY GIVEN, so this one shares neither their words nor their shape: ${titles.map((t) => `“${t}”`).join(", ")}.`] : []),
+    ...(refuse.details?.length ? [`- DETAILS EARLIER BOOKS ALREADY WORE, so find this book's own: ${refuse.details.slice(0, 40).join(", ")}.`] : []),
     `- HOW IT IS TOLD: cross these two ways of telling: (1) ${b.techniques[0]}; (2) ${b.techniques[1]}. They are ${b.use}.`,
     `- WHAT SETS IT MOVING: ${b.spark}. HOW IT TURNS: ${b.turn}. Bend both until they could only happen in this story.`,
     "- If any of this fights the visitor's wish, the form they chose or the reader's age, let it go without a word.",
@@ -202,7 +205,7 @@ export function sanitizeRefusals(raw: unknown): BookRefusals {
   const list = (v: unknown, n: number, max: number) =>
     Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").map((x) => x.replace(/[\r\n"“”{}<>`]/g, " ").replace(/\s+/g, " ").trim().slice(0, max)).filter(Boolean).slice(0, n) : [];
   const known = new Set<string>([...TECHNIQUES, ...SPARKS, ...TURNS]);
-  return { names: list(o.names, 150, 40), titles: list(o.titles, 30, 80), ways: list(o.ways, 60, 200).filter((w) => known.has(w)) };
+  return { names: list(o.names, 150, 40), titles: list(o.titles, 30, 80), details: list(o.details, 40, 32), ways: list(o.ways, 60, 200).filter((w) => known.has(w)) };
 }
 
 /** how many ways of telling exist before a single name is chosen */

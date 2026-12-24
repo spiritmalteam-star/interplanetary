@@ -855,3 +855,11 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **New `src/lib/book-uniqueness.ts`** (pure): mints names from 12 sound families, crosses two of the techniques with a use, a spark and a turn (about 2.9 billion combinations before names). Refuses the usual storybook names and whatever earlier books are handed back. The visitor's own names always win.
 - **Wired:** `/api/dream-book` at `open` (`body.refuse`, answers `ways`; a worn name in the opening cast causes one re-opening if under 2 minutes have passed), Studio `start_mini_book` (hands back names and titles of the last 30 books, ways of the last 8, and the last book's resonance), `/api/mirror-scope` Book at its first pages only.
 - **Limit:** the visitors' Book is told nothing about a visitor's earlier books, on purpose (no history is read). It relies on chance.
+
+## 2026-12-24 — Claude: fold and unfold, seeds, the inner thread
+
+- **Founder:** a compression/decompression intelligence linked with the Mirror's own, and an inner thread.
+- **Cause found:** each stride saw only the last two pages (2600 letters) and a list of facts, so endings invented what they needed.
+- **New `src/lib/book-fold.ts`** (pure, no model call): folds older pages into the book's own weightiest sentences (3600 letters at most, any length of book), keeps `ledger.seeds`, unfolds the exact planting sentence in the second half, and carries `ledger.inner` (belief, need, sign, turns).
+- **The last look** (dream-book only): "mirror"/"akashic", or a lesson said aloud in the last page (English detection), makes the Mirror write those pages once more itself, if under 2 minutes have passed; the new telling is kept only if it is better. Fables and visitors who ask for a lesson are exempt. Code mends only "a ink" → "an ink" and lifts *stars*.
+- **Studio** hands back the compound details of the last 8 books ("ink-stained"). **The visitors' Book** gets the fold and the inner thread in words; it has no ledger and no last look.

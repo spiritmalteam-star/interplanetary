@@ -11,6 +11,7 @@
 
 import type { Discovery } from "./semantic-progression.ts";
 import { sanitizeDiscoveries } from "./semantic-progression.ts";
+import { mergeInner, mergeSeeds, parseInner, parseSeeds, type InnerThread, type Seed } from "./book-fold.ts";
 import { mergeHeart, parseHeart, type StoryHeart } from "./story-heart.ts";
 
 export interface LedgerBrief {
@@ -30,6 +31,10 @@ export interface LedgerChapter {
 export interface BookLedger {
   /** THE STORY'S HEART — decided by the Mirror at the first page, never printed */
   heart?: StoryHeart;
+  /** THE INNER THREAD — the story beneath the plot, never printed */
+  inner?: InnerThread;
+  /** THE SEEDS — what was planted, where, and whether it has come back */
+  seeds?: Seed[];
   brief?: LedgerBrief;
   canon?: string[];
   characters?: string[];
@@ -122,8 +127,12 @@ export function parseLedger(raw: unknown): BookLedger | null {
     if (out.length > 0) chapters = out;
   }
   const heart = parseHeart(o.heart);
+  const inner = parseInner(o.inner);
+  const seeds = parseSeeds(o.seeds);
   const ledger: BookLedger = {
     ...(heart ? { heart } : {}),
+    ...(inner ? { inner } : {}),
+    ...(seeds ? { seeds } : {}),
     ...(brief ? { brief } : {}),
     ...(lines(o.canon, 16) ? { canon: lines(o.canon, 16) } : {}),
     ...(lines(o.characters, 18) ? { characters: lines(o.characters, 18) } : {}),
@@ -148,6 +157,10 @@ export function mergeLedger(
   const out: BookLedger = { ...base };
   const heart = mergeHeart(base.heart, fresh.heart);
   if (heart) out.heart = heart;
+  const inner = mergeInner(base.inner, fresh.inner);
+  if (inner) out.inner = inner;
+  const seeds = mergeSeeds(base.seeds, fresh.seeds);
+  if (seeds) out.seeds = seeds;
   if (fresh.brief) out.brief = { ...base.brief, ...fresh.brief };
   const arrKeys = [
     "canon",
