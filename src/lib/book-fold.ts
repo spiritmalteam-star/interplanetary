@@ -50,10 +50,27 @@ const keyOf = (s: string) => toks(s).filter((w) => !/^(the|an?|his|her|their|old
 
 /* ------------------------------ seeds ------------------------------ */
 
+/** "empty chair — p.2 — waiting — someone is missed" */
+function seedLine(line: string): Record<string, unknown> {
+  const [thing, ...rest] = line.split(/\s+[—–-]\s+/);
+  const out: Record<string, unknown> = { thing };
+  const holds: string[] = [];
+  for (const r of rest) {
+    const page = r.match(/^(?:p\.?|page)\s*(\d+)$/i);
+    if (page) out.page = Number(page[1]);
+    else if (/^returned\b/i.test(r)) out.returned = true;
+    else if (!/^waiting\b/i.test(r)) holds.push(r);
+  }
+  if (holds.length) out.holds = holds.join(", ");
+  return out;
+}
+
+/** plain lines from the Mirror, or the shape the room already keeps */
 export function parseSeeds(raw: unknown): Seed[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   const out: Seed[] = [];
-  for (const r of raw.slice(0, 24)) {
+  for (const item of raw.slice(0, 24)) {
+    const r = typeof item === "string" ? seedLine(item) : item;
     if (!r || typeof r !== "object") continue;
     const o = r as Record<string, unknown>;
     const thing = clean(o.thing, 80);
@@ -88,7 +105,18 @@ export function mergeSeeds(base?: Seed[], fresh?: Seed[]): Seed[] | undefined {
 
 export function parseInner(raw: unknown): InnerThread | undefined {
   if (!raw || typeof raw !== "object") return undefined;
-  const o = raw as Record<string, unknown>;
+  let o = raw as Record<string, unknown>;
+  if (Array.isArray(raw)) {
+    const said: Record<string, unknown> & { turns: string[] } = { turns: [] };
+    for (const l of raw) {
+      const m = typeof l === "string" ? l.match(/^\s*(belief|need|sign|turn)s?\s*[:—–-]\s*([\s\S]+)$/i) : null;
+      if (!m) continue;
+      const k = m[1].toLowerCase();
+      if (k === "turn") said.turns.push(m[2]);
+      else said[k] = m[2];
+    }
+    o = said;
+  }
   const turns = Array.isArray(o.turns) ? o.turns.map((t) => clean(t, 160)).filter((t): t is string => !!t).slice(-10) : [];
   const out: InnerThread = {};
   const belief = clean(o.belief, 200), need = clean(o.need, 200), sign = clean(o.sign, 160);
@@ -262,6 +290,19 @@ const LESSON = [
 /** a lesson said aloud in the last breath of a book (English only; other tongues are left to the law) */
 export function spokenLesson(lastPage: string): string | null {
   for (const s of sentences(lastPage).slice(-7)) if (LESSON.some((re) => re.test(s))) return cut(s, 200);
+  return null;
+}
+
+const NAMED = [
+  /\b(?:now|at last|finally|suddenly|then) (?:he|she|they|[A-Z]\p{L}+) (?:saw|knew|understood|realized|realised) (?:that|how)\b/iu,
+  /\b(?:he|she|they|[A-Z]\p{L}+) (?:now |finally |at last )(?:saw|knew|understood|realized|realised) (?:that|how)\b/iu,
+  /\bfor \w+ years,? (?:he|she|they|[A-Z]\p{L}+) had (?:believed|thought) that\b/iu,
+];
+
+/** the change inside explained aloud on any page ("Now he saw that the rails did not ask for perfect feet"). English only. */
+export function namedTruth(pages: readonly string[]): string | null {
+  /* the turn first, then the old belief that sets it up */
+  for (const re of NAMED) for (const p of pages) for (const s of sentences(p)) if (re.test(s)) return cut(s, 200);
   return null;
 }
 
