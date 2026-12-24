@@ -11,6 +11,7 @@ import { sseResponse } from "@/lib/server/sse-lane";
 import { MINI_BY_KEY, isMiniMirrorKey, miniMirrorNature, type MiniMirror } from "@/lib/mirror/mini-mirrors";
 import { gateQuestion, gateVoice } from "@/lib/server/allowance";
 import { STORY_CRAFT } from "@/lib/story-heart";
+import { INNER_LAW, foldNote } from "@/lib/book-fold";
 import { birthCharter, birthOf } from "@/lib/book-uniqueness";
 import { bookPagesFrom, bookTurn, watchBook } from "@/lib/book-watch";
 
@@ -148,6 +149,7 @@ function systemFor(m: MiniMirror, languageName: string, lang: string, tune: stri
         '- When the visitor says "Proceed" (or any wish to continue), write the NEXT two long pages in perfect continuity: same characters, same voice, same world, numbering on. If they add a direction, weave it in.',
         "- If the visitor asks something about the book rather than for pages, answer briefly in your storyteller voice.",
         "THE STORY'S HEART (yours alone, never printed or hinted at): before Page 1, decide what the hero wants badly, the trouble their own act sets moving, what it costs, and the one small thing planted early that will come back changed. Hold to it on every page after. Size the trouble to the reader: gentle never means that nothing happens. The visitor's own words outrank all of this, and a poem or a riddle is free of it.",
+        `THE INNER THREAD (yours alone): beneath the plot runs a second story: something untrue the hero believes, what they need without knowing it (never the same as what they want), and one outer sign that changes as they do. ${INNER_LAW}`,
         STORY_CRAFT,
         "- Plain text only: no markdown, no headings other than the page lines.",
       ].join("\n")
@@ -196,7 +198,7 @@ function penLaw(key: string): string {
     about anyone); once it lives, the Guardian's quiet note */
 function bookNote(history: unknown, message: string): string {
   const pages = bookPagesFrom(history);
-  if (pages.length) return `\n\nTHE NAMES HOLD: every name already given in this book stays exactly as it is.${watchBook(pages, message)}`;
+  if (pages.length) return `\n\nTHE NAMES HOLD: every name already given in this book stays exactly as it is.${foldNote(pages)}${watchBook(pages, message)}`;
   return `\n\n${birthCharter(birthOf())}`;
 }
 
