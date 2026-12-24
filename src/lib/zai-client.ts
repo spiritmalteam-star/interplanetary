@@ -34,6 +34,7 @@
 import { isModelRungRefusal, steadyRungFor, isResting, RUNG_REST_MS } from "@/lib/server/model-ladder";
 import { noteServedModel, noteProviderUsage, currentAiOperation } from "@/lib/server/ai-trace";
 import { tierForOperation, geminiReasoningEffort, isStrictCreativeOperation, CreativeModelUnavailableError, type ModelTier } from "@/lib/model-allocation";
+import { openStreamWithFallback, type SkyRest } from "@/lib/sky-fallback";
 import { parseProviderUsage, usageFromSseLine } from "@/lib/server/usage-parse";
 
 interface ChatParams {
@@ -1411,6 +1412,8 @@ function chainChatBackends(
      the voice is still the fallback's (Z.ai) */
   audioFrom: ZAIClient = primary
 ): ZAIClient {
+  /* set when the first sky's limit is spent: streams go straight to the second one for a while */
+  const streamRest: SkyRest = { until: 0 };
   const withFallback = async (
     run: (sky: ZAIClient) => Promise<ChatCompletion>,
     patience: number,
@@ -1464,9 +1467,8 @@ function chainChatBackends(
             params.tier,
             params.zai === true
           ),
-        /* the stream rides the PRIMARY sky alone — a fallback sky
-           serves the one-breath answer instead (the routes fall back
-           gracefully when the gift is absent) */
+        /* the stream rides the PRIMARY sky; when it refuses to open (a
+           spent quota above all) the second sky streams the answer */
         ...(primary.chat.completions.createStream
           ? {
               createStream: (params: ChatParams) => {
@@ -1475,7 +1477,17 @@ function chainChatBackends(
                 if ((params.zai === true || !t.tier) && fallback.chat.completions.createStream) {
                   return fallback.chat.completions.createStream(t);
                 }
-                return primary.chat.completions.createStream!(t);
+                /* a manuscript is never handed to another model (the creative law) */
+                const second = fallback.chat.completions.createStream;
+                if (!second || isStrictCreativeOperation(currentAiOperation())) {
+                  return primary.chat.completions.createStream!(t);
+                }
+                return openStreamWithFallback(
+                  () => primary.chat.completions.createStream!(t),
+                  () => second(t),
+                  streamRest,
+                  { isAbort: isAbortError }
+                );
               },
             }
           : {}),
