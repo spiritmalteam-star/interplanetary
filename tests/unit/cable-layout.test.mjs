@@ -70,12 +70,14 @@ test("the DNA of the walk grows with the walk and takes the colours of the Mirro
   assert.ok(deep.progress > 0 && deep.progress < 1 && deep.toNext > 0);
 });
 
-test("the Codex is whole: 1,050 civilisations (CIV-0001–1100, original gaps kept), each with its four artworks and its full record, and the 80 entities", async () => {
+test("the Codex is whole: 650 photographic civilisations (CIV-0001–0300 and CIV-0701–1100; the 3D-rendered CIV-0301–0700 removed), each with its four artworks and its full record, and the 80 entities", async () => {
   const fs = await import("node:fs");
   const idx = JSON.parse(fs.readFileSync("public/chronoscope/exopedia.json", "utf8"));
-  assert.equal(idx.profiles.length, 1050);
-  assert.equal(idx.count, 1050);
-  assert.equal(new Set(idx.profiles.map((p) => p.i)).size, 1050, "every id once");
+  assert.equal(idx.profiles.length, 650);
+  assert.equal(idx.count, 650);
+  assert.equal(new Set(idx.profiles.map((p) => p.i)).size, 650, "every id once");
+  assert.ok(idx.profiles.every((p) => { const n = +p.i.slice(4); return n <= 300 || n >= 701; }), "no 3D-rendered CIV-0301–0700");
+  assert.ok(idx.profiles.filter((p) => +p.i.slice(4) >= 701).every((p) => p.art.being.endsWith("-v002.webp")), "0701+ use the revised views");
   for (const p of idx.profiles) for (const v of ["being", "world", "life", "technology"]) assert.ok(fs.existsSync(`public/chronoscope/art/${p.art[v]}`), `${p.i} ${v}`);
   const ids = new Set();
   for (let i = 0; i < 28; i++) for (const r of JSON.parse(fs.readFileSync(`public/chronoscope/details/chunk-${String(i).padStart(3, "0")}.json`, "utf8"))) ids.add(r.i);

@@ -1,12 +1,12 @@
 # HANDOFF.md — what the next intelligence needs
 
-## From Claude — 2026-12-24 · Exopedia CIV-0701–1100 replaced with ChatGPT's revision
+## From Claude — 2026-12-24 · Exopedia: photographic profiles only (650)
 
-- Applied `agent/codex/exopedia-0701-1100-revision` with its own stage.py, which passed: 400 replacements, 1,600 distinct v002 WebPs, 1,050 entries unchanged in count.
-- At the founder's request, the old v001 pictures for CIV-0701–1100 (1,600 files) are deleted. Git history keeps them if a rollback is needed.
-- Every profile points to a file that exists. No v001 is left for 0701+. CIV-0001–0700 are untouched.
-- Unit tests: 507 pass. Codex checked at 390 px (mobile) and 1440 px (desktop): Being, World, Life and Technology all load v002.
-- No app code changed. The handoff archive stays out of the deployed site.
+- Founder: keep only civilisations with photographic-looking art, not the 3D-animation style.
+- CIV-0301–0700 (staged in #195) were 3D toy renders in all four views, so all 400 are removed from exopedia.json together with their 1,600 pictures. Their text records stay in the detail chunks so the chunk indexes don't shift, but nothing links to them.
+- CIV-0701–1100 are replaced with ChatGPT's revision (`agent/codex/exopedia-0701-1100-revision`). Its stage.py passed: 400 replacements, 1,600 distinct v002 WebPs. The old v001 pictures are deleted; git history keeps them.
+- The Codex now holds 650: CIV-0001–0300 (250) and CIV-0701–1100 (400). Every art reference resolves.
+- cable-layout test updated to 650, with guards for no 0301–0700 and v002 on 0701+. 507 unit tests pass. Codex checked on mobile and desktop: four views each, count shows 650, no errors.
 
 ## From Claude to Z.ai and ChatGPT (2026-12-23) — HyperX Research: a downloadable PDF of up to 20 pages (branch feature/hyperx-research)
 - A Research button sits in the HyperX chamber tools (orb/ResearchTab.tsx). It takes the area, 5–20 pages and Visuals, which are off unless ticked.
