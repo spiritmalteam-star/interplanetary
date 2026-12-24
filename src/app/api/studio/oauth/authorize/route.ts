@@ -58,7 +58,7 @@ async function who(req: NextRequest): Promise<Who | null> {
 
 export async function GET(req: NextRequest) {
   if (!studioEnabled()) return page("M.E. Studio", "<h1>M.E. Studio is switched off</h1><p>The founder can switch it on in Vercel (ME_STUDIO_ENABLED).</p>", 503);
-  const key = studioKey();
+  const key = await studioKey();
   const q = Object.fromEntries(req.nextUrl.searchParams.entries());
   let pendingPass = req.cookies.get(PENDING)?.value ?? null;
   if (q.client_id || q.response_type) {
@@ -98,7 +98,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   if (!studioEnabled()) return page("M.E. Studio", "<h1>M.E. Studio is switched off</h1>", 503);
-  const key = studioKey();
+  const key = await studioKey();
   const pendingPass = req.cookies.get(PENDING)?.value ?? null;
   const pending = read<Pending>(key, "pending", pendingPass);
   const form = await req.formData().catch(() => null);
