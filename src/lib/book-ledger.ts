@@ -11,6 +11,7 @@
 
 import type { Discovery } from "./semantic-progression.ts";
 import { sanitizeDiscoveries } from "./semantic-progression.ts";
+import { mergeLooks, parsePath } from "./book-craft.ts";
 import { mergeInner, mergeSeeds, parseInner, parseSeeds, type InnerThread, type Seed } from "./book-fold.ts";
 import { mergeHeart, parseHeart, type StoryHeart } from "./story-heart.ts";
 
@@ -35,6 +36,10 @@ export interface BookLedger {
   inner?: InnerThread;
   /** THE SEEDS — what was planted, where, and whether it has come back */
   seeds?: Seed[];
+  /** THE PATH — one line a page, laid once before the first line */
+  path?: string[];
+  /** THE LOOKS — what people and things are made of, fixed at first sight */
+  looks?: string[];
   brief?: LedgerBrief;
   canon?: string[];
   characters?: string[];
@@ -129,10 +134,13 @@ export function parseLedger(raw: unknown): BookLedger | null {
   const heart = parseHeart(o.heart);
   const inner = parseInner(o.inner);
   const seeds = parseSeeds(o.seeds);
+  const path = parsePath(o.path);
   const ledger: BookLedger = {
     ...(heart ? { heart } : {}),
     ...(inner ? { inner } : {}),
     ...(seeds ? { seeds } : {}),
+    ...(path ? { path } : {}),
+    ...(lines(o.looks, 20) ? { looks: lines(o.looks, 20) } : {}),
     ...(brief ? { brief } : {}),
     ...(lines(o.canon, 16) ? { canon: lines(o.canon, 16) } : {}),
     ...(lines(o.characters, 18) ? { characters: lines(o.characters, 18) } : {}),
@@ -161,6 +169,10 @@ export function mergeLedger(
   if (inner) out.inner = inner;
   const seeds = mergeSeeds(base.seeds, fresh.seeds);
   if (seeds) out.seeds = seeds;
+  /* the path is laid once */
+  if (base.path ?? fresh.path) out.path = base.path ?? fresh.path;
+  const looks = mergeLooks(base.looks, fresh.looks);
+  if (looks) out.looks = looks;
   if (fresh.brief) out.brief = { ...base.brief, ...fresh.brief };
   const arrKeys = [
     "canon",

@@ -344,7 +344,7 @@ async function call(origin: string, user: StudioUser, name: string, a: Record<st
       wishes: measureWish(totalPages, s(a.wishes, 1500)),
       seed: crypto.randomUUID(),
     };
-    const r = await house(origin, user, "/api/dream-book", { phase: "open", span: 2, language, config, ...(await shelfBefore(user)) }, "book");
+    const r = await house(origin, user, "/api/dream-book", { phase: "open", span: 2, totalPages, language, config, ...(await shelfBefore(user)) }, "book");
     const j = (await r.json().catch(() => ({}))) as { title?: string; subtitle?: string; pages?: MiniPage[]; threads?: string; ledger?: unknown; resonance?: unknown; ways?: unknown; error?: string };
     if (!r.ok || !j.pages?.length) return text(j.error ?? `HTTP ${r.status}`, true);
     const book: MiniBook = { title: j.title ?? "The Unnamed Book", subtitle: j.subtitle ?? "", config: { ...config, resonance: j.resonance, ways: j.ways }, language, totalPages, pages: j.pages, threads: j.threads ?? "", ledger: j.ledger ?? null, ended: false };
