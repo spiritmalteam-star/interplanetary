@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { getSessionUser, requestIsSecure } from "@/lib/server/access";
-import { studioEnabled, studioKey, studioRole } from "@/lib/server/studio/server";
+import { studioEnabled, studioKey, studioRole, type StudioRole } from "@/lib/server/studio/server";
 import { checkAuthorize, mint, read } from "@/lib/server/studio/tokens";
 
 /* ------------------------------------------------------------------ */
@@ -46,12 +46,14 @@ function back(p: Pending, params: Record<string, string>): NextResponse {
   return res;
 }
 
-async function who(req: NextRequest) {
+type Who = { kind: "ok"; id: string; email: string; role: StudioRole; sessionVersion: number } | { kind: "refused"; email: string };
+
+async function who(req: NextRequest): Promise<Who | null> {
   const user = await getSessionUser(req).catch(() => null);
   if (!user || user.via !== "google") return null;
   const row = await db.user.findUnique({ where: { id: user.id }, select: { id: true, email: true, role: true, googleSub: true, sessionVersion: true } }).catch(() => null);
   const role = studioRole(row);
-  return row && role ? { ...row, role } : { refused: user.email } as const;
+  return row && role ? { kind: "ok", id: row.id, email: row.email, role, sessionVersion: row.sessionVersion ?? 0 } : { kind: "refused", email: user.email };
 }
 
 export async function GET(req: NextRequest) {
@@ -75,8 +77,8 @@ export async function GET(req: NextRequest) {
     res.cookies.set(PENDING, pendingPass!, cookie);
     return res;
   }
-  if ("refused" in me) {
-    const res = page("M.E. Studio", `<h1>Not available for this account</h1><p>M.E. Studio is for the ReflectMe founders only. <span class="who">${esc(me.refused)}</span> cannot connect it.</p>`, 403);
+  if (me.kind === "refused") {
+    const res = page("M.E. Studio", `<h1>Not available for this account</h1><p>M.E. Studio is for the ReflectMe founders only. <span class="who">${esc(me.email)}</span> cannot connect it.</p>`, 403);
     res.cookies.set(PENDING, "", { path: SELF, maxAge: 0 });
     return res;
   }
@@ -103,9 +105,9 @@ export async function POST(req: NextRequest) {
   const consent = read<{ uid?: string; ph?: string }>(key, "consent", String(form?.get("consent") ?? ""));
   if (!pending || !consent || consent.ph !== hash(pendingPass!)) return page("M.E. Studio", "<h1>This request has expired</h1><p>Start the connection again from Claude.</p>", 400);
   const me = await who(req);
-  if (!me || "refused" in me || me.id !== consent.uid) return page("M.E. Studio", "<h1>Not available for this account</h1>", 403);
+  if (!me || me.kind === "refused" || me.id !== consent.uid) return page("M.E. Studio", "<h1>Not available for this account</h1>", 403);
   if (form?.get("decision") !== "allow") return back(pending, { error: "access_denied" });
   console.log(JSON.stringify({ kind: "studio_authorized", role: me.role }));
-  const code = mint(key, "code", { uid: me.id, v: me.sessionVersion ?? 0, c: pending.c, r: pending.r, ch: pending.ch });
+  const code = mint(key, "code", { uid: me.id, v: me.sessionVersion, c: pending.c, r: pending.r, ch: pending.ch });
   return back(pending, { code });
 }

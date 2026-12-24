@@ -68,6 +68,7 @@ test("the Studio connector: OAuth discovery, founders only, house doors", () => 
   assert.match(server, /ME_STUDIO_ENABLED === "true"/, "kill switch");
   const authz = src("src/app/api/studio/oauth/authorize/route.ts");
   assert.match(authz, /user\.via !== "google"/, "Google sessions only");
+  assert.match(authz, /me\.kind === "refused"/);
   assert.match(authz, /consent\.ph !== hash\(pendingPass!\)/, "the Allow proof is bound to this request");
   const mcp = src("src/app/api/studio/mcp/route.ts");
   assert.match(mcp, /www-authenticate/);
