@@ -56,6 +56,7 @@ export const STORY_CRAFT = [
   "- CAUSE, NOT CHAIN: each scene happens BECAUSE of the one before it (“because of that…”, “but then…”), never merely after it. If two scenes could change places and nothing would break, one of them is not yet part of the story.",
   "- THE HERO ACTS: the hero wants one thing badly, and their own choice sets the trouble moving. They put it right themselves: no luck, no stranger and no grown-up mends it for them.",
   "- EVERY PAGE CHANGES SOMETHING: someone knows, has, loses, fears or decides something they did not a page ago.",
+  "- THE TROUBLE HOLDS: it stays unsolved until the last two pages. Every attempt is clever, fails for a reason the reader can see, and leaves things worse. Never settle it early and then stroll to the end.",
   "- PLANT AND RETURN: what is given weight early comes back later and matters. A wonder that is introduced (a strange tide, a locked box) must do something.",
   "- TOLD ONCE: a look, a colour, a trait is told once and then trusted. It appears again only when it does something in the scene. Never dress the same hero in the same words page after page.",
   "- ONE SURPRISE THAT WAS ALWAYS TRUE: at least one turn the reader did not see coming, and could have.",
@@ -74,8 +75,8 @@ ${STORY_CRAFT}`;
 export function heartStage(progress: number): string {
   if (progress < 0.2) return "the want is alive on the page, and the hero's own choice sets the trouble moving";
   if (progress < 0.45) return "every attempt to win or to mend makes it dearer; nothing is solved yet";
-  if (progress < 0.7) return "the trouble reaches something the hero loves, and the easy way out fails";
-  return "the hero sees what must be done and gives something up to do it; the planted thing is on its way back";
+  if (progress < 0.65) return "the trouble reaches something the hero loves, and the easy way out fails";
+  return "the worst of it: what was tried has made it dearer, and the last way out closes. The trouble is NOT solved on these pages; the hero sees what it would take, and it is a lot";
 }
 
 /** Handed back with every stride. */

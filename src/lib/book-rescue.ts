@@ -46,7 +46,13 @@ function after(s: string, key: string): unknown {
   return read(/^-?\d+/.exec(s.slice(at))?.[0] ?? null);
 }
 
-const MEMORY_LISTS = ["inner", "seeds", "canon", "characters", "objects", "timeline", "discoveries", "chapters"];
+const MEMORY_LISTS = ["inner", "seeds", "looks", "canon", "characters", "objects", "timeline", "discoveries", "chapters"];
+
+/** the first object in a text, read whole or with its small slips mended */
+export function readObject(raw: string): Record<string, unknown> | null {
+  const v = read(balanced(raw, Math.max(0, raw.indexOf("{"))));
+  return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+}
 
 export function rescueReply(raw: string): Record<string, unknown> | null {
   const whole = read(balanced(raw, Math.max(0, raw.indexOf("{"))));

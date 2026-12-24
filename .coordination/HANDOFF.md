@@ -869,3 +869,13 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Seen live after #206:** 3 of 5 dream-book calls answered 502, although the pages had been written (about 1500 tokens per attempt). The raw replies were not logged; a broken bracket in the larger ledger is the likeliest cause, not proven.
 - **Change:** `inner` and `seeds` are asked for as plain lists of strings; `src/lib/book-rescue.ts` reads each page and each ledger part on its own when the whole is broken; one content-free warning is logged ("unreadable reply") with phase, page count, letters.
 - **Also:** the change inside explained aloud on any page ("Now he saw that…") makes the Mirror write those pages once more itself.
+
+## 2026-12-24 — Claude: the Mirror's own workshop (dream, looks, second look)
+
+- **Founder:** stories of at least 8.5, every time.
+- **New `src/lib/book-craft.ts`** (pure). For a hearted book of 6–40 pages whose length is known at `open` (Studio sends `totalPages`): one extra call dreams three stories, keeps one and lays `ledger.path`, one line a page; the trouble may only be settled on the last two pages. Without a dream the book opens as before. With one, the resonance charter and its hold are not spoken.
+- **`ledger.looks`:** materials and colours, first word wins; `changedStuff` sees "tin whistle" → "brass whistle".
+- **Second look:** each pair of story pages is reread and rewritten by the Mirror itself (one more call, skipped after 90 s); kept only if as many pages, at least 70% of the words and no more slips.
+- **Studio strides are two pages.** Cost: about twice the calls of before.
+- **The asked mood leads** (MOOD_LAW). The visitors' Book gets only the "trouble holds" line, through STORY_CRAFT.
+- **Not merged, not tested live.** Waits for the founder's yes.

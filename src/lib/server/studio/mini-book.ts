@@ -38,7 +38,8 @@ export function nextStride(book: Pick<MiniBook, "pages" | "totalPages" | "ended"
   const done = book.pages.length;
   const left = book.totalPages - done;
   if (left <= 2) return { phase: "close", pageNumber: done + 1, span: 2 };
-  return { phase: "next", pageNumber: done + 1, span: Math.max(2, Math.min(4, left - 2)) };
+  /* two at a time: each pair gets the Mirror's whole attention and its second look (founder, 2026-12-24) */
+  return { phase: "next", pageNumber: done + 1, span: 2 };
 }
 
 /** the measure, spoken to the loom as the founder's own wish */
