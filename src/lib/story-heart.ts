@@ -25,11 +25,13 @@ export interface StoryHeart {
   thing?: string;
   /** the last image, and what it proves without saying it */
   ending?: string;
+  /** what the hero truly gives up at the end, and does not get back */
+  price?: string;
   /** where the heart stands now: the last thing that truly changed */
   now?: string;
 }
 
-const KEYS = ["want", "trouble", "cost", "thing", "ending", "now"] as const;
+const KEYS = ["want", "trouble", "cost", "thing", "ending", "price", "now"] as const;
 
 export function parseHeart(raw: unknown): StoryHeart | undefined {
   if (!raw || typeof raw !== "object") return undefined;
@@ -65,7 +67,7 @@ export const STORY_CRAFT = [
 
 /** Spoken once, when a book opens. */
 export const HEART_AT_BIRTH = `THE STORY'S HEART (yours alone, decided before the first line and never printed or hinted at as a plan):
-- Decide the heart of this book and write it into "ledger.heart": what the hero WANTS badly; the TROUBLE their own act sets moving; what it COSTS or whom it touches; the one small THING, planted in these first pages, that comes back changed at the end; the last image of the ENDING and what it proves without saying it; and NOW, the last thing that truly changed.
+- Decide the heart of this book and write it into "ledger.heart": what the hero WANTS badly; the TROUBLE their own act sets moving; what it COSTS or whom it touches; the PRICE the hero truly pays at the end and does not get back (small for the small: a favourite button is a real price); the one small THING, planted in these first pages, that comes back changed at the end; the last image of the ENDING and what it proves without saying it; and NOW, the last thing that truly changed.
 - Refuse the first idea that comes: it is the one every book has already had. Take the one that surprises you and still feels true.
 - Size the trouble to the reader. For the very young a lost button is a real trouble, and it is enough; gentle never means that nothing happens.
 - The visitor's own words come first: a want, a trouble or an ending they spoke IS the heart. If they asked for something that is not a story, leave "heart" out.
@@ -82,10 +84,10 @@ export function heartStage(progress: number): string {
 /** Handed back with every stride. */
 export function heartBlock(heart: StoryHeart | undefined, at: { page: number; total: number; closing?: boolean }): string {
   if (!heart) return "";
-  const names: Record<(typeof KEYS)[number], string> = { want: "WANTS", trouble: "TROUBLE", cost: "COST", thing: "THE THING THAT RETURNS", ending: "THE ENDING", now: "WHERE IT STANDS" };
+  const names: Record<(typeof KEYS)[number], string> = { want: "WANTS", trouble: "TROUBLE", cost: "COST", thing: "THE THING THAT RETURNS", ending: "THE ENDING", price: "THE PRICE (paid on the page, never handed back)", now: "WHERE IT STANDS" };
   const lines = KEYS.filter((k) => heart[k]).map((k) => `  ${names[k]}: ${heart[k]}`);
   const stage = at.closing
-    ? "this is the close. The hero does the last thing themselves; the returning thing comes back and means something new; the final line is an act or an image, never a lesson"
+    ? "this is the close. The hero does the last thing themselves; the returning thing comes back and means something new; the PRICE is paid where we can see it, is felt, and is not repaid by a prize, a kind stranger or luck; the final line is an act or an image, never a lesson"
     : heartStage(at.total > 0 ? at.page / at.total : 0);
   return `- THE STORY'S HEART (your own, decided at the first page; never printed):\n${lines.join("\n")}\n  THE BEAT OF THESE PAGES: ${stage}.\n${STORY_CRAFT}`;
 }

@@ -40,7 +40,8 @@ import {
 import { JsonParagraphTracker } from "@/lib/server/json-stream";
 import { guardianNote, joinFindings, ledgerProtected, observe, sanitizeFindings, type GuardianFinding } from "@/lib/creation-guardian";
 import { birthCharter, birthOf, birthWays, castNames, sanitizeRefusals, wornNames } from "@/lib/book-uniqueness";
-import { MOOD_LAW, betterTelling, carriesPath, changedStuff, dreamAsk, looksBlock, parsePath, pathBlock, secondLookAsk } from "@/lib/book-craft";
+import { dreamAgain, planFaults, readPlanAsk, readingFaults } from "@/lib/book-plan";
+import { MOOD_LAW, betterTelling, carriesPath, changedStuff, changedWithin, dreamAsk, looksAsText, looksBlock, parsePath, pathBlock, secondLookAsk } from "@/lib/book-craft";
 import { holdsPages, paragraphsOf, readObject, rescueReply, skeletonOf } from "@/lib/book-rescue";
 import { FOLD_AT_BIRTH, foldBlock, forbiddenWords, liftMarks, mendArticles, namedTruth, spokenLesson } from "@/lib/book-fold";
 import { HEART_AT_BIRTH, carriesHeart, heartBlock, liftRepeatedChapters } from "@/lib/story-heart";
@@ -532,7 +533,7 @@ function buildUserPrompt(body: {
   lines.push(
     ``,
     `OUTPUT FORMAT — return STRICT JSON only, no markdown fences, no text outside the JSON:`,
-    `{"title":"<book title — only in phase open>","subtitle":"<one line — only in phase open>","sigil":"<one short invocation line tuned to the subject — only in phase open>","axiom":"<one crystallizing sentence: why this volume is conjured now — only in phase open>","dedication":"<1–2 sentences — only in phase open>","totalPages":<number — in phase open or extend, or in a continuation ONLY when the rewriting hand explicitly asks for a different length>,"threads":"<the compact living memory of the volume so far>","ledger":{${hearted ? `"heart":{"want":"<…>","trouble":"<…>","cost":"<…>","thing":"<…>","ending":"<…>","now":"<what last truly changed>"},"inner":["belief: <…>","need: <…>","sign: <…>","turn: <what these pages moved inside, one short clause>"],"looks":["<any new person or thing that matters — material, colour, size, one mark>"],"seeds":["<what was planted, 1–4 words> — p.<page that planted it> — <waiting, or returned once it has come back and mattered> — <what it quietly promises>"],` : ""}"canon":["<a stable fact of the world, one short clause>"],"characters":["<Name — one short clause of who they are>"],"objects":["<object — its present state>"],"timeline":["<what happened — one short clause>"],"discoveries":[{"who":"<who understood>","understood":"<one plain sentence of what became understood — ONLY a genuine realization on these pages>","consequence":"<what followed from it, if anything yet>","fulfilled":<true when its purpose in the book is served>}],"chapters":[{"title":"<chapter>","pages":"<n–m>","summary":"<one line>"}]},"pages":[{"n":<page number>,"part":"<part line — ONLY on the page where a new part opens>","chapter":"<chapter line — only if a chapter opens on this page>","paragraphs":["<paragraph 1>","<paragraph 2>","<paragraph 3>"]}]}`,
+    `{"title":"<book title — only in phase open>","subtitle":"<one line — only in phase open>","sigil":"<one short invocation line tuned to the subject — only in phase open>","axiom":"<one crystallizing sentence: why this volume is conjured now — only in phase open>","dedication":"<1–2 sentences — only in phase open>","totalPages":<number — in phase open or extend, or in a continuation ONLY when the rewriting hand explicitly asks for a different length>,"threads":"<the compact living memory of the volume so far>","ledger":{${hearted ? `"heart":{"want":"<…>","trouble":"<…>","cost":"<…>","thing":"<…>","ending":"<…>","price":"<…>","now":"<what last truly changed>"},"inner":["belief: <…>","need: <…>","sign: <…>","turn: <what these pages moved inside, one short clause>"],"looks":["<any new person or thing that matters — material, colour, size, one mark>"],"seeds":["<what was planted, 1–4 words> — p.<page that planted it> — <waiting, or returned once it has come back and mattered> — <what it quietly promises>"],` : ""}"canon":["<a stable fact of the world, one short clause>"],"characters":["<Name — one short clause of who they are>"],"objects":["<object — its present state>"],"timeline":["<what happened — one short clause>"],"discoveries":[{"who":"<who understood>","understood":"<one plain sentence of what became understood — ONLY a genuine realization on these pages>","consequence":"<what followed from it, if anything yet>","fulfilled":<true when its purpose in the book is served>}],"chapters":[{"title":"<chapter>","pages":"<n–m>","summary":"<one line>"}]},"pages":[{"n":<page number>,"part":"<part line — ONLY on the page where a new part opens>","chapter":"<chapter line — only if a chapter opens on this page>","paragraphs":["<paragraph 1>","<paragraph 2>","<paragraph 3>"]}]}`,
     `Rules: exactly ${
       span === 1
         ? `ONE page object, in order, numbered ${body.pageNumber}`
@@ -1413,40 +1414,58 @@ async function weaveImpl(
        If the dream does not come, the book opens as it always did. */
     const asked = typeof body?.totalPages === "number" ? Math.floor(body.totalPages) : 0;
     if (phase === "open" && carriesPath(asked) && carriesHeart(taleKey, ground.tiny)) {
-      const dream = await zai.chat.completions
-        .create({
-          messages: [
-            { role: "assistant", content: systemPrompt(vein, specForAge(age).storyWordsPerPage) },
-            {
-              role: "user",
-              content: dreamAsk({
-                total: asked,
-                language: languageName,
-                brief: [
-                  topic.trim() ? `THE VISITOR'S WISH (law): """${topic.trim().slice(0, 4000)}"""` : "The visitor left the subject to you.",
-                  wishes.trim() ? `THEIR WHISPERED WISHES (law): """${wishes.trim().slice(0, 1200)}"""` : "",
-                  sketchVision ? `THEIR DRAWING (law): ${sketchVision.slice(0, 1200)}` : "",
-                  `Reader: ${AGE_PLAN[age] ?? AGE_PLAN.timeless}`,
-                  `Kind of tale: ${TALE_HINTS[taleKey] ?? TALE_HINTS.wonder}`,
-                  birthCharter(birth, refusals),
-                ]
-                  .filter(Boolean)
-                  .join("\n"),
-              }),
-            },
-          ],
-          thinking: { type: "disabled" },
-          max_tokens: 6000,
-          temperature: 1,
-        })
-        .then((c) => c.choices[0]?.message?.content ?? "")
-        .catch((err: unknown) => {
-          if (err instanceof CreativeModelUnavailableError) throw err;
-          return "";
-        });
-      const kept = extractDream(dream);
-      if (kept && parsePath(kept.path, asked)) bookLedger = parseLedger(kept);
-      else console.warn(`[dream-book] no dream: letters=${dream.length}`);
+      const visitorWords = `${topic} ${wishes}`;
+      const ask = async (content: string, max_tokens: number, temperature: number): Promise<string> =>
+        zai.chat.completions
+          .create({
+            messages: [
+              { role: "assistant", content: systemPrompt(vein, specForAge(age).storyWordsPerPage) },
+              { role: "user", content },
+            ],
+            thinking: { type: "disabled" },
+            max_tokens,
+            temperature,
+          })
+          .then((c) => c.choices[0]?.message?.content ?? "")
+          .catch((err: unknown) => {
+            if (err instanceof CreativeModelUnavailableError) throw err;
+            return "";
+          });
+      const wish = dreamAsk({
+        total: asked,
+        language: languageName,
+        brief: [
+          topic.trim() ? `THE VISITOR'S WISH (law): """${topic.trim().slice(0, 4000)}"""` : "The visitor left the subject to you.",
+          wishes.trim() ? `THEIR WHISPERED WISHES (law): """${wishes.trim().slice(0, 1200)}"""` : "",
+          sketchVision ? `THEIR DRAWING (law): ${sketchVision.slice(0, 1200)}` : "",
+          `Reader: ${AGE_PLAN[age] ?? AGE_PLAN.timeless}`,
+          `Kind of tale: ${TALE_HINTS[taleKey] ?? TALE_HINTS.wonder}`,
+          birthCharter(birth, refusals),
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      });
+      /* THE PLAN IS READ BEFORE IT IS WRITTEN — the Mirror reads its own dream as a hard reader; a free, guessed or already told end
+         is dreamed again, twice at most and only while there is time. The plan with the fewest faults is the book's. */
+      let best: { ledger: ReturnType<typeof parseLedger>; faults: number } | null = null;
+      let again = "";
+      for (let round = 0; round < 3 && (round === 0 || Date.now() - askedAt < 30_000); round++) {
+        const dream = await ask(wish + again, 6000, 1);
+        const kept = extractDream(dream);
+        const plan = kept && parsePath(kept.path, asked) ? parseLedger(kept) : null;
+        if (!plan) {
+          console.warn(`[dream-book] no dream: round=${round} letters=${dream.length}`);
+          continue;
+        }
+        const seen = planFaults(plan, refusals, visitorWords);
+        const read = readingFaults(readObject(await ask(readPlanAsk({ plan, wish: visitorWords, told: refusals, total: asked }), 1200, 0.3)));
+        const faults = [...seen, ...read];
+        if (!best || faults.length < best.faults) best = { ledger: plan, faults: faults.length };
+        console.info(`[dream-book] plan read: round=${round} seen=${seen.length} read=${read.length}`);
+        if (!faults.length) break;
+        again = dreamAgain(faults, typeof kept?.chosen === "string" ? kept.chosen : (plan.path ?? []).join(" "));
+      }
+      if (best) bookLedger = best.ledger;
     }
 
     let raw = await channelReply(false);
@@ -1507,7 +1526,8 @@ async function weaveImpl(
           ...(named ? [`the page explains the change inside aloud (“${named}”): take it out, and let what the hero does show it`] : []),
           ...forbiddenWords([...texts, ...list.map((p) => p.chapter ?? "")], said).map((w) => `the word “${w}” may not stand in this book: find another`),
           ...(lesson ? [`the ending says its lesson aloud (“${lesson}”): take that line out, and let one act or image carry it in silence`] : []),
-          ...changedStuff(before, texts),
+          ...changedStuff([...before, looksAsText(bookLedger?.looks)], texts),
+          ...changedWithin(texts, before),
         ];
       };
       const slips = slipsOf(pages);

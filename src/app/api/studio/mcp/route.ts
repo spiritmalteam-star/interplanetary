@@ -8,6 +8,7 @@ import { illustratable } from "@/lib/mirror/illustrate-shared";
 import { readWav } from "@/lib/server/voice-engines";
 import { pcmToMp3 } from "@/lib/server/studio/mp3";
 import { STUDIO_BOOK_KIND, measureWish, nextStride, pagesForMinutes, readingPieces, spokenPage, type MiniBook, type MiniPage } from "@/lib/server/studio/mini-book";
+import { toldBy } from "@/lib/book-plan";
 import { dressesOf } from "@/lib/book-fold";
 import { castNames } from "@/lib/book-uniqueness";
 import { createMusicJob, settleMusicJob } from "@/lib/server/music/job";
@@ -269,14 +270,18 @@ const castOf = (book: MiniBook | null): string[] => {
   return Array.isArray(c) ? c.filter((x): x is string => typeof x === "string") : [];
 };
 /** what the Studio's earlier books already wore, so the next one refuses it: names, titles, ways of telling, the last skeleton */
-async function shelfBefore(user: StudioUser): Promise<{ resonance?: unknown; refuse?: { names: string[]; titles: string[]; ways: string[]; details: string[] } }> {
+async function shelfBefore(user: StudioUser): Promise<{ resonance?: unknown; refuse?: { names: string[]; titles: string[]; ways: string[]; details: string[]; things: string[]; endings: string[] } }> {
   const rows = await db.processJob.findMany({ where: { userId: user.id, kind: STUDIO_BOOK_KIND }, orderBy: { createdAt: "desc" }, take: 30, select: { result: true } }).catch(() => []);
   const books = rows.map((r) => parseBook(r.result)).filter((b): b is MiniBook => b !== null);
   if (!books.length) return {};
   /* every name of the shelf is refused; the ways of only the newest eight, so the well stays deep */
   const ways = books.slice(0, 8).flatMap((b) => (Array.isArray(b.config?.ways) ? b.config.ways.filter((w): w is string => typeof w === "string") : []));
   const details: string[] = [...new Set<string>(books.slice(0, 8).flatMap((b) => dressesOf(b.pages.map(spokenPage)).slice(0, 8)))];
-  return { resonance: books[0].config?.resonance, refuse: { names: books.flatMap((b) => castNames(castOf(b))), titles: books.map((b) => b.title), ways, details } };
+  /* what the newest twelve turned on and how they ended; an unfinished book has no ending yet */
+  const told = books.slice(0, 12).map((b) => ({ ...toldBy({ pages: b.pages.map(spokenPage), ledger: b.ledger }), whole: b.pages.length >= b.totalPages }));
+  const things = told.flatMap((t) => t.things);
+  const endings = told.filter((t) => t.whole).flatMap((t) => t.endings);
+  return { resonance: books[0].config?.resonance, refuse: { names: books.flatMap((b) => castNames(castOf(b))), titles: books.map((b) => b.title), ways, details, things, endings } };
 }
 const pagesText = (pages: MiniPage[]) => pages.map((p) => `[page ${p.n}]\n${spokenPage(p)}`).join("\n\n");
 

@@ -50,7 +50,7 @@ test("what a room hands back stays short and plain", () => {
   assert.deepEqual(r.titles, []);
   assert.equal(r.names.length, 2);
   assert.ok(!r.names[0].includes("\n") && r.names[1].length === 40);
-  assert.deepEqual(sanitizeRefusals(null), { names: [], titles: [], details: [], ways: [] });
+  assert.deepEqual(sanitizeRefusals(null), { names: [], titles: [], details: [], things: [], endings: [], ways: [] });
 });
 
 test("the charter keeps the visitor's word above it, and both engines speak it", () => {
