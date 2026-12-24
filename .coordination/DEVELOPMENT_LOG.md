@@ -1,5 +1,7 @@
 # DEVELOPMENT_LOG.md — chronological record of significant changes
 
+## 2026-12-24 — Claude: M.E. Studio can compose with the Aether (compose_song, get_song) — private songs for films; no schema change
+
 ## 2026-12-13 — Claude: learning tree, new conversation history (database / device), new Privacy and Terms, account deletion, report flag (231 tests)
 
 ## 2026-12-13 — Claude: evolving two-column suggestions, sideways swipe with rest, instant suggestion asks, no visitor data to the Mirror (225 tests)

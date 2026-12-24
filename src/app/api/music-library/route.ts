@@ -1,3 +1,4 @@
+import { NOT_STUDIO_SONG } from "@/lib/server/studio/song";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import {
@@ -76,7 +77,7 @@ export async function GET(req: NextRequest) {
     const now = Date.now();
     const [tracks, processing, freshTerminal] = await Promise.all([
       db.musicTrack.findMany({
-        where: { userId },
+        where: { userId, ...NOT_STUDIO_SONG },
         orderBy: { createdAt: "desc" },
         take: 100,
       }),
