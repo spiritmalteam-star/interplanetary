@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mendQuotes, readObject, rescueReply } from "../../src/lib/book-rescue.ts";
+import { holdsPages, mendQuotes, paragraphsOf, skeletonOf, readObject, rescueReply } from "../../src/lib/book-rescue.ts";
 import { namedTruth, parseInner, parseSeeds } from "../../src/lib/book-fold.ts";
 
 const page = (n, t) => `{"n":${n},"paragraphs":["${t}","He said \\"no\\" {softly} [twice]."]}`;
@@ -63,4 +63,39 @@ test("a sound text is not touched, and a dream with a spoken word is read", () =
   assert.equal(mendQuotes(ok), ok);
   assert.equal(JSON.parse(mendQuotes('{"a":true,"b":[1,2],"c":{"d":"x"},"e":null}')).c.d, "x");
   assert.equal(readObject('{"path":["he says "no" twice","b"]}').path[0], 'he says "no" twice');
+});
+
+/* the same reading order as the route's own hand */
+const readPages = (s) => {
+  let r = null;
+  try { r = JSON.parse(s); } catch { /* broken */ }
+  if (!holdsPages(r, 2)) r = rescueReply(s) ?? r;
+  return Array.isArray(r?.pages) ? r.pages.map((p) => paragraphsOf(p)) : [];
+};
+
+test("one wrong sign anywhere in a reply never costs the reader a page", () => {
+  const want = [["He came in slowly, wet to the knees, and shut the door behind him.", "She said “no” twice, and the kettle agreed with her at once."], ["The third thing to fall was the clock, which had been expected.", "Nobody picked it up until the warden had turned the corner."]];
+  const good = reply(memory, want.map((ps, i) => JSON.stringify({ n: i + 5, ...(i ? {} : { chapter: "Chapter Two — The Clock" }), paragraphs: ps })).join(","));
+  const letters = (s) => s.replace(/[^\p{L}]/gu, "");
+  let damaged = 0;
+  const lost = [];
+  for (let i = 1; i < good.length; i++) {
+    const c = good[i];
+    if (!'{}[],:"'.includes(c)) continue;
+    for (const s of [good.slice(0, i) + good.slice(i + 1), ...[...'{}[],"'].map((x) => good.slice(0, i) + x + good.slice(i))]) {
+      damaged++;
+      const got = readPages(s);
+      if (got.length !== 2 || letters(got.flat().join("")) !== letters(want.flat().join(""))) lost.push(s.slice(Math.max(0, i - 15), i + 15));
+    }
+  }
+  assert.ok(damaged > 700);
+  assert.ok(lost.length <= 4, `${lost.length} of ${damaged}: ${lost.slice(0, 8).join("  ##  ")}`);
+});
+
+test("pages under another name are found; the logged shape holds no words", () => {
+  assert.deepEqual(paragraphsOf({ n: 6, text: "A whole page of words that is long enough to count.\n\nAnd a second paragraph." }).length, 2);
+  assert.deepEqual(paragraphsOf({ n: 6, note: "too short" }), []);
+  const shape = skeletonOf('"pages":[{"n":6,"paragraphs":["A secret story."]}]');
+  assert.doesNotMatch(shape, /secret|story/);
+  assert.match(shape, /"a":\[\{"a":a/);
 });

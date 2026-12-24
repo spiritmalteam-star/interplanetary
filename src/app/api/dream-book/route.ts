@@ -41,7 +41,7 @@ import { JsonParagraphTracker } from "@/lib/server/json-stream";
 import { guardianNote, joinFindings, ledgerProtected, observe, sanitizeFindings, type GuardianFinding } from "@/lib/creation-guardian";
 import { birthCharter, birthOf, birthWays, castNames, sanitizeRefusals, wornNames } from "@/lib/book-uniqueness";
 import { MOOD_LAW, betterTelling, carriesPath, changedStuff, dreamAsk, looksBlock, parsePath, pathBlock, secondLookAsk } from "@/lib/book-craft";
-import { readObject, rescueReply } from "@/lib/book-rescue";
+import { holdsPages, paragraphsOf, readObject, rescueReply, skeletonOf } from "@/lib/book-rescue";
 import { FOLD_AT_BIRTH, foldBlock, forbiddenWords, liftMarks, mendArticles, namedTruth, spokenLesson } from "@/lib/book-fold";
 import { HEART_AT_BIRTH, carriesHeart, heartBlock, liftRepeatedChapters } from "@/lib/story-heart";
 import { drainUpstreamSse, sseResponse } from "@/lib/server/sse-lane";
@@ -627,21 +627,23 @@ function buildPlatePrompt(args: {
 
 function extractJson(raw: string): Record<string, unknown> | null {
   const clean = raw.replace(/```json|```/g, "").trim();
-  try {
-    return JSON.parse(clean) as Record<string, unknown>;
-  } catch {
-    /* fall through to a brace scan */
-  }
   const start = clean.indexOf("{");
   const end = clean.lastIndexOf("}");
-  if (start !== -1 && end > start) {
+  let whole: Record<string, unknown> | null = null;
+  for (const t of [clean, start !== -1 && end > start ? clean.slice(start, end + 1) : ""]) {
+    if (whole || !t) continue;
     try {
-      return JSON.parse(clean.slice(start, end + 1)) as Record<string, unknown>;
+      const v: unknown = JSON.parse(t);
+      if (v && typeof v === "object" && !Array.isArray(v)) whole = v as Record<string, unknown>;
     } catch {
-      /* fall through to the rescue */
+      /* the next reading */
     }
   }
-  return rescueReply(clean);
+  /* a reply can be sound JSON and still have its pages in the wrong place: the rescue looks for them */
+  if (holdsPages(whole, 2)) return whole;
+  const rescued = rescueReply(clean);
+  const count = (r: Record<string, unknown> | null) => (Array.isArray(r?.pages) ? r.pages.filter((p) => p && typeof p === "object" && paragraphsOf(p as Record<string, unknown>).length > 0).length : 0);
+  return count(rescued) > count(whole) ? { ...(whole ?? {}), ...rescued } : whole ?? rescued;
 }
 
 /** the dream has no pages: its parts are read whole */
@@ -730,11 +732,7 @@ function normalizePages(raw: unknown, startN: number, span = 2): WeavePage[] {
   raw.slice(0, span).forEach((p, i) => {
     if (!p || typeof p !== "object") return;
     const obj = p as Record<string, unknown>;
-    const paragraphs = Array.isArray(obj.paragraphs)
-      ? obj.paragraphs
-          .map((s) => (typeof s === "string" ? s.trim() : ""))
-          .filter(Boolean)
-      : [];
+    const paragraphs = paragraphsOf(obj);
     if (paragraphs.length === 0) return;
     const page: WeavePage = {
       n: typeof obj.n === "number" && obj.n > 0 ? obj.n : startN + i,
@@ -1456,7 +1454,7 @@ async function weaveImpl(
     let pages = parsed ? normalizePages(parsed.pages, pageNumber, span) : [];
     /* pages lost to a broken bracket: asked once more, and the fuller telling is the book's */
     if (pages.length < Math.min(span, 2)) {
-      console.warn(`[dream-book] unreadable reply: phase=${phase} pages=${pages.length}/${span} letters=${raw.length} closed=${/\}\s*$/.test(raw)}`);
+      console.warn(`[dream-book] unreadable reply: phase=${phase} pages=${pages.length}/${span} letters=${raw.length} closed=${/\}\s*$/.test(raw)} shape=${skeletonOf(raw.slice(Math.max(0, raw.search(/"pages"/))))}`);
       const raw2 = await channelReply(true).catch((err) => {
         if (pages.length === 0) throw err;
         return "";

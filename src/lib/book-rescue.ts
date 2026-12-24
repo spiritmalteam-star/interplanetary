@@ -77,10 +77,54 @@ export function readObject(raw: string): Record<string, unknown> | null {
 }
 
 export function rescueReply(text: string): Record<string, unknown> | null {
-  const [plain, spoken] = [rescueFrom(text), rescueFrom(mendQuotes(text))];
+  const spokenText = mendQuotes(text);
+  const [plain, spoken] = [rescueFrom(text), rescueFrom(spokenText)];
   const count = (r: Record<string, unknown> | null) => (Array.isArray(r?.pages) ? r.pages.length : 0);
-  return count(spoken) >= count(plain) ? spoken : plain;
+  const best = count(spoken) >= count(plain) ? spoken : plain;
+  /* the pages by their words alone, when their brackets cannot be trusted */
+  const loose = loosePages(text);
+  if (loose.length <= count(best)) return best;
+  return { ...(best ?? frontAndMemory(text) ?? {}), pages: loose };
 }
+
+/** a text cut loose from its JSON: escapes read, stray signs at both ends let go */
+const said = (t: string): string =>
+  t
+    .replace(/^[\s":,[\]{}]+(?=.)/, (m) => (/"\s*"$/.test(m) ? '"' : ""))
+    .replace(/[\s,[\]{}"]+$/, (m) => (/^""/.test(m) ? '"' : ""))
+    .replace(/\\n/g, "\n")
+    .replace(/\\t/g, " ")
+    .replace(/\\u([0-9a-f]{4})/gi, (_, h: string) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/\\(.)/g, "$1")
+    .trim();
+
+/** Every page starts with its number and its paragraphs; between two such starts stand its words, whatever became of the brackets. */
+function loosePages(raw: string): Record<string, unknown>[] {
+  const starts = [...raw.matchAll(/"?\bn"?[\s":,[\]{}]{1,4}(\d{1,3})\b(?=[\s":,[\]{}]+(?:part|chapter|paragraphs)\b)/g)];
+  const out: Record<string, unknown>[] = [];
+  starts.forEach((m, i) => {
+    const seg = raw.slice(m.index + m[0].length, starts[i + 1]?.index ?? raw.length);
+    const key = /"?\bparagraphs"?[\s":,[\]{}]*/.exec(seg);
+    if (!key) return;
+    const head = seg.slice(0, key.index);
+    /* what follows the pages (a late memory) is not the last page's text */
+    const body = seg.slice(key.index + key[0].length).split(/"[\s,[\]{}]*"(?:threads|ledger|totalPages|title|subtitle|sigil|axiom|dedication)"\s*:/)[0];
+    const paragraphs = body
+      .split(/"\s*[,[\]{}][\s,[\]{}]*"|"\s*"(?=[\p{L}“])|(?<=[.!?…”’])\s*[,[\]{}]+\s*"|(?<=[.!?…”’])"\s*[,[\]{}]+(?=[\p{L}“])/u)
+      .map(said)
+      .filter((p) => p.length > 1);
+    if (!paragraphs.length) return;
+    const chapter = /"?\bchapter"?[\s":,[\]{}]+([^"\n]{3,120})"?/.exec(head)?.[1];
+    const part = /"?\bpart"?[\s":,[\]{}]+([^"\n]{3,120})"?/.exec(head)?.[1];
+    out.push({ n: Number(m[1]), ...(part ? { part: said(part) } : {}), ...(chapter ? { chapter: said(chapter) } : {}), paragraphs });
+  });
+  /* a reply cut short in the middle of a page: that half page is not a page */
+  if (!/[}\]]\s*(?:```)?\s*$/.test(raw)) out.pop();
+  return out;
+}
+
+/** the shape of a reply with every word taken out: safe to log, enough to see what broke */
+export const skeletonOf = (raw: string): string => raw.replace(/[^\s"\\:,[\]{}]+/g, "a").replace(/(?:a[ ,]*){2,}/g, "a ").replace(/\s+/g, " ").slice(0, 1500);
 
 function rescueFrom(raw: string): Record<string, unknown> | null {
   const whole = read(balanced(raw, Math.max(0, raw.indexOf("{"))));
@@ -93,8 +137,14 @@ function rescueFrom(raw: string): Record<string, unknown> | null {
       if (p && Array.isArray(p.paragraphs)) pages.push(p);
     }
   if (!pages.length) return null;
-  const out: Record<string, unknown> = { pages };
-  const head = raw.slice(0, pagesAt);
+  return { ...frontAndMemory(raw), pages };
+}
+
+/** the book's own keys and what stands of its memory */
+function frontAndMemory(raw: string): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const pagesAt = raw.search(/"pages"\s*:/);
+  const head = pagesAt < 0 ? raw : raw.slice(0, pagesAt);
   /* the book's own keys stand before its memory, which has a "title" of its own in every chapter */
   const ledgerAt = head.search(/"ledger"\s*:/);
   const front = ledgerAt < 0 ? head : head.slice(0, ledgerAt);
@@ -117,3 +167,26 @@ function rescueFrom(raw: string): Record<string, unknown> | null {
   }
   return out;
 }
+
+/** A page's paragraphs, whatever the Mirror called them: the list under "paragraphs", else the longest text the page holds. Two that
+    were glued together by a lost sign are parted again. */
+export function paragraphsOf(page: Record<string, unknown>): string[] {
+  const texts = (v: unknown): string[] =>
+    typeof v === "string" ? v.split(/\n{2,}/) : Array.isArray(v) ? v.flatMap((x) => (typeof x === "string" ? [x] : x && typeof x === "object" ? Object.values(x).filter((y): y is string => typeof y === "string") : [])) : [];
+  let own = texts(page.paragraphs);
+  if (!own.join("").trim()) {
+    own = Object.entries(page)
+      .filter(([k]) => !["n", "part", "chapter", "title"].includes(k))
+      .map(([, v]) => texts(v))
+      .sort((a, b) => b.join("").length - a.join("").length)[0] ?? [];
+    if (own.join("").length < 40) return [];
+  }
+  return own
+    .flatMap((p) => p.split(/(?<=[.!?…”’])(?:"[,[\]{}]+"?|[,[\]{}]+"|"")(?=[\p{L}“])/u))
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+/** does a reply that parses truly hold pages with words in them? */
+export const holdsPages = (r: Record<string, unknown> | null, n = 1): boolean =>
+  Array.isArray(r?.pages) && r.pages.filter((p) => p && typeof p === "object" && paragraphsOf(p as Record<string, unknown>).length > 0).length >= n;
