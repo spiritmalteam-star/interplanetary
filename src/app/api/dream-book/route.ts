@@ -1497,7 +1497,10 @@ async function weaveImpl(
          the past: the previous living volume steps into the keeper's
          history (the kept shelf, twelve deep), and the new book takes
          its place as the living volume on the shelf. */
-      await archiveLibraryKind(visitor.user.id, "dreambook", "dreambook_archive", 12);
+      /* THE STUDIO'S PRIVATE BOOK (founder, 2026-12-24) — a volume woven for a film leaves the person's own shelf untouched:
+         it is neither laid there nor allowed to push their living volume into the archive */
+      const offShelf = req.headers.get("x-me-studio") === "book";
+      if (!offShelf) await archiveLibraryKind(visitor.user.id, "dreambook", "dreambook_archive", 12);
       /* the drawn world's law rides home with the volume — the client
          keeps it in the config and speaks it on every page after */
       if (sketchVision) out.sketchVision = sketchVision;
@@ -1512,7 +1515,7 @@ async function weaveImpl(
 
       /* the whole living volume enters the library — pages, thread,
          config — so it can be brought back and continued any evening */
-      const entryId = await saveLibrary(
+      const entryId = offShelf ? null : await saveLibrary(
         visitor.user.id,
         "dreambook",
         String(out.title),

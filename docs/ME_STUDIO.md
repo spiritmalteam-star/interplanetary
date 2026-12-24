@@ -20,10 +20,14 @@ Founder request, 2026-12-24: let Claude use every world of reflectme.space for c
 - `codex_search` and `codex_profile`
 - `speak_with_civilisation`: through `/api/codex-chat`
 - `illustrate`: through `/api/mirror/illustrate`
+- `start_mini_book`, `continue_mini_book`, `read_mini_book`: a 3–20 minute story written by the Book's own loom (`/api/dream-book`)
+  - kept in a private `ProcessJob` row (kind `studio-book`), left out of `/api/processes`, never on a shelf
+- `narrate`: the Book's Reader voice through `/api/tts`, returned as MP3
+- `paint_scene`: one full-size picture through `/api/studio/paint` (founders only)
 
 Every tool walks the website's own route as the connected person, so all its laws and meters apply.
 
-Daily limits per person: 200 answers and 25 paintings.
+Daily limits per person: 200 answers, 25 paintings and 120 readings. Every one of them is a real Gemini cost on the house's key.
 
 ## Security
 - **OAuth 2.1:**

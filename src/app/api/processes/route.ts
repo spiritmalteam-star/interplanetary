@@ -1,3 +1,4 @@
+import { STUDIO_BOOK_KIND } from "@/lib/server/studio/mini-book";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { meterRoute } from "@/lib/server/meter";
@@ -68,7 +69,7 @@ export const GET = meterRoute("processes-list", async (req: NextRequest) => {
   const visitor = await resolveVisitor(req);
   try {
     const rows = await db.processJob.findMany({
-      where: { userId: visitor.user.id },
+      where: { userId: visitor.user.id, kind: { not: STUDIO_BOOK_KIND } }, // the Studio's books are never shown in the hall
       orderBy: { createdAt: "desc" },
       take: 40,
     });
