@@ -149,6 +149,8 @@ export interface ScopeSession {
       time); the message itself is only laid down when the lane's
       closing word lands. Empty once the answer is whole. */
   streamText?: string;
+  /** the id the reply in flight will carry, so its words keep one place on the glass from the first breath to the last */
+  activeId?: string;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1436,6 +1438,9 @@ let hydrating = false;
    room could land in another room's fresh page when the visitor walks
    on while the mirror still speaks. */
 let channelGeneration = 0;
+
+/* whose conversations have already come home from the shelf on this page */
+let chatsHomeFor: string | null = null;
 /* The swipe's own hand — true while a back/forward turn is in flight,
    so the view recorder never mistakes the return for a fresh journey
    and wipes the road ahead. */
@@ -3253,14 +3258,14 @@ export const useMirror = create<MirrorState>()((set, get) => ({
   /* ------- the chat archive — the ChatGPT keeping, client-side only -- */
 
   hydrateChats: () => {
-    /* THE CARRY LAW — the shelf returning its volumes turns the wheel:
-       an answer still in flight belongs to the breath before this one. */
-    channelGeneration += 1;
     /* THE GUEST'S OWN LAW — the landing chat is temporary for the
        unnamed: nothing returns from the shelf, nothing rests on it.
        Only a signed keeper's words come home on a reload. */
     const keeper = get().me;
     if (!keeper || keeper.email.startsWith("anon:")) return;
+    /* THE CARRY LAW — the shelf returning its volumes turns the wheel:
+       an answer still in flight belongs to the breath before this one. */
+    channelGeneration += 1;
     /* The archive wakes: every surface's active conversation returns to
        the live room exactly as it was left — reload, journey, nothing
        parts the visitor from their words. */
@@ -4073,6 +4078,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
     const askCtl = new AbortController();
     askAbort[mode] = askCtl;
 
+    const replyId = nextMessageId();
     set((s) => ({
       view: "transmission",
       mobileNavOpen: false,
@@ -4082,6 +4088,8 @@ export const useMirror = create<MirrorState>()((set, get) => ({
           ...s.sessions[mode],
           status: "loading",
           activeQuery: query,
+          activeId: replyId,
+          streamText: "",
           draft: "",
           error: null,
         },
@@ -4093,7 +4101,6 @@ export const useMirror = create<MirrorState>()((set, get) => ({
        THE PARTIAL'S OWN KEEP — the words already painted live outside
        the try, so the visitor's stop (the catch's hand) can keep them:
        nothing the visitor has read is ever thrown away. */
-    const replyId = nextMessageId();
     let partial = "";
     try {
       /* Context memory: the mirror remembers this channel's earlier
@@ -4699,9 +4706,12 @@ export const useMirror = create<MirrorState>()((set, get) => ({
          conversations come home from the shelf (a guest keeps none:
          their chat is temporary by the house's own law). */
       const keeper = data?.user ?? null;
-      if (keeper && !keeper.email.startsWith("anon:")) {
-        get().hydrateChats();
-      }
+      /* ONCE PER SIGN-IN, never on a later glance: every reply glances at
+         the purse, and the shelf is a breath behind the glass — reading it
+         again erased the question and answer that had just landed. */
+      const named = keeper && !keeper.email.startsWith("anon:") ? keeper.email : null;
+      if (named && named !== chatsHomeFor) get().hydrateChats();
+      chatsHomeFor = named;
       /* the passage's own tuning comes home — language, voice, pace,
          the fields of expansion — on every device, every sign-in */
       if (data?.settings) get().applyRemoteSettings(data.settings);
