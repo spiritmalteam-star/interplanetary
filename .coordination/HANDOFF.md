@@ -1,5 +1,14 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-25 · Signed-in chats lost every message after the first; Z.ai retry
+
+- Founder: later questions and answers did not show in the main Mirror.
+- Cause: `refreshMe()` runs after every reply and called `hydrateChats()` each time. The shelf saves 700 ms late, so the older copy replaced the newest exchange, then was saved back. Guests were not affected.
+- `hydrateChats()` now runs once per sign-in (`chatsHomeFor`). Do not call it from a routine glance.
+- ReflectChamber shows the question at once and the streamed words (`activeQuery`, `streamText`). `activeId` is the id the finished reply keeps.
+- `createStream`: a 429 retry now asks the rung that answers (`servedRung`), with waits of 1, 2.5 and 5 s on Z.ai. Before, it asked the refused model again at once.
+- Verified locally: `qa/signed_chat_probe.py` fails on the old code and passes on the new. Not yet verified live with a signed-in account.
+
 ## From Claude — 2026-12-24 · The Book: the Invisible Guardian awake, the story's heart
 
 - Founder: evolve the Book and its guardian so coming stories reach a higher level.

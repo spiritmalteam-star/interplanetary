@@ -689,9 +689,16 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (liveOn && live.caption.user) out.push({ id: "now-u", role: "you", text: live.caption.user, at: Infinity, pending: true });
     if (liveOn && live.caption.mirror) out.push({ id: "now-m", role: "mirror", text: live.caption.mirror, at: Infinity, pending: true });
     if (!liveOn && voice.open && voice.partial) out.push({ id: "now-v", role: "you", text: voice.partial, at: Infinity, pending: true });
-    if (!liveOn && loading) out.push({ id: "now-r", role: "mirror", text: "…", at: Infinity, pending: true });
+    /* THE WORDS STAND AT ONCE: the question the moment it is sent, the answer as it is written — under the very ids the finished
+       exchange will carry, so nothing jumps when it lands */
+    if (!liveOn && loading) {
+      const id = session.activeId ?? "now";
+      const asked = session.activeQuery.trim();
+      if (asked) out.push({ id: `${id}-q`, role: "you", text: asked, at: Infinity });
+      out.push({ id: `${id}-a`, role: "mirror", text: wordsOnly(session.streamText ?? "") || "…", at: Infinity, pending: true });
+    }
     return out;
-  }, [scope, miniThread, miniBusy, session.messages, live.turns, live.caption, liveOn, loading, voice.open, voice.partial, t, voiced, songs]);
+  }, [scope, miniThread, miniBusy, session.messages, session.activeId, session.activeQuery, session.streamText, live.turns, live.caption, liveOn, loading, voice.open, voice.partial, t, voiced, songs]);
 
   /* THE BOOK TURNS ITS OWN PAGES (founder, 2026-12-16): no "shall we continue?" — the Book writes two pages, then two more by
      itself, and stays three pages ahead of the reader: at page 3 it writes 5–6, at page 5 it writes 7–8, and so on. The reader's

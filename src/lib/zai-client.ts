@@ -745,6 +745,8 @@ export function resolveProvider(): Provider {
     refusal, we wait a breath and ask again — three patient retries
     with growing pauses, so the channels stay alive.               */
 const RETRY_DELAYS_MS = [1500, 3500, 7000, 12000];
+/* a stream's visitor is watching: shorter waits */
+const STREAM_RETRY_DELAYS_MS = [1000, 2500, 5000];
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -1007,8 +1009,19 @@ class CloudBackend implements ZAIClient {
           }
         }
         if (!res.ok && isTransientError(`${res.status}`)) {
-          const again = first;
-          res = await withRetry(async () => (await run(again)));
+          /* the rung that answers now is asked again (never the one just
+             refused). On the Z.ai sky a crowded moment is waited out; on
+             the first sky it is not — the second one answers at once. */
+          const again = servedRung;
+          res =
+            this.cfg.provider === "gemini"
+              ? await run(again)
+              : await withRetry(async () => {
+                  const r = await run(again);
+                  if (r.ok) return r;
+                  const detail = (await r.text().catch(() => "")).slice(0, 400);
+                  throw new Error(`${this.cfg.label} stream ${r.status}: ${detail}`);
+                }, STREAM_RETRY_DELAYS_MS);
         }
         if (!res.ok) {
           const detail = (await res.text().catch(() => "")).slice(0, 400);
