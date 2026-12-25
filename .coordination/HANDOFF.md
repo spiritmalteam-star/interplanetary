@@ -6,6 +6,7 @@
 - It now runs `qa/hall_probe.py` (guest, phone and desktop) and `qa/signed_chat_probe.py` (signed in). Both exit 1 when something is wrong. Limit: 15 minutes.
 - It also runs when the chat store, saved chats or stream code changes, not only the components.
 - The old probe files stay in `qa/`, but nothing in this check runs them.
+- Its "publish to qa-captures" step is gone: it downloaded that branch (about 37,500 files) and hung. The captures stay as a workflow artifact for 30 days. The branch itself is untouched. `lazy-rooms-probe`, `prod-capture` and `visual-capture` still use the same pattern.
 - Keep it honest: when a room changes, change its probe in the same pull request.
 
 ## From Claude — 2026-12-25 · Signed-in chats lost every message after the first; Z.ai retry
