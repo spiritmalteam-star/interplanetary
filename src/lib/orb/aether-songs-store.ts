@@ -165,6 +165,8 @@ export const useAetherSongs = create<SongsState>((set, get) => {
         if (res.status === 402 || data.error === "INSUFFICIENT_CREDITS")
           patch(localId, { status: "failed", needCredits: true, error: "Not enough credits for a song." });
         else if (res.status === 503 && data.code === "shelf_unavailable") patch(localId, { status: "failed", error: "Sign in to keep your songs, then try again." });
+        else if (data.code === "makers_resting") patch(localId, { status: "failed", error: "Songs can't be created at the moment. Nothing was charged." });
+        else if (res.status === 401) patch(localId, { status: "failed", error: "Sign in to keep your songs, then try again." });
         else if (res.status === 501 || data.code === "nokey") patch(localId, { status: "failed", error: "The music engine is not switched on yet." });
         else if (res.status === 429) patch(localId, { status: "failed", error: "One breath — then ask for the song again." });
         else patch(localId, { status: "failed", error: "The song could not be made just now. Try again in a moment." });

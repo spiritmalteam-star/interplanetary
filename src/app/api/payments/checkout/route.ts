@@ -3,6 +3,7 @@ import { getSessionUser } from "@/lib/server/access";
 import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import { LEGACY_SHOP_RETIRED, resolveSku } from "@/lib/server/payments/catalog";
 import { resolveTopUp } from "@/lib/server/payments/topups";
+import { PAYMENTS_PAUSED_CODE, PAYMENTS_PAUSED_MESSAGE, paymentsPaused } from "@/lib/server/exchange-config";
 import { createCheckoutEntry } from "@/lib/server/payments/ledger";
 import { paypalAllowance, cardAllowance, paymentsMode } from "@/lib/server/payments/mode";
 import { sandboxCheckoutAllowed, SANDBOX_CLOSED_MESSAGE } from "@/lib/server/payments/sandbox-gate";
@@ -35,6 +36,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (await paymentsPaused()) {
+      return NextResponse.json({ error: PAYMENTS_PAUSED_MESSAGE, code: PAYMENTS_PAUSED_CODE }, { status: 503 });
+    }
     if (!sandboxCheckoutAllowed(paymentsMode(), user)) {
       return NextResponse.json({ error: SANDBOX_CLOSED_MESSAGE, code: "sandbox_founder_only" }, { status: 403 });
     }

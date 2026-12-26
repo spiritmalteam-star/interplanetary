@@ -371,6 +371,10 @@ export function useMirrorLive(opts: {
         lockedRef.current = true;
         throw new Error(j.error || "Today's 3 free answers here are used. They return tomorrow — or open this Mirror fully with a membership.");
       }
+      if (res.status === 503 && j?.code === "makers_resting") {
+        lockedRef.current = true;
+        throw new Error("Voice calls are resting at the moment. You can still write to the Mirror.");
+      }
       /* a Mirror whose voice the visitor's plan does not open: said plainly (no other line is opened for it) */
       if (res.status === 403 && (j?.locked || j?.code === "voice_closed")) {
         lockedRef.current = true;

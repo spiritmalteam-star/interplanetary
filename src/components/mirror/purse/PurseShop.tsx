@@ -11,6 +11,7 @@ import { useMirror } from "@/lib/mirror-store";
 import { PENDING_KEY } from "./PurseReturn";
 import { TopUpPanel } from "./TopUpPanel";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
+import { PAYMENTS_PAUSED, useHouse } from "@/lib/house-store";
 import { useProfileNav } from "@/lib/mirror/profile-nav";
 
 export function PurseShop() {
@@ -27,6 +28,8 @@ export function PurseShop() {
     const id = window.setTimeout(() => document.getElementById("purse-topup")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
     return () => window.clearTimeout(id);
   }, [askedTopUp]);
+  const paused = useHouse((s) => s.paymentsPaused);
+  useEffect(() => void useHouse.getState().load(true), []);
   const [busy, setBusy] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -69,10 +72,16 @@ export function PurseShop() {
         </div>
       )}
       {note && <p className="ph-note">{note}</p>}
-      {topFirst && <TopUpPanel member={member} />}
-      <PaypalPlansPanel signedIn />
-      {!topFirst && <TopUpPanel member={member} />}
-      <p className="ps-fine">{t("Payments are handled by PayPal. Your credits arrive the moment PayPal confirms the payment.")}</p>
+      {paused ? (
+        <p className="ph-note" role="status" data-testid="shop-paused">{t(PAYMENTS_PAUSED)}</p>
+      ) : (
+        <>
+          {topFirst && <TopUpPanel member={member} />}
+          <PaypalPlansPanel signedIn />
+          {!topFirst && <TopUpPanel member={member} />}
+          <p className="ps-fine">{t("Payments are handled by PayPal. Your credits arrive the moment PayPal confirms the payment.")}</p>
+        </>
+      )}
     </div>
   );
 }

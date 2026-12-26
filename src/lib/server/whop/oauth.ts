@@ -51,5 +51,8 @@ export async function whopDoors(c?: import("@/lib/server/payments/whop/config").
     const { whopTablesPresent } = await import("@/lib/server/payments/whop/prisma-store");
     tablesSeen = { at: Date.now(), ok: await whopTablesPresent() };
   }
-  return { c: cfg, ...effectiveDoors(cfg, await whopSwitches(), { tables: tablesSeen.ok }), tables: tablesSeen.ok };
+  const doors = effectiveDoors(cfg, await whopSwitches(), { tables: tablesSeen.ok });
+  /* payments paused by the founder: no new Whop checkout anywhere (sign-in and existing memberships go on) */
+  const { paymentsPaused } = await import("@/lib/server/exchange-config");
+  return { c: cfg, ...doors, checkout: doors.checkout && !(await paymentsPaused()), tables: tablesSeen.ok };
 }

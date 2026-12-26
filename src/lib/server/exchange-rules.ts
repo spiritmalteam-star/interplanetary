@@ -21,6 +21,11 @@ export type ExchangeConfig = {
   guestCategories: string[];
   /** categories outside every free allowance (credits or a gift needed) */
   paidOnlyCategories: string[];
+  /** no new money is taken (purchases, memberships); signed-in creations are free meanwhile. Refunds, cancelling and payments already
+      approved go on working (founder, 2026-12-26) */
+  paymentsPaused: boolean;
+  /** every category open to every signed-in account, whatever its plan; guests sign in first (founder, 2026-12-26) */
+  openToMembers: boolean;
   /** the IANA time zone in which each day's allowance begins anew */
   resetTimeZone: string;
 };
@@ -39,6 +44,8 @@ export const EXCHANGE_DEFAULTS: ExchangeConfig = {
   dailyProviderBudget: 100,
   guestCategories: ["mirror", "healx"],
   paidOnlyCategories: ["hyperx", "evolvemed", "akashic", "book"],
+  paymentsPaused: true,
+  openToMembers: true,
   resetTimeZone: "Europe/Tirane",
 };
 
@@ -73,6 +80,8 @@ export function cleanExchange(raw: unknown): ExchangeConfig {
     dailyProviderBudget: num(r.dailyProviderBudget, d.dailyProviderBudget, 0, 1_000_000),
     guestCategories: keys(r.guestCategories, d.guestCategories),
     paidOnlyCategories: keys(r.paidOnlyCategories, d.paidOnlyCategories),
+    paymentsPaused: bool(r.paymentsPaused, d.paymentsPaused),
+    openToMembers: bool(r.openToMembers, d.openToMembers),
     resetTimeZone: tz,
   };
 }

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
+import { getExchangeConfig } from "@/lib/server/exchange-config";
+import { MAKERS_RESTING_CODE, MAKERS_RESTING_MESSAGE, makersResting } from "@/lib/server/house-signals";
 import { ensureWallet } from "@/lib/server/wallet";
 import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import {
@@ -73,6 +75,20 @@ export async function POST(req: NextRequest) {
     if (error) return error;
     const userId = visitor.user.id;
 
+    const exchange = await getExchangeConfig();
+    if (exchange.openToMembers && visitor.user.email.startsWith("anon:")) {
+      return withAnonCookie(
+        NextResponse.json({ error: "Sign in or create a free account to use this.", code: "sign_in_required" }, { status: 401 }),
+        visitor
+      );
+    }
+    if (await makersResting()) {
+      return withAnonCookie(
+        NextResponse.json({ error: MAKERS_RESTING_MESSAGE, code: MAKERS_RESTING_CODE }, { status: 503 }),
+        visitor
+      );
+    }
+
     const body = (await req.json().catch(() => null)) as GenerateBody | null;
     if (!body) {
       return withAnonCookie(
@@ -87,7 +103,7 @@ export async function POST(req: NextRequest) {
     /* the honest weigh — before anything is asked of the engine */
     try {
       const wallet = await ensureWallet(userId);
-      if (wallet.total < cost) {
+      if (!exchange.paymentsPaused && wallet.total < cost) {
         return withAnonCookie(
           NextResponse.json(
             {

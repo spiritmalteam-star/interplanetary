@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { meterRoute } from "@/lib/server/meter";
 import { MINI_BY_KEY, isMiniMirrorKey, miniMirrorNature, type MiniMirror } from "@/lib/mirror/mini-mirrors";
 import { scopeAccess } from "@/lib/server/orb-tier";
+import { MAKERS_RESTING_CODE, makersResting, noteRefusal } from "@/lib/server/house-signals";
 import { gateQuestion, gateVoice } from "@/lib/server/allowance";
 
 /* ------------------------------------------------------------------ */
@@ -102,6 +103,9 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
     if (door.denied) return door.denied;
     trial = door.trial;
   }
+  if (await makersResting()) {
+    return NextResponse.json({ error: "Voice calls are resting at the moment. You can still write to the Mirror.", code: MAKERS_RESTING_CODE }, { status: 503, headers: { "cache-control": "no-store" } });
+  }
   const model = process.env.MIRROR_LIVE_MODEL || DEFAULT_MODEL;
   try {
     const { GoogleGenAI, Modality } = await import("@google/genai");
@@ -141,6 +145,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
     }
     return NextResponse.json({ token: token.name, model, voice: mini?.voice ?? VOICE }, { headers: { "cache-control": "no-store" } });
   } catch (err) {
+    await noteRefusal("gemini", err);
     /* the key and the token never appear in the log — only the reason */
     console.error("[mirror-live] token refused:", err instanceof Error ? err.message.slice(0, 200) : "unknown");
     return NextResponse.json({ error: "REFUSED", message: "The live voice line could not be opened just now." }, { status: 502, headers: { "cache-control": "no-store" } });

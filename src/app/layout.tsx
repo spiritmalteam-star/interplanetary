@@ -7,6 +7,7 @@ import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/mirror/theme-provider";
 import { QueryProvider } from "@/components/mirror/query-provider";
 import { PerfGate } from "@/components/PerfGate";
+import { VisitBeacon } from "@/components/VisitBeacon";
 import { Analytics } from "@vercel/analytics/next";
 
 /* THE FONTS ARE THE HOUSE'S OWN FILES. They were fetched from Google at
@@ -240,6 +241,7 @@ export default function RootLayout({
         </ThemeProvider>
         {/* page views and where visitors come from — counted without cookies and without identifying anyone (Vercel Web Analytics) */}
         <Analytics />
+        <VisitBeacon />
       </body>
     </html>
   );

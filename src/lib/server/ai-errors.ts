@@ -68,8 +68,9 @@ export const AI_FAILURE_WORDS: Readonly<Record<AiFailureCode, string>> = {
   AI_AUTH:
     "The sky's door does not know the house's key — the keeper must mend it.",
   AI_QUOTA:
-    "The sky's own light is spent — the keeper must tend its purse before the field speaks again.",
-  AI_RATE_LIMITED: AI_FAILURE_MESSAGE,
+    "The Mirror is resting for a while. Please come back a little later.",
+  AI_RATE_LIMITED:
+    "The Mirror is resting for a moment — many questions are arriving at once. Please ask again in a minute.",
   AI_TIMEOUT: AI_FAILURE_MESSAGE,
   AI_UNAVAILABLE: AI_FAILURE_MESSAGE,
   AI_BAD_RESPONSE: AI_FAILURE_MESSAGE,

@@ -1,3 +1,4 @@
+import { noteAnswered, noteRefusal } from "@/lib/server/house-signals";
 import { sliceGrid } from "./illustrate-cut";
 import ZAI from "@/lib/zai-client";
 import { db } from "@/lib/db";
@@ -115,7 +116,12 @@ export async function paintGrid(scenes: Scene[], scope: string | null, size: Ill
     }),
     signal,
   });
-  if (!res.ok) throw new Error(`${model}: ${res.status} ${(await res.text()).slice(0, 160)}`);
+  if (!res.ok) {
+    const refused = new Error(`${model}: ${res.status} ${(await res.text()).slice(0, 160)}`);
+    await noteRefusal("gemini", refused);
+    throw refused;
+  }
+  await noteAnswered("gemini");
   const data = (await res.json().catch(() => null)) as { candidates?: { content?: { parts?: { inlineData?: { data?: string } }[] } }[]; usageMetadata?: unknown } | null;
   for (const part of data?.candidates?.[0]?.content?.parts ?? []) {
     const d = part.inlineData?.data;
@@ -135,7 +141,12 @@ export async function paintOne(prompt: string, aspect: "16:9" | "9:16", signal: 
     body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: aspect } } }),
     signal,
   });
-  if (!res.ok) throw new Error(`${model}: ${res.status} ${(await res.text()).slice(0, 160)}`);
+  if (!res.ok) {
+    const refused = new Error(`${model}: ${res.status} ${(await res.text()).slice(0, 160)}`);
+    await noteRefusal("gemini", refused);
+    throw refused;
+  }
+  await noteAnswered("gemini");
   const data = (await res.json().catch(() => null)) as { candidates?: { content?: { parts?: { inlineData?: { data?: string } }[] } }[] } | null;
   for (const part of data?.candidates?.[0]?.content?.parts ?? []) if (part.inlineData?.data) return { bytes: Buffer.from(part.inlineData.data, "base64"), model };
   throw new Error(`${model}: answered without a picture`);

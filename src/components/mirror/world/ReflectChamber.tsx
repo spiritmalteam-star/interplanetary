@@ -52,6 +52,7 @@ import { useScopeTune } from "@/lib/orb/scope-tune-store";
 import { questionsFor, stageOf, useEvolution } from "@/lib/orb/evolution";
 import { useOrbCables } from "@/lib/orb/orb-cables-store";
 import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
+import { MIRROR_BUSY, MIRROR_SPENT, useHouse } from "@/lib/house-store";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
 import { TIER_RULES, type MembershipTier } from "@/lib/orb/orb-profile";
 import { HALLS, HALL_MEDIA, hallLayout, hallMode } from "@/lib/orb/hall-geometry";
@@ -90,6 +91,9 @@ const CALL_ROW = 50;
 
 export default function ReflectChamber({ onBack, controls }: { onBack: () => void; controls: ReactNode }) {
   const t = useT();
+  /* an answer that did not come: when the Mirror is resting, the chat says so (founder, 2026-12-26) */
+  const houseMirror = useHouse((s) => s.mirror);
+  const failedWords = houseMirror === "busy" ? t(MIRROR_BUSY) : houseMirror === "spent" ? t(MIRROR_SPENT) : t("The reflection could not finish.");
   const session = useMirror((s) => s.sessions.interplanetary);
   const draft = session.draft;
   /* the words not yet sent stay in the writing stone, across a reload or a return from another app (founder, 2026-12-19) */
@@ -676,7 +680,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     for (const m of session.messages) {
       const at = Date.parse(m.createdAt) || 0;
       if (m.query?.trim()) out.push({ id: `${m.id}-q`, role: "you", text: m.query.trim(), at });
-      const text = m.failed ? t("The reflection could not finish.") : wordsOnly(m.text);
+      const text = m.failed ? failedWords : wordsOnly(m.text);
       const sv = !m.failed && text ? voiced(m.text, text) : null;
       if (text) out.push({ id: `${m.id}-a`, role: "mirror", text: sv ? sv.text : text, at: at + 1, ...(sv ? { pending: true } : {}) });
     }
@@ -1165,7 +1169,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (!illuOn || !illustratable(scope) || loading || liveOn || miniBusy) return;
     const last = items[items.length - 1];
     if (!last || last.role !== "mirror" || last.pending || last.song || last.text.length < 380) return;
-    if (last.text === t("The reflection could not finish.") || isGuest()) return;
+    if (last.text === failedWords || isGuest()) return;
     void useIllustrations.getState().request(last.id, last.text, scope);
   }, [items, loading, liveOn, miniBusy, illuOn, scope, t]);
 
@@ -1174,7 +1178,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (cableKinds.length === 0 || loading || liveOn) return;
     const last = items[items.length - 1];
     if (!last || last.role !== "mirror" || last.pending || last.text.length < 40) return;
-    if (last.text === t("The reflection could not finish.")) return;
+    if (last.text === failedWords) return;
     let question = "";
     for (let i = items.length - 2; i >= 0; i--) {
       if (items[i].role === "you") {

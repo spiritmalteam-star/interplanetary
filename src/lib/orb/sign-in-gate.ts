@@ -10,6 +10,7 @@
 import { useMirror } from "@/lib/mirror-store";
 import { useProfileNav } from "@/lib/mirror/profile-nav";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
+import { MAKERS_RESTING, useHouse } from "@/lib/house-store";
 import { currentUiLanguage } from "@/lib/i18n";
 import { translate } from "@/lib/i18n/core";
 
@@ -163,6 +164,7 @@ const REASONS: Record<string, string> = {
 
 let installed = false;
 let lastOpen = 0;
+let lastRest = 0;
 
 export function installSignInGate(): void {
   if (installed || typeof window === "undefined") return;
@@ -170,6 +172,19 @@ export function installSignInGate(): void {
   const original = window.fetch.bind(window);
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const res = await original(input, init);
+    if (res.status >= 500) {
+      /* something could not be made or answered: ask what the house can do now, and say it in words (at most every five minutes) */
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (/\/api\//.test(url) && !/\/api\/(house|visit|auth|admin)/.test(url)) {
+        void useHouse.getState().load(true);
+        const said = (res.headers.get("content-type") ?? "").includes("json") ? ((await res.clone().json().catch(() => null)) as { code?: string } | null) : null;
+        if (said?.code === "makers_resting" && Date.now() - lastRest > 300_000) {
+          lastRest = Date.now();
+          void import("sonner").then(({ toast }) => toast(tr(MAKERS_RESTING)));
+        }
+      }
+      return res;
+    }
     if (res.status !== 401 && res.status !== 402 && res.status !== 403 && res.status !== 429) return res;
     try {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
