@@ -9,10 +9,24 @@ import { db } from "@/lib/db";
 import { isFounderSession } from "@/lib/server/admin";
 import { isCofounderSession } from "@/lib/server/cofounder";
 import { getSessionUser, type SessionUser } from "@/lib/server/access";
+import { getExchangeConfig } from "@/lib/server/exchange-config";
 import { highestTier, orbTiersOn, scopeOpenFor, tierFromPlan, tierNeededFor, type MembershipTier } from "@/lib/orb/orb-profile";
 
 
 export { orbTiersOn };
+
+const isGuestUser = (user: SessionUser | null) => !user || user.email.startsWith("anon:") || user.id.startsWith("stateless:");
+
+/** THE OPEN HOUSE (founder, 2026-12-26): while it is on, every category is open to every signed-in account and to nobody else */
+export async function openHouse(): Promise<boolean> {
+  return (await getExchangeConfig()).openToMembers;
+}
+
+/** the tier that decides the doors: the plan's own — or the highest for any signed-in account while the house is open */
+export async function doorTierFor(user: SessionUser | null): Promise<MembershipTier> {
+  if (!isGuestUser(user) && (await openHouse())) return "member_plus";
+  return orbTierFor(user);
+}
 
 /** the Mirrors that answer a few questions a day outside the plan (founder, 2026-12-20) */
 export const TRIAL_SCOPES: Record<string, number> = { healx: 3, manifest: 3 };
@@ -92,9 +106,13 @@ export async function scopeGate(req: NextRequest, key: string, opts: { trial?: b
 /** the same door, also saying whether it opened by the daily taste (a trial) rather than by the plan */
 export async function scopeAccess(req: NextRequest, key: string, opts: { trial?: boolean } = {}): Promise<{ denied: NextResponse | null; trial: boolean }> {
   const open = { denied: null, trial: false };
-  if (!orbTiersOn()) return open; // switched off: no extra read, every scope open
+  const house = await openHouse();
+  if (!house && !orbTiersOn()) return open; // switched off: every scope open
   const user = await getSessionUser(req).catch(() => null);
-  const tier = await orbTierFor(user);
+  if (house && isGuestUser(user)) {
+    return { trial: false, denied: NextResponse.json({ error: "Sign in to open this Mirror — it is free.", code: "sign_in_required" }, { status: 401, headers: { "cache-control": "no-store" } }) };
+  }
+  const tier = await doorTierFor(user);
   if (scopeOpenFor(tier, key)) return open;
   /* THE DAILY TASTE (founder, 2026-12-20: "open HealX and Manifest, but limited — 3 answers a day each"): where the plan does not
      reach them, these two answer a few written questions a day; then they wait for tomorrow or a membership */
@@ -128,7 +146,7 @@ export async function branchesGate(req: NextRequest): Promise<NextResponse | nul
   if (!user || user.email.startsWith("anon:") || user.id.startsWith("stateless:"))
     return NextResponse.json({ error: "Sign in to grow branches from an answer.", code: "sign_in_required" }, { status: 401, headers: noStore });
   if (isFounderSession(user) || isCofounderSession(user)) return null;
-  const tier = await orbTierFor(user);
+  const tier = await doorTierFor(user);
   if (tier !== "free") return null;
   return NextResponse.json(
     { error: "Branches open with a membership plan.", code: "membership_required", need: "basic", tier },
@@ -140,5 +158,5 @@ export async function branchesGate(req: NextRequest): Promise<NextResponse | nul
 export async function branchesOpenFor(user: SessionUser | null): Promise<boolean> {
   if (!user || user.email.startsWith("anon:") || user.id.startsWith("stateless:")) return false;
   if (isFounderSession(user) || isCofounderSession(user)) return true;
-  return (await orbTierFor(user)) !== "free";
+  return (await doorTierFor(user)) !== "free";
 }

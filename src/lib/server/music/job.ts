@@ -427,6 +427,7 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
       select: { id: true },
     });
 
+    void import("@/lib/server/house-signals").then((h) => h.noteAnswered("gemini")).catch(() => undefined);
     const updated = await db.musicGenerationTrack.updateMany({
       where: { id: track.id, status: "rendering" },
       data: {
@@ -447,6 +448,7 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
       err instanceof Error
         ? err.message
         : "The take stumbled — its light returns to your purse.";
+    await import("@/lib/server/house-signals").then((h) => h.noteRefusal("gemini", err)).catch(() => undefined);
     await failTrack(track, job, message);
   }
 }
@@ -498,6 +500,14 @@ async function cofounderOwns(userId: string): Promise<boolean> {
   }
 }
 
+/** while payments are paused a signed-in member's song draws no credits (founder, 2026-12-26) */
+async function pausedFree(userId: string): Promise<boolean> {
+  const { paymentsPaused } = await import("@/lib/server/exchange-config");
+  if (!(await paymentsPaused())) return false;
+  const member = await db.user.findFirst({ where: { id: userId, NOT: { email: { startsWith: "anon:" } } }, select: { id: true } }).catch(() => null);
+  return !!member;
+}
+
 async function claimAndChargeTrack(
   job: JobRow,
   track: JobTrackRow
@@ -507,7 +517,7 @@ async function claimAndChargeTrack(
 
   /* the house's own songs are the founder's gift to the hall: never charged to anyone */
   const { isHouseJob } = await import("@/lib/server/music/house");
-  const house = (await isHouseJob(job.id)) || (await cofounderOwns(job.visitorId));
+  const house = (await isHouseJob(job.id)) || (await cofounderOwns(job.visitorId)) || (await pausedFree(job.visitorId));
   const spend = house ? { ok: true as const, ledgerId: null } : await spendWalletCredits(job.visitorId, "LIGHT_CODES", {
     cost: perTrackCost(),
     description: "A song of the durable shelf — held before its weave",

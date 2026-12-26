@@ -17,6 +17,8 @@ import {
 } from "@/lib/server/access";
 import { costOf } from "@/lib/server/costs";
 import { creditsEnforced, spendCredits } from "@/lib/server/credits";
+import { getExchangeConfig } from "@/lib/server/exchange-config";
+import { MAKERS_RESTING_CODE, MAKERS_RESTING_MESSAGE, makersResting } from "@/lib/server/house-signals";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { AKASHIC_OPERATIONS } from "@/lib/akashic-policy-core";
 import { reserveAkashic, releaseAkashicHold } from "@/lib/server/akashic-policy";
@@ -186,6 +188,12 @@ async function bodyWeighFor(operation: string, req: NextRequest): Promise<BodyWe
   return null;
 }
 
+/* THE OPEN HOUSE'S ONE CONDITION (founder, 2026-12-26: "open access only when signed in") — every engine asks for an account.
+   These few doors only keep the page itself working and stay as they were. */
+const GUEST_DOORS = new Set(["account_settings", "processes-list", "processes-resume", "orb_cables"]);
+/* creations that rest while the makers' credit is spent: said at once, before anything is charged or awaited */
+const MAKER_DOORS = new Set(["illustrate", "light_codes"]);
+
 export function meterRoute(operation: string, handler: MeteredHandler) {
   return async (req: NextRequest): Promise<NextResponse> => {
     const started = Date.now();
@@ -241,6 +249,27 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
       }
       const dynamicWeigh =
         dynamicWeighRes.status === "fulfilled" ? dynamicWeighRes.value : null;
+
+      const exchange = await getExchangeConfig();
+      const isGuest = visitor.user.email.startsWith("anon:") || userId.startsWith("stateless:");
+      if (exchange.openToMembers && isGuest && !GUEST_DOORS.has(operation)) {
+        return withAnonCookie(
+          NextResponse.json(
+            { error: "Sign in or create a free account to use this.", code: "sign_in_required" },
+            { status: 401, headers: { "cache-control": "no-store" } }
+          ),
+          visitor
+        );
+      }
+      if (dynamicWeigh && MAKER_DOORS.has(operation) && (await makersResting())) {
+        return withAnonCookie(
+          NextResponse.json(
+            { error: MAKERS_RESTING_MESSAGE, code: MAKERS_RESTING_CODE },
+            { status: 503, headers: { "cache-control": "no-store", "retry-after": "600" } }
+          ),
+          visitor
+        );
+      }
 
       /* the flood-gate: per identity, sized by plan */
       const gate = rateLimit(`ai:${userId}`, { limit: planLimit, windowMs: GATES.ai.windowMs });
@@ -333,6 +362,8 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
         : dynamicWeigh;
       /* the co-founder (founder, 2026-12-24) walks the paid doors free as well — usage still recorded below, never billed */
       const keeperFree = isKeeperFree(visitor.user) || isCofounderSession(visitor.user);
+      /* while payments are paused nobody could buy credits, so a signed-in creation draws none (founder, 2026-12-26) */
+      const pausedFree = exchange.paymentsPaused && !isGuest;
 
       /* THE VERIFICATION GATE — a paid door stands open only to a
          passage that has proven its mailbox: an email-and-password
@@ -341,7 +372,7 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
          cannot walk around it — the gate lives ahead of the weigh).
          Anonymous keepers and Google's own verified identities pass
          untouched; the free doors never ask. */
-      if (weigh && weigh.cost > 0 && walletEnforced() && !keeperFree) {
+      if (weigh && weigh.cost > 0 && walletEnforced() && !keeperFree && !pausedFree) {
         if (emailGateRequired(visitor.user)) {
           await recordUsage({
             userId,
@@ -372,6 +403,7 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
         weigh.cost > 0 &&
         walletEnforced() &&
         !userId.startsWith("stateless:") &&
+        !pausedFree &&
         !keeperFree
       ) {
         if (visitor.user.email.startsWith("anon:")) {

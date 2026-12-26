@@ -920,3 +920,14 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **`heart.price`** is new: what is given up and not handed back.
 - **`changedWithin`:** wool/silk thread, pen/pencil, one noun of two materials on the same pages (English only).
 - The visitors' Book is unchanged.
+
+## 2026-12-26 — Claude: payments paused, every category open when signed in, resting notices, visitors & sign-ups
+
+- **Founder:** pause payments until the APIs are recharged; open all categories, only when signed in; say when something can't be created; say when the Mirror is resting; show visitors and registrations in the founder account.
+- **Two new Exchange switches, both ON by default** (`exchange-rules.ts`, Founder Control Center → Open house): `paymentsPaused` and `openToMembers`. Missing in an older saved config = ON.
+- **Paused:** checkout, PayPal memberships, top-ups, Stripe checkout, Whop checkout answer 503 `payments_paused`. Capture, webhooks, refunds and cancelling are untouched. Existing PayPal subscriptions still renew at PayPal. Signed-in creations on the website draw no credits meanwhile; the API and MCP still charge.
+- **Open house:** `doorTierFor` gives signed-in accounts every scope and the branches; guests get 401 `sign_in_required` from every metered engine, `decideQuestion` and `/api/music/generate`. `orbTierFor` (the real plan) is unchanged.
+- **Signals:** `house-signals.ts` keeps two PlatformConfig rows (`house_signal_makers`, `house_signal_mirror`), written by the provider bridge and the picture/voice/song makers. Gemini 402 = makers resting (until an answer comes, 6 h at most); Z.ai 429/503 after retries = Mirror busy for 90 s. `GET /api/house` → `HouseNotice`.
+- **Founder → Visitors & sign-ups:** `/api/admin/founder/growth`; visits are counted by `/api/visit` in `AllowanceCounter` (daily one-way code, country totals). No schema change. Privacy page says so.
+- **Manual guest probes** (`perf-chat`, `stress-chat`, `prod-ai-probe`) that ask the live Mirror as a guest will now get 401.
+- **Not tested here:** real database, real providers, real sign-in (no database engine in this workspace).

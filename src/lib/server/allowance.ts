@@ -73,6 +73,8 @@ export async function decideQuestion(req: NextRequest, category: string, cfg?: E
   const day = dayIn(conf.resetTimeZone);
   try {
     if (guest) {
+      if (conf.openToMembers)
+        return { ok: false, status: 401, code: "sign_in_required", message: "Sign in or create a free account to ask the Mirror." };
       if (!conf.guestCategories.includes(category))
         return { ok: false, status: 401, code: "sign_in_required", message: "Sign in to enter this scope — it is free." };
       const limit = conf.guestDailyAllowancePerEligibleCategory;

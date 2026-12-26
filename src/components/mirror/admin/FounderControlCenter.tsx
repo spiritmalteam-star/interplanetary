@@ -24,6 +24,8 @@ type Config = {
   guestCategories: string[];
   paidOnlyCategories: string[];
   resetTimeZone: string;
+  paymentsPaused: boolean;
+  openToMembers: boolean;
 };
 
 function Switch({ on, onChange, label, hint, testId }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string; testId: string }) {
@@ -216,6 +218,7 @@ export function FounderControlCenter({ open, onClose }: { open: boolean; onClose
   const [cfg, setCfg] = useState<Config | null>(null);
   const [saved, setSaved] = useState<Config | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "saving" | "error">("loading");
+  const [checked, setChecked] = useState("");
   useEffect(() => {
     if (!open) return;
     setState("loading");
@@ -236,6 +239,10 @@ export function FounderControlCenter({ open, onClose }: { open: boolean; onClose
   if (!open || typeof document === "undefined") return null;
   const set = (p: Partial<Config>) => setCfg((c) => (c ? { ...c, ...p } : c));
   const dirty = !!cfg && !!saved && JSON.stringify(cfg) !== JSON.stringify(saved);
+  const recheck = async () => {
+    const r = await fetch("/api/admin/founder/recheck", { method: "POST", credentials: "same-origin" }).catch(() => null);
+    setChecked(r?.ok ? "Done — creations are open again" : "Not cleared — try again");
+  };
   const save = async () => {
     if (!cfg) return;
     setState("saving");
@@ -269,6 +276,11 @@ export function FounderControlCenter({ open, onClose }: { open: boolean; onClose
         {state === "error" && !cfg && <p className="fc-note">The settings could not be opened. Sign in with Google as the founder and try again.</p>}
         {cfg && (
           <>
+            <h3>Open house</h3>
+            <Switch label="Pause payments" hint="No new purchases or memberships. Signed-in creations are free meanwhile, so turn this off when you recharge." on={cfg.paymentsPaused} onChange={(v) => set({ paymentsPaused: v })} testId="fc-paused" />
+            <Switch label="All categories open when signed in" hint="Every plan lock is lifted for accounts. Guests must sign in to use anything." on={cfg.openToMembers} onChange={(v) => set({ openToMembers: v })} testId="fc-open-house" />
+            <button type="button" className="fc-save fc-save--quiet" onClick={() => void recheck()} data-testid="fc-recheck">{checked || "I recharged — try the creations again"}</button>
+
             <h3>Free questions per day</h3>
             <Count label="Guests" hint={`In each of: ${cfg.guestCategories.join(", ")}. Counted per guest and per network.`} value={cfg.guestDailyAllowancePerEligibleCategory} onChange={(v) => set({ guestDailyAllowancePerEligibleCategory: v })} testId="fc-guest" max={1000} />
             <Count label="Members" hint={`In each standard category. Paid only: ${cfg.paidOnlyCategories.join(", ")}.`} value={cfg.memberDailyAllowancePerEligibleCategory} onChange={(v) => set({ memberDailyAllowancePerEligibleCategory: v })} testId="fc-member" max={10000} />

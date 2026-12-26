@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { paypalConfigLive } from "@/lib/server/payments/paypal/connect";
+import { PAYMENTS_PAUSED_CODE, PAYMENTS_PAUSED_MESSAGE, paymentsPaused } from "@/lib/server/exchange-config";
 import { getSessionUser } from "@/lib/server/access";
 import { isAdminEmail, isFounderSession } from "@/lib/server/admin";
 import { membershipsOpen } from "@/lib/server/payments/paypal/config";
@@ -16,6 +17,7 @@ const MESSAGES = { consent: "Please accept the terms first.", not_sellable: "Tha
 export async function POST(req: NextRequest) {
   const user = await getSessionUser(req);
   if (!user || user.email.startsWith("anon:")) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  if (await paymentsPaused()) return NextResponse.json({ error: PAYMENTS_PAUSED_MESSAGE, code: PAYMENTS_PAUSED_CODE }, { status: 503 });
   const cfg = await paypalConfigLive();
   if (!sandboxCheckoutAllowed(cfg.mode, user)) {
     console.info("[paypal] sandbox door closed for an account that is not the founder or a named tester", { via: user.via ?? null, role: user.role ?? null });

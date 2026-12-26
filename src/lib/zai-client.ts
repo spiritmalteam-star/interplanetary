@@ -794,6 +794,12 @@ async function withRetry<T>(
 const CONTINUATION_NUDGE =
   "Continue exactly where the text above stopped — pick up mid-thought if that is where it stopped. Do not repeat any earlier words, do not restate or summarise what was already written, do not apologise or comment on the continuation. Write ONLY the natural continuation of the same piece, in the same voice, language and format, and finish it properly.";
 
+/** work beside the answer: never awaited by the visitor, kept alive past the response, and never able to fail it */
+function after$(work: () => Promise<void>): void {
+  const quiet = () => work().catch(() => undefined);
+  void import("next/server").then(({ after }) => after(quiet)).catch(() => void quiet());
+}
+
 class CloudBackend implements ZAIClient {
   /* the voice rides the Z.ai sky alone (CogTTS — the house voices
      xiaochen and tongtong are its own) — independent of which brain
@@ -939,7 +945,25 @@ class CloudBackend implements ZAIClient {
     params: ChatParams,
     modelOverride?: string
   ): Promise<ChatCompletion> {
-    return withRetry(() => this.complete(params, modelOverride));
+    return withRetry(() => this.complete(params, modelOverride)).then(
+      (done) => {
+        this.note(null);
+        return done;
+      },
+      (err) => {
+        this.note(err);
+        throw err;
+      }
+    );
+  }
+
+  /* the house's signal (founder, 2026-12-26): a sky that refused for good, or answered again, leaves one small shared note */
+  private note(err: unknown): void {
+    const sky = this.cfg.provider === "gemini" ? "gemini" : "zai";
+    after$(async () => {
+      const h = await import("@/lib/server/house-signals");
+      await (err ? h.noteRefusal(sky, err) : h.noteAnswered(sky));
+    });
   }
 
   chat = {
@@ -956,6 +980,19 @@ class CloudBackend implements ZAIClient {
          refuses to open; once the stream runs, it is never retried
          (a mid-flight storm is the route's own weather). */
       createStream: async (params: ChatParams): Promise<Response> => {
+        try {
+          const opened = await this.openStream(params);
+          this.note(null);
+          return opened;
+        } catch (err) {
+          this.note(err);
+          throw err;
+        }
+      },
+    },
+  };
+
+  private openStream = async (params: ChatParams): Promise<Response> => {
         const run = (model: string = this.modelFor(params)) => {
           const body: Record<string, unknown> = {
             model,
@@ -1031,8 +1068,6 @@ class CloudBackend implements ZAIClient {
         }
         noteServedModel(servedRung, this.cfg.provider);
         return tapResponseUsage(this.continuedStream(res, params, servedRung));
-      },
-    },
   };
 
   /* THE UNFINISHED STREAM'S OWN LAW — the streamed lanes' companion to

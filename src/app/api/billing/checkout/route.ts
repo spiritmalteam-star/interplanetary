@@ -6,6 +6,7 @@ import {
   getStripe,
   stripeConfigured,
 } from "@/lib/server/billing";
+import { PAYMENTS_PAUSED_CODE, PAYMENTS_PAUSED_MESSAGE, paymentsPaused } from "@/lib/server/exchange-config";
 import { CREDIT_PACKS, PLANS } from "@/lib/server/plans";
 import {
   WALLET_PACKS,
@@ -91,6 +92,10 @@ export async function POST(req: NextRequest) {
     const planId = typeof body?.plan === "string" ? body.plan.toUpperCase() : null;
     const packId = typeof body?.pack === "string" ? body.pack : null;
     const wantsFree = body?.free === true;
+
+    if (!wantsFree && (await paymentsPaused())) {
+      return NextResponse.json({ error: PAYMENTS_PAUSED_MESSAGE, code: PAYMENTS_PAUSED_CODE }, { status: 503 });
+    }
 
     /* the paid door needs Stripe's key; the complimentary door does not
        — the free branch below reads the body first, so it can open even

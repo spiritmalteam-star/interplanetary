@@ -11550,3 +11550,9 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .rs-ok { margin: 0; font-size: 12.5px; }
 .rs-ok a { text-decoration: underline; }
 .rs-err { margin: 0; font-size: 12.5px; color: #f2b8a1; }
+
+/* the house's notice (founder, 2026-12-26): the Mirror is resting, or something can't be created right now */
+.house-note { position: fixed; z-index: 40; top: calc(env(safe-area-inset-top, 0px) + 64px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px;
+  width: max-content; max-width: min(94vw, 560px); padding: 6px 6px 6px 14px; border-radius: 14px; font-size: 13px; line-height: 1.35; color: #fff; background: rgb(40 24 110 / .9); }
+.house-note button { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; color: inherit; background: transparent; cursor: pointer; }
+.house-note button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }

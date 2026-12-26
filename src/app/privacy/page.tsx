@@ -121,7 +121,8 @@ export default function PrivacyPage() {
       <Section id="p-device" title="Cookies and your device">
         <p>
           We use only the cookies needed to keep you signed in and to protect your account. We do not use advertising or tracking cookies.
-          Page visits are counted without cookies. If you ask for our updates by email, we keep only your address; nothing is sent until you
+          Page visits are counted without cookies: we turn your network address and browser type into a one-way code that changes every day,
+          and keep only that code, a count and the country — never the address itself. If you ask for our updates by email, we keep only your address; nothing is sent until you
           confirm, and every letter has a one-click way out.
           Your browser also keeps some things for you — guest conversations, your theme, your place in a book — which you can clear at any
           time from your browser&apos;s settings.

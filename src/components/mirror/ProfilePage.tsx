@@ -59,6 +59,7 @@ import { DnaAvatar } from "./profile/DnaAvatar";
 import { dnaOf, useEvolution, type Dna } from "@/lib/orb/evolution";
 import { AdminConsole } from "./AdminConsole";
 import { FuelEnginePanel } from "./FuelEnginePanel";
+import { FounderGrowth } from "./admin/FounderGrowth";
 import { FounderOverview } from "./admin/FounderOverview";
 import { FounderPaypal } from "./admin/FounderPaypal";
 import { FounderMarketing } from "./admin/FounderMarketing";
@@ -1142,6 +1143,7 @@ function Developer({ summary }: { summary: Summary | null }) {
 
 /* THE FOUNDER'S CONSOLE — only rendered for a founder session (Google), and every panel's server door checks again */
 const FOUNDER_TABS = [
+  { id: "growth", label: "Visitors & sign-ups" },
   { id: "overview", label: "Overview" },
   { id: "payments", label: "Payments & refunds" },
   { id: "marketing", label: "Marketing" },
@@ -1153,7 +1155,7 @@ const FOUNDER_TABS = [
 
 function Founder() {
   const t = useT();
-  const [tab, setTab] = useState<(typeof FOUNDER_TABS)[number]["id"]>("overview");
+  const [tab, setTab] = useState<(typeof FOUNDER_TABS)[number]["id"]>("growth");
   return (
     <div data-testid="profilepage-admin">
       <Heading title={t("Founder")} line={t("The whole house at a glance: income, purchases, refunds, memberships, prices and health.")} />
@@ -1165,6 +1167,7 @@ function Founder() {
         ))}
       </div>
       <div className="ph-founder">
+        {tab === "growth" && <FounderGrowth />}
         {tab === "overview" && (
           <>
             <FounderOverview />

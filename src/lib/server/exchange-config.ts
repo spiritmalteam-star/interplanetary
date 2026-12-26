@@ -24,6 +24,13 @@ export async function getExchangeConfig(): Promise<ExchangeConfig> {
   }
 }
 
+/** may no new money be taken right now? A failed read answers with the default: paused */
+export async function paymentsPaused(): Promise<boolean> {
+  return (await getExchangeConfig()).paymentsPaused;
+}
+export const PAYMENTS_PAUSED_CODE = "payments_paused";
+export const PAYMENTS_PAUSED_MESSAGE = "Payments are paused for now. Everything is open and free while you are signed in.";
+
 export async function saveExchangeConfig(raw: unknown, by: string): Promise<ExchangeConfig> {
   const value = cleanExchange(raw);
   await db.platformConfig.upsert({ where: { key: KEY }, create: { key: KEY, value, updatedBy: by }, update: { value, updatedBy: by } });

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { paymentsPaused } from "@/lib/server/exchange-config";
 import { paypalConfigLive } from "@/lib/server/payments/paypal/connect";
 import { membershipsOpen, purchasesOpen } from "@/lib/server/payments/paypal/config";
 import { paypalPlansPresent, prismaPlanStore } from "@/lib/server/payments/paypal/prisma-store";
@@ -10,12 +11,13 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const cfg = await paypalConfigLive();
+  const taking = !(await paymentsPaused());
   const tables = await paypalPlansPresent();
   return NextResponse.json(
     {
       mode: cfg.mode,
-      membershipsOpen: membershipsOpen(cfg) && tables,
-      purchasesOpen: purchasesOpen(cfg) && tables,
+      membershipsOpen: taking && membershipsOpen(cfg) && tables,
+      purchasesOpen: taking && purchasesOpen(cfg) && tables,
       plans: await publicOffers(tables ? prismaPlanStore() : null, { provisionOnDemand: true }),
     },
     { headers: { "cache-control": "no-store" } },
