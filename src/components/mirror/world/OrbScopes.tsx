@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { useT } from "@/lib/i18n";
 import { MINI_MIRRORS, MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
 import { Atom, BookOpen, Leaf, Lightbulb, Lock, Music, Orbit, Paintbrush, Plus, Pyramid, Sparkle, Zap, type LucideIcon } from "lucide-react";
+import { useMirror } from "@/lib/mirror-store";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
 import { ORB_SPIN_EVENT } from "./LivingMirrorSphere";
 
@@ -170,6 +171,9 @@ export function OrbScopes({
   useEffect(() => {
     void useOrbDoors.getState().load();
   }, []);
+  /* a guest only needs to sign in; a plan is named only to an account it still asks one from (founder, 2026-12-26) */
+  const guest = useMirror((s) => !s.me || s.me.provider === "anon" || s.me.email.startsWith("anon:"));
+  const lockWords = guest ? t("Sign in to open this Mirror.") : t("Unlocks with membership");
   const lockedKey = (k: MiniMirrorKey) => doorsEnforced && !!doorsOpen && !doorsOpen.includes(k);
   const toShop = useCallback((k: MiniMirrorKey) => openLockedScope(k, t(MINI_BY_KEY[k].name)), [t]);
   const n = MINI_MIRRORS.length;
@@ -234,8 +238,8 @@ export function OrbScopes({
                   if (locked) toShop(m.key);
                   else onChoose(m.key);
                 }}
-                title={locked ? `${t(m.line)} · ${t("Unlocks with membership")}` : t(m.line)}
-                aria-label={locked ? `${t(m.name)} · ${t("Unlocks with membership")}` : t(m.name)}
+                title={locked ? `${t(m.line)} · ${lockWords}` : t(m.line)}
+                aria-label={locked ? `${t(m.name)} · ${lockWords}` : t(m.name)}
                 data-testid={`mm-pick-${m.key}`}
               >
                 <span className="mm-planet__ball" aria-hidden="true">
