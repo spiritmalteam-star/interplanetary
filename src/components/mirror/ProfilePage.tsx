@@ -60,6 +60,7 @@ import { dnaOf, useEvolution, type Dna } from "@/lib/orb/evolution";
 import { AdminConsole } from "./AdminConsole";
 import { FuelEnginePanel } from "./FuelEnginePanel";
 import { FounderGrowth } from "./admin/FounderGrowth";
+import { FounderInsights } from "./admin/FounderInsights";
 import { FounderOverview } from "./admin/FounderOverview";
 import { FounderPaypal } from "./admin/FounderPaypal";
 import { FounderMarketing } from "./admin/FounderMarketing";
@@ -1144,6 +1145,7 @@ function Developer({ summary }: { summary: Summary | null }) {
 /* THE FOUNDER'S CONSOLE — only rendered for a founder session (Google), and every panel's server door checks again */
 const FOUNDER_TABS = [
   { id: "growth", label: "Visitors & sign-ups" },
+  { id: "improve", label: "What to improve" },
   { id: "overview", label: "Overview" },
   { id: "payments", label: "Payments & refunds" },
   { id: "marketing", label: "Marketing" },
@@ -1168,6 +1170,7 @@ function Founder() {
       </div>
       <div className="ph-founder">
         {tab === "growth" && <FounderGrowth />}
+        {tab === "improve" && <FounderInsights />}
         {tab === "overview" && (
           <>
             <FounderOverview />

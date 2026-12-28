@@ -2,6 +2,8 @@
    The browser sends numbers only; this clamps every field, drops anything
    unknown, and never accepts free text beyond a short route token. */
 
+import { LAST_STEPS, type LastStep } from "../journey.ts";
+
 export interface BeaconRow {
   kind: "end" | "abnormal";
   visibleAtEnd: boolean | null;
@@ -64,6 +66,12 @@ export function sanitizeBeacon(raw: unknown): BeaconRow | null {
     streamsInterrupted: num(st.interrupted, 1_000_000),
     hiddenCount: num(r.hiddenCount, 1_000_000),
   };
+}
+
+/** the last thing that happened before the page was left — one of six words, or nothing */
+export function leftAt(raw: unknown): LastStep | null {
+  const v = (raw as { left?: unknown } | null)?.left;
+  return LAST_STEPS.find((s) => s === v) ?? null;
 }
 
 /** nearest-rank percentile on an ascending-sortable list; null when empty (never zero) */

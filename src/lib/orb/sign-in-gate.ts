@@ -7,6 +7,7 @@
    · installSignInGate()  — once at the root: any /api answer that says "sign_in_required" (401) or "guest_allowance_spent" (429)
      opens the room, whatever surface asked. */
 
+import { isAsk, markStep, stepAfter } from "@/lib/journey";
 import { useMirror } from "@/lib/mirror-store";
 import { useProfileNav } from "@/lib/mirror/profile-nav";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
@@ -171,7 +172,19 @@ export function installSignInGate(): void {
   installed = true;
   const original = window.fetch.bind(window);
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-    const res = await original(input, init);
+    const asked = isAsk(input instanceof Request ? input.url : String(input), window.location.origin, init?.method ?? (input instanceof Request ? input.method : undefined));
+    if (asked) markStep("waiting");
+    let res: Response;
+    try {
+      res = await original(input, init);
+    } catch (e) {
+      if (asked) markStep("refused");
+      throw e;
+    }
+    if (asked) {
+      const step = stepAfter(res.status);
+      if (step) markStep(step);
+    }
     if (res.status >= 500) {
       /* something could not be made or answered: ask what the house can do now, and say it in words (at most every five minutes) */
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;

@@ -939,3 +939,10 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Visitors & sign-ups:** names and emails removed from the route and the screen; new country bars, sign-up method, load (requests, unanswered, busiest hour). Bypass test accounts are no longer counted.
 - **Website analytics (Vercel)** was in a console part no tab opens; it now sits in Visitors & sign-ups. It needs `VERCEL_ACCESS_TOKEN` in Vercel (Production), which only the founder can add.
 - **Not tested here:** real database, real sign-in, the screen itself.
+
+## 2026-12-28 — Claude: What to improve (same PR)
+
+- **Founder:** a structure that shows why people leave and what to make faster and smoother.
+- **`journey.ts`:** the last kind of step on the page (looked, door, joined, waiting, answered, refused), marked by the fetch gate and the sign-in room, sent once with the perf beacon, kept as daily totals (`AllowanceCounter`, `leave`). Founder sessions and robots left out. No schema change.
+- **Founder → What to improve:** `/api/admin/founder/insights`, rules in `insights-core.ts` (advice from 20 cases up).
+- **New ask doors** must be added to `ASKS` in `journey.ts` to be counted.

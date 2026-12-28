@@ -80,6 +80,7 @@ import {
   lcAudioSave,
 } from "@/lib/client/lc-audio";
 import { journeyDepth } from "@/lib/learning-branches";
+import { markJoined, markStep } from "@/lib/journey";
 import { isPageHidden, onPageVisible } from "@/lib/page-lifecycle";
 import {
   perfStreamEnd,
@@ -4732,7 +4733,10 @@ export const useMirror = create<MirrorState>()((set, get) => ({
     }
   },
 
-  setMe: (user) => set({ me: user, meStatus: "ready" }),
+  setMe: (user) => {
+    if (user) markJoined();
+    set({ me: user, meStatus: "ready" });
+  },
 
   /* ------------- The visitor's own light — the wallet ------------- */
 
@@ -4760,7 +4764,10 @@ export const useMirror = create<MirrorState>()((set, get) => ({
   openWalletModal: (notice) => set({ walletModalOpen: true, walletNotice: notice ?? null }),
   closeWalletModal: () => set({ walletModalOpen: false, walletNotice: null }),
 
-  openAuth: (mode = "signin", reason = null) => set({ authOpen: true, authMode: mode, authReason: reason }),
+  openAuth: (mode = "signin", reason = null) => {
+    markStep("door");
+    set({ authOpen: true, authMode: mode, authReason: reason });
+  },
   closeAuth: () => set({ authOpen: false }),
 
   /* the visitor's own page — an INDIVIDUAL page over the whole website

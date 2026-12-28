@@ -1260,7 +1260,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           {/* the house's mark: one touch returns to the central Mirror from any scope */}
           <button type="button" className="rc-logo" onClick={() => choose(null)} aria-label={t("Return to the central Mirror")} title={t("Return to the central Mirror")} data-testid="mm-home" data-away={mini ? "true" : undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo.webp" alt="" aria-hidden="true" draggable={false} />
+            <img src="/brand/logo-128.webp" alt="" aria-hidden="true" draggable={false} />
           </button>
           {/* the names stay for screen readers; the hall shows only the mark (founder) */}
           <h1 className="sr-only">{mini ? t(mini.name) : t("The Living Mirror")}</h1>
