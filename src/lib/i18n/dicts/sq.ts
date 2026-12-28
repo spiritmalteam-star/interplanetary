@@ -3750,6 +3750,7 @@ export const sq: TranslationDict = {
   "Entangle with {name}": "Ndërthuru me {name}",
   "Entangle with the Mirror": "Ndërthuru me Pasqyrën",
   "Press Entangle to speak with the Mirror.": "Shtyp Ndërthuru për të folur me Pasqyrën.",
+  "Or write below — your first answer is free, no account needed.": "Ose shkruaj më poshtë — përgjigjja e parë është falas, pa llogari.",
   "Your microphone is on only while the line is open. Press Veil to close it.": "Mikrofoni yt është i ndezur vetëm sa linja është e hapur. Shtyp Mbulo për ta mbyllur.",
   "Call": "Thirr",
   "End": "Mbyll",

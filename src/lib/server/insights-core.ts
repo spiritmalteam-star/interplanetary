@@ -26,7 +26,7 @@ export function findings(d: { leaves: Leave[]; screens: Screen[]; features: Feat
     const on = s.device === "mobile" ? "On phones" : "On computers";
     if (s.lcp !== null && s.lcp > 2500) out.push({ area: "Speed", level: s.lcp > 4000 ? "fix" : "watch", text: `${on} the page takes ${sec(s.lcp)} to appear (good is under 2.5 s).`, todo: "Load less before the first picture appears." });
     if (s.inp !== null && s.inp > 200) out.push({ area: "Speed", level: s.inp > 500 ? "fix" : "watch", text: `${on} a tap takes ${Math.round(s.inp)} ms to respond (good is under 200 ms).`, todo: "Lighten the animations and the work done on each tap." });
-    if (s.stopped / s.sessions >= 0.03) out.push({ area: "Speed", level: "fix", text: `${on} ${pct(s.stopped, s.sessions)}% of sessions stopped suddenly while the page was open.`, todo: "Check for freezes: Performance tab, latest freeze signatures." });
+    if (s.stopped / s.sessions >= 0.03) out.push({ area: "Speed", level: "fix", text: `${on} ${pct(s.stopped, s.sessions)}% of sessions froze and never came back.`, todo: "Check for freezes: Performance tab, latest freeze signatures." });
   }
   for (const f of d.features) {
     if (f.n < MIN) continue;

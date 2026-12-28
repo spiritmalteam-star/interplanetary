@@ -173,17 +173,19 @@ export function installSignInGate(): void {
   const original = window.fetch.bind(window);
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const asked = isAsk(input instanceof Request ? input.url : String(input), window.location.origin, init?.method ?? (input instanceof Request ? input.method : undefined));
-    if (asked) markStep("waiting");
+    /* a second try sent behind the open sign-in room changes nothing: the visitor is still standing at that door */
+    const atDoor = () => useMirror.getState().authOpen;
+    if (asked && !atDoor()) markStep("waiting");
     let res: Response;
     try {
       res = await original(input, init);
     } catch (e) {
-      if (asked) markStep("refused");
+      if (asked && !atDoor()) markStep("refused");
       throw e;
     }
     if (asked) {
       const step = stepAfter(res.status);
-      if (step) markStep(step);
+      if (step && (step === "answered" || !atDoor())) markStep(step);
     }
     if (res.status >= 500) {
       /* something could not be made or answered: ask what the house can do now, and say it in words (at most every five minutes) */
@@ -221,7 +223,8 @@ export function installSignInGate(): void {
       const reason = code ? REASONS[code] : undefined;
       if (reason && !useMirror.getState().authOpen && Date.now() - lastOpen > 4000) {
         lastOpen = Date.now();
-        useMirror.getState().openAuth("signin", reason);
+        /* a guest whose free answer is used is most likely new here: "Create account" stands open first (founder, 2026-12-28) */
+        useMirror.getState().openAuth(code === "guest_allowance_spent" ? "register" : "signin", reason);
       }
     } catch {
       /* the answer goes back untouched */

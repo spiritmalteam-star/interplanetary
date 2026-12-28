@@ -37,6 +37,19 @@ export function steadyRungFor(model: string, envValue: string | undefined): stri
   return raw.toLowerCase() === model.toLowerCase() ? undefined : raw;
 }
 
+/** THE SPARE RUNG (2026-12-28) — the steady rung is free but answers few people at once; when it is crowded, one more free rung of the
+    same Z.ai sky, with its own room, is asked before the visitor is told to wait. ZAI_SPARE_MODEL overrides it ("off" removes it). */
+export function spareRungFor(lead: string, steady: string | undefined, envValue: string | undefined): string | undefined {
+  const raw = (envValue ?? "glm-4.7-flash").trim();
+  if (!steady || !raw || /^(none|off|false|0)$/i.test(raw)) return undefined;
+  return [lead, steady].some((m) => m.toLowerCase() === raw.toLowerCase()) ? undefined : raw;
+}
+
+/** which rung each try of a crowded moment asks: the two free rungs take turns */
+export function rungForTry(attempt: number, steady: string, spare: string | undefined): string {
+  return spare && attempt % 2 === 0 ? spare : steady;
+}
+
 /** Rung memory: which models are resting, and until when (pure on `now`). */
 export function isResting(resting: Map<string, number>, model: string, now: number): boolean {
   const until = resting.get(model);

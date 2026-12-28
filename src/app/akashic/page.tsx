@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Akashic — Philosophical Reflection & Knowledge Exploration",
   description:
-    "Akashic is ReflectMe's environment for philosophical reflection, symbolic interpretation and contextual knowledge exploration — a room for the long human conversation, kept reflective and interpretive.",
+    "Akashic is ReflectMe's room for reflection: explore symbols, meaning and the long human conversation, offered as interpretation and never as proof.",
   path: "/akashic",
 });
 

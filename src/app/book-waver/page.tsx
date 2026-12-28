@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Book Waver — Intelligent Long-Form Book Creation",
   description:
-    "Book Waver is ReflectMe's long-form creative writing environment — preserving intention, narrative continuity, character development and creative freedom across extended literary journeys.",
+    "Book Waver is ReflectMe's space for writing long stories and books, keeping your intention, characters and plot whole from the first page to the last.",
   path: "/book-waver",
 });
 

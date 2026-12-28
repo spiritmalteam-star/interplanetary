@@ -31,7 +31,7 @@
 /*  voice is the one and only reader — no other choir stands behind.   */
 /* ================================================================== */
 
-import { isModelRungRefusal, steadyRungFor, isResting, RUNG_REST_MS } from "@/lib/server/model-ladder";
+import { isModelRungRefusal, steadyRungFor, rungForTry, spareRungFor, isResting, RUNG_REST_MS } from "@/lib/server/model-ladder";
 import { noteServedModel, noteProviderUsage, currentAiOperation } from "@/lib/server/ai-trace";
 import { tierForOperation, geminiReasoningEffort, isStrictCreativeOperation, CreativeModelUnavailableError, type ModelTier } from "@/lib/model-allocation";
 import { openStreamWithFallback, type SkyRest } from "@/lib/sky-fallback";
@@ -582,6 +582,8 @@ interface CloudConfig {
   /** THE MODEL LADDER: the steady rung asked once when `model` is refused
       for a model-side reason (same sky, same key). */
   steadyModel?: string;
+  /** asked when the steady rung is crowded (same sky, same key) */
+  spareModel?: string;
   /** The model that sees uploaded images (vision gift). */
   visionModel?: string;
   /** Whether the endpoint accepts GLM's `thinking` parameter. */
@@ -608,6 +610,11 @@ function zaiCloudConfig(): CloudConfig | null {
     steadyModel: steadyRungFor(
       process.env.ZAI_MODEL ?? "glm-4.6",
       process.env.ZAI_FALLBACK_MODEL
+    ),
+    spareModel: spareRungFor(
+      process.env.ZAI_MODEL ?? "glm-4.6",
+      steadyRungFor(process.env.ZAI_MODEL ?? "glm-4.6", process.env.ZAI_FALLBACK_MODEL),
+      process.env.ZAI_SPARE_MODEL
     ),
     visionModel: process.env.ZAI_VISION_MODEL ?? "glm-4.6v",
     allowThinking: true,
@@ -829,7 +836,7 @@ class CloudBackend implements ZAIClient {
         : this.cfg.steadyModel;
     if (!steady) return this.completeOnce(params, lead);
     if (isResting(CloudBackend.resting, lead, Date.now())) {
-      return this.completeOnce(params, steady);
+      return this.completeSteady(params, steady);
     }
     try {
       return await this.completeOnce(params, lead);
@@ -838,7 +845,18 @@ class CloudBackend implements ZAIClient {
       if (!isModelRungRefusal(msg)) throw err;
       CloudBackend.resting.set(lead, Date.now() + RUNG_REST_MS);
       console.warn(`[zai] ${lead} refused - the steady rung ${steady} answers`);
-      return this.completeOnce(params, steady);
+      return this.completeSteady(params, steady);
+    }
+  }
+
+  /* the steady rung, and the spare one at once when the steady one is crowded */
+  private async completeSteady(params: ChatParams, steady: string): Promise<ChatCompletion> {
+    const spare = steady === this.cfg.steadyModel ? this.cfg.spareModel : undefined;
+    try {
+      return await this.completeOnce(params, steady);
+    } catch (err) {
+      if (!spare || !isModelRungRefusal(err instanceof Error ? err.message : String(err))) throw err;
+      return this.completeOnce(params, spare);
     }
   }
 
@@ -1053,12 +1071,21 @@ class CloudBackend implements ZAIClient {
           res =
             this.cfg.provider === "gemini"
               ? await run(again)
-              : await withRetry(async () => {
-                  const r = await run(again);
-                  if (r.ok) return r;
-                  const detail = (await r.text().catch(() => "")).slice(0, 400);
-                  throw new Error(`${this.cfg.label} stream ${r.status}: ${detail}`);
-                }, STREAM_RETRY_DELAYS_MS);
+              : await (async () => {
+                  const spare = again === steady ? this.cfg.spareModel : undefined;
+                  let attempt = 0;
+                  const ask = async () => {
+                    const rung = rungForTry(attempt++, again, spare);
+                    const r = await run(rung);
+                    if (r.ok) {
+                      servedRung = rung;
+                      return r;
+                    }
+                    const detail = (await r.text().catch(() => "")).slice(0, 400);
+                    throw new Error(`${this.cfg.label} stream ${r.status}: ${detail}`);
+                  };
+                  return withRetry(ask, STREAM_RETRY_DELAYS_MS);
+                })();
         }
         if (!res.ok) {
           const detail = (await res.text().catch(() => "")).slice(0, 400);

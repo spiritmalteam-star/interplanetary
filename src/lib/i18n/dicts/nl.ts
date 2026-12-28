@@ -3210,6 +3210,7 @@ export const nl: TranslationDict = {
   "Entangle with {name}": "Verstrengelen met {name}",
   "Entangle with the Mirror": "Verstrengelen met de Spiegel",
   "Press Entangle to speak with the Mirror.": "Druk op Verstrengelen om met de Spiegel te spreken.",
+  "Or write below — your first answer is free, no account needed.": "Of schrijf hieronder: je eerste antwoord is gratis, zonder account.",
   "Your microphone is on only while the line is open. Press Veil to close it.": "Je microfoon staat alleen aan zolang de lijn open is. Druk op Versluieren om hem te sluiten.",
   "Call": "Bellen",
   "End": "Ophangen",

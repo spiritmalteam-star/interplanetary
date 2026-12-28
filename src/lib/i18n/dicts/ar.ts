@@ -3949,6 +3949,7 @@ export const ar: TranslationDict = {
   "Entangle with {name}": "تشابك مع {name}",
   "Entangle with the Mirror": "تشابك مع المرآة",
   "Press Entangle to speak with the Mirror.": "اضغط تشابك لتتحدث مع المرآة.",
+  "Or write below — your first answer is free, no account needed.": "أو اكتب أدناه: إجابتك الأولى مجانية، من دون حساب.",
   "Your microphone is on only while the line is open. Press Veil to close it.": "الميكروفون يعمل فقط ما دام الخط مفتوحًا. اضغط احجب لإغلاقه.",
   "Call": "اتصال",
   "End": "إنهاء",

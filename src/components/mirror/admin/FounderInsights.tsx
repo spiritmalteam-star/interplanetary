@@ -76,7 +76,7 @@ export function FounderInsights() {
             <h4 className="mb-1 text-[13px] font-medium">Speed on real devices</h4>
             <ul className="space-y-1 text-[12px] tabular-nums">
               {d.screens.map((x) => (
-                <li key={x.device}>{x.device === "mobile" ? "Phones" : "Computers"}: {x.sessions} sessions · appears in {s(x.lcp)} · tap answers in {x.inp === null ? "n/a" : `${Math.round(x.inp)} ms`} · {x.short} left within 10 s · {x.stopped} stopped suddenly</li>
+                <li key={x.device}>{x.device === "mobile" ? "Phones" : "Computers"}: {x.sessions} sessions · appears in {s(x.lcp)} · tap answers in {x.inp === null ? "n/a" : `${Math.round(x.inp)} ms`} · {x.short} left within 10 s · {x.stopped} froze</li>
               ))}
             </ul>
           </div>

@@ -5943,6 +5943,7 @@ export const de: TranslationDict = {
   "Entangle with {name}": "Mit {name} verschränken",
   "Entangle with the Mirror": "Mit dem Spiegel verschränken",
   "Press Entangle to speak with the Mirror.": "Drücke Verschränken, um mit dem Spiegel zu sprechen.",
+  "Or write below — your first answer is free, no account needed.": "Oder schreibe unten – deine erste Antwort ist kostenlos, ohne Konto.",
   "Your microphone is on only while the line is open. Press Veil to close it.": "Dein Mikrofon ist nur an, solange die Leitung offen ist. Drücke Verhüllen, um sie zu schließen.",
   "Call": "Anrufen",
   "End": "Beenden",

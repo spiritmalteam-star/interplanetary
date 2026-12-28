@@ -7,7 +7,7 @@ import { SITE, pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Mirror Entity — Reflective & Coherence Intelligence",
   description:
-    "Mirror Entity, or M.E., is the central branded intelligence of ReflectMe — designed to coordinate contextual understanding, knowledge and specialized creative capabilities into one continuous experience.",
+    "The Mirror Entity, or M.E., is the intelligence at the heart of ReflectMe: it reflects your own intuition back to you in one continuous conversation.",
   path: "/mirror-entity",
 });
 

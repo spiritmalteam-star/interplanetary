@@ -45,7 +45,7 @@ export const GOOGLEBOT = {
 
 /* the day the public pages last truly changed — the sitemap reports this instead of "now" on every build, so crawlers can trust it.
    Move it forward when a public page's words change. */
-export const SITE_UPDATED = "2026-12-12";
+export const SITE_UPDATED = "2026-12-28";
 
 interface PageMetaInput {
   title: string;

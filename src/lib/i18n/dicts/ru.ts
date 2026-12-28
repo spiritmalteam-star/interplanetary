@@ -3569,6 +3569,7 @@ export const ru: TranslationDict = {
   "Entangle with {name}": "Сплестись с {name}",
   "Entangle with the Mirror": "Сплестись с Зеркалом",
   "Press Entangle to speak with the Mirror.": "Нажмите «Сплестись», чтобы говорить с Зеркалом.",
+  "Or write below — your first answer is free, no account needed.": "Или напишите ниже: первый ответ бесплатный, без аккаунта.",
   "Your microphone is on only while the line is open. Press Veil to close it.": "Микрофон включён, только пока линия открыта. Нажмите «Скрыть», чтобы закрыть её.",
   "Call": "Позвонить",
   "End": "Завершить",

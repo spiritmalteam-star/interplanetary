@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Codex Exobiologica — Explore Alien Civilizations",
   description:
-    "Codex Exobiologica is the Mirror's living record of the star civilizations — the Exopedia's illustrated profiles to swipe through, and a bridge to speak with the energy of each civilization.",
+    "Codex Exobiologica is the Mirror's illustrated record of the star civilizations: swipe through their profiles and speak with the energy of each one.",
   path: "/codex",
 });
 

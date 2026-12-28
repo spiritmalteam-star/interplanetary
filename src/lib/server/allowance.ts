@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { resolveVisitor } from "@/lib/server/access";
+import { resolveVisitor, type Visitor } from "@/lib/server/access";
 import { isAdminRequest } from "@/lib/server/admin";
 import { getExchangeConfig, type ExchangeConfig } from "@/lib/server/exchange-config";
 import { categoryOf, dayIn } from "@/lib/server/exchange-rules";
@@ -22,6 +22,12 @@ export type Verdict =
   | { ok: false; status: number; code: "sign_in_required" | "guest_allowance_spent" | "member_allowance_spent" | "voice_closed"; message: string };
 
 const noop = async () => undefined;
+
+/* THE FIRST ANSWER (founder, 2026-12-28) — a request this engine let through as a guest's free answer, with the visitor it was counted
+   for: the meter behind the same door reads it (same request object), so the answer is neither refused nor charged, and the guest keeps
+   the one passage that was counted. */
+const firstAnswers = new WeakMap<object, Visitor>();
+export const firstAnswerVisitor = (req: NextRequest): Visitor | undefined => firstAnswers.get(req);
 
 function networkKey(req: NextRequest): string {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
@@ -73,11 +79,12 @@ export async function decideQuestion(req: NextRequest, category: string, cfg?: E
   const day = dayIn(conf.resetTimeZone);
   try {
     if (guest) {
-      if (conf.openToMembers)
+      const first = conf.openToMembers && !!visitor && category === "mirror" && req.nextUrl?.pathname === "/api/transmission" && conf.guestFirstAnswers > 0;
+      if (conf.openToMembers && !first)
         return { ok: false, status: 401, code: "sign_in_required", message: "Sign in or create a free account to ask the Mirror." };
-      if (!conf.guestCategories.includes(category))
+      if (!first && !conf.guestCategories.includes(category))
         return { ok: false, status: 401, code: "sign_in_required", message: "Sign in to enter this scope — it is free." };
-      const limit = conf.guestDailyAllowancePerEligibleCategory;
+      const limit = first ? conf.guestFirstAnswers : conf.guestDailyAllowancePerEligibleCategory;
       const passage = `g:${visitor?.anonId || u?.id || "none"}`;
       const net = `n:${networkKey(req)}`;
       if (!(await consume(passage, category, day, limit)))
@@ -87,6 +94,7 @@ export async function decideQuestion(req: NextRequest, category: string, cfg?: E
         return { ok: false, status: 429, code: "guest_allowance_spent", message: "Today's free questions here are used. Sign in to continue — it is free." };
       }
       const left = Math.max(0, limit - (await countOf(passage, category, day)));
+      if (first && visitor) firstAnswers.set(req, visitor);
       return { ok: true, as: "free", remaining: left, release: async () => (await giveBack(passage, category, day), await giveBack(net, category, day)) };
     }
     /* members: paid-only categories continue on the existing credit path; the rest draw on the day's free allowance */
@@ -98,6 +106,8 @@ export async function decideQuestion(req: NextRequest, category: string, cfg?: E
     const left = Math.max(0, limit - (await countOf(subject, category, day)));
     return { ok: true, as: "free", remaining: left, release: () => giveBack(subject, category, day) };
   } catch {
+    if (guest && conf.openToMembers)
+      return { ok: false, status: 401, code: "sign_in_required", message: "Sign in or create a free account to ask the Mirror." };
     /* the counters rest (the database is waking): the question is let through rather than refusing everyone */
     return { ok: true, as: guest ? "free" : "credits", remaining: null, release: noop };
   }

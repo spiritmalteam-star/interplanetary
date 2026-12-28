@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
           (count(*) FILTER (WHERE "durationMs" < 10000))::int AS short,
           (percentile_cont(0.75) WITHIN GROUP (ORDER BY "lcpMs"))::float8 AS lcp,
           (percentile_cont(0.75) WITHIN GROUP (ORDER BY "inpMs"))::float8 AS inp,
-          (count(*) FILTER (WHERE kind = 'abnormal' AND "visibleAtEnd"))::int AS stopped,
+          (count(*) FILTER (WHERE kind = 'abnormal' AND "visibleAtEnd" AND ("lagMaxMs" > 5000 OR "longTaskWorstMs" > 3000)))::int AS stopped,
           coalesce(sum("jsErrors"), 0)::int AS errors
         FROM "PerfSession" WHERE "receivedAt" >= ${from} GROUP BY 1 ORDER BY 2 DESC`,
       db.$queryRaw<Feature[]>`

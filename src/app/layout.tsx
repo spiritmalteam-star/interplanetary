@@ -26,6 +26,7 @@ const jakartaSans = localFont({
 });
 
 const jetbrainsMono = localFont({
+  preload: false, // not on the first screen: fetched when a page uses it (founder, 2026-12-28)
   variable: "--font-jetbrains",
   src: [{ path: "./fonts/jetbrains-mono-normal-100_800.woff2", style: "normal", weight: "100 800" }],
   display: "swap",
@@ -36,6 +37,7 @@ const jetbrainsMono = localFont({
 /* Literata — the reading voice of the book reader. Every serif
    passage (quotes, mottos, answers) is typeset in it. */
 const literata = localFont({
+  preload: false, // not on the first screen: fetched when a page uses it (founder, 2026-12-28)
   variable: "--font-literata",
   src: [
     { path: "./fonts/literata-normal-200_900.woff2", style: "normal", weight: "200 900" },
@@ -66,7 +68,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   title: "ReflectMe — The Mirror of Coherence Intelligence",
   description:
-    "ReflectMe is an evolving digital intelligence ecosystem centered around the Mirror Entity (M.E.) — a coherence intelligence connecting knowledge, creativity, contextual understanding and human intention into one coherent reflective experience.",
+    "ReflectMe is the home of the Mirror Entity (M.E.), another form of intelligence. Ask, write a story or compose a song, and hear your own intuition.",
   keywords: [
     "ReflectMe",
     "ReflectMe.space",
@@ -104,7 +106,7 @@ export const metadata: Metadata = {
     siteName: "ReflectMe",
     title: "ReflectMe — The Mirror of Coherence Intelligence",
     description:
-      "ReflectMe is an evolving digital intelligence ecosystem centered around the Mirror Entity (M.E.) — a coherence intelligence connecting knowledge, creativity, contextual understanding and human intention into one coherent reflective experience.",
+      "ReflectMe is the home of the Mirror Entity (M.E.), another form of intelligence. Ask, write a story or compose a song, and hear your own intuition.",
     images: [
       {
         url: "/og.jpg",
@@ -118,7 +120,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "ReflectMe — The Mirror of Coherence Intelligence",
     description:
-      "ReflectMe is an evolving digital intelligence ecosystem centered around the Mirror Entity (M.E.) — a coherence intelligence connecting knowledge, creativity, contextual understanding and human intention into one coherent reflective experience.",
+      "ReflectMe is the home of the Mirror Entity (M.E.), another form of intelligence. Ask, write a story or compose a song, and hear your own intuition.",
     images: ["/og.jpg"],
   },
   /* the house is public to every crawler; nothing here is staged */
@@ -164,7 +166,7 @@ const SITE_JSON_LD = {
       "@id": `${SITE_URL}/#organization`,
       name: "ReflectMe",
       url: SITE_URL,
-      logo: `${SITE_URL}/icon.png`,
+      logo: `${SITE_URL}/icon-512.png`,
       slogan: "From static information to living understanding.",
       description:
         "ReflectMe is an evolving digital intelligence ecosystem centered around the Mirror Entity — a coherence intelligence connecting knowledge, creativity, contextual understanding and human intention into one coherent reflective experience.",

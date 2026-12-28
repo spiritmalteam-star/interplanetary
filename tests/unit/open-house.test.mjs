@@ -52,7 +52,7 @@ test("a visitor's code changes every day and never holds the address", () => {
 
 test("guests sign in first; the founder's numbers stay the founder's", () => {
   assert.match(read("src/lib/server/meter.ts"), /exchange\.openToMembers && isGuest && !GUEST_DOORS\.has\(operation\)/);
-  assert.match(read("src/lib/server/allowance.ts"), /if \(conf\.openToMembers\)\s*return \{ ok: false, status: 401, code: "sign_in_required"/);
+  assert.match(read("src/lib/server/allowance.ts"), /if \(conf\.openToMembers && !first\)\s*return \{ ok: false, status: 401, code: "sign_in_required"/);
   for (const f of ["growth", "recheck"]) assert.match(read(`src/app/api/admin/founder/${f}/route.ts`), /if \(!\(await isAdminRequest\(req\)\)\) return NextResponse\.json\(\{ error: "Not found" \}, \{ status: 404/);
 });
 

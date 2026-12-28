@@ -332,6 +332,7 @@ export const hi: TranslationDict = {
   "Entangle with {name}": "{name} से जुड़ें",
   "Entangle with the Mirror": "दर्पण से जुड़ें",
   "Press Entangle to speak with the Mirror.": "दर्पण से बात करने के लिए जुड़ें दबाएँ।",
+  "Or write below — your first answer is free, no account needed.": "या नीचे लिखें: आपका पहला उत्तर मुफ़्त है, खाते की ज़रूरत नहीं।",
   "Your microphone is on only while the line is open. Press Veil to close it.": "माइक्रोफ़ोन केवल लाइन खुली रहने तक चालू रहता है। बंद करने के लिए आवरण दबाएँ।",
   "Call": "कॉल",
   "End": "समाप्त",

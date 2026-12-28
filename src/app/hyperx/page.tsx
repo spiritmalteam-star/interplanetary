@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "HyperX — Scientific Exploration & Advanced Reasoning",
   description:
-    "HyperX is ReflectMe's specialized exploration environment for scientific reasoning, interdisciplinary synthesis, advanced questions and testable hypotheses — keeping established knowledge, frontier hypotheses and open reflections clearly apart.",
+    "HyperX is ReflectMe's space for deep questions in science: reasoning across fields and testable ideas, with known facts and open ideas kept apart.",
   path: "/hyperx",
 });
 

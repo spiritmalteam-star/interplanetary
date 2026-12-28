@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Aether Melody — Music Creation & Harmonic Exploration",
   description:
-    "Aether Melody is ReflectMe's creative environment for musical exploration, composition, atmosphere, harmony and emotional expression — sketches and companionship, with the ear of the musician as the judge.",
+    "Aether Melody is ReflectMe's space for making music: explore melody, harmony, mood and emotion from your own words, with your own ear as the judge.",
   path: "/aether-melody",
 });
 

@@ -946,3 +946,13 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **`journey.ts`:** the last kind of step on the page (looked, door, joined, waiting, answered, refused), marked by the fetch gate and the sign-in room, sent once with the perf beacon, kept as daily totals (`AllowanceCounter`, `leave`). Founder sessions and robots left out. No schema change.
 - **Founder → What to improve:** `/api/admin/founder/insights`, rules in `insights-core.ts` (advice from 20 cases up).
 - **New ask doors** must be added to `ASKS` in `journey.ts` to be counted.
+
+## 2026-12-28 — Claude: the fixes behind "What to improve" (same PR)
+
+- **Guests:** `guestFirstAnswers` (default 1 a day, Founder Control Center, 0 closes it): the central Mirror only (`/api/transmission`), counted by passage and network, never charged. The allowance engine hands the visitor to the meter through a WeakMap on the request.
+- **Crowded Z.ai:** spare free rung `glm-4.7-flash` (`ZAI_SPARE_MODEL`, "off" removes it) takes turns with `glm-4.5-flash` on 429. A spent Gemini (402) now rests for streams too. Orb cables stay silent while the makers rest or the Mirror is busy: on Z.ai 58 of 58 timed out at 12 s.
+- **Phones:** the hall and its first words are in the page's HTML (`HallFirst`), AVIF halls (`HallPicture`), 2 font families no longer preloaded, icon 156 → 29 KB (`/icon-512.png` keeps the large one). Lighthouse mobile, same machine: 55 → 67; LCP 7.8 → 4.1 s.
+- **Orb:** lowers its own resolution, then its rate, when frames come late; no WebGL on software rendering (still picture instead).
+- **Perf beacon:** robots and headless test browsers are not recorded. "Froze" now needs a freeze sign (0 found in 30 days).
+- **SEO:** descriptions within 160 characters.
+- **Checked** with a fake provider and an in-memory database: first answer, second refused, scopes refused, cookie clearing stops at the network limit, spare rung answers. **Not checked:** the real Z.ai spare model, real database, real phones.

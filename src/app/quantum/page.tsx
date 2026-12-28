@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Quantum — Physics, Mathematics & Scientific Exploration",
   description:
-    "Quantum is ReflectMe's environment for exploring mathematics, physics, quantum mechanics, theoretical possibilities and the boundaries of scientific understanding — with the line between established physics and interpretation kept visible.",
+    "Quantum is ReflectMe's space for exploring mathematics, physics and quantum mechanics, keeping established physics and interpretation clearly apart.",
   path: "/quantum",
 });
 

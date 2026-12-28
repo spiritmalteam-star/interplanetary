@@ -155,7 +155,7 @@ export function LivingMirrorSphere({ read, className, dark = false, color = null
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: false, powerPreference: "low-power" }) as WebGLRenderingContext | null;
+    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true }) as WebGLRenderingContext | null;
     if (!gl) { setFailed(true); return; }
     const vs = compile(gl, gl.VERTEX_SHADER, VERT);
     /* phones march fewer steps through the glass: the same Orb, less heat */
@@ -183,12 +183,16 @@ export function LivingMirrorSphere({ read, className, dark = false, color = null
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     let raf = 0, alive = true, visible = true;
     let w = 0, h = 0;
+    /* THE ORB YIELDS TO THE TOUCH (founder, 2026-12-28: freezes and slow taps): where frames come late it draws fewer pixels and, at the
+       last step, fewer frames. Measured on the device itself, only while the orb is moving. */
+    let ease = 0, late = 0, seen = 0, before = 0;
+    const EASE = [1, 0.75, 0.55];
     const size = () => {
       /* phones draw at a gentler resolution even in Full: the shader runs per pixel, and heat follows pixels (founder, 2026-12-13) */
       const dpr = Math.min(window.devicePixelRatio || 1, perfLite() || coarse ? 1 : 1.5);
       const r = canvas.getBoundingClientRect();
-      w = Math.max(2, Math.round(r.width * dpr));
-      h = Math.max(2, Math.round(r.height * dpr));
+      w = Math.max(2, Math.round(r.width * dpr * EASE[ease]));
+      h = Math.max(2, Math.round(r.height * dpr * EASE[ease]));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       gl.viewport(0, 0, w, h);
     };
@@ -235,7 +239,18 @@ export function LivingMirrorSphere({ read, className, dark = false, color = null
         a.low + a.mid + a.high > 0.02 || s.low + s.mid + s.high > 0.02 || s.listen > 0.02 || s.speak > 0.02 || a.mode !== "idle" ||
         spin.v !== spin.to || Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) > 0.004 ||
       Math.abs((colorRef.current ? 1 : 0) - scope.amt) > 0.01;
-      const gap = moving ? activeGap : restGap;
+      const step = now - before;
+      before = now;
+      if (moving && step < 1000 && ease < 2) {
+        seen += 1;
+        if (step > 34) late += 1;
+        if (seen >= 45) {
+          if (late > 22) { ease += 1; size(); }
+          seen = 0;
+          late = 0;
+        }
+      }
+      const gap = moving ? (ease === 2 ? Math.max(activeGap, 1000 / 24) : activeGap) : restGap;
       if (gap && now - last < gap) return;
       last = now;
       const k = (cur: number, tgt: number) => cur + (tgt - cur) * (tgt > cur ? 0.35 : 0.08);

@@ -5,10 +5,9 @@ import { PublicShell } from "@/components/public/PublicShell";
 import { SITE, pageMetadata, webPageLd } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title:
-    "Coherence Intelligence — From Static Information to Living Understanding",
+  title: "Coherence Intelligence — Living Understanding",
   description:
-    "Coherence Intelligence is ReflectMe's approach to coordinating fragmented information, contextual memory, specialized reasoning and creative capabilities into a unified, meaningful response aligned with human intention — six stages from intention to continuity.",
+    "Coherence Intelligence is how ReflectMe joins scattered information, context and reasoning into one clear answer that follows your intention.",
   path: "/coherence-intelligence",
 });
 

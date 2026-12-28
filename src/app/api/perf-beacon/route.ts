@@ -16,6 +16,8 @@ const NO_CONTENT = () => new NextResponse(null, { status: 204 });
 const RETENTION_MS = 30 * 86_400_000;
 
 export async function POST(req: NextRequest) {
+  /* our own test browsers and robots are not people: their speed is not counted either */
+  if (looksLikeBot(req.headers.get("user-agent") ?? "")) return NO_CONTENT();
   try {
     const gate = await rateLimitShared(`perfbeacon:${requestIp(req)}`, { limit: 20, windowMs: 60_000 });
     if (!gate.ok) return NO_CONTENT();
@@ -27,7 +29,7 @@ export async function POST(req: NextRequest) {
     await db.perfSession.create({ data: { ...row, deployment: (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) || null } });
     /* why people leave: one daily total per last step; the founder's own visits and robots are left out */
     const step = leftAt(raw);
-    if (step && !looksLikeBot(req.headers.get("user-agent") ?? "") && !(req.cookies.get(SESSION_COOKIE) && isFounderSession(await getSessionUser(req).catch(() => null)))) {
+    if (step && !(req.cookies.get(SESSION_COOKIE) && isFounderSession(await getSessionUser(req).catch(() => null)))) {
       const key = { subject: `l:${step}`, category: "leave", day: dayIn("Europe/Tirane") };
       await db.allowanceCounter.upsert({ where: { subject_category_day: key }, create: { ...key, count: 1 }, update: { count: { increment: 1 } } });
     }

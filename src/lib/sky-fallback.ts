@@ -12,7 +12,7 @@ export const LIMIT_REST_MS = 180_000;
 
 export function isLimitRefusal(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
-  return /\b429\b|too many requests|rate.?limit|quota|resource.?exhausted/i.test(msg);
+  return /\b429\b|\b402\b|credits? (?:are|is) depleted|too many requests|rate.?limit|quota|resource.?exhausted/i.test(msg);
 }
 
 export interface SkyRest {

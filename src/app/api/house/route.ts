@@ -11,7 +11,7 @@ export async function GET() {
   const [conf, signals] = await Promise.all([getExchangeConfig(), houseSignals()]);
   const r = restingNow(signals);
   return NextResponse.json(
-    { mirror: r.mirror ?? "open", makers: r.makers ? "resting" : "open", paymentsPaused: conf.paymentsPaused, openToMembers: conf.openToMembers },
+    { mirror: r.mirror ?? "open", makers: r.makers ? "resting" : "open", paymentsPaused: conf.paymentsPaused, openToMembers: conf.openToMembers, guestFirst: conf.openToMembers ? conf.guestFirstAnswers : 0 },
     { headers: { "cache-control": "no-store" } }
   );
 }

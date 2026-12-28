@@ -783,7 +783,7 @@ export function AuthModal() {
                       value={changeEmail}
                       onChange={(e) => setChangeEmail(e.target.value)}
                       autoComplete="email"
-                      placeholder="you@somewhere.earth"
+                      placeholder="name@example.com"
                       data-testid="passage-change-input"
                       className={fieldInput}
                     />
@@ -991,7 +991,7 @@ export function AuthModal() {
                       value={changeEmail}
                       onChange={(e) => setChangeEmail(e.target.value)}
                       autoComplete="email"
-                      placeholder="you@somewhere.earth"
+                      placeholder="name@example.com"
                       data-testid="passage-code-change-input"
                       className={fieldInput}
                     />
@@ -1161,7 +1161,7 @@ export function AuthModal() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
-                  placeholder="you@somewhere.earth"
+                  placeholder="name@example.com"
                   data-testid="passage-email"
                   className={fieldInput}
                 />
