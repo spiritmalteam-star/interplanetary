@@ -12,7 +12,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 const TITLE = "Privacy — How ReflectMe Cares for Your Data";
 const DESCRIPTION =
   "ReflectMe's privacy policy in plain words: what we keep and why, the services that help us, how long data stays, your rights, and how to delete your account.";
-const UPDATED = "13 December 2026";
+const UPDATED = "28 December 2026";
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/privacy" });
 
