@@ -15,11 +15,23 @@ import { bootSound, glassClick, setSoundEnabled, soundEnabled } from "@/lib/mirr
 import { ControlsShard } from "./landing/CrystalChrome";
 import { BridgeXButton } from "./bridgex/BridgeX";
 import { HouseNotice } from "./HouseNotice";
+import { HallPicture } from "./world/HallPicture";
 import { WalletGuard } from "./WalletGuard";
 import { AuthModal } from "./PassageModal";
 import { PurseReturn } from "./purse/PurseReturn";
 
-const ReflectChamber = dynamic(() => import("./world/ReflectChamber"), { ssr: false });
+/* the hall is painted with the first bytes of the page, while the Mirror's own code is still on its way (founder, 2026-12-28: faster on
+   phones); the same picture and words stand in the same place when the living hall takes over */
+function HallFirst() {
+  const t = useT();
+  return (
+    <div className="rc-room mq dark rc-hall" data-testid="hall-first" aria-hidden="true">
+      <HallPicture />
+      <p className="hall-first-words">{t("Welcome to the chamber.")}</p>
+    </div>
+  );
+}
+const ReflectChamber = dynamic(() => import("./world/ReflectChamber"), { ssr: false, loading: HallFirst });
 const ProfilePage = dynamic(() => import("./ProfilePage").then((m) => ({ default: m.default })), { ssr: false });
 const DownloadWorksTray = dynamic(() => import("./DownloadWorksTray").then((m) => ({ default: m.default })), { ssr: false });
 

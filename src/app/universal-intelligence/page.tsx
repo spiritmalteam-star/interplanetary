@@ -7,7 +7,7 @@ import { SITE, pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Universal Intelligence — Unity Without Uniformity",
   description:
-    "Universal Intelligence, within ReflectMe's philosophy, is the aspiration to bring diverse knowledge domains, perspectives and computational capabilities into a coherent and interconnected environment — unity without uniformity.",
+    "Universal Intelligence is ReflectMe's aspiration: many fields of knowledge and many perspectives in one connected space. Unity without uniformity.",
   path: "/universal-intelligence",
 });
 

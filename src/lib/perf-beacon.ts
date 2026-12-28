@@ -16,6 +16,7 @@
 /*  token. Failures are swallowed — this can never affect the page.    */
 /* ------------------------------------------------------------------ */
 
+import { lastStep, type LastStep } from "@/lib/journey";
 import { perfSnapshot } from "@/lib/perf-telemetry";
 
 const PREFIX = "rm_hb:";
@@ -33,10 +34,12 @@ interface Heart {
   lagMax: number;
   snap: ReturnType<typeof perfSnapshot> | null;
   device: Device;
+  left?: LastStep;
 }
 interface Device { mobile: boolean; browser: string; cores: number | null; memory: number | null; vw: number }
 
 let booted = false;
+let leftSent = false; // a page kept by the browser and left again is one leaving, not two
 let sid = "";
 let startedAt = 0;
 let lagMax = 0;
@@ -63,7 +66,7 @@ function payload(kind: "end" | "abnormal", h: Heart) {
     vitals: { lcp: s?.webVitals.lcpMs ?? null, cls: s?.webVitals.cls ?? null, inp: s?.webVitals.inpMs ?? null },
     longTasks: { count: s?.longTasks.count ?? null, worstMs: s?.longTasks.worstMs ?? null },
     lagMaxMs: h.lagMax, jsErrors: s?.jsErrors ?? null, memoryMb: s?.memoryMb ?? null,
-    streams: { started: s?.streams.started ?? null, interrupted: s?.streams.interrupted ?? null }, hiddenCount: s?.lifecycle.hiddenCount ?? null,
+    streams: { started: s?.streams.started ?? null, interrupted: s?.streams.interrupted ?? null }, hiddenCount: s?.lifecycle.hiddenCount ?? null, left: h.left,
   };
 }
 function send(body: unknown) {
@@ -73,7 +76,7 @@ function send(body: unknown) {
     void fetch(ENDPOINT, { method: "POST", body: text, keepalive: true, headers: { "content-type": "text/plain" } }).catch(() => undefined);
   } catch { /* never interrupt */ }
 }
-const heart = (clean: boolean): Heart => ({ sid, start: startedAt, t: Date.now(), visible: document.visibilityState === "visible", clean, route: routeToken(), lagMax, snap: perfSnapshot(), device: device() });
+const heart = (clean: boolean): Heart => ({ sid, start: startedAt, t: Date.now(), visible: document.visibilityState === "visible", clean, route: routeToken(), lagMax, snap: perfSnapshot(), device: device(), left: leftSent ? undefined : lastStep() });
 
 function beat() {
   const now = performance.now();
@@ -108,6 +111,7 @@ export function bootPerfBeacon(): void {
       const h = heart(true);
       write(h);
       send(payload("end", h));
+      leftSent = true;
     });
   } catch { /* storage blocked or unsupported: no beacon, no harm */ }
 }

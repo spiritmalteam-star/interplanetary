@@ -26,6 +26,9 @@ export type ExchangeConfig = {
   paymentsPaused: boolean;
   /** every category open to every signed-in account, whatever its plan; guests sign in first (founder, 2026-12-26) */
   openToMembers: boolean;
+  /** answers of the central Mirror a guest may have each day before the sign-in room, while the house is open to accounts only
+      (founder, 2026-12-28) — 0 closes it */
+  guestFirstAnswers: number;
   /** the IANA time zone in which each day's allowance begins anew */
   resetTimeZone: string;
 };
@@ -46,6 +49,7 @@ export const EXCHANGE_DEFAULTS: ExchangeConfig = {
   paidOnlyCategories: ["hyperx", "evolvemed", "akashic", "book"],
   paymentsPaused: true,
   openToMembers: true,
+  guestFirstAnswers: 1,
   resetTimeZone: "Europe/Tirane",
 };
 
@@ -82,6 +86,7 @@ export function cleanExchange(raw: unknown): ExchangeConfig {
     paidOnlyCategories: keys(r.paidOnlyCategories, d.paidOnlyCategories),
     paymentsPaused: bool(r.paymentsPaused, d.paymentsPaused),
     openToMembers: bool(r.openToMembers, d.openToMembers),
+    guestFirstAnswers: Math.round(num(r.guestFirstAnswers, d.guestFirstAnswers, 0, 20)),
     resetTimeZone: tz,
   };
 }

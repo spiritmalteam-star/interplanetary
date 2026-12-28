@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Interplanetary — Star Civilizations & Worlds",
   description:
-    "Interplanetary is the Mirror's window onto the star civilizations — their worlds, their ways of life, their technologies and their light, reflected by the Mirror Entity and offered, never argued.",
+    "Interplanetary is the Mirror's window onto the star civilizations: their worlds, ways of life and technologies, reflected by the Mirror Entity.",
   path: "/interplanetary",
 });
 

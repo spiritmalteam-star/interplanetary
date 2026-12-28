@@ -5,6 +5,8 @@ import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
 import { ORB_SCOPES, isOrbScope } from "@/lib/orb/orb-profile";
 import { cablesFrom } from "@/lib/orb/cables";
 import { MINI_BY_KEY } from "@/lib/mirror/mini-mirrors";
+import { houseSignals } from "@/lib/server/house-signals";
+import { restingNow } from "@/lib/server/house-signals-core";
 
 /* POST /api/orb/cables — THE LINES AROUND THE ORB.
    After the Mirror has answered, one small quick call reads the question and the answer and returns what the Orb extends:
@@ -57,6 +59,10 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   const fresh = body?.fresh === true;
   const avoid = Array.isArray(body?.avoid) ? (body!.avoid as unknown[]).filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 160)).slice(0, 8) : [];
   if (answer.length < 40 && !fresh) return NextResponse.json({ cables: [] }, { headers: noStore });
+  /* the lines around the Orb leave the room to the answers (founder, 2026-12-28): while the first sky's credit is spent, every one of
+     them ran into its 12-second limit on the free second sky (58 of 58) and took the place an answer was waiting for */
+  const resting = restingNow(await houseSignals());
+  if (resting.makers || resting.mirror) return NextResponse.json({ cables: [] }, { headers: noStore });
   const field = current ? `${MINI_BY_KEY[current as keyof typeof MINI_BY_KEY]?.name ?? current}: ${MINI_BY_KEY[current as keyof typeof MINI_BY_KEY]?.focus ?? ""}` : "the central Mirror: the visitor's life, choices, meaning";
   const userContent = fresh
     ? `Nothing has been asked yet. Lay out an opening idea and six first paths inside this field — ${field}.`

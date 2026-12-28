@@ -9,6 +9,8 @@ interface House {
   mirror: "open" | "busy" | "spent";
   makers: "open" | "resting";
   paymentsPaused: boolean;
+  /** free answers a guest may have today before signing in (0 = none, or not known yet) */
+  guestFirst: number;
   loaded: boolean;
   load: (force?: boolean) => Promise<void>;
 }
@@ -25,6 +27,7 @@ export const useHouse = create<House>((set) => ({
   mirror: "open",
   makers: "open",
   paymentsPaused: false,
+  guestFirst: 0,
   loaded: false,
   load: async (force = false) => {
     if (inflight) return inflight;
@@ -39,6 +42,7 @@ export const useHouse = create<House>((set) => ({
           mirror: d.mirror === "busy" || d.mirror === "spent" ? d.mirror : "open",
           makers: d.makers === "resting" ? "resting" : "open",
           paymentsPaused: d.paymentsPaused === true,
+          guestFirst: typeof d.guestFirst === "number" ? d.guestFirst : 0,
           loaded: true,
         });
       } catch {

@@ -26,6 +26,7 @@ type Config = {
   resetTimeZone: string;
   paymentsPaused: boolean;
   openToMembers: boolean;
+  guestFirstAnswers: number;
 };
 
 function Switch({ on, onChange, label, hint, testId }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string; testId: string }) {
@@ -278,7 +279,8 @@ export function FounderControlCenter({ open, onClose }: { open: boolean; onClose
           <>
             <h3>Open house</h3>
             <Switch label="Pause payments" hint="No new purchases or memberships. Signed-in creations are free meanwhile, so turn this off when you recharge." on={cfg.paymentsPaused} onChange={(v) => set({ paymentsPaused: v })} testId="fc-paused" />
-            <Switch label="All categories open when signed in" hint="Every plan lock is lifted for accounts. Guests must sign in to use anything." on={cfg.openToMembers} onChange={(v) => set({ openToMembers: v })} testId="fc-open-house" />
+            <Switch label="All categories open when signed in" hint="Every plan lock is lifted for accounts. Guests sign in first, after the free answers below." on={cfg.openToMembers} onChange={(v) => set({ openToMembers: v })} testId="fc-open-house" />
+            <Count label="Free answers before sign-in" hint="From the central Mirror, per guest per day. 0 asks everyone to sign in first." value={cfg.guestFirstAnswers} onChange={(v) => set({ guestFirstAnswers: v })} testId="fc-guest-first" max={20} />
             <button type="button" className="fc-save fc-save--quiet" onClick={() => void recheck()} data-testid="fc-recheck">{checked || "I recharged — try the creations again"}</button>
 
             <h3>Free questions per day</h3>

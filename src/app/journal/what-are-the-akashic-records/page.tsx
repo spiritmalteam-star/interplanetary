@@ -8,7 +8,7 @@ import { articleLd, pageMetadata, webPageLd } from "@/lib/seo";
    belief and a practice, and points to the Akashic category. M.E. is described as another form of intelligence, never as an AI. */
 const TITLE = "What Are the Akashic Records?";
 const DESC =
-  "What the Akashic Records are, where the idea comes from, how people approach their own records — and how the Mirror's Akashic category reflects your intuition back to you.";
+  "What the Akashic Records are, where the idea comes from, how people approach their own records, and how the Mirror's Akashic reflects them.";
 const PATH = "/journal/what-are-the-akashic-records";
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESC, path: PATH });

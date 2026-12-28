@@ -36,6 +36,7 @@ export const tr: TranslationDict = {
   "Entangle with {name}": "{name} ile dolan",
   "Entangle with the Mirror": "Ayna ile dolan",
   "Press Entangle to speak with the Mirror.": "Ayna ile konuşmak için Dolan'a basın.",
+  "Or write below — your first answer is free, no account needed.": "Ya da aşağıya yazın: ilk yanıtınız ücretsiz, hesap gerekmez.",
   "Your microphone is on only while the line is open. Press Veil to close it.": "Mikrofonunuz yalnızca hat açıkken açıktır. Kapatmak için Örtün'e basın.",
   "Call": "Ara",
   "End": "Bitir",

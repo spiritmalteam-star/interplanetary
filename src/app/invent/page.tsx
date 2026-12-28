@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Invent — Creative Engineering & Invention Exploration",
   description:
-    "Invent is ReflectMe's collaborative environment for exploring inventions, technical concepts, design possibilities and practical solutions — with materials, cost and physics taken seriously.",
+    "Invent is ReflectMe's space for exploring inventions, designs and practical solutions, with materials, cost and physics taken seriously.",
   path: "/invent",
 });
 

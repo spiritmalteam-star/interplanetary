@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "How It Works — A Transparent Explanation",
   description:
-    "A transparent technical explanation of how ReflectMe works: intention, context, connection, coherence, expression and continuity across one reflective environment.",
+    "How ReflectMe works, explained openly: intention, context, connection, coherence, expression and continuity in one reflective space.",
   path: "/how-it-works",
 });
 

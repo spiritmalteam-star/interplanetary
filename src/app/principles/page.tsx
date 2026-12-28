@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Principles — Human Sovereignty & Platform Values",
   description:
-    "The values ReflectMe is built on: coherence, self-awareness, discovery, creativity, continuity, cooperation and human sovereignty — and the laws the platform holds itself to.",
+    "The values ReflectMe is built on: coherence, self-awareness, discovery, creativity, cooperation and human sovereignty, and the rules it keeps.",
   path: "/principles",
 });
 

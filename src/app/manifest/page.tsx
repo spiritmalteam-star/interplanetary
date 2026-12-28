@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Manifest — Intention, Clarity & Personal Progression",
   description:
-    "Manifest is ReflectMe's reflective environment connecting personal intention with visualization, decision-making, planning and practical action — intentions spoken clearly and carried into small, real steps.",
+    "Manifest is ReflectMe's space for turning an intention into action: say it clearly, picture it, plan it and take small, real steps.",
   path: "/manifest",
 });
 

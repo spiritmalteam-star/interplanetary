@@ -55,7 +55,8 @@ import { useOrbPrefs } from "@/lib/orb/orb-prefs-store";
 import { MIRROR_BUSY, MIRROR_SPENT, useHouse } from "@/lib/house-store";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
 import { TIER_RULES, type MembershipTier } from "@/lib/orb/orb-profile";
-import { HALLS, HALL_MEDIA, hallLayout, hallMode } from "@/lib/orb/hall-geometry";
+import { HallPicture } from "./HallPicture";
+import { hallLayout, hallMode } from "@/lib/orb/hall-geometry";
 import { useProfileNav } from "@/lib/mirror/profile-nav";
 
 /* the Mirror's instruments (forming fences, constellation and vessel markers) are for the rooms that draw them — in the chamber only the words are shown, never the code beneath them */
@@ -93,6 +94,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const t = useT();
   /* an answer that did not come: when the Mirror is resting, the chat says so (founder, 2026-12-26) */
   const houseMirror = useHouse((s) => s.mirror);
+  const guestFirst = useHouse((s) => s.guestFirst);
+  const guestFree = useMirror((s) => s.meStatus === "ready" && (!s.me || s.me.provider === "anon")) && guestFirst > 0;
   const failedWords = houseMirror === "busy" ? t(MIRROR_BUSY) : houseMirror === "spent" ? t(MIRROR_SPENT) : t("The reflection could not finish.");
   const session = useMirror((s) => s.sessions.interplanetary);
   const draft = session.draft;
@@ -1238,12 +1241,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       {/* the chosen scope's own light washes the chamber */}
       <div className="mm-wash" aria-hidden="true" />
       {/* THE CRYSTAL HALL — one of three pictures for the screen's shape; the Orb floats above its platform (hall-geometry) */}
-      <picture className="rc-bg-pic" aria-hidden="true">
-        <source media={HALL_MEDIA.wide} srcSet={dark ? HALLS.wide.dark : HALLS.wide.src} />
-        <source media={HALL_MEDIA.square} srcSet={dark ? HALLS.square.dark : HALLS.square.src} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="rc-bg" src={dark ? HALLS.tall.dark : HALLS.tall.src} alt="" draggable={false} fetchPriority="high" />
-      </picture>
+      <HallPicture dark={dark} />
 
       <header className="rc-head">
         {MOSAIC_HIDDEN ? (
@@ -1260,7 +1258,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           {/* the house's mark: one touch returns to the central Mirror from any scope */}
           <button type="button" className="rc-logo" onClick={() => choose(null)} aria-label={t("Return to the central Mirror")} title={t("Return to the central Mirror")} data-testid="mm-home" data-away={mini ? "true" : undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo.webp" alt="" aria-hidden="true" draggable={false} />
+            <img src="/brand/logo-128.webp" alt="" aria-hidden="true" draggable={false} />
           </button>
           {/* the names stay for screen readers; the hall shows only the mark (founder) */}
           <h1 className="sr-only">{mini ? t(mini.name) : t("The Living Mirror")}</h1>
@@ -1386,6 +1384,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
                 <div className="mq-empty" data-testid="rc-welcome">
                   <h2>{t("Welcome to the chamber.")}</h2>
                   <p>{t("Press Entangle to speak with the Mirror.")}</p>
+                  {guestFree && <p data-testid="rc-guest-free">{t("Or write below — your first answer is free, no account needed.")}</p>}
                 </div>
               ) : (
                 items.map((it, idx) => (

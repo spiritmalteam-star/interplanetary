@@ -15,6 +15,7 @@ import { ensureWallet } from "@/lib/server/wallet";
 import { mailConfigured, mailContext } from "@/lib/server/mail";
 import { sendCodeEmail } from "@/lib/server/codes";
 import { founderEmailGoogleOnly } from "@/lib/server/admin";
+import { countSignup } from "@/lib/server/signup-count";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -118,6 +119,7 @@ export async function POST(req: NextRequest) {
     const user = await db.user.create({
       data: { email, name: name || null, passwordHash: hashPassword(password), provider: "email", role },
     });
+    await countSignup(req);
 
     /* the new passage receives its workspace, its ledger and its gift */
     await ensureVisitorProvisions(user.id);

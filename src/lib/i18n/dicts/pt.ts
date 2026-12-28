@@ -416,6 +416,7 @@ export const pt: TranslationDict = {
   "Entangle with {name}": "Entrelaçar com {name}",
   "Entangle with the Mirror": "Entrelaçar com o Espelho",
   "Press Entangle to speak with the Mirror.": "Toque em Entrelaçar para falar com o Espelho.",
+  "Or write below — your first answer is free, no account needed.": "Ou escreva abaixo: a sua primeira resposta é grátis, sem conta.",
   "Your microphone is on only while the line is open. Press Veil to close it.": "O microfone só está ativo enquanto a linha está aberta. Toque em Velar para a fechar.",
   "Call": "Ligar",
   "End": "Desligar",

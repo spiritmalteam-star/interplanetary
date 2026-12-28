@@ -7,7 +7,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "HealX — Well-Being & Reflective Exploration",
   description:
-    "HealX is ReflectMe's supportive environment for self-reflection, general well-being and educational exploration — supportive and educational only, never a substitute for a physician, therapist or emergency care.",
+    "HealX is ReflectMe's gentle space for self-reflection and well-being. Supportive and educational only, never a substitute for medical care or therapy.",
   path: "/healx",
 });
 

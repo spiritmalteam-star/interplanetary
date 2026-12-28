@@ -18,6 +18,7 @@ import {
 import { costOf } from "@/lib/server/costs";
 import { creditsEnforced, spendCredits } from "@/lib/server/credits";
 import { getExchangeConfig } from "@/lib/server/exchange-config";
+import { firstAnswerVisitor } from "@/lib/server/allowance";
 import { MAKERS_RESTING_CODE, MAKERS_RESTING_MESSAGE, makersResting } from "@/lib/server/house-signals";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { AKASHIC_OPERATIONS } from "@/lib/akashic-policy-core";
@@ -212,7 +213,8 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
     let akashicHold: string | null = null;
 
     try {
-      visitor = await resolveVisitor(req);
+      const firstAnswer = firstAnswerVisitor(req);
+      visitor = firstAnswer ?? (await resolveVisitor(req));
       userId = visitor.user.id;
       await refreshAllocationOverrides();
 
@@ -252,7 +254,7 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
 
       const exchange = await getExchangeConfig();
       const isGuest = visitor.user.email.startsWith("anon:") || userId.startsWith("stateless:");
-      if (exchange.openToMembers && isGuest && !GUEST_DOORS.has(operation)) {
+      if (exchange.openToMembers && isGuest && !GUEST_DOORS.has(operation) && !firstAnswer) {
         return withAnonCookie(
           NextResponse.json(
             { error: "Sign in or create a free account to use this.", code: "sign_in_required" },
@@ -363,7 +365,7 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
       /* the co-founder (founder, 2026-12-24) walks the paid doors free as well — usage still recorded below, never billed */
       const keeperFree = isKeeperFree(visitor.user) || isCofounderSession(visitor.user);
       /* while payments are paused nobody could buy credits, so a signed-in creation draws none (founder, 2026-12-26) */
-      const pausedFree = exchange.paymentsPaused && !isGuest;
+      const pausedFree = !!firstAnswer || (exchange.paymentsPaused && !isGuest);
 
       /* THE VERIFICATION GATE — a paid door stands open only to a
          passage that has proven its mailbox: an email-and-password

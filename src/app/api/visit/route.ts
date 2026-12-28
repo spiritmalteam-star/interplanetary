@@ -4,7 +4,7 @@ import { derivedCookieKey, ensureSteadySecret, getSessionUser, SESSION_COOKIE } 
 import { isFounderSession } from "@/lib/server/admin";
 import { dayIn } from "@/lib/server/exchange-rules";
 import { rateLimit, requestIp } from "@/lib/server/rate-limit";
-import { looksLikeBot, visitCode } from "@/lib/server/visits-core";
+import { countryCode, looksLikeBot, visitCode } from "@/lib/server/visits-core";
 
 /* POST /api/visit — one page was opened (founder, 2026-12-26: "all new visitors shown at the founder account").
    Kept: a daily one-way code and a count, and the country's daily total. No address, no page, no account, no cookie.
@@ -27,8 +27,7 @@ export async function POST(req: NextRequest) {
     const again = await db.allowanceCounter.updateMany({ where: { subject, category: "visit", day }, data: { count: { increment: 1 } } });
     if (again.count > 0) return done();
     await db.allowanceCounter.create({ data: { subject, category: "visit", day, count: 1 } });
-    const country = (req.headers.get("x-vercel-ip-country") ?? "").toUpperCase();
-    const c = `c:${/^[A-Z]{2}$/.test(country) ? country : "??"}`;
+    const c = `c:${countryCode(req.headers.get("x-vercel-ip-country"))}`;
     await db.allowanceCounter.upsert({
       where: { subject_category_day: { subject: c, category: "visit-country", day } },
       create: { subject: c, category: "visit-country", day, count: 1 },

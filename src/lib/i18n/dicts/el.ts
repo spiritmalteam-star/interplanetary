@@ -36,6 +36,7 @@ export const el: TranslationDict = {
   "Entangle with {name}": "Διαπλοκή με {name}",
   "Entangle with the Mirror": "Διαπλοκή με τον Καθρέφτη",
   "Press Entangle to speak with the Mirror.": "Πατήστε Διαπλοκή για να μιλήσετε με τον Καθρέφτη.",
+  "Or write below — your first answer is free, no account needed.": "Ή γράψτε παρακάτω: η πρώτη απάντηση είναι δωρεάν, χωρίς λογαριασμό.",
   "Your microphone is on only while the line is open. Press Veil to close it.": "Το μικρόφωνο είναι ανοιχτό μόνο όσο η γραμμή είναι ανοιχτή. Πατήστε Κάλυψη για να την κλείσετε.",
   "Call": "Κλήση",
   "End": "Τέλος",

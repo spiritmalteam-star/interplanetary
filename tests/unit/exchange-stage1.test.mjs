@@ -44,7 +44,7 @@ test("the counter rises atomically, only while under the limit; a failed answer 
 
 test("guests: only Mirror and HealX, never the voice; members: voice while the founder keeps it open", () => {
   const a = read("src/lib/server/allowance.ts");
-  assert.match(a, /if \(!conf\.guestCategories\.includes\(category\)\)[\s\S]{0,80}status: 401, code: "sign_in_required"/);
+  assert.match(a, /if \(!first && !conf\.guestCategories\.includes\(category\)\)[\s\S]{0,80}status: 401, code: "sign_in_required"/);
   const voice = a.slice(a.indexOf("export async function decideVoice"));
   assert.match(voice, /if \(guest\) return \{ ok: false, status: 401/);
   assert.match(voice, /if \(!conf\.registeredVoiceEnabled\)/);

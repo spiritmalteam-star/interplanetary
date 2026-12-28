@@ -1020,6 +1020,7 @@ export const zh: TranslationDict = {
   "Entangle with {name}": "与{name}纠缠",
   "Entangle with the Mirror": "与镜子纠缠",
   "Press Entangle to speak with the Mirror.": "按“纠缠”与镜子对话。",
+  "Or write below — your first answer is free, no account needed.": "或在下方输入：第一个回答免费，无需账号。",
   "Your microphone is on only while the line is open. Press Veil to close it.": "麦克风仅在线路打开时开启。按“遮蔽”关闭。",
   "Call": "通话",
   "End": "结束",
