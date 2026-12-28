@@ -931,3 +931,11 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Founder → Visitors & sign-ups:** `/api/admin/founder/growth`; visits are counted by `/api/visit` in `AllowanceCounter` (daily one-way code, country totals). No schema change. Privacy page says so.
 - **Manual guest probes** (`perf-chat`, `stress-chat`, `prod-ai-probe`) that ask the live Mirror as a guest will now get 401.
 - **Not tested here:** real database, real providers, real sign-in (no database engine in this workspace).
+
+## 2026-12-28 — Claude: founder statistics without identities
+
+- **Founder:** real numbers on sign-ups, where they come from and load, for statistics only, without touching privacy.
+- **Sign-ups by country:** `signup-count.ts` adds one to `AllowanceCounter` (`signup-country`, day, country) when an account is created by email, Google or Whop. Not linked to the account. No schema change. Accounts made before this have no country.
+- **Visitors & sign-ups:** names and emails removed from the route and the screen; new country bars, sign-up method, load (requests, unanswered, busiest hour). Bypass test accounts are no longer counted.
+- **Website analytics (Vercel)** was in a console part no tab opens; it now sits in Visitors & sign-ups. It needs `VERCEL_ACCESS_TOKEN` in Vercel (Production), which only the founder can add.
+- **Not tested here:** real database, real sign-in, the screen itself.

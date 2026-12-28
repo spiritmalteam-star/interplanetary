@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { clearForeignSessionCookies, derivedCookieKey, ensureSteadySecret, getSessionUser, mergeAnonLibrary, readAnonId, setSessionCookie } from "@/lib/server/access";
 import { ADMIN_EMAIL } from "@/lib/server/admin";
+import { countSignup } from "@/lib/server/signup-count";
 import { whopConfig } from "@/lib/server/payments/whop/config";
 import { whopDiscovery, whopDoors } from "@/lib/server/whop/oauth";
 import { decideWhopSignIn, isWhopUserId, openOAuthCookie, sameString, tokenRequestBody, verifyIdToken, whopPlaceholderEmail, WHOP_OAUTH_COOKIE } from "@/lib/server/whop/oauth-core";
@@ -99,6 +100,7 @@ export async function GET(req: NextRequest) {
       });
       userId = created.id;
       version = created.sessionVersion ?? 0;
+      await countSignup(req);
     } else {
       userId = decision.userId;
       if (decision.kind === "link") {

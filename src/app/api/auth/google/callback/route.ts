@@ -9,6 +9,7 @@ import {
 } from "@/lib/server/access";
 import { ensureVisitorProvisions } from "@/lib/server/workspace";
 import { ensureWallet } from "@/lib/server/wallet";
+import { countSignup } from "@/lib/server/signup-count";
 
 /* ------------------------------------------------------------------ */
 /*  GET /api/auth/google/callback — the return of the Google passage. */
@@ -181,6 +182,8 @@ export async function GET(req: NextRequest) {
         ...(keeperBinds ? { role: "ADMIN", passwordHash: null } : {}),
       },
     });
+
+    if (!existing) await countSignup(req);
 
     const back = safeReturnPath(req.cookies.get("mirror_g_next")?.value);
     const res = NextResponse.redirect(`${origin}${back ?? "/"}`);

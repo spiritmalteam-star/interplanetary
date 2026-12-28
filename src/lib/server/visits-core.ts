@@ -16,3 +16,14 @@ export function lastDays(n: number, today: string): string[] {
   const base = Date.parse(`${today}T12:00:00Z`);
   return Array.from({ length: n }, (_, i) => new Date(base - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10));
 }
+
+/** the country Vercel reads from the network, as two letters; "??" when it is not known */
+export function countryCode(header: string | null | undefined): string {
+  const c = (header ?? "").toUpperCase();
+  return /^[A-Z]{2}$/.test(c) ? c : "??";
+}
+
+/** accounts that are people: not guest passages, not the bypass's test wanderers */
+export const REAL_ACCOUNTS = {
+  NOT: [{ email: { startsWith: "anon:" } }, { email: { endsWith: "@wanderer.reflectme.local" } }],
+};

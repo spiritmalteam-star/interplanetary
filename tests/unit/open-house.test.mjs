@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cleanExchange, EXCHANGE_DEFAULTS } from "../../src/lib/server/exchange-rules.ts";
 import { MAKERS_REST_MS, MIRROR_BUSY_MS, readSignal, restingNow, signalFrom } from "../../src/lib/server/house-signals-core.ts";
-import { lastDays, looksLikeBot, visitCode } from "../../src/lib/server/visits-core.ts";
+import { countryCode, lastDays, looksLikeBot, visitCode } from "../../src/lib/server/visits-core.ts";
 
 const read = (f) => readFileSync(f, "utf8");
 
@@ -54,4 +54,19 @@ test("guests sign in first; the founder's numbers stay the founder's", () => {
   assert.match(read("src/lib/server/meter.ts"), /exchange\.openToMembers && isGuest && !GUEST_DOORS\.has\(operation\)/);
   assert.match(read("src/lib/server/allowance.ts"), /if \(conf\.openToMembers\)\s*return \{ ok: false, status: 401, code: "sign_in_required"/);
   for (const f of ["growth", "recheck"]) assert.match(read(`src/app/api/admin/founder/${f}/route.ts`), /if \(!\(await isAdminRequest\(req\)\)\) return NextResponse\.json\(\{ error: "Not found" \}, \{ status: 404/);
+});
+
+test("sign-ups are counted by country and never tied to a person", () => {
+  assert.equal(countryCode("al"), "AL");
+  for (const bad of [null, "", "ALB", "1.2.3.4"]) assert.equal(countryCode(bad), "??");
+  const lib = read("src/lib/server/signup-count.ts");
+  assert.doesNotMatch(lib.replace(/\/\*[\s\S]*?\*\//g, ""), /email|userId|requestIp|forwarded/i);
+  for (const f of ["register", "google/callback", "whop/callback"]) assert.match(read(`src/app/api/auth/${f}/route.ts`), /await countSignup\(req\);/, f);
+  assert.match(read("src/app/api/auth/google/callback/route.ts"), /if \(!existing\) await countSignup/);
+});
+
+test("the founder's sign-up statistics carry no name, email or account id", () => {
+  assert.doesNotMatch(read("src/app/api/admin/founder/growth/route.ts"), /email: true|name: true/);
+  assert.doesNotMatch(read("src/components/mirror/admin/FounderGrowth.tsx"), /u\.(email|name)/);
+  assert.match(read("src/components/mirror/admin/FounderGrowth.tsx"), /<FounderSiteAnalytics \/>/);
 });
