@@ -1,5 +1,12 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-29 (night): the voice and the ear sleep after one quiet minute
+
+- Founder: the voice on Modal cost too much. Open-source models on Modal stay; only the waiting is cut.
+- `services/voice` and `services/ear`: `scaledown_window` of the graphics-card machines 180 → 60 seconds. The standbys were already at 60.
+- Price of it: the machines wake more often. The standbys (`askEither`) cover a slow wake.
+- Not measured live yet: compare the two apps' cost per call in Modal a day after publishing.
+
 ## From Claude — 2026-12-29 (evening): voice and chat start together, both faster; a sleeping machine no longer loses words
 - Voice: `voice-pieces.ts` starts at the first whole sentence (it waited for a paragraph end, so one-paragraph answers were read only when finished). The next two pieces are always made ahead. A phrase ends after 0.75 s of quiet (was 1 s).
 - Price: the orb's voice pieces (`piece: true`) cost by length, 10 credits per 1700 characters, at least 1 (`api/tts`); every other reader is unchanged.
