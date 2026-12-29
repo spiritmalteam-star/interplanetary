@@ -32,7 +32,7 @@ def prepare():
 
 
 # max_containers: a rush makes pictures wait instead of making a bill.
-# No memory snapshot: measured on 29 Dec 2026, six pictures from sleep took 60 s with it and 32 s without.
+# No memory snapshot: it did not help. Six pictures from sleep, 29 Dec 2026: 32 to 62 s with it, 48 to 51 s without; 14 s on a warm card.
 @app.cls(
     image=image, gpu="L40S", cpu=2, volumes={HOME: weights}, timeout=300, startup_timeout=600, scaledown_window=15, max_containers=2,
 )
