@@ -32,6 +32,10 @@ jobs:
       - if: steps.keys.outputs.ready == 'yes'
         run: |
           pip install modal==1.7.1
+          date -u; modal container list || true
+          timeout 25 modal app logs "reflectme-$PART" --timestamps 2>&1 | tail -80 || true
+          modal app history "reflectme-$PART" || true
+          node --version; exit 0
           if [ "$PART" = pictures ]; then modal run services/pictures/app.py::prepare; fi
           modal deploy "services/$PART/app.py"
       - if: steps.keys.outputs.ready == 'yes' && github.ref != 'refs/heads/main'
