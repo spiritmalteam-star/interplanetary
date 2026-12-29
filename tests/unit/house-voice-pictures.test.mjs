@@ -23,6 +23,13 @@ test("the language is read from the words", () => {
     ru: "Ответ уже внутри тебя.", ar: "الجواب في داخلك", el: "Η απάντηση είναι μέσα σου", hi: "उत्तर तुम्हारे भीतर है", zh: "答案在你心中",
   })) assert.equal(spokenLanguage(line), code, line);
   assert.equal(spokenLanguage("Rest now."), "en");
+  /* the machine's own sample lines: each must be read by a voice of its language */
+  const lines = [...read("services/voice/check.mjs").matchAll(/^  \["(albanian|spanish|french|portuguese|italian|hindi|chinese)", "([^"]+)"/gm)];
+  assert.equal(lines.length, 7);
+  const code = { albanian: "sq", spanish: "es", french: "fr", portuguese: "pt", italian: "it", hindi: "hi", chinese: "zh" };
+  for (const [, name, line] of lines) assert.equal(voiceAsk(line, 1, "mirror")?.language, code[name], name);
+  for (const [want, line] of [["fr", "Tu es la lumière."], ["es", "Tú eres la luz que buscas."], ["pt", "Tu és a luz que procuras."], ["it", "Sei la luce che cerchi."], ["sq", "Ti je drita që kërkon."], ["en", "You are the light you seek."], ["de", "Du bist das Licht."], ["fr", "L'eau n'oublie pas la pierre."]])
+    assert.equal(spokenLanguage(line), want, line);
   assert.equal(spokenLanguage("Përshëndetje shpirt"), null, "never guessed as English");
   assert.equal(spokenLanguage("123"), null);
 });

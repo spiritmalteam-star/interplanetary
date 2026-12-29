@@ -49,17 +49,22 @@ const SCRIPTS: [RegExp, string][] = [
   [/\p{Script=Greek}/gu, "el"],
 ];
 const WORDS: Record<string, string> = {
-  en: "the and of to in is you that it for with as are this be your not from have what when i we",
-  sq: "dhe është një për të në që nuk me se ti ka si kjo ky jam unë ku tënd tënde yt jote por nga çdo kur më",
-  es: "el los las y que en un una es no por con para se lo tu como más pero está del al",
-  fr: "le les et des est un une que dans pour pas vous tu ce qui sur avec ne au du je plus ton",
-  pt: "o os as e que em um uma é não por com para se do da no na mais você seu sua ao são",
-  it: "il gli e che di un una è non per con si del della nel più sono tuo tua ma come ti le",
-  de: "der die das und ist nicht ein eine zu den mit du von es dich dein auf für im sich",
-  nl: "de het een en van is niet je dat in op te voor met zijn jouw maar ook als wat",
-  tr: "ve bir bu için ile da de ne sen çok daha gibi değil var senin ben olarak",
+  en: "the and of to in is you that it for with as are this be your not from have what when i we my me a an on at but there was were will can they he she his her our into",
+  sq: "dhe është një për të në që nuk me se ti ka si kjo ky jam unë ku tënd tënde yt jote por nga çdo kur më e i do ta një ai ajo janë brenda vetëm mund pa edhe",
+  es: "el la los las y que en un una es no por con para se lo tu tus como más pero está del al de mi su sus eres ya hay cuando yo ti esta este sin sobre muy",
+  fr: "le la les et des est un une que dans pour pas vous tu es ce qui sur avec ne au du je plus ton ta tes de en toi moi mon ma se il elle nous mais comme où cette sans son sa ses déjà",
+  pt: "o a os as e que em um uma é não por com para se do da no na mais você seu sua ao são de eu ele ela mas como isso está já quando sem dos das te tu",
+  it: "il la gli le e che di un una è non per con si del della nel più sono tuo tua ma come ti lo i a da in al sei già quando io mi questo questa senza",
+  de: "der die das und ist nicht ein eine zu den mit du von es dich dein deine auf für im sich in ich wir aber wie was wenn sie er dem schon nur auch",
+  nl: "de het een en van is niet je dat in op te voor met zijn jouw maar ook als wat ik wij hij ze er al naar om aan bij nog dit deze",
+  tr: "ve bir bu için ile da de ne sen çok daha gibi değil var senin ben olarak o ama her kadar sana bana",
 };
 const LISTS = Object.entries(WORDS).map(([k, v]) => [k, new Set(v.split(" "))] as const);
+/** a word that lives in one language alone says more than one that three of them share */
+const weight = (w: string): number => (LISTS.filter(([, set]) => set.has(w)).length === 1 ? 3 : 1);
+const LETTERS: [RegExp, string][] = [
+  [/[ñ¿¡]/gu, "es"], [/[ãõ]/gu, "pt"], [/[ß]/gu, "de"], [/[ğşı]/gu, "tr"], [/[œêèû]|(?<!\p{L})[cdjlmnstq][’'](?=[aeiouhéèêà])/gu, "fr"], [/ë/gu, "sq"],
+];
 
 /** the language the words are written in; null when it cannot be told */
 export function spokenLanguage(text: string): string | null {
@@ -67,7 +72,8 @@ export function spokenLanguage(text: string): string | null {
   if (!letters) return null;
   for (const [script, code] of SCRIPTS) if ((text.match(script)?.length ?? 0) > letters * 0.3) return code;
   const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
-  const score = LISTS.map(([k, set]) => [k, words.filter((w) => set.has(w)).length] as const).sort((a, b) => b[1] - a[1]);
+  const marks = (k: string) => LETTERS.reduce((n, [r, code]) => n + (code === k ? Math.min(6, 2 * (text.toLowerCase().match(r)?.length ?? 0)) : 0), 0);
+  const score = LISTS.map(([k, set]) => [k, words.reduce((n, w) => n + (set.has(w) ? weight(w) : 0), marks(k))] as const).sort((a, b) => b[1] - a[1]);
   if (score[0][1] > score[1][1]) return score[0][0];
   /* a few words with no telling one among them: plain letters are read as English */
   return score[0][1] === 0 && words.length <= 6 && /^[\x00-\x7f’‘“”—–…]*$/.test(text) ? "en" : null;
