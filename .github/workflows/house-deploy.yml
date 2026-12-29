@@ -10,6 +10,10 @@ on:
         description: 'Try this branch on a separate copy of the voices; the live machines are not touched'
         type: boolean
         default: false
+      trial_pictures:
+        description: 'Try this branch on a separate copy of the painter; the live one is not touched'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency: house-deploy
@@ -43,8 +47,34 @@ jobs:
           python services/listen.py voice
       - if: always()
         run: modal app stop --yes reflectme-voice-trial || modal app stop reflectme-voice-trial
+  trial-pictures:
+    if: inputs.trial_pictures == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      PICTURES_APP: reflectme-pictures-trial
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          pip install -q modal==1.7.1 pillow
+          modal deploy services/pictures/app.py
+          npm install --no-save --no-package-lock --ignore-scripts --prefix "$RUNNER_TEMP/line" modal@0.12.1 >/dev/null
+          ln -sfn "$RUNNER_TEMP/line/node_modules" node_modules
+          node --experimental-strip-types --no-warnings services/pictures/check.mjs
+      - if: always()
+        run: modal app stop --yes reflectme-pictures-trial || modal app stop reflectme-pictures-trial
+      - if: always()
+        run: python services/listen.py pictures
   deploy:
-    if: ${{ inputs.trial != true }}
+    if: ${{ inputs.trial != true && inputs.trial_pictures != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:

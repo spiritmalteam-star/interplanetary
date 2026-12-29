@@ -6,9 +6,12 @@ It has no public address: only the account's own Modal token can call it (Reflec
 Nothing a visitor writes is kept or logged here. Deployed by .github/workflows/house-deploy.yml.
 """
 
+import os
+
 import modal
 
 MODEL = "Tongyi-MAI/Z-Image-Turbo"
+AT_ONCE = 8 * 768 * 768  # the most the card has been seen to paint in one run
 GUARD = "Falconsai/nsfw_image_detection"  # an open painter has no guard of its own, so every picture is looked at before it leaves
 HOME = "/weights"
 
@@ -18,7 +21,7 @@ image = (
     .env({"HF_HOME": HOME, "HF_HUB_ENABLE_HF_TRANSFER": "1"})
 )
 weights = modal.Volume.from_name("reflectme-pictures-weights", create_if_missing=True)
-app = modal.App("reflectme-pictures")
+app = modal.App(os.environ.get("PICTURES_APP") or "reflectme-pictures")  # a trial copy has its own name
 
 
 @app.function(image=image, volumes={HOME: weights}, timeout=3600, cpu=4)
@@ -50,8 +53,12 @@ class Pictures:
         self.brush.set_progress_bar_config(disable=True)
         self.guard = pipeline("image-classification", model=GUARD, device="cuda")
 
-    def one(self, prompt, width, height):
-        return self.brush(prompt=prompt, width=width, height=height, num_inference_steps=9, guidance_scale=0.0).images[0]
+    def together(self, prompts, width, height):
+        """Eight pieces in ONE run, each with its own words and its own place (founder, 2026-12-29). Measured on a warm card, 8 pieces of
+        512: 7.5 s; eight runs of 768: 18.9 s; one sheet cut in eight: 11 to 12 s, but scenes melted together or went missing."""
+        most = max(1, AT_ONCE // (width * height))
+        for i in range(0, len(prompts), most):
+            yield from self.brush(prompt=prompts[i : i + most], width=width, height=height, num_inference_steps=9, guidance_scale=0.0).images
 
     @modal.method()
     def paint(self, ask: dict) -> list[bytes]:
@@ -61,8 +68,7 @@ class Pictures:
         if not ask["prompts"]:
             raise ValueError("nothing to paint")
         out = []
-        for prompt in ask["prompts"]:
-            picture = self.one(prompt, ask["width"], ask["height"])
+        for picture in self.together(ask["prompts"], ask["width"], ask["height"]):
             seen = {x["label"]: x["score"] for x in self.guard(picture)}
             if seen.get("nsfw", 1.0) > 0.5:
                 out.append(b"")
