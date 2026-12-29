@@ -246,6 +246,8 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         for (const f of frames) { all.set(f, o); o += f.length; }
         hearingRef.current = true;
         setPartial("…");
+        /* a long wait is never silent */
+        const waking = window.setTimeout(() => setError("One moment, the Mirror is waking to your voice."), 4500);
         try {
           const wav = encodeWav(all, 16000);
           const audio = await new Promise<string>((res, rej) => {
@@ -263,6 +265,8 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         } catch {
           setError("Your voice could not be heard just now — speak once more, or write on the stone.");
         } finally {
+          window.clearTimeout(waking);
+          setError((e) => (e === "One moment, the Mirror is waking to your voice." ? null : e));
           hearingRef.current = false;
           setPartial("");
         }

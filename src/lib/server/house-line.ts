@@ -38,3 +38,35 @@ export async function askHouse(app: string, cls: string, method: string, ask: un
     throw err;
   }
 }
+
+/** THE FIRST TO ANSWER (founder, 2026-12-29): after a quiet hour a graphics card can take minutes to be free, and a visitor's words were
+    lost meanwhile. The quick machine is asked first; when it has not answered within `headStart`, or fails, its standby without a card
+    is asked too, and the first answer is taken. The quick one is left to finish waking, for the next phrase. */
+export async function askEither(
+  ask: { app: string; quick: string; near: string; method: string; words: unknown; headStart: number; patience: number },
+  line: HouseLine = modalLine
+): Promise<{ value: unknown; nearSeconds: number }> {
+  const until = Date.now() + ask.patience;
+  let began = 0;
+  let nearCall: Awaited<ReturnType<HouseLine["start"]>> | null = null;
+  let won = false;
+  const quick = askHouse(ask.app, ask.quick, ask.method, ask.words, ask.patience, line, true);
+  const standby = (async () => {
+    /* begins at the end of the head start, or the moment the quick one fails */
+    await Promise.race([new Promise<void>((r) => setTimeout(r, ask.headStart)), quick.then(() => undefined, () => undefined)]);
+    if (won) throw new Error("not needed");
+    began = Date.now();
+    nearCall = await line.start(ask.app, ask.near, ask.method, ask.words);
+    if (won) {
+      await nearCall.stop().catch(() => undefined);
+      throw new Error("not needed");
+    }
+    return nearCall.wait(Math.max(1, until - Date.now()));
+  })();
+  const seconds = () => (began ? (Date.now() - began) / 1000 : 0);
+  const first = await Promise.any([quick.then((value) => { won = true; return { value, quick: true }; }), standby.then((value) => { won = true; return { value, quick: false }; })]).catch((err: AggregateError) => {
+    throw err.errors?.[1] ?? err;
+  });
+  if (first.quick && nearCall) void (nearCall as Awaited<ReturnType<HouseLine["start"]>>).stop().catch(() => undefined);
+  return { value: first.value, nearSeconds: seconds() };
+}

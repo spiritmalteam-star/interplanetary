@@ -6,6 +6,8 @@ It has no public address: only the account's own Modal token can call it (Reflec
 Nothing a visitor writes is kept or logged here. Deployed by .github/workflows/house-deploy.yml.
 """
 
+import os
+
 import modal
 
 RATE = 24_000
@@ -37,18 +39,43 @@ image = (
     .run_function(fetch)
     .env({"HF_HUB_OFFLINE": "1"})
 )
-app = modal.App("reflectme-voice")
+app = modal.App(os.environ.get("VOICE_APP") or "reflectme-voice")  # a trial copy has its own name
 
 
 # max_containers: a rush makes readings wait instead of making a bill
 @app.cls(
-    image=image, gpu=["T4", "L4"], cpu=2, memory=4096, timeout=180, startup_timeout=600, scaledown_window=60, max_containers=3,
+    image=image, gpu=["T4", "L4", "A10"], cpu=2, memory=4096, timeout=180, startup_timeout=600, scaledown_window=180, max_containers=3,
     enable_memory_snapshot=True, experimental_options={"enable_gpu_snapshot": True},
 )
 @modal.concurrent(max_inputs=4)
 class Voices:
     @modal.enter(snap=True)
     def wake(self):
+        self.reader = Reader("cuda")
+
+    @modal.method()
+    def say(self, ask: dict) -> bytes:
+        return self.reader.say(ask)
+
+
+# THE STANDBY (founder, 2026-12-29): the same voices without a graphics card, for the moments when none is free. It wakes in seconds and is
+# asked whenever the first one has not answered at once (src/lib/server/house-line.ts).
+@app.cls(image=image, cpu=8, memory=4096, timeout=180, startup_timeout=300, scaledown_window=60, max_containers=4, enable_memory_snapshot=True)
+class VoicesNear:
+    @modal.enter(snap=True)
+    def wake(self):
+        import torch
+
+        torch.set_num_threads(8)
+        self.reader = Reader("cpu")
+
+    @modal.method()
+    def say(self, ask: dict) -> bytes:
+        return self.reader.say(ask)
+
+
+class Reader:
+    def __init__(self, device: str):
         import threading
 
         from kokoro import KModel, KPipeline
@@ -56,7 +83,7 @@ class Voices:
 
         hush()
         self.turn = threading.Lock()
-        self.model = KModel(repo_id="hexgrad/Kokoro-82M").to("cuda").eval()
+        self.model = KModel(repo_id="hexgrad/Kokoro-82M").to(device).eval()
         self.readers = {k: KPipeline(lang_code=c, repo_id="hexgrad/Kokoro-82M", model=self.model) for k, c in SPEAKS.items()}
         self.edon = PiperVoice.load(f"/piper/{ALBANIAN}.onnx")
         for r in self.readers.values():
@@ -78,7 +105,6 @@ class Voices:
         found = [r.audio for r in self.readers[language](text, voice=voice, speed=speed) if r.audio is not None]
         return np.concatenate([a.cpu().numpy() for a in found])
 
-    @modal.method()
     def say(self, ask: dict) -> bytes:
         ask = clean(ask)
         if not ask["text"]:
