@@ -101,3 +101,12 @@ test("both are behind the budget with a price, asked first, and the pictures are
   assert.match(read("services/pictures/app.py"), /seen\.get\("nsfw", 1\.0\) > 0\.5/, "no verdict means held back");
   for (const f of ["voice", "pictures"]) assert.doesNotMatch(read(`services/${f}/app.py`), /fastapi_endpoint|web_server|asgi_app/, "no public address");
 });
+
+test("Albanian falls to Edon when Google refuses, and a slow planner is not 'nothing to paint'", () => {
+  const tts = read("src/app/api/tts/route.ts");
+  assert.ok(tts.indexOf("houseChosen, true)") > tts.lastIndexOf("await speakWithGoogle("), "asked again after Google");
+  assert.match(read("src/lib/server/house-voice.ts"), /GEMINI_API_KEY && !googleRests\) return null/);
+  const ill = read("src/lib/server/illustrate.ts");
+  assert.match(ill, /the planner took too long/);
+  assert.match(ill, /planner rested[^\n]*\n\s*throw err;/);
+});
