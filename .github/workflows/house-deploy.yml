@@ -57,12 +57,16 @@ jobs:
       PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # a change to the voice alone does not deploy the painter again, nor pay for its test pictures (and the other way round)
       - id: keys
         run: |
-          if [ -n "$MODAL_TOKEN_ID" ] && [ -n "$MODAL_TOKEN_SECRET" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = push ] && git diff --quiet HEAD^ HEAD -- "services/$PART"; then echo "::notice::services/$PART did not change; nothing was deployed."
+          elif [ -n "$MODAL_TOKEN_ID" ] && [ -n "$MODAL_TOKEN_SECRET" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
           else echo "::notice::MODAL_TOKEN_ID and MODAL_TOKEN_SECRET are not set yet; nothing was deployed."; fi
       - if: steps.keys.outputs.ready == 'yes'
         run: |
