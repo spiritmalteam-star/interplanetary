@@ -11,11 +11,24 @@ export interface SongLine {
   start(ask: SongAsk): Promise<{ wait(ms: number): Promise<unknown>; stop(): Promise<unknown> }>;
 }
 
+async function theMaker() {
+  const { ModalClient } = await import("modal");
+  const client = new ModalClient({ tokenId: process.env.MODAL_TOKEN_ID?.trim(), tokenSecret: process.env.MODAL_TOKEN_SECRET?.trim(), timeoutMs: 15_000, maxRetries: 1 });
+  return (await client.cls.fromName("reflectme-songs", "Songs")).instance();
+}
+
+/** opens a card while the song's words are still being written, so the two waits happen together. Never fails a song. */
+export async function wakeMaker(): Promise<void> {
+  try {
+    await (await theMaker()).method("ready").spawn([]);
+  } catch {
+    /* the song itself will say what is wrong */
+  }
+}
+
 const modalLine: SongLine = {
   async start(ask) {
-    const { ModalClient } = await import("modal");
-    const client = new ModalClient({ tokenId: process.env.MODAL_TOKEN_ID?.trim(), tokenSecret: process.env.MODAL_TOKEN_SECRET?.trim(), timeoutMs: 15_000, maxRetries: 1 });
-    const maker = await (await client.cls.fromName("reflectme-songs", "Songs")).instance();
+    const maker = await theMaker();
     const call = await maker.method("make").spawn([ask]);
     return { wait: (timeoutMs) => call.get({ timeoutMs }), stop: () => call.cancel() };
   },

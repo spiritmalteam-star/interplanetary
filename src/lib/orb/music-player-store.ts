@@ -42,6 +42,31 @@ type PlayerState = {
 
 let audio: HTMLAudioElement | null = null;
 
+/* NO PAUSE BETWEEN SONGS (founder, 2026-12-29): the next song is brought to the device while the last half minute of this one
+   plays, so the one player starts it at once. If that fails, it is streamed as before. */
+let ahead: { id: string; href: string | null } | null = null;
+function fetchAhead(a: HTMLAudioElement) {
+  if (!(a.duration > 0) || a.duration - a.currentTime > 30) return;
+  const { queue, current, repeat } = useMusicPlayer.getState();
+  if (repeat === "one" || !current) return;
+  const i = queue.findIndex((t) => t.id === current.id);
+  const nxt = queue[i + 1] ?? (repeat === "all" ? queue[0] : undefined);
+  if (!nxt || nxt.id === current.id || ahead?.id === nxt.id) return;
+  dropAhead();
+  const mine: { id: string; href: string | null } = { id: nxt.id, href: null };
+  ahead = mine;
+  void fetch(nxt.url)
+    .then((r) => (r.ok ? r.blob() : null))
+    .then((b) => {
+      if (b && ahead === mine) mine.href = URL.createObjectURL(b);
+    })
+    .catch(() => undefined);
+}
+function dropAhead() {
+  if (ahead?.href) URL.revokeObjectURL(ahead.href);
+  ahead = null;
+}
+
 function el(): HTMLAudioElement | null {
   if (typeof window === "undefined") return null;
   if (!audio) {
@@ -52,6 +77,7 @@ function el(): HTMLAudioElement | null {
       const a = audio!;
       if (Math.abs(a.currentTime - useMusicPlayer.getState().time) >= 0.25) useMusicPlayer.setState({ time: a.currentTime });
       positionState();
+      fetchAhead(a);
     });
     audio.addEventListener("loadedmetadata", () => useMusicPlayer.setState({ duration: Number.isFinite(audio!.duration) ? audio!.duration : 0 }));
     audio.addEventListener("play", () => useMusicPlayer.setState({ playing: true }));
@@ -145,8 +171,11 @@ export const useMusicPlayer = create<PlayerState>((set, get) => ({
       void a.play().catch(() => undefined);
       return;
     }
+    const brought = ahead?.id === track.id ? ahead.href : null;
+    if (brought) ahead = null; // it is the player's now
+    if (a.src.startsWith("blob:")) URL.revokeObjectURL(a.src);
     a.pause();
-    a.src = track.url;
+    a.src = brought ?? track.url;
     a.volume = get().volume * get().duck;
     set({ current: track, time: 0, duration: 0, waiting: false, queue: queue ?? get().queue });
     mediaSession(track);
@@ -205,6 +234,8 @@ export const useMusicPlayer = create<PlayerState>((set, get) => ({
     const fresh = tracks.filter((t) => !queue.some((q) => q.id === t.id));
     let nextQueue = queue;
     if (sameSet) nextQueue = [...queue, ...fresh].sort((a, b) => (a.setId === b.setId ? (a.setIndex ?? 0) - (b.setIndex ?? 0) : 0));
+    /* a song asked for on its own while another of the Aether's plays: it follows it, and the music does not stop between them */
+    else if (current && playing && autoplay && current.setId !== "house" && current.setId !== "hall") nextQueue = [...queue, ...fresh];
     else if (!current) nextQueue = [...fresh].sort((a, b) => (a.setIndex ?? 0) - (b.setIndex ?? 0));
     if (nextQueue !== queue) set({ queue: nextQueue });
     /* the set's next song has landed while the music waited for it */

@@ -103,7 +103,7 @@ export const useAetherSongs = create<SongsState>((set, get) => {
         /* the next breath tries again */
       }
       /* a song takes one to four minutes; the shelf keeps it if the visitor leaves before */
-      if (tries < 120) window.setTimeout(tick, tries < 10 ? 5000 : 8000);
+      if (tries < 150) window.setTimeout(tick, tries < 40 ? 4000 : 8000);
       else polling.delete(jobId);
     };
     window.setTimeout(tick, 4000);

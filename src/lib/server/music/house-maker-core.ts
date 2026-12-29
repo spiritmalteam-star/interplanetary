@@ -7,6 +7,18 @@ const NAMES: Record<string, string> = {
   portuguese: "pt", arabic: "ar", hindi: "hi", japanese: "ja", korean: "ko",
 };
 
+/** the cards the maker may open at once, and the seconds one stays awake for the next song (the same numbers as services/songs/app.py) */
+export const MAKER_CARDS = 3;
+export const MAKER_AWAKE_S = 60;
+
+/** THE LINE (founder, 2026-12-29: "as many songs as we need"): songs beyond this many wait, uncharged, until a card is near, instead
+    of running out of time behind the others. Two more than the cards, because each song first has its words written. */
+export const MAKER_LINE = MAKER_CARDS + 2;
+
+/** how many of the waiting songs may begin now */
+export const mayBegin = (waiting: number, making: number, ours: boolean): number =>
+  Math.min(waiting, ours ? Math.max(0, MAKER_LINE - making) : 2);
+
 export interface SongAsk { caption: string; lyrics: string; language: string; duration: number; bpm: number | null; key: string }
 
 /** the language a song is sung in: the one chosen in the studio, else the visitor's own */

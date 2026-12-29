@@ -37,6 +37,14 @@ test("no song is turned away at the door for its language", () => {
 
 test("the maker is asked for the caption the Mirror wrote, and the song is given its room", () => {
   const job = read("src/lib/server/music/job.ts");
-  assert.match(job, /const caption = ours \? await writeCaption\(\{ style, intention: job\.intention \?\? "", sung, take: track\.index, total \}\) : null;/);
+  assert.match(job, /const captioning = ours \? writeCaption\(\{ style, intention: job\.intention \?\? "", sung, take: track\.index, total \}\) : null;/);
   assert.match(job, /askFrom\(\{ style, lyrics: songWords \|\| null, sung, language, caption,/);
+});
+
+test("the card, the caption and the lyrics are waited for together, and the song begins with the ask", () => {
+  const job = read("src/lib/server/music/job.ts");
+  assert.ok(job.indexOf("void wakeMaker()") > 0 && job.indexOf("void wakeMaker()") < job.indexOf("await writeLyrics("));
+  assert.ok(job.indexOf("const captioning") < job.indexOf("await writeLyrics("));
+  const route = read("src/app/api/music/generate/route.ts");
+  assert.ok(route.indexOf("await settleMusicJob(view.id, userId)") > route.indexOf("await createMusicJob("));
 });

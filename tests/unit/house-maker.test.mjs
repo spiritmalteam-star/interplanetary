@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { askFrom, captionFrom, languageInStyle, looksAlbanian, makerSings, secondsFrom, singingLanguage, singingName } from "../../src/lib/server/music/house-maker-core.ts";
+import { MAKER_AWAKE_S, MAKER_CARDS, MAKER_LINE, mayBegin, askFrom, captionFrom, languageInStyle, looksAlbanian, makerSings, secondsFrom, singingLanguage, singingName } from "../../src/lib/server/music/house-maker-core.ts";
 import { houseMakerOn, houseSong } from "../../src/lib/server/music/house-maker.ts";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
@@ -101,4 +101,24 @@ test("a song of our own maker never changes Google's signal, and the maker has n
   assert.doesNotMatch(read("services/songs/app.py"), /asgi_app|fastapi_endpoint|web_endpoint|web_server/);
   assert.match(read("services/songs/app.py"), /def make[\s\S]*?hush\(\)\n\s+song = clean/); // no visitor's words in Modal's log
   assert.match(read("src/app/privacy/page.tsx"), /Modal — to run our own song maker/);
+});
+
+test("many songs wait in line instead of failing, and the site and the maker count alike", () => {
+  assert.equal(mayBegin(6, 0, true), MAKER_LINE);
+  assert.equal(mayBegin(6, MAKER_LINE, true), 0);
+  assert.equal(mayBegin(6, MAKER_LINE + 3, true), 0);
+  assert.equal(mayBegin(1, 1, true), 1);
+  assert.equal(mayBegin(6, 9, false), 2, "Lyria keeps its two at a time");
+  const app = read("services/songs/app.py");
+  assert.match(app, new RegExp(`max_containers=${MAKER_CARDS},`));
+  assert.match(app, new RegExp(`SONGS_AWAKE"\\) or ${MAKER_AWAKE_S}\\)`));
+});
+
+test("the maker is asked for the clean schedule and never rolls the same dice twice", () => {
+  const app = read("services/songs/app.py");
+  assert.match(app, /^SHIFT = 3\.0$/m);
+  assert.match(app, /shift=SHIFT,/);
+  assert.match(app, /path = finish\(/, "the static is lowered on every song");
+  assert.match(app, /secrets\.randbelow/);
+  assert.match(app, /use_random_seed=False, seeds=seed/);
 });

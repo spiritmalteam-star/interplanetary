@@ -6,8 +6,8 @@ import {
 } from "@/lib/server/wallet";
 import { keepWovenSound } from "@/lib/server/music-vault";
 import { writeCaption } from "@/lib/server/music/caption";
-import { askFrom, languageInStyle, singingLanguage } from "@/lib/server/music/house-maker-core";
-import { houseMakerOn, houseSong } from "@/lib/server/music/house-maker";
+import { MAKER_AWAKE_S, askFrom, languageInStyle, mayBegin, singingLanguage } from "@/lib/server/music/house-maker-core";
+import { houseMakerOn, houseSong, wakeMaker } from "@/lib/server/music/house-maker";
 import { openSpend, type Gate } from "@/lib/server/spend/guard";
 import { runSpending } from "@/lib/server/spend/context";
 import { isSpendRefusal, SpendRefusedError } from "@/lib/server/spend/policy";
@@ -416,7 +416,15 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
     /* the honest promptText: the job's own contract rebuilt for this take */
     let prompt = brief.promptText;
     let songWords = job.lyrics?.trim() ?? "";
-    const language = singingLanguage(languageInStyle(job.style ?? ""), job.language);
+    const style = job.style ?? "";
+    const language = singingLanguage(languageInStyle(style), job.language);
+    const sung = !!songWords || style.includes(SUNG_MARK);
+    /* THREE WAITS AT ONCE (founder, 2026-12-29: "so we don't wait too long"): the card wakes and the caption is written while the
+       lyrics are written; before, each waited for the one before it.
+       THE MIRROR WRITES FOR THE MAKER: one line of musical words decides most of how a song sounds, so the Mirror writes it from the
+       chamber's direction and the visitor's own words. If it rests, the plain direction is used. */
+    if (ours) void wakeMaker();
+    const captioning = ours ? writeCaption({ style, intention: job.intention ?? "", sung, take: track.index, total }) : null;
     /* THE WORDS OF A SUNG SONG (founder, 2026-12-21): the visitor's own lyrics are set as given; otherwise each take receives its
        own original lyrics written from the theme — never the prompt sung word for word */
     if (job.lyrics?.trim()) {
@@ -430,22 +438,19 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
 
     /* THE HOUSE'S OWN MAKER FIRST (founder, 2026-12-29); Lyria keeps the songs it cannot sing (Albanian) and stands in when it
        refuses quickly — a slow failure leaves no time for a second song inside this call */
-    const style = job.style ?? "";
-    const sung = !!songWords || style.includes(SUNG_MARK);
-    /* THE MIRROR WRITES FOR THE MAKER (founder, 2026-12-29): one line of musical words decides most of how a song sounds, so the
-       Mirror writes it from the chamber's direction and the visitor's own words. If it rests, the plain direction is used. */
-    const caption = ours ? await writeCaption({ style, intention: job.intention ?? "", sung, take: track.index, total }) : null;
+    const caption = await captioning;
     const ask = ours
       ? askFrom({ style, lyrics: songWords || null, sung, language, caption, turn: /a different key, ([^.]+)\. It must/.exec(prompt)?.[1] })
       : null;
     let made: { bytes: Buffer<ArrayBuffer>; mime: string } | null = null;
     if (ask) {
       const started = Date.now();
-      /* the card is paid by the second: ours is the time we waited plus the 20 s it stays awake; a stopped song still used it */
-      const used = () => ({ seconds: (Date.now() - started) / 1000 + 20 });
+      /* the card is paid by the second: ours is the time we waited plus this song's share of the time it stays awake afterwards; a
+         stopped song still used it */
+      const used = () => ({ seconds: (Date.now() - started) / 1000 + MAKER_AWAKE_S / total });
       let gate: Gate | null = null;
       try {
-        gate = await openSpend({ kind: "music", provider: "modal", model: "ace-step-1.5", most: { seconds: 320 } });
+        gate = await openSpend({ kind: "music", provider: "modal", model: "ace-step-1.5", most: { seconds: 215 + MAKER_AWAKE_S } });
         made = { bytes: await houseSong(ask), mime: "audio/mpeg" };
         gate.settle(used(), "estimate");
       } catch (err) {
@@ -652,14 +657,19 @@ export async function settleMusicJob(
     }
   }
 
-  /* at most two fresh asks per settling — the shelf stays light */
-  const fresh = row.tracks
-    .filter((t) => t.status === "pending")
-    .sort((a, b) => a.index - b.index)
-    .slice(0, 2);
+  /* what waits begins as soon as there is room (music/house-maker-core.ts, THE LINE); Lyria keeps its two at a time */
+  const waiting = row.tracks.filter((t) => t.status === "pending").sort((a, b) => a.index - b.index);
+  const ours = houseMakerOn();
+  const making =
+    ours && waiting.length
+      ? await db.musicGenerationTrack.count({ where: { status: "rendering", updatedAt: { gt: new Date(now - 5 * 60_000) } } })
+      : 0;
+  const fresh = waiting.slice(0, mayBegin(waiting.length, making, ours));
   for (const track of fresh) {
     const claimed = await claimAndChargeTrack(row, track);
     if (!claimed) continue;
+    /* the book of what is held grows with each song of this walk; before, the next song wrote over the one before it */
+    row.chargedIndexes = [...parseCharged(row), track.index];
     /* the weave must outlive the answer: on a serverless sky, work left floating after the response is frozen and never lands (the song stayed
        "weaving" forever). after() keeps this invocation alive until the take is woven (the route's maxDuration is its ceiling). */
     try {
