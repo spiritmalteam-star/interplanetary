@@ -6,6 +6,8 @@ It has no public address: only the account's own Modal token can call it (Reflec
 Nothing a visitor writes is kept or logged here. Built on Modal's published ACE-Step example. Deployed by .github/workflows/songs-deploy.yml.
 """
 
+import os
+
 import modal
 
 ROOT = "/opt/ace-step"
@@ -15,6 +17,9 @@ WRITER = "acestep-5Hz-lm-1.7B"  # plans the song; fits beside the sound model on
 # THE LARGER SOUND MODEL (founder, 2026-12-29: "high class music"): the 4B decoder, for higher audio quality. ~9 GB of weights
 # beside the writer, which the published table puts inside a 20-24 GB card; the A10 below has 24 GB.
 DIT = "acestep-v15-xl-turbo"
+# THE STATIC (founder, 2026-12-29): this model was taught to clean its sound along the schedule named 3. Left unsaid, the library
+# uses 1, which spends too little of the eight steps on the early sound and can leave noise behind as "detail".
+SHIFT = 3.0
 
 image = (
     modal.Image.from_registry("nvidia/cuda:13.0.0-cudnn-devel-ubuntu22.04", add_python="3.12")
@@ -25,7 +30,10 @@ image = (
     .entrypoint([])
 )
 weights = modal.Volume.from_name("reflectme-songs-weights", create_if_missing=True)
-app = modal.App("reflectme-songs")
+# A TRIAL COPY has its own name and may try another card (services/songs/trial.py); the live maker never reads these
+app = modal.App(os.environ.get("SONGS_APP") or "reflectme-songs")
+CARD = os.environ.get("SONGS_CARD") or "A10"
+AWAKE = int(os.environ.get("SONGS_AWAKE") or 120)  # seconds a card waits for the next song; src/lib/server/music/house-maker-core.ts counts the same
 
 
 @app.function(image=image, volumes={CHECKPOINTS: weights}, timeout=3600, cpu=4)
@@ -41,9 +49,20 @@ def prepare():
 
 
 # max_containers: at most three cards at once, so a rush makes songs wait instead of making a bill
-@app.cls(image=image, gpu="A10", volumes={CHECKPOINTS: weights}, timeout=600, startup_timeout=900, scaledown_window=20, max_containers=3)
+# snapshots: the models are loaded once and the loaded card is kept as a picture, so a sleeping maker wakes from it
+@app.cls(
+    image=image,
+    gpu=CARD,
+    volumes={CHECKPOINTS: weights},
+    timeout=600,
+    startup_timeout=900,
+    scaledown_window=AWAKE,
+    max_containers=3,
+    enable_memory_snapshot=True,
+    experimental_options={"enable_gpu_snapshot": True},
+)
 class Songs:
-    @modal.enter()
+    @modal.enter(snap=True)
     def wake(self):
         from acestep.handler import AceStepHandler
         from acestep.llm_inference import LLMHandler
@@ -59,13 +78,32 @@ class Songs:
         hush()
 
     @modal.method()
+    def ready(self) -> bool:
+        """Wakes a card while the words of the song are still being written."""
+        return True
+
+    @modal.method()
     def make(self, song: dict) -> bytes:
-        from pathlib import Path
-
-        from acestep.inference import GenerationConfig, GenerationParams, generate_music
-
         hush()
         song = clean(song)
+        return self.sing(song)[0]
+
+    @modal.method()
+    def measured(self, song: dict, seed: int, shift: float) -> tuple[bytes, dict]:
+        """For the trial only: a chosen seed and setting, and where the time went."""
+        hush()
+        return self.sing(clean(song), seed, shift)
+
+    def sing(self, song: dict, seed: int | None = None, shift: float = SHIFT) -> tuple[bytes, dict]:
+        import secrets
+        from pathlib import Path
+
+        import torch
+        from acestep.inference import GenerationConfig, GenerationParams, generate_music
+
+        # a maker woken from its picture remembers the same dice every time: each song is given its own seed from the system
+        seed = secrets.randbelow(2**31) if seed is None else seed
+        torch.manual_seed(seed)
         lyrics = song["lyrics"]
         result = generate_music(
             self.sound,
@@ -79,8 +117,9 @@ class Songs:
                 bpm=song["bpm"],
                 keyscale=song["key"],
                 thinking=True,
+                shift=shift,
             ),
-            GenerationConfig(batch_size=1, use_random_seed=True, audio_format="mp3", mp3_bitrate="192k"),
+            GenerationConfig(batch_size=1, use_random_seed=False, seeds=seed, audio_format="mp3", mp3_bitrate="192k"),
             save_dir="/dev/shm",
         )
         if not result.success:
@@ -89,7 +128,8 @@ class Songs:
         trim(path)
         sound = path.read_bytes()
         path.unlink(missing_ok=True)
-        return sound
+        times = (result.extra_outputs or {}).get("time_costs", {})
+        return sound, {k: round(float(v), 1) for k, v in times.items() if isinstance(v, (int, float))}
 
 
 def hush():

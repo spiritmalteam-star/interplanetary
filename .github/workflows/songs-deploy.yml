@@ -10,11 +10,45 @@ on:
         description: 'Also make three sample songs (a few cents)'
         type: boolean
         default: false
+      trial:
+        description: 'Try this branch on a separate copy with this card (A10, L40S); the live maker is not touched'
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency: songs-deploy
 jobs:
+  # a separate copy, measured and then removed (about 20 to 40 cents of Modal credit)
+  trial:
+    if: inputs.trial != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      SONGS_APP: reflectme-songs-trial
+      SONGS_CARD: ${{ inputs.trial }}
+      SONGS_AWAKE: '15'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q modal==1.7.1 numpy scipy
+          modal deploy services/songs/app.py
+          python services/songs/trial.py
+      - if: always()
+        run: modal app stop --yes reflectme-songs-trial || modal app stop reflectme-songs-trial
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trial-songs-${{ inputs.trial }}
+          path: samples
+          retention-days: 14
   deploy:
+    if: ${{ !inputs.trial }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
