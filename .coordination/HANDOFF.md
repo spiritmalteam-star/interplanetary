@@ -966,4 +966,4 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **While Google rests,** songs stay open if the maker can sing them; `/api/house` answers `songs`.
 - **Lyrics** are now written in the chosen vocal language, not always the visitor's.
 - **Not covered:** `/api/light-codes/generate` still calls Lyria; its screen (`BranchCanopy`) is not shown anywhere now.
-- **Not tested here:** the real model, its speed, its price and its sound. Checked only with a pretend maker.
+- **First real run (29 Dec):** three songs of 90–120 s made in 91 s (machine asleep), 34 s and 28 s. The model logs captions and lyrics by itself; `hush()` in the maker stops that. The sound was not judged by Claude.

@@ -83,5 +83,6 @@ test("a song of our own maker never changes Google's signal, and the maker has n
   assert.match(job, /if \(askedLyria\) void import\("@\/lib\/server\/house-signals"\)\.then\(\(h\) => h\.noteAnswered/);
   assert.match(job, /if \(askedLyria\) await import\("@\/lib\/server\/house-signals"\)\.then\(\(h\) => h\.noteRefusal/);
   assert.doesNotMatch(read("services/songs/app.py"), /asgi_app|fastapi_endpoint|web_endpoint|web_server/);
+  assert.match(read("services/songs/app.py"), /def make[\s\S]*?hush\(\)\n\s+song = clean/); // no visitor's words in Modal's log
   assert.match(read("src/app/privacy/page.tsx"), /Modal — to run our own song maker/);
 });

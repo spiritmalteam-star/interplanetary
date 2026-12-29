@@ -50,6 +50,7 @@ class Songs:
         said, ok = self.writer.initialize(checkpoint_dir=CHECKPOINTS, lm_model_path=WRITER, backend="vllm", device="cuda")
         if not ok:
             raise RuntimeError(f"writer model: {said}")
+        hush()
 
     @modal.method()
     def make(self, song: dict) -> bytes:
@@ -57,6 +58,7 @@ class Songs:
 
         from acestep.inference import GenerationConfig, GenerationParams, generate_music
 
+        hush()
         song = clean(song)
         lyrics = song["lyrics"]
         result = generate_music(
@@ -81,6 +83,16 @@ class Songs:
         sound = path.read_bytes()
         path.unlink(missing_ok=True)
         return sound
+
+
+def hush():
+    """The model writes every caption and lyric into its log; a visitor's words do not belong there."""
+    import logging
+
+    from loguru import logger
+
+    logger.remove()
+    logging.disable(logging.CRITICAL)
 
 
 def clean(body: dict) -> dict:
@@ -128,6 +140,7 @@ TRIES = {
 @app.local_entrypoint()
 def samples(out: str = "samples"):
     """Three songs to listen to, with the time each took."""
+    import subprocess
     import time
     from pathlib import Path
 
@@ -136,4 +149,10 @@ def samples(out: str = "samples"):
     for name, song in TRIES.items():
         start = time.time()
         Path(out, f"{name}.mp3").write_bytes(maker.make.remote(song))
-        print(f"{name}: {time.time() - start:.0f} s")
+        took = time.time() - start
+        heard = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-i", str(Path(out, f"{name}.mp3")), "-af", "silencedetect=noise=-50dB:d=3,ebur128=framelog=quiet", "-f", "null", "-"],
+            capture_output=True, text=True,
+        ).stderr
+        facts = [x.strip() for x in heard.splitlines() if any(k in x for k in ("Duration:", "Audio:", "silence_duration", "I: ", "LRA: "))]
+        print(f"[sample] {name}: {took:.0f} s | {' | '.join(facts)}")
