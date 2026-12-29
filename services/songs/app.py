@@ -80,6 +80,7 @@ class Songs:
         if not result.success:
             raise RuntimeError("the song could not be made")
         path = Path(result.audios[0]["path"])
+        trim(path)
         sound = path.read_bytes()
         path.unlink(missing_ok=True)
         return sound
@@ -93,6 +94,26 @@ def hush():
 
     logger.remove()
     logging.disable(logging.CRITICAL)
+
+
+def trim(path):
+    """The model often ends a song early and leaves seconds of silence behind it; two seconds are kept."""
+    import re
+    import subprocess
+
+    said = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", "silencedetect=noise=-50dB:d=3", "-f", "null", "-"], capture_output=True, text=True).stderr
+    whole = re.search(r"Duration: (\d+):(\d+):([\d.]+)", said)
+    gaps = re.findall(r"silence_start: ([\d.]+)[\s\S]*?silence_end: ([\d.]+)", said)
+    if not whole or not gaps:
+        return
+    length = int(whole[1]) * 3600 + int(whole[2]) * 60 + float(whole[3])
+    start, end = map(float, gaps[-1])
+    if end < length - 0.5 or start < 15:
+        return  # a pause inside the song, or hardly any song: left as it is
+    short = path.with_suffix(".trim.mp3")
+    done = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-t", f"{start + 2:.2f}", "-c", "copy", str(short)], capture_output=True)
+    if done.returncode == 0 and short.stat().st_size > 10_000:
+        short.replace(path)
 
 
 def clean(body: dict) -> dict:
