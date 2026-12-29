@@ -395,7 +395,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       return;
     }
     const m = session.messages.at(-1);
-    const words = session.streamText ?? "";
+    const words = wordsOnly(session.streamText ?? ""); // the voice reads what is shown, never the code beneath it
     if (loading && !scope && session.activeId && session.activeId !== lastReply.current && words.trim()) {
       feeding.current = { id: session.activeId, text: words };
       voiceFeed(session.activeId, words, false);
@@ -405,7 +405,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (m && m.id !== lastReply.current) {
       lastReply.current = m.id;
       feeding.current = null;
-      voiceFeed(m.id, m.failed ? "" : m.text, true);
+      voiceFeed(m.id, m.failed ? "" : wordsOf(m), true);
       return;
     }
     if (feeding.current) {
@@ -1307,6 +1307,10 @@ const LABEL: Record<Line, string> = {
     }
   }, [anchorId, items.length, lastText]);
 
+  /* THE VOICE'S SMALL PLACE (founder, 2026-12-30): beside the profile in the header, clear of the suggestions; with the chat opened
+     wide it stands with the chat's own buttons, top right */
+  const voiceBar = <VoiceBar line={voice.open ? { name: mini ? t(mini.name) : t("The Mirror"), paused: voice.paused, setPause: voice.setPause, end: sleep } : null} />;
+
   return (
     <div
       ref={rootRef}
@@ -1338,6 +1342,7 @@ const LABEL: Record<Line, string> = {
             <ArrowLeft className="ch-ico" aria-hidden="true" />
           </button>
         )}
+        {!zoom && voiceBar}
         <div className="rc-title">
           {/* the house's mark: one touch returns to the central Mirror from any scope */}
           <button type="button" className="rc-logo" onClick={() => choose(null)} aria-label={t("Return to the central Mirror")} title={t("Return to the central Mirror")} data-testid="mm-home" data-away={mini ? "true" : undefined}>
@@ -1353,8 +1358,6 @@ const LABEL: Record<Line, string> = {
           <div className="cw-config"><div className="cw-hands">{controls}</div></div>
         </ChromeContext.Provider>
       </header>
-
-      <VoiceBar line={voice.open ? { name: mini ? t(mini.name) : t("The Mirror"), paused: voice.paused, setPause: voice.setPause, end: sleep } : null} />
 
       <main className="mq-body">
         <section ref={stageRef} className="mq-stage" aria-label={t("The Mirror")}>
@@ -1422,6 +1425,7 @@ const LABEL: Record<Line, string> = {
           {musical && playerOpen && <Player />}
           <HallHistory open={historyOpen} onClose={() => setHistoryOpen(false)} onPick={(id) => void pickConversation(id)} onNew={newConversation} current={chatIds.current[shelfKey] ?? null} />
           <div className="mq-tools">
+            {zoom && voiceBar}
             {/* THE JOURNEY'S HANDS (founder, 2026-12-17): the pen and the mini player stand only at the very top of the
                 conversation — they fade away as soon as it is scrolled down, and return at the top */}
             <span className="mq-journey" data-away={threadAway || undefined}>

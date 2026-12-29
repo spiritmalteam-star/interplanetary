@@ -218,3 +218,19 @@ test("elideFormingFence hides a fence still forming, keeps closed ones", () => {
   const code = "Words\n```js\nconst a = 1;";
   assert.equal(elideFormingFence(code), code);
 });
+
+test("an instrument written in brackets, in tags or bare is lifted like a fence, whole or still forming", () => {
+  const json = '{"kind":"actions","items":[{"id":"a1","label":"Bring what you carry","prompt":"Tell me what is in your heart right now","manner":"explore"}]}';
+  for (const block of [`[vessel]\n${json}\n[/vessel]`, `<vessel>${json}</vessel>`, `[vessel] ${json} [/vessel]`, json, "```vessel\n" + json + "\n```"]) {
+    const full = `I reflect it back to you, whole and real.\n\n${block}`;
+    const r = extractVessel(elideFormingFence(full));
+    assert.equal(r.text, "I reflect it back to you, whole and real.", block);
+    assert.equal(r.specs.length, 1, block);
+    for (let i = full.indexOf("\n\n") + 2; i <= full.length; i++) {
+      const shown = extractVessel(elideFormingFence(full.slice(0, i))).text.replace(/`+$/, "").trim();
+      assert.equal(shown, "I reflect it back to you, whole and real.", full.slice(-30, i));
+    }
+  }
+  const plain = "A list [one] and <two>, and [vessel::slider vs0] stays.";
+  assert.equal(extractVessel(elideFormingFence(plain)).text, plain);
+});
