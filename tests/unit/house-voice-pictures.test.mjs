@@ -86,6 +86,8 @@ test("a machine nobody waits for is stopped", async () => {
   const line = { start: async () => ({ wait: async () => { throw new Error("late"); }, stop: async () => { stopped++; } }) };
   await assert.rejects(askHouse("a", "b", "c", {}, 100, line), /late/);
   assert.equal(stopped, 1);
+  await assert.rejects(askHouse("a", "b", "c", {}, 100, line, true), /late/);
+  assert.equal(stopped, 1, "a waking machine is left to finish waking");
 });
 
 test("both are behind the budget with a price, asked first, and the pictures are looked at before they leave", () => {
@@ -95,6 +97,7 @@ test("both are behind the budget with a price, asked first, and the pictures are
   assert.ok(tts.indexOf("await speakWithHouse(") < tts.indexOf("await speakWithOpenAI("));
   const ill = read("src/lib/server/illustrate.ts");
   assert.ok(ill.indexOf("await housePictures(scenes") < ill.indexOf("await paintGrid(scenes"));
+  assert.match(read("src/lib/server/meter.ts"), /!\(operation === "illustrate" && housePicturesOn\(\)\) && \(await makersResting\(\)\)/, "Google resting does not close the house's own painter");
   assert.match(read("services/pictures/app.py"), /seen\.get\("nsfw", 1\.0\) > 0\.5/, "no verdict means held back");
   for (const f of ["voice", "pictures"]) assert.doesNotMatch(read(`services/${f}/app.py`), /fastapi_endpoint|web_server|asgi_app/, "no public address");
 });

@@ -24,8 +24,9 @@ const modalLine: HouseLine = {
 export const houseOn = (name: "MODAL_VOICE" | "MODAL_PICTURES"): boolean =>
   process.env[name]?.trim().toLowerCase() === "on" && !!process.env.MODAL_TOKEN_ID?.trim() && !!process.env.MODAL_TOKEN_SECRET?.trim();
 
-/** ask, wait, and stop the machine when nobody waits for it any more */
-export async function askHouse(app: string, cls: string, method: string, ask: unknown, patience: number, line: HouseLine = modalLine): Promise<unknown> {
+/** ask and wait. When nobody waits any more the call is stopped, unless `letFinish`: stopping the only call of a machine that is
+    still waking stops the waking too, and then the next visitor waits just as long (seen live on 29 Dec 2026). */
+export async function askHouse(app: string, cls: string, method: string, ask: unknown, patience: number, line: HouseLine = modalLine, letFinish = false): Promise<unknown> {
   const until = Date.now() + patience;
   let bell: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<never>((_, no) => (bell = setTimeout(() => no(new Error("Modal did not answer")), Math.min(20_000, patience))));
@@ -33,7 +34,7 @@ export async function askHouse(app: string, cls: string, method: string, ask: un
   try {
     return await call.wait(Math.max(1, until - Date.now()));
   } catch (err) {
-    await call.stop().catch(() => undefined);
+    if (!letFinish) await call.stop().catch(() => undefined);
     throw err;
   }
 }

@@ -1,8 +1,8 @@
 name: House voice and pictures (deploy to Modal)
-# Uses the same two repository secrets as the songs. Without them it only says so. Outside main it also makes samples (a few cents).
+# Uses the same two repository secrets as the songs. Without them it only says so. The machines are live, so only main deploys them.
 on:
   push:
-    branches: [main, 'agent/claude/house-voice-pictures']
+    branches: [main]
     paths: ['services/voice/**', 'services/pictures/**', '.github/workflows/house-deploy.yml']
   workflow_dispatch:
 permissions:
@@ -34,12 +34,13 @@ jobs:
           pip install modal==1.7.1
           if [ "$PART" = pictures ]; then modal run services/pictures/app.py::prepare; fi
           modal deploy "services/$PART/app.py"
-      - if: steps.keys.outputs.ready == 'yes' && github.ref != 'refs/heads/main'
+      - if: steps.keys.outputs.ready == 'yes'
         uses: actions/setup-node@v4
         with:
           node-version: 22
       # the very calls ReflectMe makes, against the real machines
-      - if: steps.keys.outputs.ready == 'yes' && github.ref != 'refs/heads/main'
+      # a new version is woken here, patiently, and not by the first visitor
+      - if: steps.keys.outputs.ready == 'yes'
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --prefix "$RUNNER_TEMP/line" modal@0.12.1 >/dev/null
           ln -sfn "$RUNNER_TEMP/line/node_modules" node_modules

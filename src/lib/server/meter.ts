@@ -20,6 +20,7 @@ import { creditsEnforced, spendCredits } from "@/lib/server/credits";
 import { getExchangeConfig } from "@/lib/server/exchange-config";
 import { firstAnswerVisitor } from "@/lib/server/allowance";
 import { MAKERS_RESTING_CODE, MAKERS_RESTING_MESSAGE, makersResting } from "@/lib/server/house-signals";
+import { housePicturesOn } from "@/lib/server/house-pictures";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
 import { AKASHIC_OPERATIONS } from "@/lib/akashic-policy-core";
 import { reserveAkashic, releaseAkashicHold } from "@/lib/server/akashic-policy";
@@ -264,7 +265,8 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
           visitor
         );
       }
-      if (dynamicWeigh && MAKER_DOORS.has(operation) && (await makersResting())) {
+      /* the house's own painter does not rest when Google's credit does */
+      if (dynamicWeigh && MAKER_DOORS.has(operation) && !(operation === "illustrate" && housePicturesOn()) && (await makersResting())) {
         return withAnonCookie(
           NextResponse.json(
             { error: MAKERS_RESTING_MESSAGE, code: MAKERS_RESTING_CODE },
