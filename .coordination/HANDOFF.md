@@ -2,14 +2,14 @@
 
 ## From Claude — 2026-12-29 · The house's own voices and painter on Modal (ship switched off)
 
-- Founder: open-source voices for every room and a fast, cheap painter for the Book and the illustrated answers. Production has no `GEMINI_API_KEY`, so both were silent.
+- Founder: open-source voices for every room and a fast, cheap painter for the Book and the illustrated answers. Google's credit is spent, so both were silent.
 - Voices: `services/voice` (Kokoro-82M, Apache 2.0; Edon for Albanian, Piper, CC0). Switch `MODAL_VOICE=on`. `/api/tts` and the preview ask it first; Google, OpenAI and Z.ai stand behind it.
 - Languages: en, es, fr, hi, it, pt, zh, sq. NOT de, nl, ru, ar, el, tr: `voiceAsk` answers null and the older voices are asked. Albanian goes to Google wherever a Google key stands.
 - Who speaks: `house-voice-core.ts`. A new voice must be added there and in `CAST` in `app.py` (a test compares them).
 - Pictures: `services/pictures` (Z-Image-Turbo, Apache 2.0). Switch `MODAL_PICTURES=on`. Used by `/api/mirror/illustrate` and the Studio. One picture a scene, no grid to cut. Every picture passes a nudity check before it leaves; no verdict means held back.
 - `BRUSHES_REST` (image-engine) and Living Memory are untouched.
 - Measured: voice 1 to 2 s for a short answer, 4 s for a 102 s reading, 4 to 7 s from sleep. Six pictures 14 s warm, about 50 s from sleep.
-- Not yet verified: the live site with the switches on. Preview has no Modal keys.
+- Verified live: English from sleep in 5.5 s. Only `main` deploys the machines. Preview has no Modal keys.
 
 ## From Claude — 2026-12-29 · The daily spending limit is real (ships switched off)
 

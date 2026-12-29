@@ -7,12 +7,12 @@ import { voiceAsk, type Persona } from "./house-voice-core";
    Null means "not me": the switch is off, the language is not spoken, or the machine did not answer. The older voices follow. */
 const PATIENCE_MS = 90_000;
 
-export async function speakWithHouse(text: string, pace: number, persona?: Persona, chosen?: VoiceId): Promise<Buffer | null> {
+export async function speakWithHouse(text: string, pace: number, persona?: Persona, chosen?: VoiceId, googleRests = false): Promise<Buffer | null> {
   if (!houseOn("MODAL_VOICE")) return null;
   const ask = voiceAsk(text, pace, persona, chosen);
   if (!ask) return null;
-  /* Albanian keeps Google's voice wherever a Google key stands (founder, 2026-12-29) */
-  if (ask.language === "sq" && process.env.GEMINI_API_KEY) return null;
+  /* Albanian keeps Google's voice while Google answers (founder, 2026-12-29); when it refuses, the reader asks again and Edon speaks */
+  if (ask.language === "sq" && process.env.GEMINI_API_KEY && !googleRests) return null;
   const started = Date.now();
   try {
     const gate = await openSpend({ kind: "tts", provider: "modal", model: "kokoro-82m", most: { seconds: 90 } });

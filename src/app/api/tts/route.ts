@@ -54,10 +54,11 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
       );
     }
 
+    const housePersona = body?.persona === "healx" || body?.persona === "hyperx" || body?.persona === "akashic" || body?.persona === "mirror" ? body.persona : undefined;
+    const houseChosen = chosen ?? (voice === "reader" ? "reader" : undefined);
     /* THE HOUSE'S OWN VOICES (founder, 2026-12-29) — asked first by every reader; the older voices stand behind them */
     if (wantsOpenAI || wantsGoogle || text.length <= 2400) {
-      const persona = body?.persona === "healx" || body?.persona === "hyperx" || body?.persona === "akashic" || body?.persona === "mirror" ? body.persona : undefined;
-      const own = await speakWithHouse(text, speed, persona, chosen ?? (voice === "reader" ? "reader" : undefined));
+      const own = await speakWithHouse(text, speed, housePersona, houseChosen);
       if (own) {
         return new NextResponse(new Uint8Array(own), {
           status: 200,
@@ -98,6 +99,13 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
           });
         }
         fallbackError = google?.error;
+      }
+      const late = await speakWithHouse(text, speed, housePersona, houseChosen, true);
+      if (late) {
+        return new NextResponse(new Uint8Array(late), {
+          status: 200,
+          headers: { "Content-Type": "audio/wav", "Content-Length": late.length.toString(), "Cache-Control": "no-store", "X-Voice-Engine": "house" },
+        });
       }
       const anyError = sky?.error ?? fallbackError;
       const status = anyError ? 502 : 501;
