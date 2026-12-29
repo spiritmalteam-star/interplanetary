@@ -85,7 +85,7 @@ export function hintLanguages(lang: string): string[] {
     (their words are heard, the Mirror answers, the house voice reads it), and the voice wakes now, before the first answer needs it */
 function resting(): NextResponse {
   const houseLine = houseOn("MODAL_VOICE");
-  if (houseLine) after(() => speakWithHouse("I am here.", 1, "mirror").catch(() => null));
+  if (houseLine) after(() => speakWithHouse("I am here.", 1, "mirror", undefined, { spokenIn: "en" }).catch(() => null));
   return NextResponse.json(
     { error: "Voice calls are resting at the moment. You can still write to the Mirror.", code: MAKERS_RESTING_CODE, ...(houseLine ? { houseLine } : {}) },
     { status: 503, headers: { "cache-control": "no-store" } }

@@ -66,8 +66,8 @@ const LETTERS: [RegExp, string][] = [
   [/[ñ¿¡]/gu, "es"], [/[ãõ]/gu, "pt"], [/[ß]/gu, "de"], [/[ğşı]/gu, "tr"], [/[œêèû]|(?<!\p{L})[cdjlmnstq][’'](?=[aeiouhéèêà])/gu, "fr"], [/ë/gu, "sq"],
 ];
 
-/** the language the words are written in; null when it cannot be told */
-export function spokenLanguage(text: string): string | null {
+/** the language the words are written in; null when it cannot be told. `guess` false: a few plain words are not taken for English */
+export function spokenLanguage(text: string, guess = true): string | null {
   const letters = text.match(/\p{L}/gu)?.length ?? 0;
   if (!letters) return null;
   for (const [script, code] of SCRIPTS) if ((text.match(script)?.length ?? 0) > letters * 0.3) return code;
@@ -76,17 +76,17 @@ export function spokenLanguage(text: string): string | null {
   const score = LISTS.map(([k, set]) => [k, words.reduce((n, w) => n + (set.has(w) ? weight(w) : 0), marks(k))] as const).sort((a, b) => b[1] - a[1]);
   if (score[0][1] > score[1][1]) return score[0][0];
   /* a few words with no telling one among them: plain letters are read as English */
-  return score[0][1] === 0 && words.length <= 6 && /^[\x00-\x7f’‘“”—–…]*$/.test(text) ? "en" : null;
+  return guess && score[0][1] === 0 && words.length <= 6 && /^[\x00-\x7f’‘“”—–…]*$/.test(text) ? "en" : null;
 }
 
 /** the words alone: marks of writing are not read aloud */
 export const spokenWords = (text: string): string =>
   text.replace(/```[\s\S]*?```/g, " ").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*_#`~|<>]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 2400);
 
-/** what the machine is asked; null when it does not speak this language */
-export function voiceAsk(text: string, pace: number, persona?: Persona, chosen?: VoiceId): VoiceAsk | null {
+/** what the machine is asked; null when it does not speak this language. `spokenIn`: the call's own language, for words too few to tell */
+export function voiceAsk(text: string, pace: number, persona?: Persona, chosen?: VoiceId, spokenIn?: string): VoiceAsk | null {
   const words = spokenWords(text);
-  const language = spokenLanguage(words);
+  const language = spokenLanguage(words, !spokenIn) ?? (/\p{L}/u.test(words) ? spokenIn ?? null : null);
   if (!language || !houseSpeaks(language)) return null;
   const role = persona && persona !== "mirror" ? PERSONAS[persona] : chosen ? CHOSEN[chosen] : persona ? PERSONAS[persona] : CHOSEN.aurora;
   const voice = language === "en" ? role.voice : TONGUES[language][role.woman ? 0 : 1];

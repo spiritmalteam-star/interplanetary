@@ -1036,3 +1036,4 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Cause:** Entangle asks for Google's live line. Its credit is spent, so the door answered 503 and the orb was locked with a message. The house voices (#226) only read text aloud.
 - **Now:** with `MODAL_VOICE=on` the door answers `houseLine: true`; the orb opens the house line (`useChamberVoice`: the browser's ear or `/api/asr`, the written Mirror, `/api/tts`) without a message, and the voice machine is woken at once. When Google's credit returns, the live line is used again by itself.
 - **Not covered:** a spoken answer in German, Dutch, Russian, Arabic, Greek or Turkish (no house voice). `/api/asr` (iPhone, Firefox) is not checked. #227 keeps a slow first waking from being cut off.
+- **Albanian** still asks Google first (founder); when Google fails, Edon reads it. Before, it was silent. A reply too short to tell its language ("Si je?") is read in the call's language.
