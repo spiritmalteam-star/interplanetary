@@ -372,14 +372,36 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     if (finished) lastMini.current = m.id;
   }, [miniThread, voiceOpen, voiceFeed]);
 
-  /* while the older line is open the Mirror's new reply is read aloud in the house voice */
+  /* THE CENTRAL MIRROR SPEAKS FROM ITS FIRST PARAGRAPH (founder, 2026-12-29: "same as when Google was in charge"): while the older
+     line is open its reply is read as it is written, and closed when the finished one arrives (or when none came) */
   const lastReply = useRef(session.messages.at(-1)?.id ?? "");
+  const feeding = useRef<{ id: string; text: string } | null>(null);
   useEffect(() => {
+    if (!voiceOpen) {
+      feeding.current = null;
+      lastReply.current = session.messages.at(-1)?.id ?? "";
+      return;
+    }
     const m = session.messages.at(-1);
-    if (!m || m.id === lastReply.current) return;
-    lastReply.current = m.id;
-    if (voice.open && !m.failed && m.text.trim()) void voice.speak(m.text);
-  }, [session.messages, voice]);
+    const words = session.streamText ?? "";
+    if (loading && !scope && session.activeId && session.activeId !== lastReply.current && words.trim()) {
+      feeding.current = { id: session.activeId, text: words };
+      voiceFeed(session.activeId, words, false);
+      return;
+    }
+    if (loading) return;
+    if (m && m.id !== lastReply.current) {
+      lastReply.current = m.id;
+      feeding.current = null;
+      voiceFeed(m.id, m.failed ? "" : m.text, true);
+      return;
+    }
+    if (feeding.current) {
+      const f = feeding.current;
+      feeding.current = null;
+      voiceFeed(f.id, f.text, true);
+    }
+  }, [session.messages, session.streamText, session.activeId, loading, scope, voiceOpen, voiceFeed]);
 
   /* spoken turns on a mini Mirror's live line join that scope's own thread (its memory for the next written ask) */
   const spokenSeen = useRef(0);

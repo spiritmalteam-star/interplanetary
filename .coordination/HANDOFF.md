@@ -9,6 +9,15 @@
 - `lyricist.ts`: the first line grabs, one image for the whole song, no stock phrases, six to ten syllables.
 - Test it: `songs-deploy.yml` with `trial: A10` and `openings: true` compares before and after on the trial copy.
 - Not tested: the free Z.ai model writing the sheet (its key is only in production; the trial's sheets were written by hand by the same rules).
+## From Claude — 2026-12-29 · The orb hears with its own ear and speaks from the first paragraph
+
+- Founder: the live Mirror did not work. Cause: with Google resting, the orb used the browser's speech recognition. Many browsers' ears stay silent without an error, so it listened for ever.
+- `useChamberVoice`: the house ear now records every phrase. On computers the browser's ear gets 0.9 to 2.6 s to bring the words first; if it brings none, the recording goes to `/api/asr` and the rest of the call uses the house ear. Phones use the house ear only.
+- `/api/asr`: `services/ear` first (Whisper large-v3, Apache 2.0, Modal app `reflectme-ear`), Z.ai behind it. Same switch as the voices, `MODAL_VOICE`.
+- The central Mirror is read aloud while it is written (`voice.feed`), like the other Mirrors.
+- Pictures: the scene planner has 60 s instead of 12, and its failure is no longer reported as "nothing to paint" (was PR #229, which this replaces).
+- Proof: `qa/orb_voice_probe.py` (runs in chat-verify).
+- Still missing next to Google's live line: speaking over the Mirror to interrupt it.
 
 ## From Claude — 2026-12-29 · The house's own voices and painter on Modal (ship switched off)
 

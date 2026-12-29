@@ -2,6 +2,7 @@ import { INTENT_TRUTH_LAW } from "@/lib/mirror/intent-truth";
 import { after, NextRequest, NextResponse } from "next/server";
 import { houseOn } from "@/lib/server/house-line";
 import { speakWithHouse } from "@/lib/server/house-voice";
+import { wakeEar } from "@/lib/server/house-ear";
 import { meterRoute } from "@/lib/server/meter";
 import { MINI_BY_KEY, isMiniMirrorKey, miniMirrorNature, type MiniMirror } from "@/lib/mirror/mini-mirrors";
 import { scopeAccess } from "@/lib/server/orb-tier";
@@ -85,6 +86,7 @@ export function hintLanguages(lang: string): string[] {
     (their words are heard, the Mirror answers, the house voice reads it), and the voice wakes now, before the first answer needs it */
 function resting(): NextResponse {
   const houseLine = houseOn("MODAL_VOICE");
+  if (houseLine) after(() => wakeEar().catch(() => undefined));
   if (houseLine) after(() => speakWithHouse("I am here.", 1, "mirror", undefined, { spokenIn: "en" }).catch(() => null));
   return NextResponse.json(
     { error: "Voice calls are resting at the moment. You can still write to the Mirror.", code: MAKERS_RESTING_CODE, ...(houseLine ? { houseLine } : {}) },

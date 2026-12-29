@@ -14,6 +14,7 @@ on:
       - 'src/lib/orb/**'
       - 'qa/hall_probe.py'
       - 'qa/signed_chat_probe.py'
+      - 'qa/orb_voice_probe.py'
       - '.github/workflows/chat-verify.yml'
 jobs:
   verify:
@@ -56,6 +57,10 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 4
         run: python qa/signed_chat_probe.py http://localhost:3000 captures/signed
+      - name: Speaking with the orb (no browser ear, a silent one, a working one)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 4
+        run: python qa/orb_voice_probe.py http://localhost:3000 captures/orb
       - name: Keep the full capture set as a workflow artifact (30 days)
         if: always()
         uses: actions/upload-artifact@v4
