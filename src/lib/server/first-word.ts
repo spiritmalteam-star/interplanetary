@@ -49,40 +49,66 @@ async function untilFirstWord(res: Response, name: string, gone: () => boolean):
   return { res: new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers }), name, word: holdsWord(seen) };
 }
 
-/** asks `first`, and `second` too when no word has come within `headStart` ms. If neither speaks, the first one's own answer is returned. */
+/** when the next lane is opened, counted in head starts from the beginning: seen live, a request stayed silent for 36 s while a fresh one
+    to the same voice spoke in 2.5 s, so a silent voice is asked again */
+const AGAIN = [1, 4, 8, 13, 20];
+
+/** asks `first`; while no word has come, `second` after `headStart` ms and then each of them again in turn. The first to speak is heard, the
+    others are stopped. When every open lane has refused, nobody waits: the first one's own answer is returned. */
 export async function firstWord(first: string, second: string, ask: (name: string) => Promise<Response>, headStart: number): Promise<{ res: Response; name: string }> {
-  let winner: string | null = null;
-  const lane = async (name: string): Promise<Lane> => {
-    const got = await untilFirstWord(await ask(name), name, () => winner !== null && winner !== name);
-    if (winner !== null && winner !== name) {
-      await got.res.body?.cancel().catch(() => undefined);
-      throw new Error("not needed");
-    }
-    if (got.word) winner = name;
-    return got;
-  };
-  const silent = (l: Lane): Lane => {
-    if (!l.word) throw l;
-    return l;
-  };
-  const a = lane(first).then(silent);
-  const b = (async () => {
+  return new Promise((yes, no) => {
+    const began = Date.now();
+    const refused: Lane[] = [];
+    const errors: { name: string; err: unknown }[] = [];
+    let settled = false;
+    let open = 0;
+    let asked = 0;
     let bell: ReturnType<typeof setTimeout> | undefined;
-    await Promise.race([new Promise<void>((r) => (bell = setTimeout(r, headStart))), a.then(() => undefined, () => undefined)]);
-    clearTimeout(bell);
-    if (winner !== null) throw new Error("not needed");
-    return silent(await lane(second));
-  })();
-  try {
-    const won = await Promise.any([a, b]);
-    return { res: won.res, name: won.name };
-  } catch (err) {
-    /* nobody spoke: the first one's refusal tells the rest of the house what to do next */
-    const why = (err as AggregateError).errors ?? [];
-    const lanes = why.filter((w): w is Lane => !!w && typeof w === "object" && "res" in w);
-    const kept = lanes.find((l) => l.name === first) ?? lanes[0];
-    for (const l of lanes) if (l !== kept) await l.res.body?.cancel().catch(() => undefined);
-    if (kept) return { res: kept.res, name: kept.name };
-    throw why[0] ?? err;
-  }
+    const drop = (l: Lane) => void l.res.body?.cancel().catch(() => undefined);
+
+    const giveUp = () => {
+      settled = true;
+      clearTimeout(bell);
+      const kept = refused.find((l) => l.name === first) ?? refused[0];
+      for (const l of refused) if (l !== kept) drop(l);
+      if (kept) yes({ res: kept.res, name: kept.name });
+      else no(errors[0]?.err ?? new Error("no voice answered"));
+    };
+    const next = () => {
+      clearTimeout(bell);
+      if (settled || asked > AGAIN.length) return;
+      bell = setTimeout(() => lane(asked % 2 ? second : first), Math.max(0, began + AGAIN[asked - 1] * headStart - Date.now()));
+    };
+    const failed = () => {
+      open--;
+      if (settled || open > 0) return;
+      /* both have said no: the house's own patience takes over. Only one has: the other is asked at once. */
+      if (asked >= 2) giveUp();
+      else lane(second);
+    };
+    const lane = (name: string) => {
+      if (settled) return;
+      open++;
+      asked++;
+      next();
+      void (async () => {
+        try {
+          const got = await untilFirstWord(await ask(name), name, () => settled);
+          if (settled) return drop(got);
+          if (!got.word) {
+            refused.push(got);
+            return failed();
+          }
+          settled = true;
+          clearTimeout(bell);
+          refused.forEach(drop);
+          yes({ res: got.res, name });
+        } catch (err) {
+          errors.push({ name, err });
+          failed();
+        }
+      })();
+    };
+    lane(first);
+  });
 }
