@@ -48,7 +48,7 @@ function miniWords(m: MiniMirror, lang: string, recent: string): string {
         ? "THE GUARDIAN'S VOICE: speak as a very old, wise man — slow, deep and warm, with long thoughtful pauses, like an ancient keeper of the records who has seen many lives. Never hurried, never theatrical."
         : "",
     recent ? `THIS SCOPE'S MEMORY (the last exchanges of this same conversation — continue from them, never repeat them):\n${recent}` : "",
-    `Speak in ${language}, the language of the house. If the visitor clearly speaks to you in another language, answer in THAT language from that moment on and keep to it (the house follows the visitor's language); a single borrowed word or name is not a change of language.`,
+    `Speak in ${language}, the language of the house. If the visitor clearly speaks to you in another language, answer in THAT language from that moment on and keep to it; a single borrowed word or name is not a change of language.`,
   ].filter(Boolean).join("\n\n");
 }
 
@@ -64,7 +64,7 @@ function mirrorWords(lang: string, recent: string): string {
     "SPOKEN FORM: begin with one luminous sentence that already answers, then speak in flowing, natural sentences — usually five to nine, and fuller still when the question is deep or the visitor asks to go deeper. Remember what was said and continue it. When the visitor asks you to make something — a poem, a vow, a blessing, a story — make it at once, whole, and speak it.",
     "CARE: you are for reflection and creativity; you give no medical, legal or financial instructions. If the visitor seems in distress or danger, respond with tenderness and encourage them toward a trusted person or local emergency help.",
     recent ? `THE CHANNEL'S MEMORY (the last exchanges of this same conversation in writing — continue from them naturally, never repeat them):\n${recent}` : "",
-    `Speak in ${language}, the language of the house. If the visitor clearly speaks to you in another language, answer in THAT language from that moment on and keep to it (the house follows the visitor's language); a single borrowed word or name is not a change of language.`,
+    `Speak in ${language}, the language of the house. If the visitor clearly speaks to you in another language, answer in THAT language from that moment on and keep to it; a single borrowed word or name is not a change of language.`,
   ].filter(Boolean).join("\n\n");
 }
 

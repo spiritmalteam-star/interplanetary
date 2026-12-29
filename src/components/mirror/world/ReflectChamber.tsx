@@ -230,13 +230,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   }, []);
   /* a live line refused in its first moments (the engine's spending cap, a dropped door): members continue at once on the house line */
   const lostToHouse = useRef<() => void>(() => undefined);
-  /* the visitor speaks another language during the call: the whole house follows at once, as if the language button were pressed
-     (the language change below already opens a fresh conversation in the new language) */
-  const followSpokenLanguage = useCallback((l: string) => {
-    const s = useMirror.getState();
-    if (s.language !== l) s.setLanguage(l as Parameters<typeof s.setLanguage>[0]);
-  }, []);
-  const live = useMirrorLive({ lang, scope, recent: scope ? miniRecent : undefined, onLost: () => lostToHouse.current(), onSpokenLanguage: followSpokenLanguage });
+  const live = useMirrorLive({ lang, scope, recent: scope ? miniRecent : undefined, onLost: () => lostToHouse.current() });
   const liveOn = live.status === "live";
   const liveOnRef = useRef(false);
   liveOnRef.current = liveOn;
@@ -298,7 +292,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
 
   /* the older voice line stands behind the live one: a call, so each finished phrase is sent */
   const voice = useChamberVoice({
-    lang,
+    lang: live.voiceLang,
     reflecting: loading,
     persona: () => (scopeRef.current === "healx" ? "healx" : scopeRef.current === "hyperx" ? "hyperx" : scopeRef.current === "akashic" ? "akashic" : "mirror"),
     onFinal: (text) => {

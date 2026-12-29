@@ -979,6 +979,13 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Not covered:** `/api/light-codes/generate` still calls Lyria; its screen (`BranchCanopy`) is not shown anywhere now.
 - **First real run (29 Dec):** three songs of 90–120 s made in 91 s (machine asleep), 34 s and 28 s. The model logs captions and lyrics by itself; `hush()` in the maker stops that. The sound was not judged by Claude.
 
+## 2026-12-29 — Claude: the voice has its own language
+
+- **Founder:** the voice's language is independent of the page's, and one conversation never changes a saved choice.
+- **Before:** speaking another language in a live call pressed the language button for the visitor: page, device and account all changed, and a new conversation opened.
+- **Now:** only the voice changes, for this visit (`callLangRef`, `heardLang` in `useMirrorLive.ts`). A reconnected line, the next call and the older voice line keep it. Only the language button changes the page.
+- **Not covered:** a menu to pick the voice's language by hand.
+
 ## 2026-12-29 — Claude: the notice is quiet, the Aether's player folds away
 
 - **Founder:** remove the message that says songs and the rest can't be created; put the Aether's player inside a small button before the history, opening when needed or when a song is made.

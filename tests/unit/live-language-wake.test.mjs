@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { detectSpokenLanguage, shouldSwitch } from "../../src/lib/mirror/spoken-language.ts";
+import { callOpensIn, detectSpokenLanguage, shouldSwitch } from "../../src/lib/mirror/spoken-language.ts";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
@@ -23,18 +23,27 @@ test("a name, a greeting or a borrowed word never flips the house", () => {
   assert.equal(shouldSwitch("en", detectSpokenLanguage("dua të shkruaj një këngë për nënën time")), true);
 });
 
-test("during the call the house follows the visitor's language at once, and the conversation starts fresh", () => {
+test("a language spoken in a call moves the voice, never the page (founder, 2026-12-29)", () => {
   const hook = read("src/components/mirror/world/useMirrorLive.ts");
   assert.match(hook, /detectSpokenLanguage\(turnRef\.current\.user\)/);
-  assert.match(hook, /if \(shouldSwitch\(langRef\.current, guess\)\) onSpokenRef\.current\(guess\.lang\)/);
+  assert.match(hook, /if \(shouldSwitch\(callLangRef\.current \?\? langRef\.current, guess\)\) \{\s+callLangRef\.current = guess\.lang;\s+setHeardLang\(guess\.lang\);/);
+  assert.match(hook, /lang: callLangRef\.current \?\? langRef\.current/, "a reconnected line keeps the call's language");
+  assert.doesNotMatch(hook, /setLanguage|setUiLanguage|localStorage|pushSettings/);
   const room = read("src/components/mirror/world/ReflectChamber.tsx");
-  assert.match(room, /onSpokenLanguage: followSpokenLanguage/);
-  assert.match(room, /s\.setLanguage\(l as/);
-  /* the existing law: a new language opens a new conversation */
+  assert.doesNotMatch(room, /onSpokenLanguage|followLanguage|\.setLanguage\(/);
+  assert.match(room, /lang: live\.voiceLang/, "the older voice line listens in the same language");
+  /* the existing law: a language chosen by hand opens a new conversation */
   assert.match(room, /if \(langSeen\.current === lang\) return;\n    langSeen\.current = lang;\n    useOrbCables\.getState\(\)\.clear\(\);\n    newConversation\(\);/);
   const tok = read("src/app/api/mirror-live/token/route.ts");
   assert.doesNotMatch(tok, /never switch/);
   assert.match(tok, /answer in THAT language from that moment on/);
+});
+
+test("a call opens in the language last spoken, else the page's; Albanian is never assumed", () => {
+  assert.equal(callOpensIn(null, "en"), "en");
+  assert.equal(callOpensIn("de", "en"), "de", "an English page, a German voice");
+  assert.equal(callOpensIn("en", "sq"), "en", "an Albanian page, an English voice");
+  for (const page of ["en", "de", "fr", "it", "es"]) assert.notEqual(callOpensIn(null, page), "sq");
 });
 
 test("the screen stays awake while the visitor talks, and rests in the pause", () => {
