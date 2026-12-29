@@ -362,7 +362,20 @@ const FENCE = /```vessel[ \t]*\r?\n([\s\S]*?)\r?\n?```/g;
 /** a vessel fence that opened but never closed — refused, lifted, never shown */
 const UNCLOSED = /```vessel[ \t]*\r?\n[\s\S]*$/;
 
-export function extractVessel(text: string): { text: string; specs: VesselSpec[] } {
+/* THE SAME BLOCK IN OTHER CLOTHES (founder, 2026-12-30: raw code stood under an answer): some of the house's writing voices close the
+   block in [vessel]…[/vessel] or <vessel>…</vessel>, or leave the bare JSON at the end. All are read as the fence they stand for. */
+const TAG_OPEN = /[[<](vessel|constellation)[\]>][ \t]*\r?\n?/g;
+const TAG_CLOSE = /\r?\n?[ \t]*[[<]\/(?:vessel|constellation)[\]>]/g;
+const BARE = /\n[ \t]*(\{\s*"kind"\s*:[\s\S]*)$/;
+
+export function houseFences(text: string): string {
+  const out = text.replace(TAG_CLOSE, "\n```").replace(TAG_OPEN, "```$1\n");
+  if (out.includes("```")) return out;
+  return out.replace(BARE, (_m, body: string) => "\n```vessel\n" + body.trimEnd() + (/\}\s*$/.test(body) ? "\n```" : ""));
+}
+
+export function extractVessel(raw: string): { text: string; specs: VesselSpec[] } {
+  const text = houseFences(raw);
   const specs: VesselSpec[] = [];
   const clean = text.replace(FENCE, (_m, body: string) => {
     if (specs.length < LIMITS.perMessage) {
@@ -386,11 +399,12 @@ export function extractVessel(text: string): { text: string; specs: VesselSpec[]
    machinery — only the words are shown until the fence closes and the
    instrument stands. (ZAI-40: the constellation's fence hides the same
    way while it forms.) */
-const FORMING_TAIL_RE = /(`{3}v(essel)?|`{3}c(onstellation)?)[ \t]*$/;
+const FORMING_TAIL_RE = /(`{3}(v(e(s(s(el?)?)?)?)?|c(o(n(s(t[a-z]*)?)?)?)?)|\n[ \t]*[[<](v(e(s(s(el?)?)?)?)?|c(o(n(s(t[a-z]*)?)?)?)?)?|\n[ \t]*\{\s*("[a-z]*"?)?)[ \t]*$/;
 
 const FENCE_OPENERS = ["```vessel", "```constellation"] as const;
 
-export function elideFormingFence(text: string): string {
+export function elideFormingFence(raw: string): string {
+  const text = houseFences(raw);
   /* the fence that matters is the one that opens LAST */
   let found: { opener: string; at: number } | null = null;
   for (const opener of FENCE_OPENERS) {

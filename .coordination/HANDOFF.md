@@ -1,5 +1,13 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-30 · The voice's small buttons; no raw code under an answer (Ready for review)
+
+- Founder (screenshot): the voice bar covered the chat's words and the suggestions; `[vessel]{"kind":"actions"…}[/vessel]` stood under an answer.
+- `VoiceBar`: two small buttons (74 x 32). In the hall it stands in the header beside the profile and takes no room in the row; with the chat wide it is the first of the chat's own buttons, top right, and stays while the Book is read. Names and states go to screen readers; only a trouble is written out.
+- `vessel/spec.ts` `houseFences`: blocks in `[vessel]…[/vessel]`, `<vessel>…</vessel>` or bare JSON at the end are read as the usual fence, whole or still forming. Old saved chats are cleaned as they are shown.
+- The central Mirror's voice was fed the raw answer and could read that code aloud; it now gets the shown words.
+- Checked: unit tests, `qa/voice_bar_probe.py` (344, 390 and 1440 wide), `qa/dark_screen_probe.py`. Engines mocked.
+
 ## From Claude — 2026-12-30 · A scene for every Mirror instead of three dots; the Orb's white circle (Ready for review)
 
 - Founder: replace the three dots while channeling with cute, spiritual, smooth animations, each fitting its Mirror; unveil the words in each Mirror's own way; no added waiting; a white circle on the Orb while the central Mirror is open.

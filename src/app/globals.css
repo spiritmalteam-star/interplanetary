@@ -11576,17 +11576,22 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 @media (max-width: 640px) { .bk-menu[data-place="top"]:not([data-full]) .bk-list { top: auto; bottom: calc(100% + 8px); max-height: min(49dvh, 420px); } }
 .mq-talk:has(.bk-list) { position: relative; z-index: 45; }
 
-/* the voice at the top of the page: who speaks, pause or play, the end */
-.vb { position: fixed; z-index: 60; top: calc(env(safe-area-inset-top, 0px) + 66px); left: 12px; right: 12px; width: max-content; margin: 0 auto; display: flex; align-items: center; gap: 10px; max-width: min(360px, calc(100vw - 24px)); padding: 5px;
-  border-radius: 999px; color: #fff; background: rgb(20 15 42 / .94); border: 1px solid rgb(233 201 143 / .5); box-shadow: 0 8px 28px rgb(0 0 0 / .35); }
-.vb-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: transparent; }
+/* the voice's two small buttons: in the header beside the profile, or with the wide chat's own buttons (top right) */
+.vb { position: relative; flex: none; display: flex; align-items: center; height: 32px; padding: 0 2px; border-radius: 999px; color: #fff; background: rgb(20 15 42 / .88); border: 1px solid rgb(233 201 143 / .55); }
+.vb-btn { position: relative; display: grid; place-items: center; flex: none; width: 34px; height: 28px; padding: 0; border: 0; border-radius: 999px; cursor: pointer; color: #fff; background: transparent; }
+.vb-btn::after { content: ""; position: absolute; inset: -8px 0; } /* a full finger's height, though it looks small */
 .vb-btn:focus-visible { outline: 2px solid #e9c98f; outline-offset: 2px; }
-.vb-btn svg { width: 18px; height: 18px; }
+.vb-btn svg { width: 14px; height: 14px; }
 .vb-main { background: #e9c98f; color: #160f26; }
-.vb-words { display: grid; min-width: 0; line-height: 1.25; }
-.vb-words strong { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vb-words span { font-size: 11.5px; opacity: .8; }
-.vb-spin { flex: none; width: 15px; height: 15px; animation: spin 1.1s linear infinite; }
+.vb-words { position: absolute; top: calc(100% + 6px); left: 0; width: max-content; max-width: min(240px, 60vw); padding: 6px 10px; border-radius: 12px; font-size: 12px; line-height: 1.3; background: rgb(20 15 42 / .94); }
+.vb-words strong { display: none; }
+.mq-tools .vb-words { left: auto; right: 0; }
+.vb-spin { animation: spin 1.1s linear infinite; }
+.rc-hall .rc-head .vb { width: 74px; margin-inline: 8px -92px; z-index: 1; } /* takes no room in the row (8 + 74 + the row's gap of 10): the mark stays exactly where it stood */
+/* while the Book is read its buttons rest; the voice's stay in reach */
+.rc-hall[data-reading] .mq-tools:has(.vb) { opacity: 1; transform: none; }
+.rc-hall[data-reading] .mq-tools:has(.vb) > :not(.vb) { opacity: 0; }
+.rc-hall[data-reading] .mq-tools .vb { pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .vb-spin { animation: none; } }
 
 /* ------------------------------------------------------------------ */
