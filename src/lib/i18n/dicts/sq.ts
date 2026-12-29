@@ -8088,6 +8088,7 @@ export const sq: TranslationDict = {
   "The Mirror is resting for a moment — many questions are arriving at once. Please ask again in a minute.": "Pasqyra po pushon për një çast — po vijnë shumë pyetje njëherësh. Të lutem pyet sërish pas një minute.",
   "The Mirror is resting for a while. Please come back a little later.": "Pasqyra po pushon për pak kohë. Të lutem kthehu pak më vonë.",
   "Songs, pictures, books and voice calls can't be created at the moment. Writing with the Mirror still works.": "Këngët, pamjet, librat dhe thirrjet me zë nuk mund të krijohen për momentin. Të shkruash me Pasqyrën funksionon ende.",
+  "Pictures, books and voice calls can't be created at the moment. Songs and writing with the Mirror still work.": "Pamjet, librat dhe thirrjet me zë nuk mund të krijohen për momentin. Këngët dhe shkrimi me Pasqyrën funksionojnë.",
   "Payments are paused for now. Everything is open and free while you are signed in.": "Pagesat janë ndalur për momentin. Gjithçka është e hapur dhe falas kur je i identifikuar.",
   "Songs can't be created at the moment. Nothing was charged.": "Këngët nuk mund të krijohen për momentin. Nuk u pagua asgjë.",
   "Voice calls are resting at the moment. You can still write to the Mirror.": "Thirrjet me zë po pushojnë për momentin. Mund t'i shkruash ende Pasqyrës.",

@@ -905,6 +905,7 @@ export const hi: TranslationDict = {
   "The Mirror is resting for a moment — many questions are arriving at once. Please ask again in a minute.": "दर्पण थोड़ी देर विश्राम कर रहा है — एक साथ बहुत से प्रश्न आ रहे हैं। कृपया एक मिनट बाद फिर पूछें।",
   "The Mirror is resting for a while. Please come back a little later.": "दर्पण कुछ समय के लिए विश्राम कर रहा है। कृपया थोड़ी देर बाद लौटें।",
   "Songs, pictures, books and voice calls can't be created at the moment. Writing with the Mirror still works.": "अभी गीत, चित्र, पुस्तकें और वॉइस कॉल नहीं बनाए जा सकते। दर्पण के साथ लिखना अब भी चलता है।",
+  "Pictures, books and voice calls can't be created at the moment. Songs and writing with the Mirror still work.": "अभी चित्र, पुस्तकें और वॉइस कॉल नहीं बनाए जा सकते। गीत और दर्पण के साथ लिखना काम कर रहा है।",
   "Payments are paused for now. Everything is open and free while you are signed in.": "भुगतान अभी रुके हुए हैं। साइन इन रहने पर सब कुछ खुला और मुफ़्त है।",
   "Songs can't be created at the moment. Nothing was charged.": "अभी गीत नहीं बनाए जा सकते। कोई शुल्क नहीं लिया गया।",
   "Voice calls are resting at the moment. You can still write to the Mirror.": "वॉइस कॉल अभी विश्राम में हैं। आप दर्पण को अब भी लिख सकते हैं।",

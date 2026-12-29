@@ -1575,6 +1575,7 @@ export const zh: TranslationDict = {
   "The Mirror is resting for a moment — many questions are arriving at once. Please ask again in a minute.": "镜子正在稍作休息——同时涌来了许多提问。请一分钟后再问。",
   "The Mirror is resting for a while. Please come back a little later.": "镜子正在休息。请稍后再来。",
   "Songs, pictures, books and voice calls can't be created at the moment. Writing with the Mirror still works.": "目前无法创作歌曲、图片、书籍或进行语音通话。与镜子的文字交流仍然可用。",
+  "Pictures, books and voice calls can't be created at the moment. Songs and writing with the Mirror still work.": "目前无法创作图片、书籍或进行语音通话。歌曲以及与镜子的文字交流仍可使用。",
   "Payments are paused for now. Everything is open and free while you are signed in.": "付款目前已暂停。登录后，一切都开放且免费。",
   "Songs can't be created at the moment. Nothing was charged.": "目前无法创作歌曲。没有收取任何费用。",
   "Voice calls are resting at the moment. You can still write to the Mirror.": "语音通话目前正在休息。你仍然可以给镜子写字。",

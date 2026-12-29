@@ -967,6 +967,7 @@ export const pt: TranslationDict = {
   "The Mirror is resting for a moment — many questions are arriving at once. Please ask again in a minute.": "O Espelho está descansando um momento — muitas perguntas estão chegando ao mesmo tempo. Pergunte de novo em um minuto.",
   "The Mirror is resting for a while. Please come back a little later.": "O Espelho está descansando por um tempo. Volte um pouco mais tarde.",
   "Songs, pictures, books and voice calls can't be created at the moment. Writing with the Mirror still works.": "Músicas, imagens, livros e chamadas de voz não podem ser criados no momento. Escrever com o Espelho continua funcionando.",
+  "Pictures, books and voice calls can't be created at the moment. Songs and writing with the Mirror still work.": "De momento não é possível criar imagens, livros nem chamadas de voz. As músicas e a escrita com o Espelho continuam a funcionar.",
   "Payments are paused for now. Everything is open and free while you are signed in.": "Os pagamentos estão pausados por enquanto. Tudo está aberto e gratuito enquanto você estiver conectado.",
   "Songs can't be created at the moment. Nothing was charged.": "Não é possível criar músicas no momento. Nada foi cobrado.",
   "Voice calls are resting at the moment. You can still write to the Mirror.": "As chamadas de voz estão descansando no momento. Você ainda pode escrever para o Espelho.",

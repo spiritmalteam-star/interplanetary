@@ -5,6 +5,7 @@ import type { TranslationDict } from "../types";
  *  gracefully fall back to the English source. */
 export const it: TranslationDict = {
   "Tap the orb to speak with the Mirror.": "Tocca la sfera per parlare con lo Specchio.",
+  "Pictures, books and voice calls can't be created at the moment. Songs and writing with the Mirror still work.": "Al momento non è possibile creare immagini, libri e chiamate vocali. Le canzoni e la scrittura con lo Specchio funzionano ancora.",
   "Tap to talk": "Tocca per parlare",
   "Emotional ballad": "Ballata emozionante",
   "Pop": "Pop",

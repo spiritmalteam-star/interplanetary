@@ -3746,6 +3746,7 @@ export const nl: TranslationDict = {
   "The Mirror is resting for a moment — many questions are arriving at once. Please ask again in a minute.": "De Spiegel rust even – er komen veel vragen tegelijk binnen. Vraag het over een minuut opnieuw.",
   "The Mirror is resting for a while. Please come back a little later.": "De Spiegel rust een tijdje. Kom wat later terug.",
   "Songs, pictures, books and voice calls can't be created at the moment. Writing with the Mirror still works.": "Liedjes, beelden, boeken en spraakgesprekken kunnen nu niet worden gemaakt. Schrijven met de Spiegel werkt nog wel.",
+  "Pictures, books and voice calls can't be created at the moment. Songs and writing with the Mirror still work.": "Beelden, boeken en spraakgesprekken kunnen nu niet worden gemaakt. Liedjes en schrijven met de Spiegel werken nog wel.",
   "Payments are paused for now. Everything is open and free while you are signed in.": "Betalingen zijn voorlopig gepauzeerd. Alles is open en gratis zolang je bent ingelogd.",
   "Songs can't be created at the moment. Nothing was charged.": "Liedjes kunnen nu niet worden gemaakt. Er is niets in rekening gebracht.",
   "Voice calls are resting at the moment. You can still write to the Mirror.": "Spraakgesprekken rusten op dit moment. Je kunt de Spiegel nog wel schrijven.",

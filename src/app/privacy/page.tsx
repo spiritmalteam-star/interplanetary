@@ -12,7 +12,7 @@ import { pageMetadata, webPageLd } from "@/lib/seo";
 const TITLE = "Privacy — How ReflectMe Cares for Your Data";
 const DESCRIPTION =
   "ReflectMe's privacy policy in plain words: what we keep and why, the services that help us, how long data stays, your rights, and how to delete your account.";
-const UPDATED = "28 December 2026";
+const UPDATED = "29 December 2026";
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/privacy" });
 
@@ -105,6 +105,7 @@ export default function PrivacyPage() {
         </p>
         <ul className={li}>
           <li>Z.ai, Google (Gemini, and Lyria for music) and OpenAI — to generate written, spoken and musical replies;</li>
+          <li>Modal — to run our own song maker; it receives the description and lyrics of the song you ask for;</li>
           <li>Vercel and our database host — to run the service and store your account data securely;</li>
           <li>PayPal and Stripe — to process payments;</li>
           <li>Google — when you choose to sign in with Google;</li>
