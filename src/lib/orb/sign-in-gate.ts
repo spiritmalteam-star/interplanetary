@@ -11,7 +11,7 @@ import { isAsk, markStep, stepAfter } from "@/lib/journey";
 import { useMirror } from "@/lib/mirror-store";
 import { useProfileNav } from "@/lib/mirror/profile-nav";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
-import { MAKERS_RESTING, useHouse } from "@/lib/house-store";
+import { MAKERS_REST_SONGS_OPEN, MAKERS_RESTING, useHouse } from "@/lib/house-store";
 import { currentUiLanguage } from "@/lib/i18n";
 import { translate } from "@/lib/i18n/core";
 
@@ -195,7 +195,7 @@ export function installSignInGate(): void {
         const said = (res.headers.get("content-type") ?? "").includes("json") ? ((await res.clone().json().catch(() => null)) as { code?: string } | null) : null;
         if (said?.code === "makers_resting" && Date.now() - lastRest > 300_000) {
           lastRest = Date.now();
-          void import("sonner").then(({ toast }) => toast(tr(MAKERS_RESTING)));
+          void import("sonner").then(({ toast }) => toast(tr(useHouse.getState().songs === "open" && !/\/api\/music\//.test(url) ? MAKERS_REST_SONGS_OPEN : MAKERS_RESTING)));
         }
       }
       return res;

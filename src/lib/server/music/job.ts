@@ -5,6 +5,8 @@ import {
   spendWalletCredits,
 } from "@/lib/server/wallet";
 import { keepWovenSound } from "@/lib/server/music-vault";
+import { askFrom, languageInStyle, singingLanguage } from "@/lib/server/music/house-maker-core";
+import { houseMakerOn, houseSong } from "@/lib/server/music/house-maker";
 import {
   SUNG_MARK,
   buildJobBrief,
@@ -185,7 +187,7 @@ export async function createMusicJob(
   args: CreateJobArgs
 ): Promise<{ view: MusicJobView; interpretation: TrackBrief }> {
   /* the engine's door must exist before the purse is opened */
-  if (!process.env.GEMINI_API_KEY) {
+  if (!process.env.GEMINI_API_KEY && !houseMakerOn()) {
     const err = new Error(NOKEY_MESSAGE) as Error & { code?: string };
     err.code = "nokey";
     throw err;
@@ -373,10 +375,12 @@ async function lyriaWeave(
 
 async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
   const key = process.env.GEMINI_API_KEY;
-  if (!key) {
+  const ours = houseMakerOn();
+  if (!key && !ours) {
     await failTrack(track, job, NOKEY_MESSAGE);
     return;
   }
+  let askedLyria = false;
   try {
     const total = job.trackCount;
     const base: TrackBrief = {
@@ -395,19 +399,43 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
     );
     /* the honest promptText: the job's own contract rebuilt for this take */
     let prompt = brief.promptText;
+    let songWords = job.lyrics?.trim() ?? "";
+    const language = singingLanguage(languageInStyle(job.style ?? ""), job.language);
     /* THE WORDS OF A SUNG SONG (founder, 2026-12-21): the visitor's own lyrics are set as given; otherwise each take receives its
        own original lyrics written from the theme — never the prompt sung word for word */
     if (job.lyrics?.trim()) {
       prompt += `\n\nLyrics (set them exactly, section by section):\n${job.lyrics.trim().slice(0, 1800)}`;
     } else if ((job.style ?? "").includes(SUNG_MARK)) {
       const { writeLyrics } = await import("@/lib/server/music/lyricist");
-      const words = await writeLyrics({ theme: job.intention ?? "", style: job.style ?? "", language: job.language ?? "en", take: track.index, total });
+      const words = await writeLyrics({ theme: job.intention ?? "", style: job.style ?? "", language, take: track.index, total });
+      songWords = words ?? "";
       if (words) prompt += `\n\nLyrics (sing these, section by section, with the hook clearly in the chorus):\n${words}`;
     }
 
-    const weave = await lyriaWeave(prompt, key);
-    const bytes = Buffer.from(weave.audioB64, "base64");
-    const keep = await keepWovenSound(bytes, weave.mime);
+    /* THE HOUSE'S OWN MAKER FIRST (founder, 2026-12-29); Lyria keeps the songs it cannot sing (Albanian) and stands in when it
+       refuses quickly — a slow failure leaves no time for a second song inside this call */
+    const style = job.style ?? "";
+    const ask = ours
+      ? askFrom({ style, lyrics: songWords || null, sung: !!songWords || style.includes(SUNG_MARK), language, turn: /a different key, ([^.]+)\. It must/.exec(prompt)?.[1] })
+      : null;
+    let made: { bytes: Buffer<ArrayBuffer>; mime: string } | null = null;
+    if (ask) {
+      const started = Date.now();
+      try {
+        made = { bytes: await houseSong(ask), mime: "audio/mpeg" };
+      } catch (err) {
+        console.warn("[music/job] the house's maker did not answer:", err instanceof Error ? err.message : err);
+        if (!key || Date.now() - started > 40_000) throw err;
+      }
+    }
+    if (!made) {
+      if (!key) throw new Error("This song can't be made in this language at the moment. Nothing was charged.");
+      askedLyria = true;
+      const weave = await lyriaWeave(prompt, key);
+      made = { bytes: Buffer.from(weave.audioB64, "base64"), mime: weave.mime };
+    }
+    const { bytes } = made;
+    const keep = await keepWovenSound(bytes, made.mime);
     const audioUrl = `/api/music-audio/${keep.file}`;
 
     /* THE DOOR'S KEY: /api/music-audio answers only to a MusicTrack row that names the file for its owner, and the sky keeps no files — so the
@@ -427,7 +455,7 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
       select: { id: true },
     });
 
-    void import("@/lib/server/house-signals").then((h) => h.noteAnswered("gemini")).catch(() => undefined);
+    if (askedLyria) void import("@/lib/server/house-signals").then((h) => h.noteAnswered("gemini")).catch(() => undefined);
     const updated = await db.musicGenerationTrack.updateMany({
       where: { id: track.id, status: "rendering" },
       data: {
@@ -448,8 +476,8 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
       err instanceof Error
         ? err.message
         : "The take stumbled — its light returns to your purse.";
-    await import("@/lib/server/house-signals").then((h) => h.noteRefusal("gemini", err)).catch(() => undefined);
-    await failTrack(track, job, message);
+    if (askedLyria) await import("@/lib/server/house-signals").then((h) => h.noteRefusal("gemini", err)).catch(() => undefined);
+    await failTrack(track, job, /^song maker:/.test(message) ? "The song could not be made this time. Nothing was charged. Continue the set to try again." : message);
   }
 }
 
@@ -648,7 +676,7 @@ export async function resumeMusicJob(
     err.code = "forbidden";
     throw err;
   }
-  if (!process.env.GEMINI_API_KEY) {
+  if (!process.env.GEMINI_API_KEY && !houseMakerOn()) {
     const err = new Error(NOKEY_MESSAGE) as Error & { code?: string };
     err.code = "nokey";
     throw err;

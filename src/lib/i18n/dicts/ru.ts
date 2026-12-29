@@ -4097,6 +4097,7 @@ export const ru: TranslationDict = {
   "The Mirror is resting for a moment — many questions are arriving at once. Please ask again in a minute.": "Зеркало ненадолго отдыхает — сейчас приходит много вопросов сразу. Спроси ещё раз через минуту.",
   "The Mirror is resting for a while. Please come back a little later.": "Зеркало отдыхает. Возвращайся чуть позже.",
   "Songs, pictures, books and voice calls can't be created at the moment. Writing with the Mirror still works.": "Песни, изображения, книги и голосовые звонки сейчас нельзя создать. Писать Зеркалу по-прежнему можно.",
+  "Pictures, books and voice calls can't be created at the moment. Songs and writing with the Mirror still work.": "Сейчас нельзя создавать изображения, книги и голосовые звонки. Песни и переписка с Зеркалом работают.",
   "Payments are paused for now. Everything is open and free while you are signed in.": "Платежи пока приостановлены. Всё открыто и бесплатно, пока ты в своём аккаунте.",
   "Songs can't be created at the moment. Nothing was charged.": "Песни сейчас нельзя создать. Ничего не списано.",
   "Voice calls are resting at the moment. You can still write to the Mirror.": "Голосовые звонки сейчас отдыхают. Зеркалу по-прежнему можно писать.",

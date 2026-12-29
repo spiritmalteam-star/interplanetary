@@ -6448,6 +6448,7 @@ export const de: TranslationDict = {
   "The Mirror is resting for a moment — many questions are arriving at once. Please ask again in a minute.": "Der Spiegel ruht einen Moment – es kommen gerade viele Fragen gleichzeitig. Bitte frag in einer Minute noch einmal.",
   "The Mirror is resting for a while. Please come back a little later.": "Der Spiegel ruht für eine Weile. Bitte komm etwas später wieder.",
   "Songs, pictures, books and voice calls can't be created at the moment. Writing with the Mirror still works.": "Lieder, Bilder, Bücher und Sprachanrufe können gerade nicht erstellt werden. Schreiben mit dem Spiegel geht weiterhin.",
+  "Pictures, books and voice calls can't be created at the moment. Songs and writing with the Mirror still work.": "Bilder, Bücher und Sprachanrufe können gerade nicht erstellt werden. Lieder und das Schreiben mit dem Spiegel funktionieren weiter.",
   "Payments are paused for now. Everything is open and free while you are signed in.": "Zahlungen sind vorerst pausiert. Alles ist offen und kostenlos, solange du angemeldet bist.",
   "Songs can't be created at the moment. Nothing was charged.": "Lieder können gerade nicht erstellt werden. Es wurde nichts berechnet.",
   "Voice calls are resting at the moment. You can still write to the Mirror.": "Sprachanrufe ruhen gerade. Du kannst dem Spiegel weiterhin schreiben.",

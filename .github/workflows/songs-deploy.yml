@@ -1,0 +1,44 @@
+name: Songs (deploy the song maker to Modal)
+# Needs two repository secrets, added by the founder: MODAL_TOKEN_ID and MODAL_TOKEN_SECRET. Without them it only says so.
+on:
+  push:
+    branches: [main, 'agent/claude/songs-on-modal']
+    paths: ['services/songs/**', '.github/workflows/songs-deploy.yml']
+  workflow_dispatch:
+    inputs:
+      samples:
+        description: 'Also make three sample songs (a few cents)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: songs-deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: keys
+        run: |
+          if [ -n "$MODAL_TOKEN_ID" ] && [ -n "$MODAL_TOKEN_SECRET" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else echo "::notice::MODAL_TOKEN_ID and MODAL_TOKEN_SECRET are not set yet; nothing was deployed."; fi
+      - if: steps.keys.outputs.ready == 'yes'
+        run: |
+          pip install modal==1.7.1
+          modal run services/songs/app.py::prepare
+          modal deploy services/songs/app.py
+      - if: steps.keys.outputs.ready == 'yes' && (inputs.samples || github.ref != 'refs/heads/main')
+        run: modal run services/songs/app.py::samples
+      - if: steps.keys.outputs.ready == 'yes' && (inputs.samples || github.ref != 'refs/heads/main')
+        uses: actions/upload-artifact@v4
+        with:
+          name: sample-songs
+          path: samples
+          retention-days: 14
