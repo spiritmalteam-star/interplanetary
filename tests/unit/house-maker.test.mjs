@@ -22,7 +22,9 @@ test("the caption is short, keeps the sound and drops the letter to Lyria", () =
     assert.match(c, /a brighter turn\. Clean polished studio mix\.$/);
   }
   assert.match(captionFrom(brief({ instrumental: true, studio: { promptOnly: true }, intention: "dark 90s trip hop, dusty drums" }).style), /^dark 90s trip hop, dusty drums\. instrumental/);
-  assert.match(captionFrom(brief({}).style), /garden/);
+  /* the visitor's story is not a musical word: the maker reads sound, not meaning */
+  assert.doesNotMatch(captionFrom(brief({}).style), /garden|Theme from the visitor/);
+  assert.match(captionFrom(brief({}).style), /pop/i);
   assert.ok(captionFrom("word ".repeat(400)).length <= 500);
 });
 
@@ -35,6 +37,8 @@ test("Albanian, unknown words and songs without lyrics stay with Lyria; instrume
   assert.equal(looksAlbanian("I am coming home to the light I knew, me and you in time"), false);
   assert.equal(askFrom({ style, lyrics: "Zemra ime këndon për ty\nnuk jam vetëm në botë", sung: true, language: "en" }), null);
   assert.equal(askFrom({ style, lyrics: "[Verse]\nMorning", sung: true, language: "en" }).language, "en");
+  /* the Mirror's own caption is used when it wrote one */
+  assert.match(askFrom({ style, lyrics: null, sung: false, language: "en", caption: " warm neo-soul, rhodes, brushed drums " }).caption, /^warm neo-soul, rhodes, brushed drums$/);
   assert.equal(askFrom({ style, lyrics: null, sung: false, language: "sq" }).lyrics, "");
 });
 
@@ -43,6 +47,12 @@ test("tempo, key, length and language are read from the direction", () => {
   assert.deepEqual([a.bpm, a.key, a.duration], [92, "A minor", 180]);
   assert.equal(secondsFrom("length 5+ minutes"), 300);
   assert.equal(secondsFrom("no length"), 150);
+  /* a whole song needs its room: eight sections are not sung in two minutes */
+  const whole = "[Verse 1]\na\n\n[Pre-Chorus]\nb\n\n[Chorus]\nc\n\n[Verse 2]\nd\n\n[Pre-Chorus]\ne\n\n[Chorus]\nf\n\n[Bridge]\ng\n\n[Final Chorus]\nh";
+  assert.equal(secondsFrom("no length", whole), 228);
+  assert.equal(secondsFrom("length about 2 minutes", whole), 120, "the visitor's own choice still wins");
+  assert.equal(askFrom({ style: "x", lyrics: whole, sung: true, language: "en" }).duration, 228);
+  assert.equal(askFrom({ style: "x", lyrics: whole, sung: false, language: "en" }).duration, 150, "an instrumental is not held to the words");
   assert.equal(singingLanguage("Spanish", "en"), "es");
   assert.equal(singingLanguage(null, "pt-BR"), "pt");
   assert.equal(languageInStyle("voice: female; vocal language: Albanian; "), "Albanian");

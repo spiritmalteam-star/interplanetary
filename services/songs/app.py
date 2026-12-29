@@ -12,6 +12,9 @@ ROOT = "/opt/ace-step"
 CHECKPOINTS = f"{ROOT}/checkpoints"
 VERSION = "v0.1.6"
 WRITER = "acestep-5Hz-lm-1.7B"  # plans the song; fits beside the sound model on a 24 GB card
+# THE LARGER SOUND MODEL (founder, 2026-12-29: "high class music"): the 4B decoder, for higher audio quality. ~9 GB of weights
+# beside the writer, which the published table puts inside a 20-24 GB card; the A10 below has 24 GB.
+DIT = "acestep-v15-xl-turbo"
 
 image = (
     modal.Image.from_registry("nvidia/cuda:13.0.0-cudnn-devel-ubuntu22.04", add_python="3.12")
@@ -28,14 +31,17 @@ app = modal.App("reflectme-songs")
 @app.function(image=image, volumes={CHECKPOINTS: weights}, timeout=3600, cpu=4)
 def prepare():
     """Fetches the model once, on a plain machine, so no graphics card is paid to wait for a download."""
-    from acestep.model_downloader import ensure_main_model
+    from acestep.model_downloader import ensure_dit_model, ensure_main_model
 
-    ensure_main_model(checkpoints_dir=CHECKPOINTS)  # the sound model and the 1.7B writer come together
+    ensure_main_model(checkpoints_dir=CHECKPOINTS)  # the base sound model and the 1.7B writer come together
+    ok, said = ensure_dit_model(DIT, checkpoints_dir=CHECKPOINTS)
+    if not ok:
+        raise RuntimeError(f"the larger sound model: {said}")
     weights.commit()
 
 
 # max_containers: at most three cards at once, so a rush makes songs wait instead of making a bill
-@app.cls(image=image, gpu="A10", volumes={CHECKPOINTS: weights}, timeout=300, startup_timeout=600, scaledown_window=20, max_containers=3)
+@app.cls(image=image, gpu="A10", volumes={CHECKPOINTS: weights}, timeout=600, startup_timeout=900, scaledown_window=20, max_containers=3)
 class Songs:
     @modal.enter()
     def wake(self):
@@ -43,7 +49,7 @@ class Songs:
         from acestep.llm_inference import LLMHandler
 
         self.sound = AceStepHandler()
-        said, ok = self.sound.initialize_service(project_root=ROOT, config_path="acestep-v15-turbo", device="cuda")
+        said, ok = self.sound.initialize_service(project_root=ROOT, config_path=DIT, device="cuda")
         if not ok:
             raise RuntimeError(f"sound model: {said}")
         self.writer = LLMHandler()
@@ -139,18 +145,18 @@ def clean(body: dict) -> dict:
 
 TRIES = {
     "english-song": dict(
-        caption="warm cinematic pop ballad, piano, strings, soft drums, expressive female vocals, hopeful, polished studio mix",
+        caption="warm cinematic pop ballad, 2010s radio polish, piano, string pad, soft kit, hopeful lift, breathy female lead, airy backing stacks, wide chorus, round analogue mix",
         language="en",
-        duration=90,
-        lyrics="[Verse 1]\nMorning finds the window, gold across the floor\nEvery quiet question opens like a door\n\n[Chorus]\nI am coming home to the light I knew\nEvery road I wandered was leading through\n\n[Verse 2]\nRivers hold the mountain, mountains hold the rain\nWhat I thought was ending is beginning again\n\n[Chorus]\nI am coming home to the light I knew\nEvery road I wandered was leading through\n\n[Outro]",
+        duration=228,
+        lyrics="[Verse 1]\nMorning finds the window, gold across the floor\nEvery quiet question opens like a door\n\n[Pre-Chorus]\nAnd the hallway holds its breath\n\n[Chorus]\nI am coming home to the light I knew\nEvery road I wandered was leading through\n\n[Verse 2]\nRivers hold the mountain, mountains hold the rain\nWhat I thought was ending is beginning again\n\n[Pre-Chorus]\nAnd the hallway holds its breath\n\n[Chorus]\nI am coming home to the light I knew\nEvery road I wandered was leading through\n\n[Bridge]\nNothing that I carried was ever mine to keep\n\n[Final Chorus]\nI am coming home to the light I knew",
     ),
     "healing-instrumental": dict(
-        caption="calm healing ambient music, soft pads, gentle piano, harp, slow breathing pace, warm, spacious, no drums, no vocals",
+        caption="calm healing ambient, soft analogue pads, gentle piano, harp, slow breathing pace, warm spacious reverb, still luminous atmosphere",
         lyrics="",
         duration=120,
     ),
     "albanian-song": dict(
-        caption="tender acoustic ballad, guitar, violin, warm female vocals, Balkan folk colour, polished studio mix",
+        caption="tender acoustic ballad, nylon guitar, violin, Balkan folk colour, warm female lead, intimate close mics, soft hall reverb, polished mix",
         language="unknown",
         duration=90,
         lyrics="[Verse 1]\nMbi mal po zbardh një ditë e re\nNjë zë i butë më thotë ku je\n\n[Chorus]\nKthehem në shtëpi, te drita ime\nZemra ime këndon pa frikë\n\n[Verse 2]\nLumi rrjedh dhe nuk pyet pse\nEdhe unë po hap krahët sot\n\n[Chorus]\nKthehem në shtëpi, te drita ime\nZemra ime këndon pa frikë\n\n[Outro]",

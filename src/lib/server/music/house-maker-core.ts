@@ -25,8 +25,9 @@ export const makerSings = (language: string): boolean => SINGS.has(language);
 /** the studio's language as it is written inside the stored direction */
 export const languageInStyle = (style: string): string | null => /(?:vocal language: |sung in )([A-Za-z]+)/i.exec(style)?.[1] ?? null;
 
-/** the long direction written for Lyria, brought down to what this maker reads (under 512 characters). Things to leave out are not
-    passed on: naming a sound to such a model invites it. */
+/** THE PLAIN CAPTION — used only when the Mirror rests (music/caption.ts writes the real one). The long direction written for
+    Lyria, brought down to the musical words this maker reads (under 512 characters). Things to leave out are not passed on:
+    naming a sound to such a model invites it. Neither is the visitor's story — this maker reads sound, not meaning. */
 export function captionFrom(style: string, turn = ""): string {
   const s = style
     .replace(/Production: a pristine[\s\S]*$/, "")
@@ -38,6 +39,7 @@ export function captionFrom(style: string, turn = ""): string {
     .replace(/GENRE — follow it strictly: /, "")
     .replace(/The piece must be unmistakably[^.]*\. /, "")
     .replace(/EXPLICITLY EXCLUDED \(honor absolutely\): [^.;]*[.;]? ?/, "")
+    .replace(/(?:Theme from the visitor|Description): [^.]*\.\s*/g, "")
     .replace(/(?:length|tempo|key of|vocal language:|structure:) [^;.]*[;.] ?/g, "")
     .replace(/Sung with original lyrics(?: — vocals: ([^:]+))?: /, (_, v?: string) => (v ? `${v} vocals, ` : ""))
     .replace(/Instrumental — no vocals\./, "instrumental")
@@ -48,23 +50,27 @@ export function captionFrom(style: string, turn = ""): string {
   return `${s.length > room ? s.slice(0, room).replace(/\s+\S*$/, "") : s}${tail}`.trim();
 }
 
-/** "length about 3 minutes" → 180; when nothing was chosen, two and a half minutes */
-export function secondsFrom(style: string): number {
-  const m = /length (?:about )?(\d+)\+? minute/i.exec(style);
-  return m ? Math.min(300, Math.max(30, Number(m[1]) * 60)) : 150;
+/** THE SONG NEEDS ITS ROOM (founder, 2026-12-29): what the visitor chose; otherwise the time the words themselves ask for —
+    a verse, a chorus and a bridge crammed into two minutes is what makes a song sound hurried and dull. */
+export function secondsFrom(style: string, lyrics = ""): number {
+  const chosen = /length (?:about )?(\d+)\+? minute/i.exec(style);
+  if (chosen) return Math.min(300, Math.max(30, Number(chosen[1]) * 60));
+  const sections = (lyrics.match(/^[ \t]*\[[^\]]+\]/gm) ?? []).length;
+  if (sections >= 2) return Math.min(300, Math.max(120, 20 + sections * 26));
+  return lyrics.trim() ? 180 : 150;
 }
 
 /** what is asked of the maker, or null when this song belongs to Lyria (words it cannot sing, or a sung song without words) */
-export function askFrom(song: { style: string; lyrics: string | null; sung: boolean; language: string; turn?: string }): SongAsk | null {
+export function askFrom(song: { style: string; lyrics: string | null; sung: boolean; language: string; turn?: string; caption?: string | null }): SongAsk | null {
   const words = song.lyrics?.trim() ?? "";
   if (song.sung && (!words || !makerSings(song.language) || looksAlbanian(words))) return null;
   const bpm = /tempo (\d{2,3}) BPM/i.exec(song.style);
   const key = /key of ([A-G][#b]? (?:major|minor))/.exec(song.style);
   return {
-    caption: captionFrom(song.style, song.turn),
+    caption: song.caption?.trim() || captionFrom(song.style, song.turn),
     lyrics: song.sung ? words : "",
     language: song.sung ? song.language : "unknown",
-    duration: secondsFrom(song.style),
+    duration: secondsFrom(song.style, song.sung ? words : ""),
     bpm: bpm ? Number(bpm[1]) : null,
     key: key?.[1] ?? "",
   };
