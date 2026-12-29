@@ -8,6 +8,7 @@ const RESEARCH_FONTS = ["./public/fonts/DejaVuSerif.ttf", "./public/fonts/DejaVu
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  serverExternalPackages: ["modal"], // gRPC, called only while a song is made
   outputFileTracingIncludes: { "/api/hyperx/research": RESEARCH_FONTS },
   /* config options here */
   typescript: {

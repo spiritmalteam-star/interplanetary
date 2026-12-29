@@ -1,42 +1,46 @@
 import type { SongAsk } from "./house-maker-core";
 
-/* THE HOUSE'S OWN SONG MAKER — the call (services/songs/app.py on Modal). It is on only when all three values are set in Vercel;
-   without them every song goes to Lyria, as before. MODAL_SONGS_URL · MODAL_SONGS_KEY · MODAL_SONGS_SECRET (a Modal proxy token). */
+/* THE HOUSE'S OWN SONG MAKER — the call to services/songs/app.py on Modal, with the account's own token. It is on only when
+   MODAL_SONGS is "on" and MODAL_TOKEN_ID and MODAL_TOKEN_SECRET are in Vercel; otherwise every song goes to Lyria, as before. */
 
 const PATIENCE_MS = 215_000; // inside the route's 300 s, with room for the lyrics before and the saving after
-const EVERY_MS = 3_000;
+const START_MS = 30_000;
 
-function door() {
-  const url = process.env.MODAL_SONGS_URL?.trim().replace(/\/+$/, "");
-  const key = process.env.MODAL_SONGS_KEY?.trim();
-  const secret = process.env.MODAL_SONGS_SECRET?.trim();
-  return url && /^https:\/\//.test(url) && key && secret ? { url, headers: { "Modal-Key": key, "Modal-Secret": secret } } : null;
+/** the two steps of one song: start it, then wait for it (tests bring their own) */
+export interface SongLine {
+  start(ask: SongAsk): Promise<{ wait(ms: number): Promise<unknown>; stop(): Promise<unknown> }>;
 }
 
-export const houseMakerOn = (): boolean => door() !== null;
+const modalLine: SongLine = {
+  async start(ask) {
+    const { ModalClient } = await import("modal");
+    const client = new ModalClient({ tokenId: process.env.MODAL_TOKEN_ID?.trim(), tokenSecret: process.env.MODAL_TOKEN_SECRET?.trim(), timeoutMs: 15_000, maxRetries: 1 });
+    const maker = await (await client.cls.fromName("reflectme-songs", "Songs")).instance();
+    const call = await maker.method("make").spawn([ask]);
+    return { wait: (timeoutMs) => call.get({ timeoutMs }), stop: () => call.cancel() };
+  },
+};
+
+export const houseMakerOn = (): boolean =>
+  process.env.MODAL_SONGS?.trim().toLowerCase() === "on" && !!process.env.MODAL_TOKEN_ID?.trim() && !!process.env.MODAL_TOKEN_SECRET?.trim();
 
 /** one song as MP3 bytes; throws when it could not be made */
-export async function houseSong(ask: SongAsk, patience = PATIENCE_MS, every = EVERY_MS): Promise<Buffer<ArrayBuffer>> {
-  const d = door();
-  if (!d) throw new Error("song maker: not set");
+export async function houseSong(ask: SongAsk, line: SongLine = modalLine, patience = PATIENCE_MS): Promise<Buffer<ArrayBuffer>> {
   const until = Date.now() + patience;
-  const asked = await fetch(`${d.url}/songs`, {
-    method: "POST",
-    headers: { ...d.headers, "content-type": "application/json" },
-    body: JSON.stringify(ask),
-    signal: AbortSignal.timeout(45_000),
-  });
-  if (!asked.ok) throw new Error(`song maker: ${asked.status}`);
-  const { id } = (await asked.json()) as { id?: string };
-  if (!id) throw new Error("song maker: no song was started");
-  while (Date.now() < until) {
-    await new Promise((r) => setTimeout(r, every));
-    const got = await fetch(`${d.url}/songs/${encodeURIComponent(id)}`, { headers: d.headers, signal: AbortSignal.timeout(45_000) }).catch(() => null);
-    if (!got || got.status === 202) continue; // a dropped line is asked again; the song goes on being made
-    if (!got.ok) throw new Error(`song maker: ${got.status}`);
-    const sound = Buffer.from(await got.arrayBuffer());
-    if (sound.length < 10_000) throw new Error("song maker: an empty song");
-    return sound;
+  let song: Awaited<ReturnType<SongLine["start"]>> | null = null;
+  try {
+    /* a Modal that cannot be reached is given up early, while there is still time for Lyria */
+    let bell: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, no) => (bell = setTimeout(() => no(new Error("Modal did not answer")), START_MS)));
+    song = await Promise.race([line.start(ask), late]).finally(() => clearTimeout(bell));
+    const sound = await song.wait(Math.max(1, until - Date.now()));
+    if (!(sound instanceof Uint8Array) || sound.length < 10_000) throw new Error("an empty song");
+    return Buffer.from(sound);
+  } catch (err) {
+    if (song && Date.now() >= until - 50) {
+      await song.stop().catch(() => undefined); // nobody waits for it any more, so nobody pays for it
+      throw new Error("The song is taking longer than usual. Nothing was charged. Continue the set to try again.");
+    }
+    throw new Error(`song maker: ${err instanceof Error ? `${err.name} ${err.message}`.slice(0, 200) : "unknown"}`);
   }
-  throw new Error("The song is taking longer than usual. Nothing was charged. Continue the set to try again.");
 }

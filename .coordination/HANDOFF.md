@@ -960,10 +960,10 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 ## 2026-12-29 — Claude: the house's own song maker (ACE-Step 1.5 on Modal)
 
 - **Founder:** replace Lyria with the free music model, on Modal's rented graphics cards.
-- **Off until three values are in Vercel:** `MODAL_SONGS_URL`, `MODAL_SONGS_KEY`, `MODAL_SONGS_SECRET` (a Modal proxy token). Without them every song goes to Lyria, as before.
-- **The maker:** `services/songs/app.py` (Modal app `reflectme-songs`), deployed by `songs-deploy.yml` with the repository secrets `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`. At most three cards at once; stops after 20 idle seconds.
+- **Off until** `MODAL_SONGS=on` in Vercel, beside `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` (the founder added both on 29 Dec). Otherwise every song goes to Lyria, as before. Switch it on only after the maker is deployed and heard.
+- **The maker:** `services/songs/app.py` (Modal app `reflectme-songs`), deployed by `songs-deploy.yml` with **GitHub** repository secrets of the same two names (Vercel's are not visible to GitHub). No public address; the `modal` npm package calls it. At most three cards at once; stops after 20 idle seconds.
 - **ReflectMe side:** `music/house-maker-core.ts` (rules) and `house-maker.ts` (the call), used in `weaveTrack`. Lyria keeps songs sung in Albanian (not in the model's language list) and stands in when the maker refuses within 40 s.
 - **While Google rests,** songs stay open if the maker can sing them; `/api/house` answers `songs`.
 - **Lyrics** are now written in the chosen vocal language, not always the visitor's.
 - **Not covered:** `/api/light-codes/generate` still calls Lyria; its screen (`BranchCanopy`) is not shown anywhere now.
-- **Not tested here:** the real model, its speed, its price and its sound. Checked only against a fake song server.
+- **Not tested here:** the real model, its speed, its price and its sound. Checked only with a pretend maker.

@@ -1,6 +1,5 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -49,49 +48,40 @@ test("tempo, key, length and language are read from the direction", () => {
   assert.equal(languageInStyle("voice: female; vocal language: Albanian; "), "Albanian");
 });
 
-test("off without all three values; on, it sends the keys, waits, and brings the song home", async () => {
-  const seen = [];
-  let asks = 0;
-  let mode = "ok";
-  const server = createServer((req, res) => {
-    seen.push([req.method, req.url, req.headers["modal-key"], req.headers["modal-secret"]]);
-    if (req.method === "POST") return void (mode === "refuse" ? res.writeHead(401).end() : res.end(JSON.stringify({ id: "fc-1" })));
-    if (mode === "slow" || ++asks < 3) return void res.writeHead(202).end("{}");
-    if (mode === "fail") return void res.writeHead(500).end("{}");
-    res.writeHead(200, { "content-type": "audio/mpeg" }).end(Buffer.alloc(20_000, 1));
-  });
-  await new Promise((r) => server.listen(0, r));
-  const real = globalThis.fetch;
-  globalThis.fetch = (u, o) => real(String(u).replace("https://songs.test", `http://127.0.0.1:${server.address().port}`), o);
+test("off without the switch and both keys", () => {
+  const names = ["MODAL_SONGS", "MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"];
+  const before = names.map((n) => process.env[n]);
   try {
-    for (const k of ["URL", "KEY", "SECRET"]) delete process.env[`MODAL_SONGS_${k}`];
+    for (const n of names) delete process.env[n];
+    process.env.MODAL_TOKEN_ID = "ak-test";
+    process.env.MODAL_TOKEN_SECRET = "as-test";
     assert.equal(houseMakerOn(), false);
-    process.env.MODAL_SONGS_URL = "https://songs.test/";
-    process.env.MODAL_SONGS_KEY = "wk-test";
-    assert.equal(houseMakerOn(), false);
-    process.env.MODAL_SONGS_SECRET = "ws-test";
+    process.env.MODAL_SONGS = "on";
     assert.equal(houseMakerOn(), true);
-    const ask = { caption: "calm", lyrics: "", language: "unknown", duration: 60, bpm: null, key: "" };
-    assert.equal((await houseSong(ask, 5_000, 5)).length, 20_000);
-    assert.deepEqual(seen[0], ["POST", "/songs", "wk-test", "ws-test"]);
-    assert.equal(seen[1][1], "/songs/fc-1");
-    mode = "fail";
-    await assert.rejects(houseSong(ask, 5_000, 5), /song maker: 500/);
-    mode = "refuse";
-    await assert.rejects(houseSong(ask, 5_000, 5), /song maker: 401/);
-    mode = "slow";
-    await assert.rejects(houseSong(ask, 60, 5), /longer than usual/);
+    delete process.env.MODAL_TOKEN_SECRET;
+    assert.equal(houseMakerOn(), false);
   } finally {
-    globalThis.fetch = real;
-    server.close();
-    for (const k of ["URL", "KEY", "SECRET"]) delete process.env[`MODAL_SONGS_${k}`];
+    names.forEach((n, i) => (before[i] === undefined ? delete process.env[n] : (process.env[n] = before[i])));
   }
 });
 
-test("a song of our own maker never changes Google's signal, and the door asks for a key", () => {
+test("the song comes home; a failure is named; a slow song is stopped so it is not paid for", async () => {
+  const ask = { caption: "calm", lyrics: "", language: "unknown", duration: 60, bpm: null, key: "" };
+  let stopped = 0;
+  const line = (wait) => ({ start: async (a) => (assert.deepEqual(a, ask), { wait, stop: async () => void stopped++ }) });
+  assert.equal((await houseSong(ask, line(async () => new Uint8Array(20_000)))).length, 20_000);
+  await assert.rejects(houseSong(ask, line(async () => new Uint8Array(5))), /song maker: .*empty/);
+  await assert.rejects(houseSong(ask, line(async () => { throw new Error("no card"); })), /song maker: .*no card/);
+  await assert.rejects(houseSong(ask, { start: async () => { throw new Error("not deployed"); } }), /song maker: .*not deployed/);
+  assert.equal(stopped, 0);
+  await assert.rejects(houseSong(ask, line((ms) => new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))), 80), /longer than usual/);
+  assert.equal(stopped, 1);
+});
+
+test("a song of our own maker never changes Google's signal, and the maker has no public address", () => {
   const job = read("src/lib/server/music/job.ts");
   assert.match(job, /if \(askedLyria\) void import\("@\/lib\/server\/house-signals"\)\.then\(\(h\) => h\.noteAnswered/);
   assert.match(job, /if \(askedLyria\) await import\("@\/lib\/server\/house-signals"\)\.then\(\(h\) => h\.noteRefusal/);
-  assert.match(read("services/songs/app.py"), /asgi_app\(requires_proxy_auth=True\)/);
+  assert.doesNotMatch(read("services/songs/app.py"), /asgi_app|fastapi_endpoint|web_endpoint|web_server/);
   assert.match(read("src/app/privacy/page.tsx"), /Modal — to run our own song maker/);
 });

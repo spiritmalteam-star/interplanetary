@@ -1,10 +1,9 @@
 """THE HOUSE'S OWN SONG MAKER (founder, 2026-12-29): ACE-Step 1.5 (MIT) on Modal, paid by the second, nothing while idle.
 
-  POST /songs        {caption, lyrics, language, duration, bpm, key}  ->  {"id": ...}
-  GET  /songs/{id}   202 while it is made, then the MP3; 500 when it could not be made
+  Songs().make({caption, lyrics, language, duration, bpm, key})  ->  the MP3
 
-Only callers with a Modal proxy token reach it: others are refused before anything starts or costs. Nothing a visitor writes is kept
-or logged here. Built on Modal's published ACE-Step example. Deployed by .github/workflows/songs-deploy.yml.
+It has no public address: only the account's own Modal token can call it (ReflectMe does, from src/lib/server/music/house-maker.ts).
+Nothing a visitor writes is kept or logged here. Built on Modal's published ACE-Step example. Deployed by .github/workflows/songs-deploy.yml.
 """
 
 import modal
@@ -22,7 +21,6 @@ image = (
     .env({"ACESTEP_PROJECT_ROOT": ROOT, "HF_HUB_ENABLE_HF_TRANSFER": "1"})
     .entrypoint([])
 )
-door_image = modal.Image.debian_slim(python_version="3.12").uv_pip_install("fastapi[standard]==0.115.4")
 weights = modal.Volume.from_name("reflectme-songs-weights", create_if_missing=True)
 app = modal.App("reflectme-songs")
 
@@ -59,6 +57,7 @@ class Songs:
 
         from acestep.inference import GenerationConfig, GenerationParams, generate_music
 
+        song = clean(song)
         lyrics = song["lyrics"]
         result = generate_music(
             self.sound,
@@ -105,41 +104,6 @@ def clean(body: dict) -> dict:
     }
 
 
-@app.function(image=door_image, max_containers=2)
-@modal.concurrent(max_inputs=50)
-@modal.asgi_app(requires_proxy_auth=True)
-def door():
-    from fastapi import FastAPI, HTTPException, Request
-    from fastapi.responses import JSONResponse, Response
-
-    web = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-
-    @web.post("/songs")
-    async def ask(request: Request):
-        try:
-            body = await request.json()
-        except ValueError:
-            body = None
-        song = clean(body) if isinstance(body, dict) else None
-        if not song or not song["caption"]:
-            raise HTTPException(400, "a caption is needed")
-        call = await Songs().make.spawn.aio(song)
-        return {"id": call.object_id}
-
-    @web.get("/songs/{song_id}")
-    async def fetch(song_id: str):
-        try:
-            sound = await modal.FunctionCall.from_id(song_id).get.aio(timeout=0)
-        except TimeoutError:
-            return JSONResponse({"status": "making"}, status_code=202)
-        except Exception as e:  # the reason stays in Modal's own log
-            print(f"[songs] {type(e).__name__}")
-            return JSONResponse({"status": "failed"}, status_code=500)
-        return Response(sound, media_type="audio/mpeg")
-
-    return web
-
-
 TRIES = {
     "english-song": dict(
         caption="warm cinematic pop ballad, piano, strings, soft drums, expressive female vocals, hopeful, polished studio mix",
@@ -171,5 +135,5 @@ def samples(out: str = "samples"):
     maker = Songs()
     for name, song in TRIES.items():
         start = time.time()
-        Path(out, f"{name}.mp3").write_bytes(maker.make.remote(clean(song)))
+        Path(out, f"{name}.mp3").write_bytes(maker.make.remote(song))
         print(f"{name}: {time.time() - start:.0f} s")
