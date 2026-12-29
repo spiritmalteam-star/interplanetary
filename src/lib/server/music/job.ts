@@ -434,7 +434,7 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
       }
     }
     if (!made) {
-      if (!key) throw new Error("This song can't be made in this language at the moment. Nothing was charged.");
+      if (!key) throw new Error("The song could not be made this time. Nothing was charged. Continue the set to try again.");
       askedLyria = true;
       const weave = await lyriaWeave(prompt, key);
       made = { bytes: Buffer.from(weave.audioB64, "base64"), mime: weave.mime };

@@ -3,7 +3,6 @@ import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
 import { getExchangeConfig } from "@/lib/server/exchange-config";
 import { MAKERS_RESTING_CODE, MAKERS_RESTING_MESSAGE, makersResting } from "@/lib/server/house-signals";
 import { houseMakerOn } from "@/lib/server/music/house-maker";
-import { makerSings, singingLanguage } from "@/lib/server/music/house-maker-core";
 import { ensureWallet } from "@/lib/server/wallet";
 import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import {
@@ -92,10 +91,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    /* while the makers rest, the house's own maker still makes every song it can sing */
-    const sung = body.instrumental !== true && (body.studio?.lyricsMode === "generate" || !!body.userLyrics?.trim());
-    const ours = houseMakerOn() && (!sung || makerSings(singingLanguage(body.studio?.vocalLanguage, body.language)));
-    if (!ours && (await makersResting())) {
+    /* while the makers rest, the house's own maker still makes songs — in every language, since it needs no name for one */
+    if (!houseMakerOn() && (await makersResting())) {
       return withAnonCookie(
         NextResponse.json({ error: MAKERS_RESTING_MESSAGE, code: MAKERS_RESTING_CODE }, { status: 503 }),
         visitor

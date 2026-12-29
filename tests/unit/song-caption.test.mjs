@@ -29,6 +29,12 @@ test("the Mirror is told what a caption is, and what never belongs in one", () =
   assert.match(captionOrders({ style: "x", intention: "", sung: false, take: 0, total: 1 }).user, /instrumental/);
 });
 
+test("no song is turned away at the door for its language", () => {
+  const route = read("src/app/api/music/generate/route.ts");
+  assert.match(route, /if \(!houseMakerOn\(\) && \(await makersResting\(\)\)\) \{/);
+  assert.doesNotMatch(route, /makerSings/);
+});
+
 test("the maker is asked for the caption the Mirror wrote, and the song is given its room", () => {
   const job = read("src/lib/server/music/job.ts");
   assert.match(job, /const caption = ours \? await writeCaption\(\{ style, intention: job\.intention \?\? "", sung, take: track\.index, total \}\) : null;/);
