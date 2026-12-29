@@ -14,6 +14,10 @@ on:
         description: 'Try this branch on a separate copy with this card (A10, L40S); the live maker is not touched'
         type: string
         default: ''
+      openings:
+        description: 'With a trial: compare how songs begin, before and after, instead of measuring static and speed'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency: songs-deploy
@@ -38,7 +42,10 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           pip install -q modal==1.7.1 numpy scipy
           modal deploy services/songs/app.py
-          python services/songs/trial.py
+          if [ "${{ inputs.openings }}" = true ]; then
+            pip install -q librosa "transformers<5" torch --extra-index-url https://download.pytorch.org/whl/cpu
+            python services/songs/openings.py
+          else python services/songs/trial.py; fi
       - if: always()
         run: modal app stop --yes reflectme-songs-trial || modal app stop reflectme-songs-trial
       - if: always()

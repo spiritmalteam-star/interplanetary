@@ -240,12 +240,12 @@ const MUSIC_LIMIT_SAFE = 4;
 
 /** what each song of a set turns to, so the set is one vibe in six different songs */
 const SET_TURNS = [
-  "a slow, spacious opening that blooms gradually, led by soft pads and piano",
-  "a gently pulsing rhythm, led by plucked strings or harp",
+  "an opening that begins at once on its hook, led by a sparkling plucked lead",
+  "a gently pulsing, dancing rhythm, led by plucked strings or harp",
   "a warm, flowing middle tempo, led by strings and a soaring lead",
-  "a deep, grounded feel with hand drums and low drones",
+  "a deep, grounded feel with playful hand drums and a singing bass",
   "a bright, uplifting arc that rises to a luminous peak, led by bells and choir textures",
-  "a still, intimate close: minimal, breath-like, led by a single solo instrument",
+  "a still, intimate piece carried by one expressive solo instrument with a melody worth humming",
 ];
 
 /** a prompt-only set: each song differs, but always inside the style the visitor asked for (no instruments imposed) */

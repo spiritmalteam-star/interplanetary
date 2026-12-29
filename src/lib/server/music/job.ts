@@ -438,9 +438,9 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
 
     /* THE HOUSE'S OWN MAKER FIRST (founder, 2026-12-29); Lyria keeps the songs it cannot sing (Albanian) and stands in when it
        refuses quickly — a slow failure leaves no time for a second song inside this call */
-    const caption = await captioning;
+    const sheet = await captioning;
     const ask = ours
-      ? askFrom({ style, lyrics: songWords || null, sung, language, caption, turn: /a different key, ([^.]+)\. It must/.exec(prompt)?.[1] })
+      ? askFrom({ style, lyrics: songWords || null, sung, language, caption: sheet?.caption, opening: sheet?.opening, scenes: sheet?.scenes, turn: /a different key, ([^.]+)\. It must/.exec(prompt)?.[1] })
       : null;
     let made: { bytes: Buffer<ArrayBuffer>; mime: string } | null = null;
     if (ask) {
