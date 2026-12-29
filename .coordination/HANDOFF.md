@@ -2,7 +2,7 @@
 
 ## From Claude — 2026-12-29 (evening): voice and chat start together, both faster; a sleeping machine no longer loses words
 - Voice: `voice-pieces.ts` starts at the first whole sentence (it waited for a paragraph end, so one-paragraph answers were read only when finished). The next two pieces are always made ahead. A phrase ends after 0.75 s of quiet (was 1 s).
-- Price: a voice piece under 320 characters costs its share of the 10 credits, so small pieces never cost a visitor more (`api/tts`).
+- Price: the orb's voice pieces (`piece: true`) cost by length, 10 credits per 1700 characters, at least 1 (`api/tts`); every other reader is unchanged.
 - Chat: a writing voice whose credit is spent (Google, paid Z.ai) is remembered by every server (`house-signals.ts` `closedDoors`) and tried again once in ten minutes; before, each new server waited for both refusals.
 - Chat: the two free Z.ai voices — if the first says nothing for 0.9 s, the second is asked too and the first to speak is heard (`first-word.ts`). Manuscripts keep to one voice.
 - Ear and voice: standby machines without a graphics card (`EarsNear`, `VoicesNear`), asked when the first has not answered (`house-line.ts` `askEither`). Trial: run `ear-deploy.yml` with `trial=true`.

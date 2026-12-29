@@ -41,8 +41,8 @@ const houseSound = (own: Buffer) =>
     headers: { "Content-Type": "audio/wav", "Content-Length": own.length.toString(), "Cache-Control": "no-store", "X-Voice-Engine": "house" },
   });
 
-/** a short piece of a longer answer costs its share, so reading an answer in small pieces never costs a visitor more */
-const FULL_PIECE = 320;
+/** one call of the voice line used to carry up to this much; a piece of an answer costs its share of it, so many small pieces cost no more than one long one */
+const FULL_PIECE = 1700;
 
 async function postImpl(req: NextRequest, ctx?: MeterContext): Promise<NextResponse> {
   try {
@@ -70,9 +70,9 @@ async function postImpl(req: NextRequest, ctx?: MeterContext): Promise<NextRespo
       );
     }
 
-    if (text.length < FULL_PIECE) {
+    if (body?.piece === true && text.length < FULL_PIECE) {
       const full = costOf("tts");
-      ctx?.chargeExtra(Math.max(1, Math.round((full * text.length) / FULL_PIECE)) - full, "a short piece");
+      ctx?.chargeExtra(Math.max(1, Math.round((full * text.length) / FULL_PIECE)) - full, "a piece of an answer");
     }
 
     /* THE HOUSE'S OWN VOICES (founder, 2026-12-29) — asked first by every reader; the older voices stand behind them */

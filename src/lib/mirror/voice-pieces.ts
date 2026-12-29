@@ -20,7 +20,7 @@ export function nextVoicePiece(text: string, taken: number, done: boolean): { pi
   const first = taken === 0;
   /* writing without spaces carries as much in far fewer signs */
   const dense = /[\u3040-\u30ff\u4e00-\u9fff]/.test(rest.slice(0, 80)) ? 0.4 : 1;
-  const min = (first ? 24 : taken < 120 ? 60 : taken < 400 ? 160 : 320) * dense;
+  const min = (first ? 24 : taken < 120 ? 60 : taken < 400 ? 160 : taken < 1000 ? 320 : 640) * dense;
   if (done && rest.trim().length <= (first ? 160 : 900) * dense) return { piece: rest.trim(), upTo: text.length };
   const ends = sentenceEnds(rest).filter((e) => rest.slice(0, e).trim().length >= min);
   /* the first sentence alone; afterwards as many whole sentences as are ready, up to a comfortable breath */

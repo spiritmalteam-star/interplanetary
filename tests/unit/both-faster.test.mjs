@@ -103,6 +103,6 @@ test("a closed door is knocked on once in ten minutes", () => {
 });
 test("a short piece of voice costs its share", () => {
   const r = readFileSync(new URL("../../src/app/api/tts/route.ts", import.meta.url), "utf8");
-  assert.match(r, /text\.length < FULL_PIECE/);
+  assert.match(r, /body\?\.piece === true && text\.length < FULL_PIECE/);
   assert.ok(r.indexOf("FULL_PIECE) {") > r.indexOf("Nothing was given to narrate"));
 });
