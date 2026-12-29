@@ -8,6 +8,7 @@
    · SongCard — one ask inside the chat: one song, or a set of 3 or 6. Each song appears as it is composed; the first
      plays by itself, and every next one joins the queue the moment it is ready. One player for the whole house. */
 
+import { Channeling } from "./Channeling";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChevronDown, Download, ListMusic, Loader2, X, Pause, Play, Repeat, Repeat1, SkipBack, SkipForward, Volume1, Volume2, VolumeX } from "lucide-react";
 import { useT } from "@/lib/i18n";
@@ -284,6 +285,7 @@ export function SongCard({ song }: { song: Song }) {
         <span>{total > 1 ? t("A set of {n} songs", { n: total }) : t("Your song")}</span>
         <em>{ready.length < total ? t("{r} of {n} ready", { r: ready.length, n: total }) : t("All ready")}</em>
       </header>
+      {ready.length === 0 && song.status !== "failed" && <Channeling scene="aether" turn={song.at} />}
       <ol className="am-set">
         {slots.map((tr, i) => {
           const track = tr && tr.status === "ready" && tr.audioUrl ? ready.find((x) => x.id === tr.id) : undefined;

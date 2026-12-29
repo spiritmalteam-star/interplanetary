@@ -3,6 +3,7 @@ import type { TranslationDict } from "../types";
 /** pt — Português. Mirror Entity Digital Chamber dictionary (task 84).
     The full tongue: every key the house speaks, carried in Portuguese. */
 export const pt: TranslationDict = {
+  "Channeling": "Canalizando",
   " fusion": " fusão",
   "‹ Back": "‹ Voltar",
   "{i} of 10 — {title}": "{i} de 10 — {title}",

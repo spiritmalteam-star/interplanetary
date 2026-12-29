@@ -1,5 +1,15 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-30 · A scene for every Mirror instead of three dots; the Orb's white circle (Ready for review)
+
+- Founder: replace the three dots while channeling with cute, spiritual, smooth animations, each fitting its Mirror; unveil the words in each Mirror's own way; no added waiting; a white circle on the Orb while the central Mirror is open.
+- `orb/ChannelingScene.tsx` + `channeling-scene.css`: twelve SVG scenes, CSS motion only. The Aether has three companions (meditation, yoga, aikido) who take turns. Fetched when the page is idle, never in the first load.
+- `orb/Channeling.tsx`: `Channeling` (before the first word) and `StreamText` (the newest ~320 letters are unveiled, older words settle into plain text). Tuned per Mirror in `globals.css` (`.rv`). Also used in the Codex bridge and while a song is composed.
+- Phones all carry `data-lite`: the scenes move there on purpose. `data-perf="eco"` rests the drawn lines and uses a plain fade; reduced motion rests everything.
+- `OrbScopes`: `data-home` lights the circle. The old resting ring that weak devices kept in every Mirror is off.
+- Checked: unit tests, `qa/channeling_probe.py` (phone and desktop, engines mocked). Processor slowed 4x, three rounds: first word unchanged, 46-48 frames a second with motion, 50 without.
+- Not checked: real answers from the live engines, a real phone, the full production build here (Prisma's download is blocked in this workspace; the code itself compiled).
+
 ## From Claude — 2026-12-29 (night): eight pieces painted in one run
 
 - Founder: pictures only where they are chosen, and one image in eight pieces instead of separate images.

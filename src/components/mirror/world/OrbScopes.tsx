@@ -195,6 +195,8 @@ export function OrbScopes({
               onTap();
             }
           }}
+          aria-current={!current ? "true" : undefined}
+          data-home={!current || undefined}
           data-awake={awake || undefined}
           onPointerDown={onDown}
           onPointerUp={onUp}

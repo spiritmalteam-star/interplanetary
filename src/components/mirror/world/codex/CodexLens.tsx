@@ -8,6 +8,7 @@
    Each profile has its own BRIDGE: a real conversation with the energy of that civilisation or entity, its own thread kept
    on this device, spoken through the Mirror from the record's own nature (/api/codex-chat). */
 
+import { Channeling } from "../orb/Channeling";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, MessageCircle, Pause, Play, Search, Send, X } from "lucide-react";
@@ -349,7 +350,7 @@ function Bridge({ card, voice, lang, onClose }: { card: CodexCard; voice: Record
             {l.text}
           </p>
         ))}
-        {busy && <p className="cx-line cx-line--wait" data-role="assistant">…</p>}
+        {busy && <Channeling scene="interplanetary" />}
         {err && <p className="cx-err">{err}</p>}
       </div>
       <form

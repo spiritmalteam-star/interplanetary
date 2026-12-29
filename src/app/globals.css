@@ -11321,7 +11321,6 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .cx-line { margin: 0; max-width: 88%; padding: 9px 12px; border-radius: 14px; font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; }
 .cx-line[data-role="user"] { align-self: flex-end; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .18); }
 .cx-line[data-role="assistant"] { align-self: flex-start; background: color-mix(in srgb, var(--acc) 14%, transparent); border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent); }
-.cx-line--wait { opacity: .7; animation: cxPulse 1.4s ease-in-out infinite; }
 .cx-err { margin: 0; font-size: 13px; color: #f2a1ad; }
 .cx-bridge__form { display: flex; gap: 6px; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid rgb(255 255 255 / .1); }
 .cx-bridge__form input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 16px; color: #fff; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .2); outline: none; }
@@ -11341,7 +11340,7 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 }
 .cx[data-lite] .cx-ring, .cx[data-lite] .cx-card { transition: none; }
 .cx[data-lite] .cx-sigil span { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .cx-sigil span, .cx-line--wait { animation: none !important; } .cx-card, .cx-ring { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cx-sigil span { animation: none !important; } .cx-card, .cx-ring { transition: none; } }
 
 /* the Codex door in the Interplanetary Mirror (reopens the lens) */
 .mq-codex { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
@@ -11589,3 +11588,51 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .vb-words span { font-size: 11.5px; opacity: .8; }
 .vb-spin { flex: none; width: 15px; height: 15px; animation: spin 1.1s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .vb-spin { animation: none; } }
+
+/* ------------------------------------------------------------------ */
+/*  AT THE MIRROR (founder, 2026-12-29): the Orb wears the same white   */
+/*  circle a chosen planet wears, while the central Mirror is open.     */
+/* ------------------------------------------------------------------ */
+.rc-hall .mm-orb__hold::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--orb-d, 300px) * .98); aspect-ratio: 1 / 1; border-radius: 50%; pointer-events: none;
+  border: 2px solid #fff; box-shadow: 0 0 10px rgb(255 255 255 / .55); transform: translate(-50%, -50%) scale(.86); opacity: 0; transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .35s ease; }
+.rc-hall .mm-orb__hold[data-home]::after { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+.rc-hall .mm-orb__hold[data-home]:active::after { transform: translate(-50%, -50%) scale(1.05); transition-duration: .12s; }
+.rc-hall[data-zoom] .mm-orb__hold::after { display: none; }
+/* weak devices kept the old resting ring lit in every Mirror: now a ring is lit only by the call or by being home */
+.rc-hall:not([data-awake="true"]) .mm-orb__hold:not(:focus-visible)::before { opacity: 0 !important; }
+
+/* ------------------------------------------------------------------ */
+/*  WAITING AND ARRIVING (founder, 2026-12-29) — Channeling.tsx         */
+/* ------------------------------------------------------------------ */
+.cs-wait { --cs-a: var(--mm-a, #c9b8ff); --cs-skin: #fdf6ff; --cs-deep: color-mix(in srgb, var(--cs-a) 64%, #2a1f6b); --cs-glow: color-mix(in srgb, var(--cs-a) 45%, #fff); --cs-page: #fffaf0;
+  display: grid; place-items: center; width: 148px; aspect-ratio: 160 / 122; margin: 4px 6px; animation: mq-rise .45s cubic-bezier(.2,.8,.2,1) both; }
+/* the phone's small chat: the name steps aside while the scene waits, so the question and the scene both fit */
+.rc-hall[data-layout="stack"]:not([data-zoom]) .cs-wait { width: 108px; margin-block: -6px 0; }
+.rc-hall[data-layout="stack"]:not([data-zoom]) .mq-turn:has(.cs-wait) .mq-who { display: none; }
+.cx-bridge .cs-wait { --cs-a: var(--acc); margin-bottom: 50px; }
+.am-song .cs-wait { margin: 2px auto; }
+/* on the Book's and the Akashic's open page the light becomes ink */
+.rc-hall[data-zoom]:is([data-scope="book"], [data-scope="akashic"]) .cs-wait { --cs-glow: color-mix(in srgb, var(--cs-a) 70%, #7a4a10); --cs-skin: #fff3e2; margin-inline: auto; }
+.cs-wait__light { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #fff, var(--cs-a) 45%, transparent 72%); animation: cs-light 2.4s ease-in-out infinite; }
+@keyframes cs-light { 0%, 100% { transform: scale(.7); opacity: .5; } 50% { transform: scale(1.1); opacity: 1; } }
+
+/* the newest words: each Mirror unveils them its own way. One movement, tuned per Mirror: where the light comes from (--rx, --ry),
+   how soft it is (--rb), its colour (--rc), how long (--rd) and how the words follow each other (--rs). Nothing here moves the text. */
+.rv { --rc: var(--mm-a, #d9c6ff); --rx: 0px; --ry: 9px; --rb: 5px; --rd: .55s; --rs: 16ms;
+  animation: rv var(--rd) cubic-bezier(.2,.7,.2,1) calc(var(--i, 0) * var(--rs)) backwards; }
+@keyframes rv { 0% { opacity: 0; color: var(--rc); text-shadow: var(--rx) var(--ry) var(--rb) var(--rc), calc(var(--rx) * -1) var(--ry) var(--rb) var(--rc); } 40% { opacity: .9; } }
+[data-scope="aether"] .rv { --ry: -8px; --rb: 3px; --rs: 26ms; } [data-scope="aether"] .rv:nth-child(even) { --ry: 8px; }
+[data-scope="invent"] .rv { --rc: #ffd27a; --ry: 0px; --rb: 14px; --rd: .4s; }
+[data-scope="hyperx"] .rv { --rx: -14px; --ry: 0px; --rb: 2px; --rd: .32s; --rs: 10ms; }
+[data-scope="manifest"] .rv { --rc: #ffd98a; --ry: 16px; --rb: 12px; --rd: .7s; }
+[data-scope="healx"] .rv { --ry: 4px; --rb: 16px; --rd: .85s; --rs: 24ms; }
+[data-scope="interplanetary"] .rv { --ry: 0px; --rb: 9px; } [data-scope="interplanetary"] .rv:nth-child(3n + 1) { --i: 6; } [data-scope="interplanetary"] .rv:nth-child(3n) { --i: 2; }
+[data-scope="book"] .rv { --rc: #c2974a; --ry: 0px; --rb: 4px; --rd: .75s; --rs: 28ms; }
+[data-scope="akashic"] .rv { --ry: -14px; --rb: 11px; --rd: .85s; }
+[data-scope="artx"] .rv { --ry: 3px; --rb: 8px; } [data-scope="artx"] .rv:nth-child(3n + 1) { --rc: #f5d08a; } [data-scope="artx"] .rv:nth-child(3n) { --rc: #8fe3c0; }
+[data-scope="evolvemed"] .rv { --rx: 7px; --ry: 0px; --rb: 3px; --rd: .65s; }
+[data-scope="particlex"] .rv { --rx: 16px; --ry: 6px; --rb: 1px; --rd: .45s; } [data-scope="particlex"] .rv:nth-child(even) { --ry: -6px; }
+[data-perf="eco"] .rv { animation-name: rv-soft; }
+@keyframes rv-soft { from { opacity: 0; } }
+[data-hidden-tab] :is(.rv, .cs-wait__light) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .rv, .cs-wait, .cs-wait__light { animation: none; } .rc-hall .mm-orb__hold::after { transition: none; } }
