@@ -6,7 +6,7 @@
 - `model-ladder.ts` `CROWDED_WAITS_MS`: a crowded stream is asked again for about 70 s (was 8.5 s).
 - `first-word.ts`: the voice that lost the race is hung up on at once, also while it is still silent. It kept a place before.
 - `behind: true` in the chat parameters: work behind the words (the picture planner) uses the spare rung only, is stopped at its deadline, and does not mark the Mirror as busy.
-- PR #233 (up to six requests at once per question) works against this: every silent request takes a place. Do not merge it as it is.
+- With #233 merged: a silent voice is still asked again, but the fresh request replaces the silent one (after about 7, 14 and 25 s), so one question never holds two places at one voice.
 - This does not add room. With several people at once the free rungs still run out; a third writer of the house's own is the real answer.
 
 ## From Claude — 2026-12-29 (night): eight pieces painted in one run
@@ -31,7 +31,7 @@
 - Voice: `voice-pieces.ts` starts at the first whole sentence (it waited for a paragraph end, so one-paragraph answers were read only when finished). The next two pieces are always made ahead. A phrase ends after 0.75 s of quiet (was 1 s).
 - Price: the orb's voice pieces (`piece: true`) cost by length, 10 credits per 1700 characters, at least 1 (`api/tts`); every other reader is unchanged.
 - Chat: a writing voice whose credit is spent (Google, paid Z.ai) is remembered by every server (`house-signals.ts` `closedDoors`) and tried again once in ten minutes; before, each new server waited for both refusals.
-- Chat: the two free Z.ai voices — if the first says nothing for 0.9 s, the second is asked too and the first to speak is heard (`first-word.ts`). Manuscripts keep to one voice.
+- Chat: the two free Z.ai voices — if the first says nothing for 0.9 s, the second is asked too and the first to speak is heard (`first-word.ts`). Manuscripts keep to one voice. While nobody speaks each is asked again in turn (a request was silent for 36 s live while a fresh one answered in 2.5 s).
 - Ear and voice: standby machines without a graphics card (`EarsNear`, `VoicesNear`), asked when the first has not answered (`house-line.ts` `askEither`). Trial: run `ear-deploy.yml` with `trial=true`.
 
 ## From Claude — 2026-12-29 · Songs open on a hook and follow the visitor's words

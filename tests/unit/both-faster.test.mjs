@@ -57,6 +57,20 @@ test("a refusal hands over at once; two refusals give the first one's answer bac
   assert.equal(await both.res.text(), "crowded");
   await assert.rejects(firstWord("A", "B", async () => { throw new Error("no line"); }, 10), /no line/);
 });
+test("a silent voice is asked again when the other one is crowded", async () => {
+  const log = [];
+  let a = 0;
+  const t = Date.now();
+  const got = await firstWord("A", "B", async (n) => (log.push(n), n === "B" ? new Response("crowded", { status: 429 }) : a++ ? voice(5, ["fresh"]) : voice(900, ["stuck"], log, "A")), 30);
+  assert.equal(got.name, "A");
+  assert.equal(await said(got.res), "fresh");
+  assert.ok(Date.now() - t < 500);
+  assert.deepEqual(log.slice(0, 3), ["A", "B", "A"]);
+  const n = log.filter((x) => x.length === 1).length;
+  await new Promise((r) => setTimeout(r, 950));
+  assert.equal(log.filter((x) => x.length === 1).length, n, "nobody is asked after the answer has begun");
+  assert.ok(log.includes("stopped A"));
+});
 test("the voice that is not heard is hung up on, even before it has answered at all", async () => {
   let hung = false;
   const got = await firstWord("A", "B", (n, stop) => (n === "B" ? Promise.resolve(voice(5, ["here"])) : new Promise((_, no) => stop.addEventListener("abort", () => { hung = true; no(new Error("hung up")); }))), 20);
@@ -71,6 +85,18 @@ test("a crowded moment is waited out for about a minute, and pictures never take
   assert.match(client, /withRetry\(ask, CROWDED_WAITS_MS\)/);
   assert.match(client, /if \(params\.behind && spare\) return this\.completeOnce\(params, spare\);/);
   assert.match(readFileSync(new URL("../../src/lib/server/illustrate.ts", import.meta.url), "utf8"), /behind: true,\s+signal: enough,/);
+});
+test("one voice never holds two places: the fresh request replaces the silent one", async () => {
+  const held = { A: 0, B: 0 };
+  let most = 0, a = 0;
+  const got = await firstWord("A", "B", (n, stop) => {
+    if (n === "B") return Promise.resolve(new Response("crowded", { status: 429 }));
+    if (a++) { most = Math.max(most, held.A + 1); return Promise.resolve(voice(1, ["fresh"])); }
+    held.A++;
+    return new Promise((_, no) => stop.addEventListener("abort", () => { held.A--; no(new Error("hung up")); }));
+  }, 10);
+  assert.equal(await said(got.res), "fresh");
+  assert.equal(most, 1);
 });
 test("an empty piece is not a word", () => {
   assert.equal(holdsWord(word("")), false);
