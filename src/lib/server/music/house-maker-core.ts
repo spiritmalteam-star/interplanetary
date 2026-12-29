@@ -19,7 +19,16 @@ export const MAKER_LINE = MAKER_CARDS + 2;
 export const mayBegin = (waiting: number, making: number, ours: boolean): number =>
   Math.min(waiting, ours ? Math.max(0, MAKER_LINE - making) : 2);
 
-export interface SongAsk { caption: string; lyrics: string; language: string; duration: number; bpm: number | null; key: string }
+export interface SongAsk { caption: string; lyrics: string; /** an instrumental's scenes, as tags */ scenes: string; language: string; duration: number; bpm: number | null; key: string }
+
+/** HOW A SONG BEGINS (founder, 2026-12-29): the words of a song used to start at "Verse 1" with nothing said about its first seconds,
+    and the maker filled them with plain chords. Lyrics that already bring their own opening are left as they are. */
+export function withOpening(lyrics: string, opening: string): string {
+  if (!lyrics.trim() || /^\s*\[(?:intro|opening|instrumental|hook)/i.test(lyrics)) return lyrics;
+  return `[Intro - ${opening || "signature hook"}]\n\n${lyrics}`;
+}
+/** an instrumental's story when the Mirror has not written one */
+const PLAIN_SCENES = ["[Main Theme]", "[Variation - new colour]", "[Build]", "[Climax]", "[Breakdown - solo lead]", "[Final Theme]", "[Outro]"];
 
 /** the language a song is sung in: the one chosen in the studio, else the visitor's own */
 export function singingLanguage(chosen: string | null | undefined, visitor: string | null | undefined): string {
@@ -62,7 +71,7 @@ export function captionFrom(style: string, turn = ""): string {
     .replace(/Instrumental — no vocals\./, "instrumental")
     .replace(/\s+/g, " ")
     .trim();
-  const tail = `${turn ? ` ${turn}.` : ""} Clean polished studio mix.`;
+  const tail = `${turn ? ` ${turn}.` : ""} Opens on a distinctive, playful hook. Clean polished studio mix.`;
   const room = 500 - tail.length;
   return `${s.length > room ? s.slice(0, room).replace(/\s+\S*$/, "") : s}${tail}`.trim();
 }
@@ -78,7 +87,7 @@ export function secondsFrom(style: string, lyrics = ""): number {
 }
 
 /** what is asked of the maker, or null when this song belongs to Lyria (words it cannot sing, or a sung song without words) */
-export function askFrom(song: { style: string; lyrics: string | null; sung: boolean; language: string; turn?: string; caption?: string | null }): SongAsk | null {
+export function askFrom(song: { style: string; lyrics: string | null; sung: boolean; language: string; turn?: string; caption?: string | null; opening?: string; scenes?: string[] }): SongAsk | null {
   const words = song.lyrics?.trim() ?? "";
   /* only one thing is still beyond it: singing with no words to sing. Everything else it makes, in any language (founder,
      2026-12-29 — before this, an Albanian song walked to Lyria and died there with Google's purse). */
@@ -87,7 +96,8 @@ export function askFrom(song: { style: string; lyrics: string | null; sung: bool
   const key = /key of ([A-G][#b]? (?:major|minor))/.exec(song.style);
   return {
     caption: song.caption?.trim() || captionFrom(song.style, song.turn),
-    lyrics: song.sung ? words : "",
+    lyrics: song.sung ? withOpening(words, song.opening ?? "") : "",
+    scenes: song.sung ? "" : [`[Intro - ${song.opening || "signature hook"}]`, ...(song.scenes && song.scenes.length >= 3 ? song.scenes : PLAIN_SCENES)].join("\n\n"),
     language: song.sung ? singingName(song.language, words) : "unknown",
     duration: secondsFrom(song.style, song.sung ? words : ""),
     bpm: bpm ? Number(bpm[1]) : null,

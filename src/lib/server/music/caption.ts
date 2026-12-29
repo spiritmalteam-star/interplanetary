@@ -31,27 +31,87 @@ export function cleanCaption(raw: string): string {
   return line.length > 480 ? line.slice(0, 480).replace(/[\s,]+\S*$/, "") : line;
 }
 
+/* THE OPENING (founder, 2026-12-29: "make sure they don't start with a boring line … more playful, more magical, more stylish").
+   The maker's own guide: a tag such as [Intro - kalimba hook] decides how a song begins, and an instrumental without tags has no story
+   to tell. So the Mirror also writes the opening, and for an instrumental its scenes. Each song is dealt one IDEA for its first
+   seconds, by chance, so songs do not all begin alike; the idea bends to what the visitor asked for, never the other way round. */
+export const OPENING_IDEAS = [
+  "a short, playful melodic hook with one surprising leap, alone for two bars before everything joins",
+  "a groove that starts at once, in full swing, with a syncopated hook on top",
+  "two instruments answering each other in quick little phrases",
+  "an unusual lead colour for this genre playing the main hook, close and dry",
+  "a rhythm made of small tactile sounds that turns out to be the beat of the song",
+  "a rising run that lands exactly on the first strong beat",
+  "one bold chord, a breath, then the hook",
+  "a sparkling fast pattern that the bass suddenly turns into something else",
+  "a hook that enters in the middle of its own phrase, as if the music was already going on",
+  "a reversed swell that opens like a door onto the full groove",
+] as const;
+
+/** the idea dealt to one song: by chance, and never the same twice inside a set */
+export const openingIdea = (take: number, chance: number = Math.random()): string =>
+  OPENING_IDEAS[(Math.floor(chance * OPENING_IDEAS.length) + take) % OPENING_IDEAS.length];
+
+export interface SoundSheet {
+  caption: string;
+  /** two to five words for the opening tag: the lead instrument and what it does */
+  opening: string;
+  /** an instrumental's scenes, as the maker's own tags */
+  scenes: string[];
+}
+
+/** a few plain words, safe inside a tag: a long tag is mistaken for words to sing */
+const tagWords = (raw: string, most: number): string =>
+  raw.replace(/[\[\](){}"“”*_#|]/g, " ").replace(/\b(?:intro|opening)\b\s*[-:–—]?/gi, " ").replace(/[.,;:!?]+/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, most).join(" ").toLowerCase();
+
+/** the Mirror's three lines, whatever small disorder they arrive in; null without a usable caption */
+export function readSheet(raw: string): SoundSheet | null {
+  const text = raw.replace(/```[a-z]*\n?|```/g, "").replace(/\*\*/g, "");
+  const part = (name: string) => new RegExp(`^\\s*${name}\\s*[:：]\\s*([\\s\\S]*?)(?=^\\s*(?:CAPTION|OPENING|SCENES)\\s*[:：]|$(?![\\s\\S]))`, "im").exec(text)?.[1]?.trim() ?? "";
+  const named = part("CAPTION");
+  const caption = cleanCaption(named || (/^\s*(?:OPENING|SCENES)\s*[:：]/im.test(text) ? "" : text));
+  if (caption.length < 25) return null;
+  const scenes = part("SCENES")
+    .split(/[|\n]/)
+    .map((x) => {
+      const [name, ...how] = x.replace(/[\[\]]/g, " ").split(/\s[-–—]\s/);
+      const n = name.replace(/^[\s\d.)-]+/, "").replace(/[^\p{L}\s]/gu, "").trim().split(/\s+/).slice(0, 3).join(" ");
+      const h = tagWords(how.join(" "), 4);
+      return n && !/^intro/i.test(n) ? `[${n}${h ? ` - ${h}` : ""}]` : "";
+    })
+    .filter(Boolean)
+    .slice(0, 7);
+  return { caption, opening: tagWords(part("OPENING"), 5), scenes };
+}
+
 /** what the Mirror is asked — kept pure so it can be read and tested */
-export function captionOrders(args: { style: string; intention: string; sung: boolean; take: number; total: number }): { system: string; user: string } {
+export function captionOrders(args: { style: string; intention: string; sung: boolean; take: number; total: number; idea?: string }): { system: string; user: string } {
   const turn =
     args.total > 1
       ? ` This is song ${args.take + 1} of ${args.total} on the same direction: keep the same world, give this one its own colour, groove and arrangement.`
       : "";
   return {
     system: [
-      "You are a record producer writing the STYLE CAPTION for a music generation model (ACE-Step).",
-      "Answer with ONE line of comma-separated musical words — nothing else. No sentences, no story, no explanation, no quotes, no lyrics.",
-      "Cover these dimensions, in this order, as far as the direction supports them: genre and subgenre (with era if it fits), mood, lead and backing instruments, rhythm and groove feel, vocal character, timbre words, production and mix character, one arrangement hint.",
+      "You are an award-winning record producer with playful, daring taste, writing the SOUND SHEET for a music generation model (ACE-Step).",
+      `Answer with exactly ${args.sung ? "two" : "three"} lines and nothing else:`,
+      "CAPTION: ONE line of comma-separated musical words. No sentences, no story, no quotes, no lyrics.",
+      "OPENING: two to five words: the lead instrument of the first seconds and what it does, for example: kalimba hook, skipping / muted trumpet answers bass / fingersnaps and upright bass.",
+      ...(args.sung ? [] : ["SCENES: five or six short tags separated by |, each a section name, a dash and one to four words, telling a small story that keeps changing, for example: Main Theme - celesta and strings | Build - handclaps join | Drop - full groove | Breakdown - solo cello | Final Theme - key lifts | Outro - music box alone."]),
+      "THE VISITOR'S WORDS COME FIRST: every genre, era, instrument, voice, place, mood or energy they name must be heard in the caption, near its beginning. Never trade them for a safer style. If they name an artist or a song, describe that sound in musical words and leave the name out.",
+      "Then make it special: choose ONE signature sound people will remember (a specific, slightly unexpected instrument, texture or rhythm that still belongs to this world) and name it.",
+      "In the caption cover, in this order: genre and subgenre (with era if it fits), mood, signature sound, lead and backing instruments, rhythm and groove feel, vocal character, timbre words, production and mix character, and how the arrangement moves.",
+      "THE FIRST SECONDS MATTER MOST: the song opens straight on something with character. The caption names it (for example: opens on a skipping kalimba hook). Calm music may open softly, but with a real melodic idea, never with an empty pad or plain slow chords.",
+      "Be specific: 'plucked nylon guitar with a dancing bassline' beats 'beautiful guitar'. No empty words such as epic, amazing, beautiful, magical: turn them into sounds (celesta, glass bells, harp glissando, music box, airy choir) where they fit.",
       "Write what the music IS. Never write what it must avoid, and never name an instrument or style that should stay out.",
       "NEVER write a tempo, a BPM number or a musical key — those are sent separately and in the caption they only confuse the model.",
-      "Keep every word musical: no visitor's story, no feelings in prose, no chamber names, no marketing words.",
-      "Keep it under 60 words. Do not contradict yourself: one coherent world, so the beat, the harmony and the mix hold together.",
-      "Good: warm 90s neo-soul, mid-tempo head-nod groove, rhodes, upright bass, brushed drums, breathy female lead, airy backing stacks, round analogue mix, chorus opens wide.",
-    ].join(" "),
+      "Keep the caption under 65 words. Do not contradict yourself: one coherent world; the opening and the scenes use only instruments the caption names.",
+      "Good caption: warm 90s neo-soul, playful, opens on a skipping kalimba hook, rhodes, rubbery upright bass, brushed drums with fingersnaps, head-nod groove, breathy female lead, airy backing stacks, round analogue mix, chorus opens wide.",
+    ].join("\n"),
     user: [
+      args.intention.trim() ? `THE VISITOR ASKED FOR (honour every musical detail in it; its feeling becomes sound, never words of the song): ${args.intention.trim().slice(0, 900)}` : "",
       `The chamber's direction: ${args.style.slice(0, 900)}`,
-      args.intention.trim() ? `What the visitor asked for (their feeling — translate it into sound, never into words of the song): ${args.intention.trim().slice(0, 400)}` : "",
-      args.sung ? "The song is sung: name the voice and how it sits in the mix." : "The piece is instrumental: no voice, so let the lead be an instrument.",
+      args.sung ? "The song is sung: name the voice and how it sits in the mix." : "The piece is instrumental: no voice, so let the lead be an instrument, and write the word instrumental in the caption.",
+      `An idea for its first seconds, if it suits what was asked (otherwise find a better one): ${args.idea ?? openingIdea(args.take)}.`,
       turn,
     ]
       .filter(Boolean)
@@ -59,8 +119,8 @@ export function captionOrders(args: { style: string; intention: string; sung: bo
   };
 }
 
-/** the Mirror's caption for one song, or null when it rests (then the plain direction is used) */
-export async function writeCaption(args: { style: string; intention: string; sung: boolean; take: number; total: number }): Promise<string | null> {
+/** the Mirror's sound sheet for one song, or null when it rests (then the plain direction is used) */
+export async function writeCaption(args: { style: string; intention: string; sung: boolean; take: number; total: number }): Promise<SoundSheet | null> {
   if (!args.style.trim()) return null;
   const orders = captionOrders(args);
   try {
@@ -73,13 +133,12 @@ export async function writeCaption(args: { style: string; intention: string; sun
           { role: "user", content: orders.user },
         ],
         thinking: { type: "disabled" },
-        max_tokens: 220,
-        temperature: 0.7,
+        max_tokens: 380,
+        temperature: 0.9,
       }),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), 20_000)),
     ]);
-    const caption = cleanCaption(done?.choices?.[0]?.message?.content ?? "");
-    return caption.length >= 25 ? caption : null;
+    return readSheet(done?.choices?.[0]?.message?.content ?? "");
   } catch {
     return null;
   }

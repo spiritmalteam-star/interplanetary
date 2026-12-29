@@ -1,6 +1,6 @@
 """THE HOUSE'S OWN SONG MAKER (founder, 2026-12-29): ACE-Step 1.5 (MIT) on Modal, paid by the second, nothing while idle.
 
-  Songs().make({caption, lyrics, language, duration, bpm, key})  ->  the MP3
+  Songs().make({caption, lyrics, scenes, language, duration, bpm, key})  ->  the MP3
 
 It has no public address: only the account's own Modal token can call it (ReflectMe does, from src/lib/server/music/house-maker.ts).
 Nothing a visitor writes is kept or logged here. Built on Modal's published ACE-Step example. Deployed by .github/workflows/songs-deploy.yml.
@@ -123,7 +123,7 @@ class Songs:
             self.writer,
             GenerationParams(
                 caption=song["caption"],
-                lyrics=lyrics or "[Instrumental]",
+                lyrics=lyrics or f"[Instrumental]\n\n{song['scenes']}".strip(),
                 instrumental=not lyrics,
                 vocal_language=song["language"],
                 duration=song["duration"],
@@ -205,6 +205,7 @@ def clean(body: dict) -> dict:
     return {
         "caption": words("caption", 500),
         "lyrics": words("lyrics", 4000),
+        "scenes": words("scenes", 600),  # an instrumental has no words, but it has a story: [Intro - …], [Build], [Final Theme - …]
         "language": words("language", 8) or "unknown",
         "duration": float(number("duration", 20, 300, 150)),
         "bpm": number("bpm", 30, 300, None),
