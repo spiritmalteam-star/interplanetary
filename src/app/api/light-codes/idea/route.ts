@@ -1,3 +1,4 @@
+import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import { openDoor } from "@/lib/server/open-door";
 import ZAI from "@/lib/zai-client";
@@ -14,6 +15,7 @@ export const maxDuration = 60;
 /* ------------------------------------------------------------------ */
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
+  spendingAs("light_codes_idea");
   /* flood-gates — anonymous exploration stays open, the rate does not */
   const limited = await openDoor(req, "light-codes-idea");
   if (limited) return limited;

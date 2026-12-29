@@ -1,3 +1,4 @@
+import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import { openDoor } from "@/lib/server/open-door";
 import ZAI from "@/lib/zai-client";
@@ -245,6 +246,7 @@ function createFallbackPages(topic: string, category: string): StudyPage[] {
 }
 
 export async function POST(req: NextRequest) {
+  spendingAs("generate_study");
   /* flood-gates — anonymous exploration stays open, the rate does not */
   const limited = await openDoor(req, "generate-study");
   if (limited) return limited;

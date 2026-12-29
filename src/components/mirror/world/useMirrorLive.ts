@@ -12,7 +12,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useMirror } from "@/lib/mirror-store";
 import type { Session, LiveServerMessage } from "@google/genai";
 
-import { detectSpokenLanguage, shouldSwitch, type SpokenLang } from "@/lib/mirror/spoken-language";
+import { callOpensIn, detectSpokenLanguage, shouldSwitch, type SpokenLang } from "@/lib/mirror/spoken-language";
 
 export type LiveStatus = "off" | "connecting" | "live";
 export type LiveMode = "idle" | "listening" | "speaking";
@@ -99,13 +99,9 @@ export function useMirrorLive(opts: {
   recent?: () => string;
   /** the line was refused in its first moments (the caller opens the house line instead) */
   onLost?: (reason: string) => void;
-  /** the visitor clearly speaks another language: the house follows at once (founder, 2026-12-23) */
-  onSpokenLanguage?: (lang: SpokenLang) => void;
 }) {
   const onLostRef = useRef(opts.onLost);
   onLostRef.current = opts.onLost;
-  const onSpokenRef = useRef(opts.onSpokenLanguage);
-  onSpokenRef.current = opts.onSpokenLanguage;
   /* the language is read at most twice per spoken turn: at 4 words, and again at 10 if the first reading was not clear */
   const langReadRef = useRef(0);
   const [status, setStatus] = useState<LiveStatus>("off");
@@ -122,6 +118,10 @@ export function useMirrorLive(opts: {
 
   const langRef = useRef(opts.lang);
   langRef.current = opts.lang;
+  /* THE VOICE HAS ITS OWN LANGUAGE (founder, 2026-12-29) — the page's language only opens the first call. What the visitor speaks is
+     kept here for this visit: it never moves the page, and changing the page never moves a call. Nothing is saved. */
+  const [heardLang, setHeardLang] = useState<SpokenLang | null>(null);
+  const callLangRef = useRef<string | null>(null);
   /* a mini Mirror's line: its scope (voice and focus on the server) and its own thread's memory */
   const scopeRef = useRef(opts.scope ?? null);
   scopeRef.current = opts.scope ?? null;
@@ -243,7 +243,24 @@ export function useMirrorLive(opts: {
     nextRef.current = 0;
   }, []);
 
+  /* THE CALL'S METER: every key opens one line; when it is over the server is told, so its clock can stop (the time is the server's own) */
+  const linesRef = useRef<string[]>([]);
+  const hangUp = useCallback((keepLast = false) => {
+    const over = keepLast ? linesRef.current.splice(0, linesRef.current.length - 1) : linesRef.current.splice(0);
+    for (const line of over) {
+      const body = JSON.stringify({ line });
+      if (!navigator.sendBeacon?.("/api/mirror-live/end", new Blob([body], { type: "application/json" })))
+        void fetch("/api/mirror-live/end", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+    }
+  }, []);
+  useEffect(() => {
+    const leave = () => hangUp();
+    window.addEventListener("pagehide", leave);
+    return () => window.removeEventListener("pagehide", leave);
+  }, [hangUp]);
+
   const teardown = useCallback(() => {
+    hangUp();
     stopMirrorAudio();
     try { nodeRef.current?.port.close(); nodeRef.current?.disconnect(); } catch { /* gone */ }
     nodeRef.current = null;
@@ -270,7 +287,7 @@ export function useMirrorLive(opts: {
       window.clearTimeout(flushTimerRef.current);
       flushTimerRef.current = null;
     }
-  }, [stopMirrorAudio]);
+  }, [hangUp, stopMirrorAudio]);
 
   const close = useCallback(() => {
     commit();
@@ -329,14 +346,17 @@ export function useMirrorLive(opts: {
         if (flushTimerRef.current !== null) commit();
         turnRef.current.user += sc.inputTranscription.text;
         setCaption((c) => ({ ...c, user: turnRef.current.user }));
-        /* THE LANGUAGE THE VISITOR SPEAKS (founder, 2026-12-23): read from the words as they arrive; a clear change moves the
-           whole house into that language at once, exactly like pressing the language button */
+        /* THE LANGUAGE THE VISITOR SPEAKS (founder, 2026-12-23): read from the words as they arrive; on a clear change the
+           voice keeps that language (a reconnected line and the next call too). The page stays as the visitor chose it */
         const words = turnRef.current.user.trim().split(/\s+/).length;
         const due = langReadRef.current === 0 ? 4 : langReadRef.current === 1 ? 10 : Infinity;
-        if (onSpokenRef.current && words >= due) {
+        if (words >= due) {
           const guess = detectSpokenLanguage(turnRef.current.user);
           langReadRef.current = guess ? 2 : langReadRef.current + 1;
-          if (shouldSwitch(langRef.current, guess)) onSpokenRef.current(guess.lang);
+          if (shouldSwitch(callLangRef.current ?? langRef.current, guess)) {
+            callLangRef.current = guess.lang;
+            setHeardLang(guess.lang);
+          }
         }
       }
       if (sc.outputTranscription?.text) {
@@ -362,7 +382,7 @@ export function useMirrorLive(opts: {
     const res = await fetch("/api/mirror-live/token", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ recent: recentRef.current ? recentRef.current() : recentWords(), lang: langRef.current, scope: scopeRef.current ?? undefined, ...(handle ? { handle } : {}) }),
+      body: JSON.stringify({ recent: recentRef.current ? recentRef.current() : recentWords(), lang: callLangRef.current ?? langRef.current, scope: scopeRef.current ?? undefined, ...(handle ? { handle } : {}) }),
     });
     if (!res.ok) {
       const j = (await res.json().catch(() => null)) as { locked?: boolean; code?: string; error?: string } | null;
@@ -382,7 +402,9 @@ export function useMirrorLive(opts: {
       }
       throw new Error(res.status === 501 ? "The live voice line is not yet placed." : "The live voice line could not be opened just now.");
     }
-    return (await res.json()) as { token: string; model: string };
+    const key = (await res.json()) as { token: string; model: string; line?: string };
+    if (key.line) linesRef.current.push(key.line);
+    return key;
   }, []);
 
   /** Dials one live session with a minted key; a line that closes by itself while live heals before it says goodbye. */
@@ -444,6 +466,7 @@ export function useMirrorLive(opts: {
   const open = useCallback(async (): Promise<boolean> => {
     if (sessionRef.current || openingRef.current) return sessionRef.current !== null;
     openingRef.current = true;
+    callLangRef.current = callOpensIn(heardLang, langRef.current);
     lockedRef.current = false;
     setStatus("connecting");
     setError(null);
@@ -523,7 +546,7 @@ export function useMirrorLive(opts: {
     } finally {
       openingRef.current = false;
     }
-  }, [onMessage, teardown, mintKey, connectLine]);
+  }, [onMessage, teardown, mintKey, connectLine, heardLang]);
 
   /* the healing itself: a new key carrying the handle, a new line, the old one let go — the visitor hears no seam */
   useEffect(() => {
@@ -536,9 +559,10 @@ export function useMirrorLive(opts: {
       void (async () => {
         try {
           const next = await connectLine(await mintKey(handle));
-          if (sessionRef.current !== old) { try { next.close(); } catch { /* gone */ } return; }
+          if (sessionRef.current !== old) { try { next.close(); } catch { /* gone */ } hangUp(); return; }
           sessionRef.current = next;
           try { old.close(); } catch { /* already closed */ }
+          hangUp(true);
         } catch {
           if (sessionRef.current === old) {
             teardown();
@@ -636,5 +660,5 @@ export function useMirrorLive(opts: {
   /* a new conversation starts clean: the spoken turns of the last one do not follow it (founder, 2026-12-17) */
   const clearTurns = useCallback(() => setTurns([]), []);
   const wasLocked = useCallback(() => lockedRef.current, []);
-  return { status, veiled, held, mode, caption, turns, error, read, open, close, setVeiled, sendText, clearTurns, wasLocked };
+  return { status, veiled, held, mode, caption, turns, error, read, open, close, setVeiled, sendText, clearTurns, wasLocked, voiceLang: heardLang ?? opts.lang };
 }

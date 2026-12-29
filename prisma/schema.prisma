@@ -2033,3 +2033,60 @@ model UpdateSubscriber {
 
   @@index([status, createdAt])
 }
+
+/// WHAT THE HOUSE PAYS ITS PROVIDERS (src/lib/server/spend). Not the customers' ledger: no credit or balance lives here.
+/// One row per day: the limit is checked against it, in one statement, before any paid call. Money in micro-USD.
+model SpendDay {
+  day            String   @id // in the founder's time zone, 2026-12-29
+  committedMicro BigInt   @default(0) // spent + held
+  heldMicro      BigInt   @default(0) // calls still running
+  textMicro      BigInt   @default(0)
+  imageMicro     BigInt   @default(0)
+  musicMicro     BigInt   @default(0)
+  asrMicro       BigInt   @default(0)
+  ttsMicro       BigInt   @default(0)
+  liveMicro      BigInt   @default(0)
+  externalMicro  BigInt   @default(0) // the part spent for API and MCP callers
+  refused        Int      @default(0) // calls the budget stopped
+  updatedAt      DateTime @default(now())
+}
+
+/// One provider call.
+model SpendEntry {
+  id            String    @id
+  day           String
+  kind          String // text | image | music | asr | tts | live
+  provider      String
+  model         String
+  operation     String
+  category      String
+  channel       String // web | api | mcp
+  userId        String? // our own id, never an email; emptied when the account is deleted
+  requestId     String?
+  status        String // held | settled | released | assumed
+  estimateMicro BigInt // what was held before the call
+  costMicro     BigInt? // what it cost, once closed
+  basis         String? // reported (the provider's own count x list price) | estimate (our measure x list price) | assumed (unknown end, full hold)
+  units         Json?
+  createdAt     DateTime  @default(now())
+  expiresAt     DateTime
+  closedAt      DateTime?
+
+  @@index([day, kind])
+  @@index([status, expiresAt])
+  @@index([userId])
+}
+
+/// A provider's real bill, entered by the founder: the only confirmed cost.
+model ProviderBill {
+  id          String   @id @default(cuid())
+  provider    String
+  periodStart String // first day, 2026-12-01
+  periodEnd   String // last day, included
+  amountMicro BigInt // in US dollars x 1,000,000
+  note        String?
+  enteredBy   String
+  createdAt   DateTime @default(now())
+
+  @@index([provider, periodStart])
+}

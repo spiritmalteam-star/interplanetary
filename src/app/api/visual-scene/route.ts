@@ -1,3 +1,4 @@
+import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import { openDoor } from "@/lib/server/open-door";
 import ZAI from "@/lib/zai-client";
@@ -74,6 +75,7 @@ function extractJsonObject(raw: string): unknown | null {
 }
 
 export async function POST(req: NextRequest) {
+  spendingAs("visual_scene");
   /* flood-gates — anonymous exploration stays open, the rate does not */
   const limited = await openDoor(req, "visual-scene");
   if (limited) return limited;

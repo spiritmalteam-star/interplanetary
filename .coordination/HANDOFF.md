@@ -1,5 +1,16 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-29 · The daily spending limit is real (ships switched off)
+
+- Before: `dailyProviderBudget` was only a number on a page. Nothing read it before a paid call.
+- Now every paid call holds money first (`src/lib/server/spend/guard.ts`) and is settled after. One SQL statement locks the day, checks the limits and writes the entry, so requests at the same moment cannot pass it together.
+- Modes in PlatformConfig `spend_policy`: `off` (default, nothing changes), `watch` (writes, stops nothing), `enforce`. Founder: Pricing, "What we pay".
+- A refusal looks like a provider's 402, so the free Z.ai models answer. It never marks a provider as resting.
+- A running answer is never cut: its continuation is written down, not refused.
+- `reported` = the provider's count x list price. `estimate` = our measure. `assumed` = unknown end, whole hold counted. Only a bill typed in by the founder is confirmed.
+- New provider call? Put it behind `openSpend`, `spend` or `onePicture`, and add its price to `spend/prices.ts`. `tests/unit/spend.test.mjs` fails otherwise. In enforce, a model without a price is refused.
+- Proof: `qa/spend_integration.mjs` (runs in db-safety).
+
 ## From Claude — 2026-12-25 · The "verify" check tests today's hall
 
 - `chat-verify.yml` drove 11 probes of the old mosaic rooms, which the founder removed. It hung until cancelled on every recent pull request, and most of its probes could not fail anyway.
@@ -968,9 +979,16 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Not covered:** `/api/light-codes/generate` still calls Lyria; its screen (`BranchCanopy`) is not shown anywhere now.
 - **First real run (29 Dec):** three songs of 90–120 s made in 91 s (machine asleep), 34 s and 28 s. The model logs captions and lyrics by itself; `hush()` in the maker stops that. The sound was not judged by Claude.
 
-## 2026-12-29 — Claude: a language spoken in a call no longer replaces the saved one
+## 2026-12-29 — Claude: the voice has its own language
 
-- **Founder:** never change a visitor's saved language because of one temporary conversation.
-- **Before:** speaking another language in a live call pressed the language button for the visitor: device and account were both overwritten.
-- **Now:** `followLanguage` changes the house for this visit only; `homeLanguage` keeps the saved choice, and `pushSettings` always sends that one (`src/lib/i18n/language-memory.ts`). Only the language button saves. The next visit opens in the saved language.
-- **Not covered:** a separate setting for the voice's language; a real call in a browser was not run.
+- **Founder:** the voice's language is independent of the page's, and one conversation never changes a saved choice.
+- **Before:** speaking another language in a live call pressed the language button for the visitor: page, device and account all changed, and a new conversation opened.
+- **Now:** only the voice changes, for this visit (`callLangRef`, `heardLang` in `useMirrorLive.ts`). A reconnected line, the next call and the older voice line keep it. Only the language button changes the page.
+- **Not covered:** a menu to pick the voice's language by hand.
+
+## 2026-12-29 — Claude: the notice is quiet, the Aether's player folds away
+
+- **Founder:** remove the message that says songs and the rest can't be created; put the Aether's player inside a small button before the history, opening when needed or when a song is made.
+- **`HouseNotice`** now speaks only for the Mirror itself (busy or spent). The makers' line and the house-wide toast in `sign-in-gate` are gone, with `MAKERS_RESTING` and `MAKERS_REST_SONGS_OPEN` in `house-store`. Whoever actually reaches for a maker is still answered there and then (`MAKERS_RESTING_MESSAGE`, server side, unchanged).
+- **`ReflectChamber`:** `playerOpen` holds the Aether's `<Player />`; a `mq-tool` button (`am-player-tab`) stands before `HallHistoryButton`. It opens by itself on any change in the Aether's songs (a subscription, not an effect that sets state while rendering) and the same button folds it back. Folding never stops the music: the house has one audio element outside this screen.
+- **Not tested here:** the screen itself. Checked by unit tests and types only.

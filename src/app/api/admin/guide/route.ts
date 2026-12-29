@@ -1,3 +1,4 @@
+import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/server/admin";
 import ZAI from "@/lib/zai-client";
@@ -56,6 +57,7 @@ HOW TO GUIDE THE KEEPER:
    - Keep replies short (under ~180 words), use a small structure, and end with one clear next step when action is needed.`;
 
 export async function POST(req: NextRequest) {
+  spendingAs("admin_guide");
   if (!(await isAdminRequest(req))) {
     return NextResponse.json({ error: "The guide speaks only with its keeper." }, { status: 404 });
   }

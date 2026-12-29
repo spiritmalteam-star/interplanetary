@@ -26,6 +26,7 @@ import { reserveAkashic, releaseAkashicHold } from "@/lib/server/akashic-policy"
 import { refreshAllocationOverrides } from "@/lib/server/model-allocation-config";
 import { anonBirthGift } from "@/lib/server/anon-gift";
 import { recordUsage } from "@/lib/server/usage";
+import { runSpending } from "@/lib/server/spend/context";
 import { depthKeyOf, perPageCredits } from "@/lib/book-pricing";
 import {
   WALLET_COSTS,
@@ -623,7 +624,7 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
          readable now (for the answer's header) and later inside after()
          (for the witness, once a streaming body has fully flowed) */
       const { result: res, state: traceState } = await runWithAiTrace(
-        () => handler(req, ctx),
+        () => runSpending({ operation, userId, requestId }, () => handler(req, ctx)),
         operation
       );
       const servedModel = lastServedModelOf(traceState);

@@ -30,7 +30,6 @@ import {
   type VoiceId,
 } from "@/lib/i18n/core";
 import { bootUiLanguage, setUiLanguage } from "@/lib/i18n";
-import { followSpoken, savedLanguage } from "@/lib/i18n/language-memory";
 import {
   attachmentsToPayload,
   type ChatAttachment,
@@ -815,8 +814,6 @@ interface MirrorState {
 
   /* Universal language + transcript voice */
   language: LanguageCode;
-  /** the saved language while the house follows a spoken one; null = the language in use is the saved one */
-  homeLanguage: LanguageCode | null;
   voice: VoiceId;
   pace: number;
 
@@ -841,8 +838,6 @@ interface MirrorState {
   setLandingScope: (scope: LandingScopeKey) => void;
 
   setLanguage: (code: LanguageCode) => void;
-  /** the house follows a language SPOKEN in a call, for this visit only: the saved choice stays */
-  followLanguage: (code: LanguageCode) => void;
   setVoice: (id: VoiceId) => void;
   setPace: (value: number) => void;
   /** The depth every channeling sends — the walk's own tier unless the
@@ -2024,7 +2019,6 @@ export const useMirror = create<MirrorState>()((set, get) => ({
   toolError: null,
 
   language: "en" as LanguageCode,
-  homeLanguage: null,
   voice: DEFAULT_VOICE,
   pace: 0.95,
   expLevel: -1,
@@ -5760,13 +5754,8 @@ export const useMirror = create<MirrorState>()((set, get) => ({
 
   /* ---------------- Language + transcript voice ---------------- */
 
-  followLanguage: (code) => {
-    set((s) => followSpoken(s, code));
-    void setUiLanguage(code);
-  },
-
   setLanguage: (code) => {
-    set({ language: code, homeLanguage: null });
+    set({ language: code });
     /* THE LAZY VOICES — the chosen tongue travels at once, and the
        language's own keeper hears the same word: every surface (the
        landing included) follows instantly, no reload, no loss */
@@ -5863,7 +5852,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
     if (deviceLang && isLanguageCode(deviceLang)) {
       if (s.language !== deviceLang) void get().pushSettings();
     } else if (s.language && isLanguageCode(s.language)) {
-      set({ language: s.language, homeLanguage: null });
+      set({ language: s.language });
       void setUiLanguage(s.language);
       try {
         localStorage.setItem("mirror-entity-language", s.language);
@@ -5913,8 +5902,7 @@ export const useMirror = create<MirrorState>()((set, get) => ({
   },
 
   pushSettings: async () => {
-    const { me, voice, pace, expansionSeeds, expLevel } = get();
-    const language = savedLanguage(get());
+    const { me, language, voice, pace, expansionSeeds, expLevel } = get();
     if (!me || me.email.startsWith("anon:")) return;
     try {
       await fetch("/api/account/settings", {

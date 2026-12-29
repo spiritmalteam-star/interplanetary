@@ -7,6 +7,10 @@ import {
 import { keepWovenSound } from "@/lib/server/music-vault";
 import { askFrom, languageInStyle, singingLanguage } from "@/lib/server/music/house-maker-core";
 import { houseMakerOn, houseSong } from "@/lib/server/music/house-maker";
+import { openSpend, type Gate } from "@/lib/server/spend/guard";
+import { runSpending } from "@/lib/server/spend/context";
+import { isSpendRefusal, SpendRefusedError } from "@/lib/server/spend/policy";
+import { MAKERS_RESTING_MESSAGE } from "@/lib/server/house-signals";
 import {
   SUNG_MARK,
   buildJobBrief,
@@ -311,6 +315,14 @@ async function lyriaWeave(
 
   for (const model of rungs) {
     if (!climbable) break;
+    let gate: Gate;
+    try {
+      gate = await openSpend({ kind: "music", provider: "gemini", model, most: { pieces: 1 } });
+    } catch (err) {
+      /* an engine without a known price is passed over; a spent budget ends the walk */
+      if (err instanceof SpendRefusedError && err.reason === "no_price") continue;
+      throw err;
+    }
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), WEAVE_TIMEOUT_MS);
     try {
@@ -321,6 +333,8 @@ async function lyriaWeave(
         signal: ctrl.signal,
       });
       const raw = await res.text();
+      if (res.ok) gate.settle({ pieces: 1 }, "estimate");
+      else gate.failed({ status: res.status });
       if (!res.ok) {
         let detail = raw.slice(0, 300);
         try {
@@ -355,6 +369,7 @@ async function lyriaWeave(
       const last = found[found.length - 1];
       return { audioB64: last.data, mime: last.mime };
     } catch (err) {
+      gate.failed(err);
       if ((err as Error | null)?.name === "AbortError") {
         throw new Error(
           "The weave is still longer than one answer may hold — the take rests, its light returns."
@@ -421,9 +436,16 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
     let made: { bytes: Buffer<ArrayBuffer>; mime: string } | null = null;
     if (ask) {
       const started = Date.now();
+      /* the card is paid by the second: ours is the time we waited plus the 20 s it stays awake; a stopped song still used it */
+      const used = () => ({ seconds: (Date.now() - started) / 1000 + 20 });
+      let gate: Gate | null = null;
       try {
+        gate = await openSpend({ kind: "music", provider: "modal", model: "ace-step-1.5", most: { seconds: 320 } });
         made = { bytes: await houseSong(ask), mime: "audio/mpeg" };
+        gate.settle(used(), "estimate");
       } catch (err) {
+        if (/did not answer/.test(err instanceof Error ? err.message : "")) gate?.failed(err);
+        else gate?.settle(used(), "estimate");
         console.warn("[music/job] the house's maker did not answer:", err instanceof Error ? err.message : err);
         if (!key || Date.now() - started > 40_000) throw err;
       }
@@ -476,6 +498,7 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
       err instanceof Error
         ? err.message
         : "The take stumbled — its light returns to your purse.";
+    if (isSpendRefusal(err)) return failTrack(track, job, MAKERS_RESTING_MESSAGE);
     if (askedLyria) await import("@/lib/server/house-signals").then((h) => h.noteRefusal("gemini", err)).catch(() => undefined);
     await failTrack(track, job, /^song maker:/.test(message) ? "The song could not be made this time. Nothing was charged. Continue the set to try again." : message);
   }
@@ -635,9 +658,9 @@ export async function settleMusicJob(
     /* the weave must outlive the answer: on a serverless sky, work left floating after the response is frozen and never lands (the song stayed
        "weaving" forever). after() keeps this invocation alive until the take is woven (the route's maxDuration is its ceiling). */
     try {
-      after(() => weaveTrack(row, claimed));
+      after(() => runSpending({ operation: "music", userId: row.visitorId }, () => weaveTrack(row, claimed)));
     } catch {
-      void weaveTrack(row, claimed);
+      void runSpending({ operation: "music", userId: row.visitorId }, () => weaveTrack(row, claimed));
     }
   }
 

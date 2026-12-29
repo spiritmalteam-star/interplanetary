@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "z-ai-web-dev-sdk";
+import { spend } from "@/lib/server/spend/guard";
 import { guardCreation } from "@/lib/server/creation-guard";
 import { requestIp as requestIpOf } from "@/lib/server/rate-limit";
 import { sharedRateLimit } from "@/lib/server/shared-rate-limit";
@@ -88,13 +89,14 @@ export async function POST(req: NextRequest) {
     }
 
     /* a fresh clip — five seconds, the speed mode, one honest ask */
-    const task = await zai.video.generations.create({
+    /* no price is known for these clips: while the daily budget is enforced they are refused */
+    const task = await spend({ kind: "image", provider: "zai", model: "sdk-video", most: { pieces: 1 }, operation: "video_clip" }, async () => ({ value: await zai.video.generations.create({
       prompt,
       quality: "speed",
       with_audio: false,
       duration: 5,
       fps: 30,
-    });
+    }), units: { pieces: 1 }, basis: "estimate" as const }));
     if (TASKS.size >= TASKS_MAX) {
       const oldest = TASKS.keys().next().value;
       if (oldest) TASKS.delete(oldest);

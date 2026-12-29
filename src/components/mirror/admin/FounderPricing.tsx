@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, LoaderCircle } from "lucide-react";
 import { useT } from "@/lib/i18n";
+import { FounderSpend } from "./FounderSpend";
 
 interface PriceRow {
   id: string;
@@ -100,6 +101,7 @@ export function FounderPricing({ suggested }: { suggested: Suggested[] }) {
 
   return (
     <div className="ph-founder" data-testid="founder-pricing">
+      <FounderSpend />
       <section className="ph-card">
         <h2 className="ph-card__title">{t("1 · The price book")}</h2>
         <p className="ph-muted">

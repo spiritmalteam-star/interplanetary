@@ -12,6 +12,8 @@ export const LIMIT_REST_MS = 180_000;
 
 export function isLimitRefusal(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
+  /* our own daily budget said no: the provider is well and is asked again at once */
+  if (msg.includes("house budget reached")) return false;
   return /\b429\b|\b402\b|credits? (?:are|is) depleted|too many requests|rate.?limit|quota|resource.?exhausted/i.test(msg);
 }
 

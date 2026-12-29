@@ -5,6 +5,11 @@ import { openaiTtsConfig } from "@/lib/zai-client";
 import { googleTtsPart } from "@/lib/tts-prompt";
 import { googleSound } from "@/lib/server/wav";
 import { voiceMeta, type VoiceId } from "@/lib/i18n/core";
+import { spend } from "@/lib/server/spend/guard";
+import { SOUND_TOKENS_PER_SECOND, speechSecondsAtMost, tokensAtMost } from "@/lib/server/spend/prices";
+
+/** seconds of sound in a plain 16-bit WAV: bytes a second stand at byte 28 */
+const wavSeconds = (b: Buffer): number => Math.max(0, b.length - 44) / (b.readUInt32LE(28) || 48_000);
 
 const MAX_CHUNK = 900;
 export const MAX_CHUNKS = 14;
@@ -76,6 +81,7 @@ export async function speakWithOpenAI(
   let lastError = "openai voice quiet";
   for (const model of OPENAI_TTS_MODELS) {
     try {
+      const buffer = await spend({ kind: "tts", provider: "openai", model, most: { seconds: speechSecondsAtMost(text.length), chars: text.length } }, async () => {
       const res = await fetch(`${cfg.baseUrl}/audio/speech`, {
         method: "POST",
         headers: {
@@ -97,10 +103,11 @@ export async function speakWithOpenAI(
       });
       if (!res.ok) {
         const detail = (await res.text()).slice(0, 300);
-        lastError = `${model}: ${res.status} ${detail}`;
-        continue;
+        throw Object.assign(new Error(`${res.status} ${detail}`), { status: res.status });
       }
-      const buffer = Buffer.from(await res.arrayBuffer());
+      const sound = Buffer.from(await res.arrayBuffer());
+      return { value: sound, units: { seconds: sound.length > 44 ? wavSeconds(sound) : 0, chars: text.length }, basis: "estimate" as const };
+      });
       if (buffer.length < 100 || buffer.toString("ascii", 0, 4) !== "RIFF") {
         lastError = `${model}: the voice answered without sound`;
         continue;
@@ -169,7 +176,8 @@ export async function speakWithGoogle(
   let lastError = "google voice quiet";
   for (const model of GOOGLE_TTS_MODELS) {
     try {
-      const response = await client.models.generateContent({
+      const response = await spend({ kind: "tts", provider: "gemini", model, most: { in: tokensAtMost(text) + 200, out: speechSecondsAtMost(text.length) * SOUND_TOKENS_PER_SECOND } }, async () => {
+      const value = await client.models.generateContent({
         model,
         contents: [{ parts: [googleTtsPart(model, persona === "healx" ? HEALX_TTS_STYLE : persona === "hyperx" ? HYPERX_TTS_STYLE : persona === "akashic" ? AKASHIC_TTS_STYLE : chosen ? voiceMeta(chosen).style : persona === "mirror" ? MIRROR_TTS_STYLE : GOOGLE_TTS_STYLE, text)] }],
         config: {
@@ -180,6 +188,12 @@ export async function speakWithGoogle(
             },
           },
         },
+      });
+      const u = value.usageMetadata;
+      const said = typeof u?.candidatesTokenCount === "number";
+      const letters = (value.candidates?.[0]?.content?.parts ?? []).find((p) => p.inlineData?.data)?.inlineData?.data?.length ?? 0;
+      /* without its own count: 24,000 samples a second, two bytes each, a third longer as base64 */
+      return { value, units: { in: u?.promptTokenCount ?? tokensAtMost(text), out: said ? u!.candidatesTokenCount! : Math.ceil((letters * 0.75) / 48_000) * SOUND_TOKENS_PER_SECOND }, basis: said ? ("reported" as const) : ("estimate" as const) };
       });
       const b64 = (response.candidates?.[0]?.content?.parts ?? []).find((p) => p.inlineData?.data)?.inlineData?.data;
       if (!b64) {

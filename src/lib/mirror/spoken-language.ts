@@ -84,7 +84,10 @@ export function detectSpokenLanguage(text: string): LangGuess | null {
   return { lang: top[0], confidence: Math.min(1, (best - next) / Math.max(2, tokens.length)) };
 }
 
-/** should the house follow the visitor into this language now? */
+/** the language a call opens in: the one the visitor last spoke in this visit, else the page's */
+export const callOpensIn = (heard: SpokenLang | null, page: string): string => heard ?? page;
+
+/** does the visitor now speak another language than the call's? */
 export function shouldSwitch(current: string, guess: LangGuess | null): guess is LangGuess {
   return !!guess && guess.lang !== current.slice(0, 2);
 }

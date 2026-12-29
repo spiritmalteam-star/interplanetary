@@ -71,6 +71,8 @@ export async function POST(req: NextRequest) {
       if (!t?.deleteMany) continue;
       await t.deleteMany({ where: { [field]: u.id } }).catch(() => undefined);
     }
+    /* what the house paid its providers stays in the books, without the person */
+    await db.spendEntry.updateMany({ where: { userId: u.id }, data: { userId: null } }).catch(() => undefined);
     /* the account itself: nothing that names the person remains; every session it carved stops opening the door */
     await db.user.update({
       where: { id: u.id },
