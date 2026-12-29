@@ -171,10 +171,10 @@ export const useMusicPlayer = create<PlayerState>((set, get) => ({
       void a.play().catch(() => undefined);
       return;
     }
-    a.pause();
-    if (a.src.startsWith("blob:")) URL.revokeObjectURL(a.src);
     const brought = ahead?.id === track.id ? ahead.href : null;
-    if (ahead?.id === track.id && brought) ahead = null; // it is the player's now
+    if (brought) ahead = null; // it is the player's now
+    if (a.src.startsWith("blob:")) URL.revokeObjectURL(a.src);
+    a.pause();
     a.src = brought ?? track.url;
     a.volume = get().volume * get().duck;
     set({ current: track, time: 0, duration: 0, waiting: false, queue: queue ?? get().queue });

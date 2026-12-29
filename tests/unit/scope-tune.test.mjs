@@ -61,7 +61,7 @@ test("one player for the house: the chat player is the Aether's only; leaving it
   assert.match(room, /if \(!musical && from !== "house" && from !== "hall"\) useMusicPlayer\.getState\(\)\.stop\(\)/, "only music started from the house player outlives the Aether");
   const player = readFileSync("src/lib/orb/music-player-store.ts", "utf8");
   assert.equal((player.match(/new Audio\(/g) ?? []).length, 1, "a single audio element");
-  assert.match(player, /a\.pause\(\);\s*a\.src = track\.url/, "a new song stops the one before");
+  assert.match(player, /a\.pause\(\);\s*a\.src = brought \?\? track\.url/, "a new song stops the one before");
 });
 
 test("the Aether composes one song or a set of 3 or 6; every engine genre it names exists", () => {
