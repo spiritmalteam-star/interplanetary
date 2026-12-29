@@ -1,5 +1,6 @@
 import { noteAnswered, noteRefusal } from "@/lib/server/house-signals";
 import { sliceGrid } from "./illustrate-cut";
+import { onePicture } from "./spend/picture";
 import ZAI from "@/lib/zai-client";
 import { db } from "@/lib/db";
 import { looseObject } from "@/lib/orb/cables";
@@ -107,7 +108,7 @@ export async function paintGrid(scenes: Scene[], scope: string | null, size: Ill
       : process.env.GEMINI_ILLUSTRATE_MODEL?.trim() || process.env.GEMINI_IMAGE_MODEL?.trim() || "gemini-2.5-flash-image";
   const imageConfig: Record<string, string> = { aspectRatio: aspect };
   if (size === "2K") imageConfig.imageSize = "2K";
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+  const res = await onePicture(model, () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
@@ -115,7 +116,7 @@ export async function paintGrid(scenes: Scene[], scope: string | null, size: Ill
       generationConfig: { responseModalities: ["IMAGE"], imageConfig },
     }),
     signal,
-  });
+  }));
   if (!res.ok) {
     const refused = new Error(`${model}: ${res.status} ${(await res.text()).slice(0, 160)}`);
     await noteRefusal("gemini", refused);
@@ -135,12 +136,12 @@ export async function paintOne(prompt: string, aspect: "16:9" | "9:16", signal: 
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!apiKey) throw new Error("no image key is configured");
   const model = process.env.GEMINI_ILLUSTRATE_MODEL?.trim() || process.env.GEMINI_IMAGE_MODEL?.trim() || "gemini-2.5-flash-image";
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+  const res = await onePicture(model, () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: aspect } } }),
     signal,
-  });
+  }));
   if (!res.ok) {
     const refused = new Error(`${model}: ${res.status} ${(await res.text()).slice(0, 160)}`);
     await noteRefusal("gemini", refused);

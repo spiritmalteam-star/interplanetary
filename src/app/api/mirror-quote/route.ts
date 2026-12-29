@@ -1,3 +1,4 @@
+import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
 import { isLanguageCode, LANGUAGE_NAMES } from "@/lib/i18n/core";
@@ -93,6 +94,7 @@ function respond(quotes: string[], hour: string): NextResponse {
 }
 
 export async function GET(req: NextRequest) {
+  spendingAs("mirror_quote");
   const hour = utcHourKey();
 
   /* THE VISITOR'S TONGUE — the rails speak the language the threshold

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import { openSpend, spend, type Gate } from "@/lib/server/spend/guard";
+import { BUDGET_MARK } from "@/lib/server/spend/policy";
 import ZAI from "@/lib/zai-client";
 import { meterRoute, type MeterContext } from "@/lib/server/meter";
 import {
@@ -1270,6 +1272,12 @@ async function lyriaRestCall(
   key: string,
   timeoutMs: number
 ): Promise<LyriaVerdict> {
+  let gate: Gate;
+  try {
+    gate = await openSpend({ kind: "music", provider: "gemini", model, most: { pieces: 1 } });
+  } catch {
+    return { ok: false, status: 402, detail: BUDGET_MARK, apiStatus: "" };
+  }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -1280,6 +1288,8 @@ async function lyriaRestCall(
       signal: ctrl.signal,
     });
     const raw = await res.text();
+    if (res.ok) gate.settle({ pieces: 1 }, "estimate");
+    else gate.failed({ status: res.status });
     if (!res.ok) {
       let detail = raw.slice(0, 500);
       let apiStatus = "";
@@ -1310,6 +1320,7 @@ async function lyriaRestCall(
     }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
+    gate.failed(err);
     return {
       ok: false,
       status: 0,
@@ -1435,7 +1446,7 @@ async function lyriaWeave(
      one last hand: the SDK's own passage, only then */
   try {
     const client = new GoogleGenAI({ apiKey: key });
-    const interaction = await client.interactions.create(
+    const interaction = await spend({ kind: "music", provider: "gemini", model: body.model, most: { pieces: 1 } }, async () => ({ value: await client.interactions.create(
       {
         model: body.model,
         input: body.input,
@@ -1444,7 +1455,7 @@ async function lyriaWeave(
         timeout_ms: Math.max(30_000, timeoutMs),
         retries: { strategy: "none" },
       } as Parameters<typeof client.interactions.create>[1]
-    );
+    ), units: { pieces: 1 }, basis: "estimate" as const }));
     return extractWeave(
       interaction as unknown as Parameters<typeof extractWeave>[0],
       maxB64

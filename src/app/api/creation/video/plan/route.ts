@@ -1,3 +1,4 @@
+import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
 import { assertAvailable } from "@/lib/capabilities/registry";
@@ -101,6 +102,7 @@ function extractJson(raw: string): Record<string, unknown> | null {
 }
 
 export async function POST(req: NextRequest) {
+  spendingAs("video_plan");
   /* a planning call spends the house's sky: identity + flood-gates first */
   const guard = await guardCreation(req, {
     bucket: "creation-plan",

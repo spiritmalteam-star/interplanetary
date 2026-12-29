@@ -6,6 +6,7 @@ import { activePrice } from "@/lib/server/provider-prices";
 import { GATES, rateLimitShared } from "@/lib/server/rate-limit";
 import { recordUsage } from "@/lib/server/usage";
 import { parseProviderUsage } from "@/lib/server/usage-parse";
+import { runSpending } from "@/lib/server/spend/context";
 import { isKeeperFree } from "@/lib/server/access";
 import { recordAdminUsage, refundWalletCredits, settleWalletHold, spendWalletCredits, ensureWallet } from "@/lib/server/wallet";
 import { REMEMBRANCE_LAW } from "@/lib/remembrance-law";
@@ -208,12 +209,12 @@ export async function answer(
 
   try {
     const sky = await ZAI.createExternal(cfg.externalGeminiAllowed);
-    const completion = await sky.chat.completions.create({
+    const completion = await runSpending({ operation: opts.operation, channel, userId: owner.userId }, () => sky.chat.completions.create({
       messages: convo,
       thinking: { type: "disabled" },
       max_tokens: maxTokens,
       ...(typeof opts.temperature === "number" ? { temperature: Math.min(2, Math.max(0, opts.temperature)) } : {}),
-    });
+    }));
     const text = (completion.choices[0]?.message?.content ?? "").trim();
     if (!text) throw new Error("empty answer");
     const reported = parseProviderUsage(completion.usage);

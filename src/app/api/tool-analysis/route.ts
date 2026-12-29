@@ -1,3 +1,4 @@
+import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import { openDoor } from "@/lib/server/open-door";
 import ZAI from "@/lib/zai-client";
@@ -87,6 +88,7 @@ function buildFallback(tool: string, category: string): ToolAnalysis {
 }
 
 export async function POST(req: NextRequest) {
+  spendingAs("tool_analysis");
   /* flood-gates — anonymous exploration stays open, the rate does not */
   const limited = await openDoor(req, "tool-analysis");
   if (limited) return limited;

@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { ensureSteadySecret } from "@/lib/server/access";
+import { onePicture } from "@/lib/server/spend/picture";
 
 /* ------------------------------------------------------------------ */
 /*  LIVING MEMORY — THE PHOTOGRAPHS (Route A, 2026-12-16).             */
@@ -95,7 +96,7 @@ export async function paintPhoto(prompt: string, signal: AbortSignal, from?: { m
   if (!apiKey) throw new Error("no image key is configured");
   let last = "";
   for (const model of models()) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    const res = await onePicture(model, () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
@@ -103,7 +104,7 @@ export async function paintPhoto(prompt: string, signal: AbortSignal, from?: { m
         generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "16:9" } },
       }),
       signal,
-    });
+    }));
     if (!res.ok) { last = `${model}: ${res.status} ${(await res.text()).slice(0, 160)}`; continue; }
     const data = (await res.json().catch(() => null)) as { candidates?: { content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] } }[]; usageMetadata?: unknown } | null;
     for (const part of data?.candidates?.[0]?.content?.parts ?? []) {

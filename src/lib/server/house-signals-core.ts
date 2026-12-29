@@ -14,6 +14,8 @@ export const MIRROR_SPENT_MS = 10 * 60_000;
 
 /** what a refused call says about its sky; null when it says nothing lasting (a bad request, a safety block, a plain per-minute limit) */
 export function signalFrom(sky: Sky, message: string): SignalKind | null {
+  /* our own daily budget said no: the provider is well, and tomorrow (or a higher limit) opens it at once */
+  if (message.includes("house budget reached")) return null;
   if (/prepayment|credits? (?:are|is) depleted|insufficient balance|no resource package|\b1113\b|\b402\b/i.test(message)) return "spent";
   if (sky === "zai" && /\b429\b|\b503\b|\b1302\b|\b1305\b|too many requests|overloaded|concurrency/i.test(message)) return "busy";
   return null;

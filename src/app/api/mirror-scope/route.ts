@@ -1,3 +1,4 @@
+import { spendingIn } from "@/lib/server/spend/context";
 import { requestedLength, lengthReminder, tokensForLength } from "@/lib/mirror/requested-length";
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
@@ -209,6 +210,7 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
   if (!isMiniMirrorKey(scope) || !message) {
     return NextResponse.json({ error: "A scope and a message are required." }, { status: 400 });
   }
+  spendingIn(scope);
   const locked = await scopeGate(req, scope, { trial: true });
   if (locked) return locked;
   const m = MINI_BY_KEY[scope];

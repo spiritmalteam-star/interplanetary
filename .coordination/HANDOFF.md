@@ -1,5 +1,16 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-29 · The daily spending limit is real (ships switched off)
+
+- Before: `dailyProviderBudget` was only a number on a page. Nothing read it before a paid call.
+- Now every paid call holds money first (`src/lib/server/spend/guard.ts`) and is settled after. One SQL statement locks the day, checks the limits and writes the entry, so requests at the same moment cannot pass it together.
+- Modes in PlatformConfig `spend_policy`: `off` (default, nothing changes), `watch` (writes, stops nothing), `enforce`. Founder: Pricing, "What we pay".
+- A refusal looks like a provider's 402, so the free Z.ai models answer. It never marks a provider as resting.
+- A running answer is never cut: its continuation is written down, not refused.
+- `reported` = the provider's count x list price. `estimate` = our measure. `assumed` = unknown end, whole hold counted. Only a bill typed in by the founder is confirmed.
+- New provider call? Put it behind `openSpend`, `spend` or `onePicture`, and add its price to `spend/prices.ts`. `tests/unit/spend.test.mjs` fails otherwise. In enforce, a model without a price is refused.
+- Proof: `qa/spend_integration.mjs` (runs in db-safety).
+
 ## From Claude — 2026-12-25 · The "verify" check tests today's hall
 
 - `chat-verify.yml` drove 11 probes of the old mosaic rooms, which the founder removed. It hung until cancelled on every recent pull request, and most of its probes could not fail anyway.

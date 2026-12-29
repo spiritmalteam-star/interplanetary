@@ -1,5 +1,7 @@
+import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
+import { spend } from "@/lib/server/spend/guard";
 import {
   resolveVisitor,
   withAnonCookie,
@@ -33,11 +35,14 @@ async function paintCover(
 ): Promise<{ mimeType: string; data: string } | null> {
   for (let m = 0; m < IMAGE_MODELS.length; m++) {
     try {
-      const res = await client.models.generateContent({
-        model: IMAGE_MODELS[m],
-        contents: prompt,
-        config: { responseModalities: ["IMAGE"] },
-      } as Parameters<typeof client.models.generateContent>[0]);
+      const res = await spend({ kind: "image", provider: "gemini", model: IMAGE_MODELS[m], most: { pieces: 1 } }, async () => ({
+        value: await client.models.generateContent({
+          model: IMAGE_MODELS[m],
+          contents: prompt,
+          config: { responseModalities: ["IMAGE"] },
+        } as Parameters<typeof client.models.generateContent>[0]),
+        units: { pieces: 1 }, basis: "estimate" as const,
+      }));
       const parts = res.candidates?.[0]?.content?.parts ?? [];
       for (const part of parts) {
         const inline = (
@@ -69,6 +74,7 @@ async function paintCover(
 }
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
+  spendingAs("dream_book_cover");
   const door = (
     payload: object,
     status: number,

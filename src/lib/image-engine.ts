@@ -2,6 +2,8 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import ZAI_SDK from "z-ai-web-dev-sdk";
+import { onePicture } from "@/lib/server/spend/picture";
+import { spend } from "@/lib/server/spend/guard";
 
 /* ================================================================== */
 /*  THE GENERATIVE ENGINE — the generate_image tool                    */
@@ -237,7 +239,7 @@ async function knockPaintDoor(
   let lastError: unknown = null;
   for (const model of door.models) {
     try {
-      const res = await fetch(`${door.baseUrl}/images/generations`, {
+      const res = await onePicture(model, () => fetch(`${door.baseUrl}/images/generations`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${door.apiKey}`,
@@ -245,7 +247,7 @@ async function knockPaintDoor(
         },
         body: JSON.stringify({ model, prompt, size }),
         signal: AbortSignal.timeout(60_000),
-      });
+      }), "zai");
       if (!res.ok) {
         const detail = (await res.text()).slice(0, 300);
         lastError = new Error(
@@ -391,7 +393,7 @@ async function geminiImageCall(
             : {}),
         },
       };
-      const res = await fetch(
+      const res = await onePicture(model, () => fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
         {
           method: "POST",
@@ -401,7 +403,7 @@ async function geminiImageCall(
           },
           body: JSON.stringify(body),
         }
-      );
+      ));
       if (!res.ok) {
         lastError = `${model}: ${res.status} ${(await res.text()).slice(0, 160)}`;
         continue;
@@ -465,7 +467,7 @@ async function paintWithAtelier(
       /* the atelier's own hourglass — a hung canvas is released before
          it can hold the whole window, and the next strike begins */
       const response = await Promise.race([
-        zai.images.generations.create({ prompt, size }),
+        spend({ kind: "image", provider: "zai", model: "atelier", most: { pieces: 1 } }, async () => ({ value: await zai.images.generations.create({ prompt, size }), units: { pieces: 1 }, basis: "estimate" as const })),
         new Promise<never>((_, reject) =>
           setTimeout(
             () => reject(new Error("the atelier kept the canvas too long")),

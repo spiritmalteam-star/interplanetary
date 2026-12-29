@@ -35,7 +35,11 @@ import { isModelRungRefusal, steadyRungFor, rungForTry, spareRungFor, isResting,
 import { noteServedModel, noteProviderUsage, currentAiOperation } from "@/lib/server/ai-trace";
 import { tierForOperation, geminiReasoningEffort, isStrictCreativeOperation, CreativeModelUnavailableError, type ModelTier } from "@/lib/model-allocation";
 import { openStreamWithFallback, type SkyRest } from "@/lib/sky-fallback";
-import { parseProviderUsage, usageFromSseLine } from "@/lib/server/usage-parse";
+import { parseProviderUsage, usageFromSseLine, type ParsedUsage } from "@/lib/server/usage-parse";
+import { openSpend, spend, spendRules, type Gate } from "@/lib/server/spend/guard";
+import { BUDGET_MARK, isSpendRefusal } from "@/lib/server/spend/policy";
+import { messagesText, textUnitsAtMost, tokensAbout, type Units } from "@/lib/server/spend/prices";
+import { weighStream } from "@/lib/server/spend/stream";
 
 interface ChatParams {
   messages: any[];
@@ -416,7 +420,9 @@ function zaiAudio(cfg: CloudConfig): AudioEngine {
             body: { ...base, model: dated },
           });
         }
-        const buf = await ladderTts(candidates, input, voice, speed);
+        const buf = await spend({ kind: "tts", provider: "zai", model: ttsModel ?? "glm-tts", most: { chars: input.length } }, async () => ({
+          value: await ladderTts(candidates, input, voice, speed), units: { chars: input.length }, basis: "estimate" as const,
+        }));
         return { arrayBuffer: async () => buf };
       },
     },
@@ -507,6 +513,10 @@ function zaiAudio(cfg: CloudConfig): AudioEngine {
           }
         );
 
+        /* a microphone's sound: plain WAV is 32,000 bytes a second, squeezed sound about 3,000 (never under 1,500) */
+        const plain = ext === "wav";
+        return spend({ kind: "asr", provider: "zai", model: asrModel ?? "glm-asr-2512", most: { seconds: Math.ceil(bytes.length / (plain ? 32_000 : 1_500)) + 1 } }, async () => {
+        const heard = (value: { text?: string }) => ({ value, units: { seconds: Math.ceil(bytes.length / (plain ? 32_000 : 3_000)) }, basis: "estimate" as const });
         const errors: string[] = [];
         let answered: { text?: string } | null = null;
         for (let i = 0; i < candidates.length; i++) {
@@ -529,14 +539,15 @@ function zaiAudio(cfg: CloudConfig): AudioEngine {
           }
           if (res.ok) {
             const parsed = await parseText(res);
-            if (parsed.text) return parsed;
+            if (parsed.text) return heard(parsed);
             answered = parsed; /* an empty ear still answers */
             continue;
           }
           errors.push(`Z.ai ${c.label} ${res.status}: ${await errorDetail(res)}`);
         }
-        if (answered) return answered;
+        if (answered) return heard(answered);
         throw new Error(errors.join(" | ").slice(0, 1200));
+        });
       },
     },
   };
@@ -801,6 +812,15 @@ async function withRetry<T>(
 const CONTINUATION_NUDGE =
   "Continue exactly where the text above stopped — pick up mid-thought if that is where it stopped. Do not repeat any earlier words, do not restate or summarise what was already written, do not apologise or comment on the continuation. Write ONLY the natural continuation of the same piece, in the same voice, language and format, and finish it properly.";
 
+/** what a written answer used: the provider's own count when it gave one, else our measure of the words (Gemini Flash also thinks unseen: doubled) */
+function wordsUsed(messages: unknown, answer: string, usage: ParsedUsage | null, model: string): { units: Units; basis: "reported" | "estimate" } {
+  if (usage && usage.inputTokens !== null && usage.outputTokens !== null)
+    return { units: { in: usage.inputTokens, cached: usage.cachedTokens ?? 0, out: usage.outputTokens }, basis: "reported" };
+  const { text, pictures } = messagesText(messages);
+  const hidden = /^gemini/.test(model) && !/lite/.test(model) ? 2 : 1;
+  return { units: { in: tokensAbout(text) + pictures * 1_000, out: tokensAbout(answer) * hidden }, basis: "estimate" };
+}
+
 /** work beside the answer: never awaited by the visitor, kept alive past the response, and never able to fail it */
 function after$(work: () => Promise<void>): void {
   const quiet = () => work().catch(() => undefined);
@@ -843,7 +863,7 @@ class CloudBackend implements ZAIClient {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (!isModelRungRefusal(msg)) throw err;
-      CloudBackend.resting.set(lead, Date.now() + RUNG_REST_MS);
+      if (!msg.includes(BUDGET_MARK)) CloudBackend.resting.set(lead, Date.now() + RUNG_REST_MS);
       console.warn(`[zai] ${lead} refused - the steady rung ${steady} answers`);
       return this.completeSteady(params, steady);
     }
@@ -880,7 +900,9 @@ class CloudBackend implements ZAIClient {
   private async completeOnceRaw(
     params: ChatParams,
     model: string,
-    messages: any[]
+    messages: any[],
+    /** the rest of an answer already being given: the budget writes it down but never stops it */
+    finishing = false
   ): Promise<ChatCompletion> {
     const body: Record<string, unknown> = {
       model,
@@ -899,6 +921,7 @@ class CloudBackend implements ZAIClient {
     const effort = geminiReasoningEffort(this.cfg.provider, model);
     if (effort) body.reasoning_effort = effort;
 
+    return spend({ kind: "text", provider: this.cfg.provider, model, most: textUnitsAtMost(body.messages, params.max_tokens), finishing }, async () => {
     const res = await fetch(`${this.cfg.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
@@ -923,8 +946,10 @@ class CloudBackend implements ZAIClient {
        own word when it speaks it, the requested rung otherwise) so the
        meter can record which approved model served this request */
     noteServedModel(completion.model ?? model, this.cfg.provider);
-    noteProviderUsage(parseProviderUsage(completion.usage));
-    return completion;
+    const usage = parseProviderUsage(completion.usage);
+    noteProviderUsage(usage);
+    return { value: completion, ...wordsUsed(body.messages, completion.choices?.[0]?.message?.content ?? "", usage, model) };
+    });
   }
 
   /* the unfinished word's own law — one-breath lanes (see completeOnce) */
@@ -947,7 +972,8 @@ class CloudBackend implements ZAIClient {
             ...params.messages,
             { role: "assistant", content: soFar },
             { role: "user", content: CONTINUATION_NUDGE },
-          ]
+          ],
+          true
         );
       } catch {
         return; /* the words already spoken stay; a storm adds nothing */
@@ -1010,8 +1036,36 @@ class CloudBackend implements ZAIClient {
     },
   };
 
+  /** one streamed call behind the budget. A refusal comes back as a 402, exactly like a provider without credit, so the same fallbacks answer. */
+  private async weighedFetch(messages: unknown, model: string, maxTokens: number | undefined, finishing: boolean, ask: () => Promise<Response>): Promise<Response> {
+    let gate: Gate;
+    try {
+      gate = await openSpend({ kind: "text", provider: this.cfg.provider, model, most: textUnitsAtMost(messages, maxTokens), finishing });
+    } catch (err) {
+      if (!isSpendRefusal(err)) throw err;
+      return new Response(BUDGET_MARK, { status: 402 });
+    }
+    try {
+      const res = await ask();
+      if (!res.ok || !res.body) {
+        gate.failed({ status: res.status });
+        return res;
+      }
+      const body = weighStream(res.body, ({ usage, text }) => {
+        const w = wordsUsed(messages, text, usage, model);
+        gate.settle(w.units, w.basis);
+      });
+      return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
+    } catch (err) {
+      gate.failed(err);
+      throw err;
+    }
+  }
+
   private openStream = async (params: ChatParams): Promise<Response> => {
-        const run = (model: string = this.modelFor(params)) => {
+        /* only while the founder's budget is on: Gemini is asked to add its own count to the stream, so the cost is not guessed */
+        const counting = this.cfg.provider === "gemini" && (await spendRules()).policy.mode !== "off";
+        const run = async (model: string = this.modelFor(params)): Promise<Response> => {
           const body: Record<string, unknown> = {
             model,
             messages: params.messages,
@@ -1019,7 +1073,7 @@ class CloudBackend implements ZAIClient {
           };
           /* opt-in (default OFF, the Mirror's request is untouched): ask the
              provider to append its own usage record to the stream */
-          if (process.env.ZAI_STREAM_USAGE === "1") {
+          if (process.env.ZAI_STREAM_USAGE === "1" || counting) {
             body.stream_options = { include_usage: true };
           }
           if (typeof params.max_tokens === "number") {
@@ -1033,7 +1087,7 @@ class CloudBackend implements ZAIClient {
           }
           const effort = geminiReasoningEffort(this.cfg.provider, String(body.model ?? ""));
           if (effort) body.reasoning_effort = effort;
-          return fetch(`${this.cfg.baseUrl}/chat/completions`, {
+          return this.weighedFetch(params.messages, model, params.max_tokens, false, () => fetch(`${this.cfg.baseUrl}/chat/completions`, {
             method: "POST",
             headers: {
               Authorization: `Bearer ${this.cfg.apiKey}`,
@@ -1041,7 +1095,7 @@ class CloudBackend implements ZAIClient {
             },
             body: JSON.stringify(body),
             signal: AbortSignal.timeout(CLOUD_TIMEOUT_MS),
-          });
+          }));
         };
         const steady = this.cfg.steadyModel;
         const lead = this.cfg.model;
@@ -1057,7 +1111,7 @@ class CloudBackend implements ZAIClient {
         if (!res.ok && steady && !resting) {
           const detail = (await res.clone().text().catch(() => "")).slice(0, 400);
           if (isModelRungRefusal(`${this.cfg.label} stream ${res.status}: ${detail}`)) {
-            CloudBackend.resting.set(lead, Date.now() + RUNG_REST_MS);
+            if (!detail.includes(BUDGET_MARK)) CloudBackend.resting.set(lead, Date.now() + RUNG_REST_MS);
             console.warn(`[zai] ${lead} stream refused (${res.status}) - the steady rung ${steady} answers`);
             servedRung = steady;
             res = await run(steady);
@@ -1116,7 +1170,7 @@ class CloudBackend implements ZAIClient {
     let heldDone: string | null = null;
     let continued = false;
     const streamOnce = (messages: unknown[]) =>
-      fetch(`${this.cfg.baseUrl}/chat/completions`, {
+      this.weighedFetch(messages, model, params.max_tokens, true, () => fetch(`${this.cfg.baseUrl}/chat/completions`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${this.cfg.apiKey}`,
@@ -1132,7 +1186,7 @@ class CloudBackend implements ZAIClient {
           ...(geminiReasoningEffort(this.cfg.provider, model) ? { reasoning_effort: geminiReasoningEffort(this.cfg.provider, model) } : {}),
         }),
         signal: AbortSignal.timeout(CLOUD_TIMEOUT_MS),
-      });
+      }));
     const tap = new TransformStream<Uint8Array, Uint8Array>({
       transform: async (chunk, controller) => {
         const text = carry + dec.decode(chunk, { stream: true });

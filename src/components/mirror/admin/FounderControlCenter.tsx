@@ -298,11 +298,8 @@ export function FounderControlCenter({ open, onClose }: { open: boolean; onClose
 
             <HouseSongs />
 
-            <h3>Saved for the next stages</h3>
-            <p className="fc-fine">
-              Website multiplier {cfg.websiteMultiplier}× · daily provider budget ${cfg.dailyProviderBudget}. These take effect when the unified ledger
-              (Stage 2) arrives; until then they change nothing. The API and MCP prices above are live now.
-            </p>
+            <h3>Daily spending limit</h3>
+            <p className="fc-fine">${cfg.dailyProviderBudget} a day. Set it, and see what was spent, in your profile: Pricing → What we pay.</p>
 
             <footer className="fc-foot">
               {state === "error" && <span className="fc-err">Not saved — try again.</span>}
