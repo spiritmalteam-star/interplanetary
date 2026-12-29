@@ -1093,3 +1093,13 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Google's live line** (when its credit is back) keeps its older behaviour: no lock-screen buttons.
 - **Tests:** `qa/dark_screen_probe.py` in Chat verify; `house-deploy.yml` with `trial: true` tries the voices on a separate copy. Not tested on a real phone.
 - **Bluetooth (founder):** the voice came from the phone instead of the Bluetooth speaker, because echo cancellation puts Android in call mode. `orb/mic-route.ts` no longer asks for it on Android (the line never listens while it speaks, and waits 600 ms after). iPhone: the session is named after the microphone opens (WebKit bug 282939); a speaker without a microphone of its own may still not be used there during a call. Google's live line is unchanged. Not tested with a real speaker.
+
+## 2026-12-29 — Claude: the hall rests between two pictures (battery and heat)
+
+- **Founder:** check the site; fix speed, latency, battery and heat.
+- **Cause:** the Orb woke the whole page 60 times a second to draw 10 pictures (about 22 while speaking). Two small endless page animations (the float, the bars in the Veil button) kept every frame busy too.
+- **Now:** `LivingMirrorSphere` sleeps on a timer until the next picture is due. The shader walks fewer steps for the same picture (rotations once per picture, a tighter shell). The float is drawn inside the Orb. In light visuals the bars stand still. After a quiet minute the Orb holds its last picture; a touch, key, voice, answer or new colour wakes it.
+- **Measured** (Chrome, software graphics, slowed 4x as a phone; graphics process CPU): listening 54 to 21 %, speaking 64 to 23 %, at rest 9 to 6 % (laptop size 27 to 18 %), after a quiet minute no pictures drawn. Moving Orb: 22 uneven to 30 even pictures a second on phones.
+- **Long chats:** a finished answer is cleaned once and not drawn again for every new word.
+- **Check:** `qa/orb_rest_probe.py`, run in Chat verify.
+- **Not tested here:** a real phone's temperature and battery.

@@ -10190,8 +10190,7 @@ html[data-lite] .pa-bio__cell { animation: none; }
   transform: translateX(-50%); gap: 0; z-index: 2; --mm-r: calc(var(--orb-d, 300px) * .68); }
 .rc-hall .mq-sphere { width: var(--orb-d, 300px) !important; max-width: none; }
 /* the Orb floats: a slow breath up and down, and its light pooled on the platform */
-.rc-hall .mm-orb__hold { animation: hall-float 6s ease-in-out infinite; }
-@keyframes hall-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+/* the float is drawn by the Orb itself (LivingMirrorSphere uFloat): as a page animation it kept the whole screen composing at 60 a second */
 .rc-hall .mm-orb__stack::after { content: ""; position: absolute; left: 50%; top: calc(var(--plat-top, 80%) - var(--orb-y, 50%) + var(--orb-d, 300px) / 2 + 2px);
   width: calc(var(--orb-d, 300px) * .9); height: calc(var(--orb-d, 300px) * .16); transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgb(255 255 255 / .55), rgb(214 200 255 / .28) 55%, transparent); filter: blur(4px); z-index: -1; }
@@ -11516,6 +11515,8 @@ button.ph-head__balance { border: 0; cursor: pointer; font: inherit; font-weight
 .rc-call[data-on="pending"] .rc-call__dot { animation: hall-led 1s ease-in-out infinite; }
 .rc-call[data-err] .rc-call__dot { background: #fecaca; box-shadow: 0 0 8px #fff; }
 :is([data-lite="1"], [data-perf="eco"], [data-hidden-tab]) .rc-call__btn { animation: none; }
+/* light visuals: the small bars stand still — the Orb beside them already shows the line is alive (they kept every frame busy) */
+:is([data-lite="1"], [data-perf="eco"], [data-hidden-tab]) .rc-call__ico--live { animation: none; }
 @keyframes mq-bars { 0%, 100% { transform: scaleY(.75); } 50% { transform: scaleY(1.15); } }
 
 /* COOL PHONES (founder, 2026-12-20: "fix smoothness, latency and device heating"): on touch screens the Orb does not float (its

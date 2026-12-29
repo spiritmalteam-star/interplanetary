@@ -16,7 +16,7 @@ const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`
 
 const FRAG = `
 precision highp float;
-uniform vec2 uRes; uniform float uTime; uniform vec3 uAudio; uniform float uListen; uniform float uSpeak; uniform vec2 uTilt; uniform float uDark; uniform float uSpin; uniform vec3 uScope; uniform float uScopeAmt;
+uniform vec2 uRes; uniform float uTime; uniform vec3 uAudio; uniform float uListen; uniform float uSpeak; uniform vec2 uTilt; uniform float uDark; uniform float uSpin; uniform vec3 uScope; uniform float uScopeAmt; uniform float uFloat;
 
 float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float noise(vec3 x){
@@ -26,12 +26,15 @@ float noise(vec3 x){
 }
 mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 
+/* the two turns are the same for every point of one picture: worked out once in main(), not at every step of every ray */
+mat2 gTurn, gTip;
+
 float energy(){ return 0.35 + uAudio.x * 0.9 + uAudio.y * 0.6; }
 
 float map(vec3 p){
   vec3 q = p;
-  q.xz = rot(uTilt.x * 0.6 + uTime * 0.05 + uSpin) * q.xz;
-  q.yz = rot(uTilt.y * 0.4) * q.yz;
+  q.xz = gTurn * q.xz;
+  q.yz = gTip * q.yz;
   float t = uTime;
   float n1 = noise(q * 1.6 + vec3(0.0, t * 0.35, 0.0));
   float n2 = noise(q * 3.4 - vec3(t * 0.5, 0.0, t * 0.2));
@@ -59,6 +62,9 @@ vec3 env(vec3 d){
 
 void main(){
   vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+  uv.y -= uFloat;
+  gTurn = rot(uTilt.x * 0.6 + uTime * 0.05 + uSpin);
+  gTip = rot(uTilt.y * 0.4);
   vec3 ro = vec3(0.0, 0.0, 3.4);
   vec3 rd = normalize(vec3(uv, -1.25));
   vec3 violet = vec3(0.65, 0.55, 0.98);
@@ -75,16 +81,19 @@ void main(){
   float halo = exp(-max(dr - 1.0, 0.0) * 4.2) * (0.16 + 0.34 * en) * (1.0 - smoothstep(1.0, 1.3, dr));
 
   float t = 0.0, minD = 10.0; bool hit = false; vec3 p = ro;
-  float b = dot(ro, rd); float c = dot(ro, ro) - 2.25; float h = b * b - c;
+  float b = dot(ro, rd); /* the glass never swells past this shell: a ray outside it is not walked, one inside stops where it leaves */
+  float shell = 1.05 + 0.10 * en + 0.035 * (0.3 + uAudio.z * 1.4 + uSpeak * 0.6);
+  float c = dot(ro, ro) - shell * shell; float h = b * b - c;
   if (h > 0.0) {
     t = -b - sqrt(h);
+    float far = -b + sqrt(h);
     for (int i = 0; i < STEPS; i++) {
       p = ro + rd * t;
       float d = map(p);
       minD = min(minD, d);
       if (d < 0.002) { hit = true; break; }
       t += d * 0.8;
-      if (t > 7.0) break;
+      if (t > far) break;
     }
   }
 
@@ -175,17 +184,17 @@ export function LivingMirrorSphere({ read, className, dark = false, color = null
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = (n: string) => gl.getUniformLocation(prog, n);
-    const uRes = U("uRes"), uTime = U("uTime"), uAudio = U("uAudio"), uListen = U("uListen"), uSpeak = U("uSpeak"), uTilt = U("uTilt"), uDark = U("uDark"), uSpin = U("uSpin"), uScope = U("uScope"), uScopeAmt = U("uScopeAmt");
+    const uRes = U("uRes"), uTime = U("uTime"), uAudio = U("uAudio"), uListen = U("uListen"), uSpeak = U("uSpeak"), uTilt = U("uTilt"), uDark = U("uDark"), uSpin = U("uSpin"), uScope = U("uScope"), uScopeAmt = U("uScopeAmt"), uFloat = U("uFloat");
     const scope = { r: 0.65, g: 0.55, b: 0.98, amt: 0 };
     let darkNow = darkRef.current;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const coarse = window.matchMedia("(pointer: coarse)").matches;
-    let raf = 0, alive = true, visible = true;
+    let raf = 0, timer = 0, alive = true, visible = true;
     let w = 0, h = 0;
     /* THE ORB YIELDS TO THE TOUCH (founder, 2026-12-28: freezes and slow taps): where frames come late it draws fewer pixels and, at the
        last step, fewer frames. Measured on the device itself, only while the orb is moving. */
-    let ease = 0, late = 0, seen = 0, before = 0;
+    let ease = 0, late = 0, seen = 0;
     const EASE = [1, 0.75, 0.55];
     const size = () => {
       /* phones draw at a gentler resolution even in Full: the shader runs per pixel, and heat follows pixels (founder, 2026-12-13) */
@@ -197,12 +206,36 @@ export function LivingMirrorSphere({ read, className, dark = false, color = null
       gl.viewport(0, 0, w, h);
     };
     size();
-    const ro = new ResizeObserver(size);
+    /* THE CLOCK BETWEEN TWO PICTURES (founder, 2026-12-29: battery and heat) — the loop used to wake the whole page 60 times a second to
+       draw 10 pictures. Now it sleeps on a timer until the next picture is due and asks the screen for that one frame only. */
+    const next = (wait: number) => {
+      if (raf || timer || !alive) return;
+      if (wait < 20) raf = requestAnimationFrame(tick);
+      else timer = window.setTimeout(() => { timer = 0; if (alive && !raf) raf = requestAnimationFrame(tick); }, wait - 10);
+    };
+    /* A HALL NOBODY TOUCHES GROWS STILL: after a quiet minute the last picture stays and nothing is drawn. A touch, a key, a voice, an
+       answer or a new colour wakes the Orb (the quiet watch only reads a few numbers, four times a second, and paints nothing). */
+    const STILL_AFTER = 60_000;
+    let stirredAt = performance.now();
+    let still = false;
+    const stir = () => {
+      stirredAt = performance.now();
+      if (!still) return;
+      still = false;
+      window.clearTimeout(timer);
+      timer = 0;
+      wake();
+    };
+    const STIRS = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"] as const;
+    for (const e of STIRS) window.addEventListener(e, stir, { passive: true });
+    /* a new size empties the canvas: it is painted again at once */
+    const ro = new ResizeObserver(() => { size(); stir(); });
     ro.observe(canvas);
     /* out of sight or a hidden tab: the loop stops altogether (no 60-a-second wake-ups for nothing) and returns on sight */
-    const wake = () => { if (alive && !raf && visible && !document.hidden) raf = requestAnimationFrame(tick); };
-    const io = new IntersectionObserver((e) => { visible = e[0]?.isIntersecting ?? true; wake(); });
-    document.addEventListener("visibilitychange", wake);
+    const wake = () => { if (alive && !raf && !timer && visible && !document.hidden) raf = requestAnimationFrame(tick); };
+    const back = () => { stir(); wake(); };
+    const io = new IntersectionObserver((e) => { visible = e[0]?.isIntersecting ?? true; back(); });
+    document.addEventListener("visibilitychange", back);
     io.observe(canvas);
 
     const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -213,6 +246,8 @@ export function LivingMirrorSphere({ read, className, dark = false, color = null
       spin.from = spin.v;
       spin.to = spin.v + dir * Math.PI * 2;
       spin.at = performance.now();
+      stir();
+      if (timer) { window.clearTimeout(timer); timer = 0; wake(); }
     };
     window.addEventListener(ORB_SPIN_EVENT, onSpin);
     const onMove = (e: PointerEvent) => {
@@ -224,35 +259,51 @@ export function LivingMirrorSphere({ read, className, dark = false, color = null
     const s = { low: 0, mid: 0, high: 0, listen: 0, speak: 0 };
     const t0 = performance.now();
     /* THE ORB RESTS WHEN NOTHING MOVES (founder, 2026-12-13 — phones were heating): while it speaks, listens, turns or follows a
-       finger it draws smoothly (light visuals 30 fps, phones 40, desktops full speed); at rest it breathes at 15 frames a second */
+       finger it draws smoothly (light visuals and phones 30 fps, desktops full speed) */
     /* never past 60 a second, even on 120/144 Hz screens — the eye sees no more on a breathing orb, the battery does (audit 2026-12-16) */
-    const activeGap = perfLite() ? 1000 / 30 : coarse ? 1000 / 40 : 1000 / 60;
+    const activeGap = perfLite() || coarse ? 1000 / 30 : 1000 / 60;
     /* at rest the Orb breathes at 10 frames a second (phones were warm at 15 — founder, 2026-12-20) */
     const restGap = 1000 / 10;
+    const floats = !reduce && !coarse && !perfLite();
     let last = 0;
+    const watch = () => {
+      timer = window.setTimeout(() => {
+        timer = 0;
+        if (!alive || !still || document.hidden || !visible) return;
+        const a = readRef.current();
+        if (a.mode !== "idle" || a.low + a.mid + a.high > 0.02 || !!colorRef.current !== scope.amt > 0.5 || Math.abs(darkRef.current - darkNow) > 0.01) stir();
+        else watch();
+      }, 250);
+    };
     const tick = (now: number) => {
-      if (!alive) return;
-      if (!visible || document.hidden) { raf = 0; return; }
-      raf = requestAnimationFrame(tick);
+      raf = 0;
+      if (!alive || !visible || document.hidden) return;
       const a = readRef.current();
       const moving =
         a.low + a.mid + a.high > 0.02 || s.low + s.mid + s.high > 0.02 || s.listen > 0.02 || s.speak > 0.02 || a.mode !== "idle" ||
         spin.v !== spin.to || Math.abs(tilt.tx - tilt.x) + Math.abs(tilt.ty - tilt.y) > 0.004 ||
-      Math.abs((colorRef.current ? 1 : 0) - scope.amt) > 0.01;
-      const step = now - before;
-      before = now;
+        Math.abs((colorRef.current ? 1 : 0) - scope.amt) > 0.01 || Math.abs(darkRef.current - darkNow) > 0.01;
+      if (moving) stirredAt = now;
+      else if (now - stirredAt > STILL_AFTER) {
+        still = true;
+        watch();
+        return;
+      }
+      const gap = moving ? (ease === 2 ? Math.max(activeGap, 1000 / 20) : activeGap) : restGap;
+      /* a frame that comes a hair early still counts: a strict comparison skipped every second one and the Orb moved in jerks */
+      if (now - last < gap - 5) { next(gap - (now - last)); return; }
+      const step = now - last;
+      last = now;
+      next(gap);
       if (moving && step < 1000 && ease < 2) {
         seen += 1;
-        if (step > 34) late += 1;
+        if (step > gap + 20) late += 1;
         if (seen >= 45) {
           if (late > 22) { ease += 1; size(); }
           seen = 0;
           late = 0;
         }
       }
-      const gap = moving ? (ease === 2 ? Math.max(activeGap, 1000 / 24) : activeGap) : restGap;
-      if (gap && now - last < gap) return;
-      last = now;
       const k = (cur: number, tgt: number) => cur + (tgt - cur) * (tgt > cur ? 0.35 : 0.08);
       const amp = reduce ? 0.25 : 1;
       s.low = k(s.low, a.low * amp); s.mid = k(s.mid, a.mid * amp); s.high = k(s.high, a.high * amp);
@@ -281,6 +332,8 @@ export function LivingMirrorSphere({ read, className, dark = false, color = null
       scope.amt += ((want ? 1 : 0) - scope.amt) * 0.08;
       gl.uniform3f(uScope, scope.r, scope.g, scope.b);
       gl.uniform1f(uScopeAmt, scope.amt);
+      /* the slow rise and fall (it was a page animation that kept the whole screen moving at 60 a second): only in the full visuals */
+      gl.uniform1f(uFloat, floats ? (0.5 - 0.5 * Math.cos(((performance.now() - t0) / 6000) * Math.PI * 2)) * (7 / Math.max(120, canvas.clientHeight)) : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     raf = requestAnimationFrame(tick);
@@ -290,9 +343,11 @@ export function LivingMirrorSphere({ read, className, dark = false, color = null
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+      for (const e of STIRS) window.removeEventListener(e, stir);
       ro.disconnect();
       io.disconnect();
-      document.removeEventListener("visibilitychange", wake);
+      document.removeEventListener("visibilitychange", back);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener(ORB_SPIN_EVENT, onSpin);
       canvas.removeEventListener("webglcontextlost", lost);

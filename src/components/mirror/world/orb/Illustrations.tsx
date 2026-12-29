@@ -9,7 +9,7 @@
      joined to it by a thin cable; they follow the reading as it scrolls.
    · the lightbox — any picture, large, with the others of the same answer a swipe or an arrow away. */
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { create } from "zustand";
 import { ChevronLeft, ChevronRight, ImageIcon, X } from "lucide-react";
@@ -133,7 +133,8 @@ export function IllustrateToggle({ scope, accent }: { scope: string | null; acce
 /* ---------------------------------------------------------------- the words */
 
 /** the answer's words with each paragraph marked; inline thumbnails after their paragraph when `inline` */
-export function IllustratedText({ turnId, text, inline }: { turnId: string; text: string; inline: boolean }) {
+/* remembered: an older answer is not drawn again for every word of the new one */
+export const IllustratedText = memo(function IllustratedText({ turnId, text, inline }: { turnId: string; text: string; inline: boolean }) {
   const t = useT();
   const turn = useIllustrations((s) => s.byTurn[turnId]);
   const paras = paragraphsOf(text);
@@ -164,7 +165,7 @@ export function IllustratedText({ turnId, text, inline }: { turnId: string; text
       {turn.status === "working" && <span className="il-working" role="status">{"\n\n"}{t("Painting the pictures…")}</span>}
     </p>
   );
-}
+});
 
 /* ---------------------------------------------------------------- the rail (wide screens) */
 
