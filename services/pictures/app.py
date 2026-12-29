@@ -31,13 +31,13 @@ def prepare():
     weights.commit()
 
 
-# max_containers: a rush makes pictures wait instead of making a bill
+# max_containers: a rush makes pictures wait instead of making a bill.
+# No memory snapshot: measured on 29 Dec 2026, six pictures from sleep took 60 s with it and 32 s without.
 @app.cls(
-    image=image, gpu="L40S", cpu=2, volumes={HOME: weights}, timeout=300, startup_timeout=600, scaledown_window=30, max_containers=2,
-    enable_memory_snapshot=True, experimental_options={"enable_gpu_snapshot": True},
+    image=image, gpu="L40S", cpu=2, volumes={HOME: weights}, timeout=300, startup_timeout=600, scaledown_window=15, max_containers=2,
 )
 class Pictures:
-    @modal.enter(snap=True)
+    @modal.enter()
     def wake(self):
         import logging
 
@@ -49,7 +49,6 @@ class Pictures:
         self.brush = ZImagePipeline.from_pretrained(MODEL, torch_dtype=torch.bfloat16, low_cpu_mem_usage=False, local_files_only=True).to("cuda")
         self.brush.set_progress_bar_config(disable=True)
         self.guard = pipeline("image-classification", model=GUARD, device="cuda")
-        self.one("a quiet lake at dawn", 768, 768)
 
     def one(self, prompt, width, height):
         return self.brush(prompt=prompt, width=width, height=height, num_inference_steps=9, guidance_scale=0.0).images[0]

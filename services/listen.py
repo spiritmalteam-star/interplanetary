@@ -14,12 +14,14 @@ def show(name: str, data: bytes):
 
 
 if sys.argv[1] == "voice":
+    import numpy as np
     from faster_whisper import WhisperModel
 
     ear = WhisperModel("small", device="cpu", compute_type="int8")
     clips = sorted(HERE.glob("*.wav"))
     for c in clips:
-        parts, info = ear.transcribe(str(c), language="sq" if c.stem == "albanian" else None)
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(c), "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+        parts, info = ear.transcribe(np.frombuffer(raw, "<i2").astype("float32") / 32768, language="sq" if c.stem == "albanian" else None)
         print(f"[heard] {c.stem} ({info.language}): {' '.join(p.text.strip() for p in parts)[:900]}")
     for c in clips:
         if not c.stem.startswith("long"):
