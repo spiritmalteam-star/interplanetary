@@ -1,0 +1,40 @@
+name: House ear (deploy to Modal)
+# The same two repository secrets as the songs. The branch runs only until the site uses the ear: after that, main alone deploys it.
+on:
+  push:
+    branches: [main, 'agent/claude/orb-hears']
+    paths: ['services/ear/**', '.github/workflows/ear-deploy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: ear-deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: keys
+        run: |
+          if [ -n "$MODAL_TOKEN_ID" ] && [ -n "$MODAL_TOKEN_SECRET" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else echo "::notice::MODAL_TOKEN_ID and MODAL_TOKEN_SECRET are not set yet; nothing was deployed."; fi
+      - if: steps.keys.outputs.ready == 'yes'
+        run: |
+          pip install modal==1.7.1
+          modal deploy services/ear/app.py
+      - if: steps.keys.outputs.ready == 'yes'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # the very calls ReflectMe makes; they also wake the new version, so no visitor has to
+      - if: steps.keys.outputs.ready == 'yes'
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --prefix "$RUNNER_TEMP/line" modal@0.12.1 >/dev/null
+          ln -sfn "$RUNNER_TEMP/line/node_modules" node_modules
+          node --experimental-strip-types --no-warnings services/ear/check.mjs

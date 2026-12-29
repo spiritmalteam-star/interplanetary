@@ -49,6 +49,8 @@ export const PRICE_LIST: Row[] = [
   { kind: "tts", provider: "modal", model: /^kokoro-82m$/, price: { per: "second", micro: 241 }, source: "https://modal.com/pricing", read: READ },
   /* the house's own painter: an L40S or, when none is free, an A100 card (counted as the 40 GB one) with 2 cores and about 32 GiB (services/pictures/app.py) */
   { kind: "image", provider: "modal", model: /^z-image-turbo$/, price: { per: "second", micro: 705 }, source: "https://modal.com/pricing", read: READ },
+  /* the house's own ear: a T4 or an L4 card (counted as the L4) with 2 cores and 8 GiB (services/ear/app.py) */
+  { kind: "asr", provider: "modal", model: /^whisper-large-v3$/, price: { per: "second", micro: 250 }, source: "https://modal.com/pricing", read: READ },
   /* speech to text: about $0.0024 a minute */
   { kind: "asr", provider: "zai", model: /^glm-asr(-2512)?$/, price: { per: "second", micro: 40 }, source: ZAI, read: READ },
   /* reading aloud. Google's introductory price ends with 2026 */

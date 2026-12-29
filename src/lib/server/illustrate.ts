@@ -36,6 +36,9 @@ const STYLE: Record<string, string> = {
   book: "storybook illustration, rich painterly detail, warm cinematic light, consistent characters",
 };
 
+/** the free models can be slow at busy hours; the words are already on screen, so the pictures may wait */
+const PLAN_MS = 60_000;
+
 /** the planner: does this answer want pictures, and which ones? (≈1–3 s, a short JSON answer) */
 export async function planScenes(text: string, scope: string | null): Promise<Scene[] | null> {
   const paras = paragraphsOf(text);
@@ -64,9 +67,9 @@ export async function planScenes(text: string, scope: string | null): Promise<Sc
         temperature: 0.5,
         tier: "lite",
       } as Parameters<typeof zai.chat.completions.create>[0]),
-      new Promise<null>((r) => setTimeout(() => r(null), 12_000)),
+      new Promise<never>((_, no) => setTimeout(() => no(new Error("the planner took too long")), PLAN_MS)),
     ]);
-    const o = looseObject(done?.choices?.[0]?.message?.content ?? "");
+    const o = looseObject(done.choices?.[0]?.message?.content ?? "");
     if (!o || o.illustrate !== true || !Array.isArray(o.scenes)) return null;
     const scenes = (o.scenes as unknown[])
       .map((x) => x as { p?: unknown; scene?: unknown; alt?: unknown })
@@ -79,8 +82,9 @@ export async function planScenes(text: string, scope: string | null): Promise<Sc
       .slice(0, 8);
     return scenes.length >= 5 ? scenes : null;
   } catch (err) {
+    /* a planner that did not answer is a failure, never "this answer needs no pictures" */
     console.warn("[illustrate] planner rested:", err instanceof Error ? err.message.slice(0, 120) : err);
-    return null;
+    throw err;
   }
 }
 
