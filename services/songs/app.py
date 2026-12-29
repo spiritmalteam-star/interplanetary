@@ -21,7 +21,7 @@ DIT = "acestep-v15-xl-turbo"
 SHIFT = 3.0
 # THE STATIC (founder, 2026-12-29): under quiet passages the model leaves a thin, even layer of white noise, whatever the caption says
 # (measured by trial.py). This filter follows that layer and lowers it; the music above it is left alone.
-CLEAN = "afftdn=nr=14:nf=-50:tn=1"
+CLEAN = "afftdn=nr=16:nf=-50:tn=1"
 
 image = (
     modal.Image.from_registry("nvidia/cuda:12.8.1-cudnn-devel-ubuntu22.04", add_python="3.12")
@@ -38,6 +38,7 @@ image = (
         "python -m pip install --no-build-isolation --no-deps flash-attn==2.8.3.post2",
         "python -c 'import flash_attn, triton; print(flash_attn.__version__, triton.__version__)'",
     )
+    .uv_pip_install("imageio-ffmpeg==0.6.0")
     .env({"ACESTEP_PROJECT_ROOT": ROOT, "HF_HUB_ENABLE_HF_TRANSFER": "1"})
     .entrypoint([])
 )
@@ -155,13 +156,16 @@ def hush():
 
 
 def finish(wav, tidy: bool = True):
-    """The song as it leaves the house: the static lowered, then made an MP3 once."""
+    """The song as it leaves the house: the static lowered, then made an MP3 once. With a current ffmpeg: the image's own (4.4) does
+    only half of this filter's work."""
     import subprocess
+
+    from imageio_ffmpeg import get_ffmpeg_exe
 
     mp3 = wav.with_suffix(".mp3")
     how = ["-af", CLEAN] if tidy else []
     try:
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), *how, "-c:a", "libmp3lame", "-b:a", "192k", str(mp3)], capture_output=True, check=True)
+        subprocess.run([get_ffmpeg_exe(), "-y", "-loglevel", "error", "-i", str(wav), *how, "-c:a", "libmp3lame", "-b:a", "192k", str(mp3)], capture_output=True, check=True)
     finally:
         wav.unlink(missing_ok=True)
     return mp3
