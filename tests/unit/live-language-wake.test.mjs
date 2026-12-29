@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { detectSpokenLanguage, shouldSwitch } from "../../src/lib/mirror/spoken-language.ts";
+import { followSpoken, savedLanguage } from "../../src/lib/i18n/language-memory.ts";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
@@ -29,7 +30,7 @@ test("during the call the house follows the visitor's language at once, and the 
   assert.match(hook, /if \(shouldSwitch\(langRef\.current, guess\)\) onSpokenRef\.current\(guess\.lang\)/);
   const room = read("src/components/mirror/world/ReflectChamber.tsx");
   assert.match(room, /onSpokenLanguage: followSpokenLanguage/);
-  assert.match(room, /s\.setLanguage\(l as/);
+  assert.match(room, /s\.followLanguage\(l as/);
   /* the existing law: a new language opens a new conversation */
   assert.match(room, /if \(langSeen\.current === lang\) return;\n    langSeen\.current = lang;\n    useOrbCables\.getState\(\)\.clear\(\);\n    newConversation\(\);/);
   const tok = read("src/app/api/mirror-live/token/route.ts");
@@ -43,4 +44,26 @@ test("the screen stays awake while the visitor talks, and rests in the pause", (
   assert.match(hook, /wakeLock\.request\("screen"\)/);
   assert.match(hook, /document\.addEventListener\("visibilitychange", onVisible\)/);
   assert.match(hook, /void lock\?\.release\(\)/);
+});
+
+test("a language spoken in one call never replaces the saved one", () => {
+  const start = { language: "en", homeLanguage: null };
+  const heard = followSpoken(start, "sq");
+  assert.deepEqual(heard, { language: "sq", homeLanguage: "en" });
+  assert.equal(savedLanguage(heard), "en", "the account keeps English");
+  const again = followSpoken(heard, "de");
+  assert.equal(again.language, "de");
+  assert.equal(savedLanguage(again), "en", "a second change still remembers the first choice");
+  assert.deepEqual(followSpoken(again, "en"), start, "back to the saved language: nothing is held aside");
+  /* the same law protects an Albanian speaker who tries English once */
+  assert.equal(savedLanguage(followSpoken({ language: "sq", homeLanguage: null }, "en")), "sq");
+});
+
+test("following a spoken language writes nothing to the device or the account", () => {
+  const store = read("src/lib/mirror-store.ts");
+  const body = /\n  followLanguage: \(code\) => \{([\s\S]*?)\n  \},/.exec(store)?.[1] ?? "";
+  assert.match(body, /followSpoken\(s, code\)/);
+  assert.doesNotMatch(body, /localStorage|pushSettings/);
+  assert.match(store, /const language = savedLanguage\(get\(\)\);/, "the account is sent the saved language, whatever else is being saved");
+  assert.match(store, /set\(\{ language: code, homeLanguage: null \}\)/, "the language button is what saves");
 });

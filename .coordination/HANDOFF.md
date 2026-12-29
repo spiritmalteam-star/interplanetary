@@ -967,3 +967,10 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Lyrics** are now written in the chosen vocal language, not always the visitor's.
 - **Not covered:** `/api/light-codes/generate` still calls Lyria; its screen (`BranchCanopy`) is not shown anywhere now.
 - **First real run (29 Dec):** three songs of 90–120 s made in 91 s (machine asleep), 34 s and 28 s. The model logs captions and lyrics by itself; `hush()` in the maker stops that. The sound was not judged by Claude.
+
+## 2026-12-29 — Claude: a language spoken in a call no longer replaces the saved one
+
+- **Founder:** never change a visitor's saved language because of one temporary conversation.
+- **Before:** speaking another language in a live call pressed the language button for the visitor: device and account were both overwritten.
+- **Now:** `followLanguage` changes the house for this visit only; `homeLanguage` keeps the saved choice, and `pushSettings` always sends that one (`src/lib/i18n/language-memory.ts`). Only the language button saves. The next visit opens in the saved language.
+- **Not covered:** a separate setting for the voice's language; a real call in a browser was not run.
