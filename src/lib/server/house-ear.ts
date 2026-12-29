@@ -1,9 +1,11 @@
 import { openSpend } from "@/lib/server/spend/guard";
-import { askHouse, houseOn } from "./house-line";
+import { askEither, houseOn } from "./house-line";
 
 /* THE HOUSE'S OWN EAR — Whisper large-v3 (services/ear/app.py on Modal). It goes with the house's own voices: one switch, MODAL_VOICE.
    Null means "not me": the switch is off or the machine did not answer, and the older ear is asked. */
 const PATIENCE_MS = 60_000;
+/** an ear that is awake answers within two seconds */
+const HEAD_START_MS = 2_500;
 /** about two minutes of plain sound */
 const MOST_BYTES = 4_500_000;
 
@@ -11,12 +13,16 @@ export async function hearWithHouse(sound: Uint8Array, language?: string): Promi
   if (!houseOn("MODAL_VOICE") || sound.length > MOST_BYTES) return null;
   const started = Date.now();
   try {
+    let near = 0;
     const gate = await openSpend({ kind: "asr", provider: "modal", model: "whisper-large-v3", most: { seconds: 60 } });
     try {
-      const said = (await askHouse("reflectme-ear", "Ears", "hear", { sound: new Uint8Array(sound), language }, PATIENCE_MS, undefined, true)) as { text?: unknown } | null;
+      const { value, nearSeconds } = await askEither({ app: "reflectme-ear", quick: "Ears", near: "EarsNear", method: "hear", words: { sound: new Uint8Array(sound), language }, headStart: HEAD_START_MS, patience: PATIENCE_MS });
+      near = nearSeconds;
+      const said = value as { text?: unknown } | null;
       return typeof said?.text === "string" ? said.text.trim() : null;
     } finally {
-      gate.settle({ seconds: (Date.now() - started) / 1000 }, "estimate");
+      /* the standby has no card and costs about half as much a second */
+      gate.settle({ seconds: (Date.now() - started) / 1000 + near / 2 }, "estimate");
     }
   } catch (err) {
     console.warn("[house-ear]", err instanceof Error ? `${err.name} ${err.message}`.slice(0, 160) : "quiet");

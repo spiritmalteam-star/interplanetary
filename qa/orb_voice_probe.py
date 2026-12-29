@@ -30,14 +30,14 @@ if(url.includes('/api/auth/me'))return J({user:{id:'u1',email:'probe@example.com
 if(url.includes('/api/mirror-live/token'))return J({code:'makers_resting',houseLine:true,error:'x'},503);
 if(url.includes('/api/asr'))return J({text:'You already carry the answer'});
 if(url.includes('/api/tts')){await new Promise(r=>setTimeout(r,1200));return new Response(Uint8Array.from(atob('%s'),c=>c.charCodeAt(0)),{headers:{'content-type':'audio/wav'}})}
-if(url.includes('/api/transmission')||url.includes('/api/mirror-scope')){const e=new TextEncoder();const P=['The first paragraph answers you directly, in a calm and complete way that is long enough to be read.\\n\\n','The second paragraph goes further and gives one clear next step for today, gently.\\n\\n','The third closes it.'];return new Response(new ReadableStream({async start(c){for(const t of P){c.enqueue(e.encode('data: '+JSON.stringify({t})+'\\n\\n'));await new Promise(r=>setTimeout(r,2500))}c.enqueue(e.encode('data: '+JSON.stringify({done:{transmission:P.join(''),answer:P.join(''),classification:'SPIRITUAL_TRADITION',createdAt:new Date().toISOString()}})+'\\n\\n'));L('ANSWER WHOLE');c.close()}}),{headers:{'content-type':'text/event-stream'}})}
+if(url.includes('/api/transmission')||url.includes('/api/mirror-scope')){const e=new TextEncoder();const P=('You are not lost, you are between two shores. The quiet you feel is the water making room for you. Take one small step today, such as writing a single line about what you want to keep. Then rest, and let the rest of the day carry you where it will. Nothing here asks you to hurry. When you are ready, come back and tell me what you found.').match(/\\S+\\s*/g);return new Response(new ReadableStream({async start(c){L('FIRST WORD');for(const t of P){c.enqueue(e.encode('data: '+JSON.stringify({t})+'\\n\\n'));await new Promise(r=>setTimeout(r,110))}c.enqueue(e.encode('data: '+JSON.stringify({done:{transmission:P.join(''),answer:P.join(''),classification:'SPIRITUAL_TRADITION',createdAt:new Date().toISOString()}})+'\\n\\n'));L('ANSWER WHOLE');c.close()}}),{headers:{'content-type':'text/event-stream'}})}
 return J({})};
 const p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){L('PLAY '+String(this.src).slice(0,12));return p.call(this)}})();"""%(json.dumps(ear),wav)
 
 bad = []
 with sync_playwright() as p:
     for ear in ('none', 'deaf', 'good'):
-        b = p.chromium.launch(args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-audio-capture={mic}%noloop'])
+        b = p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-audio-capture={mic}%noloop'])
         c = b.new_context(viewport={'width': 1280, 'height': 860}, permissions=['microphone'], locale='en-US'); c.add_init_script(mock(ear)); pg = c.new_page()
         pg.goto(base, wait_until='domcontentloaded', timeout=180000)
         pg.locator('[data-testid="rc-words"]').wait_for(timeout=180000); pg.wait_for_timeout(4000)
@@ -47,7 +47,10 @@ with sync_playwright() as p:
         asked, heard, played, ended = at('/api/transmission'), at('/api/asr'), at('PLAY'), at('ANSWER WHOLE')
         if len(asked) != 1: bad.append(f'{ear}: the Mirror was asked {len(asked)} times, expected once')
         if len(heard) != (0 if ear == 'good' else 1): bad.append(f'{ear}: the house ear wrote {len(heard)} phrases')
+        began = at('FIRST WORD')
+        if began and played and played[0] - began[0] > 3: bad.append(f'{ear}: the voice began {played[0] - began[0]:.1f} s after the first word')
         if len(played) < 2: bad.append(f'{ear}: {len(played)} parts of the answer were spoken')
         elif ended and played[0] > ended[0]: bad.append(f'{ear}: the voice waited for the last word')
+        print(f'{ear}: voice {played[0] - began[0]:.1f} s after the first word, whole answer at {ended[0] - began[0]:.1f} s' if began and played and ended else ear)
         print(ear, *log, sep='\n  ')
 print(json.dumps({'ok': not bad, 'problems': bad}, indent=1)); sys.exit(1 if bad else 0)

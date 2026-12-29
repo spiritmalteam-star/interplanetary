@@ -6,6 +6,8 @@ It has no public address: only the account's own Modal token can call it (Reflec
 Nothing a visitor says is kept or logged here. Deployed by .github/workflows/ear-deploy.yml.
 """
 
+import os
+
 import modal
 
 MODEL = "openai/whisper-large-v3"
@@ -26,12 +28,12 @@ image = (
     .run_function(fetch)
     .env({"HF_HUB_OFFLINE": "1"})
 )
-app = modal.App("reflectme-ear")
+app = modal.App(os.environ.get("EAR_APP") or "reflectme-ear")  # a trial copy has its own name
 
 
 # max_containers: a rush makes phrases wait instead of making a bill
 @app.cls(
-    image=image, gpu=["T4", "L4"], cpu=2, memory=8192, timeout=120, startup_timeout=600, scaledown_window=60, max_containers=3,
+    image=image, gpu=["T4", "L4", "A10"], cpu=2, memory=8192, timeout=120, startup_timeout=600, scaledown_window=180, max_containers=3,
     enable_memory_snapshot=True, experimental_options={"enable_gpu_snapshot": True},
 )
 class Ears:
@@ -66,34 +68,82 @@ class Ears:
 
     @modal.method()
     def hear(self, ask: dict) -> dict:
-        import subprocess
+        return listen(ask, self.names, self.write)
+
+
+# THE STANDBY (founder, 2026-12-29: "it receives my voice but doesn't answer"): after a quiet hour no graphics card was free for more than
+# three minutes, and seven spoken phrases were lost. This ear needs no card: it wakes in seconds, writes a little slower, and is asked
+# whenever the first one has not answered at once (src/lib/server/house-line.ts).
+def fetch_near():
+    from faster_whisper import WhisperModel
+
+    WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", download_root="/near")
+
+
+near = (
+    modal.Image.debian_slim(python_version="3.12")
+    .apt_install("ffmpeg")
+    .uv_pip_install("faster-whisper==1.2.1", "numpy<2.3", "requests")
+    .run_function(fetch_near)
+)
+
+
+@app.cls(image=near, cpu=8, memory=6144, timeout=120, startup_timeout=300, scaledown_window=60, max_containers=4, enable_memory_snapshot=True)
+class EarsNear:
+    @modal.enter(snap=True)
+    def wake(self):
+        import logging
 
         import numpy as np
+        from faster_whisper import WhisperModel
 
-        sound = ask.get("sound")
-        if not isinstance(sound, (bytes, bytearray)) or len(sound) < 1000:
-            raise ValueError("no sound")
-        done = subprocess.run(
-            ["ffmpeg", "-loglevel", "quiet", "-i", "pipe:0", "-t", str(LONGEST), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "pipe:1"],
-            input=bytes(sound), capture_output=True,
-        )
-        wave = np.frombuffer(done.stdout, dtype="<f4").copy()
-        if len(wave) < RATE // 5:
-            raise ValueError("no sound")
-        peak = float(np.abs(wave).max())
-        if peak < 0.004:
-            return {"text": "", "language": None}  # silence: the model would invent words for it
-        wave *= min(20.0, 0.7 / peak)
-        language = ask.get("language") if ask.get("language") in self.names else None
-        parts = []
-        for i in range(0, len(wave), 30 * RATE):
-            piece = wave[i : i + 30 * RATE]
-            if len(piece) < RATE // 5:
-                continue
-            text, language = self.write(piece, language)
-            parts.append(text)
-        text = " ".join(p for p in parts if p)
-        return {"text": "" if ghost(text, len(wave) / RATE) else text, "language": language}
+        logging.disable(logging.CRITICAL)
+        self.model = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=8, download_root="/near", local_files_only=True)
+        self.names = set(self.model.supported_languages)
+        self.write(np.zeros(RATE, dtype="float32"), "en")
+
+    def write(self, sound, language):
+        if language is None:
+            _, _, all_ = self.model.detect_language(sound)
+            language = choose(dict(all_), None)
+        parts, _ = self.model.transcribe(sound, language=language, beam_size=1, temperature=0.0, condition_on_previous_text=False, without_timestamps=True)
+        return " ".join(p.text.strip() for p in parts), language
+
+    @modal.method()
+    def hear(self, ask: dict) -> dict:
+        # looking for the language costs a second reading here, so the call's own language is trusted
+        return listen(ask, self.names, self.write)
+
+
+def listen(ask: dict, names, write) -> dict:
+    import subprocess
+
+    import numpy as np
+
+    sound = ask.get("sound")
+    if not isinstance(sound, (bytes, bytearray)) or len(sound) < 1000:
+        raise ValueError("no sound")
+    done = subprocess.run(
+        ["ffmpeg", "-loglevel", "quiet", "-i", "pipe:0", "-t", str(LONGEST), "-ac", "1", "-ar", str(RATE), "-f", "f32le", "pipe:1"],
+        input=bytes(sound), capture_output=True,
+    )
+    wave = np.frombuffer(done.stdout, dtype="<f4").copy()
+    if len(wave) < RATE // 5:
+        raise ValueError("no sound")
+    peak = float(np.abs(wave).max())
+    if peak < 0.004:
+        return {"text": "", "language": None}  # silence: the model would invent words for it
+    wave *= min(20.0, 0.7 / peak)
+    language = ask.get("language") if ask.get("language") in names else None
+    parts = []
+    for i in range(0, len(wave), 30 * RATE):
+        piece = wave[i : i + 30 * RATE]
+        if len(piece) < RATE // 5:
+            continue
+        text, language = write(piece, language)
+        parts.append(text)
+    text = " ".join(p for p in parts if p)
+    return {"text": "" if ghost(text, len(wave) / RATE) else text, "language": language}
 
 
 def choose(share: dict, asked: str | None) -> str:

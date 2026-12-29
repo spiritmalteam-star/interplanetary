@@ -179,7 +179,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
             browserHeard.current.final = Date.now();
             onFinalRef.current(said);
             try { r.abort(); } catch { /* already ended */ }
-          }, 1600);
+          }, 1100);
         }
       };
       r.onerror = (e: unknown) => {
@@ -207,7 +207,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
   }, [stopRecognition]);
 
   /* THE HOUSE EAR — 16 kHz mono frames from the open microphone; a phrase starts when the real level rises, ends after
-     ~1 s of quiet (or 30 s), and is written by /api/asr. It rests while the Mirror speaks, while muted and while a phrase is
+     ~0.75 s of quiet (or 30 s), and is written by /api/asr. It rests while the Mirror speaks, while muted and while a phrase is
      being written (no feedback, no overlap). */
   const startHouseEar = useCallback(() => {
     setEarOk(true);
@@ -231,7 +231,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         if (earModeRef.current === "browser") {
           /* the browser's ear may still bring this phrase: words already on their way get a little longer */
           const brought = () => browserHeard.current.final >= began;
-          const until = Date.now() + (browserHeard.current.any >= began ? 2600 : 900);
+          const until = Date.now() + (browserHeard.current.any >= began ? 2600 : 400);
           hearingRef.current = true;
           while (!brought() && Date.now() < until) await new Promise((r) => setTimeout(r, 100));
           hearingRef.current = false;
@@ -246,6 +246,8 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         for (const f of frames) { all.set(f, o); o += f.length; }
         hearingRef.current = true;
         setPartial("…");
+        /* a long wait is never silent */
+        const waking = window.setTimeout(() => setError("One moment, the Mirror is waking to your voice."), 4500);
         try {
           const wav = encodeWav(all, 16000);
           const audio = await new Promise<string>((res, rej) => {
@@ -263,6 +265,8 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         } catch {
           setError("Your voice could not be heard just now — speak once more, or write on the stone.");
         } finally {
+          window.clearTimeout(waking);
+          setError((e) => (e === "One moment, the Mirror is waking to your voice." ? null : e));
           hearingRef.current = false;
           setPartial("");
         }
@@ -300,7 +304,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         chunks.push(out);
         totalMs += ms;
         if (lvl > Math.max(0.035, noise * 1.6)) { quietMs = 0; voicedMs += ms; } else quietMs += ms;
-        if (quietMs > 1000 || totalMs > 30000) {
+        if (quietMs > 750 || totalMs > 30000) {
           talking = false;
           const take = chunks;
           chunks = [];
@@ -405,7 +409,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
             /* the Akashic Guardian: an old, wise man's voice, slow (founder, 2026-12-20) */
             ? { text: part, voice: "sage", engine: "google", persona: "akashic", pace: 0.84 }
             : { text: part, voice: "sage", engine: "google", persona: "mirror", pace: 0.92, ...chosenVoiceFields() };
-    const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, lang: langRef.current }) });
+    const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, piece: true, lang: langRef.current }) });
     if (!res.ok) throw new Error("quiet");
     return URL.createObjectURL(await res.blob());
   }, []);
@@ -500,9 +504,13 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
       for (let p = nextVoicePiece(text, f.taken, done); p; p = nextVoicePiece(text, f.taken, done)) {
         f.taken = p.upTo;
         for (const part of splitForVoice(p.piece)) f.queue.push({ text: part });
-        if (done) break;
       }
       if (done) f.done = true;
+      /* the next two pieces are made at once, also while an earlier one is heard: no pause between them */
+      const ahead = () => {
+        for (const q of f.queue.slice(0, 2)) q.url ??= fetchVoice(q.text).catch(() => null);
+      };
+      ahead();
       const settle = () => {
         if (feedRef.current !== f) return;
         feedRef.current = null;
@@ -541,9 +549,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
             src.connect(ctx.destination);
             measure(ctx, src);
           }
-          /* the next piece is made while this one is heard */
-          const nx = g.queue[0];
-          if (nx && !nx.url) nx.url = fetchVoice(nx.text).catch(() => null);
+          ahead();
           const done = () => {
             URL.revokeObjectURL(url);
             if (audioRef.current === el) audioRef.current = null;

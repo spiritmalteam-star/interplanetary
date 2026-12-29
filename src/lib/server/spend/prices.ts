@@ -45,12 +45,12 @@ export const PRICE_LIST: Row[] = [
   { kind: "music", provider: "gemini", model: /^lyria-3-clip-preview$/, price: { per: "piece", micro: 40_000 }, source: GOOGLE, read: READ },
   /* one A10 card with about 2 cores and 20 GiB beside it (services/songs/app.py): $0.000275 + $0.0000262 + $0.0000444 a second */
   { kind: "music", provider: "modal", model: /^ace-step-1\.5$/, price: { per: "second", micro: 346 }, source: "https://modal.com/pricing", read: READ },
-  /* the house's own voices: a T4 or, when none is free, an L4 card (counted as the L4) with 2 cores and 4 GiB (services/voice/app.py) */
-  { kind: "tts", provider: "modal", model: /^kokoro-82m$/, price: { per: "second", micro: 241 }, source: "https://modal.com/pricing", read: READ },
+  /* the house's own voices: a T4, an L4 or, when neither is free, an A10 card (counted as the A10) with 2 cores and 4 GiB (services/voice/app.py) */
+  { kind: "tts", provider: "modal", model: /^kokoro-82m$/, price: { per: "second", micro: 311 }, source: "https://modal.com/pricing", read: READ },
   /* the house's own painter: an L40S or, when none is free, an A100 card (counted as the 40 GB one) with 2 cores and about 32 GiB (services/pictures/app.py) */
   { kind: "image", provider: "modal", model: /^z-image-turbo$/, price: { per: "second", micro: 705 }, source: "https://modal.com/pricing", read: READ },
-  /* the house's own ear: a T4 or an L4 card (counted as the L4) with 2 cores and 8 GiB (services/ear/app.py) */
-  { kind: "asr", provider: "modal", model: /^whisper-large-v3$/, price: { per: "second", micro: 250 }, source: "https://modal.com/pricing", read: READ },
+  /* the house's own ear: a T4, an L4 or, when neither is free, an A10 card (counted as the A10) with 2 cores and 8 GiB (services/ear/app.py) */
+  { kind: "asr", provider: "modal", model: /^whisper-large-v3$/, price: { per: "second", micro: 320 }, source: "https://modal.com/pricing", read: READ },
   /* speech to text: about $0.0024 a minute */
   { kind: "asr", provider: "zai", model: /^glm-asr(-2512)?$/, price: { per: "second", micro: 40 }, source: ZAI, read: READ },
   /* reading aloud. Google's introductory price ends with 2026 */

@@ -37,7 +37,7 @@ test("our own refusal is not a provider's: nobody is marked as resting or out of
   assert.ok(isSpendRefusal(e)); assert.match(e.message, /402/);
   assert.equal(signalFrom("gemini", e.message), null); assert.equal(isLimitRefusal(e), false);
   assert.equal(isLimitRefusal(new Error("Gemini 429: quota")), true); assert.equal(signalFrom("gemini", "Gemini 402"), "spent");
-  assert.match(read("src/lib/zai-client.ts"), /if \(!msg\.includes\(BUDGET_MARK\)\) CloudBackend\.resting/); assert.equal(BUDGET_MARK, "house budget reached");
+  assert.match(read("src/lib/zai-client.ts"), /if \(!msg\.includes\(BUDGET_MARK\)\) this\.restLead/); assert.equal(BUDGET_MARK, "house budget reached");
 });
 
 test("a refusal costs nothing; silence may have been billed", () => {

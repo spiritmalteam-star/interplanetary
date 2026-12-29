@@ -5,11 +5,45 @@ on:
     branches: [main]
     paths: ['services/ear/**', '.github/workflows/ear-deploy.yml']
   workflow_dispatch:
+    inputs:
+      trial:
+        description: 'Try the standby ear and voice of this branch on separate copies; the live machines are not touched'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency: ear-deploy
 jobs:
+  trial:
+    if: ${{ inputs.trial }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      EAR_APP: reflectme-ear-trial
+      VOICE_APP: reflectme-voice-trial
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          pip install -q modal==1.7.1
+          modal deploy services/ear/app.py
+          modal deploy services/voice/app.py
+          npm install --no-save --no-package-lock --ignore-scripts --prefix "$RUNNER_TEMP/line" modal@0.12.1 >/dev/null
+          ln -sfn "$RUNNER_TEMP/line/node_modules" node_modules
+          node --experimental-strip-types --no-warnings services/near/check.mjs
+      - if: always()
+        run: |
+          modal app stop --yes reflectme-ear-trial || true
+          modal app stop --yes reflectme-voice-trial || true
   deploy:
+    if: ${{ !inputs.trial }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
