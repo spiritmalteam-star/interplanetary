@@ -32,8 +32,9 @@ app = modal.App(os.environ.get("EAR_APP") or "reflectme-ear")  # a trial copy ha
 
 
 # max_containers: a rush makes phrases wait instead of making a bill
+# scaledown_window: the card is paid while it waits, so it sleeps after one quiet minute (founder, 2026-12-29)
 @app.cls(
-    image=image, gpu=["T4", "L4", "A10"], cpu=2, memory=8192, timeout=120, startup_timeout=600, scaledown_window=180, max_containers=3,
+    image=image, gpu=["T4", "L4", "A10"], cpu=2, memory=8192, timeout=120, startup_timeout=600, scaledown_window=60, max_containers=3,
     enable_memory_snapshot=True, experimental_options={"enable_gpu_snapshot": True},
 )
 class Ears:
