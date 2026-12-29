@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { isAdminRequest } from "@/lib/server/admin";
 import { getSessionUser } from "@/lib/server/access";
@@ -47,7 +48,7 @@ export async function PUT(req: NextRequest) {
     if (typeof body?.dailyUsd === "number" && Number.isFinite(body.dailyUsd) && body.dailyUsd >= 0)
       await saveExchangeConfig({ ...(await getExchangeConfig()), dailyProviderBudget: body.dailyUsd }, by);
     if (body?.policy && typeof body.policy === "object") {
-      const value = cleanPolicy(body.policy);
+      const value = cleanPolicy(body.policy) as unknown as Prisma.InputJsonObject;
       await db.platformConfig.upsert({ where: { key: "spend_policy" }, create: { key: "spend_policy", value, updatedBy: by }, update: { value, updatedBy: by } });
     }
     forgetSpendRules();
