@@ -34,4 +34,9 @@ for (const [name, text, pace, persona, chosen] of LINES) {
     console.log(`[voice] ${name}: FAILED ${err.name} ${String(err.message).slice(0, 600)}`);
   }
 }
+/* asleep, then called again: what the first visitor of a quiet hour waits */
+await new Promise((r) => setTimeout(r, 120_000));
+const t = Date.now();
+await askHouse("reflectme-voice", "Voices", "say", voiceAsk(EN, 0.92, "mirror"), 240_000);
+console.log(`[voice] from sleep: ${((Date.now() - t) / 1000).toFixed(1)} s`);
 process.exit(bad ? 1 : 0);

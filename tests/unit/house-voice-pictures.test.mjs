@@ -30,7 +30,9 @@ test("the language is read from the words", () => {
   for (const [, name, line] of lines) assert.equal(voiceAsk(line, 1, "mirror")?.language, code[name], name);
   for (const [want, line] of [["fr", "Tu es la lumière."], ["es", "Tú eres la luz que buscas."], ["pt", "Tu és a luz que procuras."], ["it", "Sei la luce che cerchi."], ["sq", "Ti je drita që kërkon."], ["en", "You are the light you seek."], ["de", "Du bist das Licht."], ["fr", "L'eau n'oublie pas la pierre."]])
     assert.equal(spokenLanguage(line), want, line);
-  assert.equal(spokenLanguage("Përshëndetje shpirt"), null, "never guessed as English");
+  assert.equal(spokenLanguage("Përshëndetje shpirt"), "sq", "a short greeting too");
+  assert.equal(spokenLanguage("Mirëmbrëma xyz über"), "sq");
+  assert.equal(spokenLanguage("Żółć gęślą jaźń"), null, "an unknown tongue is never guessed as English");
   assert.equal(spokenLanguage("123"), null);
 });
 

@@ -23,4 +23,8 @@ for (const [name, scenes] of Object.entries(sets)) {
     console.log(`[pictures] ${name}: FAILED ${err.name} ${String(err.message).slice(0, 600)}`);
   }
 }
+await new Promise((r) => setTimeout(r, 90_000));
+const t = Date.now();
+await askHouse("reflectme-pictures", "Pictures", "paint", { prompts: sets.mirror, width: 768, height: 768 }, 900_000);
+console.log(`[pictures] six from sleep: ${((Date.now() - t) / 1000).toFixed(1)} s`);
 process.exit(bad ? 1 : 0);
