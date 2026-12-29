@@ -5,6 +5,8 @@ import { MINI_BY_KEY, isMiniMirrorKey, miniMirrorNature, type MiniMirror } from 
 import { scopeAccess } from "@/lib/server/orb-tier";
 import { MAKERS_RESTING_CODE, makersResting, noteRefusal } from "@/lib/server/house-signals";
 import { gateQuestion, gateVoice } from "@/lib/server/allowance";
+import { openSpend, type Gate } from "@/lib/server/spend/guard";
+import { isSpendRefusal } from "@/lib/server/spend/policy";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/mirror-live/token — the Living Mirror's live voice door.  */
@@ -107,6 +109,16 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "Voice calls are resting at the moment. You can still write to the Mirror.", code: MAKERS_RESTING_CODE }, { status: 503, headers: { "cache-control": "no-store" } });
   }
   const model = process.env.MIRROR_LIVE_MODEL || DEFAULT_MODEL;
+  const minutes = trial ? 5 : 30;
+  /* THE CALL IS HELD WHOLE: the browser speaks to the engine directly, so the server cannot see it end. The longest possible call is
+     held; /api/mirror-live/end closes it by the server's own clock, and a call nobody closes counts in full. */
+  let gate: Gate;
+  try {
+    gate = await openSpend({ kind: "live", provider: "gemini", model, most: { seconds: minutes * 60 }, operation: "live_voice", ttlMs: (minutes + 5) * 60_000 });
+  } catch (err) {
+    if (!isSpendRefusal(err)) throw err;
+    return NextResponse.json({ error: "Voice calls are resting at the moment. You can still write to the Mirror.", code: MAKERS_RESTING_CODE }, { status: 503, headers: { "cache-control": "no-store" } });
+  }
   try {
     const { GoogleGenAI, Modality } = await import("@google/genai");
     const ai = new GoogleGenAI({ apiKey: key, httpOptions: { apiVersion: "v1alpha" } });
@@ -141,10 +153,12 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
       },
     });
     if (!token?.name) {
+      gate.failed({ status: 502 });
       return NextResponse.json({ error: "NO_TOKEN", message: "The live voice line could not be opened." }, { status: 502, headers: { "cache-control": "no-store" } });
     }
-    return NextResponse.json({ token: token.name, model, voice: mini?.voice ?? VOICE }, { headers: { "cache-control": "no-store" } });
+    return NextResponse.json({ token: token.name, model, voice: mini?.voice ?? VOICE, ...(gate.id ? { line: gate.id } : {}) }, { headers: { "cache-control": "no-store" } });
   } catch (err) {
+    gate.failed({ status: 502 }); // no key was given, so no call can have begun
     await noteRefusal("gemini", err);
     /* the key and the token never appear in the log — only the reason */
     console.error("[mirror-live] token refused:", err instanceof Error ? err.message.slice(0, 200) : "unknown");

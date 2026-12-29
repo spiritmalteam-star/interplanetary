@@ -1,3 +1,4 @@
+import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/server/access";
 import { rateLimitShared } from "@/lib/server/rate-limit";
@@ -18,6 +19,7 @@ export const maxDuration = 60;
 const DEADLINE_MS = 50_000;
 
 export async function POST(req: NextRequest) {
+  spendingAs("timelines_photo");
   if (!(await photoAllowed(req))) return NextResponse.json({ error: "Photographic memories are not open here." }, { status: 404 });
   const user = await getSessionUser(req).catch(() => null);
   if (!user) return NextResponse.json({ error: "Sign in first." }, { status: 401 });

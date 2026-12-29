@@ -1,3 +1,4 @@
+import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import { openDoor } from "@/lib/server/open-door";
 import ZAI from "@/lib/zai-client";
@@ -48,6 +49,7 @@ function historyTurns(raw: unknown): HistoryTurn[] {
 }
 
 export async function POST(req: NextRequest) {
+  spendingAs("mirror_entity");
   /* flood-gates — anonymous exploration stays open, the rate does not */
   const limited = await openDoor(req, "mirror-entity");
   if (limited) return limited;

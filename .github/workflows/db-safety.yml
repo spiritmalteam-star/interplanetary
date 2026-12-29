@@ -10,6 +10,11 @@ on:
       - 'src/lib/server/reconciliation.ts'
       - 'src/lib/server/refund-recovery.ts'
       - 'src/lib/server/reservations.ts'
+      - 'src/lib/server/spend/**'
+      - 'src/lib/zai-client.ts'
+      - 'src/lib/sky-fallback.ts'
+      - 'qa/spend_integration.mjs'
+      - 'qa/alias*.mjs'
       - '.github/workflows/db-safety.yml'
   workflow_dispatch:
 jobs:
@@ -41,3 +46,7 @@ jobs:
           npx prisma generate --schema "$S"
           npx prisma db push --schema "$S" --skip-generate >/dev/null
           node --experimental-strip-types --no-warnings qa/financial_integration.mjs
+      - name: The daily spending limit (real Postgres, a provider that counts its calls)
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/fininteg
+        run: node --experimental-transform-types --no-warnings --import ./qa/alias.mjs qa/spend_integration.mjs

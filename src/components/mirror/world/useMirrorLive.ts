@@ -243,7 +243,24 @@ export function useMirrorLive(opts: {
     nextRef.current = 0;
   }, []);
 
+  /* THE CALL'S METER: every key opens one line; when it is over the server is told, so its clock can stop (the time is the server's own) */
+  const linesRef = useRef<string[]>([]);
+  const hangUp = useCallback((keepLast = false) => {
+    const over = keepLast ? linesRef.current.splice(0, linesRef.current.length - 1) : linesRef.current.splice(0);
+    for (const line of over) {
+      const body = JSON.stringify({ line });
+      if (!navigator.sendBeacon?.("/api/mirror-live/end", new Blob([body], { type: "application/json" })))
+        void fetch("/api/mirror-live/end", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => {});
+    }
+  }, []);
+  useEffect(() => {
+    const leave = () => hangUp();
+    window.addEventListener("pagehide", leave);
+    return () => window.removeEventListener("pagehide", leave);
+  }, [hangUp]);
+
   const teardown = useCallback(() => {
+    hangUp();
     stopMirrorAudio();
     try { nodeRef.current?.port.close(); nodeRef.current?.disconnect(); } catch { /* gone */ }
     nodeRef.current = null;
@@ -270,7 +287,7 @@ export function useMirrorLive(opts: {
       window.clearTimeout(flushTimerRef.current);
       flushTimerRef.current = null;
     }
-  }, [stopMirrorAudio]);
+  }, [hangUp, stopMirrorAudio]);
 
   const close = useCallback(() => {
     commit();
@@ -382,7 +399,9 @@ export function useMirrorLive(opts: {
       }
       throw new Error(res.status === 501 ? "The live voice line is not yet placed." : "The live voice line could not be opened just now.");
     }
-    return (await res.json()) as { token: string; model: string };
+    const key = (await res.json()) as { token: string; model: string; line?: string };
+    if (key.line) linesRef.current.push(key.line);
+    return key;
   }, []);
 
   /** Dials one live session with a minted key; a line that closes by itself while live heals before it says goodbye. */
@@ -536,9 +555,10 @@ export function useMirrorLive(opts: {
       void (async () => {
         try {
           const next = await connectLine(await mintKey(handle));
-          if (sessionRef.current !== old) { try { next.close(); } catch { /* gone */ } return; }
+          if (sessionRef.current !== old) { try { next.close(); } catch { /* gone */ } hangUp(); return; }
           sessionRef.current = next;
           try { old.close(); } catch { /* already closed */ }
+          hangUp(true);
         } catch {
           if (sessionRef.current === old) {
             teardown();

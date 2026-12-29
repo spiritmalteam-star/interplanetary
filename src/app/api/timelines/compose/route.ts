@@ -1,3 +1,4 @@
+import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
 import { getSessionUser } from "@/lib/server/access";
@@ -101,6 +102,7 @@ type Reason = "slow" | "unreadable" | "unbuildable" | "error" | "resting";
 const failed = (context: string, reason: Reason, message: string) => NextResponse.json({ status: "failed", reason, message, simplified: simplified(context) });
 
 export async function POST(req: NextRequest) {
+  spendingAs("timelines_compose");
   if (!(await timelinesAllowed(req))) return NextResponse.json({ error: "Living Memory is not open here." }, { status: 404 });
   const body = (await req.json().catch(() => null)) as { context?: unknown; lang?: unknown } | null;
   const context = typeof body?.context === "string" ? body.context.slice(-5000) : "";

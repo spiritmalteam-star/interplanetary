@@ -1,3 +1,4 @@
+import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import { openDoor } from "@/lib/server/open-door";
 import ZAI from "@/lib/zai-client";
@@ -65,6 +66,7 @@ function extractJson(raw: string): Record<string, string> | null {
 }
 
 export async function POST(req: NextRequest) {
+  spendingAs("particlex_novel");
   /* flood-gates — anonymous exploration stays open, the rate does not */
   const limited = await openDoor(req, "particlex-novel");
   if (limited) return limited;

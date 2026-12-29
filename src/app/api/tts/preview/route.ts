@@ -1,3 +1,4 @@
+import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import { isVoiceId, voiceMeta, type VoiceId } from "@/lib/i18n/core";
 import { rateLimitShared, requestIp } from "@/lib/server/rate-limit";
@@ -12,6 +13,7 @@ const LINE = "Hello. I am the voice of the Mirror. This is how I will speak to y
 const kept = new Map<VoiceId, Buffer>();
 
 export async function GET(req: NextRequest) {
+  spendingAs("tts_preview");
   const v = req.nextUrl.searchParams.get("voice");
   if (!isVoiceId(v)) return NextResponse.json({ error: "Choose a voice." }, { status: 400 });
   const gate = await rateLimitShared(`tts-preview:${requestIp(req)}`, { limit: 30, windowMs: 60 * 60 * 1000 });

@@ -1,3 +1,4 @@
+import { spendingIn } from "@/lib/server/spend/context";
 import { isCofounderSession } from "@/lib/server/cofounder";
 import { NextRequest, NextResponse, after } from "next/server";
 import ZAI from "@/lib/zai-client";
@@ -446,6 +447,7 @@ async function postImpl(
     const body = await req.json().catch(() => null);
     const query: unknown = body?.query;
     const mode: string = typeof body?.mode === "string" ? body.mode : "interplanetary";
+    spendingIn(mode);
     const requestedLanguage: string =
       typeof body?.language === "string" ? body.language : "en";
     const languageName = LANGUAGE_NAMES[requestedLanguage] ?? "English";
