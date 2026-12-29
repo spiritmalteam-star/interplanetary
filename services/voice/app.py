@@ -42,7 +42,7 @@ app = modal.App("reflectme-voice")
 
 # max_containers: a rush makes readings wait instead of making a bill
 @app.cls(
-    image=image, gpu="T4", cpu=2, memory=4096, timeout=180, scaledown_window=60, max_containers=3,
+    image=image, gpu=["T4", "L4"], cpu=2, memory=4096, timeout=180, startup_timeout=600, scaledown_window=60, max_containers=3,
     enable_memory_snapshot=True, experimental_options={"enable_gpu_snapshot": True},
 )
 @modal.concurrent(max_inputs=4)
