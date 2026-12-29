@@ -1074,3 +1074,4 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **iPhone:** Safari takes the microphone away from a dark page; there the Mirror can speak on but not hear. Only a store app can change that.
 - **Google's live line** (when its credit is back) keeps its older behaviour: no lock-screen buttons.
 - **Tests:** `qa/dark_screen_probe.py` in Chat verify; `house-deploy.yml` with `trial: true` tries the voices on a separate copy. Not tested on a real phone.
+- **Bluetooth (founder):** the voice came from the phone instead of the Bluetooth speaker, because echo cancellation puts Android in call mode. `orb/mic-route.ts` no longer asks for it on Android (the line never listens while it speaks, and waits 600 ms after). iPhone: the session is named after the microphone opens (WebKit bug 282939); a speaker without a microphone of its own may still not be used there during a call. Google's live line is unchanged. Not tested with a real speaker.

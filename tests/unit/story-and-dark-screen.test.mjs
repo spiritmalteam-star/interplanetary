@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { storyParts } from "../../src/lib/server/story-reading.ts";
 import { spokenWords, voiceAsk } from "../../src/lib/server/house-voice-core.ts";
+import { echoTailMs, micClosed, micOpened, micWishes } from "../../src/lib/orb/mic-route.ts";
 import { loudness, silence } from "../../src/lib/orb/steady-sound.ts";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
@@ -50,4 +51,25 @@ test("the dark screen closes nothing by itself, but a forgotten line does close"
   assert.match(v, /pausedRef\.current \? DARK_PAUSED_MS : DARK_QUIET_MS/);
   assert.doesNotMatch(v, /createMediaElementSource/, "the voice does not pass through a mixer the phone may silence");
   assert.match(read("src/lib/orb/book-narrator.ts"), /LISTENING_MS = 60 \* 60_000/);
+});
+
+test("the voice may go to a Bluetooth speaker: Android is never put in call mode, iPhone chooses its way again", () => {
+  const keep = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const as = (nav) => Object.defineProperty(globalThis, "navigator", { value: nav, configurable: true });
+  try {
+    as({ userAgent: "Mozilla/5.0 (Linux; Android 15; Pixel 8) Chrome/143 Mobile" });
+    assert.equal(micWishes().echoCancellation, false);
+    assert.ok(echoTailMs() > 0);
+    micOpened(); // no session to name: nothing breaks
+    const said = [];
+    as({ userAgent: "iPhone", audioSession: { set type(t) { said.push(t); } } });
+    assert.equal(micWishes().echoCancellation, true);
+    micOpened();
+    micClosed();
+    assert.deepEqual(said, ["play-and-record", "playback", "auto"]);
+  } finally {
+    if (keep) Object.defineProperty(globalThis, "navigator", keep);
+    else delete globalThis.navigator;
+  }
+  assert.match(read("src/components/mirror/world/useChamberVoice.ts"), /getUserMedia\(\{ audio: micWishes\(\) \}\)/);
 });

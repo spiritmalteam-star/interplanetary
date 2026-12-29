@@ -21,7 +21,7 @@ const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-ty
 let dark=false;Object.defineProperty(document,'hidden',{get:()=>dark});Object.defineProperty(document,'visibilityState',{get:()=>dark?'hidden':'visible'});
 window.__dark=d=>{dark=d;L(d?'DARK':'LIGHT');document.dispatchEvent(new Event('visibilitychange'))};
 window.__keys={};const ms=navigator.mediaSession,sa=ms.setActionHandler.bind(ms);ms.setActionHandler=(k,f)=>{window.__keys[k]=f;return sa(k,f)};
-const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async c=>{const s=await g(c);window.__mic=s.getAudioTracks()[0];L('MIC');return s};
+const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async c=>{window.__wish=c.audio;const s=await g(c);window.__mic=s.getAudioTracks()[0];L('MIC');return s};
 const p=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.__el=this;L('PLAY '+(this.src.startsWith('data:')?'silence':'voice'));return p.call(this)};
 let page=1;const words=' The river went on under the old bridge, and the girl listened to what it had to say about the winter that was coming.'.repeat(6);
 window.fetch=async(u,i)=>{const url=String(u&&u.url?u.url:u);if(!url.includes('/api/'))return real(u,i);const b=String(i&&i.body||'');
@@ -52,6 +52,7 @@ with sync_playwright() as p:
     print('THE MIRROR'); c, pg = room()
     pg.locator('[data-testid="rc-entangle"]').click(); pg.locator('[data-testid="voice-bar"]').wait_for(timeout=15000); pg.wait_for_timeout(500)
     pg.screenshot(path=f'{out}/mirror-line.png')
+    need(pg.evaluate('window.__wish.echoCancellation === false && window.__mic.getSettings().echoCancellation === false'), 'the microphone does not put the phone in call mode (Bluetooth keeps the sound)')
     pg.evaluate('window.__dark(true)'); pg.wait_for_timeout(27000)
     need(bool(since(pg, 'DARK', 'ASKED')), 'a phrase spoken in the dark reaches the Mirror')
     need(bool(since(pg, 'DARK', 'PLAY voice')), 'the answer is spoken in the dark')

@@ -15,6 +15,7 @@ import { chosenVoiceFields } from "@/lib/mirror/chosen-voice";
 import { encodeWav } from "@/hooks/use-voice-recorder";
 import { nextVoicePiece } from "@/lib/mirror/voice-pieces";
 import { useBookNarrator } from "@/lib/orb/book-narrator";
+import { beforeMic, echoTailMs, micClosed, micOpened, micWishes } from "@/lib/orb/mic-route";
 import { claimNow, nowIsPlaying, releaseNow } from "@/lib/orb/now-playing";
 import { LEVEL_MS, loudness, silence } from "@/lib/orb/steady-sound";
 import { paintWhileHidden } from "@/lib/stream-lane";
@@ -100,6 +101,8 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
   const earModeRef = useRef<"browser" | "house">("browser");
   const houseRef = useRef<{ node: ScriptProcessorNode; src: MediaStreamAudioSourceNode } | null>(null);
   const hearingRef = useRef(false);
+  /** the ear stays closed until then: the last word may still be sounding from a Bluetooth speaker */
+  const tailRef = useRef(0);
   /** when the browser's ear last brought anything at all, and when it last finished a phrase */
   const browserHeard = useRef({ any: 0, final: 0 });
   const reflectingRef = useRef(opts.reflecting);
@@ -184,6 +187,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         el.onended = el.onerror = el.onplaying = null;
         URL.revokeObjectURL(url);
         lastVoiceRef.current = Date.now();
+        tailRef.current = Date.now() + echoTailMs();
         done();
       };
       el.loop = false;
@@ -342,7 +346,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         }
       };
       node.onaudioprocess = (e) => {
-        if (!activeRef.current || mutedRef.current || pausedRef.current || speakingRef.current || hearingRef.current || reflectingRef.current) {
+        if (!activeRef.current || mutedRef.current || pausedRef.current || speakingRef.current || hearingRef.current || reflectingRef.current || Date.now() < tailRef.current) {
           talking = false;
           chunks = [];
           pre = [];
@@ -426,7 +430,10 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
     }
     soundsRef.current.forEach((_, url) => URL.revokeObjectURL(url));
     soundsRef.current.clear();
-    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((tr) => tr.stop());
+      micClosed();
+    }
     streamRef.current = null;
     const ctx = ctxRef.current;
     ctxRef.current = null;
@@ -464,11 +471,13 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
     }
     const token = ++tokenRef.current;
     setLine("requesting");
+    beforeMic();
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: micWishes() });
       /* the visitor may have veiled while the permission prompt stood: release at once */
       if (tokenRef.current !== token) { stream.getTracks().forEach((t) => t.stop()); return; }
       streamRef.current = stream;
+      micOpened();
       activeRef.current = true;
       const ctx = new AudioContext();
       ctxRef.current = ctx;
