@@ -145,6 +145,9 @@ export async function POST(req: NextRequest) {
       count,
     });
 
+    /* the song begins now, not at the first look back at it (founder, 2026-12-29) */
+    await settleMusicJob(view.id, userId).catch((err) => console.warn("[music/generate] the first look will begin it:", err instanceof Error ? err.message : err));
+
     console.info(
       `[music/generate] job ${view.id} created (${count} songs) in ${Date.now() - started}ms`
     );

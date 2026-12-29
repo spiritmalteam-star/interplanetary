@@ -44,9 +44,10 @@ export function captionOrders(args: { style: string; intention: string; sung: bo
       "Cover these dimensions, in this order, as far as the direction supports them: genre and subgenre (with era if it fits), mood, lead and backing instruments, rhythm and groove feel, vocal character, timbre words, production and mix character, one arrangement hint.",
       "Write what the music IS. Never write what it must avoid, and never name an instrument or style that should stay out.",
       "NEVER write a tempo, a BPM number or a musical key — those are sent separately and in the caption they only confuse the model.",
+      "Keep the sound clean: words such as vinyl, tape, lo-fi, dusty, crackle, distorted, saturated, rain or wind make the model add real noise. Use them only if the visitor asked for that sound.",
       "Keep every word musical: no visitor's story, no feelings in prose, no chamber names, no marketing words.",
       "Keep it under 60 words. Do not contradict yourself: one coherent world, so the beat, the harmony and the mix hold together.",
-      "Good: warm 90s neo-soul, mid-tempo head-nod groove, rhodes, upright bass, brushed drums, breathy female lead, airy backing stacks, round analogue mix, chorus opens wide.",
+      "Good: warm 90s neo-soul, mid-tempo head-nod groove, rhodes, upright bass, brushed drums, breathy female lead, airy backing stacks, clean detailed studio mix, chorus opens wide.",
     ].join(" "),
     user: [
       `The chamber's direction: ${args.style.slice(0, 900)}`,

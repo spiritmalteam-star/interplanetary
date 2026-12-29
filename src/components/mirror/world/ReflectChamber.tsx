@@ -236,7 +236,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   liveOnRef.current = liveOn;
   const liveSendRef = useRef(live.sendText);
   liveSendRef.current = live.sendText;
-  const canSend = draft.trim().length > 0 && (liveOn || !loading) && !hasPendingAttachments(attachments);
+  /* in the Aether another song can be asked for while it still answers (founder, 2026-12-29) */
+  const aetherOther = useScopeTune((s) => s.tunes.aether.genre === "other");
+  const canSend = draft.trim().length > 0 && (liveOn || !loading || (scope === "aether" && asksForMusicInAether(draft.trim(), aetherOther))) && !hasPendingAttachments(attachments);
 
   /* the router itself is defined further down (it needs the Orb's own turning); send and askNow reach it through this ref */
   const actRef = useRef<(text: string) => boolean>(() => false);
@@ -251,6 +253,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     const ts = useScopeTune.getState();
     if (!ts.loaded) ts.hydrate();
     return useScopeTune.getState().tunes.aether.genre === "other";
+  };
+  const composeWhileBusy = (k: MiniMirrorKey, words: string) => {
+    if (k !== "aether" || !asksForMusicInAether(words, aetherPromptOnly())) return false;
+    void useAetherSongs.getState().compose(words, useScopeTune.getState().tunes.aether, useMirror.getState().language);
+    return true;
   };
   const send = useCallback(() => {
     const q = useMirror.getState().sessions.interplanetary.draft.trim();
@@ -269,7 +276,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     /* a mini Mirror answers from its own thread, streaming */
     const k = scopeRef.current;
     if (k) {
-      if (useMiniMirrors.getState().busy[k]) return;
+      if (useMiniMirrors.getState().busy[k]) {
+        /* THE NEXT SONG DOES NOT WAIT (founder, 2026-12-29): while the Aether is still speaking, another song can already be asked for */
+        if (composeWhileBusy(k, q)) setDraft("");
+        return;
+      }
       /* THE AETHER COMPOSES WHEN ASKED (founder, 2026-12-13): a request for music becomes a song inside the chat, with the sound
          panel's choices, while the Aether speaks as the one channeling it; talk about music stays talk */
       const song = k === "aether" && asksForMusicInAether(q, aetherPromptOnly());
@@ -478,6 +489,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       const lang = useMirror.getState().language;
       if (k) {
         if (useMiniMirrors.getState().busy[k]) {
+          if (composeWhileBusy(k, text)) return;
           waitingAsk.current = text;
           return;
         }
