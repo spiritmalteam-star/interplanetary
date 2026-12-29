@@ -24,8 +24,15 @@ from app import TRIES  # noqa: E402
 RATE = 48000
 
 
-def sound(mp3: bytes) -> np.ndarray:
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", "-", "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], input=mp3, capture_output=True, check=True).stdout
+WORDS = {
+    "warm": "ambient, solo piano, calm, soothing, felt piano, soft analog pads, gentle strings, breath-like textures, tape warmth, vinyl warmth, airy, round analogue mix",
+    "clean": "ambient, solo piano, calm, soothing, soft piano, warm synth pads, gentle strings, slow and spacious, smooth clear tone, clean detailed studio mix",
+}
+CLEAN = ["-af", "afftdn=nr=10:nf=-50:tn=1"]
+
+
+def sound(mp3: bytes, how: list = []) -> np.ndarray:
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", "-", *how, "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], input=mp3, capture_output=True, check=True).stdout
     return np.frombuffer(raw, dtype=np.float32)
 
 
@@ -59,14 +66,18 @@ def main():
         return got
 
     timed("first wake (the picture is taken)", maker.ready.remote)
-    shifts = [float(v) for v in (os.environ.get("SHIFTS") or "1,3").split(",")]
     for name, song in TRIES.items():
-        for seed in (11, 12):
-            for shift in shifts:
-                mp3, times = timed(f"{name} seed {seed} shift {shift:g}", lambda: maker.measured.remote(song, seed, shift))
-                Path("samples", f"{card}-{name}-{seed}-shift{shift:g}.mp3").write_bytes(mp3)
-                x = sound(mp3)
-                print(f"[sample]    {len(x) / RATE:.0f} s of music | {static(x)} | {times}", flush=True)
+        mp3, times = timed(name, lambda: maker.measured.remote(song, 11, 3.0))
+        Path("samples", f"{card}-{name}.mp3").write_bytes(mp3)
+        x = sound(mp3)
+        print(f"[sample]    {len(x) / RATE:.0f} s of music | {static(x)} | {times}", flush=True)
+    # do the words of the caption bring the static?
+    for words, caption in WORDS.items():
+        for seed in (21, 22, 23):
+            mp3, _ = timed(f"words {words} {seed}", lambda: maker.measured.remote({"caption": caption, "lyrics": "", "duration": 60}, seed, 3.0))
+            Path("samples", f"{card}-words-{words}-{seed}.mp3").write_bytes(mp3)
+            print(f"[sample]    as made {static(sound(mp3))}", flush=True)
+            print(f"[sample]    cleaned {static(sound(mp3, CLEAN))}", flush=True)
     for n in range(3):
         time.sleep(int(os.environ.get("SONGS_AWAKE") or 120) + 45)
         timed(f"woken again {n + 1}", maker.ready.remote)

@@ -22,10 +22,20 @@ DIT = "acestep-v15-xl-turbo"
 SHIFT = 3.0
 
 image = (
-    modal.Image.from_registry("nvidia/cuda:13.0.0-cudnn-devel-ubuntu22.04", add_python="3.12")
+    modal.Image.from_registry("nvidia/cuda:12.8.1-cudnn-devel-ubuntu22.04", add_python="3.12")
     .apt_install("git", "ffmpeg")
     .run_commands(f"git clone --branch {VERSION} --depth 1 https://github.com/ace-step/ACE-Step-1.5.git {ROOT}")
     .uv_pip_install(ROOT, "hf_transfer==0.1.9", "torchcodec==0.10.0", "torch~=2.10.0")
+    # THE WRITER'S SPEED (founder, 2026-12-29): planning a song took four fifths of the wait, because without flash_attn the writer
+    # runs word by word in its slow way. From the authors' own package: their ready build for this torch, or built here from source.
+    .uv_pip_install("setuptools", "wheel", "packaging", "ninja", "psutil", "einops")
+    .env({"FLASH_ATTN_CUDA_ARCHS": "80", "CUDA_HOME": "/usr/local/cuda", "MAX_JOBS": "8"})
+    .run_commands(
+        "python -c 'import torch; print(torch.__version__, torch.version.cuda)'",
+        "python -m pip --version || python -m ensurepip",
+        "python -m pip install --no-build-isolation --no-deps flash-attn==2.8.3.post2",
+        "python -c 'import flash_attn, triton; print(flash_attn.__version__, triton.__version__)'",
+    )
     .env({"ACESTEP_PROJECT_ROOT": ROOT, "HF_HUB_ENABLE_HF_TRANSFER": "1"})
     .entrypoint([])
 )
