@@ -1,18 +1,19 @@
 "use client";
 
-/* THE HOUSE'S NOTICE (founder, 2026-12-26) — one quiet line under the header when the Mirror is resting or something can't be
-   created right now. It leaves by itself when the house is open again; a visitor may close it (it returns only if the reason changes). */
+/* THE HOUSE'S NOTICE (founder, 2026-12-26) — one quiet line under the header when the MIRROR itself is resting, so a visitor
+   who writes and waits knows why. It leaves by itself when the house is open again; a visitor may close it (it returns only if
+   the reason changes).
+   NOT A LIST OF WHAT CANNOT BE MADE (founder, 2026-12-29): no one is told in advance that songs, pictures or books are closed —
+   whoever actually reaches for one is answered there, in that moment, by the maker's own words. */
 
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import { MAKERS_REST_SONGS_OPEN, MAKERS_RESTING, MIRROR_BUSY, MIRROR_SPENT, useHouse } from "@/lib/house-store";
+import { MIRROR_BUSY, MIRROR_SPENT, useHouse } from "@/lib/house-store";
 
 export function HouseNotice() {
   const t = useT();
   const mirror = useHouse((s) => s.mirror);
-  const makers = useHouse((s) => s.makers);
-  const songs = useHouse((s) => s.songs);
   const [closed, setClosed] = useState("");
   useEffect(() => {
     void useHouse.getState().load();
@@ -21,10 +22,10 @@ export function HouseNotice() {
     }, 60_000);
     return () => window.clearInterval(id);
   }, []);
-  const words = mirror === "busy" ? MIRROR_BUSY : mirror === "spent" ? MIRROR_SPENT : makers === "resting" ? (songs === "open" ? MAKERS_REST_SONGS_OPEN : MAKERS_RESTING) : "";
+  const words = mirror === "busy" ? MIRROR_BUSY : mirror === "spent" ? MIRROR_SPENT : "";
   if (!words || closed === words) return null;
   return (
-    <div className="house-note" role="status" data-testid="house-notice" data-kind={mirror !== "open" ? "mirror" : "makers"}>
+    <div className="house-note" role="status" data-testid="house-notice" data-kind="mirror">
       <span>{t(words)}</span>
       <button type="button" onClick={() => setClosed(words)} aria-label={t("Close")}>
         <X className="h-4 w-4" aria-hidden="true" />

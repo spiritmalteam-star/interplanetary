@@ -19,8 +19,6 @@ interface House {
 
 export const MIRROR_BUSY = "The Mirror is resting for a moment — many questions are arriving at once. Please ask again in a minute.";
 export const MIRROR_SPENT = "The Mirror is resting for a while. Please come back a little later.";
-export const MAKERS_REST_SONGS_OPEN = "Pictures, books and voice calls can't be created at the moment. Songs and writing with the Mirror still work.";
-export const MAKERS_RESTING = "Songs, pictures, books and voice calls can't be created at the moment. Writing with the Mirror still works.";
 export const PAYMENTS_PAUSED = "Payments are paused for now. Everything is open and free while you are signed in.";
 
 let last = 0;
