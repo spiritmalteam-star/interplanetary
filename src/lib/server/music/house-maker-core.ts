@@ -9,7 +9,7 @@ const NAMES: Record<string, string> = {
 
 /** the cards the maker may open at once, and the seconds one stays awake for the next song (the same numbers as services/songs/app.py) */
 export const MAKER_CARDS = 3;
-export const MAKER_AWAKE_S = 120;
+export const MAKER_AWAKE_S = 60;
 
 /** THE LINE (founder, 2026-12-29: "as many songs as we need"): songs beyond this many wait, uncharged, until a card is near, instead
     of running out of time behind the others. Two more than the cards, because each song first has its words written. */

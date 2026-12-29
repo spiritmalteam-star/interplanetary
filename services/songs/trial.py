@@ -24,15 +24,15 @@ from app import TRIES  # noqa: E402
 RATE = 48000
 
 
-WORDS = {
-    "warm": "ambient, solo piano, calm, soothing, felt piano, soft analog pads, gentle strings, breath-like textures, tape warmth, vinyl warmth, airy, round analogue mix",
-    "clean": "ambient, solo piano, calm, soothing, soft piano, warm synth pads, gentle strings, slow and spacious, smooth clear tone, clean detailed studio mix",
+QUIET = {
+    "caption": "ambient, solo piano, calm, soothing, soft piano, warm synth pads, gentle strings, slow and spacious, smooth clear tone, clean detailed studio mix",
+    "lyrics": "",
+    "duration": 60,
 }
-CLEAN = ["-af", "afftdn=nr=10:nf=-50:tn=1"]
 
 
-def sound(mp3: bytes, how: list = []) -> np.ndarray:
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", "-", *how, "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], input=mp3, capture_output=True, check=True).stdout
+def sound(mp3: bytes) -> np.ndarray:
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", "-", "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], input=mp3, capture_output=True, check=True).stdout
     return np.frombuffer(raw, dtype=np.float32)
 
 
@@ -49,6 +49,7 @@ def static(x: np.ndarray) -> dict:
     for name, lo, hi in (("4-8k", 4000, 8000), ("8-12k", 8000, 12000), ("12-16k", 12000, 16000)):
         band = p[(f >= lo) & (f < hi)]
         out[f"floor {name}"] = db(np.percentile(band.sum(0), 10))  # what never goes away, even in the quiet moments
+        out[f"music {name}"] = db(np.percentile(band.sum(0), 90))  # what must not be lost
         flat = np.exp(np.log(band + 1e-20).mean(0)) / (band.mean(0) + 1e-20)
         out[f"flat {name}"] = round(float(np.median(flat)), 2)  # near 0.56 = pure noise, near 0 = tones
     return out
@@ -66,19 +67,14 @@ def main():
         return got
 
     timed("first wake (the picture is taken)", maker.ready.remote)
-    for name, song in TRIES.items():
-        mp3, times = timed(name, lambda: maker.measured.remote(song, 11, 3.0))
-        Path("samples", f"{card}-{name}.mp3").write_bytes(mp3)
-        x = sound(mp3)
-        print(f"[sample]    {len(x) / RATE:.0f} s of music | {static(x)} | {times}", flush=True)
-    # do the words of the caption bring the static?
-    for words, caption in WORDS.items():
-        for seed in (21, 22, 23):
-            mp3, _ = timed(f"words {words} {seed}", lambda: maker.measured.remote({"caption": caption, "lyrics": "", "duration": 60}, seed, 3.0))
-            Path("samples", f"{card}-words-{words}-{seed}.mp3").write_bytes(mp3)
-            print(f"[sample]    as made {static(sound(mp3))}", flush=True)
-            print(f"[sample]    cleaned {static(sound(mp3, CLEAN))}", flush=True)
-    for n in range(3):
+    for name, song in {**TRIES, "quiet": QUIET}.items():
+        for tidy in (False, True):
+            how = "cleaned" if tidy else "as the model made it"
+            mp3, times = timed(f"{name}, {how}", lambda: maker.measured.remote(song, 21, tidy))
+            Path("samples", f"{card}-{name}-{'cleaned' if tidy else 'raw'}.mp3").write_bytes(mp3)
+            x = sound(mp3)
+            print(f"[sample]    {len(x) / RATE:.0f} s of music | {static(x)} | {times.get('pipeline_total_time')} s", flush=True)
+    for n in range(1):
         time.sleep(int(os.environ.get("SONGS_AWAKE") or 120) + 45)
         timed(f"woken again {n + 1}", maker.ready.remote)
     a, b = (maker.make.remote(TRIES["healing-instrumental"]) for _ in range(2))

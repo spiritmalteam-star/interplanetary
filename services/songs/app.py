@@ -17,9 +17,11 @@ WRITER = "acestep-5Hz-lm-1.7B"  # plans the song; fits beside the sound model on
 # THE LARGER SOUND MODEL (founder, 2026-12-29: "high class music"): the 4B decoder, for higher audio quality. ~9 GB of weights
 # beside the writer, which the published table puts inside a 20-24 GB card; the A10 below has 24 GB.
 DIT = "acestep-v15-xl-turbo"
-# THE STATIC (founder, 2026-12-29): this model was taught to clean its sound along the schedule named 3. Left unsaid, the library
-# uses 1, which spends too little of the eight steps on the early sound and can leave noise behind as "detail".
+# this model was taught to clean its sound along the schedule named 3; left unsaid, the library uses 1
 SHIFT = 3.0
+# THE STATIC (founder, 2026-12-29): under quiet passages the model leaves a thin, even layer of white noise, whatever the caption says
+# (measured by trial.py). This filter follows that layer and lowers it; the music above it is left alone.
+CLEAN = "afftdn=nr=14:nf=-50:tn=1"
 
 image = (
     modal.Image.from_registry("nvidia/cuda:12.8.1-cudnn-devel-ubuntu22.04", add_python="3.12")
@@ -43,7 +45,7 @@ weights = modal.Volume.from_name("reflectme-songs-weights", create_if_missing=Tr
 # A TRIAL COPY has its own name and may try another card (services/songs/trial.py); the live maker never reads these
 app = modal.App(os.environ.get("SONGS_APP") or "reflectme-songs")
 CARD = os.environ.get("SONGS_CARD") or "A10"
-AWAKE = int(os.environ.get("SONGS_AWAKE") or 120)  # seconds a card waits for the next song; src/lib/server/music/house-maker-core.ts counts the same
+AWAKE = int(os.environ.get("SONGS_AWAKE") or 60)  # seconds a card waits for the next song; src/lib/server/music/house-maker-core.ts counts the same
 
 
 @app.function(image=image, volumes={CHECKPOINTS: weights}, timeout=3600, cpu=4)
@@ -99,12 +101,12 @@ class Songs:
         return self.sing(song)[0]
 
     @modal.method()
-    def measured(self, song: dict, seed: int, shift: float) -> tuple[bytes, dict]:
-        """For the trial only: a chosen seed and setting, and where the time went."""
+    def measured(self, song: dict, seed: int, tidy: bool) -> tuple[bytes, dict]:
+        """For the trial only: a chosen seed, with or without the cleaning, and where the time went."""
         hush()
-        return self.sing(clean(song), seed, shift)
+        return self.sing(clean(song), seed, tidy)
 
-    def sing(self, song: dict, seed: int | None = None, shift: float = SHIFT) -> tuple[bytes, dict]:
+    def sing(self, song: dict, seed: int | None = None, tidy: bool = True) -> tuple[bytes, dict]:
         import secrets
         from pathlib import Path
 
@@ -127,14 +129,14 @@ class Songs:
                 bpm=song["bpm"],
                 keyscale=song["key"],
                 thinking=True,
-                shift=shift,
+                shift=SHIFT,
             ),
-            GenerationConfig(batch_size=1, use_random_seed=False, seeds=seed, audio_format="mp3", mp3_bitrate="192k"),
+            GenerationConfig(batch_size=1, use_random_seed=False, seeds=seed, audio_format="wav"),
             save_dir="/dev/shm",
         )
         if not result.success:
             raise RuntimeError("the song could not be made")
-        path = Path(result.audios[0]["path"])
+        path = finish(Path(result.audios[0]["path"]), tidy)
         trim(path)
         sound = path.read_bytes()
         path.unlink(missing_ok=True)
@@ -152,8 +154,21 @@ def hush():
     logging.disable(logging.CRITICAL)
 
 
+def finish(wav, tidy: bool = True):
+    """The song as it leaves the house: the static lowered, then made an MP3 once."""
+    import subprocess
+
+    mp3 = wav.with_suffix(".mp3")
+    how = ["-af", CLEAN] if tidy else []
+    try:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), *how, "-c:a", "libmp3lame", "-b:a", "192k", str(mp3)], capture_output=True, check=True)
+    finally:
+        wav.unlink(missing_ok=True)
+    return mp3
+
+
 def trim(path):
-    """The model often ends a song early and leaves seconds of silence behind it; two seconds are kept."""
+    """The model often ends a song early and leaves seconds of silence behind it; one second is kept."""
     import re
     import subprocess
 
@@ -167,7 +182,7 @@ def trim(path):
     if end < length - 0.5 or start < 15:
         return  # a pause inside the song, or hardly any song: left as it is
     short = path.with_suffix(".trim.mp3")
-    done = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-t", f"{start + 2:.2f}", "-c", "copy", str(short)], capture_output=True)
+    done = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-t", f"{start + 1:.2f}", "-c", "copy", str(short)], capture_output=True)
     if done.returncode == 0 and short.stat().st_size > 10_000:
         short.replace(path)
 

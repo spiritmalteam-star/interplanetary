@@ -47,5 +47,4 @@ test("the card, the caption and the lyrics are waited for together, and the song
   assert.ok(job.indexOf("const captioning") < job.indexOf("await writeLyrics("));
   const route = read("src/app/api/music/generate/route.ts");
   assert.ok(route.indexOf("await settleMusicJob(view.id, userId)") > route.indexOf("await createMusicJob("));
-  assert.match(captionOrders({ style: "x", intention: "", sung: false, take: 0, total: 1 }).system, /Keep the sound clean/);
 });

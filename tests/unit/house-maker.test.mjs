@@ -117,7 +117,8 @@ test("many songs wait in line instead of failing, and the site and the maker cou
 test("the maker is asked for the clean schedule and never rolls the same dice twice", () => {
   const app = read("services/songs/app.py");
   assert.match(app, /^SHIFT = 3\.0$/m);
-  assert.match(app, /shift=shift,/);
+  assert.match(app, /shift=SHIFT,/);
+  assert.match(app, /path = finish\(/, "the static is lowered on every song");
   assert.match(app, /secrets\.randbelow/);
   assert.match(app, /use_random_seed=False, seeds=seed/);
 });
