@@ -668,6 +668,8 @@ export async function settleMusicJob(
   for (const track of fresh) {
     const claimed = await claimAndChargeTrack(row, track);
     if (!claimed) continue;
+    /* the book of what is held grows with each song of this walk; before, the next song wrote over the one before it */
+    row.chargedIndexes = [...parseCharged(row), track.index];
     /* the weave must outlive the answer: on a serverless sky, work left floating after the response is frozen and never lands (the song stayed
        "weaving" forever). after() keeps this invocation alive until the take is woven (the route's maxDuration is its ceiling). */
     try {

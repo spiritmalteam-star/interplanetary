@@ -1007,3 +1007,14 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
   otherwise, and `askFrom` refuses only one thing: singing with no words. The gate in `/api/music/generate` no longer turns a song
   away for its language either.
 - **Not tested here:** whether the sound is actually better — Claude cannot hear. Judged by the founder.
+
+## 2026-12-29 — Claude: songs without static, faster, one after another
+
+- **Founder:** remove the static, no pause between songs, make them faster.
+- **Static:** the model leaves an even layer of white noise under quiet passages, whatever the caption says. `finish()` in `services/songs/app.py` lowers it about 16 dB (`afftdn`, a current ffmpeg from `imageio-ffmpeg`: the image's 4.4 does half the work). Louder music changes by at most 0.3 dB. `SHIFT = 3.0` is what the turbo model was made for; we were running 1.0.
+- **Speed (A10, measured):** 228 s song 63 → about 34 s; 120 s piece 38 → about 20 s. The writer ran in its slow way because `flash_attn` was missing; it is compiled in the image (first build about 20 min, then cached; keep new packages in later layers). Memory snapshots (a Modal alpha feature): a sleeping maker wakes in 6 to 10 s, was 79 s. The first wakes after each deploy still take about 90 s.
+- **Seeds:** a maker woken from a snapshot repeats its random numbers, so every song gets a seed from `secrets`. Do not go back to `use_random_seed=True`.
+- **Site:** the song starts with the POST, not the first poll; the card wakes and the caption is written while the lyrics are written; songs beyond `MAKER_LINE` (5) wait uncharged as "pending" instead of timing out; another song can be asked for while the Aether is still answering; the player fetches the next song during the last 30 s, and a song asked for on its own joins the queue.
+- **Also fixed:** in a set, `chargedIndexes` kept only the last song of each walk.
+- **Trial:** run `songs-deploy.yml` with `trial: A10`. It measures a separate copy (`reflectme-songs-trial`) and stops it. The live maker is not touched.
+- **Not tested here:** the sound by ear (Claude cannot hear), and the screen with a signed-in account.
