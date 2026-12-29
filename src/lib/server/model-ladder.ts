@@ -45,6 +45,11 @@ export function spareRungFor(lead: string, steady: string | undefined, envValue:
   return [lead, steady].some((m) => m.toLowerCase() === raw.toLowerCase()) ? undefined : raw;
 }
 
+/** A CROWDED MOMENT IS WAITED OUT (founder, 2026-12-29: "make sure the Mirror is always responding") — the free rungs answer few people at
+    once and are free again when somebody's answer ends, usually within a minute. The visitor waits up to about 70 s before a word of
+    refusal; it was 8.5 s, and two questions in a row were refused while one long answer was being written. */
+export const CROWDED_WAITS_MS = [1000, 2500, 5000, 6000, 7000, 8000, 10000, 10000, 10000, 10000];
+
 /** which rung each try of a crowded moment asks: the two free rungs take turns */
 export function rungForTry(attempt: number, steady: string, spare: string | undefined): string {
   return spare && attempt % 2 === 0 ? spare : steady;

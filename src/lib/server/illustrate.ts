@@ -57,6 +57,8 @@ export async function planScenes(text: string, scope: string | null): Promise<Sc
   ].join("\n");
   try {
     const zai = await ZAI.create();
+    /* a planner nobody waits for any more is stopped: left alone it kept a free voice busy while the next question was refused */
+    const enough = AbortSignal.timeout(PLAN_MS);
     const done = await Promise.race([
       zai.chat.completions.create({
         messages: [
@@ -67,6 +69,8 @@ export async function planScenes(text: string, scope: string | null): Promise<Sc
         max_tokens: 900,
         temperature: 0.5,
         tier: "lite",
+        behind: true,
+        signal: enough,
       } as Parameters<typeof zai.chat.completions.create>[0]),
       new Promise<never>((_, no) => setTimeout(() => no(new Error("the planner took too long")), PLAN_MS)),
     ]);
