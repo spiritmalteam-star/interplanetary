@@ -5,6 +5,7 @@ import {
   spendWalletCredits,
 } from "@/lib/server/wallet";
 import { keepWovenSound } from "@/lib/server/music-vault";
+import { writeCaption } from "@/lib/server/music/caption";
 import { askFrom, languageInStyle, singingLanguage } from "@/lib/server/music/house-maker-core";
 import { houseMakerOn, houseSong } from "@/lib/server/music/house-maker";
 import { openSpend, type Gate } from "@/lib/server/spend/guard";
@@ -430,8 +431,12 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
     /* THE HOUSE'S OWN MAKER FIRST (founder, 2026-12-29); Lyria keeps the songs it cannot sing (Albanian) and stands in when it
        refuses quickly — a slow failure leaves no time for a second song inside this call */
     const style = job.style ?? "";
+    const sung = !!songWords || style.includes(SUNG_MARK);
+    /* THE MIRROR WRITES FOR THE MAKER (founder, 2026-12-29): one line of musical words decides most of how a song sounds, so the
+       Mirror writes it from the chamber's direction and the visitor's own words. If it rests, the plain direction is used. */
+    const caption = ours ? await writeCaption({ style, intention: job.intention ?? "", sung, take: track.index, total }) : null;
     const ask = ours
-      ? askFrom({ style, lyrics: songWords || null, sung: !!songWords || style.includes(SUNG_MARK), language, turn: /a different key, ([^.]+)\. It must/.exec(prompt)?.[1] })
+      ? askFrom({ style, lyrics: songWords || null, sung, language, caption, turn: /a different key, ([^.]+)\. It must/.exec(prompt)?.[1] })
       : null;
     let made: { bytes: Buffer<ArrayBuffer>; mime: string } | null = null;
     if (ask) {
@@ -451,7 +456,7 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
       }
     }
     if (!made) {
-      if (!key) throw new Error("This song can't be made in this language at the moment. Nothing was charged.");
+      if (!key) throw new Error("The song could not be made this time. Nothing was charged. Continue the set to try again.");
       askedLyria = true;
       const weave = await lyriaWeave(prompt, key);
       made = { bytes: Buffer.from(weave.audioB64, "base64"), mime: weave.mime };

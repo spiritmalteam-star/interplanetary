@@ -992,3 +992,18 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **`HouseNotice`** now speaks only for the Mirror itself (busy or spent). The makers' line and the house-wide toast in `sign-in-gate` are gone, with `MAKERS_RESTING` and `MAKERS_REST_SONGS_OPEN` in `house-store`. Whoever actually reaches for a maker is still answered there and then (`MAKERS_RESTING_MESSAGE`, server side, unchanged).
 - **`ReflectChamber`:** `playerOpen` holds the Aether's `<Player />`; a `mq-tool` button (`am-player-tab`) stands before `HallHistoryButton`. It opens by itself on any change in the Aether's songs (a subscription, not an effect that sets state while rendering) and the same button folds it back. Folding never stops the music: the house has one audio element outside this screen.
 - **Not tested here:** the screen itself. Checked by unit tests and types only.
+
+## 2026-12-29 — Claude: the Mirror writes for the song maker, and the song gets its room
+
+- **Founder:** "merge the mirror energy with the song maker so we have high class music, all coherence, beats and rhythms" — the first songs sounded dull.
+- **Three causes, three answers.**
+  1. **The caption.** ACE-Step's own guide calls it the single most important input: one line of musical words (genre, era, instruments, groove, voice, timbre, production), no story, and never a tempo or a key — those are separate values. We were sending a stripped-down letter written for Lyria, the visitor's story inside it. Now `music/caption.ts` has the Mirror (Z.ai, the free rung) write that line for every song; `captionFrom` stays as the fallback when it rests, and no longer carries the story.
+  2. **The length.** The lyricist writes eight sections; we asked for 150 s. The guide: a full song is 210–270 s, and too short "feels rushed". `secondsFrom` now reads the lyric sections (20 s + 26 s each, 120–300). What the visitor chose still wins.
+  3. **The model.** `acestep-v15-turbo` (2B) → `acestep-v15-xl-turbo` (4B decoder, higher audio quality). The published table puts XL + the 1.7B writer inside a 20–24 GB card; the A10 has 24. Same 8 steps, so the speed is close. Modal's own timeout 300 → 600 s for the longer songs; the website still gives up at ~215 s and cancels the call, so a slow song is not paid for.
+- **A fourth cause, found the same hour.** The founder's songs failed on the live site while the maker sat idle: a SUNG song whose
+  language the maker was never taught (Albanian) — or whose words merely looked Albanian — was handed to Lyria, and Google's purse
+  is empty. The maker sings those words perfectly well when it is told nothing about the language; the founder heard the Albanian
+  sample and called it good. So `singingName` now gives the maker the language's name only when it knows it, and "unknown"
+  otherwise, and `askFrom` refuses only one thing: singing with no words. The gate in `/api/music/generate` no longer turns a song
+  away for its language either.
+- **Not tested here:** whether the sound is actually better — Claude cannot hear. Judged by the founder.
