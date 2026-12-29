@@ -2,6 +2,7 @@ import type { TranslationDict } from "../types";
 
 /** zh — the tongue loom's full weave. Mirror Entity Digital Chamber dictionary. */
 export const zh: TranslationDict = {
+  "Channeling": "传导中",
   "A first full turn: what you asked has begun asking back.": "首次完整旋转：你所求之物，亦开始向你探寻。",
   "A great revelation walks the line first, then steps off it: and seen from the side, this is what it really is.": "伟大的启示先沿界线行走，然后跨出它：从侧面看，这才是它真正的模样。",
   "A long line held steady — the spirit's architecture stands.": "一条长线恒久稳固 — 精神之架构屹立不倒。",

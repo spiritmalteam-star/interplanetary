@@ -32,6 +32,7 @@ import { TurnActions } from "./orb/TurnActions";
 import { OrbBranches } from "./orb/OrbBranches";
 import { BookMenu, readablePages } from "./orb/BookMenu";
 import { useBookNarrator } from "@/lib/orb/book-narrator";
+import { Channeling, StreamText, useScenesReady } from "./orb/Channeling";
 import { VoiceBar } from "./orb/VoiceBar";
 import { useHallPlayer } from "@/lib/orb/hall-player-store";
 import { ensureSignedIn, isGuest, mayGrowBranches, openLockedScope, resumeNextStep } from "@/lib/orb/sign-in-gate";
@@ -669,6 +670,7 @@ const LABEL: Record<Line, string> = {
   );
 
   /* THE AETHER'S SONGS and the ONE PLAYER: leaving the Aether and HealX stops the music (founder) */
+  useScenesReady();
   const songs = useAetherSongs((s) => s.songs);
   useEffect(() => useAetherSongs.getState().hydrate(), []);
   /* THE PLAYER LIVES IN THE AETHER'S CHAT ONLY (founder, 2026-12-13); the house player opens from "Music" in the hall's settings.
@@ -1298,7 +1300,9 @@ const LABEL: Record<Line, string> = {
     setSpacer((v) => (Math.abs(v - need) <= 1 ? v : need));
     if (anchorId !== lastAnchor.current) {
       lastAnchor.current = anchorId;
-      const top = Math.max(0, a.offsetTop - 8);
+      /* a long question on a small chat: the view goes just far enough to show the scene that waits beneath it */
+      const scene = el.querySelector<HTMLElement>(".mq-turn:has(.cs-wait)");
+      const top = Math.max(0, a.offsetTop - 8, scene ? scene.offsetTop + scene.offsetHeight - el.clientHeight + 2 : 0);
       requestAnimationFrame(() => el.scrollTo({ top, behavior: "smooth" }));
     }
   }, [anchorId, items.length, lastText]);
@@ -1505,7 +1509,15 @@ const LABEL: Record<Line, string> = {
                         onClose={closeBranches}
                       />
                     )}
-                    {it.role === "mirror" && !it.pending ? <IllustratedText turnId={it.id} text={it.text} inline={!wideRail} /> : <p>{it.text}</p>}
+                    {it.role === "you" ? (
+                      <p>{it.text}</p>
+                    ) : !it.pending ? (
+                      <IllustratedText turnId={it.id} text={it.text} inline={!wideRail} />
+                    ) : it.text === "…" ? (
+                      <Channeling scene={scope ?? "mirror"} turn={items.length >> 1} />
+                    ) : (
+                      <StreamText text={it.text} />
+                    )}
                     {/* a copy of the visitor's own words, at one touch (founder, 2026-12-21) */}
                     {it.role === "you" && it.text.trim().length > 0 && <CopyMine text={it.text} />}
                     {it.role === "mirror" && !it.pending && it.text.length > 1 && (

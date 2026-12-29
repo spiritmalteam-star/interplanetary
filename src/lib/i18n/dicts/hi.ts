@@ -2,6 +2,7 @@ import type { TranslationDict } from "../types";
 
 /** hi — the tongue loom's full weave. Mirror Entity Digital Chamber dictionary. */
 export const hi: TranslationDict = {
+  "Channeling": "चैनलिंग",
   "Branches of this transmission": "इस प्रसार की शाखाएं",
   "Choose": "चुनें",
   "Even voices": "यही आवाजें",

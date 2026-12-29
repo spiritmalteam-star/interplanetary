@@ -1,0 +1,71 @@
+/* THE CHANNELING SCENES — see ChannelingScene.tsx. Only transform, opacity and a dash move; no blur, no filter, no shadow. */
+.cs-scene { display: block; width: 100%; height: auto; overflow: visible; }
+.cs-scene * { transform-box: view-box; }
+.cs-skin { fill: var(--cs-skin); }
+.cs-robe { fill: var(--cs-a); }
+.cs-deep { fill: var(--cs-deep); }
+.cs-glow, .cs-star { fill: var(--cs-glow); }
+.cs-petal { fill: var(--cs-a); opacity: .6; }
+.cs-page { fill: var(--cs-page); stroke: var(--cs-deep); stroke-width: 1; stroke-linejoin: round; }
+.cs-blush { fill: #ff8fb0; opacity: .6; }
+.cs-arm, .cs-leg, .cs-face, .cs-line, .cs-note, .cs-paint { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cs-arm { stroke: var(--cs-skin); stroke-width: 6.5; }
+.cs-leg { stroke: var(--cs-deep); stroke-width: 9; }
+.cs-face { stroke: #2a1f6b; stroke-width: 1.5; }
+.cs-line { stroke: var(--cs-glow); stroke-width: 1.6; opacity: .75; }
+.cs-line[stroke-dasharray] { stroke-linecap: butt; }
+.cs-path { opacity: .28; }
+.cs-note { stroke: var(--cs-glow); stroke-width: 2; }
+.cs-paint { stroke-width: 4; stroke-dasharray: 100; animation: cs-paint 4.8s ease-in-out infinite; }
+
+.cs-breathe { animation: cs-breathe 4.4s ease-in-out infinite; }
+.cs-float { animation: cs-float 3.8s ease-in-out infinite; }
+.cs-sway { animation: cs-sway 5s ease-in-out infinite; }
+.cs-turn { animation: cs-turn 5.6s ease-in-out infinite; }
+.cs-sweep { animation: cs-sweep 5.6s ease-in-out infinite; }
+.cs-lift { animation: cs-lift 4.4s ease-in-out infinite; }
+.cs-lift.cs-back { animation-name: cs-lift-r; }
+.cs-dawn { animation: cs-dawn 4.4s ease-in-out infinite; }
+.cs-pulse { animation: cs-pulse 3.6s ease-in-out infinite; }
+.cs-beat { animation: cs-beat 1.9s ease-in-out infinite; }
+.cs-flame { animation: cs-flame 1.7s ease-in-out infinite; }
+.cs-rise { animation: cs-rise 3.4s ease-in-out infinite; }
+.cs-ripple { animation: cs-ripple 3.2s ease-out infinite; }
+.cs-wave { animation: cs-wave 3.6s ease-in-out infinite; }
+.cs-spin { animation: cs-spin 16s linear infinite; }
+.cs-orbit { animation: cs-spin 11s linear infinite; }
+.cs-slow { animation-duration: 26s; }
+.cs-flow { stroke-width: 2.2; stroke-dasharray: 26 74; animation: cs-flow 2.6s linear infinite; }
+.cs-spin.cs-back, .cs-flow.cs-back { animation-direction: reverse; }
+.cs-leaf { animation: cs-leaf 3s ease-in-out infinite; }
+.cs-helix { animation: cs-helix 3.4s ease-in-out infinite; }
+.cs-guest { opacity: 0; animation: cs-guest 18s linear infinite both; }
+
+@keyframes cs-breathe { 50% { transform: translateY(-1.5px) scale(1.015, 1.035); } }
+@keyframes cs-float { 50% { transform: translateY(-7px); } }
+@keyframes cs-sway { 0%, 100% { transform: rotate(-2.4deg); } 50% { transform: rotate(2.4deg); } }
+@keyframes cs-turn { 0%, 100% { transform: translateX(-5px) rotate(-3deg); } 50% { transform: translateX(5px) rotate(3deg); } }
+@keyframes cs-sweep { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(13deg); } }
+@keyframes cs-lift { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(8deg); } }
+@keyframes cs-lift-r { 0%, 100% { transform: rotate(20deg); } 50% { transform: rotate(-8deg); } }
+@keyframes cs-dawn { 0%, 100% { transform: translateY(12px); opacity: .6; } 50% { transform: translateY(-6px); opacity: 1; } }
+@keyframes cs-pulse { 0%, 100% { transform: scale(.92); opacity: .45; } 50% { transform: scale(1.05); opacity: .95; } }
+@keyframes cs-beat { 0%, 100% { transform: scale(.78); opacity: .55; } 50% { transform: scale(1.1); opacity: 1; } }
+@keyframes cs-flame { 0%, 100% { transform: scale(1, .88); } 50% { transform: scale(.88, 1.12); } }
+@keyframes cs-rise { 0% { transform: translateY(8px) scale(.6); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(-20px) scale(1); opacity: 0; } }
+@keyframes cs-ripple { 0% { transform: scale(.35); opacity: .8; } 100% { transform: scale(1.12); opacity: 0; } }
+@keyframes cs-wave { 0%, 100% { transform: translateX(-5px) scaleY(.6); opacity: .2; } 50% { transform: translateX(5px) scaleY(1.2); opacity: .5; } }
+@keyframes cs-spin { to { transform: rotate(360deg); } }
+@keyframes cs-flow { to { stroke-dashoffset: -100; } }
+@keyframes cs-paint { 0% { stroke-dashoffset: 100; opacity: .95; } 55%, 75% { stroke-dashoffset: 0; opacity: .95; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes cs-leaf { 0%, 15% { transform: scaleX(1); } 70%, 85% { transform: scaleX(-1); } 100% { transform: scaleX(-1); opacity: 0; } }
+@keyframes cs-helix { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+@keyframes cs-guest { 0% { opacity: 0; } 3%, 32% { opacity: 1; } 35%, 100% { opacity: 0; } }
+
+/* every phone wears the light look, and a scene lives only a few seconds: it moves there too. A weak device rests the drawn lines */
+[data-perf="eco"] .cs-scene :is(.cs-flow, .cs-paint) { animation: none; stroke-dashoffset: 0; }
+[data-hidden-tab] .cs-scene * { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .cs-scene * { animation: none !important; }
+  .cs-guest[data-first] { opacity: 1; }
+}
