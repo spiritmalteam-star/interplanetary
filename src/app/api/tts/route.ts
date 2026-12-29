@@ -4,6 +4,7 @@ import { voiceEngine, isVoiceId, type VoiceId } from "@/lib/i18n/core";
 import { meterRoute } from "@/lib/server/meter";
 import { buildWav, chunkText, MAX_CHUNKS, readWav, speakWithGoogle, speakWithOpenAI, type WavMeta } from "@/lib/server/voice-engines";
 import { speakWithHouse } from "@/lib/server/house-voice";
+import { spokenLanguage } from "@/lib/server/house-voice-core";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/tts — documentary-grade narration for transmissions.     */
@@ -30,6 +31,15 @@ import { speakWithHouse } from "@/lib/server/house-voice";
 
 export const POST = meterRoute("tts", postImpl);
 
+/** languages Google reads first (founder, 2026-12-29) */
+const GOOGLE_FIRST = new Set(["sq"]);
+
+const houseSound = (own: Buffer) =>
+  new NextResponse(new Uint8Array(own), {
+    status: 200,
+    headers: { "Content-Type": "audio/wav", "Content-Length": own.length.toString(), "Cache-Control": "no-store", "X-Voice-Engine": "house" },
+  });
+
 async function postImpl(req: NextRequest): Promise<NextResponse> {
   try {
     const body = await req.json().catch(() => null);
@@ -47,6 +57,8 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
     const wantsOpenAI = body?.engine === "openai";
     const wantsGoogle = body?.engine === "google" || body?.calm === true;
 
+    const spokenIn = typeof body?.lang === "string" && /^[a-z]{2}$/.test(body.lang) ? body.lang : undefined;
+
     if (typeof text !== "string" || !text.trim()) {
       return NextResponse.json(
         { error: "Nothing was given to narrate." },
@@ -57,13 +69,8 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
     /* THE HOUSE'S OWN VOICES (founder, 2026-12-29) — asked first by every reader; the older voices stand behind them */
     if (wantsOpenAI || wantsGoogle || text.length <= 2400) {
       const persona = body?.persona === "healx" || body?.persona === "hyperx" || body?.persona === "akashic" || body?.persona === "mirror" ? body.persona : undefined;
-      const own = await speakWithHouse(text, speed, persona, chosen ?? (voice === "reader" ? "reader" : undefined));
-      if (own) {
-        return new NextResponse(new Uint8Array(own), {
-          status: 200,
-          headers: { "Content-Type": "audio/wav", "Content-Length": own.length.toString(), "Cache-Control": "no-store", "X-Voice-Engine": "house" },
-        });
-      }
+      const own = await speakWithHouse(text, speed, persona, chosen ?? (voice === "reader" ? "reader" : undefined), { spokenIn });
+      if (own) return houseSound(own);
     }
 
     if (wantsOpenAI || wantsGoogle) {
@@ -98,6 +105,11 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
           });
         }
         fallbackError = google?.error;
+      }
+      /* Google could not read it: Albanian, which waits for Google, is read by the house after all */
+      if (GOOGLE_FIRST.has(spokenLanguage(spoken, !spokenIn) ?? spokenIn ?? "")) {
+        const own = await speakWithHouse(text, speed, undefined, chosen, { spokenIn, googleFailed: true });
+        if (own) return houseSound(own);
       }
       const anyError = sky?.error ?? fallbackError;
       const status = anyError ? 502 : 501;

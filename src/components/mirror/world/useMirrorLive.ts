@@ -385,13 +385,15 @@ export function useMirrorLive(opts: {
       body: JSON.stringify({ recent: recentRef.current ? recentRef.current() : recentWords(), lang: callLangRef.current ?? langRef.current, scope: scopeRef.current ?? undefined, ...(handle ? { handle } : {}) }),
     });
     if (!res.ok) {
-      const j = (await res.json().catch(() => null)) as { locked?: boolean; code?: string; error?: string } | null;
+      const j = (await res.json().catch(() => null)) as { locked?: boolean; code?: string; error?: string; houseLine?: boolean } | null;
       /* the day's free uses of this Mirror are spent (HealX, Manifest): said plainly, no other line */
       if (res.status === 429 && j?.code === "trial_spent") {
         lockedRef.current = true;
         throw new Error(j.error || "Today's 3 free answers here are used. They return tomorrow — or open this Mirror fully with a membership.");
       }
       if (res.status === 503 && j?.code === "makers_resting") {
+        /* the house line answers instead: nothing to explain, the caller opens it */
+        if (j.houseLine) throw new Error("");
         lockedRef.current = true;
         throw new Error("Voice calls are resting at the moment. You can still write to the Mirror.");
       }

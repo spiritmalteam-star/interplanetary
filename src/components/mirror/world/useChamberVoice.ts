@@ -370,7 +370,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
             /* the Akashic Guardian: an old, wise man's voice, slow (founder, 2026-12-20) */
             ? { text: part, voice: "sage", engine: "google", persona: "akashic", pace: 0.84 }
             : { text: part, voice: "sage", engine: "google", persona: "mirror", pace: 0.92, ...chosenVoiceFields() };
-    const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, lang: langRef.current }) });
     if (!res.ok) throw new Error("quiet");
     return URL.createObjectURL(await res.blob());
   }, []);
