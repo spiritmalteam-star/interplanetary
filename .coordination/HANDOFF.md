@@ -1029,3 +1029,10 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Also fixed:** in a set, `chargedIndexes` kept only the last song of each walk.
 - **Trial:** run `songs-deploy.yml` with `trial: A10`. It measures a separate copy (`reflectme-songs-trial`) and stops it. The live maker is not touched.
 - **Not tested here:** the sound by ear (Claude cannot hear), and the screen with a signed-in account.
+
+## 2026-12-29 — Claude: the orb talks while Google rests
+
+- **Founder:** the voice does not work and the "resting" message shows.
+- **Cause:** Entangle asks for Google's live line. Its credit is spent, so the door answered 503 and the orb was locked with a message. The house voices (#226) only read text aloud.
+- **Now:** with `MODAL_VOICE=on` the door answers `houseLine: true`; the orb opens the house line (`useChamberVoice`: the browser's ear or `/api/asr`, the written Mirror, `/api/tts`) without a message, and the voice machine is woken at once. When Google's credit returns, the live line is used again by itself.
+- **Not covered:** a spoken answer in German, Dutch, Russian, Arabic, Greek or Turkish (no house voice). `/api/asr` (iPhone, Firefox) is not checked. #227 keeps a slow first waking from being cut off.

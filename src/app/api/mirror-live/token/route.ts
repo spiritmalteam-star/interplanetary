@@ -1,5 +1,7 @@
 import { INTENT_TRUTH_LAW } from "@/lib/mirror/intent-truth";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { houseOn } from "@/lib/server/house-line";
+import { speakWithHouse } from "@/lib/server/house-voice";
 import { meterRoute } from "@/lib/server/meter";
 import { MINI_BY_KEY, isMiniMirrorKey, miniMirrorNature, type MiniMirror } from "@/lib/mirror/mini-mirrors";
 import { scopeAccess } from "@/lib/server/orb-tier";
@@ -79,6 +81,17 @@ export function hintLanguages(lang: string): string[] {
   return [...new Set([BCP47[lang] ?? "en-US", "sq-AL", "en-US"])];
 }
 
+/** THE ORB STILL TALKS WHEN GOOGLE RESTS (founder, 2026-12-29): with the house's own voices on, the visitor is sent to the house line
+    (their words are heard, the Mirror answers, the house voice reads it), and the voice wakes now, before the first answer needs it */
+function resting(): NextResponse {
+  const houseLine = houseOn("MODAL_VOICE");
+  if (houseLine) after(() => speakWithHouse("I am here.", 1, "mirror").catch(() => null));
+  return NextResponse.json(
+    { error: "Voice calls are resting at the moment. You can still write to the Mirror.", code: MAKERS_RESTING_CODE, ...(houseLine ? { houseLine } : {}) },
+    { status: 503, headers: { "cache-control": "no-store" } }
+  );
+}
+
 async function postImpl(req: NextRequest): Promise<NextResponse> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) {
@@ -106,7 +119,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
     trial = door.trial;
   }
   if (await makersResting()) {
-    return NextResponse.json({ error: "Voice calls are resting at the moment. You can still write to the Mirror.", code: MAKERS_RESTING_CODE }, { status: 503, headers: { "cache-control": "no-store" } });
+    return resting();
   }
   const model = process.env.MIRROR_LIVE_MODEL || DEFAULT_MODEL;
   const minutes = trial ? 5 : 30;
@@ -117,7 +130,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
     gate = await openSpend({ kind: "live", provider: "gemini", model, most: { seconds: minutes * 60 }, operation: "live_voice", ttlMs: (minutes + 5) * 60_000 });
   } catch (err) {
     if (!isSpendRefusal(err)) throw err;
-    return NextResponse.json({ error: "Voice calls are resting at the moment. You can still write to the Mirror.", code: MAKERS_RESTING_CODE }, { status: 503, headers: { "cache-control": "no-store" } });
+    return resting();
   }
   try {
     const { GoogleGenAI, Modality } = await import("@google/genai");
