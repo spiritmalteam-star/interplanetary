@@ -71,7 +71,7 @@ export function captionFrom(style: string, turn = ""): string {
     .replace(/Instrumental — no vocals\./, "instrumental")
     .replace(/\s+/g, " ")
     .trim();
-  const tail = `${turn ? ` ${turn}.` : ""} Opens on a distinctive, playful hook. Clean polished studio mix.`;
+  const tail = `${turn ? ` ${turn}.` : ""} Opens on a distinctive hook. Clean polished studio mix.`;
   const room = 500 - tail.length;
   return `${s.length > room ? s.slice(0, room).replace(/\s+\S*$/, "") : s}${tail}`.trim();
 }

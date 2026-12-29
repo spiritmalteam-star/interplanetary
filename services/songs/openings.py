@@ -24,17 +24,17 @@ WISHES = {
     "playful-pop": dict(
         wish="a playful magical pop song about a summer ferry, like a toy orchestra that learned to dance",
         old=dict(caption="modern pop, playful, hopeful, piano, synth pads, soft drums, steady groove, female lead, airy backing vocals, bright polished mix, wide chorus", lyrics=WORDS),
-        new=dict(caption="playful toy-orchestra dance pop, whimsical and bright, opens on a skipping toy piano hook, music box, pizzicato strings, rubbery bass, handclaps and fingersnaps, bouncy syncopated groove, breathy smiling female lead, call-and-answer backing voices, crisp close mix, chorus opens wide with glockenspiel", lyrics=f"[Intro - toy piano hook]\n\n{WORDS}"),
+        new=dict(caption="playful magical toy-orchestra pop, summery, opens on a skipping toy piano hook, pizzicato strings, glockenspiel, rubbery bass, handclaps, bouncy syncopated groove, smiling female lead, call-and-answer backing voices, crisp close mix, chorus opens wide, playful toy pop", lyrics=f"[Intro - toy piano hook]\n\n{WORDS}"),
     ),
     "magic-forest": dict(
         wish="magical instrumental of an enchanted night forest where the fireflies play the music",
         old=dict(caption="ambient, magical, calm, soft piano, warm synth pads, gentle strings, slow and spacious, smooth tone, clean detailed studio mix, instrumental", lyrics=""),
-        new=dict(caption="enchanted cinematic folktronica, instrumental, wonder and mischief, opens on a sparkling celesta and kalimba pattern, harp glissandi, pizzicato strings, wooden percussion, warm cello melody, soft dancing pulse, airy wordless textures, glassy bells, deep clear mix, blooms from small to wide", lyrics="", scenes="[Intro - celesta and kalimba]\n\n[Main Theme - cello melody]\n\n[Build - wooden percussion joins]\n\n[Climax - full strings]\n\n[Breakdown - harp alone]\n\n[Final Theme - glass bells]\n\n[Outro - kalimba fades]"),
+        new=dict(caption="magical enchanted night forest music, instrumental, mysterious, opens on sparkling celesta like fireflies, harp, kalimba, soft strings, gentle floating pulse, glassy intimate mix, grows from tiny to wide, magical night forest", lyrics="", scenes="[Intro - sparkling celesta]\n\n[Main Theme - harp]\n\n[Build - kalimba joins]\n\n[Climax - soft strings]\n\n[Breakdown - celesta alone]\n\n[Final Theme - harp and strings]\n\n[Outro - fade out]"),
     ),
     "desert-funk": dict(
         wish="stylish desert funk with oud and a fat bassline, night drive, instrumental",
         old=dict(caption="funk, stylish, groovy, electric bass, oud, drums, night mood, warm tone, polished mix, instrumental", lyrics=""),
-        new=dict(caption="stylish desert funk, instrumental, nocturnal and sly, opens on a muted oud riff over fingersnaps, fat rubbery bassline, tight dry drums, darbuka fills, clavinet stabs, analogue synth lead, deep pocket groove, warm punchy seventies mix, riff grows into a horn-backed chorus", lyrics="", scenes="[Intro - muted oud riff]\n\n[Main Theme - bass and oud]\n\n[Build - darbuka fills]\n\n[Drop - full groove]\n\n[Breakdown - clavinet and snaps]\n\n[Final Theme - synth lead]\n\n[Outro - oud alone]"),
+        new=dict(caption="stylish desert funk, instrumental, night drive, opens on a dry oud riff alone, fat bassline, tight dry drums, darbuka, wah guitar, deep pocket groove, warm punchy seventies mix, oud and bass trade the melody, stylish desert funk", lyrics="", scenes="[Intro - oud riff]\n\n[Main Theme - fat bassline]\n\n[Build - darbuka]\n\n[Drop - full groove]\n\n[Breakdown - oud alone]\n\n[Final Theme - oud and bass]\n\n[Outro - bassline]"),
     ),
 }
 

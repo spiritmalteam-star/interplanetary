@@ -19,7 +19,7 @@ test("the caption is short, keeps the sound and drops the letter to Lyria", () =
     const c = captionFrom(b.style, "a brighter turn");
     assert.ok(c.length <= 500, String(c.length));
     assert.doesNotMatch(c, /pristine|hiss|PROMPT ONLY|Do not add|never sing|spiritual|follow it strictly|unmistakably|One continuous/);
-    assert.match(c, /a brighter turn\. Opens on a distinctive, playful hook\. Clean polished studio mix\.$/);
+    assert.match(c, /a brighter turn\. Opens on a distinctive hook\. Clean polished studio mix\.$/);
   }
   assert.match(captionFrom(brief({ instrumental: true, studio: { promptOnly: true }, intention: "dark 90s trip hop, dusty drums" }).style), /^dark 90s trip hop, dusty drums\. instrumental/);
   /* the visitor's story is not a musical word: the maker reads sound, not meaning */

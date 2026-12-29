@@ -71,7 +71,7 @@ test("no song begins with nothing said about its beginning", () => {
   const still = askFrom({ style, lyrics: null, sung: false, language: "en" });
   assert.equal(still.lyrics, "");
   assert.match(still.scenes, /^\[Intro - signature hook\][\s\S]*\[Climax\][\s\S]*\[Outro\]$/);
-  assert.match(still.caption, /distinctive, playful hook/);
+  assert.match(still.caption, /distinctive hook/);
 });
 
 test("the visitor's words lead, and the songs of a set do not begin alike", () => {
@@ -79,6 +79,9 @@ test("the visitor's words lead, and the songs of a set do not begin alike", () =
   assert.match(o.user, /^THE VISITOR ASKED FOR[^\n]*gypsy jazz with a toy piano/);
   assert.match(o.system, /THE VISITOR'S WORDS COME FIRST/);
   assert.match(o.system, /never with an empty pad or plain slow chords/);
+  assert.match(o.system, /If they named an instrument, it IS that one/);
+  assert.match(o.system, /at most five instruments/);
+  assert.match(o.system, /never add playful, happy, dreamy or any other mood they did not ask for/);
   assert.match(o.user, /one bold chord/);
   assert.equal(new Set([0, 1, 2, 3, 4, 5].map((t) => openingIdea(t, 0.73))).size, 6);
   assert.ok(OPENING_IDEAS.includes(openingIdea(0)));
