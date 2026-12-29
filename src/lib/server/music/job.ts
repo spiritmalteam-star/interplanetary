@@ -418,7 +418,7 @@ async function weaveTrack(job: JobRow, track: JobTrackRow): Promise<void> {
     const ask = ours
       ? askFrom({ style, lyrics: songWords || null, sung: !!songWords || style.includes(SUNG_MARK), language, turn: /a different key, ([^.]+)\. It must/.exec(prompt)?.[1] })
       : null;
-    let made: { bytes: Buffer; mime: string } | null = null;
+    let made: { bytes: Buffer<ArrayBuffer>; mime: string } | null = null;
     if (ask) {
       const started = Date.now();
       try {

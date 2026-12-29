@@ -16,7 +16,7 @@ function door() {
 export const houseMakerOn = (): boolean => door() !== null;
 
 /** one song as MP3 bytes; throws when it could not be made */
-export async function houseSong(ask: SongAsk, patience = PATIENCE_MS, every = EVERY_MS): Promise<Buffer> {
+export async function houseSong(ask: SongAsk, patience = PATIENCE_MS, every = EVERY_MS): Promise<Buffer<ArrayBuffer>> {
   const d = door();
   if (!d) throw new Error("song maker: not set");
   const until = Date.now() + patience;
