@@ -34,6 +34,8 @@
 import { isModelRungRefusal, steadyRungFor, rungForTry, spareRungFor, isResting, RUNG_REST_MS } from "@/lib/server/model-ladder";
 import { noteServedModel, noteProviderUsage, currentAiOperation } from "@/lib/server/ai-trace";
 import { tierForOperation, geminiReasoningEffort, isStrictCreativeOperation, CreativeModelUnavailableError, type ModelTier } from "@/lib/model-allocation";
+import { firstWord } from "@/lib/server/first-word";
+import { signalFrom } from "@/lib/server/house-signals-core";
 import { openStreamWithFallback, type SkyRest } from "@/lib/sky-fallback";
 import { parseProviderUsage, usageFromSseLine, type ParsedUsage } from "@/lib/server/usage-parse";
 import { openSpend, spend, spendRules, type Gate } from "@/lib/server/spend/guard";
@@ -827,6 +829,9 @@ function after$(work: () => Promise<void>): void {
   void import("next/server").then(({ after }) => after(quiet)).catch(() => void quiet());
 }
 
+/** how long the first free voice may be silent before the second is asked too */
+const FIRST_WORD_MS = 900;
+
 class CloudBackend implements ZAIClient {
   /* the voice rides the Z.ai sky alone (CogTTS — the house voices
      xiaochen and tongtong are its own) — independent of which brain
@@ -855,7 +860,7 @@ class CloudBackend implements ZAIClient {
         ? this.cfg.model
         : this.cfg.steadyModel;
     if (!steady) return this.completeOnce(params, lead);
-    if (isResting(CloudBackend.resting, lead, Date.now())) {
+    if (isResting(CloudBackend.resting, lead, Date.now()) || (await this.leadClosed(lead))) {
       return this.completeSteady(params, steady);
     }
     try {
@@ -863,10 +868,22 @@ class CloudBackend implements ZAIClient {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (!isModelRungRefusal(msg)) throw err;
-      if (!msg.includes(BUDGET_MARK)) CloudBackend.resting.set(lead, Date.now() + RUNG_REST_MS);
+      if (!msg.includes(BUDGET_MARK)) this.restLead(lead, msg);
       console.warn(`[zai] ${lead} refused - the steady rung ${steady} answers`);
       return this.completeSteady(params, steady);
     }
+  }
+
+  /* a flagship whose balance is spent is remembered by every server, so visitors do not each wait for the same refusal */
+  private restLead(lead: string, why: string): void {
+    CloudBackend.resting.set(lead, Date.now() + RUNG_REST_MS);
+    if (this.cfg.provider === "gemini" || lead !== this.cfg.model || signalFrom("zai", why) !== "spent") return;
+    after$(async () => (await import("@/lib/server/house-signals")).noteLeadSpent());
+  }
+
+  private async leadClosed(lead: string): Promise<boolean> {
+    if (this.cfg.provider === "gemini" || lead !== this.cfg.model || !this.cfg.steadyModel) return false;
+    return (await import("@/lib/server/house-signals")).closedDoors().then((d) => d.lead, () => false);
   }
 
   /* the steady rung, and the spare one at once when the steady one is crowded */
@@ -1100,21 +1117,29 @@ class CloudBackend implements ZAIClient {
         const steady = this.cfg.steadyModel;
         const lead = this.cfg.model;
         const resting =
-          !!steady && isResting(CloudBackend.resting, lead, Date.now());
+          !!steady && (isResting(CloudBackend.resting, lead, Date.now()) || (await this.leadClosed(lead)));
         const first = resting && steady ? steady : lead;
         /* the rung that truly answers — named for the witness before the
            stream ever leaves this door (model names only, never keys) */
         let servedRung = first;
-        let res = await run(first);
+        /* the free rungs: the first to say a word is heard. A manuscript keeps to one voice (the creative law). */
+        const spareVoice = steady && !isStrictCreativeOperation(currentAiOperation()) ? this.cfg.spareModel : undefined;
+        const runSteady = async (rung: string): Promise<Response> => {
+          if (!spareVoice) return run(rung);
+          const won = await firstWord(rung, spareVoice, run, FIRST_WORD_MS);
+          servedRung = won.name;
+          return won.res;
+        };
+        let res = resting ? await runSteady(first) : await run(first);
         /* THE MODEL LADDER: the flagship refused for a model-side reason,
            so the same sky is asked once on the steady rung */
         if (!res.ok && steady && !resting) {
           const detail = (await res.clone().text().catch(() => "")).slice(0, 400);
           if (isModelRungRefusal(`${this.cfg.label} stream ${res.status}: ${detail}`)) {
-            if (!detail.includes(BUDGET_MARK)) CloudBackend.resting.set(lead, Date.now() + RUNG_REST_MS);
+            if (!detail.includes(BUDGET_MARK)) this.restLead(lead, detail);
             console.warn(`[zai] ${lead} stream refused (${res.status}) - the steady rung ${steady} answers`);
             servedRung = steady;
-            res = await run(steady);
+            res = await runSteady(steady);
           }
         }
         if (!res.ok && isTransientError(`${res.status}`)) {
@@ -1600,7 +1625,7 @@ function chainChatBackends(
            spent quota above all) the second sky streams the answer */
         ...(primary.chat.completions.createStream
           ? {
-              createStream: (params: ChatParams) => {
+              createStream: async (params: ChatParams) => {
                 const t = withTier(params);
                 /* an unassigned workspace (or an ask pinned to Z.ai) streams from Z.ai as before */
                 if ((params.zai === true || !t.tier) && fallback.chat.completions.createStream) {
@@ -1611,6 +1636,8 @@ function chainChatBackends(
                 if (!second || isStrictCreativeOperation(currentAiOperation())) {
                   return primary.chat.completions.createStream!(t);
                 }
+                /* the first sky's credit is spent and every server knows it: nobody waits for one more refusal */
+                if (await (await import("@/lib/server/house-signals")).closedDoors().then((d) => d.gemini, () => false)) return second(t);
                 return openStreamWithFallback(
                   () => primary.chat.completions.createStream!(t),
                   () => second(t),

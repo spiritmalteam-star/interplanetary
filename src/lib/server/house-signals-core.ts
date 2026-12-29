@@ -4,13 +4,18 @@
 export type Sky = "gemini" | "zai";
 export type SignalKind = "spent" | "busy";
 export interface Signal { kind: SignalKind; at: number }
-export interface HouseSignals { makers: Signal | null; mirror: Signal | null }
+export interface HouseSignals { makers: Signal | null; mirror: Signal | null; lead?: Signal | null }
 
 /** the makers stay marked until one answers again (or this long, so a lost "answered" never closes them for good) */
 export const MAKERS_REST_MS = 6 * 60 * 60_000;
 /** an overloaded Mirror is said to rest for this long after the last refusal */
 export const MIRROR_BUSY_MS = 90_000;
 export const MIRROR_SPENT_MS = 10 * 60_000;
+
+/** THE CLOSED DOORS (founder, 2026-12-29: "make them both faster"): a voice whose credit is spent is knocked on once in this long, by one
+    server for all of them; every other answer goes straight to the one that writes */
+export const KNOCK_AGAIN_MS = 10 * 60_000;
+export const closedDoor = (s: Signal | null | undefined, now = Date.now()): boolean => s?.kind === "spent" && now - s.at < KNOCK_AGAIN_MS;
 
 /** what a refused call says about its sky; null when it says nothing lasting (a bad request, a safety block, a plain per-minute limit) */
 export function signalFrom(sky: Sky, message: string): SignalKind | null {

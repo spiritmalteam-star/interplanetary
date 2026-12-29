@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
 import { voiceEngine, isVoiceId, type VoiceId } from "@/lib/i18n/core";
-import { meterRoute } from "@/lib/server/meter";
+import { meterRoute, type MeterContext } from "@/lib/server/meter";
+import { costOf } from "@/lib/server/costs";
 import { buildWav, chunkText, MAX_CHUNKS, readWav, speakWithGoogle, speakWithOpenAI, type WavMeta } from "@/lib/server/voice-engines";
 import { speakWithHouse } from "@/lib/server/house-voice";
 import { spokenLanguage } from "@/lib/server/house-voice-core";
@@ -40,7 +41,10 @@ const houseSound = (own: Buffer) =>
     headers: { "Content-Type": "audio/wav", "Content-Length": own.length.toString(), "Cache-Control": "no-store", "X-Voice-Engine": "house" },
   });
 
-async function postImpl(req: NextRequest): Promise<NextResponse> {
+/** a short piece of a longer answer costs its share, so reading an answer in small pieces never costs a visitor more */
+const FULL_PIECE = 320;
+
+async function postImpl(req: NextRequest, ctx?: MeterContext): Promise<NextResponse> {
   try {
     const body = await req.json().catch(() => null);
     const text: unknown = body?.text;
@@ -64,6 +68,11 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
         { error: "Nothing was given to narrate." },
         { status: 400 }
       );
+    }
+
+    if (text.length < FULL_PIECE) {
+      const full = costOf("tts");
+      ctx?.chargeExtra(Math.max(1, Math.round((full * text.length) / FULL_PIECE)) - full, "a short piece");
     }
 
     /* THE HOUSE'S OWN VOICES (founder, 2026-12-29) — asked first by every reader; the older voices stand behind them */

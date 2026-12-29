@@ -7,6 +7,8 @@ export interface HouseLine {
 
 type Client = InstanceType<(typeof import("modal"))["ModalClient"]>;
 let client: Client | null = null;
+type Machine = Awaited<ReturnType<Awaited<ReturnType<Client["cls"]["fromName"]>>["instance"]>>;
+const known = new Map<string, Promise<Machine>>();
 
 const modalLine: HouseLine = {
   async start(app, cls, method, ask) {
@@ -14,8 +16,18 @@ const modalLine: HouseLine = {
       const { ModalClient } = await import("modal");
       client = new ModalClient({ tokenId: process.env.MODAL_TOKEN_ID?.trim(), tokenSecret: process.env.MODAL_TOKEN_SECRET?.trim(), timeoutMs: 15_000, maxRetries: 1 });
     }
-    const it = await (await client.cls.fromName(app, cls)).instance();
-    const call = await it.method(method).spawn([ask]);
+    /* a machine once found is remembered: one trip less on every word */
+    const name = `${app}/${cls}`;
+    let it = known.get(name);
+    if (!it) {
+      it = client.cls.fromName(app, cls).then((c) => c.instance());
+      known.set(name, it);
+      it.catch(() => known.delete(name));
+    }
+    const call = await (await it).method(method).spawn([ask]).catch((err: unknown) => {
+      known.delete(name);
+      throw err;
+    });
     return { wait: (timeoutMs) => call.get({ timeoutMs }), stop: () => call.cancel() };
   },
 };
