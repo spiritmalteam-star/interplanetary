@@ -56,6 +56,20 @@ test("a refusal hands over at once; two refusals give the first one's answer bac
   assert.equal(await both.res.text(), "crowded");
   await assert.rejects(firstWord("A", "B", async () => { throw new Error("no line"); }, 10), /no line/);
 });
+test("a silent voice is asked again when the other one is crowded", async () => {
+  const log = [];
+  let a = 0;
+  const t = Date.now();
+  const got = await firstWord("A", "B", async (n) => (log.push(n), n === "B" ? new Response("crowded", { status: 429 }) : a++ ? voice(5, ["fresh"]) : voice(900, ["stuck"], log, "A")), 30);
+  assert.equal(got.name, "A");
+  assert.equal(await said(got.res), "fresh");
+  assert.ok(Date.now() - t < 500);
+  assert.deepEqual(log.slice(0, 3), ["A", "B", "A"]);
+  const n = log.filter((x) => x.length === 1).length;
+  await new Promise((r) => setTimeout(r, 950));
+  assert.equal(log.filter((x) => x.length === 1).length, n, "nobody is asked after the answer has begun");
+  assert.ok(log.includes("stopped A"));
+});
 test("an empty piece is not a word", () => {
   assert.equal(holdsWord(word("")), false);
   assert.equal(holdsWord(word("Hi")), true);
