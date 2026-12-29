@@ -50,6 +50,7 @@ class Songs:
         said, ok = self.writer.initialize(checkpoint_dir=CHECKPOINTS, lm_model_path=WRITER, backend="vllm", device="cuda")
         if not ok:
             raise RuntimeError(f"writer model: {said}")
+        hush()
 
     @modal.method()
     def make(self, song: dict) -> bytes:
@@ -57,6 +58,7 @@ class Songs:
 
         from acestep.inference import GenerationConfig, GenerationParams, generate_music
 
+        hush()
         song = clean(song)
         lyrics = song["lyrics"]
         result = generate_music(
@@ -78,9 +80,40 @@ class Songs:
         if not result.success:
             raise RuntimeError("the song could not be made")
         path = Path(result.audios[0]["path"])
+        trim(path)
         sound = path.read_bytes()
         path.unlink(missing_ok=True)
         return sound
+
+
+def hush():
+    """The model writes every caption and lyric into its log; a visitor's words do not belong there."""
+    import logging
+
+    from loguru import logger
+
+    logger.remove()
+    logging.disable(logging.CRITICAL)
+
+
+def trim(path):
+    """The model often ends a song early and leaves seconds of silence behind it; two seconds are kept."""
+    import re
+    import subprocess
+
+    said = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", "silencedetect=noise=-50dB:d=3", "-f", "null", "-"], capture_output=True, text=True).stderr
+    whole = re.search(r"Duration: (\d+):(\d+):([\d.]+)", said)
+    gaps = re.findall(r"silence_start: ([\d.]+)[\s\S]*?silence_end: ([\d.]+)", said)
+    if not whole or not gaps:
+        return
+    length = int(whole[1]) * 3600 + int(whole[2]) * 60 + float(whole[3])
+    start, end = map(float, gaps[-1])
+    if end < length - 0.5 or start < 15:
+        return  # a pause inside the song, or hardly any song: left as it is
+    short = path.with_suffix(".trim.mp3")
+    done = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-t", f"{start + 2:.2f}", "-c", "copy", str(short)], capture_output=True)
+    if done.returncode == 0 and short.stat().st_size > 10_000:
+        short.replace(path)
 
 
 def clean(body: dict) -> dict:
@@ -128,6 +161,7 @@ TRIES = {
 @app.local_entrypoint()
 def samples(out: str = "samples"):
     """Three songs to listen to, with the time each took."""
+    import subprocess
     import time
     from pathlib import Path
 
@@ -136,4 +170,10 @@ def samples(out: str = "samples"):
     for name, song in TRIES.items():
         start = time.time()
         Path(out, f"{name}.mp3").write_bytes(maker.make.remote(song))
-        print(f"{name}: {time.time() - start:.0f} s")
+        took = time.time() - start
+        heard = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-i", str(Path(out, f"{name}.mp3")), "-af", "silencedetect=noise=-50dB:d=3,ebur128=framelog=quiet", "-f", "null", "-"],
+            capture_output=True, text=True,
+        ).stderr
+        facts = [x.strip() for x in heard.splitlines() if any(k in x for k in ("Duration:", "Audio:", "silence_duration", "I: ", "LRA: "))]
+        print(f"[sample] {name}: {took:.0f} s | {' | '.join(facts)}")

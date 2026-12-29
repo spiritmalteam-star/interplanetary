@@ -35,7 +35,18 @@ jobs:
           modal run services/songs/app.py::prepare
           modal deploy services/songs/app.py
       - if: steps.keys.outputs.ready == 'yes' && (inputs.samples || github.ref != 'refs/heads/main')
-        run: modal run services/songs/app.py::samples
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          modal run services/songs/app.py::samples
+      - if: steps.keys.outputs.ready == 'yes' && (inputs.samples || github.ref != 'refs/heads/main')
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: steps.keys.outputs.ready == 'yes' && (inputs.samples || github.ref != 'refs/heads/main')
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --prefix "$RUNNER_TEMP/line" modal@0.12.1 >/dev/null
+          ln -sfn "$RUNNER_TEMP/line/node_modules" node_modules
+          node --experimental-strip-types --no-warnings services/songs/check.mjs
       - if: steps.keys.outputs.ready == 'yes' && (inputs.samples || github.ref != 'refs/heads/main')
         uses: actions/upload-artifact@v4
         with:
