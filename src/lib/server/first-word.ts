@@ -50,15 +50,20 @@ async function untilFirstWord(res: Response, name: string, gone: () => boolean):
 }
 
 /** asks `first`, and `second` too when no word has come within `headStart` ms. If neither speaks, the first one's own answer is returned. */
-export async function firstWord(first: string, second: string, ask: (name: string) => Promise<Response>, headStart: number): Promise<{ res: Response; name: string }> {
+export async function firstWord(first: string, second: string, ask: (name: string, stop: AbortSignal) => Promise<Response>, headStart: number): Promise<{ res: Response; name: string }> {
   let winner: string | null = null;
+  /* the one that is not heard is hung up on at once, even while it is still silent: the free voices have few places, and it would keep one */
+  const line = new Map([first, second].map((n) => [n, new AbortController()]));
   const lane = async (name: string): Promise<Lane> => {
-    const got = await untilFirstWord(await ask(name), name, () => winner !== null && winner !== name);
+    const got = await untilFirstWord(await ask(name, line.get(name)!.signal), name, () => winner !== null && winner !== name);
     if (winner !== null && winner !== name) {
       await got.res.body?.cancel().catch(() => undefined);
       throw new Error("not needed");
     }
-    if (got.word) winner = name;
+    if (got.word) {
+      winner = name;
+      for (const [n, l] of line) if (n !== name) l.abort();
+    }
     return got;
   };
   const silent = (l: Lane): Lane => {

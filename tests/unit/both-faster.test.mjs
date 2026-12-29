@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { firstWord, holdsWord } from "../../src/lib/server/first-word.ts";
+import { CROWDED_WAITS_MS } from "../../src/lib/server/model-ladder.ts";
 import { nextVoicePiece } from "../../src/lib/mirror/voice-pieces.ts";
 import { closedDoor, KNOCK_AGAIN_MS } from "../../src/lib/server/house-signals-core.ts";
 
@@ -55,6 +56,21 @@ test("a refusal hands over at once; two refusals give the first one's answer bac
   assert.equal(both.res.status, 429);
   assert.equal(await both.res.text(), "crowded");
   await assert.rejects(firstWord("A", "B", async () => { throw new Error("no line"); }, 10), /no line/);
+});
+test("the voice that is not heard is hung up on, even before it has answered at all", async () => {
+  let hung = false;
+  const got = await firstWord("A", "B", (n, stop) => (n === "B" ? Promise.resolve(voice(5, ["here"])) : new Promise((_, no) => stop.addEventListener("abort", () => { hung = true; no(new Error("hung up")); }))), 20);
+  assert.equal(got.name, "B");
+  assert.equal(await said(got.res), "here");
+  assert.equal(hung, true);
+});
+test("a crowded moment is waited out for about a minute, and pictures never take the first voice", () => {
+  const all = CROWDED_WAITS_MS.reduce((x, y) => x + y, 0);
+  assert.ok(all >= 60_000 && all <= 90_000, `${all}`);
+  const client = readFileSync(new URL("../../src/lib/zai-client.ts", import.meta.url), "utf8");
+  assert.match(client, /withRetry\(ask, CROWDED_WAITS_MS\)/);
+  assert.match(client, /if \(params\.behind && spare\) return this\.completeOnce\(params, spare\);/);
+  assert.match(readFileSync(new URL("../../src/lib/server/illustrate.ts", import.meta.url), "utf8"), /behind: true,\s+signal: enough,/);
 });
 test("an empty piece is not a word", () => {
   assert.equal(holdsWord(word("")), false);

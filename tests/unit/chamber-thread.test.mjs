@@ -24,5 +24,5 @@ test("the question stands at once and the answer grows on the glass, under the i
 test("a crowded Z.ai stream is asked again on the rung that answers, with patience", () => {
   const src = readFileSync("src/lib/zai-client.ts", "utf8");
   assert.match(src, /const again = servedRung;/);
-  assert.match(src, /STREAM_RETRY_DELAYS_MS\);/);
+  assert.match(src, /withRetry\(ask, CROWDED_WAITS_MS\);/);
 });

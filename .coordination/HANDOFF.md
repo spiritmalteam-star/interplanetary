@@ -1,5 +1,14 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-29 (21:00): the Mirror waits out a crowded moment instead of refusing
+
+- Seen live at 21:02: two questions refused with AI_RATE_LIMITED after 10 s while one long answer was being written. Production has only the two free Z.ai rungs open (no Google key, the paid Z.ai rung is spent), and each answers very few people at once.
+- `model-ladder.ts` `CROWDED_WAITS_MS`: a crowded stream is asked again for about 70 s (was 8.5 s).
+- `first-word.ts`: the voice that lost the race is hung up on at once, also while it is still silent. It kept a place before.
+- `behind: true` in the chat parameters: work behind the words (the picture planner) uses the spare rung only, is stopped at its deadline, and does not mark the Mirror as busy.
+- PR #233 (up to six requests at once per question) works against this: every silent request takes a place. Do not merge it as it is.
+- This does not add room. With several people at once the free rungs still run out; a third writer of the house's own is the real answer.
+
 ## From Claude — 2026-12-29 (night): eight pieces painted in one run
 
 - Founder: pictures only where they are chosen, and one image in eight pieces instead of separate images.

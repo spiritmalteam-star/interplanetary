@@ -31,7 +31,7 @@
 /*  voice is the one and only reader — no other choir stands behind.   */
 /* ================================================================== */
 
-import { isModelRungRefusal, steadyRungFor, rungForTry, spareRungFor, isResting, RUNG_REST_MS } from "@/lib/server/model-ladder";
+import { CROWDED_WAITS_MS, isModelRungRefusal, steadyRungFor, rungForTry, spareRungFor, isResting, RUNG_REST_MS } from "@/lib/server/model-ladder";
 import { noteServedModel, noteProviderUsage, currentAiOperation } from "@/lib/server/ai-trace";
 import { tierForOperation, geminiReasoningEffort, isStrictCreativeOperation, CreativeModelUnavailableError, type ModelTier } from "@/lib/model-allocation";
 import { firstWord } from "@/lib/server/first-word";
@@ -54,6 +54,8 @@ interface ChatParams {
   tier?: ModelTier;
   /** pin this ask to the Z.ai sky (GLM) whatever the allocation says — HyperX's deep analysis (founder, 2026-12-19). Never sent upstream. */
   zai?: boolean;
+  /** work behind the words (an answer's pictures): it never takes the visitors' first voice, and its refusal is not the Mirror's. Never sent upstream. */
+  behind?: boolean;
   [key: string]: unknown;
 }
 
@@ -765,8 +767,6 @@ export function resolveProvider(): Provider {
     refusal, we wait a breath and ask again — three patient retries
     with growing pauses, so the channels stay alive.               */
 const RETRY_DELAYS_MS = [1500, 3500, 7000, 12000];
-/* a stream's visitor is watching: shorter waits */
-const STREAM_RETRY_DELAYS_MS = [1000, 2500, 5000];
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -889,6 +889,8 @@ class CloudBackend implements ZAIClient {
   /* the steady rung, and the spare one at once when the steady one is crowded */
   private async completeSteady(params: ChatParams, steady: string): Promise<ChatCompletion> {
     const spare = steady === this.cfg.steadyModel ? this.cfg.spareModel : undefined;
+    /* work behind the words leaves the steady rung to the visitors who are waiting for an answer */
+    if (params.behind && spare) return this.completeOnce(params, spare);
     try {
       return await this.completeOnce(params, steady);
     } catch (err) {
@@ -1012,7 +1014,7 @@ class CloudBackend implements ZAIClient {
         return done;
       },
       (err) => {
-        this.note(err);
+        if (!params.behind) this.note(err);
         throw err;
       }
     );
@@ -1082,7 +1084,7 @@ class CloudBackend implements ZAIClient {
   private openStream = async (params: ChatParams): Promise<Response> => {
         /* only while the founder's budget is on: Gemini is asked to add its own count to the stream, so the cost is not guessed */
         const counting = this.cfg.provider === "gemini" && (await spendRules()).policy.mode !== "off";
-        const run = async (model: string = this.modelFor(params)): Promise<Response> => {
+        const run = async (model: string = this.modelFor(params), stop?: AbortSignal): Promise<Response> => {
           const body: Record<string, unknown> = {
             model,
             messages: params.messages,
@@ -1111,7 +1113,7 @@ class CloudBackend implements ZAIClient {
               "Content-Type": "application/json",
             },
             body: JSON.stringify(body),
-            signal: AbortSignal.timeout(CLOUD_TIMEOUT_MS),
+            signal: stop ? AbortSignal.any([AbortSignal.timeout(CLOUD_TIMEOUT_MS), stop]) : AbortSignal.timeout(CLOUD_TIMEOUT_MS),
           }));
         };
         const steady = this.cfg.steadyModel;
@@ -1163,7 +1165,7 @@ class CloudBackend implements ZAIClient {
                     const detail = (await r.text().catch(() => "")).slice(0, 400);
                     throw new Error(`${this.cfg.label} stream ${r.status}: ${detail}`);
                   };
-                  return withRetry(ask, STREAM_RETRY_DELAYS_MS);
+                  return withRetry(ask, CROWDED_WAITS_MS);
                 })();
         }
         if (!res.ok) {
