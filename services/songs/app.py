@@ -29,7 +29,7 @@ image = (
     # THE WRITER'S SPEED (founder, 2026-12-29): planning a song took four fifths of the wait, because without flash_attn the writer
     # runs word by word in its slow way. From the authors' own package: their ready build for this torch, or built here from source.
     .uv_pip_install("setuptools", "wheel", "packaging", "ninja", "psutil", "einops")
-    .env({"FLASH_ATTN_CUDA_ARCHS": "80", "CUDA_HOME": "/usr/local/cuda", "MAX_JOBS": "8"})
+    .env({"FLASH_ATTN_CUDA_ARCHS": "80", "CUDA_HOME": "/usr/local/cuda", "MAX_JOBS": "8", "CC": "gcc", "CXX": "g++", "LDSHARED": "g++ -shared", "LDCXXSHARED": "g++ -shared"})
     .run_commands(
         "python -c 'import torch; print(torch.__version__, torch.version.cuda)'",
         "python -m pip --version || python -m ensurepip",
