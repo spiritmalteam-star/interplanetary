@@ -3,6 +3,7 @@ import ZAI from "@/lib/zai-client";
 import { voiceEngine, isVoiceId, type VoiceId } from "@/lib/i18n/core";
 import { meterRoute } from "@/lib/server/meter";
 import { buildWav, chunkText, MAX_CHUNKS, readWav, speakWithGoogle, speakWithOpenAI, type WavMeta } from "@/lib/server/voice-engines";
+import { speakWithHouse } from "@/lib/server/house-voice";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/tts — documentary-grade narration for transmissions.     */
@@ -51,6 +52,18 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
         { error: "Nothing was given to narrate." },
         { status: 400 }
       );
+    }
+
+    /* THE HOUSE'S OWN VOICES (founder, 2026-12-29) — asked first by every reader; the older voices stand behind them */
+    if (wantsOpenAI || wantsGoogle || text.length <= 2400) {
+      const persona = body?.persona === "healx" || body?.persona === "hyperx" || body?.persona === "akashic" || body?.persona === "mirror" ? body.persona : undefined;
+      const own = await speakWithHouse(text, speed, persona, chosen ?? (voice === "reader" ? "reader" : undefined));
+      if (own) {
+        return new NextResponse(new Uint8Array(own), {
+          status: 200,
+          headers: { "Content-Type": "audio/wav", "Content-Length": own.length.toString(), "Cache-Control": "no-store", "X-Voice-Engine": "house" },
+        });
+      }
     }
 
     if (wantsOpenAI || wantsGoogle) {

@@ -1,6 +1,7 @@
 import { noteAnswered, noteRefusal } from "@/lib/server/house-signals";
 import { sliceGrid } from "./illustrate-cut";
 import { onePicture } from "./spend/picture";
+import { housePictures, housePicturesOn, PAINTER } from "./house-pictures";
 import ZAI from "@/lib/zai-client";
 import { db } from "@/lib/db";
 import { looseObject } from "@/lib/orb/cables";
@@ -46,6 +47,8 @@ export async function planScenes(text: string, scope: string | null): Promise<Sc
     'If not worth it, answer exactly {"illustrate":false}.',
     'If worth it, answer {"illustrate":true,"scenes":[{"p":<paragraph index>,"scene":"<one vivid concrete visual description, 25–45 words: subject, setting, light, composition>","alt":"<6–12 words saying what it shows>"}, …]} with 5 to 8 scenes, in the order of the answer, each from a DIFFERENT moment of its meaning, each tied to the paragraph it illustrates (a long paragraph may hold two scenes).',
     "Scenes must be visual only: never ask for words, letters, labels, captions, diagrams with text or user-interface elements. No real people, no famous people, no logos.",
+    "Never nudity, sexual content, gore or self-harm; if the answer tells of such things, choose its quiet moments instead.",
+    ...(scope === "book" ? ["A character who returns must look the same everywhere: in EVERY scene that shows them, repeat the same short description of their age, hair and clothes instead of a name."] : []),
     "Answer with the JSON object only.",
   ].join("\n");
   try {
@@ -131,8 +134,20 @@ export async function paintGrid(scenes: Scene[], scope: string | null, size: Ill
   throw new Error(`${model}: answered without a picture`);
 }
 
+/** what the house's own painter is told for one scene: each scene is a whole picture of its own */
+export const scenePromptOf = (scene: string, scope: string | null): string =>
+  `${scene.replace(/[.\s]+$/, "")}. Style: ${STYLE[scope ?? "mirror"] ?? STYLE.mirror}. A single wordless picture.`;
+
 /** ONE full-size picture from one finished prompt (the Studio's films) */
 export async function paintOne(prompt: string, aspect: "16:9" | "9:16", signal: AbortSignal): Promise<{ bytes: Buffer; model: string }> {
+  if (housePicturesOn()) {
+    try {
+      const [own] = await housePictures([prompt], aspect === "16:9" ? 1344 : 752, aspect === "16:9" ? 752 : 1344);
+      if (own) return { bytes: own, model: PAINTER };
+    } catch (err) {
+      console.warn("[illustrate] the house's painter:", err instanceof Error ? err.message.slice(0, 160) : "quiet");
+    }
+  }
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!apiKey) throw new Error("no image key is configured");
   const model = process.env.GEMINI_ILLUSTRATE_MODEL?.trim() || process.env.GEMINI_IMAGE_MODEL?.trim() || "gemini-2.5-flash-image";
@@ -201,6 +216,17 @@ export async function illustrate(text: string, scope: string | null, size: Illus
   const scenes = await planScenes(text, scope);
   const t1 = Date.now();
   if (!scenes) return null;
+  if (housePicturesOn()) {
+    try {
+      const side = size === "2K" ? 1024 : 768;
+      const own = await housePictures(scenes.map((s) => scenePromptOf(s.scene, scope)), side, side);
+      const images = scenes.flatMap((s, i) => (own[i] ? [{ p: s.p, alt: s.alt, src: `data:image/webp;base64,${own[i]!.toString("base64")}` }] : []));
+      return { images, model: PAINTER, ms: { plan: t1 - t0, paint: Date.now() - t1 } };
+    } catch (err) {
+      console.warn("[illustrate] the house's painter:", err instanceof Error ? err.message.slice(0, 160) : "quiet");
+      if (signal.aborted) throw err;
+    }
+  }
   const grid = await paintGrid(scenes, scope, size, signal);
   const t2 = Date.now();
   const cells = await sliceGrid(grid.bytes, scenes.length, gridFor(scenes.length), size === "2K" ? 1000 : 720);
