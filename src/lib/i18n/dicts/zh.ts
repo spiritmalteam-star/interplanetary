@@ -1657,4 +1657,12 @@ export const zh: TranslationDict = {
   "New conversation — the last one is saved in your history.": "新对话——上一段已保存在你的历史中。",
   "Kept in your account, on every device, until you delete them.": "保存在你的账户中，所有设备可见，直到你删除。",
   "Not set — signed in with Whop": "未设置 — 已通过 Whop 登录",
+  "Grandmother": "奶奶",
+  "Grandfather": "爷爷",
+  "An old lady telling a story by the fire": "一位在炉火旁讲故事的老奶奶",
+  "An old man remembering a story": "一位回忆故事的老爷爷",
+  "Telling the story": "正在讲述故事",
+  "The voice line is open": "语音通话已接通",
+  "The voice is resting. Press play to try again.": "声音正在休息。按播放键重试。",
+  "Your phone closed the microphone while the screen was off. Press Entangle to speak again.": "屏幕关闭时手机关闭了麦克风。按 纠缠 再次说话。",
 };

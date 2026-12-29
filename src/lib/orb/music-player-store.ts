@@ -8,6 +8,7 @@
    moment it is ready, and if the music reaches the end before the next song has landed, it waits and plays it then. */
 
 import { create } from "zustand";
+import { claimNow, nowIsPlaying, nowShown, releaseNow } from "@/lib/orb/now-playing";
 
 export type PlayTrack = { id: string; title: string; url: string; setId?: string; setIndex?: number; setSize?: number };
 
@@ -80,8 +81,14 @@ function el(): HTMLAudioElement | null {
       fetchAhead(a);
     });
     audio.addEventListener("loadedmetadata", () => useMusicPlayer.setState({ duration: Number.isFinite(audio!.duration) ? audio!.duration : 0 }));
-    audio.addEventListener("play", () => useMusicPlayer.setState({ playing: true }));
-    audio.addEventListener("pause", () => useMusicPlayer.setState({ playing: false }));
+    audio.addEventListener("play", () => {
+      useMusicPlayer.setState({ playing: true });
+      nowIsPlaying("music", true);
+    });
+    audio.addEventListener("pause", () => {
+      useMusicPlayer.setState({ playing: false });
+      nowIsPlaying("music", false);
+    });
     audio.addEventListener("ended", () => {
       const st = useMusicPlayer.getState();
       if (st.repeat === "one" && audio) {
@@ -111,7 +118,7 @@ function glide(to: number) {
 }
 
 function positionState() {
-  if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !audio) return;
+  if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !audio || nowShown() !== "music") return;
   try {
     if (audio.duration > 0 && Number.isFinite(audio.duration))
       navigator.mediaSession.setPositionState({ duration: audio.duration, position: Math.min(audio.currentTime, audio.duration), playbackRate: 1 });
@@ -121,30 +128,22 @@ function positionState() {
 }
 
 function mediaSession(track: PlayTrack | null) {
-  if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
-  const ms = navigator.mediaSession;
-  if (!track) {
-    ms.metadata = null;
-    return;
-  }
-  try {
-    ms.metadata = new MediaMetadata({
-      title: track.title,
-      artist: "ReflectMe · Aether",
-      artwork: [{ src: "/brand/icon-192.png", sizes: "192x192", type: "image/png" }],
-    });
-    ms.setActionHandler("play", () => void el()?.play());
-    ms.setActionHandler("pause", () => el()?.pause());
-    ms.setActionHandler("nexttrack", () => useMusicPlayer.getState().next());
-    ms.setActionHandler("previoustrack", () => useMusicPlayer.getState().prev());
-    ms.setActionHandler("seekto", (d) => {
-      const a = el();
-      if (a && typeof d.seekTime === "number") a.currentTime = d.seekTime;
-    });
-    ms.setActionHandler("stop", () => useMusicPlayer.getState().stop());
-  } catch {
-    /* an older browser keeps the plain controls */
-  }
+  if (!track) return releaseNow("music");
+  claimNow("music", {
+    title: track.title,
+    artist: "ReflectMe · Aether",
+    actions: {
+      play: () => void el()?.play(),
+      pause: () => el()?.pause(),
+      nexttrack: () => useMusicPlayer.getState().next(),
+      previoustrack: () => useMusicPlayer.getState().prev(),
+      seekto: (d) => {
+        const a = el();
+        if (a && typeof d.seekTime === "number") a.currentTime = d.seekTime;
+      },
+      stop: () => useMusicPlayer.getState().stop(),
+    },
+  });
 }
 
 export const useMusicPlayer = create<PlayerState>((set, get) => ({

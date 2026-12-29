@@ -409,7 +409,7 @@ async function call(origin: string, user: StudioUser, name: string, a: Record<st
     }
     if (await limited(user, "read")) return text(`Today's ${LIMITS.read} Studio readings are used; they renew tomorrow.`, true);
     /* exactly what the Book's own narrator asks for (lib/orb/book-narrator) */
-    const r = await house(origin, user, "/api/tts", { text: words, voice: isVoiceId(a.voice) ? a.voice : "reader", chosen: true, engine: "google", pace: 0.95 });
+    const r = await house(origin, user, "/api/tts", { text: words, voice: isVoiceId(a.voice) ? a.voice : "reader", chosen: true, engine: "google", pace: 0.95, story: true });
     if (!r.ok) return text(((await r.json().catch(() => ({}))) as { error?: string }).error ?? `HTTP ${r.status}`, true);
     const wav = readWav(Buffer.from(await r.arrayBuffer()));
     if (!wav || wav.meta.bitsPerSample !== 16) return text("The narrator answered without sound.", true);

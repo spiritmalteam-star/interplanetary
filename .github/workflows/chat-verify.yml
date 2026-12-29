@@ -15,11 +15,12 @@ on:
       - 'qa/hall_probe.py'
       - 'qa/signed_chat_probe.py'
       - 'qa/orb_voice_probe.py'
+      - 'qa/dark_screen_probe.py'
       - '.github/workflows/chat-verify.yml'
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -61,6 +62,10 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 4
         run: python qa/orb_voice_probe.py http://localhost:3000 captures/orb
+      - name: The screen goes dark (the Mirror's line and the Book's narrator go on)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: python qa/dark_screen_probe.py http://localhost:3000 captures/dark
       - name: Keep the full capture set as a workflow artifact (30 days)
         if: always()
         uses: actions/upload-artifact@v4

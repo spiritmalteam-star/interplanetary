@@ -90,6 +90,10 @@ export async function consumeLane(
     arriving breath lands in a buffer, the words reach the eye in one
     smooth flow, and a hidden tab receives nothing at all until the
     eye returns (then everything it held, at once). */
+/** while the voice line is open the words are still needed with the screen off: they are being read aloud */
+let listenedTo = false;
+export const paintWhileHidden = (on: boolean): void => void (listenedTo = on);
+
 export function createPaintBuffer(
   paint: () => void,
   intervalMs = 120
@@ -97,7 +101,7 @@ export function createPaintBuffer(
   let timer: ReturnType<typeof setTimeout> | null = null;
   let lastPaintAt = 0;
   const hidden = () =>
-    typeof document !== "undefined" && document.visibilityState === "hidden";
+    !listenedTo && typeof document !== "undefined" && document.visibilityState === "hidden";
   const flush = () => {
     if (timer !== null) {
       clearTimeout(timer);

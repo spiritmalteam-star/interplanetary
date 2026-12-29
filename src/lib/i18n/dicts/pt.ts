@@ -1050,4 +1050,12 @@ export const pt: TranslationDict = {
   "New conversation — the last one is saved in your history.": "Nova conversa — a anterior foi guardada no seu histórico.",
   "Kept in your account, on every device, until you delete them.": "Guardadas na sua conta, em todos os dispositivos, até que as apague.",
   "Not set — signed in with Whop": "Não definido — sessão iniciada com Whop",
+  "Grandmother": "Avó",
+  "Grandfather": "Avô",
+  "An old lady telling a story by the fire": "Uma senhora idosa a contar uma história junto à lareira",
+  "An old man remembering a story": "Um senhor idoso a recordar uma história",
+  "Telling the story": "A contar a história",
+  "The voice line is open": "A linha de voz está aberta",
+  "The voice is resting. Press play to try again.": "A voz está a descansar. Prima reproduzir para tentar de novo.",
+  "Your phone closed the microphone while the screen was off. Press Entangle to speak again.": "O telefone fechou o microfone com o ecrã desligado. Prima Entrelaçar para falar de novo.",
 };

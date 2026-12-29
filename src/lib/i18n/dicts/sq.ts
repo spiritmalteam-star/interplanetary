@@ -8553,4 +8553,12 @@ export const sq: TranslationDict = {
   "Your research PDF is ready": "PDF-ja e kërkimit tënd është gati",
   "Placing the figures…": "Po vendosen figurat…",
   "Setting the pages…": "Po faqosen faqet…",
+  "Grandmother": "Gjyshja",
+  "Grandfather": "Gjyshi",
+  "An old lady telling a story by the fire": "Një plakë që rrëfen pranë zjarrit",
+  "An old man remembering a story": "Një plak që kujton një histori",
+  "Telling the story": "Po rrëfen historinë",
+  "The voice line is open": "Linja e zërit është e hapur",
+  "The voice is resting. Press play to try again.": "Zëri po pushon. Shtyp luaj për të provuar përsëri.",
+  "Your phone closed the microphone while the screen was off. Press Entangle to speak again.": "Telefoni e mbylli mikrofonin kur u fik ekrani. Shtyp Ndërthuru për të folur përsëri.",
 };

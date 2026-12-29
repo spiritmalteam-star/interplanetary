@@ -4177,4 +4177,12 @@ export const ru: TranslationDict = {
   "New conversation — the last one is saved in your history.": "Новый разговор — прошлый сохранён в истории.",
   "Kept in your account, on every device, until you delete them.": "Хранятся в вашем аккаунте на всех устройствах, пока вы их не удалите.",
   "Not set — signed in with Whop": "Не задан — вход через Whop",
+  "Grandmother": "Бабушка",
+  "Grandfather": "Дедушка",
+  "An old lady telling a story by the fire": "Старушка рассказывает сказку у огня",
+  "An old man remembering a story": "Старик вспоминает историю",
+  "Telling the story": "Рассказывает историю",
+  "The voice line is open": "Голосовая линия открыта",
+  "The voice is resting. Press play to try again.": "Голос отдыхает. Нажмите воспроизведение, чтобы попробовать снова.",
+  "Your phone closed the microphone while the screen was off. Press Entangle to speak again.": "Телефон закрыл микрофон, пока экран был выключен. Нажмите Сплестись, чтобы говорить снова.",
 };

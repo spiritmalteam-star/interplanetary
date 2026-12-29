@@ -1,6 +1,6 @@
 """THE HOUSE'S OWN VOICES (founder, 2026-12-29): Kokoro-82M (Apache 2.0) on Modal, and Edon for Albanian (Piper, CC0).
 
-  Voices().say({text, language, voice, pace, deep})  ->  a WAV (24 kHz, mono, 16-bit)
+  Voices().say({text, language, voice, pace, deep, age, parts})  ->  a WAV (24 kHz, mono, 16-bit)
 
 It has no public address: only the account's own Modal token can call it (ReflectMe does, from src/lib/server/house-voice.ts).
 Nothing a visitor writes is kept or logged here. Deployed by .github/workflows/house-deploy.yml.
@@ -112,12 +112,45 @@ class Reader:
         deep = ask["deep"]
         try:
             with self.turn:
-                sound = self.read(ask["text"], ask["language"], ask["voice"], ask["pace"] / deep)
+                sound = self.tell(ask, deep) if ask["parts"] else self.read(ask["text"], ask["language"], ask["voice"], ask["pace"] / deep)
         except Exception as err:
             raise RuntimeError(f"{ask['language']}: {type(err).__name__} at {where(err)}") from None
         if deep != 1:
             sound = even(sound, 1000, round(1000 / deep))  # stretched a little: lower, at the same pace
-        return wav(sound)
+        return wav(aged(sound, ask["age"]) if ask["age"] else sound)
+
+    def tell(self, ask: dict, deep: float):
+        """A story: every piece in its own pace and loudness, with the silence a storyteller leaves after it."""
+        import numpy as np
+
+        told = []
+        for p in ask["parts"]:
+            sound = edges(self.read(p["text"], ask["language"], ask["voice"], ask["pace"] * p["pace"] / deep))
+            told += [sound * p["gain"], np.zeros(int(RATE * p["rest"]), dtype=np.float32)]
+        return np.concatenate(told)
+
+
+def edges(sound):
+    """Without the machine's own silence at both ends (a tenth of a second is kept), so the pauses are the storyteller's."""
+    import numpy as np
+
+    loud = np.flatnonzero(np.abs(sound) > 0.01)
+    keep = RATE // 10
+    return sound[max(0, loud[0] - keep) : loud[-1] + keep] if len(loud) else sound
+
+
+def aged(sound, age: float):
+    """An old voice: the pitch wavers and the breath trembles, never evenly. `age` from 0 to 1."""
+    import numpy as np
+
+    n = len(sound)
+    t = np.arange(n) / RATE
+    dice = np.random.default_rng(7)
+    slow = np.interp(t, np.arange(0, t[-1] + 2, 0.7), dice.uniform(0.35, 1.0, int((t[-1] + 2) / 0.7) + 1)[: len(np.arange(0, t[-1] + 2, 0.7))])
+    wave = np.sin(2 * np.pi * np.cumsum(4.6 + 1.2 * slow) / RATE)
+    moved = np.arange(n) + age * 0.022 * RATE / (2 * np.pi * 5.4) * slow * wave
+    out = np.interp(moved, np.arange(n), sound)
+    return (out * (1 - age * 0.16 * slow * (0.5 + 0.5 * np.roll(wave, RATE // 20)))).astype(np.float32)
 
 
 def where(err) -> str:
@@ -198,4 +231,24 @@ def clean(b: dict) -> dict:
         "voice": voice if names and len(names) <= 3 and all(n in CAST for n in names) else "af_heart",
         "pace": number("pace", 0.5, 2.0),
         "deep": number("deep", 0.85, 1.1),
+        "age": number("age", 0.0, 1.0) if "age" in b else 0.0,
+        "parts": pieces(b.get("parts")),
     }
+
+
+def pieces(parts) -> list[dict]:
+    """The pieces of a story, within the same limits as one reading."""
+    out, left = [], 2400
+    for p in parts[:120] if isinstance(parts, list) else []:
+        text = p.get("text") if isinstance(p, dict) else None
+        if not isinstance(text, str) or not text.strip() or left <= 0:
+            continue
+        text = text.strip()[:left]
+        left -= len(text)
+
+        def number(name, low, high, plain):
+            v = p.get(name)
+            return max(low, min(high, float(v))) if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v else plain
+
+        out.append({"text": text, "pace": number("pace", 0.6, 1.3, 1.0), "gain": number("gain", 0.4, 1.3, 1.0), "rest": number("rest", 0.0, 2.5, 0.4)})
+    return out

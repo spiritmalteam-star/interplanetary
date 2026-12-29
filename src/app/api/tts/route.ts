@@ -61,6 +61,8 @@ async function postImpl(req: NextRequest, ctx?: MeterContext): Promise<NextRespo
     const wantsOpenAI = body?.engine === "openai";
     const wantsGoogle = body?.engine === "google" || body?.calm === true;
 
+    /* a book is told, not recited (lib/server/story-reading) */
+    const story = body?.story === true;
     const spokenIn = typeof body?.lang === "string" && /^[a-z]{2}$/.test(body.lang) ? body.lang : undefined;
 
     if (typeof text !== "string" || !text.trim()) {
@@ -78,7 +80,7 @@ async function postImpl(req: NextRequest, ctx?: MeterContext): Promise<NextRespo
     /* THE HOUSE'S OWN VOICES (founder, 2026-12-29) — asked first by every reader; the older voices stand behind them */
     if (wantsOpenAI || wantsGoogle || text.length <= 2400) {
       const persona = body?.persona === "healx" || body?.persona === "hyperx" || body?.persona === "akashic" || body?.persona === "mirror" ? body.persona : undefined;
-      const own = await speakWithHouse(text, speed, persona, chosen ?? (voice === "reader" ? "reader" : undefined), { spokenIn });
+      const own = await speakWithHouse(text, speed, persona, chosen ?? (voice === "reader" ? "reader" : undefined), { spokenIn, story });
       if (own) return houseSound(own);
     }
 
@@ -86,7 +88,7 @@ async function postImpl(req: NextRequest, ctx?: MeterContext): Promise<NextRespo
       const spoken = text.replace(/\s+/g, " ").trim().slice(0, 2400);
       const sky = wantsOpenAI
         ? await speakWithOpenAI(spoken, speed, chosen)
-        : await speakWithGoogle(spoken, speed, body?.persona === "healx" || body?.persona === "hyperx" || body?.persona === "akashic" ? body.persona : body?.persona === "mirror" ? "mirror" : undefined, body?.persona === "healx" || body?.persona === "hyperx" || body?.persona === "akashic" ? undefined : chosen);
+        : await speakWithGoogle(spoken, speed, body?.persona === "healx" || body?.persona === "hyperx" || body?.persona === "akashic" ? body.persona : body?.persona === "mirror" ? "mirror" : undefined, body?.persona === "healx" || body?.persona === "hyperx" || body?.persona === "akashic" ? undefined : chosen, story);
       if (sky && sky.buffer.length > 0) {
         return new NextResponse(new Uint8Array(sky.buffer), {
           status: 200,
@@ -101,7 +103,7 @@ async function postImpl(req: NextRequest, ctx?: MeterContext): Promise<NextRespo
       /* the call's OpenAI voice rests — the Google voice reads instead */
       let fallbackError: string | undefined;
       if (wantsOpenAI) {
-        const google = await speakWithGoogle(spoken, speed, undefined, chosen);
+        const google = await speakWithGoogle(spoken, speed, undefined, chosen, story);
         if (google && google.buffer.length > 0) {
           return new NextResponse(new Uint8Array(google.buffer), {
             status: 200,
@@ -117,7 +119,7 @@ async function postImpl(req: NextRequest, ctx?: MeterContext): Promise<NextRespo
       }
       /* Google could not read it: Albanian, which waits for Google, is read by the house after all */
       if (GOOGLE_FIRST.has(spokenLanguage(spoken, !spokenIn) ?? spokenIn ?? "")) {
-        const own = await speakWithHouse(text, speed, undefined, chosen, { spokenIn, googleFailed: true });
+        const own = await speakWithHouse(text, speed, undefined, chosen, { spokenIn, googleFailed: true, story });
         if (own) return houseSound(own);
       }
       const anyError = sky?.error ?? fallbackError;

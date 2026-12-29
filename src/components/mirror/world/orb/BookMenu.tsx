@@ -9,9 +9,9 @@
    Nothing leaves the device: the download is made here, from the pages already written. */
 
 import { useEffect, useRef, useState } from "react";
-import { BookmarkCheck, BookmarkPlus, Download, Gauge, ImageIcon, Loader2, Maximize2, Mic2, Minimize2, MoreHorizontal, Pause, Play, Square, Volume2 } from "lucide-react";
+import { BookmarkCheck, BookmarkPlus, Check, Download, Gauge, ImageIcon, Loader2, Maximize2, Mic2, Minimize2, MoreHorizontal, Pause, Play, Square, Volume2 } from "lucide-react";
 import { useT } from "@/lib/i18n";
-import { PACES, VOICES, voiceMeta } from "@/lib/i18n/core";
+import { BOOK_VOICES, PACES, VOICES, voiceMeta } from "@/lib/i18n/core";
 import { useBookNarrator } from "@/lib/orb/book-narrator";
 import { useIllustrations } from "@/lib/mirror/illustrate-store";
 
@@ -131,10 +131,9 @@ export function BookMenu({
     setOpen(false);
     useBookNarrator.getState().readPages(readablePages(pages));
   };
-  const nextVoice = () => {
-    const i = VOICES.findIndex((v) => v.id === narr.voice);
-    useBookNarrator.getState().setPrefs({ voice: VOICES[(i + 1) % VOICES.length].id });
-  };
+  /* the storytellers first: the Reader, the old lady, the old man; then every other voice */
+  const [voices, setVoices] = useState(false);
+  const tellers = [...VOICES].sort((a, b) => Number(BOOK_VOICES.includes(b.id)) - Number(BOOK_VOICES.includes(a.id)));
   const nextPace = () => {
     const i = PACES.findIndex((p) => p.value === narr.pace);
     useBookNarrator.getState().setPrefs({ pace: PACES[(i + 1) % PACES.length].value });
@@ -171,7 +170,7 @@ export function BookMenu({
   };
 
   return (
-    <div ref={wrap} className="bk-menu" data-place={place}>
+    <div ref={wrap} className="bk-menu" data-place={place} data-full={full || undefined}>
       <button type="button" className="bk-dots" aria-haspopup="menu" aria-expanded={open} aria-label={t("The book's options")} onClick={() => setOpen((v) => !v)} data-testid="bk-dots">
         <MoreHorizontal aria-hidden="true" />
       </button>
@@ -224,11 +223,24 @@ export function BookMenu({
             {t("Read new pages by themselves")}
             <em className="bk-state">{narr.auto ? t("On") : t("Off")}</em>
           </button>
-          <button type="button" role="menuitem" onClick={nextVoice} data-testid="bk-narr-voice">
+          <button type="button" role="menuitem" aria-expanded={voices} onClick={() => setVoices((v) => !v)} data-testid="bk-narr-voice">
             <Mic2 aria-hidden="true" />
             {t("Voice")}
-            <em className="bk-state">{voiceMeta(narr.voice).name}</em>
+            <em className="bk-state">{t(voiceMeta(narr.voice).name)}</em>
           </button>
+          {voices && (
+            <div className="bk-voices" role="group" aria-label={t("Voice")} data-testid="bk-voices">
+              {tellers.map((v) => (
+                <button key={v.id} type="button" role="menuitemradio" aria-checked={narr.voice === v.id} onClick={() => useBookNarrator.getState().setPrefs({ voice: v.id })} data-testid={`bk-voice-${v.id}`}>
+                  <span>
+                    <b>{t(v.name)}</b>
+                    <small>{t(v.character)}</small>
+                  </span>
+                  {narr.voice === v.id && <Check aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+          )}
           <button type="button" role="menuitem" onClick={nextPace} data-testid="bk-narr-pace">
             <Gauge aria-hidden="true" />
             {t("Pace")}

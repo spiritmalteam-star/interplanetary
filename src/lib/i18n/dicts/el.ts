@@ -5849,4 +5849,13 @@ export const el: TranslationDict = {
   "The walls are being read…": "Τα τείχη διαβάζονται…",
   "Open the door again": "Άνοιξε την πόρτα ξανά",
   "Not set — signed in with Whop": "Δεν έχει οριστεί — σύνδεση με Whop",
+  "Grandmother": "Γιαγιά",
+  "Grandfather": "Παππούς",
+  "An old lady telling a story by the fire": "Μια ηλικιωμένη κυρία που διηγείται δίπλα στη φωτιά",
+  "An old man remembering a story": "Ένας ηλικιωμένος που θυμάται μια ιστορία",
+  "Telling the story": "Διηγείται την ιστορία",
+  "The voice line is open": "Η φωνητική γραμμή είναι ανοιχτή",
+  "Paused": "Σε παύση",
+  "The voice is resting. Press play to try again.": "Η φωνή ξεκουράζεται. Πάτησε αναπαραγωγή για να δοκιμάσεις ξανά.",
+  "Your phone closed the microphone while the screen was off. Press Entangle to speak again.": "Το τηλέφωνό σου έκλεισε το μικρόφωνο όσο η οθόνη ήταν σβηστή. Πάτησε Διαπλοκή για να μιλήσεις ξανά.",
 };

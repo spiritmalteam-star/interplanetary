@@ -20,7 +20,7 @@ import { LivingMirrorSphere } from "./LivingMirrorSphere";
 import { extractVessel, elideFormingFence } from "@/lib/vessel/spec";
 import { extractConstellation } from "@/lib/vessel/constellation";
 import { isMiniMirrorKey, MINI_BY_KEY, type MiniMirrorKey } from "@/lib/mirror/mini-mirrors";
-import { useMiniMirrors } from "@/lib/mirror/mini-mirror-store";
+import { useMiniMirrors, type MiniTurn } from "@/lib/mirror/mini-mirror-store";
 import { actionScope, asksForMusicInAether, readAction } from "@/lib/orb/mirror-actions";
 import { OrbScopes, planetColor } from "./OrbScopes";
 import { SuggestionRow } from "./orb/SuggestionRow";
@@ -32,6 +32,7 @@ import { TurnActions } from "./orb/TurnActions";
 import { OrbBranches } from "./orb/OrbBranches";
 import { BookMenu, readablePages } from "./orb/BookMenu";
 import { useBookNarrator } from "@/lib/orb/book-narrator";
+import { VoiceBar } from "./orb/VoiceBar";
 import { useHallPlayer } from "@/lib/orb/hall-player-store";
 import { ensureSignedIn, isGuest, mayGrowBranches, openLockedScope, resumeNextStep } from "@/lib/orb/sign-in-gate";
 import { ChromeContext } from "@/components/mirror/landing/CrystalChrome";
@@ -305,7 +306,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const voice = useChamberVoice({
     lang: live.voiceLang,
     reflecting: loading,
-    persona: () => (scopeRef.current === "healx" ? "healx" : scopeRef.current === "hyperx" ? "hyperx" : scopeRef.current === "akashic" ? "akashic" : "mirror"),
+    persona: () => (scopeRef.current === "healx" ? "healx" : scopeRef.current === "hyperx" ? "hyperx" : scopeRef.current === "akashic" ? "akashic" : scopeRef.current === "book" ? "book" : "mirror"),
+    name: mini ? t(mini.name) : t("The Mirror"),
     onFinal: (text) => {
       const m = useMirror.getState();
       const cur = m.sessions.interplanetary.draft;
@@ -611,7 +613,11 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     [choose, t]
   );
 
-  const LABEL: Record<Line, string> = {
+  /** the Book's own replies, in order */
+const bookTurnsOf = (thread: MiniTurn[] | undefined, scope: string | null): MiniTurn[] =>
+  scope === "book" ? (thread ?? []).filter((x) => x.role === "mirror" && !x.failed) : [];
+
+const LABEL: Record<Line, string> = {
     veiled: t("Asleep · microphone off"),
     requesting: t("Asking for the microphone…"),
     listening: t("Listening"),
@@ -757,8 +763,20 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
      wrote pages, never while something else is talking, and the "Proceed" asks are hidden from the thread. */
   const PAGE_LINE = /^\s*[—–-]{1,3}\s*[\p{L}]+\s+\d{1,4}\s*[—–-]{1,3}\s*$/gmu;
   const pagesIn = (text: string) => (text.match(PAGE_LINE) ?? []).length || (text.split(/\s+/).length > 260 ? 2 : text.split(/\s+/).length > 120 ? 1 : 0);
-  const [readerPage, setReaderPage] = useState(1);
-  const bookTurns = useMemo(() => (scope === "book" ? (miniThread ?? []).filter((x) => x.role === "mirror" && !x.failed) : []), [scope, miniThread]);
+  const [scrolledTo, setReaderPage] = useState(1);
+  /* LISTENING IS READING TOO (founder, 2026-12-29: "the story and the continuation", with the screen off): the page being told counts as the
+     page being read, so the Book goes on writing ahead — while someone still listens (an hour after the last touch it stops) */
+  const toldId = useBookNarrator((s) => s.pageId);
+  const readerPage = useMemo(() => {
+    if (!toldId || !useBookNarrator.getState().listening()) return scrolledTo;
+    let n = 0;
+    for (const x of bookTurnsOf(miniThread, scope)) {
+      n += pagesIn(x.text);
+      if (x.id === toldId) return Math.max(scrolledTo, n);
+    }
+    return scrolledTo;
+  }, [scrolledTo, toldId, miniThread, scope]);
+  const bookTurns = useMemo(() => bookTurnsOf(miniThread, scope), [scope, miniThread]);
   const bookWritten = useMemo(() => bookTurns.reduce((n, x) => n + (x.pending ? 0 : pagesIn(x.text)), 0), [bookTurns]);
   useEffect(() => {
     if (scope !== "book") return;
@@ -795,6 +813,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
      is open (it already reads the pages aloud). The pages that were already there when the Book opened are not read by themselves.
      Leaving the Book stops the narrator. */
   const narrAuto = useBookNarrator((s) => s.prefs.auto);
+  /* once the narrator tells the story, the pages that continue it are told too */
+  const narrTelling = useBookNarrator((s) => s.status !== "idle");
   const bookPages = useMemo(() => (scope === "book" ? readablePages(items) : []), [scope, items]);
   const bookSeen = useRef(false);
   useEffect(() => {
@@ -808,9 +828,16 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
       useBookNarrator.getState().markHeard(bookPages.map((p) => p.id));
       return;
     }
-    if (narrAuto && !voice.open && !liveOn) useBookNarrator.getState().enqueue(bookPages);
+    if ((narrAuto || narrTelling) && !voice.open && !liveOn) useBookNarrator.getState().enqueue(bookPages);
     else useBookNarrator.getState().markHeard(bookPages.map((p) => p.id));
-  }, [scope, bookPages, narrAuto, voice.open, liveOn]);
+  }, [scope, bookPages, narrAuto, narrTelling, voice.open, liveOn]);
+  useEffect(() => {
+    useBookNarrator.getState().expect(scope === "book" && !!miniBusy);
+  }, [scope, miniBusy]);
+  /* one voice at a time: the call reads the Book itself */
+  useEffect(() => {
+    if (voice.open || liveOn) useBookNarrator.getState().stop();
+  }, [voice.open, liveOn]);
 
   /* THE CHAT'S TWO HANDS (founder, 2026-12-13): zoom opens the conversation over the hall in this scope's own form (the Book becomes a
      page); branches opens the board of ways forward from the last topic here (not for the Book or music) */
@@ -1313,6 +1340,8 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
           <div className="cw-config"><div className="cw-hands">{controls}</div></div>
         </ChromeContext.Provider>
       </header>
+
+      <VoiceBar line={voice.open ? { name: mini ? t(mini.name) : t("The Mirror"), paused: voice.paused, setPause: voice.setPause, end: sleep } : null} />
 
       <main className="mq-body">
         <section ref={stageRef} className="mq-stage" aria-label={t("The Mirror")}>

@@ -3827,4 +3827,12 @@ export const nl: TranslationDict = {
   "New conversation — the last one is saved in your history.": "Nieuw gesprek — het vorige staat in je geschiedenis.",
   "Kept in your account, on every device, until you delete them.": "Bewaard in je account, op elk apparaat, tot je ze verwijdert.",
   "Not set — signed in with Whop": "Niet ingesteld — aangemeld met Whop",
+  "Grandmother": "Grootmoeder",
+  "Grandfather": "Grootvader",
+  "An old lady telling a story by the fire": "Een oude dame die vertelt bij het vuur",
+  "An old man remembering a story": "Een oude man die zich een verhaal herinnert",
+  "Telling the story": "Vertelt het verhaal",
+  "The voice line is open": "De spraaklijn is open",
+  "The voice is resting. Press play to try again.": "De stem rust. Druk op afspelen om het opnieuw te proberen.",
+  "Your phone closed the microphone while the screen was off. Press Entangle to speak again.": "Je telefoon sloot de microfoon toen het scherm uit was. Druk op Verstrengel om weer te spreken.",
 };

@@ -5848,4 +5848,13 @@ export const it: TranslationDict = {
   "The walls are being read…": "Le mura si stanno leggendo…",
   "Open the door again": "Apri di nuovo la porta",
   "Not set — signed in with Whop": "Non impostata — accesso con Whop",
+  "Grandmother": "Nonna",
+  "Grandfather": "Nonno",
+  "An old lady telling a story by the fire": "Un'anziana che racconta accanto al fuoco",
+  "An old man remembering a story": "Un anziano che ricorda una storia",
+  "Telling the story": "Racconta la storia",
+  "The voice line is open": "La linea vocale è aperta",
+  "Paused": "In pausa",
+  "The voice is resting. Press play to try again.": "La voce riposa. Premi play per riprovare.",
+  "Your phone closed the microphone while the screen was off. Press Entangle to speak again.": "Il telefono ha chiuso il microfono a schermo spento. Premi Intreccia per parlare di nuovo.",
 };

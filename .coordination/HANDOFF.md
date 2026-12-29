@@ -1063,3 +1063,15 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Now:** with `MODAL_VOICE=on` the door answers `houseLine: true`; the orb opens the house line (`useChamberVoice`: the browser's ear or `/api/asr`, the written Mirror, `/api/tts`) without a message, and the voice machine is woken at once. When Google's credit returns, the live line is used again by itself.
 - **Not covered:** a spoken answer in German, Dutch, Russian, Arabic, Greek or Turkish (no house voice). `/api/asr` (iPhone, Firefox) is not checked. #227 keeps a slow first waking from being cut off.
 - **Albanian** still asks Google first (founder); when Google fails, Edon reads it. Before, it was silent. A reply too short to tell its language ("Si je?") is read in the call's language.
+
+## 2026-12-29 — Claude: the Book is told, and the voices go on with the screen off
+
+- **Founder:** the narrator slower and fitting the story, an old lady and an old man for the story and its continuation; the narrator and the Mirror go on with the screen off, with pause and play at the top of the screen like the music.
+- **Telling:** `story: true` on `/api/tts` cuts the page into pieces with their own pace, loudness and rest (`lib/server/story-reading.ts`; words are known in English and Albanian, other languages by punctuation). The voice machine reads `parts`. Google receives it as a delivery style.
+- **Old voices:** `grandmother`, `grandfather` in `VOICES`, listed in `BOOK_VOICES` (not offered as the Mirror's voice). `age` adds a tremble in `services/voice/app.py`. In Albanian the house has one voice, a man: the grandmother there is Edon until Google is back.
+- **Screen off:** one `<audio>` element per voice that plays silence between the words (`orb/steady-sound.ts`), and one place for the lock screen's buttons (`orb/now-playing.ts`; the last to begin is shown). The Mirror's voice no longer passes through Web Audio; the orb moves by loudness read from the sound. A dark line closes after 3 quiet minutes (10 when paused).
+- **Continuation:** the page being told counts as the page being read, so the Book writes ahead with the screen off, for at most an hour after the last touch.
+- **iPhone:** Safari takes the microphone away from a dark page; there the Mirror can speak on but not hear. Only a store app can change that.
+- **Google's live line** (when its credit is back) keeps its older behaviour: no lock-screen buttons.
+- **Tests:** `qa/dark_screen_probe.py` in Chat verify; `house-deploy.yml` with `trial: true` tries the voices on a separate copy. Not tested on a real phone.
+- **Bluetooth (founder):** the voice came from the phone instead of the Bluetooth speaker, because echo cancellation puts Android in call mode. `orb/mic-route.ts` no longer asks for it on Android (the line never listens while it speaks, and waits 600 ms after). iPhone: the session is named after the microphone opens (WebKit bug 282939); a speaker without a microphone of its own may still not be used there during a call. Google's live line is unchanged. Not tested with a real speaker.

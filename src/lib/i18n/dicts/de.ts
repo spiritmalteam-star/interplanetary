@@ -6528,4 +6528,12 @@ export const de: TranslationDict = {
   "New conversation — the last one is saved in your history.": "Neues Gespräch – das letzte ist in deinem Verlauf gespeichert.",
   "Kept in your account, on every device, until you delete them.": "In deinem Konto gespeichert, auf jedem Gerät, bis du sie löschst.",
   "Not set — signed in with Whop": "Nicht festgelegt — mit Whop angemeldet",
+  "Grandmother": "Großmutter",
+  "Grandfather": "Großvater",
+  "An old lady telling a story by the fire": "Eine alte Dame erzählt am Feuer",
+  "An old man remembering a story": "Ein alter Mann erinnert sich an eine Geschichte",
+  "Telling the story": "Erzählt die Geschichte",
+  "The voice line is open": "Die Sprachverbindung ist offen",
+  "The voice is resting. Press play to try again.": "Die Stimme ruht. Drücke auf Wiedergabe, um es erneut zu versuchen.",
+  "Your phone closed the microphone while the screen was off. Press Entangle to speak again.": "Dein Telefon hat das Mikrofon geschlossen, als der Bildschirm aus war. Drücke Verschränken, um wieder zu sprechen.",
 };
