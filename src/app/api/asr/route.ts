@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
 import { meterRoute } from "@/lib/server/meter";
+import { hearWithHouse } from "@/lib/server/house-ear";
 
 /* ------------------------------------------------------------------ */
 /*  POST /api/asr — the microphone becomes words.                      */
@@ -16,6 +17,7 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   try {
     const body = (await req.json().catch(() => null)) as {
       audio?: unknown;
+      lang?: unknown;
     } | null;
 
     let audioBase64: string | null = null;
@@ -39,6 +41,11 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
         { status: 400 }
       );
     }
+
+    /* the house's own ear first (founder, 2026-12-29); Z.ai stands behind it */
+    const lang = typeof body?.lang === "string" && /^[a-z]{2}$/.test(body.lang) ? body.lang : undefined;
+    const own = await hearWithHouse(Buffer.from(audioBase64, "base64"), lang);
+    if (own !== null) return NextResponse.json({ text: own });
 
     const zai = await ZAI.create();
     const response = await zai.audio.asr.create({

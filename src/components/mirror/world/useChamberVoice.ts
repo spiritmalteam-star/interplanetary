@@ -23,6 +23,11 @@ export function ownEarAvailable(): boolean {
   return typeof w.SpeechRecognition === "function" || typeof w.webkitSpeechRecognition === "function";
 }
 
+/** a phone gives its microphone to one listener at a time: there the browser's ear hears nothing while the line is open */
+export function phoneInHand(): boolean {
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+}
+
 /** a reply cut into parts the voice can carry (~1700 characters each), at paragraph ends first, then sentence ends */
 export function splitForVoice(text: string, max = 1700): string[] {
   const parts: string[] = [];
@@ -70,10 +75,17 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
   const tokenRef = useRef(0);
   /* THE HOUSE EAR (founder, 2026-12-19: "we can't communicate with voice at HyperX"): where the browser has no ear of its own,
      or its ear fails (iPhone, Firefox, a refused speech service), the line keeps listening itself — a phrase is caught by its
-     real level, ended by a short silence, and written by /api/asr */
+     real level, ended by a short silence, and written by /api/asr.
+     ALWAYS AWAKE (founder, 2026-12-29: "live mirror not working"): many browsers' ears stay silent without a word of error, and the
+     orb then listened for ever. The house ear now records every phrase; where the browser's ear also works, it is given a moment to
+     bring the words first, and when it brings none the recording is written instead. */
   const earModeRef = useRef<"browser" | "house">("browser");
   const houseRef = useRef<{ node: ScriptProcessorNode; src: MediaStreamAudioSourceNode } | null>(null);
   const hearingRef = useRef(false);
+  /** when the browser's ear last brought anything at all, and when it last finished a phrase */
+  const browserHeard = useRef({ any: 0, final: 0 });
+  const reflectingRef = useRef(opts.reflecting);
+  reflectingRef.current = opts.reflecting;
   const settleRef = useRef<number | null>(null);
   /* a reply read aloud while it is still being written */
   const feedRef = useRef<{ id: string; taken: number; done: boolean; queue: { text: string; url?: Promise<string | null> }[]; playing: boolean; started: boolean } | null>(null);
@@ -134,7 +146,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
     if (!activeRef.current || mutedRef.current || speakingRef.current || recRef.current) return;
     const w = window as unknown as Record<string, unknown>;
     const Ctor = (w.SpeechRecognition ?? w.webkitSpeechRecognition) as RecCtor | undefined;
-    if (!Ctor) { houseStartRef.current(); return; }
+    if (!Ctor || phoneInHand()) { earModeRef.current = "house"; houseStartRef.current(); return; }
     try {
       const r = new Ctor();
       r.lang = LANG[langRef.current] ?? "en-US";
@@ -145,10 +157,11 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         if (sent) return;
         const ev = e as { resultIndex: number; results: { length: number; [i: number]: { isFinal: boolean; 0?: { transcript?: string } } } };
         let interim = "";
+        browserHeard.current.any = Date.now();
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
           const res = ev.results[i];
           const text = res?.[0]?.transcript ?? "";
-          if (res.isFinal) { if (text.trim()) onFinalRef.current(text.trim()); }
+          if (res.isFinal) { if (text.trim()) { browserHeard.current.final = Date.now(); onFinalRef.current(text.trim()); } }
           else interim += text;
         }
         setPartial(interim);
@@ -163,6 +176,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
             if (recRef.current !== r || sent) return;
             sent = true;
             setPartial("");
+            browserHeard.current.final = Date.now();
             onFinalRef.current(said);
             try { r.abort(); } catch { /* already ended */ }
           }, 1600);
@@ -173,6 +187,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         if (code === "no-speech" || code === "aborted") return;
         /* the browser's ear cannot hear here (refused speech service, no capture, no network to its service):
            the house ear takes over on the microphone already open */
+        earModeRef.current = "house";
         stopRecognition();
         houseStartRef.current();
       };
@@ -186,15 +201,15 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
       r.start();
     } catch {
       recRef.current = null;
+      earModeRef.current = "house";
       houseStartRef.current();
     }
   }, [stopRecognition]);
 
   /* THE HOUSE EAR — 16 kHz mono frames from the open microphone; a phrase starts when the real level rises, ends after
-     ~1.3 s of quiet (or 30 s), and is written by /api/asr. It rests while the Mirror speaks, while muted and while a phrase is
+     ~1 s of quiet (or 30 s), and is written by /api/asr. It rests while the Mirror speaks, while muted and while a phrase is
      being written (no feedback, no overlap). */
   const startHouseEar = useCallback(() => {
-    earModeRef.current = "house";
     setEarOk(true);
     const ctx = ctxRef.current;
     const stream = streamRef.current;
@@ -209,7 +224,22 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
       let quietMs = 0;
       let voicedMs = 0;
       let totalMs = 0;
-      const hear = async (frames: Float32Array[]) => {
+      let since = 0;
+      /* the room's own noise, learned while nobody speaks: a fan is not a voice, and a soft voice is still heard */
+      let noise = 0.02;
+      const hear = async (frames: Float32Array[], began: number) => {
+        if (earModeRef.current === "browser") {
+          /* the browser's ear may still bring this phrase: words already on their way get a little longer */
+          const brought = () => browserHeard.current.final >= began;
+          const until = Date.now() + (browserHeard.current.any >= began ? 2600 : 900);
+          hearingRef.current = true;
+          while (!brought() && Date.now() < until) await new Promise((r) => setTimeout(r, 100));
+          hearingRef.current = false;
+          if (brought() || !activeRef.current || speakingRef.current) return;
+          /* it heard nothing: from here on this line listens with its own ear */
+          earModeRef.current = "house";
+          stopRecognition();
+        }
         const len = frames.reduce((n, f) => n + f.length, 0);
         const all = new Float32Array(len);
         let o = 0;
@@ -224,10 +254,11 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
             fr.onerror = () => rej(new Error("read"));
             fr.readAsDataURL(wav);
           });
-          const r = await fetch("/api/asr", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ audio }) });
+          const r = await fetch("/api/asr", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ audio, lang: langRef.current.slice(0, 2) }) });
           const data = (await r.json().catch(() => null)) as { text?: string } | null;
           const words = data?.text?.trim();
-          if (r.ok && words && activeRef.current) onFinalRef.current(words);
+          if (r.ok && words && activeRef.current) { setError(null); onFinalRef.current(words); }
+          else if (r.ok) setError("I did not catch that. Say it once more, a little closer.");
           else if (!r.ok) setError("Your voice could not be heard just now — speak once more, or write on the stone.");
         } catch {
           setError("Your voice could not be heard just now — speak once more, or write on the stone.");
@@ -237,7 +268,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         }
       };
       node.onaudioprocess = (e) => {
-        if (!activeRef.current || mutedRef.current || speakingRef.current || hearingRef.current) {
+        if (!activeRef.current || mutedRef.current || speakingRef.current || hearingRef.current || reflectingRef.current) {
           talking = false;
           chunks = [];
           pre = [];
@@ -254,8 +285,10 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         if (!talking) {
           pre.push(out);
           if (pre.length > 3) pre.shift();
-          if (lvl > 0.1) {
+          if (lvl <= Math.max(0.05, noise * 2.5)) noise = noise * 0.94 + lvl * 0.06;
+          else {
             talking = true;
+            since = Date.now();
             chunks = pre;
             pre = [];
             quietMs = 0;
@@ -266,12 +299,12 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
         }
         chunks.push(out);
         totalMs += ms;
-        if (lvl > 0.06) { quietMs = 0; voicedMs += ms; } else quietMs += ms;
-        if (quietMs > 1300 || totalMs > 30000) {
+        if (lvl > Math.max(0.035, noise * 1.6)) { quietMs = 0; voicedMs += ms; } else quietMs += ms;
+        if (quietMs > 1000 || totalMs > 30000) {
           talking = false;
           const take = chunks;
           chunks = [];
-          if (voicedMs > 350) void hear(take);
+          if (voicedMs > 300) void hear(take, since);
         }
       };
       src.connect(node);
@@ -281,7 +314,7 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
       setEarOk(false);
       setError("This browser cannot listen here. You can write on the stone instead.");
     }
-  }, []);
+  }, [stopRecognition]);
   useEffect(() => {
     houseStartRef.current = startHouseEar;
   }, [startHouseEar]);
@@ -337,7 +370,9 @@ export function useChamberVoice(opts: { lang: string; reflecting: boolean; onFin
       const ctx = new AudioContext();
       ctxRef.current = ctx;
       measure(ctx, ctx.createMediaStreamSource(stream));
+      void ctx.resume().catch(() => undefined);
       setLine("listening");
+      houseStartRef.current();
       startRecognition();
     } catch (e) {
       if (tokenRef.current !== token) return;
