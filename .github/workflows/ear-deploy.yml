@@ -1,8 +1,8 @@
 name: House ear (deploy to Modal)
-# The same two repository secrets as the songs. The branch runs only until the site uses the ear: after that, main alone deploys it.
+# The same two repository secrets as the songs. The site uses this machine, so only main deploys it.
 on:
   push:
-    branches: [main, 'agent/claude/orb-hears']
+    branches: [main]
     paths: ['services/ear/**', '.github/workflows/ear-deploy.yml']
   workflow_dispatch:
 permissions:
