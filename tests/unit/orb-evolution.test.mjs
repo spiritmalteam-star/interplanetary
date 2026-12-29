@@ -49,7 +49,8 @@ test("the Orb turns only sideways on a swipe, and rests before the next turn", (
   assert.match(orb, /dispatchEvent\(new CustomEvent\(ORB_SPIN_EVENT/);
   assert.match(orb, /if \(restUntil && Date\.now\(\) < restUntil\) return;/);
   const sphere = readFileSync("src/components/mirror/world/LivingMirrorSphere.tsx", "utf8");
-  assert.match(sphere, /q\.xz = rot\([^)]*uSpin\)/, "the spin turns around the vertical axis (x–z plane)");
+  assert.match(sphere, /gTurn = rot\([^)]*uSpin\);/);
+  assert.match(sphere, /q\.xz = gTurn \* q\.xz;/, "the spin turns around the vertical axis (x–z plane)");
   const css = readFileSync("src/app/globals.css", "utf8");
   assert.doesNotMatch(css, /orb-turn-left|orb-turn-right/, "the old wheel spin is gone");
 });

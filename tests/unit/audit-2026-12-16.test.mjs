@@ -11,9 +11,9 @@ test("private files are not served from the public folder", () => {
 test("the orb asks for the gentle graphics chip, caps at 60 fps and sleeps out of sight", () => {
   const s = read("src/components/mirror/world/LivingMirrorSphere.tsx");
   assert.match(s, /powerPreference: "low-power"/);
-  assert.match(s, /coarse \? 1000 \/ 40 : 1000 \/ 60/);
-  assert.match(s, /if \(!visible \|\| document\.hidden\) \{ raf = 0; return; \}/);
-  assert.match(s, /document\.removeEventListener\("visibilitychange", wake\)/);
+  assert.match(s, /perfLite\(\) \|\| coarse \? 1000 \/ 30 : 1000 \/ 60/);
+  assert.match(s, /if \(!alive \|\| !visible \|\| document\.hidden\) return;/);
+  assert.match(s, /document\.removeEventListener\("visibilitychange", back\)/);
 });
 
 test("the live line heals with a resumption handle and opens its steps together", () => {

@@ -25,7 +25,10 @@ test("reading like a book: buttons rest while scrolling down; the lamp dims or b
 test("the Orb rests when nothing moves; phones draw gently; production stops logging every query", () => {
   const s = read("src/components/mirror/world/LivingMirrorSphere.tsx");
   assert.match(s, /const restGap = 1000 \/ 10;/);
-  assert.match(s, /const gap = moving \? \(ease === 2 \? Math\.max\(activeGap, 1000 \/ 24\) : activeGap\) : restGap;/);
+  assert.match(s, /const gap = moving \? \(ease === 2 \? Math\.max\(activeGap, 1000 \/ 20\) : activeGap\) : restGap;/);
+  /* between two pictures the page sleeps on a timer; after a quiet minute nothing is drawn (measured by qa/orb_rest_probe.py) */
+  assert.match(s, /timer = window\.setTimeout\([^\n]*wait - 10\)/);
+  assert.match(s, /const STILL_AFTER = 60_000;/);
   assert.match(s, /perfLite\(\) \|\| coarse \? 1 : 1\.5/);
   assert.match(read("src/lib/db.ts"), /log: process\.env\.NODE_ENV === 'production' \? \['warn', 'error'\] : \['query'\]/);
 });

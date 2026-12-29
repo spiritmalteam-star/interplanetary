@@ -16,6 +16,7 @@ on:
       - 'qa/signed_chat_probe.py'
       - 'qa/orb_voice_probe.py'
       - 'qa/dark_screen_probe.py'
+      - 'qa/orb_rest_probe.py'
       - '.github/workflows/chat-verify.yml'
 jobs:
   verify:
@@ -54,6 +55,10 @@ jobs:
       - name: The hall (guest, phone and desktop - ring, chat, failed answer, HealX, way back)
         timeout-minutes: 4
         run: python qa/hall_probe.py http://localhost:3000 captures/hall
+      - name: The Orb at rest (few wake-ups, still after a quiet minute, awake at a touch)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: python qa/orb_rest_probe.py http://localhost:3000 captures/rest
       - name: Signed-in chat (three questions, every exchange kept, reload)
         if: ${{ !cancelled() }}
         timeout-minutes: 4

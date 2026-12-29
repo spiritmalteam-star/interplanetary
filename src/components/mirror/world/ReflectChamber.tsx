@@ -66,6 +66,15 @@ const wordsOnly = (raw: string): string => {
   out = out.replace(/```[\s\S]*?(```|$)/g, "").replace(/<\/?[a-z][^>]*>/gi, "").replace(/\[\[[^\]]*\]\]/g, "");
   return out.replace(/\n{3,}/g, "\n\n").trim();
 };
+/* a finished answer is cleaned once and remembered: while the Mirror speaks or writes, the whole thread is read again many times a second */
+const cleaned = new WeakMap<object, { raw: string; text: string }>();
+const wordsOf = (m: { text: string }): string => {
+  const kept = cleaned.get(m);
+  if (kept && kept.raw === m.text) return kept.text;
+  const text = wordsOnly(m.text);
+  cleaned.set(m, { raw: m.text, text });
+  return text;
+};
 
 
 /* THE BOOK NEVER ASKS TO GO ON (founder, 2026-12-17): if a page still ends by asking "shall I continue?" (in any of the house's
@@ -733,7 +742,7 @@ const LABEL: Record<Line, string> = {
     for (const m of session.messages) {
       const at = Date.parse(m.createdAt) || 0;
       if (m.query?.trim()) out.push({ id: `${m.id}-q`, role: "you", text: m.query.trim(), at });
-      const text = m.failed ? failedWords : wordsOnly(m.text);
+      const text = m.failed ? failedWords : wordsOf(m);
       const sv = !m.failed && text ? voiced(m.text, text) : null;
       if (text) out.push({ id: `${m.id}-a`, role: "mirror", text: sv ? sv.text : text, at: at + 1, ...(sv ? { pending: true } : {}) });
     }
