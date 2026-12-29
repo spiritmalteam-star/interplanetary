@@ -15,7 +15,7 @@ import { illustratable, type IllustrateSize } from "@/lib/mirror/illustrate-shar
 /* ------------------------------------------------------------------ */
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 300;
 const H = { "cache-control": "private, no-store" };
 
 export async function GET() {
@@ -30,7 +30,7 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
   const size: IllustrateSize = b?.size === "2K" ? "2K" : "1K";
   if (!text.trim()) return NextResponse.json({ error: "Nothing to illustrate." }, { status: 400, headers: H });
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 50_000);
+  const timer = setTimeout(() => ctl.abort(), 240_000);
   try {
     const out = await illustrate(text, scope, size, ctl.signal);
     if (!out || out.images.length === 0) {

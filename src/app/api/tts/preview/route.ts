@@ -2,6 +2,7 @@ import { spendingAs } from "@/lib/server/spend/context";
 import { NextRequest, NextResponse } from "next/server";
 import { isVoiceId, voiceMeta, type VoiceId } from "@/lib/i18n/core";
 import { rateLimitShared, requestIp } from "@/lib/server/rate-limit";
+import { speakWithHouse } from "@/lib/server/house-voice";
 import { speakWithGoogle, speakWithOpenAI } from "@/lib/server/voice-engines";
 
 /* GET /api/tts/preview?voice=nova — HEAR A VOICE BEFORE CHOOSING IT (founder, 2026-12-13).
@@ -20,7 +21,8 @@ export async function GET(req: NextRequest) {
   if (!gate.ok) return NextResponse.json({ error: "One moment." }, { status: 429, headers: { "Retry-After": String(gate.retryAfterSec) } });
   let wav = kept.get(v);
   if (!wav) {
-    let said = await speakWithGoogle(LINE, 1, undefined, v);
+    const own = await speakWithHouse(LINE, 1, undefined, v);
+    let said = own ? { buffer: own } : await speakWithGoogle(LINE, 1, undefined, v);
     if (!said || said.buffer.length === 0) said = await speakWithOpenAI(LINE, 1, v); // a resting engine answers empty, not null
     if (!said || said.buffer.length === 0) return NextResponse.json({ error: "This voice is resting. Try again soon." }, { status: 503 });
     wav = said.buffer;

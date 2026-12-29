@@ -10,7 +10,7 @@ import { scenePrompt } from "@/lib/server/studio/mini-book";
 /* POST /api/studio/paint — one full-size scene for a Studio film (founder, 2026-12-24). The founder and the co-founders only,
    behind the Studio's own switch; metered and recorded like every illustration. */
 export const dynamic = "force-dynamic";
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 const metered = meterRoute("illustrate", async (req) => {
   const b = (await req.json().catch(() => null)) as { scene?: unknown; style?: unknown; cast?: unknown; vertical?: unknown } | null;
@@ -19,7 +19,7 @@ const metered = meterRoute("illustrate", async (req) => {
   const cast = Array.isArray(b?.cast) ? b.cast.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 300)).slice(0, 8) : [];
   const vertical = b?.vertical === true;
   try {
-    const out = await paintOne(scenePrompt({ scene, style: typeof b?.style === "string" ? b.style : undefined, cast, vertical }), vertical ? "9:16" : "16:9", AbortSignal.timeout(100_000));
+    const out = await paintOne(scenePrompt({ scene, style: typeof b?.style === "string" ? b.style : undefined, cast, vertical }), vertical ? "9:16" : "16:9", AbortSignal.timeout(260_000));
     const jpeg = await sharp(out.bytes).jpeg({ quality: 90 }).toBuffer();
     return NextResponse.json({ mimeType: "image/jpeg", data: jpeg.toString("base64") }, { headers: NO_STORE });
   } catch (err) {
