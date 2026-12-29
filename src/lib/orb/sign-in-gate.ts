@@ -11,7 +11,7 @@ import { isAsk, markStep, stepAfter } from "@/lib/journey";
 import { useMirror } from "@/lib/mirror-store";
 import { useProfileNav } from "@/lib/mirror/profile-nav";
 import { useOrbDoors } from "@/lib/orb/orb-doors";
-import { MAKERS_REST_SONGS_OPEN, MAKERS_RESTING, useHouse } from "@/lib/house-store";
+import { useHouse } from "@/lib/house-store";
 import { currentUiLanguage } from "@/lib/i18n";
 import { translate } from "@/lib/i18n/core";
 
@@ -165,7 +165,6 @@ const REASONS: Record<string, string> = {
 
 let installed = false;
 let lastOpen = 0;
-let lastRest = 0;
 
 export function installSignInGate(): void {
   if (installed || typeof window === "undefined") return;
@@ -188,15 +187,11 @@ export function installSignInGate(): void {
       if (step && (step === "answered" || !atDoor())) markStep(step);
     }
     if (res.status >= 500) {
-      /* something could not be made or answered: ask what the house can do now, and say it in words (at most every five minutes) */
+      /* something could not be made or answered: ask what the house can do now. The visitor is told by the screen they are
+         standing in, never by a toast over the whole house (founder, 2026-12-29). */
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
       if (/\/api\//.test(url) && !/\/api\/(house|visit|auth|admin)/.test(url)) {
         void useHouse.getState().load(true);
-        const said = (res.headers.get("content-type") ?? "").includes("json") ? ((await res.clone().json().catch(() => null)) as { code?: string } | null) : null;
-        if (said?.code === "makers_resting" && Date.now() - lastRest > 300_000) {
-          lastRest = Date.now();
-          void import("sonner").then(({ toast }) => toast(tr(useHouse.getState().songs === "open" && !/\/api\/music\//.test(url) ? MAKERS_REST_SONGS_OPEN : MAKERS_RESTING)));
-        }
       }
       return res;
     }

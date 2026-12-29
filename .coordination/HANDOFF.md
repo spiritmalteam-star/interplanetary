@@ -967,3 +967,10 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Lyrics** are now written in the chosen vocal language, not always the visitor's.
 - **Not covered:** `/api/light-codes/generate` still calls Lyria; its screen (`BranchCanopy`) is not shown anywhere now.
 - **First real run (29 Dec):** three songs of 90–120 s made in 91 s (machine asleep), 34 s and 28 s. The model logs captions and lyrics by itself; `hush()` in the maker stops that. The sound was not judged by Claude.
+
+## 2026-12-29 — Claude: the notice is quiet, the Aether's player folds away
+
+- **Founder:** remove the message that says songs and the rest can't be created; put the Aether's player inside a small button before the history, opening when needed or when a song is made.
+- **`HouseNotice`** now speaks only for the Mirror itself (busy or spent). The makers' line and the house-wide toast in `sign-in-gate` are gone, with `MAKERS_RESTING` and `MAKERS_REST_SONGS_OPEN` in `house-store`. Whoever actually reaches for a maker is still answered there and then (`MAKERS_RESTING_MESSAGE`, server side, unchanged).
+- **`ReflectChamber`:** `playerOpen` holds the Aether's `<Player />`; a `mq-tool` button (`am-player-tab`) stands before `HallHistoryButton`. It opens by itself on any change in the Aether's songs (a subscription, not an effect that sets state while rendering) and the same button folds it back. Folding never stops the music: the house has one audio element outside this screen.
+- **Not tested here:** the screen itself. Checked by unit tests and types only.

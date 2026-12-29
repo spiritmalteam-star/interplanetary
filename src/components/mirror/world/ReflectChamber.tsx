@@ -7,7 +7,7 @@
    the house voice) stands behind it. Back and Configuration keep their places. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, AudioLines, Check, Copy, Maximize2, Minimize2, Phone, PhoneOff, Send, UserRound, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, AudioLines, Check, Copy, Maximize2, Minimize2, Music2, Phone, PhoneOff, Send, UserRound, X } from "lucide-react";
 import { MOSAIC_HIDDEN } from "@/lib/mirror/fragment-store";
 import { useT } from "@/lib/i18n";
 import { useMirror, type ChatMessage } from "@/lib/mirror-store";
@@ -650,6 +650,22 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
     const from = useMusicPlayer.getState().current?.setId;
     if (!musical && from !== "house" && from !== "hall") useMusicPlayer.getState().stop();
   }, [musical]);
+  /* THE PLAYER FOLDED AWAY (founder, 2026-12-29): in the Aether the player waits inside one small button beside the history, so
+     the conversation keeps the room. It opens by itself the moment a song is asked for or arrives, and the same button folds it
+     back. The music itself never stops when it folds — the house has one audio element, outside this screen. */
+  const [playerOpen, setPlayerOpen] = useState(false);
+  useEffect(() => {
+    if (!musical) return;
+    const mark = (list: Song[]) => list.map((sg) => `${sg.localId}:${sg.status}`).join("|");
+    let seen = mark(useAetherSongs.getState().songs);
+    return useAetherSongs.subscribe((st) => {
+      const now = mark(st.songs);
+      if (now === seen) return;
+      seen = now;
+      setPlayerOpen(true);
+    });
+  }, [musical]);
+  const songMaking = musical && songs.some((sg) => (sg.status === "asking" || sg.status === "rendering") && Date.now() - sg.at < 15 * 60_000);
   useEffect(() => () => useMusicPlayer.getState().stop(), []);
   /* THE VOICE COMES FIRST: while a call is live or the Mirror speaks aloud, the music steps back to a whisper */
   const duckOn = useOrbPrefs((s) => s.prefs.audioDuckingEnabled !== false);
@@ -1333,7 +1349,7 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
         </section>
 
         <section className="mq-talk" aria-label={t("The conversation")}>
-          {musical && <Player />}
+          {musical && playerOpen && <Player />}
           <HallHistory open={historyOpen} onClose={() => setHistoryOpen(false)} onPick={(id) => void pickConversation(id)} onNew={newConversation} current={chatIds.current[shelfKey] ?? null} />
           <div className="mq-tools">
             {/* THE JOURNEY'S HANDS (founder, 2026-12-17): the pen and the mini player stand only at the very top of the
@@ -1355,6 +1371,21 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
             {illustratable(scope) && scope !== "book" && <IllustrateToggle scope={scope} accent={mini?.accent ?? "#d9c6ff"} />}
             {/* HYPERX RESEARCH (founder, 2026-12-23): a long research document, downloaded as a PDF */}
             {scope === "hyperx" && <ResearchTab accent={mini?.accent ?? "#9fd4ff"} />}
+            {musical && (
+              <button
+                type="button"
+                className="mq-tool"
+                onClick={() => setPlayerOpen((o) => !o)}
+                aria-expanded={playerOpen}
+                aria-pressed={playerOpen}
+                data-busy={songMaking || undefined}
+                aria-label={playerOpen ? t("Close the player") : t("Your playlist")}
+                title={playerOpen ? t("Close the player") : t("Your playlist")}
+                data-testid="am-player-tab"
+              >
+                <Music2 aria-hidden="true" />
+              </button>
+            )}
             <HallHistoryButton onOpen={() => setHistoryOpen(true)} />
             {/* THE BOOK, FULL SCREEN (founder): its menu sits top right, beside a small minimize back to the chamber */}
             {scope === "book" && (
