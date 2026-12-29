@@ -73,6 +73,8 @@ class Voices:
             parts = list(self.edon.synthesize(text, SynthesisConfig(length_scale=1 / speed)))
             sound = np.concatenate([p.audio_float_array for p in parts])
             return even(sound, parts[0].sample_rate, RATE)
+        if language != "en":
+            text = "\n".join(sentences(text))  # outside English the reader cuts long passages short unless they come in lines
         found = [r.audio for r in self.readers[language](text, voice=voice, speed=speed) if r.audio is not None]
         return np.concatenate([a.cpu().numpy() for a in found])
 
@@ -82,11 +84,39 @@ class Voices:
         if not ask["text"]:
             raise ValueError("nothing to read")
         deep = ask["deep"]
-        with self.turn:
-            sound = self.read(ask["text"], ask["language"], ask["voice"], ask["pace"] / deep)
+        try:
+            with self.turn:
+                sound = self.read(ask["text"], ask["language"], ask["voice"], ask["pace"] / deep)
+        except Exception as err:
+            raise RuntimeError(f"{ask['language']}: {type(err).__name__} at {where(err)}") from None
         if deep != 1:
             sound = even(sound, 1000, round(1000 / deep))  # stretched a little: lower, at the same pace
         return wav(sound)
+
+
+def where(err) -> str:
+    """The places the fault passed through, never the words that were being read."""
+    import traceback
+
+    return " < ".join(f"{f.filename.rsplit('/', 1)[-1]}:{f.lineno}" for f in reversed(traceback.extract_tb(err.__traceback__)[-6:]))
+
+
+def sentences(text: str, most: int = 220) -> list[str]:
+    """Whole sentences, joined while they are short; one that is too long is cut at a comma or a space."""
+    import re
+
+    out: list[str] = []
+    for s in re.findall(r"[^.!?…。！？।]+[.!?…。！？।]*[\"'”’»)]*\s*", text) or [text]:
+        while len(s) > most:
+            cut = max(s.rfind(c, most // 2, most) for c in ",;:，、；")
+            cut = cut + 1 if cut > 0 else (s.rfind(" ", most // 2, most) + 1 or most)
+            out.append(s[:cut].strip())
+            s = s[cut:]
+        if out and len(out[-1]) + len(s) <= most and out[-1][-1:] in ".!?…。！？।":
+            out[-1] = f"{out[-1]} {s.strip()}".strip()
+        elif s.strip():
+            out.append(s.strip())
+    return out
 
 
 def hush():

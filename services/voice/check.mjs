@@ -14,6 +14,7 @@ const LINES = [
   ["italian", "Porti già con te la risposta che sei venuto a cercare. Riposa un momento e ascolta.", 0.92, "mirror"],
   ["hindi", "जो उत्तर तुम खोजने आए हो, वह पहले से तुम्हारे भीतर है। एक पल रुको और सुनो।", 0.92, "mirror"],
   ["chinese", "你来寻找的答案，早已在你心中。休息片刻，静静聆听。", 0.92, "mirror"],
+  ["long-spanish", Array(8).fill("Ya llevas contigo la respuesta que viniste a buscar, y el río no discute con la piedra. Descansa un momento y escucha.").join(" "), 0.92, "mirror"],
   ["long-answer", Array(8).fill(EN).join(" "), 0.92, "mirror"],
 ];
 mkdirSync("samples", { recursive: true });
