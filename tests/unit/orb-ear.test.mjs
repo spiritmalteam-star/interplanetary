@@ -8,7 +8,7 @@ const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8")
 test("the orb's own ear is awake on every call, and a browser's silent ear never leaves it deaf", () => {
   const v = read("src/components/mirror/world/useChamberVoice.ts");
   assert.match(v, /houseStartRef\.current\(\);\s*startRecognition\(\);/, "both ears open together");
-  assert.match(v, /if \(!Ctor \|\| phoneInHand\(\)\)/, "a phone's one microphone belongs to the house ear");
+  assert.match(v, /if \(!Ctor \|\| phoneInHand\(\) \|\| document\.hidden\)/, "a phone's one microphone belongs to the house ear");
   assert.match(v, /if \(brought\(\) \|\|/, "a phrase the browser brought is never sent twice");
   assert.match(v, /reflectingRef\.current\) \{/, "nothing is recorded while the Mirror reflects");
 });

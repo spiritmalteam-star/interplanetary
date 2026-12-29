@@ -5847,4 +5847,13 @@ export const tr: TranslationDict = {
   "The walls are being read…": "Duvarlar okunuyor…",
   "Open the door again": "Kapıyı yeniden aç",
   "Not set — signed in with Whop": "Ayarlanmadı — Whop ile giriş yapıldı",
+  "Grandmother": "Büyükanne",
+  "Grandfather": "Büyükbaba",
+  "An old lady telling a story by the fire": "Ateş başında masal anlatan yaşlı bir hanım",
+  "An old man remembering a story": "Bir hikâyeyi hatırlayan yaşlı bir adam",
+  "Telling the story": "Hikâyeyi anlatıyor",
+  "The voice line is open": "Ses hattı açık",
+  "Paused": "Duraklatıldı",
+  "The voice is resting. Press play to try again.": "Ses dinleniyor. Yeniden denemek için oynata bas.",
+  "Your phone closed the microphone while the screen was off. Press Entangle to speak again.": "Ekran kapalıyken telefonun mikrofonu kapattı. Yeniden konuşmak için Dolan'a bas.",
 };

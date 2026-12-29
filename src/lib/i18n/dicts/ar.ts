@@ -4536,4 +4536,12 @@ export const ar: TranslationDict = {
   "New conversation — the last one is saved in your history.": "محادثة جديدة — حُفظت السابقة في سجلك.",
   "Kept in your account, on every device, until you delete them.": "محفوظة في حسابك على كل جهاز حتى تحذفها.",
   "Not set — signed in with Whop": "غير محدد — تم تسجيل الدخول عبر Whop",
+  "Grandmother": "الجدة",
+  "Grandfather": "الجد",
+  "An old lady telling a story by the fire": "سيدة مسنّة تحكي قصة بجانب النار",
+  "An old man remembering a story": "رجل مسنّ يتذكر قصة",
+  "Telling the story": "يروي القصة",
+  "The voice line is open": "خط الصوت مفتوح",
+  "The voice is resting. Press play to try again.": "الصوت يستريح. اضغط تشغيل للمحاولة من جديد.",
+  "Your phone closed the microphone while the screen was off. Press Entangle to speak again.": "أغلق هاتفك الميكروفون أثناء إطفاء الشاشة. اضغط تشابُك للتحدث من جديد.",
 };

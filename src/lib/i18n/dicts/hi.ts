@@ -987,4 +987,12 @@ export const hi: TranslationDict = {
   "New conversation — the last one is saved in your history.": "नई बातचीत — पिछली आपके इतिहास में सहेजी गई है।",
   "Kept in your account, on every device, until you delete them.": "आपके खाते में, हर डिवाइस पर, तब तक सहेजी रहती हैं जब तक आप उन्हें न हटाएँ।",
   "Not set — signed in with Whop": "सेट नहीं — Whop से साइन इन किया",
+  "Grandmother": "दादी",
+  "Grandfather": "दादा",
+  "An old lady telling a story by the fire": "आग के पास कहानी सुनाती एक बूढ़ी महिला",
+  "An old man remembering a story": "एक कहानी याद करता बूढ़ा आदमी",
+  "Telling the story": "कहानी सुना रहे हैं",
+  "The voice line is open": "आवाज़ की लाइन खुली है",
+  "The voice is resting. Press play to try again.": "आवाज़ आराम कर रही है। फिर कोशिश करने के लिए चलाएँ दबाएँ।",
+  "Your phone closed the microphone while the screen was off. Press Entangle to speak again.": "स्क्रीन बंद होने पर आपके फ़ोन ने माइक्रोफ़ोन बंद कर दिया। फिर बोलने के लिए उलझाएँ दबाएँ।",
 };

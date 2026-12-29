@@ -44,7 +44,7 @@ with sync_playwright() as p:
         pg.get_by_role('button', name='Entangle').first.click(); pg.wait_for_timeout(32000)
         log = pg.evaluate('window.__log'); pg.screenshot(path=f'{out}/orb-{ear}.png'); b.close()
         at = lambda x: [float(l.split(' ', 1)[0]) for l in log if x in l]
-        asked, heard, played, ended = at('/api/transmission'), at('/api/asr'), at('PLAY'), at('ANSWER WHOLE')
+        asked, heard, played, ended = at('/api/transmission'), at('/api/asr'), at('PLAY blob'), at('ANSWER WHOLE')
         if len(asked) != 1: bad.append(f'{ear}: the Mirror was asked {len(asked)} times, expected once')
         if len(heard) != (0 if ear == 'good' else 1): bad.append(f'{ear}: the house ear wrote {len(heard)} phrases')
         began = at('FIRST WORD')

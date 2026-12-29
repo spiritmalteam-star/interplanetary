@@ -24,7 +24,7 @@ const CHOSEN: Record<VoiceId, Role> = {
   pixie: { voice: "af_sarah", woman: true },
   lumen: { voice: "bf_emma", woman: true },
   reader: { voice: "af_heart", woman: true },
-  grandmother: { voice: "bf_emma,af_nicole", woman: true, deep: 0.93, age: 0.7 },
+  grandmother: { voice: "bf_emma,af_nicole", woman: true, deep: 1.06, age: 0.7 },
   grandfather: { voice: "bm_lewis,am_onyx", woman: false, deep: 0.87, age: 0.6 },
 };
 /** the other tongues have fewer voices: a woman and a man (French has only a woman, Albanian only a man) */
