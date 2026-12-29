@@ -1,5 +1,15 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-29 · Songs open on a hook and follow the visitor's words
+
+- Founder: songs began with a boring line; wants them playful, magical, stylish, unique, and true to the prompt.
+- Causes: lyrics began at "Verse 1" with nothing about the first seconds; instrumentals were sent as `[Instrumental]` alone, with no story; `SET_TURNS[0]` asked for "a slow, spacious opening"; the visitor's words came last in the Mirror's orders, cut at 400 letters.
+- `music/caption.ts`: the Mirror now writes a sheet: CAPTION (one signature sound, the opening named), OPENING (goes into `[Intro - …]`), SCENES for instrumentals. The visitor's words come first (900 letters). Each song is dealt one of ten opening ideas by chance; no two alike in a set.
+- `services/songs/app.py` accepts `scenes`. An older maker ignores it.
+- `lyricist.ts`: the first line grabs, one image for the whole song, no stock phrases, six to ten syllables.
+- Test it: `songs-deploy.yml` with `trial: A10` and `openings: true` compares before and after on the trial copy.
+- Not tested: the free Z.ai model writing the sheet (its key is only in production; the trial's sheets were written by hand by the same rules).
+
 ## From Claude — 2026-12-29 · The house's own voices and painter on Modal (ship switched off)
 
 - Founder: open-source voices for every room and a fast, cheap painter for the Book and the illustrated answers. Production has no `GEMINI_API_KEY`, so both were silent.

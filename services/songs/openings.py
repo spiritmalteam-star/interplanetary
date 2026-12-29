@@ -3,7 +3,8 @@
   SONGS_APP=reflectme-songs-trial python services/songs/openings.py
 
 The same three wishes and the same dice, asked the old way (caption, no opening) and the new way (caption with a signature sound, an opening,
-scenes). CLAP, a model that compares sound with words, says how near each song is to the wish; the rest is counted from the sound.
+scenes). CLAP, a model that compares sound with words, says how near each song is to its wish (it means something only when that is above
+the other two wishes); the rest is counted from the sound.
 """
 
 import base64
@@ -59,8 +60,8 @@ def main():
     import torch
     from transformers import ClapModel, ClapProcessor
 
-    clap = ClapModel.from_pretrained("laion/larger_clap_music")
-    words = ClapProcessor.from_pretrained("laion/larger_clap_music")
+    clap = ClapModel.from_pretrained("laion/clap-htsat-unfused")
+    words = ClapProcessor.from_pretrained("laion/clap-htsat-unfused")
 
     def near(x: np.ndarray, lines: list[str]) -> list[float]:
         clips = [x[i : i + 10 * RATE] for i in range(0, min(len(x), 60 * RATE) - 10 * RATE + 1, 10 * RATE)]
@@ -78,7 +79,9 @@ def main():
                 mp3, _ = maker.measured.remote({"language": "en" if w[how]["lyrics"] else "unknown", "duration": 75, **w[how]}, seed, True)
                 Path("samples", f"{name}-{how}-{seed}.mp3").write_bytes(mp3)
                 x = heard(mp3)
-                print(f"[opening] {name} {how} {seed}: near the wish {near(x, [w['wish']])[0]} | {opening(x)}", flush=True)
+                wishes = near(x, [v["wish"] for v in WISHES.values()])
+                mine = list(WISHES).index(name)
+                print(f"[opening] {name} {how} {seed}: near its wish {wishes[mine]}, near the other two {[v for i, v in enumerate(wishes) if i != mine]} | {opening(x)}", flush=True)
     for name in WISHES:
         for how in ("old", "new"):
             cut = subprocess.run(["ffmpeg", "-loglevel", "error", "-t", "30", "-i", f"samples/{name}-{how}-21.mp3", "-af", "afade=t=out:st=28:d=2", "-b:a", "96k", "-f", "mp3", "-"], capture_output=True, check=True).stdout

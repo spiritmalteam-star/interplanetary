@@ -19,7 +19,7 @@ test("the caption is short, keeps the sound and drops the letter to Lyria", () =
     const c = captionFrom(b.style, "a brighter turn");
     assert.ok(c.length <= 500, String(c.length));
     assert.doesNotMatch(c, /pristine|hiss|PROMPT ONLY|Do not add|never sing|spiritual|follow it strictly|unmistakably|One continuous/);
-    assert.match(c, /a brighter turn\. Clean polished studio mix\.$/);
+    assert.match(c, /a brighter turn\. Opens on a distinctive, playful hook\. Clean polished studio mix\.$/);
   }
   assert.match(captionFrom(brief({ instrumental: true, studio: { promptOnly: true }, intention: "dark 90s trip hop, dusty drums" }).style), /^dark 90s trip hop, dusty drums\. instrumental/);
   /* the visitor's story is not a musical word: the maker reads sound, not meaning */
@@ -34,7 +34,7 @@ test("every language is sung; only singing without words is beyond the maker", (
   assert.equal(makerSings("sq"), false, "the maker was never taught Albanian's name");
   /* but it sings the words anyway, told nothing about the language — it must never walk to Lyria for this */
   assert.equal(askFrom({ style, lyrics: albanian, sung: true, language: "sq" }).language, "unknown");
-  assert.equal(askFrom({ style, lyrics: albanian, sung: true, language: "sq" }).lyrics, albanian);
+  assert.equal(askFrom({ style, lyrics: albanian, sung: true, language: "sq" }).lyrics, `[Intro - signature hook]\n\n${albanian}`, "the words themselves are untouched");
   assert.equal(looksAlbanian(albanian), true);
   assert.equal(looksAlbanian("I am coming home to the light I knew, me and you in time"), false);
   assert.equal(askFrom({ style, lyrics: albanian, sung: true, language: "en" }).language, "unknown", "the words win over the chosen name");
