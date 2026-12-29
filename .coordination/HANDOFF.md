@@ -1103,3 +1103,5 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Long chats:** a finished answer is cleaned once and not drawn again for every new word.
 - **Check:** `qa/orb_rest_probe.py`, run in Chat verify.
 - **Not tested here:** a real phone's temperature and battery.
+- **Sign-in status:** `/api/auth/me` asks the library count, the settings and the wallet at once instead of one after another. Not measured with a signed-in account.
+- **Checked, no change needed:** the home page is served from the edge (about 65 ms from Frankfurt, seen from the founder's laptop).

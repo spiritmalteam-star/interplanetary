@@ -95,41 +95,19 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    /* the library's count is a garnish, never the greeting itself —
-       a resting shelf must not spill the whole greeting into 503 (a
-       first sign-in answered 503 would leave the previous `me` — null
-       — on the client, which shows the login button despite a valid
-       passage). The count rests at zero instead. */
-    let entries = 0;
-    try {
-      entries = await db.libraryEntry.count({ where: { userId: user.id } });
-    } catch {
-      entries = 0; // the shelf rests — the greeting still comes home
-    }
-
-    /* the visitor's own tuning comes home with them — language, voice,
-       pace, theme and their fields of expansion, on every device */
-    let settings: unknown = null;
-    if (!user.email.startsWith("anon:")) {
-      try {
-        const row = await db.user.findUnique({
-          where: { id: user.id },
-          select: { settings: true },
-        });
-        settings = row?.settings ?? null;
-      } catch {
-        settings = null; // the tuning rests — the greeting stands
-      }
-    }
-
-    /* the wallet rides with every greeting — planTier and both credit
-       buckets, so the badge and the doors know their light at once */
-    let wallet: Awaited<ReturnType<typeof ensureWallet>> | null = null;
-    try {
-      wallet = await ensureWallet(user.id);
-    } catch {
-      wallet = null; // the vault rests — the greeting still comes home
-    }
+    /* THREE QUESTIONS AT ONCE (founder, 2026-12-29: latency) — they were asked one after another, and every page opening waited for all
+       three trips. Each one may rest on its own without touching the greeting:
+       · the library's count is a garnish — a resting shelf must not spill the whole greeting into 503 (a first sign-in answered 503
+         would leave the previous `me` — null — on the client, which shows the login button despite a valid passage);
+       · the visitor's own tuning comes home with them — language, voice, pace, theme and their fields of expansion, on every device;
+       · the wallet rides with every greeting — planTier and both credit buckets, so the badge and the doors know their light at once. */
+    const [entries, settings, wallet] = await Promise.all([
+      db.libraryEntry.count({ where: { userId: user.id } }).catch(() => 0),
+      user.email.startsWith("anon:")
+        ? null
+        : db.user.findUnique({ where: { id: user.id }, select: { settings: true } }).then((row): unknown => row?.settings ?? null, () => null),
+      ensureWallet(user.id).catch(() => null),
+    ]);
 
     /* THE QUIET RENEWAL — a passage past half its life is re-laid for
        a fresh thirty days, so an active visitor is never asked to
