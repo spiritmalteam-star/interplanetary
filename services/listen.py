@@ -32,10 +32,9 @@ else:
     from PIL import Image
 
     pages = sorted(HERE.glob("*.webp"))
-    across = 8 if sys.argv[1] == "sheets" else 6
-    sheet = Image.new("RGB", (across * 384, -(-len(pages) // across) * 384))
+    sheet = Image.new("RGB", (8 * 384, -(-len(pages) // 8) * 384))
     for i, p in enumerate(pages):
-        sheet.paste(Image.open(p).convert("RGB").resize((384, 384)), (i % across * 384, i // across * 384))
+        sheet.paste(Image.open(p).convert("RGB").resize((384, 384)), (i % 8 * 384, i // 8 * 384))
     out = io.BytesIO()
     sheet.save(out, "JPEG", quality=80)
     show("pictures.jpg", out.getvalue())

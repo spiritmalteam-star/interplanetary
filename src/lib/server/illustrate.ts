@@ -10,10 +10,11 @@ import { gridFor, paragraphsOf, type Illustration, type IllustrateSize } from "@
 /* ------------------------------------------------------------------ */
 /*  THE ILLUSTRATOR (founder, 2026-12-17)                              */
 /*  1. the PLANNER reads the finished answer and decides whether        */
-/*     pictures would truly help; if so it draws 5–8 distinct scenes    */
+/*     pictures would truly help; if so it draws 8 distinct scenes      */
 /*     from the answer's meaning and progression, each tied to its      */
 /*     paragraph — otherwise nothing is painted and nothing is charged; */
-/*  2. ONE Gemini request paints all scenes as one grid (3×2 or 4×2),   */
+/*  2. the house's painter paints all eight in one run (services/pictures); */
+/*     behind it, ONE Gemini request paints them as one grid (4×2),     */
 /*     1K by default, 2K when asked;                                    */
 /*  3. Sharp cuts the grid into its cells and drops the blank ones.     */
 /* ------------------------------------------------------------------ */
@@ -48,7 +49,7 @@ export async function planScenes(text: string, scope: string | null): Promise<Sc
     "You decide whether a written answer would be understood better with illustrations, and if so you design them.",
     "Illustrate ONLY when pictures add real meaning: places, beings, processes, transformations, symbols, scenes, journeys, structures, a story's moments. Do NOT illustrate greetings, short practical replies, lists of steps, pricing, technical instructions, or abstract talk with nothing to see.",
     'If not worth it, answer exactly {"illustrate":false}.',
-    'If worth it, answer {"illustrate":true,"scenes":[{"p":<paragraph index>,"scene":"<one vivid concrete visual description, 25–45 words: subject, setting, light, composition>","alt":"<6–12 words saying what it shows>"}, …]} with 5 to 8 scenes, in the order of the answer, each from a DIFFERENT moment of its meaning, each tied to the paragraph it illustrates (a long paragraph may hold two scenes).',
+    'If worth it, answer {"illustrate":true,"scenes":[{"p":<paragraph index>,"scene":"<one vivid concrete visual description, 25–45 words: subject, setting, light, composition>","alt":"<6–12 words saying what it shows>"}, …]} with exactly 8 scenes, in the order of the answer, each from a DIFFERENT moment of its meaning, each tied to the paragraph it illustrates (a paragraph may hold several scenes when the answer has few).',
     "Scenes must be visual only: never ask for words, letters, labels, captions, diagrams with text or user-interface elements. No real people, no famous people, no logos.",
     "Never nudity, sexual content, gore or self-harm; if the answer tells of such things, choose its quiet moments instead.",
     ...(scope === "book" ? ["A character who returns must look the same everywhere: in EVERY scene that shows them, repeat the same short description of their age, hair and clothes instead of a name."] : []),
@@ -222,7 +223,7 @@ export async function illustrate(text: string, scope: string | null, size: Illus
   if (!scenes) return null;
   if (housePicturesOn()) {
     try {
-      const side = size === "2K" ? 1024 : 768;
+      const side = size === "2K" ? 1024 : 512; // the eight are painted in one run: small ones take 7 s, not 19
       const own = await housePictures(scenes.map((s) => scenePromptOf(s.scene, scope)), side, side);
       const images = scenes.flatMap((s, i) => (own[i] ? [{ p: s.p, alt: s.alt, src: `data:image/webp;base64,${own[i]!.toString("base64")}` }] : []));
       return { images, model: PAINTER, ms: { plan: t1 - t0, paint: Date.now() - t1 } };

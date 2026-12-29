@@ -99,5 +99,8 @@ test("both are behind the budget with a price, asked first, and the pictures are
   assert.ok(ill.indexOf("await housePictures(scenes") < ill.indexOf("await paintGrid(scenes"));
   assert.match(read("src/lib/server/meter.ts"), /!\(operation === "illustrate" && housePicturesOn\(\)\) && \(await makersResting\(\)\)/, "Google resting does not close the house's own painter");
   assert.match(read("services/pictures/app.py"), /seen\.get\("nsfw", 1\.0\) > 0\.5/, "no verdict means held back");
+  const painter = read("services/pictures/app.py");
+  assert.match(painter, /self\.brush\(prompt=prompts\[i : i \+ most\]/, "the eight pieces are painted in one run, not one by one");
+  assert.match(ill, /with exactly 8 scenes/);
   for (const f of ["voice", "pictures"]) assert.doesNotMatch(read(`services/${f}/app.py`), /fastapi_endpoint|web_server|asgi_app/, "no public address");
 });

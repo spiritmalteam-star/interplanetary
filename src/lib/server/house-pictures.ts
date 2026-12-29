@@ -2,7 +2,7 @@ import { openSpend } from "@/lib/server/spend/guard";
 import { askHouse, houseOn } from "./house-line";
 
 /* THE HOUSE'S OWN PAINTER — Z-Image-Turbo (services/pictures/app.py on Modal). On when MODAL_PICTURES is "on".
-   Each scene is its own picture, so nothing has to be cut out of a grid. A null is a picture the machine's guard held back. */
+   All scenes of an answer are painted together in one run, each in its own place, so nothing has to be cut out of a grid. A null is a picture the machine's guard held back. */
 export const PAINTER = "z-image-turbo";
 const PATIENCE_MS = 200_000;
 

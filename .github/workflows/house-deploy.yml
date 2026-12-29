@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       trial_pictures:
-        description: 'Try this branch on a separate copy of the painter: one sheet cut in eight, beside eight pictures'
+        description: 'Try this branch on a separate copy of the painter; the live one is not touched'
         type: boolean
         default: false
 permissions:
@@ -68,11 +68,11 @@ jobs:
           modal deploy services/pictures/app.py
           npm install --no-save --no-package-lock --ignore-scripts --prefix "$RUNNER_TEMP/line" modal@0.12.1 >/dev/null
           ln -sfn "$RUNNER_TEMP/line/node_modules" node_modules
-          node --experimental-strip-types --no-warnings services/pictures/sheet-trial.mjs
+          node --experimental-strip-types --no-warnings services/pictures/check.mjs
       - if: always()
         run: modal app stop --yes reflectme-pictures-trial || modal app stop reflectme-pictures-trial
       - if: always()
-        run: python services/listen.py sheets
+        run: python services/listen.py pictures
   deploy:
     if: ${{ inputs.trial != true && inputs.trial_pictures != true }}
     runs-on: ubuntu-latest

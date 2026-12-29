@@ -1,5 +1,15 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-29 (night): eight pieces painted in one run
+
+- Founder: pictures only where they are chosen, and one image in eight pieces instead of separate images.
+- Where the house's painter is asked: the picture switch of each Mirror, the Book's "Illustrated pages", HyperX Research when Visuals is ticked, and the founders' Studio. Nothing else.
+- Tried on a trial copy: one sheet cut in eight. 4x2 lost and melted scenes (about six of eight), 2x4 put the lines in the wrong place. So `services/pictures` paints the eight in ONE run (a batch), each with its own words.
+- Measured warm, eight pieces: 512 px 7.5 s, 640 px 11.4 s, 768 px 17.0 s; one by one at 768 px 18.9 s. "1K" is now 512 px a piece (was 768), "2K" stays 1024.
+- The planner is asked for exactly 8 scenes (was 5 to 8); five are still accepted.
+- The deploy check paints one set of eight, not three of six. Trial: `house-deploy.yml` with `trial_pictures=true`.
+- Living Memory's photographs (`memory-photo.ts`) still need a Google key; the house's painter cannot turn a photograph, so they do not paint today.
+
 ## From Claude — 2026-12-29 (night): the voice and the ear sleep after one quiet minute
 
 - Founder: the voice on Modal cost too much. Open-source models on Modal stay; only the waiting is cut.
