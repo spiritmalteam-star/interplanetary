@@ -23,11 +23,14 @@ async function go(name, ask) {
     console.log(`[sheet] ${name}: FAILED ${err.name} ${String(err.message).slice(0, 500)}`);
   }
 }
-const sheet = (k, width, height) => ({ prompts: [sheetPrompt(sets[k][1], sets[k][0])], width, height, sheet: SHEET });
-await go("a-book-2048", sheet("book", 2048, 1024));
-await go("b-book-again", sheet("book", 2048, 1024));
-await go("c-akashic-2048", sheet("akashic", 2048, 1024));
-await go("d-mirror-2048", sheet("mirror", 2048, 1024));
-await go("e-book-2560", sheet("book", 2560, 1280));
-await go("f-book-eight", { prompts: sets.book[1].map((s) => `${s}. Style: ${sets.book[0]}. A single wordless picture.`), width: 768, height: 768 });
+const each = (k, side) => ({ prompts: sets[k][1].map((x) => `${x}. Style: ${sets[k][0]}. A single wordless picture.`), width: side, height: side });
+const tall = (k) => ({ prompts: [sheetPrompt(sets[k][1], sets[k][0], { cols: 2, rows: 4 })], width: 1024, height: 2048, sheet: { cols: 2, rows: 4, count: 8 } });
+await go("a-wake", { prompts: ["a quiet lake at dawn"], width: 512, height: 512 });
+await go("b-book-512", each("book", 512));
+await go("c-akashic-512", each("akashic", 512));
+await go("d-mirror-512", each("mirror", 512));
+await go("e-book-640", each("book", 640));
+await go("f-book-768", each("book", 768));
+await go("g-book-tall", tall("book"));
+await go("h-akashic-tall", tall("akashic"));
 process.exit(bad ? 1 : 0);

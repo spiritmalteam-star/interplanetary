@@ -64,9 +64,10 @@ class Pictures:
         ask = clean(ask)
         if not ask["prompts"]:
             raise ValueError("nothing to paint")
-        painted = (self.one(p, ask["width"], ask["height"]) for p in ask["prompts"])
         if ask["sheet"]:
-            painted = cells(next(painted), **ask["sheet"])
+            painted = cells(self.one(ask["prompts"][0], ask["width"], ask["height"]), **ask["sheet"])
+        else:
+            painted = self.brush(prompt=ask["prompts"], width=ask["width"], height=ask["height"], num_inference_steps=9, guidance_scale=0.0).images
         out = []
         for picture in painted:  # every piece is looked at by itself: on a whole sheet a small one could pass unseen
             seen = {x["label"]: x["score"] for x in self.guard(picture)}
