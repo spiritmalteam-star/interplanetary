@@ -4,9 +4,12 @@ import { askHouse } from "../../src/lib/server/house-line.ts";
 import { voiceAsk } from "../../src/lib/server/house-voice-core.ts";
 
 const EN = "You already carry the answer you came here to find. Rest for a moment, and listen to what grows quiet when you stop asking. The river does not argue with the stone; it simply goes on, and the stone becomes smooth.";
+const STORY = "The old house stood at the end of the lane, and nobody had opened its door for forty years.\n\n“Who is there?” asked the girl. “I only came for my grandmother's key.”\n\nSuddenly the storm burst over the hill, and she ran, shouting into the dark!\n\n***\n\nThen everything was quiet… She sat alone by the fire, and slowly, very softly, the house began to tell her its name.";
 const LINES = [
   ["mirror", EN, 0.92, "mirror"], ["healx", EN, 0.88, "healx"], ["hyperx", EN, 0.97, "hyperx"], ["akashic", EN, 0.84, "akashic"],
-  ...["aurora", "sage", "regent", "harbor", "nova", "pixie", "lumen", "reader"].map((v) => [`voice-${v}`, EN, 0.95, undefined, v]),
+  ...["aurora", "sage", "regent", "harbor", "nova", "pixie", "lumen", "reader", "grandmother", "grandfather"].map((v) => [`voice-${v}`, EN, 0.95, undefined, v]),
+  ...["reader", "grandmother", "grandfather"].map((v) => [`story-${v}`, STORY, 0.95, undefined, v, true]),
+  ["story-albanian", "Na ishte njëherë një plak që jetonte vetëm buzë lumit.\n\n“Kush je ti?” pyeti ai ngadalë.\n\nPapritur stuhia shpërtheu mbi mal, dhe zjarri u shua…", 0.95, undefined, "grandfather", true],
   ["albanian", "Ti e mban tashmë përgjigjen që erdhe të gjesh këtu. Prehu një çast dhe dëgjo atë që hesht kur ti nuk pyet më. Lumi nuk grindet me gurin; ai thjesht vazhdon rrugën e tij.", 0.92, "mirror"],
   ["spanish", "Ya llevas contigo la respuesta que viniste a buscar. Descansa un momento y escucha.", 0.92, "mirror"],
   ["french", "Tu portes déjà la réponse que tu es venu chercher. Repose-toi un instant et écoute.", 0.92, "mirror"],
@@ -19,10 +22,10 @@ const LINES = [
 ];
 mkdirSync("samples", { recursive: true });
 let bad = 0;
-for (const [name, text, pace, persona, chosen] of LINES) {
+for (const [name, text, pace, persona, chosen, story] of LINES) {
   const t = Date.now();
   try {
-    const wav = Buffer.from(await askHouse("reflectme-voice", "Voices", "say", voiceAsk(text, pace, persona, chosen), 240_000));
+    const wav = Buffer.from(await askHouse(process.env.VOICE_APP || "reflectme-voice", "Voices", "say", voiceAsk(text, pace, persona, chosen, undefined, story), 240_000));
     writeFileSync(`samples/${name}.wav`, wav);
     const secs = (wav.length - 44) / 48_000;
     let loud = 0;
@@ -37,6 +40,6 @@ for (const [name, text, pace, persona, chosen] of LINES) {
 /* asleep, then called again: what the first visitor of a quiet hour waits */
 await new Promise((r) => setTimeout(r, 120_000));
 const t = Date.now();
-await askHouse("reflectme-voice", "Voices", "say", voiceAsk(EN, 0.92, "mirror"), 240_000);
+await askHouse(process.env.VOICE_APP || "reflectme-voice", "Voices", "say", voiceAsk(EN, 0.92, "mirror"), 240_000);
 console.log(`[voice] from sleep: ${((Date.now() - t) / 1000).toFixed(1)} s`);
 process.exit(bad ? 1 : 0);

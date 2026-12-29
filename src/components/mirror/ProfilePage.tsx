@@ -45,6 +45,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { VOICES, useT, type VoiceId } from "@/lib/i18n";
+import { BOOK_VOICES } from "@/lib/i18n/core";
 import { useMirror } from "@/lib/mirror-store";
 import { AppearanceSelect } from "@/components/mirror/AppearanceSelect";
 import { setVisualsChoice, usePerfMode } from "@/lib/perf-mode";
@@ -817,7 +818,7 @@ function SettingsPanel() {
       <Card title={t("The Mirror's voice")} icon={Volume2}>
         <p className="ph-muted">{t("The voice you choose speaks the Mirror's replies aloud and answers your live calls, in every category. Books keep their own reader.")}</p>
         <div className="ph-voices" role="radiogroup" aria-label={t("Voice")}>
-          {VOICES.filter((v) => v.id !== "reader").map((v) => (
+          {VOICES.filter((v) => !BOOK_VOICES.includes(v.id)).map((v) => (
             <div key={v.id} className="ph-voice" role="radio" aria-checked={voice === v.id} tabIndex={0} onClick={() => setVoice(v.id as VoiceId)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setVoice(v.id as VoiceId)} data-testid={`voice-${v.id}`}>
               <span className="ph-voice__words">
                 <span className="ph-voice__name">

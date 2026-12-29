@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { VOICES, voiceEngine, voiceMeta } from "../../src/lib/i18n/core.ts";
+import { BOOK_VOICES, VOICES, voiceEngine, voiceMeta } from "../../src/lib/i18n/core.ts";
 
 const read = (f) => readFileSync(f, "utf8");
 
 test("every voice sounds different: its own voice in each engine", () => {
-  const spoken = VOICES.filter((v) => v.id !== "reader");
+  const spoken = VOICES.filter((v) => !BOOK_VOICES.includes(v.id));
   for (const field of ["openai", "google", "engine"]) {
     const set = new Set(spoken.map((v) => v[field]));
     assert.equal(set.size, spoken.length, `${field}: no two voices share one`);

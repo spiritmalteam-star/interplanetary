@@ -8,9 +8,9 @@ import { voiceAsk, type Persona } from "./house-voice-core";
    Null means "not me": the switch is off, the language is not spoken, or the machine did not answer. The older voices follow. */
 const PATIENCE_MS = 90_000;
 
-export async function speakWithHouse(text: string, pace: number, persona?: Persona, chosen?: VoiceId, more: { spokenIn?: string; googleFailed?: boolean } = {}): Promise<Buffer | null> {
+export async function speakWithHouse(text: string, pace: number, persona?: Persona, chosen?: VoiceId, more: { spokenIn?: string; googleFailed?: boolean; story?: boolean } = {}): Promise<Buffer | null> {
   if (!houseOn("MODAL_VOICE")) return null;
-  const ask = voiceAsk(text, pace, persona, chosen, more.spokenIn);
+  const ask = voiceAsk(text, pace, persona, chosen, more.spokenIn, more.story);
   if (!ask) return null;
   /* Albanian keeps Google's voice wherever a Google key stands (founder, 2026-12-29); Edon reads only when Google could not, so
      Albanian is never left without a voice; while Google's credit is known to be spent, Edon reads at once */

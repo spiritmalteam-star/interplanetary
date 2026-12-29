@@ -219,7 +219,9 @@ export type VoiceId =
   | "nova"
   | "pixie"
   | "lumen"
-  | "reader";
+  | "reader"
+  | "grandmother"
+  | "grandfather";
 
 /** The one male engine every transmission register speaks through. */
 const MALE_ENGINE = "xiaochen";
@@ -253,7 +255,13 @@ export const VOICES: VoiceMeta[] = [
   { id: "pixie", name: "Pixie", character: "Bright and light", engine: "kazi", openai: "shimmer", google: "Autonoe", style: "bright, light and luminous" },
   { id: "lumen", name: "Lumen", character: "Clear and precise", engine: "tongtong", openai: "alloy", google: "Iapetus", style: "clear, precise and even" },
   { id: "reader", name: "Reader", character: "Gentle · the reader of the books", engine: FEMALE_ENGINE, openai: "coral", google: "Sulafat", style: "gentle, kind and warm, reading aloud" },
+  /* THE OLD STORYTELLERS (founder, 2026-12-29) — for the Book's narrator only */
+  { id: "grandmother", name: "Grandmother", character: "An old lady telling a story by the fire", engine: FEMALE_ENGINE, openai: "coral", google: "Vindemiatrix", style: "a very old, loving grandmother, a little frail and breathy, warm and slow" },
+  { id: "grandfather", name: "Grandfather", character: "An old man remembering a story", engine: "douji", openai: "fable", google: "Algenib", style: "a very old, wise grandfather, deep and slightly gravelly, warm and slow" },
 ];
+
+/** the voices that read books and are not offered as the Mirror's own */
+export const BOOK_VOICES: readonly VoiceId[] = ["reader", "grandmother", "grandfather"];
 
 export function voiceMeta(id: VoiceId): VoiceMeta {
   return VOICES.find((v) => v.id === id) ?? VOICES[0];

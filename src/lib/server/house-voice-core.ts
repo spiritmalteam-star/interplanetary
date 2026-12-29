@@ -1,12 +1,13 @@
 import type { VoiceId } from "../i18n/core.ts";
+import { storyParts, type StoryPart } from "./story-reading.ts";
 
 /* THE HOUSE'S OWN VOICES — who speaks, and in which language. Pure: no network. The voices live in services/voice/app.py. */
 
 export type Persona = "mirror" | "healx" | "hyperx" | "akashic";
-export interface VoiceAsk { text: string; language: string; voice: string; pace: number; deep: number }
+export interface VoiceAsk { text: string; language: string; voice: string; pace: number; deep: number; age?: number; parts?: StoryPart[] }
 
-/** English: two names mean a blend of both. `deep` under 1 is a lower voice at the same pace. */
-interface Role { voice: string; woman: boolean; deep?: number }
+/** English: two names mean a blend of both. `deep` under 1 is a lower voice at the same pace; `age` (0 to 1) is an old voice's tremble. */
+interface Role { voice: string; woman: boolean; deep?: number; age?: number }
 
 const PERSONAS: Record<Persona, Role> = {
   mirror: { voice: "af_heart", woman: true }, // a kind, warm woman
@@ -23,6 +24,8 @@ const CHOSEN: Record<VoiceId, Role> = {
   pixie: { voice: "af_sarah", woman: true },
   lumen: { voice: "bf_emma", woman: true },
   reader: { voice: "af_heart", woman: true },
+  grandmother: { voice: "bf_emma,af_nicole", woman: true, deep: 0.93, age: 0.7 },
+  grandfather: { voice: "bm_lewis,am_onyx", woman: false, deep: 0.87, age: 0.6 },
 };
 /** the other tongues have fewer voices: a woman and a man (French has only a woman, Albanian only a man) */
 const TONGUES: Record<string, [woman: string, man: string]> = {
@@ -84,11 +87,13 @@ export const spokenWords = (text: string): string =>
   text.replace(/```[\s\S]*?```/g, " ").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*_#`~|<>]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 2400);
 
 /** what the machine is asked; null when it does not speak this language. `spokenIn`: the call's own language, for words too few to tell */
-export function voiceAsk(text: string, pace: number, persona?: Persona, chosen?: VoiceId, spokenIn?: string): VoiceAsk | null {
+export function voiceAsk(text: string, pace: number, persona?: Persona, chosen?: VoiceId, spokenIn?: string, story = false): VoiceAsk | null {
   const words = spokenWords(text);
   const language = spokenLanguage(words, !spokenIn) ?? (/\p{L}/u.test(words) ? spokenIn ?? null : null);
   if (!language || !houseSpeaks(language)) return null;
   const role = persona && persona !== "mirror" ? PERSONAS[persona] : chosen ? CHOSEN[chosen] : persona ? PERSONAS[persona] : CHOSEN.aurora;
   const voice = language === "en" ? role.voice : TONGUES[language][role.woman ? 0 : 1];
-  return { text: words, language, voice, pace, deep: language === "sq" ? 1 : role.deep ?? 1 };
+  /* Edon is a young man already: only the grandfather lowers him */
+  const deep = language === "sq" ? (role.age && !role.woman ? role.deep ?? 1 : 1) : role.deep ?? 1;
+  return { text: words, language, voice, pace: role.age ? pace * 0.95 : pace, deep, ...(role.age ? { age: role.age } : {}), ...(story ? { parts: storyParts(text, spokenWords) } : {}) };
 }
