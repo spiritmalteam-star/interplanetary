@@ -1,6 +1,7 @@
 import { spendingIn } from "@/lib/server/spend/context";
 import { requestedLength, lengthReminder, tokensForLength } from "@/lib/mirror/requested-length";
 import { NextRequest, NextResponse } from "next/server";
+import { cleanFusion, fusionLaw } from "@/lib/mirror/hyperx-fusion";
 import ZAI from "@/lib/zai-client";
 import { meterRoute, type MeterContext } from "@/lib/server/meter";
 import { SCOPE_BASE_CREDITS, bookStepCredits, cleanBook, tuneBrief } from "@/lib/orb/scope-tune";
@@ -234,13 +235,16 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
   /* THE VISITOR'S LENGTH IS LAW (founder, 2026-12-20): an asked length ("an 800-word speech", "two pages") replaces the scope's
      own length rule and gets the room it needs */
   const length = requestedLength(message);
-  const asked = length
+  /* HYPERX FUSION (founder, 2026-12-30): the joined lenses shape this answer; like the depth law, they ride on the ask */
+  const fusion = scope === "hyperx" && !greeting ? cleanFusion(body?.fusion) : undefined;
+  const plain = length
     ? `${message}\n\n${lengthReminder(length)}`
     : scope === "hyperx" && !greeting
       ? `${message}\n\n(HyperX: answer with the full analysis — the nine movements as nine long paragraphs, 900–1200 words, then the nine ◇ crystal lines. Do not skip or merge a movement, do not ask anything back.)`
       : scope === "evolvemed" && !greeting
         ? `${message}\n\n(Evolve Med: compile the full transmission — the seven movements as seven long paragraphs, 900–1200 words, with the formula lines, the simulated experiment and its simulated results, and the illuminated path, then the seven ◇ crystal lines. Epistemic tags inline. Do not skip or merge a movement, do not ask anything back.)`
         : message;
+  const asked = fusion ? `${plain}\n\n${fusionLaw(fusion)}` : plain;
   const messages = [{ role: "system" as const, content: system }, ...history, { role: "user" as const, content: asked }];
   /* THE SCOPES' OWN ROOM — the deep scopes need the wider sky: the
      Guardian's whole reading and HyperX's full analysis are long by

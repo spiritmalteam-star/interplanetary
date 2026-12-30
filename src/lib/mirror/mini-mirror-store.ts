@@ -8,6 +8,7 @@
 import { create } from "zustand";
 import { consumeLane, laneIsSse } from "@/lib/stream-lane";
 import type { MiniMirrorKey } from "./mini-mirrors";
+import { cleanFusion } from "./hyperx-fusion";
 import { tuneFor } from "@/lib/orb/scope-tune-store";
 
 export interface MiniTurn {
@@ -21,6 +22,8 @@ export interface MiniTurn {
   hidden?: boolean;
   /** asked with the pen and ink (a real-time change of the story's trajectory) */
   pen?: boolean;
+  /** the lenses this HyperX question was asked through */
+  fusion?: string[];
 }
 
 const KEY = "mirror:mini-threads:v1";
@@ -54,6 +57,9 @@ interface MiniState {
   threads: Threads;
   busy: Partial<Record<MiniMirrorKey, boolean>>;
   loaded: boolean;
+  /** HyperX's joined lenses: they shape every ask there until they are let go */
+  fusion: string[];
+  setFusion: (ids: string[]) => void;
   hydrate: () => void;
   /** opts.composing: the Aether is composing a song from these words right now (it answers as the one channeling it) */
   ask: (scope: MiniMirrorKey, text: string, language: string, opts?: { composing?: boolean; hidden?: boolean; pen?: boolean }) => Promise<void>;
@@ -68,6 +74,8 @@ export const useMiniMirrors = create<MiniState>((set, get) => ({
   threads: {},
   busy: {},
   loaded: false,
+  fusion: [],
+  setFusion: (fusion) => set({ fusion }),
   hydrate: () => {
     if (get().loaded) return;
     set({ threads: load(), loaded: true });
@@ -93,7 +101,8 @@ export const useMiniMirrors = create<MiniState>((set, get) => ({
     const prior = (get().threads[scope] ?? []).filter((x) => !x.pending && !x.failed);
     const history = prior.slice(-SEND).map((x) => ({ role: x.role === "you" ? "user" : "assistant", content: x.text }));
     const now = Date.now();
-    const you: MiniTurn = { id: uid(), role: "you", text: message, at: now, ...(opts?.hidden ? { hidden: true } : {}), ...(opts?.pen ? { pen: true } : {}) };
+    const fusion = scope === "hyperx" ? cleanFusion(get().fusion) : undefined;
+    const you: MiniTurn = { id: uid(), role: "you", text: message, at: now, ...(opts?.hidden ? { hidden: true } : {}), ...(opts?.pen ? { pen: true } : {}), ...(fusion ? { fusion } : {}) };
     const reply: MiniTurn = { id: uid(), role: "mirror", text: "", at: now + 1, pending: true };
     const put = (fn: (turns: MiniTurn[]) => MiniTurn[]) => {
       const threads = { ...get().threads, [scope]: fn(get().threads[scope] ?? []) };
@@ -107,7 +116,7 @@ export const useMiniMirrors = create<MiniState>((set, get) => ({
       const res = await fetch("/api/mirror-scope", {
         method: "POST",
         headers: { "content-type": "application/json", accept: "text/event-stream" },
-        body: JSON.stringify({ scope, message, history, language, tune: tuneFor(scope), ...(opts?.composing ? { composing: true } : {}), ...(opts?.pen ? { pen: true } : {}) }),
+        body: JSON.stringify({ scope, message, history, language, tune: tuneFor(scope), ...(opts?.composing ? { composing: true } : {}), ...(opts?.pen ? { pen: true } : {}), ...(fusion ? { fusion } : {}) }),
       });
       if (laneIsSse(res)) {
         let acc = "";
