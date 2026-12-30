@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
 import { meterRoute } from "@/lib/server/meter";
+import { quickWords } from "@/lib/server/quick-words";
 import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
 import { isMiniMirrorKey, MINI_BY_KEY } from "@/lib/mirror/mini-mirrors";
 import { branchesFrom, looseObject } from "@/lib/orb/cables";
@@ -40,10 +41,11 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   const user = question || answer ? `THE LAST QUESTION:\n${question || "(none)"}\n\nTHE MIRROR'S LAST ANSWER:\n${answer || "(none)"}` : "Nothing has been asked yet in this scope.";
 
   /* one ask, and — when its answer cannot be read — one more, reminded of the exact shape (the visitor never sees the first slip) */
-  const ask = async (nudge: string) => {
-    const zai = await ZAI.create();
-    const done = await Promise.race([
-      zai.chat.completions.create({
+  const until = Date.now() + 30_000;
+  const ask = async (nudge: string) =>
+    quickWords(
+      (await ZAI.create()).chat.completions,
+      {
         messages: [
           { role: "system", content: system },
           { role: "user", content: user + nudge },
@@ -51,11 +53,9 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
         thinking: { type: "disabled" },
         max_tokens: 700,
         temperature: 0.6,
-      }),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 12_000)),
-    ]);
-    return done?.choices?.[0]?.message?.content ?? "";
-  };
+      },
+      Math.max(5_000, until - Date.now())
+    );
   try {
     let raw = await ask("");
     let tree = branchesFrom(looseObject(raw), question);

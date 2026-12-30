@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
 import { meterRoute } from "@/lib/server/meter";
+import { quickWords } from "@/lib/server/quick-words";
 import { COSTS } from "@/lib/server/costs";
 import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
 import { isMiniMirrorKey, MINI_BY_KEY } from "@/lib/mirror/mini-mirrors";
@@ -49,10 +50,11 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
   ].join("\n");
   const user = `${trail.length ? `THE PATH OF THIS BRANCH (questions already walked, oldest first):\n- ${trail.join("\n- ")}\n\n` : ""}THE QUESTION TO ANSWER NOW:\n${question}`;
 
-  const ask = async (nudge: string) => {
-    const zai = await ZAI.create();
-    const done = await Promise.race([
-      zai.chat.completions.create({
+  const until = Date.now() + 35_000;
+  const ask = async (nudge: string) =>
+    quickWords(
+      (await ZAI.create()).chat.completions,
+      {
         messages: [
           { role: "system", content: system },
           { role: "user", content: user + nudge },
@@ -60,11 +62,9 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
         thinking: { type: "disabled" },
         max_tokens: 900,
         temperature: 0.7,
-      }),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 18_000)),
-    ]);
-    return done?.choices?.[0]?.message?.content ?? "";
-  };
+      },
+      Math.max(5_000, until - Date.now())
+    );
   try {
     let raw = await ask("");
     let grown = growthFrom(looseObject(raw));
