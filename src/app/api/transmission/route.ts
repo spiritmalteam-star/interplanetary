@@ -10,8 +10,8 @@ import {
   imageBlock,
   parseAttachments,
 } from "@/lib/server/attachments";
-import { resolveVisitor, saveLibrary, withAnonCookie } from "@/lib/server/access";
-import { meterRoute } from "@/lib/server/meter";
+import { saveLibrary, withAnonCookie } from "@/lib/server/access";
+import { meterRoute, type MeterContext } from "@/lib/server/meter";
 import { ENERGY_CODE, ENERGY_NOTICE, isEnergyError } from "@/lib/server/energy";
 import { REMEMBRANCE_LAW } from "@/lib/remembrance-law";
 import { walkerDepthLine } from "@/lib/walker-depth";
@@ -410,7 +410,7 @@ export const POST = gateQuestion((b) => (typeof b?.mode === "string" ? b.mode : 
 
 async function postImpl(
   req: NextRequest,
-  ctx: { visitor: Awaited<ReturnType<typeof resolveVisitor>> }
+  ctx: Pick<MeterContext, "visitor" | "refund">
 ): Promise<NextResponse> {
   try {
     const body = await req.json().catch(() => null);
@@ -984,6 +984,7 @@ Nine deep movements pass 1000 words naturally. Do not skip a movement, do not co
                     },
                   });
                 } else {
+                  await ctx.refund("no_answer");
                   send({
                     error: aiFailureMessage("AI_BAD_RESPONSE"),
                     code: "AI_BAD_RESPONSE",
@@ -993,6 +994,7 @@ Nine deep movements pass 1000 words naturally. Do not skip a movement, do not co
               } catch (err) {
                 const failure = classifyAiError(err);
                 console.error("[transmission] stream failed:", failure.code, failure.upstreamStatus ?? "", err);
+                await ctx.refund("no_answer");
                 send({
                   error: aiFailureMessage(failure.code),
                   code: failure.code,

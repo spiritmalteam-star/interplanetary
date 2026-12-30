@@ -13,13 +13,17 @@ interface House {
   paymentsPaused: boolean;
   /** free answers a guest may have today before signing in (0 = none, or not known yet) */
   guestFirst: number;
+  /** the free tries are on: every Mirror opens with a few, plans continue */
+  freeTaste: boolean;
+  /** why the central Mirror did not answer this visitor, when their free answers are used */
+  spent: string;
   loaded: boolean;
   load: (force?: boolean) => Promise<void>;
 }
 
 export const MIRROR_BUSY = "The Mirror is resting for a moment — many questions are arriving at once. Please ask again in a minute.";
 export const MIRROR_SPENT = "The Mirror is resting for a while. Please come back a little later.";
-export const PAYMENTS_PAUSED = "Payments are paused for now. Everything is open and free while you are signed in.";
+export const PAYMENTS_PAUSED = "Payments are paused for now. Plans will open again soon.";
 
 let last = 0;
 let inflight: Promise<void> | null = null;
@@ -30,6 +34,8 @@ export const useHouse = create<House>((set) => ({
   songs: "resting", // spoken of only when the makers rest; never promised before the house has answered
   paymentsPaused: false,
   guestFirst: 0,
+  freeTaste: false,
+  spent: "",
   loaded: false,
   load: async (force = false) => {
     if (inflight) return inflight;
@@ -46,6 +52,7 @@ export const useHouse = create<House>((set) => ({
           songs: d.songs === "resting" ? "resting" : "open",
           paymentsPaused: d.paymentsPaused === true,
           guestFirst: typeof d.guestFirst === "number" ? d.guestFirst : 0,
+          freeTaste: d.freeTaste === true,
           loaded: true,
         });
       } catch {

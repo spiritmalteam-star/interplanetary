@@ -27,6 +27,9 @@ type Config = {
   paymentsPaused: boolean;
   openToMembers: boolean;
   guestFirstAnswers: number;
+  freeTaste: boolean;
+  tasteDaily: number;
+  tasteEach: number;
 };
 
 function Switch({ on, onChange, label, hint, testId }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string; testId: string }) {
@@ -277,9 +280,14 @@ export function FounderControlCenter({ open, onClose }: { open: boolean; onClose
         {state === "error" && !cfg && <p className="fc-note">The settings could not be opened. Sign in with Google as the founder and try again.</p>}
         {cfg && (
           <>
+            <h3>Free tries</h3>
+            <Switch label="Open every category with free tries" hint="Everyone may try each Mirror, then a plan continues. No narrator, voice or pictures without a plan. Takes the place of the open house below." on={cfg.freeTaste} onChange={(v) => set({ freeTaste: v, ...(v ? { openToMembers: false } : {}) })} testId="fc-taste" />
+            <Count label="Central Mirror and HealX" hint="Free answers per day, in each." value={cfg.tasteDaily} onChange={(v) => set({ tasteDaily: v })} testId="fc-taste-daily" max={100} />
+            <Count label="Every other category" hint="Free tries in all, not per day. The Aether's songs have their own." value={cfg.tasteEach} onChange={(v) => set({ tasteEach: v })} testId="fc-taste-each" max={50} />
+
             <h3>Open house</h3>
             <Switch label="Pause payments" hint="No new purchases or memberships. Signed-in creations are free meanwhile, so turn this off when you recharge." on={cfg.paymentsPaused} onChange={(v) => set({ paymentsPaused: v })} testId="fc-paused" />
-            <Switch label="All categories open when signed in" hint="Every plan lock is lifted for accounts. Guests sign in first, after the free answers below." on={cfg.openToMembers} onChange={(v) => set({ openToMembers: v })} testId="fc-open-house" />
+            <Switch label="All categories open when signed in" hint="Every plan lock is lifted for accounts. Guests sign in first, after the free answers below." on={cfg.openToMembers} onChange={(v) => set({ openToMembers: v, ...(v ? { freeTaste: false } : {}) })} testId="fc-open-house" />
             <Count label="Free answers before sign-in" hint="From the central Mirror, per guest per day. 0 asks everyone to sign in first." value={cfg.guestFirstAnswers} onChange={(v) => set({ guestFirstAnswers: v })} testId="fc-guest-first" max={20} />
             <button type="button" className="fc-save fc-save--quiet" onClick={() => void recheck()} data-testid="fc-recheck">{checked || "I recharged — try the creations again"}</button>
 

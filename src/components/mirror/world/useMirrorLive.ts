@@ -398,7 +398,7 @@ export function useMirrorLive(opts: {
         throw new Error("Voice calls are resting at the moment. You can still write to the Mirror.");
       }
       /* a Mirror whose voice the visitor's plan does not open: said plainly (no other line is opened for it) */
-      if (res.status === 403 && (j?.locked || j?.code === "voice_closed")) {
+      if (res.status === 403 && (j?.locked || j?.code === "voice_closed" || j?.code === "voice_needs_plan")) {
         lockedRef.current = true;
         throw new Error(j?.code === "voice_closed" ? "The voice is resting just now. You can still write to the Mirror." : "Speaking with this Mirror opens with membership. You can still write to it.");
       }

@@ -12,7 +12,7 @@ export async function GET() {
   const [conf, signals] = await Promise.all([getExchangeConfig(), houseSignals()]);
   const r = restingNow(signals);
   return NextResponse.json(
-    { mirror: r.mirror ?? "open", makers: r.makers ? "resting" : "open", songs: r.makers && !houseMakerOn() ? "resting" : "open", paymentsPaused: conf.paymentsPaused, openToMembers: conf.openToMembers, guestFirst: conf.openToMembers ? conf.guestFirstAnswers : 0 },
+    { mirror: r.mirror ?? "open", makers: r.makers ? "resting" : "open", songs: r.makers && !houseMakerOn() ? "resting" : "open", paymentsPaused: conf.paymentsPaused, openToMembers: conf.openToMembers, guestFirst: conf.freeTaste ? conf.tasteDaily : conf.openToMembers ? conf.guestFirstAnswers : 0, freeTaste: conf.freeTaste },
     { headers: { "cache-control": "no-store" } }
   );
 }

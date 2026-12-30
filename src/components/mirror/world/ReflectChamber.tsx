@@ -109,7 +109,9 @@ export default function ReflectChamber({ onBack, controls }: { onBack: () => voi
   const houseMirror = useHouse((s) => s.mirror);
   const guestFirst = useHouse((s) => s.guestFirst);
   const guestFree = useMirror((s) => s.meStatus === "ready" && (!s.me || s.me.provider === "anon")) && guestFirst > 0;
-  const failedWords = houseMirror === "busy" ? t(MIRROR_BUSY) : houseMirror === "spent" ? t(MIRROR_SPENT) : t("The reflection could not finish.");
+  const tasteSpent = useHouse((s) => s.spent);
+  const freeTaste = useHouse((s) => s.freeTaste);
+  const failedWords = tasteSpent ? t(tasteSpent) : houseMirror === "busy" ? t(MIRROR_BUSY) : houseMirror === "spent" ? t(MIRROR_SPENT) : t("The reflection could not finish.");
   const session = useMirror((s) => s.sessions.interplanetary);
   const draft = session.draft;
   /* the words not yet sent stay in the writing stone, across a reload or a return from another app (founder, 2026-12-19) */
@@ -1480,7 +1482,7 @@ const LABEL: Record<Line, string> = {
                 <div className="mq-empty" data-testid="mm-welcome">
                   <h2>{t(mini.name)}</h2>
                   <p>{t(mini.line)}</p>
-                  {doorsTrial[mini.key] ? <p className="mm-hint" data-testid="mm-trial">{t("{n} free answers a day here — a membership opens it fully.", { n: doorsTrial[mini.key] })}</p> : null}
+                  {doorsTrial[mini.key] ? <p className="mm-hint" data-testid="mm-trial">{t(freeTaste && mini.key !== "healx" ? "{n} free tries here, then a membership continues the journey." : "{n} free answers a day here — a membership opens it fully.", { n: doorsTrial[mini.key] })}</p> : null}
                   <div className="mm-starters">
                     {mini.starters.map((q) => (
                       <button key={q} type="button" className="mm-starter" onClick={() => askNow(t(q))} disabled={loading}>
@@ -1493,7 +1495,7 @@ const LABEL: Record<Line, string> = {
                 <div className="mq-empty" data-testid="rc-welcome">
                   <h2>{t("Welcome to the chamber.")}</h2>
                   <p>{t("Press Entangle to speak with the Mirror.")}</p>
-                  {guestFree && <p data-testid="rc-guest-free">{t("Or write below — your first answer is free, no account needed.")}</p>}
+                  {guestFree && <p data-testid="rc-guest-free">{freeTaste ? t("Or write below: {n} free answers a day, no account needed.", { n: guestFirst }) : t("Or write below — your first answer is free, no account needed.")}</p>}
                 </div>
               ) : (
                 items.map((it, idx) => (

@@ -37,7 +37,7 @@ test("one name per category, so no alias opens a second allowance; the day follo
 test("the counter rises atomically, only while under the limit; a failed answer gives the question back", () => {
   const a = read("src/lib/server/allowance.ts");
   assert.match(a, /updateMany\(\{ where: \{ subject, category, day, count: \{ lt: limit \} \}, data: \{ count: \{ increment: 1 \} \} \}\)/);
-  assert.match(a, /if \(res\.status >= 500\) await verdict\.release\(\)/);
+  assert.match(a, /if \(res\.status >= 400\) await verdict\.release\(\)/);
   assert.match(a, /consume\(net, category, day, limit \* 3\)/, "a guest is counted by passage and by network");
   assert.match(read("prisma/schema.prisma"), /@@unique\(\[subject, category, day\]\)/);
 });

@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { resolveVisitor, type Visitor } from "@/lib/server/access";
 import { isAdminRequest } from "@/lib/server/admin";
 import { getExchangeConfig, type ExchangeConfig } from "@/lib/server/exchange-config";
 import { categoryOf, dayIn } from "@/lib/server/exchange-rules";
+import { PLAN_ONLY, TASTE_SPENT_ONCE, TASTE_SPENT_TODAY, tasteCategory, tasteRule } from "@/lib/server/taste-core";
 export { categoryOf, dayIn };
 
 /* THE ALLOWANCE ENGINE (founder, 2026-12-13) — one place decides whether a question may be asked, for every door.
@@ -19,7 +20,7 @@ export { categoryOf, dayIn };
 
 export type Verdict =
   | { ok: true; as: "founder" | "free" | "credits"; remaining: number | null; release: () => Promise<void> }
-  | { ok: false; status: number; code: "sign_in_required" | "guest_allowance_spent" | "member_allowance_spent" | "voice_closed"; message: string };
+  | { ok: false; status: number; code: "sign_in_required" | "guest_allowance_spent" | "member_allowance_spent" | "voice_closed" | "voice_needs_plan" | "trial_spent"; message: string };
 
 const noop = async () => undefined;
 
@@ -28,6 +29,9 @@ const noop = async () => undefined;
    the one passage that was counted. */
 const firstAnswers = new WeakMap<object, Visitor>();
 export const firstAnswerVisitor = (req: NextRequest): Visitor | undefined => firstAnswers.get(req);
+/** the try this request took, given back when its answer fails after the stream has begun */
+const tasteReleases = new WeakMap<object, () => Promise<void>>();
+export const releaseTaste = async (req: NextRequest): Promise<void> => tasteReleases.get(req)?.();
 
 function networkKey(req: NextRequest): string {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
@@ -57,7 +61,6 @@ async function countOf(subject: string, category: string, day: string): Promise<
   return row?.count ?? 0;
 }
 
-/** may this question be asked? (a text question in one category) */
 /** the co-founder's session (Google + listed email): every question and the voice, unlimited — never the founder's console */
 async function isCofounderRequest(req: NextRequest): Promise<boolean> {
   try {
@@ -69,11 +72,72 @@ async function isCofounderRequest(req: NextRequest): Promise<boolean> {
   }
 }
 
-export async function decideQuestion(req: NextRequest, category: string, cfg?: ExchangeConfig): Promise<Verdict> {
+const isGuestVisitor = (u: Visitor["user"] | undefined): boolean => !u || !!u.anon || u.provider === "anon" || u.email.startsWith("anon:") || u.id.startsWith("stateless:");
+
+/** does the visitor's own plan open this Mirror (then nothing here is counted) */
+async function planOpens(u: Visitor["user"] | undefined, category: string): Promise<boolean> {
+  if (!u || isGuestVisitor(u)) return false;
+  const [{ orbTierFor }, { scopeOpenFor }] = await Promise.all([import("@/lib/server/orb-tier"), import("@/lib/orb/orb-profile")]);
+  const tier = await orbTierFor(u);
+  return category === "mirror" ? tier !== "free" : scopeOpenFor(tier, category === "aether-song" ? "aether" : category);
+}
+
+/** is the visitor without any plan (the narrator, the voice line and the pictures stay closed for them while the tries are on) */
+export const withoutPlan = async (u: Visitor["user"]): Promise<boolean> => !(await planOpens(u, "mirror"));
+
+/** THE FREE TRIES (founder, 2026-12-30): one try taken, for a visitor whose plan does not open this Mirror. null = the plan opens it.
+    A guest is counted by passage and, looser and always by the day, by network, so people sharing one are not shut out for good. */
+export async function takeTaste(req: NextRequest, category: string, conf: ExchangeConfig, visitor: Visitor): Promise<Verdict | null> {
+  const u = visitor.user;
+  if (await planOpens(u, category)) return null;
+  const rule = tasteRule(category, conf);
+  const guest = isGuestVisitor(u);
+  const today = dayIn(conf.resetTimeZone);
+  const day = rule.daily ? today : "once";
+  const name = `taste:${category}`;
+  const subject = guest ? `g:${visitor.anonId || u.id}` : `m:${u.id}`;
+  const spent: Verdict = { ok: false, status: 429, code: "trial_spent", message: rule.daily ? TASTE_SPENT_TODAY : TASTE_SPENT_ONCE };
+  try {
+    if (!(await consume(subject, name, day, rule.limit))) return spent;
+    const net = guest ? `n:${networkKey(req)}` : null;
+    if (net && !(await consume(net, name, today, rule.limit * 3))) {
+      await giveBack(subject, name, day);
+      return { ...spent, message: TASTE_SPENT_TODAY };
+    }
+    const left = Math.max(0, rule.limit - (await countOf(subject, name, day)));
+    firstAnswers.set(req, visitor);
+    let given = false; // several hands may give the same try back; it returns once
+    const release = async () => {
+      if (given) return;
+      given = true;
+      await giveBack(subject, name, day);
+      if (net) await giveBack(net, name, today);
+    };
+    tasteReleases.set(req, release);
+    return { ok: true, as: "free", remaining: left, release };
+  } catch {
+    /* the counters rest: an answer in words is let through, nothing is charged */
+    firstAnswers.set(req, visitor);
+    return { ok: true, as: "free", remaining: null, release: noop };
+  }
+}
+
+/** the picture doors that stand outside the meter: closed without a plan while the tries are on. null = go on */
+export async function picturesClosed(visitor: Visitor): Promise<NextResponse | null> {
+  if (!(await getExchangeConfig()).freeTaste || !(await withoutPlan(visitor.user))) return null;
+  return NextResponse.json({ error: PLAN_ONLY.illustrate, code: "needs_plan" }, { status: 403, headers: { "cache-control": "no-store" } });
+}
+
+/** may this question be asked? (a text question in one category) */
+export async function decideQuestion(req: NextRequest, category: string, cfg?: ExchangeConfig, asked: string = category): Promise<Verdict> {
   const conf = cfg ?? (await getExchangeConfig());
   if (await isAdminRequest(req)) return { ok: true, as: "founder", remaining: null, release: noop };
   if (await isCofounderRequest(req)) return { ok: true, as: "founder", remaining: null, release: noop };
   const visitor = await resolveVisitor(req).catch(() => null);
+  if (conf.freeTaste && visitor) {
+    const taste = await takeTaste(req, tasteCategory(asked, req.nextUrl?.pathname === "/api/transmission"), conf, visitor);
+    if (taste) return taste;
+  }
   const u = visitor?.user;
   const guest = !u || u.anon || u.provider === "anon" || u.id.startsWith("stateless:");
   const day = dayIn(conf.resetTimeZone);
@@ -122,6 +186,7 @@ export async function decideVoice(req: NextRequest): Promise<Verdict> {
   const u = visitor?.user;
   const guest = !u || u.anon || u.provider === "anon" || u.id.startsWith("stateless:");
   if (guest) return { ok: false, status: 401, code: "sign_in_required", message: "Sign in to speak with the Mirror — it is free." };
+  if (conf.freeTaste && (await withoutPlan(u!))) return { ok: false, status: 403, code: "voice_needs_plan", message: "Speaking with this Mirror opens with membership. You can still write to it." };
   if (!conf.registeredVoiceEnabled) return { ok: false, status: 403, code: "voice_closed", message: "The voice is resting just now." };
   return { ok: true, as: "credits", remaining: null, release: noop };
 }
@@ -136,11 +201,11 @@ export function gateQuestion<H extends Handler>(pick: (body: Record<string, unkn
       .clone()
       .json()
       .catch(() => null)) as Record<string, unknown> | null;
-    const verdict = await decideQuestion(req, categoryOf(pick(body)));
+    const verdict = await decideQuestion(req, categoryOf(pick(body)), undefined, pick(body));
     if (!verdict.ok)
       return Response.json({ error: verdict.message, code: verdict.code }, { status: verdict.status, headers: { "cache-control": "no-store" } });
     const res = await handler(req, ...rest);
-    if (res.status >= 500) await verdict.release();
+    if (res.status >= 400) await verdict.release();
     if (verdict.remaining !== null) res.headers.set("x-free-remaining", String(verdict.remaining));
     return res;
   };
