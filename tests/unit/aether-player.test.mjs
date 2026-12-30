@@ -7,7 +7,7 @@ const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8")
 test("the house's notice no longer lists what cannot be created", () => {
   const notice = read("src/components/mirror/HouseNotice.tsx");
   assert.doesNotMatch(notice, /MAKERS_REST|makers/);
-  assert.match(notice, /const words = mirror === "busy" \? MIRROR_BUSY : mirror === "spent" \? MIRROR_SPENT : "";/);
+  assert.match(notice, /const words = mirror === "spent" \? MIRROR_SPENT : "";/);
   /* and nothing anywhere says it over the whole house */
   for (const p of ["src/lib/house-store.ts", "src/lib/orb/sign-in-gate.ts"]) {
     assert.doesNotMatch(read(p), /can't be created at the moment/, p);

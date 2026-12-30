@@ -107,6 +107,9 @@ export async function scopeGate(req: NextRequest, key: string, opts: { trial?: b
 export async function scopeAccess(req: NextRequest, key: string, opts: { trial?: boolean } = {}): Promise<{ denied: NextResponse | null; trial: boolean }> {
   const open = { denied: null, trial: false };
   const house = await openHouse();
+  /* the free tries were already counted at the door (gateQuestion): this Mirror answers now */
+  const { firstAnswerVisitor } = await import("@/lib/server/allowance");
+  if (firstAnswerVisitor(req)) return { denied: null, trial: true };
   if (!house && !orbTiersOn()) return open; // switched off: every scope open
   const user = await getSessionUser(req).catch(() => null);
   if (house && isGuestUser(user)) {

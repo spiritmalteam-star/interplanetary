@@ -310,11 +310,17 @@ async function postImpl(req: NextRequest, ctx: MeterContext): Promise<NextRespon
               }
               const text = raw.trim();
               if (text) send({ done: { text } });
-              else send({ error: "The moment went quiet — rest a breath, then ask again.", retryable: true });
+              else {
+                await ctx.refund("no_answer");
+                send({ error: "The moment went quiet — rest a breath, then ask again.", retryable: true });
+              }
             } catch (err) {
               console.error("[api/mirror-scope] stream broke:", err instanceof Error ? err.message.slice(0, 160) : "unknown");
               if (raw.trim()) send({ done: { text: raw.trim() } });
-              else send({ error: "The moment went quiet — rest a breath, then ask again.", retryable: true });
+              else {
+                await ctx.refund("no_answer");
+                send({ error: "The moment went quiet — rest a breath, then ask again.", retryable: true });
+              }
             } finally {
               try {
                 controller.close();

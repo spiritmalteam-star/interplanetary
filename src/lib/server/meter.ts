@@ -18,7 +18,8 @@ import {
 import { costOf } from "@/lib/server/costs";
 import { creditsEnforced, spendCredits } from "@/lib/server/credits";
 import { getExchangeConfig } from "@/lib/server/exchange-config";
-import { firstAnswerVisitor } from "@/lib/server/allowance";
+import { firstAnswerVisitor, releaseTaste, takeTaste, withoutPlan, type Verdict } from "@/lib/server/allowance";
+import { PLAN_ONLY, engineCategory } from "@/lib/server/taste-core";
 import { MAKERS_RESTING_CODE, MAKERS_RESTING_MESSAGE, makersResting } from "@/lib/server/house-signals";
 import { housePicturesOn } from "@/lib/server/house-pictures";
 import { GATES, rateLimit, requestIp } from "@/lib/server/rate-limit";
@@ -213,6 +214,8 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
     let walletLedgerId: string | null = null;
     let walletSpent = 0;
     let akashicHold: string | null = null;
+    let taste: Verdict | null = null;
+    let served = false;
 
     try {
       const firstAnswer = firstAnswerVisitor(req);
@@ -256,7 +259,20 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
 
       const exchange = await getExchangeConfig();
       const isGuest = visitor.user.email.startsWith("anon:") || userId.startsWith("stateless:");
-      if (exchange.openToMembers && isGuest && !GUEST_DOORS.has(operation) && !firstAnswer) {
+      /* THE FREE TRIES (founder, 2026-12-30): the engines behind their own doors are counted with their Mirror; the narrator and the
+         pictures open with a plan */
+      if (exchange.freeTaste && !firstAnswer && !isKeeperFree(visitor.user) && !isCofounderSession(visitor.user)) {
+        const closed = PLAN_ONLY[operation];
+        if (closed && (await withoutPlan(visitor.user))) {
+          return withAnonCookie(NextResponse.json({ error: closed, code: "needs_plan" }, { status: 403, headers: { "cache-control": "no-store" } }), visitor);
+        }
+        const category = engineCategory(operation);
+        taste = category ? await takeTaste(req, category, exchange, visitor) : null;
+        if (taste && !taste.ok) {
+          return withAnonCookie(NextResponse.json({ error: taste.message, code: taste.code }, { status: taste.status, headers: { "cache-control": "no-store" } }), visitor);
+        }
+      }
+      if ((exchange.openToMembers || exchange.freeTaste) && isGuest && !GUEST_DOORS.has(operation) && !firstAnswer && !taste) {
         return withAnonCookie(
           NextResponse.json(
             { error: "Sign in or create a free account to use this.", code: "sign_in_required" },
@@ -334,6 +350,7 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
           extraCost += cost;
         },
         refund: async (reason) => {
+          await releaseTaste(req);
           const id = ctx.walletLedgerId;
           if (!id || refundedInStream) return;
           refundedInStream = true;
@@ -368,7 +385,7 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
       /* the co-founder (founder, 2026-12-24) walks the paid doors free as well — usage still recorded below, never billed */
       const keeperFree = isKeeperFree(visitor.user) || isCofounderSession(visitor.user);
       /* while payments are paused nobody could buy credits, so a signed-in creation draws none (founder, 2026-12-26) */
-      const pausedFree = !!firstAnswer || (exchange.paymentsPaused && !isGuest);
+      const pausedFree = !!firstAnswer || !!taste || (exchange.paymentsPaused && !isGuest);
 
       /* THE VERIFICATION GATE — a paid door stands open only to a
          passage that has proven its mailbox: an email-and-password
@@ -651,6 +668,7 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
 
       /* ---------- the weighing: record & deduct after success ---------- */
       const success = res.status < 400;
+      served = success;
       const totalCost = costOf(operation) + extraCost;
       let charged = 0;
 
@@ -739,7 +757,7 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
 
       /* A STREAM THAT BREAKS IS NOT A FINISHED CREATION — when the server's own stream errors before its end, the
          draw goes back (a visitor who closes the page themselves is not an error of ours). */
-      const streamed = success && walletLedgerId && res.body && /event-stream|ndjson|octet-stream/i.test(res.headers.get("content-type") ?? "")
+      const streamed = success && (walletLedgerId || firstAnswerVisitor(req)) && res.body && /event-stream|ndjson|octet-stream/i.test(res.headers.get("content-type") ?? "")
         ? guardStream(res.body, () => ctx.refund("stream_error"))
         : null;
       /* plain Responses (the streaming SSE lines) are wrapped so the
@@ -788,6 +806,9 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
         { error: "Something went wrong. Please try again." },
         { status: 500 }
       );
+    } finally {
+      /* refused after the count, or the answer failed: the try goes back */
+      if (!served && taste?.ok) await taste.release();
     }
   };
 }

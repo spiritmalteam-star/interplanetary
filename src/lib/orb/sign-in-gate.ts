@@ -84,10 +84,10 @@ export async function ensureSignedIn(reason: string, next?: NextStep): Promise<b
 }
 
 /** true when the visitor may go on; otherwise the sign-in room opens with the reason and false comes back */
-export function requireSignIn(reason: string, next?: NextStep): boolean {
+export function requireSignIn(reason: string, next?: NextStep, side: "signin" | "register" = "signin"): boolean {
   if (!isGuest()) return true;
   if (next) rememberNextStep(next);
-  useMirror.getState().openAuth("signin", reason);
+  useMirror.getState().openAuth(side, reason);
   return false;
 }
 
@@ -195,6 +195,7 @@ export function installSignInGate(): void {
       }
       return res;
     }
+    if (res.ok && useHouse.getState().spent && String(input instanceof Request ? input.url : input).includes("/api/transmission")) useHouse.setState({ spent: "" });
     if (res.status !== 401 && res.status !== 402 && res.status !== 403 && res.status !== 429) return res;
     try {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -208,6 +209,15 @@ export function installSignInGate(): void {
         lastOpen = Date.now();
         if (requireSignIn("Sign in to add credits.", { kind: "topup" }))
           openMembership("Your credits are used up. Add credits to keep going — your plan stays the same.", undefined, "topup");
+        return res;
+      }
+      /* THE FREE TRIES ARE USED, or this opens with a plan (founder, 2026-12-30): a guest makes an account first, then the plans open */
+      if ((code === "trial_spent" || code === "needs_plan") && typeof data?.error === "string") {
+        if (code === "trial_spent" && path.pathname === "/api/transmission") useHouse.setState({ spent: data.error });
+        if (Date.now() - lastOpen > 4000) {
+          lastOpen = Date.now();
+          if (requireSignIn(data.error, { kind: "plans" }, "register")) openMembership(data.error);
+        }
         return res;
       }
       if (code === "membership_required" && Date.now() - lastOpen > 4000) {

@@ -765,8 +765,9 @@ export function resolveProvider(): Provider {
     refusal, we wait a breath and ask again — three patient retries
     with growing pauses, so the channels stay alive.               */
 const RETRY_DELAYS_MS = [1500, 3500, 7000, 12000];
-/* a stream's visitor is watching: shorter waits */
-const STREAM_RETRY_DELAYS_MS = [1000, 2500, 5000];
+/* a stream's visitor is watching: shorter waits, and enough of them to outlast a crowded moment of the free rungs (2026-12-30: 8.5 s of
+   patience was not enough, and the visitor met a resting Mirror) */
+const STREAM_RETRY_DELAYS_MS = [800, 1500, 2500, 4000, 6000, 8000];
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));

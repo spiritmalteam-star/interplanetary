@@ -571,6 +571,16 @@ async function pausedFree(userId: string): Promise<boolean> {
   return !!member;
 }
 
+/** one of the Aether's free songs (founder, 2026-12-30): marked when it is asked for, so its maker draws no credits */
+const TASTE_SONG = { category: "taste-song", day: "once" };
+export async function markTasteSong(jobId: string): Promise<void> {
+  const key = { subject: `job:${jobId}`, ...TASTE_SONG };
+  await db.allowanceCounter.upsert({ where: { subject_category_day: key }, create: { ...key, count: 1 }, update: {} });
+}
+async function isTasteSong(jobId: string): Promise<boolean> {
+  return !!(await db.allowanceCounter.findUnique({ where: { subject_category_day: { subject: `job:${jobId}`, ...TASTE_SONG } } }));
+}
+
 async function claimAndChargeTrack(
   job: JobRow,
   track: JobTrackRow
@@ -580,7 +590,7 @@ async function claimAndChargeTrack(
 
   /* the house's own songs are the founder's gift to the hall: never charged to anyone */
   const { isHouseJob } = await import("@/lib/server/music/house");
-  const house = (await isHouseJob(job.id)) || (await foundersOwn(job.visitorId)) || (await pausedFree(job.visitorId));
+  const house = (await isHouseJob(job.id)) || (await foundersOwn(job.visitorId)) || (await pausedFree(job.visitorId)) || (await isTasteSong(job.id));
   const spend = house ? { ok: true as const, ledgerId: null } : await spendWalletCredits(job.visitorId, "LIGHT_CODES", {
     cost: perTrackCost(),
     description: "A song of the durable shelf — held before its weave",

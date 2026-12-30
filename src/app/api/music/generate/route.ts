@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isKeeperFree, resolveVisitor, withAnonCookie } from "@/lib/server/access";
 import { isCofounderSession } from "@/lib/server/cofounder";
+import { takeTaste, type Verdict } from "@/lib/server/allowance";
 import { getExchangeConfig } from "@/lib/server/exchange-config";
 import { MAKERS_RESTING_CODE, MAKERS_RESTING_MESSAGE, makersResting } from "@/lib/server/house-signals";
 import { houseMakerOn } from "@/lib/server/music/house-maker";
@@ -9,6 +10,7 @@ import { GATES, requestIp, rateLimitShared } from "@/lib/server/rate-limit";
 import {
   clampCount,
   createMusicJob,
+  markTasteSong,
   perTrackCost,
   settleMusicJob,
   viewOfJob,
@@ -64,6 +66,7 @@ async function requireVisitor(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const started = Date.now();
+  let taste: Verdict | null = null;
   try {
     const gate = await rateLimitShared(`music-gen:${requestIp(req)}`, GATES.ai);
     if (!gate.ok) {
@@ -100,13 +103,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const count = clampCount(body.count);
+    /* THE AETHER'S FREE SONGS (founder, 2026-12-30): a few, one at a time, for whoever's plan does not reach the Aether */
+    const house = isKeeperFree(visitor.user) || isCofounderSession(visitor.user);
+    taste = exchange.freeTaste && !house ? await takeTaste(req, "aether-song", exchange, visitor) : null;
+    if (taste && !taste.ok) {
+      return withAnonCookie(NextResponse.json({ error: taste.message, code: taste.code }, { status: taste.status }), visitor);
+    }
+    const count = taste ? 1 : clampCount(body.count);
     const cost = perTrackCost() * count;
 
     /* the honest weigh — before anything is asked of the engine */
     try {
       const wallet = await ensureWallet(userId);
-      const free = exchange.paymentsPaused || isKeeperFree(visitor.user) || isCofounderSession(visitor.user);
+      const free = exchange.paymentsPaused || house || !!taste;
       if (!free && wallet.total < cost) {
         return withAnonCookie(
           NextResponse.json(
@@ -123,6 +132,7 @@ export async function POST(req: NextRequest) {
         );
       }
     } catch (err) {
+      if (taste?.ok) await taste.release();
       console.error("[music/generate] wallet rested:", err instanceof Error ? err.message : err);
       return withAnonCookie(
         NextResponse.json(
@@ -147,6 +157,8 @@ export async function POST(req: NextRequest) {
       count,
     });
 
+    if (taste) await markTasteSong(view.id);
+
     /* the song begins now, not at the first look back at it (founder, 2026-12-29) */
     await settleMusicJob(view.id, userId).catch((err) => console.warn("[music/generate] the first look will begin it:", err instanceof Error ? err.message : err));
 
@@ -155,6 +167,7 @@ export async function POST(req: NextRequest) {
     );
     return withAnonCookie(NextResponse.json({ job: view, interpretation }), visitor);
   } catch (err) {
+    if (taste?.ok) await taste.release();
     const code = (err as { code?: string })?.code;
     if (code === "nokey") {
       return NextResponse.json(

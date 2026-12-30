@@ -29,6 +29,13 @@ export type ExchangeConfig = {
   /** answers of the central Mirror a guest may have each day before the sign-in room, while the house is open to accounts only
       (founder, 2026-12-28) — 0 closes it */
   guestFirstAnswers: number;
+  /** every category open to everyone with a few free tries; plans continue the journey (founder, 2026-12-30). While on, it stands in
+      place of the open house: openToMembers reads false */
+  freeTaste: boolean;
+  /** free answers a day of the central Mirror and of HealX */
+  tasteDaily: number;
+  /** free tries, in all, of every other Mirror and of the Aether's songs */
+  tasteEach: number;
   /** the IANA time zone in which each day's allowance begins anew */
   resetTimeZone: string;
 };
@@ -50,6 +57,9 @@ export const EXCHANGE_DEFAULTS: ExchangeConfig = {
   paymentsPaused: true,
   openToMembers: true,
   guestFirstAnswers: 1,
+  freeTaste: true,
+  tasteDaily: 10,
+  tasteEach: 3,
   resetTimeZone: "Europe/Tirane",
 };
 
@@ -70,6 +80,7 @@ export function cleanExchange(raw: unknown): ExchangeConfig {
   }
   /* the old placeholder prices (MCP 4.1×, API 4.5×) were saved with every settings save before BridgeX priced anything; an untouched
      pair is read as unset, so the founder's 1.8× stands until the founder chooses otherwise (2026-12-16) */
+  const freeTaste = bool(r.freeTaste, d.freeTaste);
   const legacyPair = r.mcpMultiplier === 4.1 && r.apiMultiplier === 4.5;
   return {
     websiteMultiplier: num(r.websiteMultiplier, d.websiteMultiplier, 1, 20),
@@ -85,7 +96,10 @@ export function cleanExchange(raw: unknown): ExchangeConfig {
     guestCategories: keys(r.guestCategories, d.guestCategories),
     paidOnlyCategories: keys(r.paidOnlyCategories, d.paidOnlyCategories),
     paymentsPaused: bool(r.paymentsPaused, d.paymentsPaused),
-    openToMembers: bool(r.openToMembers, d.openToMembers),
+    openToMembers: !freeTaste && bool(r.openToMembers, d.openToMembers),
+    freeTaste,
+    tasteDaily: Math.round(num(r.tasteDaily, d.tasteDaily, 0, 100)),
+    tasteEach: Math.round(num(r.tasteEach, d.tasteEach, 0, 50)),
     guestFirstAnswers: Math.round(num(r.guestFirstAnswers, d.guestFirstAnswers, 0, 20)),
     resetTimeZone: tz,
   };

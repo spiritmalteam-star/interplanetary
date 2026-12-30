@@ -7,6 +7,7 @@ import {
   withAnonCookie,
   type Visitor,
 } from "@/lib/server/access";
+import { picturesClosed } from "@/lib/server/allowance";
 import { GATES, rateLimitShared } from "@/lib/server/rate-limit";
 import { LANGUAGE_NAMES, isLanguageCode } from "@/lib/i18n/core";
 
@@ -90,6 +91,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   } catch {
     /* the door stays open even when the passage could not be read */
   }
+
+  const closed = visitor && (await picturesClosed(visitor));
+  if (closed) return closed;
 
   const key = process.env.GEMINI_API_KEY;
   if (!key) {

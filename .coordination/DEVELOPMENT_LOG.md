@@ -1,5 +1,7 @@
 # DEVELOPMENT_LOG.md — chronological record of significant changes
 
+## 2026-12-30 — Claude: free tries in every Mirror (10 a day in the central Mirror and HealX, 3 in all elsewhere), narrator and pictures by plan, the "resting" notice no longer reaches everyone
+
 ## 2026-12-24 — Claude: streamed answers (HealX, Mirror, Akashic, Manifest, Invent, ParticleX) fall to Z.ai when Gemini refuses or its limit is spent; books keep their own model law
 
 ## 2026-12-24 — Claude: M.E. Studio can compose with the Aether (compose_song, get_song) — private songs for films; no schema change

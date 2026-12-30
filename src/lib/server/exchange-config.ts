@@ -29,7 +29,7 @@ export async function paymentsPaused(): Promise<boolean> {
   return (await getExchangeConfig()).paymentsPaused;
 }
 export const PAYMENTS_PAUSED_CODE = "payments_paused";
-export const PAYMENTS_PAUSED_MESSAGE = "Payments are paused for now. Everything is open and free while you are signed in.";
+export const PAYMENTS_PAUSED_MESSAGE = "Payments are paused for now. Plans will open again soon.";
 
 export async function saveExchangeConfig(raw: unknown, by: string): Promise<ExchangeConfig> {
   const value = cleanExchange(raw);

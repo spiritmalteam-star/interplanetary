@@ -15,11 +15,11 @@ test("a guest has one free answer a day unless the founder chooses otherwise; 0 
 test("the free answer is the central Mirror's alone, is counted before it is given, and draws no credits", () => {
   const a = read("src/lib/server/allowance.ts");
   assert.match(a, /category === "mirror" && req\.nextUrl\?\.pathname === "\/api\/transmission" && conf\.guestFirstAnswers > 0/);
-  assert.ok(a.indexOf("consume(net, category") < a.indexOf("firstAnswers.set(req, visitor)"));
+  assert.ok(a.indexOf("consume(net, category") < a.indexOf("if (first && visitor) firstAnswers.set(req, visitor)"));
   assert.match(a, /if \(guest && conf\.openToMembers\)\s*return \{ ok: false, status: 401/, "counters asleep: a guest signs in");
   const m = read("src/lib/server/meter.ts");
-  assert.match(m, /!GUEST_DOORS\.has\(operation\) && !firstAnswer\)/);
-  assert.match(m, /const pausedFree = !!firstAnswer \|\|/);
+  assert.match(m, /!GUEST_DOORS\.has\(operation\) && !firstAnswer && !taste\)/);
+  assert.match(m, /const pausedFree = !!firstAnswer \|\| !!taste \|\|/);
 });
 test("a spent first sky rests, and a crowded steady rung shares its tries with the spare one", () => {
   assert.ok(isLimitRefusal(new Error('Gemini stream 402: {"message":"Your prepayment credits are depleted."}')));

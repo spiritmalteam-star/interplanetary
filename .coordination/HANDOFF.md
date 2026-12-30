@@ -1,5 +1,16 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-30 · Free tries in every category; why the Mirror "rested" (Ready for review)
+
+- Founder: open every category with limited use, 3 requests in each (Book and Aether included); the central Mirror and HealX up to 10 a day; no narrator and no pictures; then a plan continues.
+- `src/lib/server/taste-core.ts` holds the rules; `takeTaste` (allowance.ts) counts. Mirror and HealX: 10 a day. Every other Mirror: 3 in all. The Aether's songs: 3 in all, one at a time, apart from its chat. No sign-in needed. A guest is counted by passage, and by network at three times the number a day.
+- A plan that opens a Mirror is never counted. Narrator, voice calls and pictures answer 403 `needs_plan` / `voice_needs_plan` without one. A used-up try answers 429 `trial_spent`: a guest is asked to register, then the plans open.
+- An answer that fails gives its try back: refused, thrown, or broken inside the stream (`ctx.refund`).
+- Settings live in Exchange (`freeTaste`, `tasteDaily`, `tasteEach`) and in the Founder Control Center, "Free tries". `freeTaste` replaces the open house while it is on. No database change: `AllowanceCounter` with day "once" for tries counted in all.
+- THE RESTING MIRROR: production runs `LLM_PRIMARY=zai`; Z.ai's paid model refuses with 429, so every answer runs on two free models that are sometimes full. One refusal told every visitor for 90 seconds that the Mirror rests. Now only the visitor who met it is told, and the stream waits longer (about 23 s in all). THE LASTING CURE IS Z.AI CREDIT, not code. Vercel previews carry no AI key: they always say "resting".
+- FOUNDER'S CHOICE STILL OPEN: `paymentsPaused` is on, so nobody can buy a plan after the tries. Not changed here.
+- Checked: unit tests; the real gate, meter and counters run against an in-memory database (guests, members, plan, failures, 12 at once, one network with many passages). `qa/free_tries_probe.py` (guest and member, engines mocked). Not checked: production.
+
 ## From Claude — 2026-12-30 · HyperX Fusion is back (Ready for review)
 
 - Founder: restore HyperX's fusion — a small button that opens the categories; two to four are chosen and the answer focuses on where they cross.
