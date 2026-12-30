@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
+import { isKeeperFree, resolveVisitor, withAnonCookie } from "@/lib/server/access";
+import { isCofounderSession } from "@/lib/server/cofounder";
 import { getExchangeConfig } from "@/lib/server/exchange-config";
 import { MAKERS_RESTING_CODE, MAKERS_RESTING_MESSAGE, makersResting } from "@/lib/server/house-signals";
 import { houseMakerOn } from "@/lib/server/music/house-maker";
@@ -105,7 +106,8 @@ export async function POST(req: NextRequest) {
     /* the honest weigh — before anything is asked of the engine */
     try {
       const wallet = await ensureWallet(userId);
-      if (!exchange.paymentsPaused && wallet.total < cost) {
+      const free = exchange.paymentsPaused || isKeeperFree(visitor.user) || isCofounderSession(visitor.user);
+      if (!free && wallet.total < cost) {
         return withAnonCookie(
           NextResponse.json(
             {

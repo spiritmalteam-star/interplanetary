@@ -654,7 +654,7 @@ export function meterRoute(operation: string, handler: MeteredHandler) {
       const totalCost = costOf(operation) + extraCost;
       let charged = 0;
 
-      if (success && workspaceId && creditsEnforced()) {
+      if (success && workspaceId && creditsEnforced() && !keeperFree) {
         const spend = await spendCredits(workspaceId, totalCost, { operation });
         if (!spend.ok) {
           await recordUsage({

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import ZAI from "@/lib/zai-client";
 import { meterRoute } from "@/lib/server/meter";
+import { quickWords } from "@/lib/server/quick-words";
 import { LANGUAGE_NAMES } from "@/lib/server/akashic-record";
 import { ORB_SCOPES, isOrbScope } from "@/lib/orb/orb-profile";
 import { cablesFrom } from "@/lib/orb/cables";
@@ -71,8 +72,9 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
 
   try {
     const zai = await ZAI.create();
-    const done = await Promise.race([
-      zai.chat.completions.create({
+    const raw = await quickWords(
+      zai.chat.completions,
+      {
         messages: [
           { role: "system", content: system(languageName, current) },
           { role: "user", content: userContent + avoidLine },
@@ -80,10 +82,9 @@ async function postImpl(req: NextRequest): Promise<NextResponse> {
         thinking: { type: "disabled" },
         max_tokens: 560,
         temperature: avoid.length ? 0.9 : 0.6,
-      }),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 12_000)),
-    ]);
-    const raw = done?.choices?.[0]?.message?.content ?? "";
+      },
+      20_000
+    );
     return NextResponse.json({ cables: cablesFrom(firstJsonObject(raw), replyId, current) }, { headers: noStore });
   } catch {
     return NextResponse.json({ cables: [] }, { headers: noStore });

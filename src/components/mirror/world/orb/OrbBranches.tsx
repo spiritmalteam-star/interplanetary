@@ -123,6 +123,8 @@ export function OrbBranches({
   treeIdRef.current = treeId;
   const selfRef = useRef<HTMLElement>(null);
   const wallet = useMirror((s) => s.wallet);
+  /* the founder's branches draw no credits: no price and no "Add credits" for them */
+  const founder = useMirror((s) => s.me?.admin === true);
   const [price, setPrice] = useState<number | null>(null);
 
   useEffect(() => {
@@ -385,21 +387,23 @@ export function OrbBranches({
         </button>
       </header>
       {/* THE CREDITS BAR: every growth spends credits — the visitor always sees what they hold and what one answer costs */}
-      <div className="ob-credits" data-testid="ob-credits">
-        <Coins aria-hidden="true" />
-        <span>{wallet ? t("{n} credits", { n: Math.max(0, Math.floor(wallet.total)) }) : t("Credits")}</span>
-        {price !== null && <em>{t("Each answer in the tree: {n} credits", { n: price })}</em>}
-        <button
-          type="button"
-          className="ob-link"
-          onClick={() => {
-            useProfileNav.getState().ask("credits");
-            useMirror.getState().openProfilePage();
-          }}
-        >
-          {t("Add credits")}
-        </button>
-      </div>
+      {!founder && (
+        <div className="ob-credits" data-testid="ob-credits">
+          <Coins aria-hidden="true" />
+          <span>{wallet ? t("{n} credits", { n: Math.max(0, Math.floor(wallet.total)) }) : t("Credits")}</span>
+          {price !== null && <em>{t("Each answer in the tree: {n} credits", { n: price })}</em>}
+          <button
+            type="button"
+            className="ob-link"
+            onClick={() => {
+              useProfileNav.getState().ask("credits");
+              useMirror.getState().openProfilePage();
+            }}
+          >
+            {t("Add credits")}
+          </button>
+        </div>
+      )}
       <div className="ob-body">
         {historyOpen && <TreeHistory onOpen={(id) => void openTree(id)} current={treeId} />}
         {!historyOpen && mode === "loading" && (

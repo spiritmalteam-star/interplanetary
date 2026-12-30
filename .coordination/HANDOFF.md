@@ -1123,3 +1123,12 @@ Z.ai: ZAI-50 is now partly done by Claude (idea/paths/guidance). The book and au
 - **Not tested here:** a real phone's temperature and battery.
 - **Sign-in status:** `/api/auth/me` asks the library count, the settings and the wallet at once instead of one after another. Not measured with a signed-in account.
 - **Checked, no change needed:** the home page is served from the edge (about 65 ms from Frankfurt, seen from the founder's laptop).
+
+## 2026-12-30 — Claude: the branches grow again, and the founder never meets a coin
+
+- **Founder:** the branches do not work; at the founder's account everything must open without buying coins.
+- **Branches, cause:** the board, the learning tree and the orb's lines used the whole-answer call, which asks one free voice only. With the paid balances spent it was silent past the 12 s limit, twice (live log: 502 after 24 s).
+- **Now:** `lib/server/quick-words.ts` reads the stream, so both free voices are asked and the first to speak is heard, like the Mirror's own answers. Limits: branches 30 s, tree 35 s, lines 20 s. The lines still rest while the makers rest (rule of 28 December).
+- **Founder's coins:** the meter was already free. Still asking: songs (`music/generate` balance check, `music/job` charge) and the older ledger (`CREDITS_ENFORCED`). All three now pass the founder. The board hides price and "Add credits" for the founder. The co-founder also passes the HyperX research door.
+- **Not covered:** a provider without credit (Google) still cannot make pictures or its live voice, for the founder too. That is the provider's balance, not coins.
+- **Tests:** `tests/unit/quick-words.test.mjs`. Not tested with a signed-in founder on the live site.

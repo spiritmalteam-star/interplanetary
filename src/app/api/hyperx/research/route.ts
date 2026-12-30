@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { db } from "@/lib/db";
 import { meterRoute } from "@/lib/server/meter";
 import { resolveVisitor, withAnonCookie } from "@/lib/server/access";
+import { isCofounderSession } from "@/lib/server/cofounder";
 import { clampPages } from "@/lib/server/research-core";
 import { runResearchPress } from "@/lib/server/research-press";
 
@@ -18,7 +19,7 @@ async function impl(req: NextRequest): Promise<NextResponse> {
   const gate = await db.platformConfig.findUnique({ where: { key: "hyperx_gate" } }).catch(() => null);
   const mode = gate && typeof gate.value === "object" && gate.value ? String((gate.value as { mode?: unknown }).mode ?? "open") : "open";
   const visitor = await resolveVisitor(req);
-  if (mode === "pro" && visitor.user.role !== "ADMIN") {
+  if (mode === "pro" && visitor.user.role !== "ADMIN" && !isCofounderSession(visitor.user)) {
     const w = await db.userWallet.findUnique({ where: { userId: visitor.user.id } }).catch(() => null);
     if (w?.planTier !== "OBSERVATORY_PRO") return NextResponse.json({ error: "HyperX research opens with a membership.", code: "HYPERX_PRO_REQUIRED" }, { status: 403 });
   }
