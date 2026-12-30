@@ -1,5 +1,14 @@
 # HANDOFF.md — what the next intelligence needs
 
+## From Claude — 2026-12-30 · HyperX Fusion is back (Ready for review)
+
+- Founder: restore HyperX's fusion — a small button that opens the categories; two to four are chosen and the answer focuses on where they cross.
+- Its law and nine lenses still lived in `/api/transmission`; the button went with the old house (36d7f583, 2026-12-13) and today's hall asks `/api/mirror-scope`, which did not know them.
+- `src/lib/mirror/hyperx-fusion.ts`: the one table (lenses, check, law), now read by both routes and the button. `orb/FusionTab.tsx` stands beside Research in HyperX. The lenses live in the mini-mirror store, so written, spoken and suggested questions all carry them until they are let go; the question keeps their names.
+- No lens joined: HyperX is exactly as before. No database, price or limit change.
+- Checked: unit tests, `qa/fusion_probe.py` (344, 390, 1440 wide). Engines mocked. Not checked: the hall's button against the live engine, before publishing.
+- Seen on the live engine, NOT caused or fixed here: one HyperX answer (asked through the Studio) ran to about 11,000 words, one sentence repeated without end. Nothing stops a looping model today; the continuation in `zai-client.ts` can lengthen it.
+
 ## From Claude — 2026-12-30 · The voice's small buttons; no raw code under an answer (Ready for review)
 
 - Founder (screenshot): the voice bar covered the chat's words and the suggestions; `[vessel]{"kind":"actions"…}[/vessel]` stood under an answer.

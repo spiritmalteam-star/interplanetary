@@ -41,6 +41,8 @@ import { BookLamp } from "./orb/BookLamp";
 import { readDraft, readPlace, writeDraft, writePlace } from "@/lib/orb/hall-place";
 import { IllustratedText, IllustrateToggle, IllustrationLightbox, IllustrationRail, useLightbox } from "./orb/Illustrations";
 import { ResearchTab } from "./orb/ResearchTab";
+import { FusionTab } from "./orb/FusionTab";
+import { fusionLabel } from "@/lib/mirror/hyperx-fusion";
 import { useIllustrations } from "@/lib/mirror/illustrate-store";
 import { illustratable } from "@/lib/mirror/illustrate-shared";
 import { HallHistory, HallHistoryButton } from "./orb/HallHistory";
@@ -88,7 +90,7 @@ export function withoutContinueAsk(text: string): string {
   return text;
 }
 
-type Item = { id: string; role: "you" | "mirror"; text: string; at: number; pending?: boolean; song?: Song; pen?: boolean };
+type Item = { id: string; role: "you" | "mirror"; text: string; at: number; pending?: boolean; song?: Song; pen?: boolean; fusion?: string[] };
 
 /** the part of a reply the voice has already spoken, cut at a word's end */
 function spokenPart(text: string, frac: number): string {
@@ -731,7 +733,7 @@ const LABEL: Record<Line, string> = {
         if (x.hidden) continue; // the Book turning its own pages: never shown as a visitor's line
         const sv = x.role === "mirror" && !x.failed ? voiced(x.text, x.text) : null;
         const shown = scope === "book" && x.role === "mirror" && !x.failed ? withoutContinueAsk(x.text) : x.text;
-        out.push({ id: x.id, role: x.role, text: sv ? sv.text : x.failed ? t(x.text) : shown, at: x.at, pending: sv ? true : x.pending, ...(x.pen ? { pen: true } : {}) });
+        out.push({ id: x.id, role: x.role, text: sv ? sv.text : x.failed ? t(x.text) : shown, at: x.at, pending: sv ? true : x.pending, ...(x.pen ? { pen: true } : {}), ...(x.fusion ? { fusion: x.fusion } : {}) });
       }
       if (liveOn && live.caption.user) out.push({ id: "now-u", role: "you", text: live.caption.user, at: Infinity, pending: true });
       if (liveOn && live.caption.mirror) out.push({ id: "now-m", role: "mirror", text: live.caption.mirror, at: Infinity, pending: true });
@@ -1444,6 +1446,8 @@ const LABEL: Record<Line, string> = {
             </span>
             {illustratable(scope) && scope !== "book" && <IllustrateToggle scope={scope} accent={mini?.accent ?? "#d9c6ff"} />}
             {/* HYPERX RESEARCH (founder, 2026-12-23): a long research document, downloaded as a PDF */}
+            {/* HYPERX FUSION (founder, 2026-12-30): two to four lenses, one answer. On a phone the chat opens wide, so the lenses have room */}
+            {scope === "hyperx" && <FusionTab accent={mini?.accent ?? "#9fd4ff"} onOpen={() => { if (rootRef.current?.dataset.layout === "stack") setZoom(true); }} />}
             {scope === "hyperx" && <ResearchTab accent={mini?.accent ?? "#9fd4ff"} />}
             {musical && (
               <button
@@ -1499,7 +1503,7 @@ const LABEL: Record<Line, string> = {
                     </article>
                   ) : (
                   <article key={it.id} className="mq-turn" data-turn={it.id} data-role={it.role} data-pending={it.pending ? "true" : undefined}>
-                    <span className="mq-who">{it.role === "you" ? t("You") : t("The Mirror")}{it.pen && <span className="mq-pen" title={t("Written with the pen and ink")}> ✒</span>}</span>
+                    <span className="mq-who">{it.role === "you" ? t("You") : t("The Mirror")}{it.pen && <span className="mq-pen" title={t("Written with the pen and ink")}> ✒</span>}{it.fusion && <span className="fx-badge" data-testid="fusion-badge">{fusionLabel(it.fusion)}</span>}</span>
                     {branchFor === it.id && (
                       <OrbBranches
                         inline
