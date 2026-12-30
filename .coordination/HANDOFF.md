@@ -7,9 +7,9 @@
 - A plan that opens a Mirror is never counted. Narrator, voice calls and pictures answer 403 `needs_plan` / `voice_needs_plan` without one. A used-up try answers 429 `trial_spent`: a guest is asked to register, then the plans open.
 - An answer that fails gives its try back: refused, thrown, or broken inside the stream (`ctx.refund`).
 - Settings live in Exchange (`freeTaste`, `tasteDaily`, `tasteEach`) and in the Founder Control Center, "Free tries". `freeTaste` replaces the open house while it is on. No database change: `AllowanceCounter` with day "once" for tries counted in all.
-- THE RESTING MIRROR: Gemini does not open its stream (credit spent), Z.ai's paid model refuses with 429, so every answer runs on two free models that are sometimes full. One refusal told every visitor for 90 seconds that the Mirror rests. Now only the visitor who met it is told, and the stream waits longer (about 23 s in all). THE LASTING CURE IS PROVIDER CREDIT, not code.
+- THE RESTING MIRROR: production runs `LLM_PRIMARY=zai`; Z.ai's paid model refuses with 429, so every answer runs on two free models that are sometimes full. One refusal told every visitor for 90 seconds that the Mirror rests. Now only the visitor who met it is told, and the stream waits longer (about 23 s in all). THE LASTING CURE IS Z.AI CREDIT, not code. Vercel previews carry no AI key: they always say "resting".
 - FOUNDER'S CHOICE STILL OPEN: `paymentsPaused` is on, so nobody can buy a plan after the tries. Not changed here.
-- Checked: unit tests; the real gate, meter and counters run against an in-memory database (guests, members, plan, failures, 12 at once, one network with many passages). Not checked: production.
+- Checked: unit tests; the real gate, meter and counters run against an in-memory database (guests, members, plan, failures, 12 at once, one network with many passages). `qa/free_tries_probe.py` (guest and member, engines mocked). Not checked: production.
 
 ## From Claude — 2026-12-30 · HyperX Fusion is back (Ready for review)
 

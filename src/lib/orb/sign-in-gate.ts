@@ -84,10 +84,10 @@ export async function ensureSignedIn(reason: string, next?: NextStep): Promise<b
 }
 
 /** true when the visitor may go on; otherwise the sign-in room opens with the reason and false comes back */
-export function requireSignIn(reason: string, next?: NextStep): boolean {
+export function requireSignIn(reason: string, next?: NextStep, side: "signin" | "register" = "signin"): boolean {
   if (!isGuest()) return true;
   if (next) rememberNextStep(next);
-  useMirror.getState().openAuth("signin", reason);
+  useMirror.getState().openAuth(side, reason);
   return false;
 }
 
@@ -216,7 +216,7 @@ export function installSignInGate(): void {
         if (code === "trial_spent" && path.pathname === "/api/transmission") useHouse.setState({ spent: data.error });
         if (Date.now() - lastOpen > 4000) {
           lastOpen = Date.now();
-          if (requireSignIn(data.error, { kind: "plans" })) openMembership(data.error);
+          if (requireSignIn(data.error, { kind: "plans" }, "register")) openMembership(data.error);
         }
         return res;
       }
