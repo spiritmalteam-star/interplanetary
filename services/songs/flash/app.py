@@ -15,7 +15,7 @@ image = (
     .run_commands(
         f"git clone --branch {TAG} --depth 1 https://github.com/ACE-Music/ACE-Music-V1-Flash.git {ROOT}",
         f"test $(git -C {ROOT} rev-parse HEAD) = {COMMIT}",
-        f"cd {ROOT} && uv sync --frozen --managed-python --no-dev --extra pytorch --extra vllm",
+        f"cd {ROOT} && uv sync --frozen --managed-python --python 3.12 --no-dev --extra pytorch --extra vllm",
         f"mkdir /dl && cd /dl && curl -fsSLO {RELEASE} && curl -fsSLO {RELEASE}.sha256",
         f"sh {ROOT}/src/tools/install.sh --archive /dl/acemusic-linux-x86_64.tar.gz --prefix /usr/local/bin",
         "acemusic --version",
