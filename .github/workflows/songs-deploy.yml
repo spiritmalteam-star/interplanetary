@@ -1,96 +1,54 @@
 name: Songs (deploy the song maker to Modal)
 # Needs two repository secrets, added by the founder: MODAL_TOKEN_ID and MODAL_TOKEN_SECRET. Without them it only says so.
 on:
-  push:
-    branches: [main, 'agent/claude/songs-on-modal']
-    paths: ['services/songs/**', '.github/workflows/songs-deploy.yml']
   workflow_dispatch:
     inputs:
-      samples:
-        description: 'Also make three sample songs (a few cents)'
+      flash:
         type: boolean
         default: false
-      trial:
-        description: 'Try this branch on a separate copy with this card (A10, L40S); the live maker is not touched'
-        type: string
-        default: ''
-      openings:
-        description: 'With a trial: compare how songs begin, before and after, instead of measuring static and speed'
+      house:
         type: boolean
-        default: false
+        default: true
 permissions:
   contents: read
-concurrency: songs-deploy
+concurrency: songs-flash-trial
 jobs:
-  # a separate copy, measured and then removed (about 20 to 40 cents of Modal credit)
-  trial:
-    if: inputs.trial != ''
+  # THIS BRANCH ONLY: the step that deploys the live maker is taken out, so nothing here can reach the site
+  flash:
+    if: inputs.flash
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
       MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
       SONGS_APP: reflectme-songs-trial
-      SONGS_CARD: ${{ inputs.trial }}
+      SONGS_CARD: A10
       SONGS_AWAKE: '15'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          pip install -q modal==1.7.1 numpy scipy
-          modal deploy services/songs/app.py
-          if [ "${{ inputs.openings }}" = true ]; then
-            pip install -q librosa "transformers<5" torch --extra-index-url https://download.pytorch.org/whl/cpu
-            python services/songs/openings.py
-          else python services/songs/trial.py; fi
+      - run: pip install -q modal==1.7.1
+      - name: v1 Flash
+        id: flash
+        continue-on-error: true
+        run: |
+          modal run services/songs/flash/app.py::prepare
+          modal deploy services/songs/flash/app.py
+          python services/songs/flash/compare.py flash
       - if: always()
-        run: modal app stop --yes reflectme-songs-trial || modal app stop reflectme-songs-trial
+        run: modal app stop --yes reflectme-flash-trial || true
+      - name: the house's maker
+        if: inputs.house && steps.flash.outcome == 'success'
+        run: |
+          modal deploy services/songs/app.py
+          python services/songs/flash/compare.py house
+      - if: always()
+        run: modal app stop --yes reflectme-songs-trial || true
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: trial-songs-${{ inputs.trial }}
-          path: samples
-          retention-days: 14
-  deploy:
-    if: ${{ !inputs.trial }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
-      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - id: keys
-        run: |
-          if [ -n "$MODAL_TOKEN_ID" ] && [ -n "$MODAL_TOKEN_SECRET" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
-          else echo "::notice::MODAL_TOKEN_ID and MODAL_TOKEN_SECRET are not set yet; nothing was deployed."; fi
-      - if: steps.keys.outputs.ready == 'yes'
-        run: |
-          pip install modal==1.7.1
-          modal run services/songs/app.py::prepare
-          modal deploy services/songs/app.py
-      - if: steps.keys.outputs.ready == 'yes' && (inputs.samples || github.ref != 'refs/heads/main')
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          modal run services/songs/app.py::samples
-      - if: steps.keys.outputs.ready == 'yes' && (inputs.samples || github.ref != 'refs/heads/main')
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - if: steps.keys.outputs.ready == 'yes' && (inputs.samples || github.ref != 'refs/heads/main')
-        run: |
-          npm install --no-save --no-package-lock --ignore-scripts --prefix "$RUNNER_TEMP/line" modal@0.12.1 >/dev/null
-          ln -sfn "$RUNNER_TEMP/line/node_modules" node_modules
-          node --experimental-strip-types --no-warnings services/songs/check.mjs
-      - if: steps.keys.outputs.ready == 'yes' && (inputs.samples || github.ref != 'refs/heads/main')
-        uses: actions/upload-artifact@v4
-        with:
-          name: sample-songs
+          name: flash-trial
           path: samples
           retention-days: 14
